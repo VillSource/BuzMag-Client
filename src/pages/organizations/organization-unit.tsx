@@ -2,7 +2,17 @@ import {
   getAllOrganizationUnitQueryKey,
   getAllOrganizationUnitQueryOptions,
 } from "@/api/hooks/organizations/useGetAllOrganizationUnit";
+import {
+  getCurrentPositionAllocationsQueryKey,
+  getCurrentPositionAllocationsQueryOptions,
+} from "@/api/hooks/organizations/useGetCurrentPositionAllocations";
+import { allocatePositionMutationOptions } from "@/api/hooks/organizations/useAllocatePosition";
+import { changePositionAllocationMutationOptions } from "@/api/hooks/organizations/useChangePositionAllocation";
+import { endPositionAllocationMutationOptions } from "@/api/hooks/organizations/useEndPositionAllocation";
+import { getAllPositionsQueryOptions } from "@/api/hooks/organizations/useGetAllPositions";
 import type { OrganizationUnitDto } from "@/api/types/OrganizationUnitDto";
+import type { PositionAllocationDto } from "@/api/types/PositionAllocationDto";
+import type { PositionDto } from "@/api/types/PositionDto";
 import type { CreateOrganizationUnitCommand } from "@/api/types/CreateOrganizationUnitCommand";
 import { updateOrganizationUnitMutationOptions } from "@/api/hooks/organizations/useUpdateOrganizationUnit";
 import { deleteOrganizationUnitMutationOptions } from "@/api/hooks/organizations/useDeleteOrganizationUnit";
@@ -25,7 +35,11 @@ import {
   Check,
   ChevronsUpDown,
   MoreVertical,
+  Briefcase,
+  X,
+  Loader2,
 } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 import {
   Table,
   TableBody,
@@ -109,11 +123,22 @@ export function OrganizationUnitPage() {
     }
   };
 
+  const handleRowManagePositions = (item: OrganizationUnitDto) => {
+    openOverlay(
+      <OrgUnitPositionsContainer
+        orgUnit={item}
+        key={`positions-${item.referenceId}`}
+      />,
+      `Positions - ${item.name || ""}`
+    );
+  };
+
   const handleRowEdit = (item: OrganizationUnitDto) => {
     openOverlay(
       <OrganizationDetailContainer
         data={item}
         isEditable={true}
+        onManagePositions={() => handleRowManagePositions(item)}
         key={`edit-${item.referenceId}`}
       />,
     );
@@ -178,6 +203,7 @@ export function OrganizationUnitPage() {
           onRowEdit={handleRowEdit}
           onRowDelete={handleRowDelete}
           onRowAddChild={handleRowAddChild}
+          onRowManagePositions={handleRowManagePositions}
         />
       </div>
       <div className="hidden sm:block">
@@ -187,6 +213,7 @@ export function OrganizationUnitPage() {
           onRowEdit={handleRowEdit}
           onRowDelete={handleRowDelete}
           onRowAddChild={handleRowAddChild}
+          onRowManagePositions={handleRowManagePositions}
         />
       </div>
     </div>
@@ -245,9 +272,11 @@ function OrganizationCreateContainer({
 function OrganizationDetailContainer({
   data,
   isEditable,
+  onManagePositions,
 }: {
   data: OrganizationUnitDto;
   isEditable: boolean;
+  onManagePositions?: () => void;
 }) {
   const { setPanelOpen, setSheetOpen } = useAppShell();
   const queryClient = useQueryClient();
@@ -282,6 +311,7 @@ function OrganizationDetailContainer({
       isSaving={mutation.isPending}
       onSave={handleSave}
       onCancel={handleCancel}
+      onManagePositions={onManagePositions}
     />
   );
 }
@@ -323,6 +353,118 @@ function OrganizationDeleteContainer({ data }: { data: OrganizationUnitDto }) {
   );
 }
 
+function OrgUnitPositionsContainer({
+  orgUnit,
+}: {
+  orgUnit: OrganizationUnitDto;
+}) {
+  const { setPanelOpen, setSheetOpen } = useAppShell();
+  const queryClient = useQueryClient();
+
+  const { data: allocations, isLoading: isLoadingAllocations } = useQuery(
+    getCurrentPositionAllocationsQueryOptions(
+      { path: { organizationUnitId: orgUnit.referenceId! } },
+      { client: apiClient },
+    ),
+  );
+
+  const { data: allPositions, isLoading: isLoadingPositions } = useQuery(
+    getAllPositionsQueryOptions({ client: apiClient }),
+  );
+
+  const allocateMutation = useMutation(
+    allocatePositionMutationOptions({ client: apiClient }),
+  );
+
+  const changeMutation = useMutation(
+    changePositionAllocationMutationOptions({ client: apiClient }),
+  );
+
+  const endMutation = useMutation(
+    endPositionAllocationMutationOptions({ client: apiClient }),
+  );
+
+  const handleAllocate = (positionId: string, headCount: number) => {
+    allocateMutation.mutate(
+      {
+        path: { organizationUnitId: orgUnit.referenceId! },
+        body: { positionId, headCount } as any,
+      },
+      {
+        onSuccess: () => {
+          queryClient.invalidateQueries({
+            queryKey: getCurrentPositionAllocationsQueryKey({
+              path: { organizationUnitId: orgUnit.referenceId! },
+            }),
+          });
+          queryClient.invalidateQueries({
+            queryKey: getAllOrganizationUnitQueryKey(),
+          });
+        },
+      },
+    );
+  };
+
+  const handleChangeHeadCount = (allocationId: string, headCount: number) => {
+    changeMutation.mutate(
+      {
+        path: { allocationId },
+        body: { headCount } as any,
+      },
+      {
+        onSuccess: () => {
+          queryClient.invalidateQueries({
+            queryKey: getCurrentPositionAllocationsQueryKey({
+              path: { organizationUnitId: orgUnit.referenceId! },
+            }),
+          });
+        },
+      },
+    );
+  };
+
+  const handleEndAllocation = (allocationId: string) => {
+    endMutation.mutate(
+      {
+        path: { allocationId },
+      },
+      {
+        onSuccess: () => {
+          queryClient.invalidateQueries({
+            queryKey: getCurrentPositionAllocationsQueryKey({
+              path: { organizationUnitId: orgUnit.referenceId! },
+            }),
+          });
+          queryClient.invalidateQueries({
+            queryKey: getAllOrganizationUnitQueryKey(),
+          });
+        },
+      },
+    );
+  };
+
+  const handleClose = () => {
+    setPanelOpen(false);
+    setSheetOpen(false);
+  };
+
+  return (
+    <OrgUnitPositionsPanel
+      orgUnit={orgUnit}
+      allocations={allocations || []}
+      allPositions={allPositions || []}
+      isLoading={isLoadingAllocations || isLoadingPositions}
+      isAllocating={allocateMutation.isPending}
+      isChanging={changeMutation.isPending}
+      isEnding={endMutation.isPending}
+      onAllocate={handleAllocate}
+      onChangeHeadCount={handleChangeHeadCount}
+      onEndAllocation={handleEndAllocation}
+      onClose={handleClose}
+    />
+  );
+}
+
 /* =========================================================================
    DUMB COMPONENTS (Presentational)
    ========================================================================= */
@@ -333,12 +475,14 @@ function OrganizationTable({
   onRowEdit,
   onRowDelete,
   onRowAddChild,
+  onRowManagePositions,
 }: {
   data: OrganizationUnitDto[];
   isLoading: boolean;
   onRowEdit: (item: OrganizationUnitDto) => void;
   onRowDelete: (item: OrganizationUnitDto) => void;
   onRowAddChild: (item: OrganizationUnitDto) => void;
+  onRowManagePositions: (item: OrganizationUnitDto) => void;
 }) {
   return (
     <div className="w-full md:rounded-md border bg-card md:shadow-sm">
@@ -349,7 +493,7 @@ function OrganizationTable({
             <TableHead>Code</TableHead>
             <TableHead>Description</TableHead>
             <TableHead>Reference Id</TableHead>
-            <TableHead className="w-[120px] text-center">Action</TableHead>
+            <TableHead className="w-[160px] text-center">Action</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -382,6 +526,7 @@ function OrganizationTable({
                 onRowEditing={onRowEdit}
                 onRowDelete={onRowDelete}
                 onRowAddChild={onRowAddChild}
+                onRowManagePositions={onRowManagePositions}
               />
             ))
           )}
@@ -397,12 +542,14 @@ function OrgUnitTableRow({
   onRowEditing,
   onRowDelete,
   onRowAddChild,
+  onRowManagePositions,
 }: {
   item: OrganizationUnitDto;
   depth?: number;
   onRowEditing: (item: OrganizationUnitDto) => void;
   onRowDelete: (item: OrganizationUnitDto) => void;
   onRowAddChild: (item: OrganizationUnitDto) => void;
+  onRowManagePositions: (item: OrganizationUnitDto) => void;
 }) {
   const [isOpen, setIsOpen] = useState(true);
   const hasChildren = item.children && item.children.length > 0;
@@ -461,6 +608,15 @@ function OrgUnitTableRow({
           <Button
             variant="ghost"
             size="icon"
+            className="h-8 w-8 text-amber-600 hover:text-amber-900 hover:bg-amber-600/10"
+            onClick={() => onRowManagePositions(item)}
+            title="Manage Position Allocations"
+          >
+            <Briefcase className="h-4 w-4" />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
             className="h-8 w-8 text-green-600 hover:text-green-900 hover:bg-green-600/10"
             onClick={() => onRowAddChild(item)}
             title="Add Child Unit"
@@ -497,6 +653,7 @@ function OrgUnitTableRow({
             onRowEditing={onRowEditing}
             onRowDelete={onRowDelete}
             onRowAddChild={onRowAddChild}
+            onRowManagePositions={onRowManagePositions}
           />
         ))}
     </Fragment>
@@ -509,12 +666,14 @@ function OrganizationList({
   onRowEdit,
   onRowDelete,
   onRowAddChild,
+  onRowManagePositions,
 }: {
   data: OrganizationUnitDto[];
   isLoading: boolean;
   onRowEdit: (item: OrganizationUnitDto) => void;
   onRowDelete: (item: OrganizationUnitDto) => void;
   onRowAddChild: (item: OrganizationUnitDto) => void;
+  onRowManagePositions: (item: OrganizationUnitDto) => void;
 }) {
   return (
     <>
@@ -543,6 +702,7 @@ function OrganizationList({
               onRowEditing={onRowEdit}
               onRowDelete={onRowDelete}
               onRowAddChild={onRowAddChild}
+              onRowManagePositions={onRowManagePositions}
             />
           ))}
         </div>
@@ -557,12 +717,14 @@ function OrgUnitListCardMobile({
   onRowEditing,
   onRowDelete,
   onRowAddChild,
+  onRowManagePositions,
 }: {
   item: OrganizationUnitDto;
   depth?: number;
   onRowEditing: (item: OrganizationUnitDto) => void;
   onRowDelete: (item: OrganizationUnitDto) => void;
   onRowAddChild: (item: OrganizationUnitDto) => void;
+  onRowManagePositions: (item: OrganizationUnitDto) => void;
 }) {
   const [isOpen, setIsOpen] = useSessionStorage( `org-unit-list-node-explans:${item.referenceId}`, false);
   const hasChildren = item.children && item.children.length > 0;
@@ -630,7 +792,12 @@ function OrgUnitListCardMobile({
               <span className="sr-only">Open menu</span>
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-40">
+          <DropdownMenuContent align="end" className="w-48">
+            <DropdownMenuItem onClick={() => onRowManagePositions(item)}>
+              <Briefcase className="mr-2 h-4 w-4 text-amber-600 dark:text-amber-500" />
+              <span>Positions</span>
+            </DropdownMenuItem>
+
             <DropdownMenuItem onClick={() => onRowAddChild(item)}>
               <Plus className="mr-2 h-4 w-4 text-green-600 dark:text-green-500" />
               <span>Add Child</span>
@@ -665,6 +832,7 @@ function OrgUnitListCardMobile({
             onRowEditing={onRowEditing}
             onRowDelete={onRowDelete}
             onRowAddChild={onRowAddChild}
+            onRowManagePositions={onRowManagePositions}
           />
         ))}
     </Fragment>
@@ -966,12 +1134,14 @@ function DetailPanel({
   isSaving = false,
   onSave,
   onCancel,
+  onManagePositions,
 }: {
   data: OrganizationUnitDto;
   isEditable: boolean;
   isSaving?: boolean;
   onSave: (data: FormValues) => void;
   onCancel: () => void;
+  onManagePositions?: () => void;
 }) {
   const { register, handleSubmit } = useForm<FormValues>({
     defaultValues: {
@@ -1049,6 +1219,29 @@ function DetailPanel({
             )}
           </div>
 
+          <div className="mt-4 pt-4 border-t">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm font-medium">Positions</p>
+                <p className="text-xs text-muted-foreground">
+                  View and manage assigned positions & headcounts
+                </p>
+              </div>
+              {onManagePositions && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="gap-1.5 text-xs h-8"
+                  onClick={onManagePositions}
+                >
+                  <Briefcase className="h-3.5 w-3.5 text-amber-600" />
+                  Manage Positions
+                </Button>
+              )}
+            </div>
+          </div>
+
           <div className="mt-6 pt-4 border-t space-y-1 text-xs text-muted-foreground">
             <p className="font-medium text-foreground mb-2">
               System Information
@@ -1116,6 +1309,398 @@ function DetailPanel({
             </Button>
           )}
         </div>
+      </SidebarFooter>
+    </>
+  );
+}
+
+function OrgUnitPositionsPanel({
+  orgUnit,
+  allocations,
+  allPositions,
+  isLoading,
+  isAllocating,
+  isChanging,
+  isEnding,
+  onAllocate,
+  onChangeHeadCount,
+  onEndAllocation,
+  onClose,
+}: {
+  orgUnit: OrganizationUnitDto;
+  allocations: PositionAllocationDto[];
+  allPositions: PositionDto[];
+  isLoading: boolean;
+  isAllocating: boolean;
+  isChanging: boolean;
+  isEnding: boolean;
+  onAllocate: (positionId: string, headCount: number) => void;
+  onChangeHeadCount: (allocationId: string, headCount: number) => void;
+  onEndAllocation: (allocationId: string) => void;
+  onClose: () => void;
+}) {
+  const [isAdding, setIsAdding] = useState(false);
+  const [selectedPositionId, setSelectedPositionId] = useState<string>("");
+  const [headCount, setHeadCount] = useState<number>(1);
+  const [openCombobox, setOpenCombobox] = useState(false);
+
+  // For editing head count
+  const [editingAllocationId, setEditingAllocationId] = useState<string | null>(null);
+  const [editHeadCountValue, setEditHeadCountValue] = useState<number>(1);
+
+  // Available positions that aren't already allocated
+  const allocatedPositionIds = useMemo(() => {
+    return new Set(allocations.map((a) => a.position?.referenceId).filter(Boolean));
+  }, [allocations]);
+
+  const availablePositions = useMemo(() => {
+    return allPositions.filter((p) => p.referenceId && !allocatedPositionIds.has(p.referenceId));
+  }, [allPositions, allocatedPositionIds]);
+
+  const handleStartAdd = () => {
+    setSelectedPositionId("");
+    setHeadCount(1);
+    setIsAdding(true);
+  };
+
+  const handleCancelAdd = () => {
+    setIsAdding(false);
+    setSelectedPositionId("");
+    setHeadCount(1);
+  };
+
+  const handleSubmitAllocate = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedPositionId) return;
+    onAllocate(selectedPositionId, headCount > 0 ? headCount : 1);
+    setIsAdding(false);
+    setSelectedPositionId("");
+    setHeadCount(1);
+  };
+
+  const handleStartEdit = (item: PositionAllocationDto) => {
+    setEditingAllocationId(item.referenceId || null);
+    setEditHeadCountValue(Number(item.headCount) || 1);
+  };
+
+  const handleSaveEdit = (allocationId: string) => {
+    onChangeHeadCount(allocationId, editHeadCountValue > 0 ? editHeadCountValue : 1);
+    setEditingAllocationId(null);
+  };
+
+  const handleCancelEdit = () => {
+    setEditingAllocationId(null);
+  };
+
+  const selectedPositionLabel = useMemo(() => {
+    const pos = allPositions.find((p) => p.referenceId === selectedPositionId);
+    return pos ? `${pos.name || "Unnamed"} (${pos.code || "-"})` : "Select a position...";
+  }, [allPositions, selectedPositionId]);
+
+  return (
+    <>
+      <SidebarHeader className="border-b pb-4">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <Briefcase className="h-5 w-5 text-amber-600" />
+            <div>
+              <h3 className="font-semibold text-lg leading-none">Position Allocations</h3>
+              <p className="text-xs text-muted-foreground mt-1">
+                {orgUnit.name || "-"} {orgUnit.code && `(${orgUnit.code})`}
+              </p>
+            </div>
+          </div>
+          {!isAdding && (
+            <Button
+              type="button"
+              size="sm"
+              className="gap-1 h-8 text-xs"
+              onClick={handleStartAdd}
+              disabled={availablePositions.length === 0}
+            >
+              <Plus className="h-3.5 w-3.5" />
+              Assign Position
+            </Button>
+          )}
+        </div>
+      </SidebarHeader>
+
+      <SidebarContent className="p-4 overflow-y-auto space-y-4">
+        {/* Allocate Form */}
+        {isAdding && (
+          <form
+            onSubmit={handleSubmitAllocate}
+            className="rounded-lg border bg-muted/40 p-4 space-y-3 shadow-xs"
+          >
+            <div className="flex items-center justify-between">
+              <span className="text-sm font-semibold">Assign New Position</span>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                className="h-6 w-6"
+                onClick={handleCancelAdd}
+              >
+                <X className="h-3.5 w-3.5" />
+              </Button>
+            </div>
+
+            <div className="space-y-1.5">
+              <Label className="text-xs">Position</Label>
+              <Popover open={openCombobox} onOpenChange={setOpenCombobox}>
+                <PopoverTrigger>
+                  <Button
+                    variant="outline"
+                    role="combobox"
+                    aria-expanded={openCombobox}
+                    className="w-full justify-between font-normal text-left truncate text-xs h-9"
+                  >
+                    <span className="truncate">{selectedPositionLabel}</span>
+                    <ChevronsUpDown className="ml-2 h-3.5 w-3.5 shrink-0 opacity-50" />
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-72 p-0" align="start">
+                  <Command>
+                    <CommandInput placeholder="Search positions..." className="text-xs" />
+                    <CommandList>
+                      <CommandEmpty>No available position found.</CommandEmpty>
+                      <CommandGroup>
+                        {availablePositions.map((pos) => (
+                          <CommandItem
+                            key={pos.referenceId}
+                            value={`${pos.name} ${pos.code}`}
+                            onSelect={() => {
+                              setSelectedPositionId(pos.referenceId || "");
+                              setOpenCombobox(false);
+                            }}
+                            className="text-xs"
+                          >
+                            <Check
+                              className={`mr-2 h-3.5 w-3.5 ${
+                                selectedPositionId === pos.referenceId ? "opacity-100" : "opacity-0"
+                              }`}
+                            />
+                            {pos.name} <span className="text-muted-foreground font-mono">({pos.code})</span>
+                          </CommandItem>
+                        ))}
+                      </CommandGroup>
+                    </CommandList>
+                  </Command>
+                </PopoverContent>
+              </Popover>
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="headCount" className="text-xs">Head Count</Label>
+              <Input
+                id="headCount"
+                type="number"
+                min={1}
+                value={headCount}
+                onChange={(e) => setHeadCount(parseInt(e.target.value, 10) || 1)}
+                className="h-9 text-xs"
+                required
+              />
+            </div>
+
+            <div className="flex gap-2 pt-1">
+              <Button
+                type="submit"
+                size="sm"
+                className="flex-1 h-8 text-xs"
+                disabled={!selectedPositionId || isAllocating}
+              >
+                {isAllocating ? (
+                  <>
+                    <Loader2 className="mr-1 h-3.5 w-3.5 animate-spin" />
+                    Assigning...
+                  </>
+                ) : (
+                  "Assign"
+                )}
+              </Button>
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                className="h-8 text-xs"
+                onClick={handleCancelAdd}
+                disabled={isAllocating}
+              >
+                Cancel
+              </Button>
+            </div>
+          </form>
+        )}
+
+        {/* Allocations list */}
+        {isLoading ? (
+          <div className="space-y-3">
+            {Array.from({ length: 3 }).map((_, i) => (
+              <div key={i} className="rounded-lg border p-3 space-y-2">
+                <Skeleton className="h-4 w-3/5" />
+                <Skeleton className="h-3 w-2/5" />
+              </div>
+            ))}
+          </div>
+        ) : allocations.length === 0 ? (
+          <div className="rounded-lg border border-dashed p-8 text-center space-y-3">
+            <Briefcase className="h-8 w-8 mx-auto text-muted-foreground/60" />
+            <div className="space-y-1">
+              <p className="text-sm font-medium text-muted-foreground">No positions allocated</p>
+              <p className="text-xs text-muted-foreground/80">
+                Assign positions to this organization unit to define headcounts and roles.
+              </p>
+            </div>
+            {!isAdding && availablePositions.length > 0 && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="text-xs gap-1"
+                onClick={handleStartAdd}
+              >
+                <Plus className="h-3.5 w-3.5" />
+                Assign Position
+              </Button>
+            )}
+          </div>
+        ) : (
+          <div className="space-y-2">
+            <div className="flex items-center justify-between text-xs text-muted-foreground px-1">
+              <span>Allocated Positions ({allocations.length})</span>
+              <span>
+                Total Headcount:{" "}
+                <span className="font-semibold text-foreground">
+                  {allocations.reduce((sum, a) => sum + (Number(a.headCount) || 0), 0)}
+                </span>
+              </span>
+            </div>
+
+            {allocations.map((item) => {
+              const isEditingThis = editingAllocationId === item.referenceId;
+              return (
+                <div
+                  key={item.referenceId}
+                  className="flex flex-col gap-2 rounded-lg border bg-card p-3 shadow-2xs hover:bg-muted/30 transition-colors"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex items-start gap-2.5 overflow-hidden">
+                      <div className="mt-0.5 p-1.5 rounded-md bg-amber-500/10 text-amber-600 shrink-0">
+                        <Briefcase className="h-4 w-4" />
+                      </div>
+                      <div className="flex flex-col overflow-hidden">
+                        <span className="font-medium text-sm truncate">
+                          {item.position?.name || "Unknown Position"}
+                        </span>
+                        <div className="flex items-center gap-2 mt-0.5">
+                          {item.position?.code && (
+                            <span className="font-mono text-xs text-muted-foreground">
+                              {item.position.code}
+                            </span>
+                          )}
+                          <Badge variant="secondary" className="text-[10px] px-1.5 py-0">
+                            Headcount: {item.headCount ?? 1}
+                          </Badge>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-1 shrink-0">
+                      {!isEditingThis ? (
+                        <>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            className="h-7 w-7 text-blue-600 hover:bg-blue-600/10"
+                            onClick={() => handleStartEdit(item)}
+                            title="Edit Headcount"
+                            disabled={isChanging || isEnding}
+                          >
+                            <Pen className="h-3.5 w-3.5" />
+                          </Button>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            className="h-7 w-7 text-destructive hover:bg-destructive/10"
+                            onClick={() => item.referenceId && onEndAllocation(item.referenceId)}
+                            title="End Allocation"
+                            disabled={isChanging || isEnding}
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </Button>
+                        </>
+                      ) : (
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          className="h-7 w-7 text-muted-foreground"
+                          onClick={handleCancelEdit}
+                          title="Cancel"
+                        >
+                          <X className="h-3.5 w-3.5" />
+                        </Button>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Inline edit headcount */}
+                  {isEditingThis && (
+                    <div className="flex items-center gap-2 pt-2 border-t mt-1">
+                      <Label htmlFor={`edit-hc-${item.referenceId}`} className="text-xs shrink-0">
+                        New Headcount:
+                      </Label>
+                      <Input
+                        id={`edit-hc-${item.referenceId}`}
+                        type="number"
+                        min={1}
+                        value={editHeadCountValue}
+                        onChange={(e) => setEditHeadCountValue(parseInt(e.target.value, 10) || 1)}
+                        className="h-7 w-20 text-xs"
+                      />
+                      <Button
+                        type="button"
+                        size="sm"
+                        className="h-7 text-xs px-2.5 ml-auto"
+                        onClick={() => item.referenceId && handleSaveEdit(item.referenceId)}
+                        disabled={isChanging}
+                      >
+                        {isChanging ? <Loader2 className="h-3 w-3 animate-spin" /> : "Save"}
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        size="sm"
+                        className="h-7 text-xs px-2"
+                        onClick={handleCancelEdit}
+                      >
+                        Cancel
+                      </Button>
+                    </div>
+                  )}
+
+                  {item.effectiveFrom && (
+                    <div className="text-[11px] text-muted-foreground flex items-center gap-1">
+                      <span>Effective from: {new Date(item.effectiveFrom).toLocaleDateString()}</span>
+                      {item.effectiveTo && (
+                        <span> to {new Date(item.effectiveTo).toLocaleDateString()}</span>
+                      )}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </SidebarContent>
+
+      <SidebarFooter className="border-t pt-4 mt-auto">
+        <Button variant="secondary" className="w-full" onClick={onClose}>
+          Close
+        </Button>
       </SidebarFooter>
     </>
   );
