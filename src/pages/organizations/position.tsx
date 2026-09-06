@@ -29,19 +29,13 @@ import { createPositionMutationOptions } from "@/api/hooks/organizations/useCrea
 import { updatePositionMutationOptions } from "@/api/hooks/organizations/useUpdatePosition";
 import { deletePositionMutationOptions } from "@/api/hooks/organizations/useDeletePosition";
 import type { PositionDto } from "@/api/types/PositionDto";
+import type { CreatePositionCommand } from "@/api/types/CreatePositionCommand";
 import {
-  getAllDefaultPositionsQueryKey,
-  getAllDefaultPositionsQueryOptions,
-} from "@/api/hooks/organizations/useGetAllDefaultPositions";
+  getAllPositionsQueryKey,
+  getAllPositionsQueryOptions,
+} from "@/api/hooks/organizations/useGetAllPositions";
 import AppbarSlotContext from "@/app-shell/use-appbarSlot";
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
-
-export type CreatePositionCommand = {
-  code: string;
-  name: string;
-  description?: string | null;
-  organizationId?: string | null;
-};
 
 export type UpdatePositionFormValues = {
   name: string;
@@ -55,7 +49,7 @@ export type UpdatePositionFormValues = {
 
 export function PositionPage() {
   const { data, isLoading, isError, refetch } = useQuery(
-    getAllDefaultPositionsQueryOptions({ client: apiClient }),
+    getAllPositionsQueryOptions({ client: apiClient }),
   );
 
   const { setPanelContent, setPanelOpen, setSheetContent, setSheetOpen } =
@@ -158,17 +152,14 @@ function PositionCreateContainer() {
   const handleSave = (formData: CreatePositionCommand) => {
     mutation.mutate(
       {
-        body: {
-          ...formData,
-          organizationId: null, // Set based on your specific requirements
-        },
+        body: formData,
       },
       {
         onSuccess: () => {
           setPanelOpen(false);
           setSheetOpen(false);
           queryClient.invalidateQueries({
-            queryKey: getAllDefaultPositionsQueryKey(),
+            queryKey: getAllPositionsQueryKey(),
           });
         },
       },
@@ -210,7 +201,7 @@ function PositionDetailContainer({
           setPanelOpen(false);
           setSheetOpen(false);
           queryClient.invalidateQueries({
-            queryKey: getAllDefaultPositionsQueryKey(),
+            queryKey: getAllPositionsQueryKey(),
           });
         },
       },
@@ -248,7 +239,7 @@ function PositionDeleteContainer({ data }: { data: PositionDto }) {
           setPanelOpen(false);
           setSheetOpen(false);
           queryClient.invalidateQueries({
-            queryKey: getAllDefaultPositionsQueryKey(),
+            queryKey: getAllPositionsQueryKey(),
           });
         },
       },
@@ -502,7 +493,6 @@ function CreatePanel({
       name: "",
       code: "",
       description: "",
-      organizationId: null,
     },
   });
 

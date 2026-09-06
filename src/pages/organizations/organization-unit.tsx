@@ -1,8 +1,9 @@
 import {
-  getAllDefaultOrganizationUnitQueryKey,
-  getAllDefaultOrganizationUnitQueryOptions,
-} from "@/api/hooks/organizations/useGetAllDefaultOrganizationUnit";
+  getAllOrganizationUnitQueryKey,
+  getAllOrganizationUnitQueryOptions,
+} from "@/api/hooks/organizations/useGetAllOrganizationUnit";
 import type { OrganizationUnitDto } from "@/api/types/OrganizationUnitDto";
+import type { CreateOrganizationUnitCommand } from "@/api/types/CreateOrganizationUnitCommand";
 import { updateOrganizationUnitMutationOptions } from "@/api/hooks/organizations/useUpdateOrganizationUnit";
 import { deleteOrganizationUnitMutationOptions } from "@/api/hooks/organizations/useDeleteOrganizationUnit";
 import { createOrganizationUnitMutationOptions } from "@/api/hooks/organizations/useCreateOrganizationUnit";
@@ -71,21 +72,13 @@ export type FormValues = {
   description: string;
 };
 
-export type CreateOrganizationUnitCommand = {
-  code: string;
-  name: string;
-  description?: string | null;
-  parentId?: string | null;
-  organizationId?: string | null;
-};
-
 /* =========================================================================
    SMART COMPONENTS (Containers)
    ========================================================================= */
 
 export function OrganizationUnitPage() {
   const { data, isLoading, isError, refetch } = useQuery(
-    getAllDefaultOrganizationUnitQueryOptions({ client: apiClient }),
+    getAllOrganizationUnitQueryOptions({ client: apiClient }),
   );
 
   useScrollRestoration("org-unit-scroll", !isLoading && data !== undefined);
@@ -218,17 +211,14 @@ function OrganizationCreateContainer({
   const handleSave = (formData: CreateOrganizationUnitCommand) => {
     mutation.mutate(
       {
-        body: {
-          ...formData,
-          organizationId: null,
-        },
+        body: formData,
       },
       {
         onSuccess: () => {
           setPanelOpen(false);
           setSheetOpen(false);
           queryClient.invalidateQueries({
-            queryKey: getAllDefaultOrganizationUnitQueryKey(),
+            queryKey: getAllOrganizationUnitQueryKey(),
           });
         },
       },
@@ -273,7 +263,7 @@ function OrganizationDetailContainer({
           setPanelOpen(false);
           setSheetOpen(false);
           queryClient.invalidateQueries({
-            queryKey: getAllDefaultOrganizationUnitQueryKey(),
+            queryKey: getAllOrganizationUnitQueryKey(),
           });
         },
       },
@@ -311,7 +301,7 @@ function OrganizationDeleteContainer({ data }: { data: OrganizationUnitDto }) {
           setPanelOpen(false);
           setSheetOpen(false);
           queryClient.invalidateQueries({
-            queryKey: getAllDefaultOrganizationUnitQueryKey(),
+            queryKey: getAllOrganizationUnitQueryKey(),
           });
         },
       },
@@ -723,7 +713,6 @@ function CreatePanel({
         code: "",
         description: "",
         parentId: initialParentId || null,
-        organizationId: null,
       },
     });
 
