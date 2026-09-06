@@ -7,5 +7,5 @@ export type CreatePositionCommand = {
     code: string;
     name: string;
     description?: string | null;
-    organizationId?: string | null;
+    positionTier?: string[] | null;
 };

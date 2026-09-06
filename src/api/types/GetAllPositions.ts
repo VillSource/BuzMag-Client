@@ -5,20 +5,11 @@
 
 import type { PositionDto } from './PositionDto'
 
-export type GetAllPositionsPath = {
-    /**
-     * @minLength 11
-     * @maxLength 11
-     * @type string
-    */
-    organizationId: string;
-};
-
 export type GetAllPositionsStatus200 = PositionDto[];
 
 export type GetAllPositionsOptions = {
     body?: never;
-    path: GetAllPositionsPath;
+    path?: never;
     query?: never;
     headers?: never;
 };

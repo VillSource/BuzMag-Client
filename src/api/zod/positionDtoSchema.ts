@@ -4,11 +4,13 @@
 */
 
 import * as z from 'zod'
+import { positionTierSchema } from './positionTierSchema'
 
 export const positionDtoSchema = z.object({
   referenceId: z.string().optional(),
   name: z.string().optional(),
   code: z.string().optional(),
+  positionTiers: z.array(positionTierSchema).optional(),
   description: z.string().nullish(),
   createdOnUtc: z.iso.datetime().optional(),
   createdBy: z.string().nullish(),

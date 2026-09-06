@@ -10,5 +10,4 @@ export const createOrganizationUnitCommandSchema = z.object({
   name: z.string(),
   description: z.string().nullish(),
   parentId: z.string().nullish(),
-  organizationId: z.string().nullish(),
 })

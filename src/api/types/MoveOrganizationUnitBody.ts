@@ -5,5 +5,4 @@
 
 export type MoveOrganizationUnitBody = {
     newParentId: string | null;
-    newOrganizationId: string | null;
 };

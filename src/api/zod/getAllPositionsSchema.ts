@@ -6,8 +6,6 @@
 import * as z from 'zod'
 import { positionDtoSchema } from './positionDtoSchema'
 
-export const getAllPositionsPathOrganizationIdSchema = z.string().min(11).max(11)
-
 export const getAllPositionsStatus200Schema = z.array(positionDtoSchema)
 
 export const getAllPositionsResponseSchema = getAllPositionsStatus200Schema

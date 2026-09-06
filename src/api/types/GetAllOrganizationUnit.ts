@@ -5,20 +5,11 @@
 
 import type { OrganizationUnitDto } from './OrganizationUnitDto'
 
-export type GetAllOrganizationUnitPath = {
-    /**
-     * @minLength 11
-     * @maxLength 11
-     * @type string
-    */
-    organizationId: string;
-};
-
 export type GetAllOrganizationUnitStatus200 = OrganizationUnitDto[];
 
 export type GetAllOrganizationUnitOptions = {
     body?: never;
-    path: GetAllOrganizationUnitPath;
+    path?: never;
     query?: never;
     headers?: never;
 };

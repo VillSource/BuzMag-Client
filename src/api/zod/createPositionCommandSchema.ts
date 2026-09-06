@@ -9,5 +9,5 @@ export const createPositionCommandSchema = z.object({
   code: z.string(),
   name: z.string(),
   description: z.string().nullish(),
-  organizationId: z.string().nullish(),
+  positionTier: z.array(z.string()).nullish(),
 })

@@ -3,10 +3,13 @@
 * Do not edit manually.
 */
 
+import type { PositionTier } from './PositionTier'
+
 export type PositionDto = {
     referenceId?: string;
     name?: string;
     code?: string;
+    positionTiers?: PositionTier[];
     description?: string | null;
     /**
      * @description

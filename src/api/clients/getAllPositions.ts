@@ -8,11 +8,11 @@ import type { GetAllPositionsOptions, GetAllPositionsResponses } from '../types/
 import { client } from '../.kubb/client'
 
 /**
- * @summary Get all positions from specified organization.
- * {@link /api/v1/organizations/:organizationId/positions}
+ * @summary Get all positions.
+ * {@link /api/v1/organizations/positions}
  */
-export function getAllPositions<ThrowOnError extends boolean = true>(options: Options<GetAllPositionsOptions, ThrowOnError>): Promise<RequestResult<GetAllPositionsResponses, ThrowOnError>> {
+export function getAllPositions<ThrowOnError extends boolean = true>(options: Options<GetAllPositionsOptions, ThrowOnError> = {}): Promise<RequestResult<GetAllPositionsResponses, ThrowOnError>> {
   const { client: request = client, ...config } = options
 
-  return request({ method: 'GET', url: '/api/v1/organizations/{organizationId}/positions', security: [{ type: 'http', scheme: 'bearer' }], ...config }) as Promise<RequestResult<GetAllPositionsResponses, ThrowOnError>>
+  return request({ method: 'GET', url: '/api/v1/organizations/positions', security: [{ type: 'http', scheme: 'bearer' }], ...config }) as Promise<RequestResult<GetAllPositionsResponses, ThrowOnError>>
 }

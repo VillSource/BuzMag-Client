@@ -8,11 +8,11 @@ import type { GetAllOrganizationUnitOptions, GetAllOrganizationUnitResponses } f
 import { client } from '../.kubb/client'
 
 /**
- * @summary Get all organization unit from default organization.
- * {@link /api/v1/organizations/:organizationId/units}
+ * @summary Get all organization units.
+ * {@link /api/v1/organizations/units}
  */
-export function getAllOrganizationUnit<ThrowOnError extends boolean = true>(options: Options<GetAllOrganizationUnitOptions, ThrowOnError>): Promise<RequestResult<GetAllOrganizationUnitResponses, ThrowOnError>> {
+export function getAllOrganizationUnit<ThrowOnError extends boolean = true>(options: Options<GetAllOrganizationUnitOptions, ThrowOnError> = {}): Promise<RequestResult<GetAllOrganizationUnitResponses, ThrowOnError>> {
   const { client: request = client, ...config } = options
 
-  return request({ method: 'GET', url: '/api/v1/organizations/{organizationId}/units', security: [{ type: 'http', scheme: 'bearer' }], ...config }) as Promise<RequestResult<GetAllOrganizationUnitResponses, ThrowOnError>>
+  return request({ method: 'GET', url: '/api/v1/organizations/units', security: [{ type: 'http', scheme: 'bearer' }], ...config }) as Promise<RequestResult<GetAllOrganizationUnitResponses, ThrowOnError>>
 }

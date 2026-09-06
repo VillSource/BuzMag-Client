@@ -8,5 +8,4 @@ export type CreateOrganizationUnitCommand = {
     name: string;
     description?: string | null;
     parentId?: string | null;
-    organizationId?: string | null;
 };

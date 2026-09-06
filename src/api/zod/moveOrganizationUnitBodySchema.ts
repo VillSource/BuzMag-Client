@@ -7,5 +7,4 @@ import * as z from 'zod'
 
 export const moveOrganizationUnitBodySchema = z.object({
   newParentId: z.string().nullable(),
-  newOrganizationId: z.string().nullable(),
 })

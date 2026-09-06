@@ -20,13 +20,47 @@
     }
   ],
   "paths": {
-    "/api/v1/organizations": {
+    "/api/v1/employees": {
+      "post": {
+        "tags": [
+          "HumanResource"
+        ],
+        "summary": "Create a new employee.",
+        "operationId": "CreateNewEmployee",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateNewEmployeeCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmployeeDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      },
       "get": {
         "tags": [
-          "Organizations"
+          "HumanResource"
         ],
-        "summary": "Get all organizations.",
-        "operationId": "GetAllOrganizations",
+        "summary": "Get all employees.",
+        "operationId": "GetEmployees",
         "responses": {
           "200": {
             "description": "OK",
@@ -35,7 +69,385 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/OrganizationUnitDto"
+                    "$ref": "#/components/schemas/EmployeeDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/employees/{ref}": {
+      "put": {
+        "tags": [
+          "HumanResource"
+        ],
+        "summary": "Update employee personal information.",
+        "operationId": "UpdateEmployeeInfo",
+        "parameters": [
+          {
+            "name": "ref",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateEmployeeInfoCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmployeeDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      },
+      "get": {
+        "tags": [
+          "HumanResource"
+        ],
+        "summary": "Get full employee details.",
+        "operationId": "GetEmployeeDetail",
+        "parameters": [
+          {
+            "name": "ref",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmployeeDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/employees/{ref}/positions": {
+      "post": {
+        "tags": [
+          "HumanResource"
+        ],
+        "summary": "Assign position to employee.",
+        "operationId": "AssignPosition",
+        "parameters": [
+          {
+            "name": "ref",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssignPositionCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PositionAssignmentDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/employees/{ref}/employment": {
+      "put": {
+        "tags": [
+          "HumanResource"
+        ],
+        "summary": "Update employee employment status or type.",
+        "operationId": "UpdateEmployment",
+        "parameters": [
+          {
+            "name": "ref",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateEmploymentCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmploymentDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/employees/{ref}/terminate": {
+      "post": {
+        "tags": [
+          "HumanResource"
+        ],
+        "summary": "Terminate employment.",
+        "operationId": "TerminateEmployment",
+        "parameters": [
+          {
+            "name": "ref",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TerminateEmploymentCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmployeeDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/employees/{ref}/brief": {
+      "get": {
+        "tags": [
+          "HumanResource"
+        ],
+        "summary": "Get brief employee details for reference.",
+        "operationId": "GetEmployeeBrief",
+        "parameters": [
+          {
+            "name": "ref",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmployeeBriefDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/employees/{ref}/positions/current": {
+      "get": {
+        "tags": [
+          "HumanResource"
+        ],
+        "summary": "Get current active position assignments.",
+        "operationId": "GetCurrentPositions",
+        "parameters": [
+          {
+            "name": "ref",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "isPrimary",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PositionAssignmentDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/employees/{ref}/employments/history": {
+      "get": {
+        "tags": [
+          "HumanResource"
+        ],
+        "summary": "Get employment history.",
+        "operationId": "GetEmploymentHistory",
+        "parameters": [
+          {
+            "name": "ref",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/EmploymentDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/employees/{ref}/positions/history": {
+      "get": {
+        "tags": [
+          "HumanResource"
+        ],
+        "summary": "Get position assignment history.",
+        "operationId": "GetPositionHistory",
+        "parameters": [
+          {
+            "name": "ref",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PositionAssignmentDto"
                   }
                 }
               }
@@ -54,8 +466,8 @@
         "tags": [
           "Organizations"
         ],
-        "summary": "Get all default organization unit from default organization.",
-        "operationId": "GetAllDefaultOrganizationUnit",
+        "summary": "Get all organization units.",
+        "operationId": "GetAllOrganizationUnit",
         "responses": {
           "200": {
             "description": "OK",
@@ -100,47 +512,6 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/OrganizationUnitDto"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "Bearer": []
-          }
-        ]
-      }
-    },
-    "/api/v1/organizations/{organizationId}/units": {
-      "get": {
-        "tags": [
-          "Organizations"
-        ],
-        "summary": "Get all organization unit from default organization.",
-        "operationId": "GetAllOrganizationUnit",
-        "parameters": [
-          {
-            "name": "organizationId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "maxLength": 11,
-              "minLength": 11,
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/OrganizationUnitDto"
-                  }
                 }
               }
             }
@@ -290,8 +661,8 @@
         "tags": [
           "Organizations"
         ],
-        "summary": "Get all positions from default organization.",
-        "operationId": "GetAllDefaultPositions",
+        "summary": "Get all positions.",
+        "operationId": "GetAllPositions",
         "responses": {
           "200": {
             "description": "OK",
@@ -336,47 +707,6 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/PositionDto"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "Bearer": []
-          }
-        ]
-      }
-    },
-    "/api/v1/organizations/{organizationId}/positions": {
-      "get": {
-        "tags": [
-          "Organizations"
-        ],
-        "summary": "Get all positions from specified organization.",
-        "operationId": "GetAllPositions",
-        "parameters": [
-          {
-            "name": "organizationId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "maxLength": 11,
-              "minLength": 11,
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/PositionDto"
-                  }
                 }
               }
             }
@@ -509,11 +839,13 @@
         ]
       }
     },
-    "/api/v1/organizations/units/{organizationUnitId}/position-allocations": {
+    "/api/v1/organizations/units/{organizationUnitId}/positions": {
       "get": {
         "tags": [
           "Organizations"
         ],
+        "summary": "Gets the current position allocations for a given organization unit",
+        "operationId": "GetCurrentPositionAllocations",
         "parameters": [
           {
             "name": "organizationUnitId",
@@ -534,7 +866,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/OrganizationUnitPositionAllocationDto"
+                    "$ref": "#/components/schemas/PositionAllocationDto"
                   }
                 }
               }
@@ -551,6 +883,8 @@
         "tags": [
           "Organizations"
         ],
+        "summary": "Allocates the current position allocation for a given organization unit",
+        "operationId": "AllocatePosition",
         "parameters": [
           {
             "name": "organizationUnitId",
@@ -579,7 +913,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/OrganizationUnitPositionAllocationDto"
+                  "$ref": "#/components/schemas/PositionAllocationDto"
                 }
               }
             }
@@ -592,11 +926,13 @@
         ]
       }
     },
-    "/api/v1/organizations/units/{organizationUnitId}/positions/{positionId}/allocation-history": {
+    "/api/v1/organizations/units/{organizationUnitId}/positions/{positionId}/history": {
       "get": {
         "tags": [
           "Organizations"
         ],
+        "summary": "Gets the current position allocation history for a given organization unit",
+        "operationId": "GetPositionAllocationHistory",
         "parameters": [
           {
             "name": "organizationUnitId",
@@ -627,7 +963,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/OrganizationUnitPositionAllocationDto"
+                    "$ref": "#/components/schemas/PositionAllocationDto"
                   }
                 }
               }
@@ -646,6 +982,8 @@
         "tags": [
           "Organizations"
         ],
+        "summary": "Changes the current position allocation for a given organization unit",
+        "operationId": "ChangePositionAllocation",
         "parameters": [
           {
             "name": "allocationId",
@@ -673,7 +1011,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/OrganizationUnitPositionAllocationDto"
+                  "$ref": "#/components/schemas/PositionAllocationDto"
                 }
               }
             }
@@ -691,6 +1029,8 @@
         "tags": [
           "Organizations"
         ],
+        "summary": "Ends the current position allocation for a given organization unit",
+        "operationId": "EndPositionAllocation",
         "parameters": [
           {
             "name": "allocationId",
@@ -708,7 +1048,37 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/OrganizationUnitPositionAllocationDto"
+                  "$ref": "#/components/schemas/PositionAllocationDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/organizations/positions/tiers": {
+      "get": {
+        "tags": [
+          "Organizations",
+          "lookups"
+        ],
+        "summary": "Get all position tiers.",
+        "operationId": "GetPositionTiers",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PositionTier"
+                  }
                 }
               }
             }
@@ -8300,6 +8670,77 @@
           }
         }
       },
+      "Address": {
+        "type": "object",
+        "properties": {
+          "rawAddress": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "houseNo": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "building": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "moo": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "soi": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "road": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "subDistrict": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "district": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "province": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "postalCode": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "country": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
       "AddTicketCommentRequest": {
         "required": [
           "body"
@@ -8448,6 +8889,57 @@
         "properties": {
           "success": {
             "type": "boolean"
+          }
+        }
+      },
+      "AssignPositionCommand": {
+        "required": [
+          "employeeRef",
+          "managerRef",
+          "organizationUnitRef",
+          "positionRef",
+          "positionTier",
+          "type",
+          "isPrimary",
+          "effectiveFrom",
+          "effectiveTo"
+        ],
+        "type": "object",
+        "properties": {
+          "employeeRef": {
+            "type": "string"
+          },
+          "managerRef": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "organizationUnitRef": {
+            "type": "string"
+          },
+          "positionRef": {
+            "type": "string"
+          },
+          "positionTier": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "isPrimary": {
+            "type": "boolean"
+          },
+          "effectiveFrom": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "effectiveTo": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
           }
         }
       },
@@ -9217,6 +9709,59 @@
           }
         }
       },
+      "CreateNewEmployeeCommand": {
+        "required": [
+          "title",
+          "firstName",
+          "middleName",
+          "lastName",
+          "titleEn",
+          "firstNameEn",
+          "middleNameEn",
+          "lastNameEn",
+          "address",
+          "email"
+        ],
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "firstName": {
+            "type": "string"
+          },
+          "middleName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "lastName": {
+            "type": "string"
+          },
+          "titleEn": {
+            "type": "string"
+          },
+          "firstNameEn": {
+            "type": "string"
+          },
+          "middleNameEn": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "lastNameEn": {
+            "type": "string"
+          },
+          "address": {
+            "$ref": "#/components/schemas/Address"
+          },
+          "email": {
+            "type": "string"
+          }
+        }
+      },
       "CreateOrganizationUnitCommand": {
         "required": [
           "code",
@@ -9237,12 +9782,6 @@
             ]
           },
           "parentId": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "organizationId": {
             "type": [
               "null",
               "string"
@@ -9323,11 +9862,14 @@
               "string"
             ]
           },
-          "organizationId": {
+          "positionTier": {
             "type": [
               "null",
-              "string"
-            ]
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
           }
         }
       },
@@ -9518,6 +10060,286 @@
         "properties": {
           "body": {
             "type": "string"
+          }
+        }
+      },
+      "EmployeeBriefDto": {
+        "type": "object",
+        "properties": {
+          "ref": {
+            "type": "string"
+          },
+          "userId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "code": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "firstName": {
+            "type": "string"
+          },
+          "middleName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "lastName": {
+            "type": "string"
+          },
+          "titleEn": {
+            "type": "string"
+          },
+          "firstNameEn": {
+            "type": "string"
+          },
+          "middleNameEn": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "lastNameEn": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "snapshotManagerRef": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "snapshotOuRef": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "snapshotPositionRef": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "snapshotTier": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "EmployeeDto": {
+        "type": "object",
+        "properties": {
+          "ref": {
+            "type": "string"
+          },
+          "userId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "code": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "firstName": {
+            "type": "string"
+          },
+          "middleName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "lastName": {
+            "type": "string"
+          },
+          "titleEn": {
+            "type": "string"
+          },
+          "firstNameEn": {
+            "type": "string"
+          },
+          "middleNameEn": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "lastNameEn": {
+            "type": "string"
+          },
+          "address": {
+            "$ref": "#/components/schemas/Address"
+          },
+          "email": {
+            "type": "string"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "lastHireDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "firstHireDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "snapshotManagerRef": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "snapshotOuRef": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "snapshotPositionRef": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "snapshotTier": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "createdOnUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "createdBy": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "lastModifiedOnUtc": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "lastModifiedBy": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "isDeleted": {
+            "type": "boolean"
+          },
+          "deletedOnUtc": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "deletedBy": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "EmploymentDto": {
+        "type": "object",
+        "properties": {
+          "ref": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "effectiveFrom": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "effectiveTo": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "startNote": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "endNote": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "createdOnUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "createdBy": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "lastModifiedOnUtc": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "lastModifiedBy": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "isDeleted": {
+            "type": "boolean"
+          },
+          "deletedOnUtc": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "deletedBy": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -10280,18 +11102,11 @@
       },
       "MoveOrganizationUnitBody": {
         "required": [
-          "newParentId",
-          "newOrganizationId"
+          "newParentId"
         ],
         "type": "object",
         "properties": {
           "newParentId": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "newOrganizationId": {
             "type": [
               "null",
               "string"
@@ -10376,41 +11191,6 @@
             "items": {
               "$ref": "#/components/schemas/PositionDto"
             }
-          }
-        }
-      },
-      "OrganizationUnitPositionAllocationDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "organizationUnitReferenceId": {
-            "type": "string"
-          },
-          "position": {
-            "$ref": "#/components/schemas/PositionDto"
-          },
-          "headCount": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "null",
-              "integer",
-              "string"
-            ],
-            "format": "int32"
-          },
-          "effectiveFrom": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "effectiveTo": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "date-time"
           }
         }
       },
@@ -11022,6 +11802,116 @@
           "Yearly"
         ]
       },
+      "PositionAllocationDto": {
+        "type": "object",
+        "properties": {
+          "referenceId": {
+            "type": "string"
+          },
+          "position": {
+            "$ref": "#/components/schemas/PositionDto"
+          },
+          "headCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "effectiveFrom": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "effectiveTo": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "PositionAssignmentDto": {
+        "type": "object",
+        "properties": {
+          "ref": {
+            "type": "string"
+          },
+          "managerRef": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "organizationUnitRef": {
+            "type": "string"
+          },
+          "positionRef": {
+            "type": "string"
+          },
+          "positionTier": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "isPrimary": {
+            "type": "boolean"
+          },
+          "effectiveFrom": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "effectiveTo": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "createdOnUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "createdBy": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "lastModifiedOnUtc": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "lastModifiedBy": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "isDeleted": {
+            "type": "boolean"
+          },
+          "deletedOnUtc": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "deletedBy": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
       "PositionDto": {
         "type": "object",
         "properties": {
@@ -11033,6 +11923,12 @@
           },
           "code": {
             "type": "string"
+          },
+          "positionTiers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PositionTier"
+            }
           },
           "description": {
             "type": [
@@ -11074,6 +11970,25 @@
             "format": "date-time"
           },
           "deletedBy": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "PositionTier": {
+        "type": "object",
+        "properties": {
+          "tier": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "key": {
             "type": [
               "null",
               "string"
@@ -11920,6 +12835,29 @@
           }
         }
       },
+      "TerminateEmploymentCommand": {
+        "required": [
+          "employeeRef",
+          "effectiveDate",
+          "note"
+        ],
+        "type": "object",
+        "properties": {
+          "employeeRef": {
+            "type": "string"
+          },
+          "effectiveDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "note": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
       "TicketPriority": {
         "enum": [
           "Low",
@@ -12095,6 +13033,94 @@
           },
           "isPrivate": {
             "type": "boolean"
+          }
+        }
+      },
+      "UpdateEmployeeInfoCommand": {
+        "required": [
+          "employeeRef",
+          "title",
+          "firstName",
+          "middleName",
+          "lastName",
+          "titleEn",
+          "firstNameEn",
+          "middleNameEn",
+          "lastNameEn",
+          "address",
+          "email"
+        ],
+        "type": "object",
+        "properties": {
+          "employeeRef": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "firstName": {
+            "type": "string"
+          },
+          "middleName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "lastName": {
+            "type": "string"
+          },
+          "titleEn": {
+            "type": "string"
+          },
+          "firstNameEn": {
+            "type": "string"
+          },
+          "middleNameEn": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "lastNameEn": {
+            "type": "string"
+          },
+          "address": {
+            "$ref": "#/components/schemas/Address"
+          },
+          "email": {
+            "type": "string"
+          }
+        }
+      },
+      "UpdateEmploymentCommand": {
+        "required": [
+          "employeeRef",
+          "type",
+          "status",
+          "note",
+          "effectiveFrom"
+        ],
+        "type": "object",
+        "properties": {
+          "employeeRef": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "note": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "effectiveFrom": {
+            "type": "string",
+            "format": "date-time"
           }
         }
       },
@@ -12705,7 +13731,13 @@
   },
   "tags": [
     {
+      "name": "HumanResource"
+    },
+    {
       "name": "Organizations"
+    },
+    {
+      "name": "lookups"
     },
     {
       "name": "Identity"
