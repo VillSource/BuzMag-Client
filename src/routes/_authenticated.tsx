@@ -3,9 +3,10 @@ import { createFileRoute, redirect, Outlet } from '@tanstack/react-router'
 
 export const Route = createFileRoute('/_authenticated')({
   beforeLoad: async ({ location }) => {
-    const isAuthenticated = !!tokenStore.getRefreshToken()
+    const validToken = await tokenStore.ensureAccessToken()
 
-    if (!isAuthenticated) {
+    if (!validToken) {
+      tokenStore.clear()
       throw redirect({
         to: '/login',
         search: {

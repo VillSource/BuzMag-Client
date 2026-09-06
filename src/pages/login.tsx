@@ -92,7 +92,12 @@ export default function LoginPage() {
       {
         onSuccess: (data) => {
           // Store the JWT pair — refresh token persists, access token lives in state.
-          tokenStore.setTokens(data.accessToken, data.refreshToken);
+          tokenStore.setTokens(
+            data.accessToken,
+            data.refreshToken,
+            data.refreshTokenExpiresAt,
+            data.accessTokenExpiresAt,
+          );
           void navigate({ to: redirect });
         },
         onError: (err) => {

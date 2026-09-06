@@ -9,7 +9,7 @@ export const Route = createFileRoute('/login')({
     }
   },
   beforeLoad: ({ search }) => {
-    if (!!tokenStore.getRefreshToken()) {
+    if (tokenStore.isRefreshTokenValid()) {
       throw redirect({ to: search.redirect })
     }
   },
