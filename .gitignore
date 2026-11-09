@@ -10,3 +10,9 @@ dist
 .chrome-profile*/
 .chrome-cdp/
 shots/
+
+# Obsidian runtime state (keep app.json/appearance.json)
+.obsidian/workspace.json
+.obsidian/workspace-mobile.json
+.obsidian/cache
+.obsidian/plugins/

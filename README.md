@@ -179,3 +179,67 @@ functional.mjs (URL/memory/history assertions), capture.mjs and verify-productio
 More states (dark theme, tenant branding, CLI palette, impersonation, mobile sheets) are in
 [docs/screenshots](docs/screenshots).
 
+
+
+## AI agent skill
+
+This repository ships a portable [Agent Skills](https://agentskills.io) package so an AI can
+understand BuzMag without scanning the whole project.
+
+### Canonical skill
+
+- `skills/buzmag-project/DIGEST.md` — fast path (~1.5k tokens): mental model, invariants,
+  routing, workflow, definition of done
+- `skills/buzmag-project/SKILL.md` — full skill: rationale, detailed workflow, guardrails
+- `skills/buzmag-project/references/`
+  - `repo-map.md` — file responsibilities, registries, modules, change impact
+  - `contracts-and-state.md` — bootstrap, contracts, query keys, stores, URL policy, access, theme
+  - `recipes.md` — add module/page/widget/URL state/permission/theme/SSE/draft/action
+  - `verification.md` — commands, viewport checks, CDP scripts, troubleshooting
+
+### Adapters
+
+| Runtime | Entry point | How it uses the skill |
+| :--- | :--- | :--- |
+| Claude Code | `.claude/skills/buzmag-project/SKILL.md` | Auto-discovered; adapter reads the digest first, then the full skill when needed. Invoke `/buzmag-project` or let it activate. |
+| OpenAI Codex / AGENTS.md tools | `AGENTS.md` | Always-on instructions; points to the canonical skill. Copy the skill to `~/.codex/skills/buzmag-project` if you want it listed as a Codex skill. |
+| ChatGPT Projects | `AGENTS.md` / `DIGEST.md` / `SKILL.md` | Paste or upload as project instructions; the routing table limits reading. |
+| GitHub Copilot | `.github/copilot-instructions.md` | Thin shim pointing at the skill and core rules. |
+| Obsidian | `BuzMag.md` | Open the repository root as a vault; start at the hub note. |
+| DSH and other Agent Skills tools | `.agents/skills/buzmag-project/` | Discovery adapter; the canonical skill is visible at `skills/buzmag-project/`. |
+
+### Using it
+
+Start a task with:
+
+> Use the BuzMag project skill. Do not scan the repository.
+
+The skill routes the agent to only the reference and source files needed for the task, then enforces
+the invariants (clean URLs, data-driven nav, module isolation, replace/push, tenancy, access,
+theme/density, responsive twins) and the verification checklist.
+
+Default agent path: `AGENTS.md` (always-on) → `DIGEST.md` (fast path) → only the routed files.
+The full skill and references load only for deep work. `npm run skill:check` reports the token
+budgets and fails on regressions.
+
+### Maintenance
+
+- Edit `DIGEST.md`, the canonical `SKILL.md` and its references; adapters only route.
+- Keep `name: buzmag-project` identical to the directory name.
+- Keep the description trigger-oriented; it controls when the skill activates.
+- Run `npm run skill:check` after edits; it also enforces the context budgets.
+- The skill is documentation only; deleting it does not affect the application build.
+
+
+
+## Obsidian vault
+
+The repository is a ready-to-open Obsidian vault. Open the repo root, start at
+[BuzMag.md](BuzMag.md), and use the graph or hub links to reach the architecture, skill references,
+recipes, verification and screenshots.
+
+- `.obsidian/app.json` uses Markdown links (portable outside Obsidian) and excludes
+  `node_modules`, `dist`, `shots` and local tooling.
+- Hidden adapters (`.agents`, `.claude`, `.github`) are intentionally invisible to Obsidian.
+- The canonical skill is visible under `skills/buzmag-project/`.
+- Setup details and editing rules: [docs/OBSIDIAN.md](docs/OBSIDIAN.md).
