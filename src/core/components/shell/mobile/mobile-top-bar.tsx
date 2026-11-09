@@ -36,14 +36,15 @@ export function MobileTopBar() {
   const title = section?.title ?? menu?.title ?? module?.title ?? 'BuzMag';
 
   return (
-    <header className="flex h-14 shrink-0 items-center gap-1.5 border-b border-border bg-card/90 px-2.5 backdrop-blur lg:hidden">
+    <header className="flex h-14 shrink-0 items-center justify-between gap-1.5 border-b border-border bg-card/90 px-2.5 backdrop-blur lg:hidden">
+      <div className="flex items-center min-w-0 gap-2">
       <ShellLogo compact className="mx-1" />
       {module && visible ? (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <button
               type="button"
-              className="flex min-w-0 flex-1 items-center gap-1 rounded-lg px-1 py-1 text-left transition-colors hover:bg-muted"
+              className="flex min-w-0 flex-1 items-center gap-4 rounded-lg px-1 py-1 text-left transition-colors hover:bg-muted"
             >
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-[13px] font-semibold leading-tight text-foreground">{title}</span>
@@ -80,6 +81,7 @@ export function MobileTopBar() {
       ) : (
         <span className="min-w-0 flex-1 truncate text-sm font-semibold">BuzMag</span>
       )}
+      </div>
 
       <div className="flex shrink-0 items-center gap-0.5">
         <Button variant="ghost" size="icon-sm" aria-label={t('shell.searchMobile')} onClick={openCommand}>
