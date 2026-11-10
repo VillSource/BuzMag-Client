@@ -43,8 +43,8 @@ function RailItem({
             className={cn(
               'group relative grid size-10 place-items-center rounded-lg transition-colors',
               active
-                ? 'bg-white/12 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]'
-                : 'text-rail-foreground hover:bg-white/8 hover:text-white',
+                ? 'bg-primary/12 text-rail-active shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]'
+                : 'text-rail-foreground hover:bg-white/8 hover:text-rail-active',
             )}
           >
             {active ? (
@@ -78,7 +78,7 @@ function MoreModules({ modules }: { modules: ModuleDefinition[] }) {
             <button
               type="button"
               aria-label={t('shell.moreModules')}
-              className="grid size-10 place-items-center rounded-lg text-rail-foreground transition-colors hover:bg-white/8 hover:text-white data-[state=open]:bg-white/10 data-[state=open]:text-white"
+              className="grid size-10 place-items-center rounded-lg text-rail-foreground transition-colors data-[state=open]:bg-white/10 data-[state=open]:text-white"
             >
               <MoreHorizontal className="size-5" />
             </button>
@@ -134,7 +134,7 @@ export function MiniRail() {
   }, [moduleId, activeModuleId]);
 
   return (
-    <aside className="relative hidden w-16 shrink-0 flex-col border-r border-white/8 bg-rail rail-gradient lg:flex">
+    <aside className="relative hidden w-16 shrink-0 flex-col bg-rail rail-gradient lg:flex">
       <div className="flex h-14 w-16 shrink-0 items-center justify-center border-b border-white/8">
         <ShellLogo />
       </div>
@@ -177,7 +177,7 @@ export function MiniRail() {
               size="icon-sm"
               aria-label={t('shell.theme')}
               onClick={() => setMode(mode === 'dark' ? 'light' : 'dark')}
-              className="text-rail-foreground hover:bg-white/10 hover:text-white"
+              className="text-rail-foreground hover:bg-rail-foreground/8 hover:text-rail-foreground"
             >
               {mode === 'dark' ? <Sun /> : <Moon />}
             </Button>

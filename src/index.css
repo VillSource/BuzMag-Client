@@ -5,7 +5,7 @@
 :root {
   color-scheme: light;
 
-  --background: #f5f7fb;
+  --background: #ffffff;
   --foreground: #0b1220;
   --card: #ffffff;
   --card-foreground: #0b1220;
@@ -28,8 +28,9 @@
   --input: #e3e8f0;
   --ring: #6366f1;
 
-  --rail: #0b1120;
-  --rail-foreground: #aeb9d0;
+  --rail: #ffffff;
+  --rail-foreground: #000000;
+  --rail-active: #000000;
   --sidebar: #ffffff;
 
   --chart-1: #6366f1;
@@ -67,9 +68,10 @@
   --input: #1b2436;
   --ring: #818cf8;
 
-  --rail: #05080f;
+  --rail: #020202;
   --rail-foreground: #9aa8c2;
-  --sidebar: #0a0f1a;
+  --rail-active: #9aa8c2;
+  --sidebar: #070a12;
 
   --chart-1: #818cf8;
   --chart-2: #38bdf8;
@@ -103,6 +105,7 @@
   --color-ring: var(--ring);
   --color-rail: var(--rail);
   --color-rail-foreground: var(--rail-foreground);
+  --color-rail-active: var(--rail-active);
   --color-sidebar: var(--sidebar);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
@@ -254,9 +257,11 @@
 }
 
 @utility rail-gradient {
-  background:
+  /* disable gradient */
+  /* background:
     radial-gradient(140% 60% at 50% 0%, color-mix(in oklab, var(--primary) 26%, transparent), transparent 70%),
-    linear-gradient(180deg, var(--rail) 0%, color-mix(in oklab, var(--rail) 92%, #000) 100%);
+    linear-gradient(180deg, var(--rail) 0%, color-mix(in oklab, var(--rail) 92%, #000) 100%); */
+    background: var(--rail)
 }
 
 @media (prefers-reduced-motion: reduce) {

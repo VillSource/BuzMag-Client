@@ -51,7 +51,7 @@ export function AppShell() {
   }, [locationKey]);
 
   return (
-    <div className="flex h-dvh flex-col overflow-hidden bg-background text-foreground">
+    <div className="flex h-dvh flex-col overflow-hidde text-foreground">
       <a
         href="#buzmag-workspace"
         className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[80] focus:rounded-md focus:bg-card focus:px-3 focus:py-2 focus:text-sm focus:shadow-float"
@@ -62,9 +62,9 @@ export function AppShell() {
       <ImpersonationBanner />
       <FetchIndicator />
 
-      <div className="flex min-h-0 flex-1">
+      <div className="flex min-h-0 flex-1 bg-rail">
         <MiniRail />
-        <div className="flex min-w-0 flex-1 flex-col">
+        <div className="flex min-w-0 flex-1 flex-col z-0 bg-background shadow-lg  border rounded-l-xl overflow-hidden">
           <DesktopTopBar />
           <MobileTopBar />
           <div className="flex min-h-0 flex-1">
