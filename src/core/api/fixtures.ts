@@ -401,6 +401,55 @@ const MODULE_BLUEPRINT: Record<string, LModule> = {
       },
     ],
   },
+  workflows: {
+    id: 'workflows',
+    code: 'workflows',
+    title: { en: 'Workflows', th: 'เวิร์กโฟลว์' },
+    icon: 'Workflow',
+    defaultPath: '/workflows/definitions',
+    sections: [
+      {
+        id: 'common',
+        title: { en: 'Common', th: 'ทั่วไป' },
+        items: [
+          {
+            id: 'definitions',
+            title: { en: 'Definitions', th: 'คำนิยาม' },
+            path: '/workflows/definitions',
+            icon: 'GitBranch',
+            description: 'Author, version and publish the workflow definitions.',
+          },
+          {
+            id: 'running',
+            title: { en: 'Running', th: 'กำลังทำงาน' },
+            path: '/workflows/running',
+            icon: 'CirclePlay',
+            description: 'Monitor live workflow instances, stages and bottlenecks.',
+          },
+        ],
+      },
+      {
+        id: 'admin',
+        title: { en: 'Admin', th: 'ผู้ดูแลระบบ' },
+        items: [
+          {
+            id: 'labels',
+            title: { en: 'Labels', th: 'ป้ายกำกับ' },
+            path: '/workflows/labels',
+            icon: 'Tags',
+            description: 'Manage the label taxonomy applied to definitions and runs.',
+          },
+          {
+            id: 'assignment',
+            title: { en: 'Assignment', th: 'การมอบหมาย' },
+            path: '/workflows/assignment',
+            icon: 'UserCheck',
+            description: 'Route steps to the right person, team or queue.',
+          },
+        ],
+      },
+    ],
+  },
   settings: {
     id: 'settings',
     code: 'settings',
@@ -481,7 +530,7 @@ const MODULE_BLUEPRINT: Record<string, LModule> = {
 
 const MODULE_GROUPS: Record<keyof SystemModulesResponse, string[]> = {
   primary: ['dashboard', 'sales', 'accounting', 'inventory', 'hrm'],
-  pinned: ['procurement', 'analytics', 'reports'],
+  pinned: ['procurement', 'analytics', 'reports', 'workflows'],
   more: ['settings', 'admin'],
 };
 

@@ -23,6 +23,10 @@ const PAGE_REGISTRY: Record<string, LazyWorkspacePage> = {
   'accounting:invoices': lazy(() => import('@/modules/accounting/pages/invoices-page')),
   'inventory:stock': lazy(() => import('@/modules/inventory/pages/stock-page')),
   'hrm:employees': lazy(() => import('@/modules/hrm/pages/employees-page')),
+  'workflows:definitions': lazy(() => import('@/modules/workflows/pages/definitions-page')),
+  'workflows:running': lazy(() => import('@/modules/workflows/pages/running-page')),
+  'workflows:labels': lazy(() => import('@/modules/workflows/pages/labels-page')),
+  // 'workflows:assignment': lazy(() => import('@/modules/workflows/pages/assignment-page')),
 };
 
 export function resolveWorkspacePage(moduleId: string, menuId: string): WorkspacePage {

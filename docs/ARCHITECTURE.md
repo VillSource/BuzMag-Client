@@ -235,6 +235,10 @@ for drill-downs.
 - **Reference module pages.** Dashboard, invoices, stock, employees and pipeline are
   implemented; every other authorized menu renders the contract view (intentional shell
   demonstration rather than fake business logic).
+- **Workflow scaffolds.** The Workflows module ships four scaffold pages — Definitions and
+  Running under Common, Labels and Assignment under Admin. Their routes, access guards and
+  search state are live; the data layer, editors and detail drawers are intentionally left to
+  the module owner.
 - **Boundary enforcement is conventional.** src/modules/* imports only @/core/*. An
   eslint-plugin-boundaries configuration can be added when the repository adopts ESLint.
 - **Demo notifications/branding.** Tenant names, figures and notifications are realistic
@@ -256,7 +260,10 @@ Environment: Windows, Node 24, Vite 8, React 19, headless Chrome via CDP.
   - drawer push/back closes via browser Back;
   - command palette search "invoice" finds Tax Invoices;
   - Ctrl+B collapses and restores the sidebar;
-  - final URLs contain no tenant or locale segments.
+  - final URLs contain no tenant or locale segments;
+  - Workflows menus render at `/workflows/definitions`, `/workflows/running`,
+    `/workflows/labels` and `/workflows/assignment` on desktop and mobile, with no horizontal
+    overflow; `?status=` survives a reload and is shown in the page contract panel.
 - Theme checks: light, dark, and Sahara Logistics (dark + compact + amber) all applied from
   tenant data; persisted overrides survive reload.
 
