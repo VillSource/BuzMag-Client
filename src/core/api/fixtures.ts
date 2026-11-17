@@ -450,6 +450,103 @@ const MODULE_BLUEPRINT: Record<string, LModule> = {
       },
     ],
   },
+  organization: {
+    id: 'organization',
+    code: 'organization',
+    title: { en: 'Organization', th: 'โครงสร้างองค์กร' },
+    icon: 'Building2',
+    defaultPath: '/organization/legal-entities',
+    sections: [
+      {
+        id: 'common',
+        title: { en: 'Common', th: 'ทั่วไป' },
+        items: [
+          {
+            id: 'legal-entities',
+            title: { en: 'Legal Entities', th: 'นิติบุคคล' },
+            path: '/organization/legal-entities',
+            icon: 'Building2',
+            description: 'Manage tenant legal entities, profiles, and tax branches.',
+          },
+          {
+            id: 'cost-centers',
+            title: { en: 'Cost Centers', th: 'ศูนย์ต้นทุน' },
+            path: '/organization/cost-centers',
+            icon: 'Landmark',
+            description: 'Manage cost centers grouped by legal entity and function type.',
+          },
+          {
+            id: 'jobs',
+            title: { en: 'Jobs', th: 'ตำแหน่งงาน' },
+            path: '/organization/jobs',
+            icon: 'Briefcase',
+            description: 'Manage tenant jobs linked to job families and default grades.',
+          },
+          {
+            id: 'organization-units',
+            title: { en: 'Organization Units', th: 'หน่วยงาน' },
+            path: '/organization/organization-units',
+            icon: 'Network',
+            description: 'Manage organization hierarchy, managers, and default cost centers.',
+          },
+          {
+            id: 'positions',
+            title: { en: 'Positions', th: 'ตำแหน่ง' },
+            path: '/organization/positions',
+            icon: 'UserCheck',
+            description: 'Manage positions, reporting lines, and headcount.',
+          },
+        ],
+      },
+      {
+        id: 'delegations-rule',
+        title: { en: 'Delegations Rule', th: 'กฎการมอบอำนาจ' },
+        items: [
+          {
+            id: 'position-delegations',
+            title: { en: 'Position Delegations', th: 'การมอบอำนาจตำแหน่ง' },
+            path: '/organization/position-delegations',
+            icon: 'ArrowLeftRight',
+            description: 'Manage approval and authority delegations between positions.',
+          },
+        ],
+      },
+      {
+        id: 'definition',
+        title: { en: 'Definition', th: 'การกำหนดค่า' },
+        items: [
+          {
+            id: 'unit-types',
+            title: { en: 'Organization Unit Types', th: 'ประเภทหน่วยงาน' },
+            path: '/organization/unit-types',
+            icon: 'Layers',
+            description: 'Define organization unit types and hierarchy levels.',
+          },
+          {
+            id: 'job-grades',
+            title: { en: 'Job Grades', th: 'ระดับงาน' },
+            path: '/organization/job-grades',
+            icon: 'Award',
+            description: 'Define job grades, rank orders, and level categories.',
+          },
+          {
+            id: 'job-families',
+            title: { en: 'Job Families', th: 'กลุ่มงาน' },
+            path: '/organization/job-families',
+            icon: 'FolderTree',
+            description: 'Define job family categories used across jobs.',
+          },
+          {
+            id: 'document-types',
+            title: { en: 'Document Types', th: 'ประเภทเอกสาร' },
+            path: '/organization/document-types',
+            icon: 'FileText',
+            description: 'Reference list of document types for delegation scopes.',
+          },
+        ],
+      },
+    ],
+  },
   settings: {
     id: 'settings',
     code: 'settings',
@@ -530,7 +627,7 @@ const MODULE_BLUEPRINT: Record<string, LModule> = {
 
 const MODULE_GROUPS: Record<keyof SystemModulesResponse, string[]> = {
   primary: ['dashboard', 'sales', 'accounting', 'inventory', 'hrm'],
-  pinned: ['procurement', 'analytics', 'reports', 'workflows'],
+  pinned: ['organization', 'procurement', 'analytics', 'reports', 'workflows'],
   more: ['settings', 'admin'],
 };
 

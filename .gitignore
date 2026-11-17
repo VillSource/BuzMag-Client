@@ -16,3 +16,32 @@ shots/
 .obsidian/workspace-mobile.json
 .obsidian/cache
 .obsidian/plugins/
+
+# 1. Dependencies & Lockfiles (ตัวกิน Token อันดับ 1)
+node_modules/
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+bun.lockb
+
+# 2. ไฟล์ Build และ Cache ของ Vite / TypeScript
+dist/
+dist-ssr/
+.vite/
+*.tsbuildinfo
+*.local
+
+# 3. ไฟล์ Minified และ Source Maps (ยาวบรรทัดเดียว กินเป็นแสน Token)
+*.min.js
+*.min.css
+*.bundle.js
+*.chunk.js
+*.map
+
+# 4. ไฟล์ Test Coverage และ Logs
+coverage/
+.nyc_output/
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*

@@ -60,12 +60,12 @@ export function Panel({ title, description, actions, children, className, bodyCl
   return (
     <section className={cn('overflow-hidden rounded-xl border border-border/80 bg-card shadow-soft', className)}>
       {title || actions ? (
-        <div className="flex items-start justify-between gap-3 border-b border-border/70 px-4 py-3">
+        <div className="flex flex-col gap-3 border-b border-border/70 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0">
             {title ? <h2 className="text-sm font-semibold tracking-tight text-foreground">{title}</h2> : null}
             {description ? <p className="mt-0.5 text-xs text-muted-foreground">{description}</p> : null}
           </div>
-          {actions ? <div className="flex shrink-0 items-center gap-1.5">{actions}</div> : null}
+          {actions ? <div className="flex w-full shrink-0 flex-wrap items-center gap-1.5 sm:w-auto">{actions}</div> : null}
         </div>
       ) : null}
       <div className={cn('p-4', bodyClassName)}>{children}</div>

@@ -13,9 +13,22 @@ export interface WorkspaceSearch {
   inspectId?: string;
   status?: string;
   period?: string;
+  legalEntityRefId?: string;
+  orgUnitRefId?: string;
+  action?: string;
 }
 
-const SEARCH_KEYS = ['section', 'tab', 'q', 'inspectId', 'status', 'period'] as const;
+const SEARCH_KEYS = [
+  'section',
+  'tab',
+  'q',
+  'inspectId',
+  'status',
+  'period',
+  'legalEntityRefId',
+  'orgUnitRefId',
+  'action',
+] as const;
 
 export function normalizeWorkspaceSearch(input: Record<string, unknown>): WorkspaceSearch {
   const result: WorkspaceSearch = {};

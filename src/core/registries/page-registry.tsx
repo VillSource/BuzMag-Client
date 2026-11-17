@@ -26,6 +26,16 @@ const PAGE_REGISTRY: Record<string, LazyWorkspacePage> = {
   'workflows:definitions': lazy(() => import('@/modules/workflows/pages/definitions-page')),
   'workflows:running': lazy(() => import('@/modules/workflows/pages/running-page')),
   'workflows:labels': lazy(() => import('@/modules/workflows/pages/labels-page')),
+  'organization:legal-entities': lazy(() => import('@/modules/organization/pages/legal-entities-page')),
+  'organization:cost-centers': lazy(() => import('@/modules/organization/pages/cost-centers-page')),
+  'organization:jobs': lazy(() => import('@/modules/organization/pages/jobs-page')),
+  'organization:organization-units': lazy(() => import('@/modules/organization/pages/organization-units-page')),
+  'organization:positions': lazy(() => import('@/modules/organization/pages/positions-page')),
+  'organization:position-delegations': lazy(() => import('@/modules/organization/pages/position-delegations-page')),
+  'organization:unit-types': lazy(() => import('@/modules/organization/pages/unit-types-page')),
+  'organization:job-grades': lazy(() => import('@/modules/organization/pages/job-grades-page')),
+  'organization:job-families': lazy(() => import('@/modules/organization/pages/job-families-page')),
+  'organization:document-types': lazy(() => import('@/modules/organization/pages/document-types-page')),
   // 'workflows:assignment': lazy(() => import('@/modules/workflows/pages/assignment-page')),
 };
 

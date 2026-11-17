@@ -9,7 +9,13 @@
     "build": "tsc --noEmit && vite build --configLoader native",
     "typecheck": "tsc --noEmit",
     "preview": "vite preview --configLoader native --port 4173",
-    "skill:check": "node scripts/check-skill.mjs"
+    "skill:check": "node scripts/check-skill.mjs",
+    "api:generate": "kubb generate"
+  },
+  "pnpm": {
+    "ignoredBuiltDependencies": [
+      "es5-ext"
+    ]
   },
   "dependencies": {
     "@casl/ability": "^7.1.1",
@@ -29,6 +35,7 @@
     "@radix-ui/react-tooltip": "^1.4.1",
     "@tanstack/react-query": "^5.107.1",
     "@tanstack/react-router": "^1.170.46",
+    "@tanstack/react-table": "^8.21.2",
     "axios": "^1.21.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
@@ -45,14 +52,24 @@
     "react-oidc-context": "^3.3.1",
     "sonner": "^2.0.8",
     "tailwind-merge": "^3.7.0",
+    "zod": "^4.6.7",
     "zustand": "^5.1.0"
   },
   "devDependencies": {
+    "@kubb/adapter-oas": "^5.20.2",
+    "@kubb/cli": "^5.20.2",
+    "@kubb/core": "^5.20.2",
+    "@kubb/plugin-client": "^6.0.4",
+    "@kubb/plugin-oas": "^4.39.3",
+    "@kubb/plugin-react-query": "^5.10.4",
+    "@kubb/plugin-ts": "^5.5.4",
+    "@kubb/plugin-zod": "^5.9.4",
     "@tailwindcss/vite": "^4.3.5",
     "@types/node": "^26.6.6",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.2.1",
+    "kubb": "^5.20.2",
     "tailwindcss": "^4.3.5",
     "typescript": "^7.0.2",
     "vite": "^8.3.6"
