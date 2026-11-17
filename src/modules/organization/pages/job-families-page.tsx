@@ -34,12 +34,15 @@ import {
   ConfirmActionDialog,
   emptyToNull,
   FormField,
+  OrgCopyLinkButton,
+  OrgDraftStatusBar,
   validateWithZod,
 } from '@/modules/organization/components/org-form-helpers';
+import { useOrgAutoDraft } from '@/modules/organization/hooks/use-org-draft-form';
+import { useOrgModulePage } from '@/modules/organization/hooks/use-org-module-state';
 import {
   scopedQueryOptions,
   useOrgInvalidate,
-  useOrgScope,
 } from '@/modules/organization/hooks/use-org-query';
 
 interface JobFamilyFormState {
@@ -58,14 +61,25 @@ const INITIAL_FORM: JobFamilyFormState = {
   isActive: true,
 };
 
-export default function JobFamiliesPage({ module, menu }: WorkspacePageProps) {
-  const scope = useOrgScope();
+export default function JobFamiliesPage({ module, menu, sectionId, search }: WorkspacePageProps) {
   const invalidate = useOrgInvalidate();
+  const {
+    scope,
+    eyebrow,
+    sectionTitle,
+    copyDeepLink,
+    updateSearch,
+    applyFilterPatch,
+    pageNumber,
+    setPageNumber,
+    pageSize,
+    setPageSize,
+    keyword,
+    setKeyword,
+  } = useOrgModulePage({ module, menu, sectionId, search, defaultPageSize: 15 });
 
-  const [pageNumber, setPageNumber] = useState(1);
-  const [pageSize, setPageSize] = useState(15);
-  const [keyword, setKeyword] = useState('');
-  const [activeFilter, setActiveFilter] = useState<'all' | 'active' | 'inactive'>('all');
+  const activeFilter: 'all' | 'active' | 'inactive' =
+    search.status === 'active' || search.status === 'inactive' ? search.status : 'all';
 
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingRefId, setEditingRefId] = useState<string | null>(null);
@@ -80,7 +94,7 @@ export default function JobFamiliesPage({ module, menu }: WorkspacePageProps) {
         query: {
           PageNumber: pageNumber,
           PageSize: clampGridPageSize(pageSize),
-          Keyword: keyword.trim() || undefined,
+          Keyword: (search.q ?? '').trim() || undefined,
           IsActive: activeFilter === 'all' ? undefined : activeFilter === 'active',
         },
       }),
@@ -95,23 +109,45 @@ export default function JobFamiliesPage({ module, menu }: WorkspacePageProps) {
     enabled: Boolean(editingRefId && dialogOpen),
   });
 
-  useEffect(() => {
-    if (!dialogOpen || !editingRefId || !editDetailQuery.data) return;
-    if (editDetailQuery.data.refId !== editingRefId) return;
+  const serverEditValues = useMemo<JobFamilyFormState | null>(() => {
     const d = editDetailQuery.data;
-    setForm({
+    if (!editingRefId || !d || d.refId !== editingRefId) return null;
+    return {
       code: d.code,
       name: d.name,
       intlName: d.intlName,
       description: d.description ?? '',
       isActive: d.isActive,
-    });
-  }, [dialogOpen, editingRefId, editDetailQuery.data]);
+    };
+  }, [editingRefId, editDetailQuery.data]);
+
+  const draft = useOrgAutoDraft<JobFamilyFormState>({
+    draftKey: 'job-family',
+    open: dialogOpen,
+    editingRefId,
+    values: form,
+    setValues: setForm,
+    initialCreateValues: INITIAL_FORM,
+    serverEditValues,
+    toastDescription: 'Unsaved job family draft restored from IndexedDB.',
+  });
+
+  useEffect(() => {
+    if (search.action !== 'create') return;
+    if (editingRefId !== null) {
+      setEditingRefId(null);
+      setForm(INITIAL_FORM);
+    }
+    setErrors({});
+    setDialogOpen(true);
+    updateSearch({ action: undefined }, true);
+  }, [search.action, editingRefId, updateSearch]);
 
   const createMutation = useMutation({
     ...createJobFamilyMutationOptions(),
     onSuccess: () => {
       toast.success('Job family created');
+      draft.clearAfterSubmit();
       setDialogOpen(false);
       void invalidate('/api/v1/organizations/job-families');
     },
@@ -122,6 +158,7 @@ export default function JobFamiliesPage({ module, menu }: WorkspacePageProps) {
     ...updateJobFamilyMutationOptions(),
     onSuccess: () => {
       toast.success('Job family updated');
+      draft.clearAfterSubmit();
       setDialogOpen(false);
       void invalidate('/api/v1/organizations/job-families');
     },
@@ -157,8 +194,10 @@ export default function JobFamiliesPage({ module, menu }: WorkspacePageProps) {
   });
 
   const openCreate = () => {
-    setEditingRefId(null);
-    setForm(INITIAL_FORM);
+    if (editingRefId !== null) {
+      setEditingRefId(null);
+      setForm(INITIAL_FORM);
+    }
     setErrors({});
     setDialogOpen(true);
   };
@@ -302,10 +341,7 @@ export default function JobFamiliesPage({ module, menu }: WorkspacePageProps) {
         id: 'status',
         label: 'status',
         value: activeFilter === 'all' ? '' : activeFilter,
-        onChange: (val) => {
-          setActiveFilter((val || 'all') as 'all' | 'active' | 'inactive');
-          setPageNumber(1);
-        },
+        onChange: (val) => applyFilterPatch({ status: val || undefined }),
         options: [
           { label: 'Active', value: 'active' },
           { label: 'Inactive', value: 'inactive' },
@@ -313,27 +349,40 @@ export default function JobFamiliesPage({ module, menu }: WorkspacePageProps) {
         className: 'sm:w-32',
       },
     ],
-    [activeFilter],
+    [activeFilter, applyFilterPatch],
   );
 
   return (
     <PageShell>
       <PageHeader
-        eyebrow={`${module.title} · Definition`}
+        eyebrow={eyebrow}
         title={menu.title}
         description="Define job family categories used to organize jobs across the tenant."
         meta={
-          <Badge variant="outline" className="normal-case tracking-normal tabular">
-            {String(listQuery.data?.totalCount ?? items.length)} families
-          </Badge>
+          <>
+            <Badge variant="outline" className="normal-case tracking-normal tabular">
+              {String(listQuery.data?.totalCount ?? items.length)} families
+            </Badge>
+            <Badge variant="secondary" className="normal-case tracking-normal">
+              {sectionTitle}
+            </Badge>
+            {draft.hasCreateDraft ? (
+              <Badge variant="info" className="normal-case tracking-normal">
+                Saved draft
+              </Badge>
+            ) : null}
+          </>
         }
         actions={
-          <Can I="create" a="JobFamily">
-            <Button size="sm" onClick={openCreate}>
-              <Plus className="size-3.5" />
-              New Job Family
-            </Button>
-          </Can>
+          <>
+            <OrgCopyLinkButton onClick={copyDeepLink} />
+            <Can I="create" a="JobFamily">
+              <Button size="sm" onClick={openCreate}>
+                <Plus className="size-3.5" />
+                New Job Family
+              </Button>
+            </Can>
+          </>
         }
       />
 
@@ -343,10 +392,7 @@ export default function JobFamiliesPage({ module, menu }: WorkspacePageProps) {
           columns={columns}
           search={{
             value: keyword,
-            onChange: (val) => {
-              setKeyword(val);
-              setPageNumber(1);
-            },
+            onChange: setKeyword,
             placeholder: 'Search code or name…',
           }}
           filters={tableFilters}
@@ -424,6 +470,8 @@ export default function JobFamiliesPage({ module, menu }: WorkspacePageProps) {
                 />
               </div>
             ) : null}
+
+            <OrgDraftStatusBar draft={draft} />
 
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => setDialogOpen(false)}>

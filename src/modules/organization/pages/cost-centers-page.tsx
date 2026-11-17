@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Can } from '@casl/react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { type ColumnDef, type GroupingState } from '@tanstack/react-table';
@@ -44,13 +44,15 @@ import {
   ConfirmActionDialog,
   emptyToNull,
   FormField,
+  OrgCopyLinkButton,
+  OrgDraftStatusBar,
   validateWithZod,
 } from '@/modules/organization/components/org-form-helpers';
+import { useOrgAutoDraft } from '@/modules/organization/hooks/use-org-draft-form';
+import { useOrgModulePage } from '@/modules/organization/hooks/use-org-module-state';
 import {
   scopedQueryOptions,
   useOrgInvalidate,
-  useOrgScope,
-  useOrgSearchNav,
 } from '@/modules/organization/hooks/use-org-query';
 
 interface CostCenterFormState {
@@ -85,17 +87,29 @@ const EMPTY_ITEMS: CostCenterSummaryResponse[] = [];
 const EMPTY_FUNCTION_TYPES: CostCenterFunctionTypeResponse[] = [];
 const EMPTY_GROUPING: GroupingState = [];
 
-export default function CostCentersPage({ module, menu, search }: WorkspacePageProps) {
-  const scope = useOrgScope();
+export default function CostCentersPage({ module, menu, sectionId, search }: WorkspacePageProps) {
   const invalidate = useOrgInvalidate();
-  const updateSearch = useOrgSearchNav(module.id, menu.id, search);
+  const {
+    scope,
+    eyebrow,
+    sectionTitle,
+    copyDeepLink,
+    updateSearch,
+    applyFilterPatch,
+    pageNumber,
+    setPageNumber,
+    pageSize,
+    setPageSize,
+    keyword,
+    setKeyword,
+  } = useOrgModulePage({ module, menu, sectionId, search, defaultPageSize: 20 });
 
-  const [pageNumber, setPageNumber] = useState(1);
-  const [pageSize, setPageSize] = useState(20);
-  const [keyword, setKeyword] = useState('');
-  const [legalEntityFilter, setLegalEntityFilter] = useState(search.legalEntityRefId ?? '');
-  const [functionFilter, setFunctionFilter] = useState('');
-  const [groupBy, setGroupBy] = useState<'none' | 'legalEntityName' | 'functionType'>('none');
+  const legalEntityFilter = search.legalEntityRefId ?? '';
+  const functionFilter = search.functionType ?? '';
+  const groupBy: 'none' | 'legalEntityName' | 'functionType' =
+    search.group === 'legalEntityName' || search.group === 'functionType'
+      ? search.group
+      : 'none';
 
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingRefId, setEditingRefId] = useState<string | null>(null);
@@ -110,7 +124,7 @@ export default function CostCentersPage({ module, menu, search }: WorkspacePageP
         query: {
           PageNumber: pageNumber,
           PageSize: clampGridPageSize(pageSize),
-          Keyword: keyword.trim() || undefined,
+          Keyword: (search.q ?? '').trim() || undefined,
           LegalEntityRefId: legalEntityFilter || undefined,
           FunctionType: functionFilter || undefined,
         },
@@ -173,11 +187,10 @@ export default function CostCentersPage({ module, menu, search }: WorkspacePageP
     enabled: Boolean(dialogOpen && form.legalEntityRefId),
   });
 
-  useEffect(() => {
-    if (!dialogOpen || !editingRefId || !editDetailQuery.data) return;
-    if (editDetailQuery.data.refId !== editingRefId) return;
+  const serverEditValues = useMemo<CostCenterFormState | null>(() => {
     const d = editDetailQuery.data;
-    setForm({
+    if (!editingRefId || !d || d.refId !== editingRefId) return null;
+    return {
       legalEntityRefId: d.legalEntityRefId,
       code: d.code,
       name: d.name,
@@ -189,16 +202,37 @@ export default function CostCentersPage({ module, menu, search }: WorkspacePageP
       description: d.description ?? '',
       isActive: d.isActive,
       isPostingBlocked: d.isPostingBlocked,
-    });
-  }, [dialogOpen, editingRefId, editDetailQuery.data]);
+    };
+  }, [editingRefId, editDetailQuery.data]);
+
+  const linkPrefillRef = useRef<{ legalEntityRefId: string } | null>(null);
+  const setFormFromDraft = useCallback((next: CostCenterFormState) => {
+    const prefill = linkPrefillRef.current;
+    if (prefill) {
+      linkPrefillRef.current = null;
+      setForm({ ...next, legalEntityRefId: prefill.legalEntityRefId });
+      return;
+    }
+    setForm(next);
+  }, []);
+
+  const draft = useOrgAutoDraft<CostCenterFormState>({
+    draftKey: 'cost-center',
+    open: dialogOpen,
+    editingRefId,
+    values: form,
+    setValues: setFormFromDraft,
+    initialCreateValues: INITIAL_FORM,
+    serverEditValues,
+    toastDescription: 'Unsaved cost center draft restored from IndexedDB.',
+  });
 
   // Support deep link from Legal Entity -> Create Cost Center
   useEffect(() => {
-    if (search.legalEntityRefId) {
-      setLegalEntityFilter(search.legalEntityRefId);
-      setPageNumber(1);
-    }
     if (search.action !== 'create') return;
+    if (search.legalEntityRefId) {
+      linkPrefillRef.current = { legalEntityRefId: search.legalEntityRefId };
+    }
     setEditingRefId(null);
     setForm({
       ...INITIAL_FORM,
@@ -214,6 +248,7 @@ export default function CostCentersPage({ module, menu, search }: WorkspacePageP
     ...createCostCenterMutationOptions(),
     onSuccess: () => {
       toast.success('Cost center created');
+      draft.clearAfterSubmit();
       setDialogOpen(false);
       void invalidate('/api/v1/organizations/cost-centers');
     },
@@ -224,6 +259,7 @@ export default function CostCentersPage({ module, menu, search }: WorkspacePageP
     ...updateCostCenterMutationOptions(),
     onSuccess: () => {
       toast.success('Cost center updated');
+      draft.clearAfterSubmit();
       setDialogOpen(false);
       void invalidate('/api/v1/organizations/cost-centers');
     },
@@ -273,12 +309,10 @@ export default function CostCentersPage({ module, menu, search }: WorkspacePageP
   });
 
   const openCreate = () => {
-    setEditingRefId(null);
-    setForm({
-      ...INITIAL_FORM,
-      legalEntityRefId: legalEntityFilter || (legalEntitiesQuery.data?.items?.[0]?.refId ?? ''),
-      functionType: functionTypesQuery.data?.[0]?.key ?? '',
-    });
+    if (editingRefId !== null) {
+      setEditingRefId(null);
+      setForm(INITIAL_FORM);
+    }
     setErrors({});
     setDialogOpen(true);
   };
@@ -500,10 +534,7 @@ export default function CostCentersPage({ module, menu, search }: WorkspacePageP
         id: 'legalEntity',
         label: 'legal entities',
         value: legalEntityFilter,
-        onChange: (val) => {
-          setLegalEntityFilter(val);
-          setPageNumber(1);
-        },
+        onChange: (val) => applyFilterPatch({ legalEntityRefId: val || undefined }),
         options: legalEntities.map((le) => ({
           label: `${le.code} · ${le.legalName}`,
           value: le.refId,
@@ -513,35 +544,45 @@ export default function CostCentersPage({ module, menu, search }: WorkspacePageP
         id: 'functionType',
         label: 'functions',
         value: functionFilter,
-        onChange: (val) => {
-          setFunctionFilter(val);
-          setPageNumber(1);
-        },
+        onChange: (val) => applyFilterPatch({ functionType: val || undefined }),
         options: functionTypes.map((ft) => ({ label: ft.displayName, value: ft.key })),
         className: 'sm:w-40',
       },
     ],
-    [legalEntityFilter, legalEntities, functionFilter, functionTypes],
+    [legalEntityFilter, legalEntities, functionFilter, functionTypes, applyFilterPatch],
   );
 
   return (
     <PageShell>
       <PageHeader
-        eyebrow={`${module.title} · Common`}
+        eyebrow={eyebrow}
         title={menu.title}
         description="Manage cost centers, posting controls, and grouping by legal entity or function type."
         meta={
-          <Badge variant="outline" className="normal-case tracking-normal tabular">
-            {String(listQuery.data?.totalCount ?? items.length)} cost centers
-          </Badge>
+          <>
+            <Badge variant="outline" className="normal-case tracking-normal tabular">
+              {String(listQuery.data?.totalCount ?? items.length)} cost centers
+            </Badge>
+            <Badge variant="secondary" className="normal-case tracking-normal">
+              {sectionTitle}
+            </Badge>
+            {draft.hasCreateDraft ? (
+              <Badge variant="info" className="normal-case tracking-normal">
+                Saved draft
+              </Badge>
+            ) : null}
+          </>
         }
         actions={
-          <Can I="create" a="CostCenter">
-            <Button size="sm" onClick={openCreate}>
-              <Plus className="size-3.5" />
-              New Cost Center
-            </Button>
-          </Can>
+          <>
+            <OrgCopyLinkButton onClick={copyDeepLink} />
+            <Can I="create" a="CostCenter">
+              <Button size="sm" onClick={openCreate}>
+                <Plus className="size-3.5" />
+                New Cost Center
+              </Button>
+            </Can>
+          </>
         }
       />
 
@@ -552,10 +593,7 @@ export default function CostCentersPage({ module, menu, search }: WorkspacePageP
           grouping={grouping}
           search={{
             value: keyword,
-            onChange: (val) => {
-              setKeyword(val);
-              setPageNumber(1);
-            },
+            onChange: setKeyword,
             placeholder: 'Search code or name…',
           }}
           filters={tableFilters}
@@ -563,9 +601,10 @@ export default function CostCentersPage({ module, menu, search }: WorkspacePageP
             <Select
               aria-label="Group cost centers"
               value={groupBy}
-              onChange={(e) =>
-                setGroupBy(e.target.value as 'none' | 'legalEntityName' | 'functionType')
-              }
+              onChange={(e) => {
+                const val = e.target.value;
+                updateSearch({ group: val === 'none' ? undefined : val }, true);
+              }}
               className="h-8 w-full text-xs sm:w-40"
             >
               <option value="none">Group: None</option>
@@ -744,6 +783,8 @@ export default function CostCentersPage({ module, menu, search }: WorkspacePageP
                 </div>
               </div>
             ) : null}
+
+            <OrgDraftStatusBar draft={draft} />
 
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => setDialogOpen(false)}>

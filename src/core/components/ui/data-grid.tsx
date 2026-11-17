@@ -96,6 +96,7 @@ export type DataGridFilter =
 export interface DataGridSearchConfig {
   value?: string;
   onChange?: (value: string) => void;
+  filterLocally?: boolean;
   placeholder?: string;
 }
 
@@ -289,6 +290,8 @@ export function DataGrid<TData>({
 
   const isServerPaged = Boolean(pagination);
   const isControlledSearch = typeof search === 'object' && typeof search.onChange === 'function';
+  const useClientGlobalFilter =
+    !isControlledSearch || Boolean((search as DataGridSearchConfig).filterLocally);
   const searchEnabled = search !== false;
   const searchPlaceholder =
     typeof search === 'object' && search.placeholder
@@ -332,7 +335,11 @@ export function DataGrid<TData>({
       expanded,
       columnVisibility,
       columnFilters,
-      globalFilter: isControlledSearch ? '' : internalGlobalFilter,
+      globalFilter: useClientGlobalFilter
+        ? isControlledSearch
+          ? searchValue
+          : internalGlobalFilter
+        : '',
       ...(isServerPaged ? {} : { pagination: clientPagination }),
     },
     groupedColumnMode: 'remove',

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Can } from '@casl/react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { type ColumnDef, type GroupingState } from '@tanstack/react-table';
@@ -39,6 +39,7 @@ import {
   Sheet,
   SheetContent,
   SheetDescription,
+  SheetFooter,
   SheetHeader,
   SheetTitle,
 } from '@/core/components/ui/sheet';
@@ -52,13 +53,15 @@ import {
   ConfirmActionDialog,
   emptyToNull,
   FormField,
+  OrgCopyLinkButton,
+  OrgDraftStatusBar,
   validateWithZod,
 } from '@/modules/organization/components/org-form-helpers';
+import { useOrgAutoDraft } from '@/modules/organization/hooks/use-org-draft-form';
+import { useOrgModulePage } from '@/modules/organization/hooks/use-org-module-state';
 import {
   scopedQueryOptions,
   useOrgInvalidate,
-  useOrgScope,
-  useOrgSearchNav,
 } from '@/modules/organization/hooks/use-org-query';
 
 interface PositionFormState {
@@ -114,17 +117,29 @@ function collectSubordinateIds(
 const EMPTY_POSITIONS: PositionSummaryResponse[] = [];
 const EMPTY_GROUPING: GroupingState = [];
 
-export default function PositionsPage({ module, menu, search }: WorkspacePageProps) {
-  const scope = useOrgScope();
+export default function PositionsPage({ module, menu, sectionId, search }: WorkspacePageProps) {
   const invalidate = useOrgInvalidate();
-  const updateSearch = useOrgSearchNav(module.id, menu.id, search);
+  const {
+    scope,
+    eyebrow,
+    sectionTitle,
+    copyDeepLink,
+    updateSearch,
+    applyFilterPatch,
+    pageNumber,
+    setPageNumber,
+    pageSize,
+    setPageSize,
+    keyword,
+    setKeyword,
+  } = useOrgModulePage({ module, menu, sectionId, search, defaultPageSize: 20 });
 
-  const [pageNumber, setPageNumber] = useState(1);
-  const [pageSize, setPageSize] = useState(20);
-  const [keyword, setKeyword] = useState('');
-  const [legalEntityFilter, setLegalEntityFilter] = useState(search.legalEntityRefId ?? '');
-  const [orgUnitFilter, setOrgUnitFilter] = useState(search.orgUnitRefId ?? '');
-  const [groupBy, setGroupBy] = useState<'none' | 'legalEntityName' | 'orgUnitRefId'>('none');
+  const legalEntityFilter = search.legalEntityRefId ?? '';
+  const orgUnitFilter = search.orgUnitRefId ?? '';
+  const groupBy: 'none' | 'legalEntityName' | 'orgUnitRefId' =
+    search.group === 'legalEntityName' || search.group === 'orgUnitRefId'
+      ? search.group
+      : 'none';
 
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingRefId, setEditingRefId] = useState<string | null>(null);
@@ -139,7 +154,7 @@ export default function PositionsPage({ module, menu, search }: WorkspacePagePro
         query: {
           PageNumber: pageNumber,
           PageSize: clampGridPageSize(pageSize),
-          Keyword: keyword.trim() || undefined,
+          Keyword: (search.q ?? '').trim() || undefined,
           LegalEntityRefId: legalEntityFilter || undefined,
           OrgUnitRefId: orgUnitFilter || undefined,
         },
@@ -220,11 +235,10 @@ export default function PositionsPage({ module, menu, search }: WorkspacePagePro
     enabled: Boolean(form.legalEntityRefId && dialogOpen),
   });
 
-  useEffect(() => {
-    if (!dialogOpen || !editingRefId || !editDetailQuery.data) return;
-    if (editDetailQuery.data.refId !== editingRefId) return;
+  const serverEditValues = useMemo<PositionFormState | null>(() => {
     const d = editDetailQuery.data;
-    setForm({
+    if (!editingRefId || !d || d.refId !== editingRefId) return null;
+    return {
       legalEntityRefId: d.legalEntityRefId,
       orgUnitRefId: d.orgUnitRefId ?? '',
       jobRefId: d.job.refId,
@@ -238,20 +252,44 @@ export default function PositionsPage({ module, menu, search }: WorkspacePagePro
       isLeadership: d.isLeadership,
       isActive: d.isActive,
       description: d.description ?? '',
-    });
-  }, [dialogOpen, editingRefId, editDetailQuery.data]);
+    };
+  }, [editingRefId, editDetailQuery.data]);
+
+  const linkPrefillRef = useRef<{ legalEntityRefId?: string; orgUnitRefId?: string } | null>(null);
+  const setFormFromDraft = useCallback((next: PositionFormState) => {
+    const prefill = linkPrefillRef.current;
+    if (prefill) {
+      linkPrefillRef.current = null;
+      setForm({
+        ...next,
+        ...(prefill.legalEntityRefId ? { legalEntityRefId: prefill.legalEntityRefId } : {}),
+        ...(prefill.orgUnitRefId ? { orgUnitRefId: prefill.orgUnitRefId } : {}),
+      });
+      return;
+    }
+    setForm(next);
+  }, []);
+
+  const draft = useOrgAutoDraft<PositionFormState>({
+    draftKey: 'position',
+    open: dialogOpen,
+    editingRefId,
+    values: form,
+    setValues: setFormFromDraft,
+    initialCreateValues: INITIAL_FORM,
+    serverEditValues,
+    toastDescription: 'Unsaved position draft restored from IndexedDB.',
+  });
 
   // Deep-link from Organization Units -> Create Position in same Legal Entity & OU
   useEffect(() => {
-    if (search.legalEntityRefId) {
-      setLegalEntityFilter(search.legalEntityRefId);
-      setPageNumber(1);
-    }
-    if (search.orgUnitRefId) {
-      setOrgUnitFilter(search.orgUnitRefId);
-      setPageNumber(1);
-    }
     if (search.action !== 'create') return;
+    if (search.legalEntityRefId || search.orgUnitRefId) {
+      linkPrefillRef.current = {
+        legalEntityRefId: search.legalEntityRefId,
+        orgUnitRefId: search.orgUnitRefId,
+      };
+    }
     setEditingRefId(null);
     setForm({
       ...INITIAL_FORM,
@@ -285,6 +323,7 @@ export default function PositionsPage({ module, menu, search }: WorkspacePagePro
     ...createPositionMutationOptions(),
     onSuccess: () => {
       toast.success('Position created');
+      draft.clearAfterSubmit();
       setDialogOpen(false);
       void invalidate('/api/v1/organizations/positions');
     },
@@ -295,6 +334,7 @@ export default function PositionsPage({ module, menu, search }: WorkspacePagePro
     ...updatePositionMutationOptions(),
     onSuccess: () => {
       toast.success('Position updated');
+      draft.clearAfterSubmit();
       setDialogOpen(false);
       void invalidate('/api/v1/organizations/positions');
     },
@@ -359,13 +399,10 @@ export default function PositionsPage({ module, menu, search }: WorkspacePagePro
   }, [orgUnits]);
 
   const openCreate = () => {
-    setEditingRefId(null);
-    setForm({
-      ...INITIAL_FORM,
-      legalEntityRefId: legalEntityFilter || (legalEntitiesQuery.data?.items?.[0]?.refId ?? ''),
-      orgUnitRefId: orgUnitFilter || '',
-      jobRefId: jobsQuery.data?.[0]?.refId ?? '',
-    });
+    if (editingRefId !== null) {
+      setEditingRefId(null);
+      setForm(INITIAL_FORM);
+    }
     setErrors({});
     setDialogOpen(true);
   };
@@ -578,11 +615,11 @@ export default function PositionsPage({ module, menu, search }: WorkspacePagePro
         id: 'legalEntity',
         label: 'legal entities',
         value: legalEntityFilter,
-        onChange: (val) => {
-          setLegalEntityFilter(val);
-          setOrgUnitFilter('');
-          setPageNumber(1);
-        },
+        onChange: (val) =>
+          applyFilterPatch({
+            legalEntityRefId: val || undefined,
+            orgUnitRefId: undefined,
+          }),
         options: (legalEntities ?? []).map((le) => ({
           label: `${le.code} · ${le.legalName}`,
           value: le.refId,
@@ -593,10 +630,7 @@ export default function PositionsPage({ module, menu, search }: WorkspacePagePro
         id: 'orgUnit',
         label: 'OUs',
         value: orgUnitFilter,
-        onChange: (val) => {
-          setOrgUnitFilter(val);
-          setPageNumber(1);
-        },
+        onChange: (val) => applyFilterPatch({ orgUnitRefId: val || undefined }),
         options: orgUnits.map((ou) => ({
           label: `${ou.code} · ${ou.name}`,
           value: ou.refId,
@@ -604,27 +638,40 @@ export default function PositionsPage({ module, menu, search }: WorkspacePagePro
         className: 'sm:w-40',
       },
     ],
-    [legalEntityFilter, legalEntities, orgUnitFilter, orgUnits],
+    [legalEntityFilter, legalEntities, orgUnitFilter, orgUnits, applyFilterPatch],
   );
 
   return (
     <PageShell>
       <PageHeader
-        eyebrow={`${module.title} · Common`}
+        eyebrow={eyebrow}
         title={menu.title}
         description="Manage positions, headcount, and same-OU non-circular reporting lines."
         meta={
-          <Badge variant="outline" className="normal-case tracking-normal tabular">
-            {String(listQuery.data?.totalCount ?? items.length)} positions
-          </Badge>
+          <>
+            <Badge variant="outline" className="normal-case tracking-normal tabular">
+              {String(listQuery.data?.totalCount ?? items.length)} positions
+            </Badge>
+            <Badge variant="secondary" className="normal-case tracking-normal">
+              {sectionTitle}
+            </Badge>
+            {draft.hasCreateDraft ? (
+              <Badge variant="info" className="normal-case tracking-normal">
+                Saved draft
+              </Badge>
+            ) : null}
+          </>
         }
         actions={
-          <Can I="create" a="Position">
-            <Button size="sm" onClick={openCreate}>
-              <Plus className="size-3.5" />
-              New Position
-            </Button>
-          </Can>
+          <>
+            <OrgCopyLinkButton onClick={copyDeepLink} />
+            <Can I="create" a="Position">
+              <Button size="sm" onClick={openCreate}>
+                <Plus className="size-3.5" />
+                New Position
+              </Button>
+            </Can>
+          </>
         }
       />
 
@@ -635,10 +682,7 @@ export default function PositionsPage({ module, menu, search }: WorkspacePagePro
           grouping={grouping}
           search={{
             value: keyword,
-            onChange: (val) => {
-              setKeyword(val);
-              setPageNumber(1);
-            },
+            onChange: setKeyword,
             placeholder: 'Search code or title…',
           }}
           filters={tableFilters}
@@ -646,9 +690,10 @@ export default function PositionsPage({ module, menu, search }: WorkspacePagePro
             <Select
               aria-label="Group positions"
               value={groupBy}
-              onChange={(e) =>
-                setGroupBy(e.target.value as 'none' | 'legalEntityName' | 'orgUnitRefId')
-              }
+              onChange={(e) => {
+                const val = e.target.value;
+                updateSearch({ group: val === 'none' ? undefined : val }, true);
+              }}
               className="h-8 w-full text-xs sm:w-40"
             >
               <option value="none">Group: None</option>
@@ -855,6 +900,21 @@ export default function PositionsPage({ module, menu, search }: WorkspacePagePro
               </div>
             ) : null}
           </ScrollArea>
+          {detail ? (
+            <SheetFooter className="border-t border-border/70 px-6 py-3">
+              <div className="flex w-full items-center gap-2">
+                <OrgCopyLinkButton variant="ghost" label="Link" onClick={copyDeepLink} />
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  className="ml-auto"
+                  onClick={() => updateSearch({ inspectId: undefined }, true)}
+                >
+                  Close
+                </Button>
+              </div>
+            </SheetFooter>
+          ) : null}
         </SheetContent>
       </Sheet>
 
@@ -1037,6 +1097,8 @@ export default function PositionsPage({ module, menu, search }: WorkspacePagePro
                 </div>
               ) : null}
             </div>
+
+            <OrgDraftStatusBar draft={draft} />
 
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => setDialogOpen(false)}>

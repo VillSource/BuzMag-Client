@@ -26,10 +26,11 @@ function defaultTarget(module: ModuleDefinition): ResolvedTarget | null {
   const parsed = parseMenuPath(module.defaultPath);
   if (!parsed) return null;
   const section = module.sections.find((entry) => entry.items.some((item) => item.id === parsed.menuId));
+  const sectionId = section?.id ?? module.sections[0]?.id ?? 'default';
   return {
     menuId: parsed.menuId,
-    sectionId: section?.id ?? module.sections[0]?.id ?? 'default',
-    search: parsed.search,
+    sectionId,
+    search: { ...parsed.search, section: parsed.search.section ?? sectionId },
   };
 }
 

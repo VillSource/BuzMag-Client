@@ -15,6 +15,12 @@ export interface WorkspaceSearch {
   period?: string;
   legalEntityRefId?: string;
   orgUnitRefId?: string;
+  group?: string;
+  country?: string;
+  functionType?: string;
+  familyRefId?: string;
+  jobGradeRefId?: string;
+  module?: string;
   action?: string;
 }
 
@@ -27,6 +33,12 @@ const SEARCH_KEYS = [
   'period',
   'legalEntityRefId',
   'orgUnitRefId',
+  'group',
+  'country',
+  'functionType',
+  'familyRefId',
+  'jobGradeRefId',
+  'module',
   'action',
 ] as const;
 

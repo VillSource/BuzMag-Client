@@ -39,13 +39,16 @@ import {
   ConfirmActionDialog,
   emptyToNull,
   FormField,
+  OrgCopyLinkButton,
+  OrgDraftStatusBar,
   parseDateToUtcIso,
   validateWithZod,
 } from '@/modules/organization/components/org-form-helpers';
+import { useOrgAutoDraft } from '@/modules/organization/hooks/use-org-draft-form';
+import { useOrgModulePage } from '@/modules/organization/hooks/use-org-module-state';
 import {
   scopedQueryOptions,
   useOrgInvalidate,
-  useOrgScope,
 } from '@/modules/organization/hooks/use-org-query';
 
 interface DelegationFormState {
@@ -72,14 +75,26 @@ const INITIAL_FORM: DelegationFormState = {
 
 const EMPTY_DELEGATIONS: PositionDelegationSummaryResponse[] = [];
 
-export default function PositionDelegationsPage({ module, menu }: WorkspacePageProps) {
-  const scope = useOrgScope();
+export default function PositionDelegationsPage({ module, menu, sectionId, search }: WorkspacePageProps) {
   const invalidate = useOrgInvalidate();
+  const {
+    scope,
+    eyebrow,
+    sectionTitle,
+    copyDeepLink,
+    updateSearch,
+    applyFilterPatch,
+    pageNumber,
+    setPageNumber,
+    pageSize,
+    setPageSize,
+    keyword,
+    setKeyword,
+  } = useOrgModulePage({ module, menu, sectionId, search, defaultPageSize: 15 });
 
-  const [pageNumber, setPageNumber] = useState(1);
-  const [pageSize, setPageSize] = useState(15);
-  const [legalEntityFilter, setLegalEntityFilter] = useState('');
-  const [revokedFilter, setRevokedFilter] = useState<'all' | 'active' | 'revoked'>('all');
+  const legalEntityFilter = search.legalEntityRefId ?? '';
+  const revokedFilter: 'all' | 'active' | 'revoked' =
+    search.status === 'active' || search.status === 'revoked' ? search.status : 'all';
 
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingRefId, setEditingRefId] = useState<string | null>(null);
@@ -122,11 +137,10 @@ export default function PositionDelegationsPage({ module, menu }: WorkspacePageP
     enabled: Boolean(editingRefId && dialogOpen),
   });
 
-  useEffect(() => {
-    if (!dialogOpen || !editingRefId || !editDetailQuery.data) return;
-    if (editDetailQuery.data.refId !== editingRefId) return;
+  const serverEditValues = useMemo<DelegationFormState | null>(() => {
     const d = editDetailQuery.data;
-    setForm({
+    if (!editingRefId || !d || d.refId !== editingRefId) return null;
+    return {
       legalEntityRefId: d.legalEntityRefId,
       delegatorRefId: d.delegator.refId,
       delegateRefId: d.delegate.refId,
@@ -135,8 +149,33 @@ export default function PositionDelegationsPage({ module, menu }: WorkspacePageP
       validFrom: d.validFrom.slice(0, 10),
       validTo: d.validTo.slice(0, 10),
       reason: d.reason ?? '',
-    });
-  }, [dialogOpen, editingRefId, editDetailQuery.data]);
+    };
+  }, [editingRefId, editDetailQuery.data]);
+
+  const draft = useOrgAutoDraft<DelegationFormState>({
+    draftKey: 'position-delegation',
+    open: dialogOpen,
+    editingRefId,
+    values: form,
+    setValues: setForm,
+    initialCreateValues: INITIAL_FORM,
+    serverEditValues,
+    toastDescription: 'Unsaved delegation rule draft restored from IndexedDB.',
+  });
+
+  useEffect(() => {
+    if (search.action !== 'create') return;
+    if (editingRefId !== null) {
+      setEditingRefId(null);
+      setForm(INITIAL_FORM);
+    }
+    if (search.legalEntityRefId) {
+      setForm((f) => ({ ...f, legalEntityRefId: search.legalEntityRefId ?? f.legalEntityRefId }));
+    }
+    setErrors({});
+    setDialogOpen(true);
+    updateSearch({ action: undefined }, true);
+  }, [search.action, search.legalEntityRefId, editingRefId, updateSearch]);
 
   const positionsQuery = useQuery(
     scopedQueryOptions(
@@ -154,6 +193,7 @@ export default function PositionDelegationsPage({ module, menu }: WorkspacePageP
     ...createPositionDelegationMutationOptions(),
     onSuccess: () => {
       toast.success('Position delegation created');
+      draft.clearAfterSubmit();
       setDialogOpen(false);
       void invalidate('/api/v1/organizations/position-delegations');
     },
@@ -164,6 +204,7 @@ export default function PositionDelegationsPage({ module, menu }: WorkspacePageP
     ...updatePositionDelegationMutationOptions(),
     onSuccess: () => {
       toast.success('Position delegation updated');
+      draft.clearAfterSubmit();
       setDialogOpen(false);
       void invalidate('/api/v1/organizations/position-delegations');
     },
@@ -195,12 +236,10 @@ export default function PositionDelegationsPage({ module, menu }: WorkspacePageP
   const positions = positionsQuery.data ?? [];
 
   const openCreate = () => {
-    setEditingRefId(null);
-    setForm({
-      ...INITIAL_FORM,
-      legalEntityRefId: legalEntityFilter || (legalEntitiesQuery.data?.items?.[0]?.refId ?? ''),
-      type: delegationTypes[0]?.key ?? '',
-    });
+    if (editingRefId !== null) {
+      setEditingRefId(null);
+      setForm(INITIAL_FORM);
+    }
     setErrors({});
     setDialogOpen(true);
   };
@@ -380,10 +419,7 @@ export default function PositionDelegationsPage({ module, menu }: WorkspacePageP
         id: 'legalEntity',
         label: 'legal entities',
         value: legalEntityFilter,
-        onChange: (val) => {
-          setLegalEntityFilter(val);
-          setPageNumber(1);
-        },
+        onChange: (val) => applyFilterPatch({ legalEntityRefId: val || undefined }),
         options: (legalEntities ?? []).map((le) => ({
           label: `${le.code} · ${le.legalName}`,
           value: le.refId,
@@ -393,10 +429,7 @@ export default function PositionDelegationsPage({ module, menu }: WorkspacePageP
         id: 'status',
         label: 'status',
         value: revokedFilter === 'all' ? '' : revokedFilter,
-        onChange: (val) => {
-          setRevokedFilter((val || 'all') as 'all' | 'active' | 'revoked');
-          setPageNumber(1);
-        },
+        onChange: (val) => applyFilterPatch({ status: val || undefined }),
         options: [
           { label: 'Active', value: 'active' },
           { label: 'Revoked', value: 'revoked' },
@@ -404,27 +437,40 @@ export default function PositionDelegationsPage({ module, menu }: WorkspacePageP
         className: 'sm:w-36',
       },
     ],
-    [legalEntityFilter, legalEntities, revokedFilter],
+    [legalEntityFilter, legalEntities, revokedFilter, applyFilterPatch],
   );
 
   return (
     <PageShell>
       <PageHeader
-        eyebrow={`${module.title} · Delegations Rule`}
+        eyebrow={eyebrow}
         title={menu.title}
         description="Manage authority and approval delegations between positions with document scopes and validity windows."
         meta={
-          <Badge variant="outline" className="normal-case tracking-normal tabular">
-            {String(listQuery.data?.totalCount ?? items.length)} delegations
-          </Badge>
+          <>
+            <Badge variant="outline" className="normal-case tracking-normal tabular">
+              {String(listQuery.data?.totalCount ?? items.length)} delegations
+            </Badge>
+            <Badge variant="secondary" className="normal-case tracking-normal">
+              {sectionTitle}
+            </Badge>
+            {draft.hasCreateDraft ? (
+              <Badge variant="info" className="normal-case tracking-normal">
+                Saved draft
+              </Badge>
+            ) : null}
+          </>
         }
         actions={
-          <Can I="create" a="PositionDelegation">
-            <Button size="sm" onClick={openCreate}>
-              <Plus className="size-3.5" />
-              New Delegation
-            </Button>
-          </Can>
+          <>
+            <OrgCopyLinkButton onClick={copyDeepLink} />
+            <Can I="create" a="PositionDelegation">
+              <Button size="sm" onClick={openCreate}>
+                <Plus className="size-3.5" />
+                New Delegation
+              </Button>
+            </Can>
+          </>
         }
       />
 
@@ -432,7 +478,12 @@ export default function PositionDelegationsPage({ module, menu }: WorkspacePageP
         <OrgDataTable
           data={items}
           columns={columns}
-          search={{ placeholder: 'Filter loaded delegations…' }}
+          search={{
+            value: keyword,
+            onChange: setKeyword,
+            filterLocally: true,
+            placeholder: 'Filter loaded delegations…',
+          }}
           filters={tableFilters}
           isLoading={listQuery.isLoading}
           isError={listQuery.isError}
@@ -580,6 +631,8 @@ export default function PositionDelegationsPage({ module, menu }: WorkspacePageP
                 placeholder="Optional reason or coverage notes…"
               />
             </FormField>
+
+            <OrgDraftStatusBar draft={draft} />
 
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => setDialogOpen(false)}>

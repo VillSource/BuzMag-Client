@@ -37,6 +37,7 @@ import {
   Sheet,
   SheetContent,
   SheetDescription,
+  SheetFooter,
   SheetHeader,
   SheetTitle,
 } from '@/core/components/ui/sheet';
@@ -46,13 +47,15 @@ import {
   ConfirmActionDialog,
   emptyToNull,
   FormField,
+  OrgCopyLinkButton,
+  OrgDraftStatusBar,
   validateWithZod,
 } from '@/modules/organization/components/org-form-helpers';
+import { useOrgAutoDraft } from '@/modules/organization/hooks/use-org-draft-form';
+import { useOrgModulePage } from '@/modules/organization/hooks/use-org-module-state';
 import {
   scopedQueryOptions,
   useOrgInvalidate,
-  useOrgScope,
-  useOrgSearchNav,
 } from '@/modules/organization/hooks/use-org-query';
 
 interface LegalEntityFormState {
@@ -95,18 +98,43 @@ interface BranchFormState {
   rawAddress: string;
 }
 
+const EMPTY_BRANCH_FORM: BranchFormState = {
+  branchCode: '',
+  name: '',
+  intlName: '',
+  taxSubId: '',
+  rawAddress: '',
+};
+
+const EMPTY_PROFILE_FORM: ProfileFormState = {
+  tradeName: '',
+  email: '',
+  phone: '',
+  website: '',
+  logoUrl: '',
+};
+
 const EMPTY_LEGAL_ENTITIES: LegalEntitySummaryResponse[] = [];
 
-export default function LegalEntitiesPage({ module, menu, search }: WorkspacePageProps) {
+export default function LegalEntitiesPage({ module, menu, sectionId, search }: WorkspacePageProps) {
   const navigate = useNavigate();
-  const scope = useOrgScope();
   const invalidate = useOrgInvalidate();
-  const updateSearch = useOrgSearchNav(module.id, menu.id, search);
+  const {
+    scope,
+    eyebrow,
+    sectionTitle,
+    copyDeepLink,
+    updateSearch,
+    applyFilterPatch,
+    pageNumber,
+    setPageNumber,
+    pageSize,
+    setPageSize,
+    keyword,
+    setKeyword,
+  } = useOrgModulePage({ module, menu, sectionId, search, defaultPageSize: 15 });
 
-  const [pageNumber, setPageNumber] = useState(1);
-  const [pageSize, setPageSize] = useState(15);
-  const [keyword, setKeyword] = useState('');
-  const [countryFilter, setCountryFilter] = useState('');
+  const countryFilter = search.country ?? '';
 
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingRefId, setEditingRefId] = useState<string | null>(null);
@@ -116,22 +144,10 @@ export default function LegalEntitiesPage({ module, menu, search }: WorkspacePag
 
   const [profileDialogOpen, setProfileDialogOpen] = useState(false);
   const [profileErrors, setProfileErrors] = useState<Record<string, string>>({});
-  const [profileForm, setProfileForm] = useState<ProfileFormState>({
-    tradeName: '',
-    email: '',
-    phone: '',
-    website: '',
-    logoUrl: '',
-  });
+  const [profileForm, setProfileForm] = useState<ProfileFormState>(EMPTY_PROFILE_FORM);
 
   const [branchDialogOpen, setBranchDialogOpen] = useState(false);
-  const [branchForm, setBranchForm] = useState<BranchFormState>({
-    branchCode: '',
-    name: '',
-    intlName: '',
-    taxSubId: '',
-    rawAddress: '',
-  });
+  const [branchForm, setBranchForm] = useState<BranchFormState>(EMPTY_BRANCH_FORM);
   const [branchErrors, setBranchErrors] = useState<Record<string, string>>({});
 
   const listQuery = useQuery(
@@ -141,7 +157,7 @@ export default function LegalEntitiesPage({ module, menu, search }: WorkspacePag
         query: {
           PageNumber: pageNumber,
           PageSize: clampGridPageSize(pageSize),
-          Keyword: keyword.trim() || undefined,
+          Keyword: (search.q ?? '').trim() || undefined,
           CountryCode: countryFilter.trim() || undefined,
         },
       }),
@@ -165,11 +181,10 @@ export default function LegalEntitiesPage({ module, menu, search }: WorkspacePag
     enabled: Boolean(editingRefId && dialogOpen),
   });
 
-  useEffect(() => {
-    if (!dialogOpen || !editingRefId || !editDetailQuery.data) return;
-    if (editDetailQuery.data.refId !== editingRefId) return;
+  const serverEditValues = useMemo<LegalEntityFormState | null>(() => {
     const d = editDetailQuery.data;
-    setForm({
+    if (!editingRefId || !d || d.refId !== editingRefId) return null;
+    return {
       code: d.code,
       countryCode: d.countryCode,
       legalName: d.legalName,
@@ -179,13 +194,70 @@ export default function LegalEntitiesPage({ module, menu, search }: WorkspacePag
       regNumber: d.regNumber ?? '',
       fiscalYearStartMonth: d.fiscalYearStartMonth != null ? String(d.fiscalYearStartMonth) : '',
       timeZoneId: d.timeZoneId ?? '',
-    });
-  }, [dialogOpen, editingRefId, editDetailQuery.data]);
+    };
+  }, [editingRefId, editDetailQuery.data]);
+
+  const draft = useOrgAutoDraft<LegalEntityFormState>({
+    draftKey: 'legal-entity',
+    open: dialogOpen,
+    editingRefId,
+    values: form,
+    setValues: setForm,
+    initialCreateValues: INITIAL_FORM,
+    serverEditValues,
+    toastDescription: 'Unsaved legal entity draft restored from IndexedDB.',
+  });
+
+  const serverProfileValues = useMemo<ProfileFormState | null>(() => {
+    const d = detailQuery.data;
+    if (!inspectRefId || !d || d.refId !== inspectRefId) return null;
+    return {
+      tradeName: d.profile.tradeName ?? '',
+      email: d.profile.email ?? '',
+      phone: d.profile.phone ?? '',
+      website: d.profile.website ?? '',
+      logoUrl: d.profile.logoUrl ?? '',
+    };
+  }, [inspectRefId, detailQuery.data]);
+
+  const profileDraft = useOrgAutoDraft<ProfileFormState>({
+    draftKey: 'legal-entity-profile',
+    open: profileDialogOpen,
+    editingRefId: inspectRefId || null,
+    values: profileForm,
+    setValues: setProfileForm,
+    initialCreateValues: EMPTY_PROFILE_FORM,
+    serverEditValues: serverProfileValues,
+    toastDescription: 'Unsaved company profile draft restored from IndexedDB.',
+  });
+
+  const branchDraft = useOrgAutoDraft<BranchFormState>({
+    draftKey: `legal-entity-branch:${inspectRefId || 'none'}`,
+    open: branchDialogOpen,
+    editingRefId: null,
+    values: branchForm,
+    setValues: setBranchForm,
+    initialCreateValues: EMPTY_BRANCH_FORM,
+    serverEditValues: null,
+    toastDescription: 'Unsaved tax branch draft restored from IndexedDB.',
+  });
+
+  useEffect(() => {
+    if (search.action !== 'create') return;
+    if (editingRefId !== null) {
+      setEditingRefId(null);
+      setForm(INITIAL_FORM);
+    }
+    setErrors({});
+    setDialogOpen(true);
+    updateSearch({ action: undefined }, true);
+  }, [search.action, editingRefId, updateSearch]);
 
   const createMutation = useMutation({
     ...createLegalEntityMutationOptions(),
     onSuccess: () => {
       toast.success('Legal entity created');
+      draft.clearAfterSubmit();
       setDialogOpen(false);
       void invalidate('/api/v1/organizations/legal-entities');
     },
@@ -196,6 +268,7 @@ export default function LegalEntitiesPage({ module, menu, search }: WorkspacePag
     ...updateLegalEntityMutationOptions(),
     onSuccess: () => {
       toast.success('Legal entity updated');
+      draft.clearAfterSubmit();
       setDialogOpen(false);
       void invalidate('/api/v1/organizations/legal-entities');
     },
@@ -219,6 +292,7 @@ export default function LegalEntitiesPage({ module, menu, search }: WorkspacePag
     ...updateLegalEntityProfileMutationOptions(),
     onSuccess: () => {
       toast.success('Company profile updated');
+      profileDraft.clearAfterSubmit();
       setProfileDialogOpen(false);
       void invalidate('/api/v1/organizations/legal-entities');
     },
@@ -229,6 +303,7 @@ export default function LegalEntitiesPage({ module, menu, search }: WorkspacePag
     ...addTaxBranchMutationOptions(),
     onSuccess: () => {
       toast.success('Tax branch added');
+      branchDraft.clearAfterSubmit();
       setBranchDialogOpen(false);
       void invalidate('/api/v1/organizations/legal-entities');
     },
@@ -263,8 +338,10 @@ export default function LegalEntitiesPage({ module, menu, search }: WorkspacePag
   });
 
   const openCreate = () => {
-    setEditingRefId(null);
-    setForm(INITIAL_FORM);
+    if (editingRefId !== null) {
+      setEditingRefId(null);
+      setForm(INITIAL_FORM);
+    }
     setErrors({});
     setDialogOpen(true);
   };
@@ -290,7 +367,7 @@ export default function LegalEntitiesPage({ module, menu, search }: WorkspacePag
     navigate({
       to: '/$moduleId/$menuId',
       params: { moduleId: 'organization', menuId: 'cost-centers' },
-      search: { legalEntityRefId, action: 'create' },
+      search: { section: 'common', legalEntityRefId, action: 'create' },
     });
   };
 
@@ -444,34 +521,44 @@ export default function LegalEntitiesPage({ module, menu, search }: WorkspacePag
         label: 'Country Code',
         placeholder: 'Country (TH)',
         value: countryFilter,
-        onChange: (val) => {
-          setCountryFilter(val.toUpperCase());
-          setPageNumber(1);
-        },
+        onChange: (val) => applyFilterPatch({ country: val.trim().toUpperCase() || undefined }),
         className: 'sm:w-28',
       },
     ],
-    [countryFilter],
+    [countryFilter, applyFilterPatch],
   );
 
   return (
     <PageShell>
       <PageHeader
-        eyebrow={`${module.title} · Common`}
+        eyebrow={eyebrow}
         title={menu.title}
         description="Manage tenant legal entities, corporate profiles, and tax branches."
         meta={
-          <Badge variant="outline" className="normal-case tracking-normal tabular">
-            {String(listQuery.data?.totalCount ?? items.length)} entities
-          </Badge>
+          <>
+            <Badge variant="outline" className="normal-case tracking-normal tabular">
+              {String(listQuery.data?.totalCount ?? items.length)} entities
+            </Badge>
+            <Badge variant="secondary" className="normal-case tracking-normal">
+              {sectionTitle}
+            </Badge>
+            {draft.hasCreateDraft ? (
+              <Badge variant="info" className="normal-case tracking-normal">
+                Saved draft
+              </Badge>
+            ) : null}
+          </>
         }
         actions={
-          <Can I="create" a="LegalEntity">
-            <Button size="sm" onClick={openCreate}>
-              <Plus className="size-3.5" />
-              New Legal Entity
-            </Button>
-          </Can>
+          <>
+            <OrgCopyLinkButton onClick={copyDeepLink} />
+            <Can I="create" a="LegalEntity">
+              <Button size="sm" onClick={openCreate}>
+                <Plus className="size-3.5" />
+                New Legal Entity
+              </Button>
+            </Can>
+          </>
         }
       />
 
@@ -484,10 +571,7 @@ export default function LegalEntitiesPage({ module, menu, search }: WorkspacePag
           columns={columns}
           search={{
             value: keyword,
-            onChange: (val) => {
-              setKeyword(val);
-              setPageNumber(1);
-            },
+            onChange: setKeyword,
             placeholder: 'Search code, name, tax ID…',
           }}
           filters={tableFilters}
@@ -549,13 +633,6 @@ export default function LegalEntitiesPage({ module, menu, search }: WorkspacePag
                       size="sm"
                       variant="outline"
                       onClick={() => {
-                        setProfileForm({
-                          tradeName: detail.profile.tradeName ?? '',
-                          email: detail.profile.email ?? '',
-                          phone: detail.profile.phone ?? '',
-                          website: detail.profile.website ?? '',
-                          logoUrl: detail.profile.logoUrl ?? '',
-                        });
                         setProfileErrors({});
                         setProfileDialogOpen(true);
                       }}
@@ -584,13 +661,6 @@ export default function LegalEntitiesPage({ module, menu, search }: WorkspacePag
                         size="sm"
                         variant="outline"
                         onClick={() => {
-                          setBranchForm({
-                            branchCode: '',
-                            name: '',
-                            intlName: '',
-                            taxSubId: '',
-                            rawAddress: '',
-                          });
                           setBranchErrors({});
                           setBranchDialogOpen(true);
                         }}
@@ -675,6 +745,21 @@ export default function LegalEntitiesPage({ module, menu, search }: WorkspacePag
               </div>
             ) : null}
           </ScrollArea>
+          {detail ? (
+            <SheetFooter className="border-t border-border/70 px-6 py-3">
+              <div className="flex w-full items-center gap-2">
+                <OrgCopyLinkButton variant="ghost" label="Link" onClick={copyDeepLink} />
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  className="ml-auto"
+                  onClick={() => updateSearch({ inspectId: undefined }, true)}
+                >
+                  Close
+                </Button>
+              </div>
+            </SheetFooter>
+          ) : null}
         </SheetContent>
       </Sheet>
 
@@ -763,6 +848,8 @@ export default function LegalEntitiesPage({ module, menu, search }: WorkspacePag
               </FormField>
             </div>
 
+            <OrgDraftStatusBar draft={draft} />
+
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => setDialogOpen(false)}>
                 Cancel
@@ -838,6 +925,8 @@ export default function LegalEntitiesPage({ module, menu, search }: WorkspacePag
                 onChange={(e) => setProfileForm((f) => ({ ...f, website: e.target.value }))}
               />
             </FormField>
+            <OrgDraftStatusBar draft={profileDraft} />
+
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => setProfileDialogOpen(false)}>
                 Cancel
@@ -909,6 +998,8 @@ export default function LegalEntitiesPage({ module, menu, search }: WorkspacePag
                 onChange={(e) => setBranchForm((f) => ({ ...f, rawAddress: e.target.value }))}
               />
             </FormField>
+            <OrgDraftStatusBar draft={branchDraft} />
+
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => setBranchDialogOpen(false)}>
                 Cancel

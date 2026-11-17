@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { type ColumnDef } from '@tanstack/react-table';
 import { FileText } from 'lucide-react';
@@ -8,14 +8,24 @@ import { Badge } from '@/core/components/ui/badge';
 import { PageHeader, PageShell, Panel } from '@/core/components/ui/page-kit';
 import type { WorkspacePageProps } from '@/core/registries/page-registry';
 import { OrgDataTable, type DataGridFilter } from '@/modules/organization/components/org-data-table';
-import { scopedQueryOptions, useOrgScope } from '@/modules/organization/hooks/use-org-query';
+import { OrgCopyLinkButton } from '@/modules/organization/components/org-form-helpers';
+import { useOrgModulePage } from '@/modules/organization/hooks/use-org-module-state';
+import { scopedQueryOptions } from '@/modules/organization/hooks/use-org-query';
 
 const EMPTY_DOCS: DocumentTypeResponse[] = [];
 
-export default function DocumentTypesPage({ module, menu }: WorkspacePageProps) {
-  const scope = useOrgScope();
-  const [keyword, setKeyword] = useState('');
-  const [moduleFilter, setModuleFilter] = useState('');
+export default function DocumentTypesPage({ module, menu, sectionId, search }: WorkspacePageProps) {
+  const {
+    scope,
+    eyebrow,
+    sectionTitle,
+    copyDeepLink,
+    applyFilterPatch,
+    keyword,
+    setKeyword,
+  } = useOrgModulePage({ module, menu, sectionId, search, defaultPageSize: 15 });
+
+  const moduleFilter = search.module ?? '';
 
   const catalogQuery = useQuery(
     scopedQueryOptions(scope, getDocumentTypesQueryOptions()),
@@ -26,7 +36,7 @@ export default function DocumentTypesPage({ module, menu }: WorkspacePageProps) 
       scope,
       getDocumentTypesQueryOptions({
         query: {
-          Keyword: keyword.trim() || undefined,
+          Keyword: (search.q ?? '').trim() || undefined,
           Module: moduleFilter || undefined,
         },
       }),
@@ -95,24 +105,30 @@ export default function DocumentTypesPage({ module, menu }: WorkspacePageProps) 
         id: 'module',
         label: 'modules',
         value: moduleFilter,
-        onChange: setModuleFilter,
+        onChange: (val) => applyFilterPatch({ module: val || undefined }),
         options: modules.map((mod) => ({ label: mod, value: mod })),
       },
     ],
-    [moduleFilter, modules],
+    [moduleFilter, modules, applyFilterPatch],
   );
 
   return (
     <PageShell>
       <PageHeader
-        eyebrow={`${module.title} · Definition`}
+        eyebrow={eyebrow}
         title={menu.title}
         description="Read-only reference catalog of document types available for delegation scopes and approval chains."
         meta={
-          <Badge variant="outline" className="normal-case tracking-normal">
-            {items.length} document types
-          </Badge>
+          <>
+            <Badge variant="outline" className="normal-case tracking-normal">
+              {items.length} document types
+            </Badge>
+            <Badge variant="secondary" className="normal-case tracking-normal">
+              {sectionTitle}
+            </Badge>
+          </>
         }
+        actions={<OrgCopyLinkButton onClick={copyDeepLink} />}
       />
 
       <Panel

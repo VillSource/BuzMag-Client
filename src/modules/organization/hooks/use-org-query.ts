@@ -2,7 +2,7 @@ import { useCallback, useMemo } from 'react';
 import { useNavigate } from '@tanstack/react-router';
 import { useQueryClient, type QueryKey } from '@tanstack/react-query';
 import { useShellConfigStore } from '@/core/store/use-shell-config-store';
-import type { WorkspaceSearch } from '@/core/utils/nav-model';
+import { normalizeWorkspaceSearch, type WorkspaceSearch } from '@/core/utils/nav-model';
 
 export interface OrgTenantScope {
   tenantId: string | null;
@@ -71,7 +71,7 @@ export function useOrgSearchNav(
       navigate({
         to: '/$moduleId/$menuId',
         params: { moduleId, menuId },
-        search: (prev) => ({ ...prev, ...patch }),
+        search: (prev) => normalizeWorkspaceSearch({ ...prev, ...patch }),
         replace,
       });
     },

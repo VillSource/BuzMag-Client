@@ -53,6 +53,7 @@ import {
   Sheet,
   SheetContent,
   SheetDescription,
+  SheetFooter,
   SheetHeader,
   SheetTitle,
 } from '@/core/components/ui/sheet';
@@ -67,13 +68,15 @@ import {
   ConfirmActionDialog,
   emptyToNull,
   FormField,
+  OrgCopyLinkButton,
+  OrgDraftStatusBar,
   validateWithZod,
 } from '@/modules/organization/components/org-form-helpers';
+import { useOrgAutoDraft } from '@/modules/organization/hooks/use-org-draft-form';
+import { useOrgModulePage } from '@/modules/organization/hooks/use-org-module-state';
 import {
   scopedQueryOptions,
   useOrgInvalidate,
-  useOrgScope,
-  useOrgSearchNav,
 } from '@/modules/organization/hooks/use-org-query';
 
 interface OuFormState {
@@ -224,17 +227,26 @@ function OrganizationTreeBranch({
 
 const EMPTY_OUS: OrganizationUnitSummaryResponse[] = [];
 
-export default function OrganizationUnitsPage({ module, menu, search }: WorkspacePageProps) {
+export default function OrganizationUnitsPage({ module, menu, sectionId, search }: WorkspacePageProps) {
   const navigate = useNavigate();
-  const scope = useOrgScope();
   const invalidate = useOrgInvalidate();
-  const updateSearch = useOrgSearchNav(module.id, menu.id, search);
+  const {
+    scope,
+    eyebrow,
+    sectionTitle,
+    copyDeepLink,
+    updateSearch,
+    applyFilterPatch,
+    pageNumber,
+    setPageNumber,
+    pageSize,
+    setPageSize,
+    keyword,
+    setKeyword,
+  } = useOrgModulePage({ module, menu, sectionId, search, defaultPageSize: 20 });
 
-  const [viewMode, setViewMode] = useState<'list' | 'tree'>('list');
-  const [pageNumber, setPageNumber] = useState(1);
-  const [pageSize, setPageSize] = useState(20);
-  const [keyword, setKeyword] = useState('');
-  const [legalEntityFilter, setLegalEntityFilter] = useState('');
+  const viewMode: 'list' | 'tree' = search.tab === 'tree' ? 'tree' : 'list';
+  const legalEntityFilter = search.legalEntityRefId ?? '';
 
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingRefId, setEditingRefId] = useState<string | null>(null);
@@ -251,7 +263,7 @@ export default function OrganizationUnitsPage({ module, menu, search }: Workspac
         query: {
           PageNumber: pageNumber,
           PageSize: clampGridPageSize(pageSize),
-          Keyword: keyword.trim() || undefined,
+          Keyword: (search.q ?? '').trim() || undefined,
           LegalEntityRefId: legalEntityFilter || undefined,
           RootOnly: false,
           VacantManagerOnly: false,
@@ -354,11 +366,10 @@ export default function OrganizationUnitsPage({ module, menu, search }: Workspac
     enabled: Boolean(editingRefId && dialogOpen),
   });
 
-  useEffect(() => {
-    if (!dialogOpen || !editingRefId || !editDetailQuery.data) return;
-    if (editDetailQuery.data.refId !== editingRefId) return;
+  const serverEditValues = useMemo<OuFormState | null>(() => {
     const d = editDetailQuery.data;
-    setForm({
+    if (!editingRefId || !d || d.refId !== editingRefId) return null;
+    return {
       code: d.code,
       name: d.name,
       intlName: d.intlName,
@@ -369,8 +380,33 @@ export default function OrganizationUnitsPage({ module, menu, search }: Workspac
       managerRefId: d.managerRefId ?? '',
       allowExternalManager: false,
       description: d.description ?? '',
-    });
-  }, [dialogOpen, editingRefId, editDetailQuery.data]);
+    };
+  }, [editingRefId, editDetailQuery.data]);
+
+  const draft = useOrgAutoDraft<OuFormState>({
+    draftKey: 'organization-unit',
+    open: dialogOpen,
+    editingRefId,
+    values: form,
+    setValues: setForm,
+    initialCreateValues: INITIAL_FORM,
+    serverEditValues,
+    toastDescription: 'Unsaved organization unit draft restored from IndexedDB.',
+  });
+
+  useEffect(() => {
+    if (search.action !== 'create') return;
+    if (editingRefId !== null) {
+      setEditingRefId(null);
+      setForm(INITIAL_FORM);
+    }
+    if (search.legalEntityRefId) {
+      setForm((f) => ({ ...f, legalEntityRefId: search.legalEntityRefId ?? f.legalEntityRefId }));
+    }
+    setErrors({});
+    setDialogOpen(true);
+    updateSearch({ action: undefined }, true);
+  }, [search.action, search.legalEntityRefId, editingRefId, updateSearch]);
 
   const leadershipQuery = useQuery({
     ...scopedQueryOptions(
@@ -384,6 +420,7 @@ export default function OrganizationUnitsPage({ module, menu, search }: Workspac
     ...createOrganizationUnitMutationOptions(),
     onSuccess: () => {
       toast.success('Organization unit created');
+      draft.clearAfterSubmit();
       setDialogOpen(false);
       void invalidate('/api/v1/organizations/organization-units');
     },
@@ -394,6 +431,7 @@ export default function OrganizationUnitsPage({ module, menu, search }: Workspac
     ...updateOrganizationUnitMutationOptions(),
     onSuccess: () => {
       toast.success('Organization unit updated');
+      draft.clearAfterSubmit();
       setDialogOpen(false);
       void invalidate('/api/v1/organizations/organization-units');
     },
@@ -463,12 +501,10 @@ export default function OrganizationUnitsPage({ module, menu, search }: Workspac
   );
 
   const openCreate = () => {
-    setEditingRefId(null);
-    setForm({
-      ...INITIAL_FORM,
-      typeRefId: unitTypes[0]?.refId ?? '',
-      legalEntityRefId: legalEntityFilter || '',
-    });
+    if (editingRefId !== null) {
+      setEditingRefId(null);
+      setForm(INITIAL_FORM);
+    }
     setErrors({});
     setDialogOpen(true);
   };
@@ -496,6 +532,7 @@ export default function OrganizationUnitsPage({ module, menu, search }: Workspac
       to: '/$moduleId/$menuId',
       params: { moduleId: 'organization', menuId: 'positions' },
       search: {
+        section: 'common',
         legalEntityRefId: ou.legalEntityRefId ?? undefined,
         orgUnitRefId: ou.refId,
         action: 'create',
@@ -692,33 +729,44 @@ export default function OrganizationUnitsPage({ module, menu, search }: Workspac
         id: 'legalEntity',
         label: 'legal entities',
         value: legalEntityFilter,
-        onChange: (val) => {
-          setLegalEntityFilter(val);
-          setPageNumber(1);
-        },
+        onChange: (val) => applyFilterPatch({ legalEntityRefId: val || undefined }),
         options: legalEntities.map((le) => ({
           label: `${le.code} · ${le.legalName}`,
           value: le.refId,
         })),
       },
     ],
-    [legalEntityFilter, legalEntities],
+    [legalEntityFilter, legalEntities, applyFilterPatch],
   );
 
   return (
     <PageShell>
       <PageHeader
-        eyebrow={`${module.title} · Common`}
+        eyebrow={eyebrow}
         title={menu.title}
         description="Manage organization hierarchy, inherited legal entities, same-entity cost centers, and non-pool managers."
         meta={
-          <Badge variant="outline" className="normal-case tracking-normal tabular">
-            {String(listQuery.data?.totalCount ?? items.length)} units
-          </Badge>
+          <>
+            <Badge variant="outline" className="normal-case tracking-normal tabular">
+              {String(listQuery.data?.totalCount ?? items.length)} units
+            </Badge>
+            <Badge variant="secondary" className="normal-case tracking-normal">
+              {sectionTitle}
+            </Badge>
+            {draft.hasCreateDraft ? (
+              <Badge variant="info" className="normal-case tracking-normal">
+                Saved draft
+              </Badge>
+            ) : null}
+          </>
         }
         actions={
-          <div className="flex items-center gap-2">
-            <Tabs value={viewMode} onValueChange={(v) => setViewMode(v as 'list' | 'tree')}>
+          <div className="flex flex-wrap items-center gap-2">
+            <OrgCopyLinkButton onClick={copyDeepLink} />
+            <Tabs
+              value={viewMode}
+              onValueChange={(v) => updateSearch({ tab: v === 'tree' ? 'tree' : undefined }, true)}
+            >
               <TabsList className="h-8">
                 <TabsTrigger value="list" className="text-xs">
                   Table
@@ -745,10 +793,7 @@ export default function OrganizationUnitsPage({ module, menu, search }: Workspac
           viewMode === 'tree' ? (
             <Select
               value={legalEntityFilter}
-              onChange={(e) => {
-                setLegalEntityFilter(e.target.value);
-                setPageNumber(1);
-              }}
+              onChange={(e) => applyFilterPatch({ legalEntityRefId: e.target.value || undefined })}
               className="h-8 w-full text-xs sm:w-44"
             >
               <option value="">All legal entities</option>
@@ -767,10 +812,7 @@ export default function OrganizationUnitsPage({ module, menu, search }: Workspac
             columns={columns}
             search={{
               value: keyword,
-              onChange: (val) => {
-                setKeyword(val);
-                setPageNumber(1);
-              },
+              onChange: setKeyword,
               placeholder: 'Search code or name…',
             }}
             filters={tableFilters}
@@ -820,6 +862,7 @@ export default function OrganizationUnitsPage({ module, menu, search }: Workspac
                       to: '/$moduleId/$menuId',
                       params: { moduleId: 'organization', menuId: 'positions' },
                       search: {
+                        section: 'common',
                         legalEntityRefId: leId || undefined,
                         orgUnitRefId,
                         action: 'create',
@@ -862,6 +905,7 @@ export default function OrganizationUnitsPage({ module, menu, search }: Workspac
                           to: '/$moduleId/$menuId',
                           params: { moduleId: 'organization', menuId: 'positions' },
                           search: {
+                            section: 'common',
                             legalEntityRefId: detail.legalEntityRefId ?? undefined,
                             orgUnitRefId: detail.refId,
                             action: 'create',
@@ -948,6 +992,21 @@ export default function OrganizationUnitsPage({ module, menu, search }: Workspac
               </div>
             ) : null}
           </ScrollArea>
+          {detail ? (
+            <SheetFooter className="border-t border-border/70 px-6 py-3">
+              <div className="flex w-full items-center gap-2">
+                <OrgCopyLinkButton variant="ghost" label="Link" onClick={copyDeepLink} />
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  className="ml-auto"
+                  onClick={() => updateSearch({ inspectId: undefined }, true)}
+                >
+                  Close
+                </Button>
+              </div>
+            </SheetFooter>
+          ) : null}
         </SheetContent>
       </Sheet>
 
@@ -1120,6 +1179,8 @@ export default function OrganizationUnitsPage({ module, menu, search }: Workspac
                 onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
               />
             </FormField>
+
+            <OrgDraftStatusBar draft={draft} />
 
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => setDialogOpen(false)}>

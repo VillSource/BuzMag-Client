@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { CheckCircle2, Copy } from 'lucide-react';
 import type { ZodType } from 'zod';
 import { Button } from '@/core/components/ui/button';
 import {
@@ -11,6 +12,7 @@ import {
 } from '@/core/components/ui/dialog';
 import { Label } from '@/core/components/ui/label';
 import { cn } from '@/core/utils/cn';
+import type { OrgAutoDraftController } from '@/modules/organization/hooks/use-org-draft-form';
 
 interface FormFieldProps {
   label: string;
@@ -159,5 +161,57 @@ export function ConfirmActionDialog({
         </DialogFooter>
       </DialogContent>
     </Dialog>
+  );
+}
+
+export function OrgCopyLinkButton({
+  onClick,
+  label = 'Copy link',
+  variant = 'outline',
+  className,
+}: {
+  onClick: () => void;
+  label?: string;
+  variant?: 'outline' | 'ghost';
+  className?: string;
+}) {
+  return (
+    <Button type="button" variant={variant} size="sm" onClick={onClick} className={className}>
+      <Copy className="size-3.5" />
+      {label}
+    </Button>
+  );
+}
+
+export function OrgDraftStatusBar({ draft }: { draft: OrgAutoDraftController }) {
+  const statusLabel =
+    draft.status === 'saving'
+      ? 'Saving draft…'
+      : draft.status === 'saved'
+        ? 'Draft saved to IndexedDB'
+        : draft.status === 'restored'
+          ? 'Restored from IndexedDB'
+          : draft.isDirty
+            ? 'Unsaved changes'
+            : 'Auto-saves every 400ms';
+
+  const savedTone = draft.status === 'saved' || draft.status === 'restored';
+
+  return (
+    <div className="flex items-center justify-between gap-2 border-t border-border/70 pt-3 text-[11px] text-muted-foreground">
+      <span className="flex items-center gap-1.5">
+        <CheckCircle2 className={cn('size-3.5 shrink-0', savedTone && 'text-success')} />
+        {statusLabel}
+      </span>
+      {draft.isDirty || draft.hasDraft ? (
+        <button
+          type="button"
+          className="font-medium text-primary hover:underline"
+          onClick={draft.discardDraft}
+        >
+          Discard draft
+        </button>
+      ) : null}
+    </div>
   );
 }
