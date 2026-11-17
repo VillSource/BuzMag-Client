@@ -99,6 +99,7 @@ Purpose: locate the right file quickly. Do not read every file in a folder.
 | `utils/format.ts` | currency/date/relative time/initials |
 | `utils/chart-geometry.ts` | sparkline/area path math |
 | `utils/splash.ts` | splash status/dismiss bridge |
+| `utils/auth-return-url.ts` | sessionStorage deep-link `returnUrl` save/pop/sanitize across auth |
 
 ## src/routes
 

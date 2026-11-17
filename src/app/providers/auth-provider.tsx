@@ -11,6 +11,29 @@ import { AuthProvider as OidcAuthProvider, useAuth } from 'react-oidc-context';
 import { WebStorageStateStore } from 'oidc-client-ts';
 import { isOidcConfigured, RUNTIME_CONFIG } from '@/core/utils/env';
 import { useShellConfigStore } from '@/core/store/use-shell-config-store';
+import { clearReturnUrl, saveReturnUrl } from '@/core/utils/auth-return-url';
+
+const MOCK_SIGNED_OUT_KEY = 'buzmag.mock.signedOut';
+
+function isMockSignedOut(): boolean {
+  try {
+    return window.sessionStorage.getItem(MOCK_SIGNED_OUT_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function setMockSignedOut(signedOut: boolean): void {
+  try {
+    if (signedOut) {
+      window.sessionStorage.setItem(MOCK_SIGNED_OUT_KEY, '1');
+    } else {
+      window.sessionStorage.removeItem(MOCK_SIGNED_OUT_KEY);
+    }
+  } catch {
+    // Ignore storage errors in restricted browser contexts.
+  }
+}
 
 export interface ShellAuth {
   isLoading: boolean;
@@ -33,18 +56,23 @@ function MockAuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
-      setState({ isLoading: false, isAuthenticated: true });
+      setState({ isLoading: false, isAuthenticated: !isMockSignedOut() });
     }, 380);
     return () => window.clearTimeout(timer);
   }, []);
 
   const signinRedirect = useCallback(async () => {
+    saveReturnUrl();
     await new Promise((resolve) => window.setTimeout(resolve, 520));
+    setMockSignedOut(false);
     setState({ isLoading: false, isAuthenticated: true });
   }, []);
 
   const signoutRedirect = useCallback(async () => {
+    clearReturnUrl();
+    setMockSignedOut(true);
     useShellConfigStore.getState().resetSession();
+    window.history.replaceState(window.history.state, document.title, '/');
     setState({ isLoading: false, isAuthenticated: false });
   }, []);
 
@@ -71,9 +99,11 @@ function OidcAuthBridge({ children }: { children: ReactNode }) {
       isAuthenticated: auth.isAuthenticated,
       activeNavigator: auth.activeNavigator,
       signinRedirect: async () => {
+        saveReturnUrl();
         await auth.signinRedirect();
       },
       signoutRedirect: async () => {
+        clearReturnUrl();
         useShellConfigStore.getState().resetSession();
         await auth.signoutRedirect();
       },
@@ -102,8 +132,8 @@ export function AppAuthProvider({ children }: { children: ReactNode }) {
         loadUserInfo
         onSigninCallback={() => {
           // OIDC redirects back to the SPA root; strip the authorization response
-          // so the router starts from a clean, tenant-free URL.
-          window.history.replaceState({}, document.title, '/');
+          // so the router starts from a clean, tenant-free URL before returnUrl restores.
+          window.history.replaceState(window.history.state, document.title, '/');
         }}
       >
         <OidcAuthBridge>{children}</OidcAuthBridge>

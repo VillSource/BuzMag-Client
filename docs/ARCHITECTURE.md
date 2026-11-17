@@ -44,11 +44,15 @@ index.html ships a pure HTML/CSS splash (#app-splash-screen) that paints before 
 JavaScript. After React mounts:
 
 1. **Auth** — AppAuthProvider selects OIDC (when configured) or a local demo session.
-   OIDC redirects to the IdP; the demo session auto-signs in.
+   OIDC redirects to the IdP; the demo session auto-signs in. If an unauthorized user
+   enters via a deep link, `saveReturnUrl` stores the relative URL in `sessionStorage`
+   (`buzmag.auth.returnUrl`) before the authorize flow starts.
 2. **Parallel queries** — ShellBootstrap fires four useQueries calls:
    /api/user/profile, /api/tenant/config, /api/system/modules, /api/notifications.
-3. **Hydration** — profile, tenant, modules, role, impersonation and locale are written into
-   useShellConfigStore; notifications hydrate the notification store.
+3. **Hydration & return URL** — profile, tenant, modules, role, impersonation and locale are
+   written into useShellConfigStore; notifications hydrate the notification store. After
+   hydration, `popReturnUrl` removes any pending `buzmag.auth.returnUrl` from `sessionStorage`
+   and restores the deep link before mounting the router.
 4. **DOM context** — useThemeSync applies the dark class, density font size, --radius,
    tenant/personal CSS variables and lang; i18n switches language.
 5. **Reveal** — the splash fades and is removed; the router renders only after the store is

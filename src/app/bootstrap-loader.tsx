@@ -17,6 +17,7 @@ import { useNotificationStore } from '@/core/store/use-notification-store';
 import { useShellConfigStore } from '@/core/store/use-shell-config-store';
 import { dismissSplash, setSplashStatus } from '@/core/utils/splash';
 import { RUNTIME_CONFIG } from '@/core/utils/env';
+import { getCurrentRelativeUrl, popReturnUrl, saveReturnUrl } from '@/core/utils/auth-return-url';
 
 function BootstrapFrame({ message }: { message: string }) {
   return (
@@ -91,8 +92,9 @@ export function ShellBootstrap({ children }: { children: ReactNode }) {
   const [shownError, setShownError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (RUNTIME_CONFIG.authMode !== 'oidc') return;
-    if (!auth.isLoading && !auth.isAuthenticated && !auth.activeNavigator) {
+    if (auth.isLoading || auth.isAuthenticated) return;
+    saveReturnUrl();
+    if (RUNTIME_CONFIG.authMode === 'oidc' && !auth.activeNavigator) {
       void auth.signinRedirect();
     }
   }, [auth]);
@@ -119,6 +121,10 @@ export function ShellBootstrap({ children }: { children: ReactNode }) {
       tenant: tenantQuery.data,
       modules: modulesQuery.data,
     });
+    const returnUrl = popReturnUrl();
+    if (returnUrl && returnUrl !== getCurrentRelativeUrl()) {
+      window.history.replaceState(window.history.state, document.title, returnUrl);
+    }
     setSplashStatus(t('bootstrap.ready'));
     dismissSplash();
   }, [
