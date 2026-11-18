@@ -1,10 +1,9 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useNavigate } from '@tanstack/react-router';
 import { Can } from '@casl/react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { type ColumnDef } from '@tanstack/react-table';
 import { Building2, Landmark, Pencil, Plus, Power, Trash2, XCircle } from 'lucide-react';
-import { toast } from 'sonner';
 import { activateTaxBranchMutationOptions } from '@/core/api/generated/hooks/legalEntities/useActivateTaxBranch';
 import { addTaxBranchMutationOptions } from '@/core/api/generated/hooks/legalEntities/useAddTaxBranch';
 import { closeTaxBranchMutationOptions } from '@/core/api/generated/hooks/legalEntities/useCloseTaxBranch';
@@ -15,6 +14,7 @@ import { removeTaxBranchMutationOptions } from '@/core/api/generated/hooks/legal
 import { searchLegalEntitiesQueryOptions } from '@/core/api/generated/hooks/legalEntities/useSearchLegalEntities';
 import { updateLegalEntityMutationOptions } from '@/core/api/generated/hooks/legalEntities/useUpdateLegalEntity';
 import { updateLegalEntityProfileMutationOptions } from '@/core/api/generated/hooks/legalEntities/useUpdateLegalEntityProfile';
+import type { LegalEntityDetailResponse } from '@/core/api/generated/types/LegalEntityDetailResponse';
 import type { LegalEntitySummaryResponse } from '@/core/api/generated/types/LegalEntitySummaryResponse';
 import { addTaxBranchBodySchema } from '@/core/api/generated/zod/legalEntities/addTaxBranchSchema';
 import { createLegalEntityBodySchema } from '@/core/api/generated/zod/legalEntities/createLegalEntitySchema';
@@ -25,7 +25,6 @@ import { Button } from '@/core/components/ui/button';
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -42,7 +41,18 @@ import {
   SheetTitle,
 } from '@/core/components/ui/sheet';
 import type { WorkspacePageProps } from '@/core/registries/page-registry';
-import { clampGridPageSize, OrgDataTable, type DataGridFilter } from '@/modules/organization/components/org-data-table';
+import {
+  orgActionsColumn,
+  orgCodeColumn,
+  OrgFormDialog,
+  OrgHeaderMeta,
+  OrgTextField,
+} from '@/modules/organization/components/org-crud-ui';
+import {
+  clampGridPageSize,
+  OrgDataTable,
+  type DataGridFilter,
+} from '@/modules/organization/components/org-data-table';
 import {
   ConfirmActionDialog,
   emptyToNull,
@@ -52,11 +62,13 @@ import {
   validateWithZod,
 } from '@/modules/organization/components/org-form-helpers';
 import { useOrgAutoDraft } from '@/modules/organization/hooks/use-org-draft-form';
+import { useOrgFormDialog } from '@/modules/organization/hooks/use-org-form-dialog';
 import { useOrgModulePage } from '@/modules/organization/hooks/use-org-module-state';
 import {
-  scopedQueryOptions,
-  useOrgInvalidate,
-} from '@/modules/organization/hooks/use-org-query';
+  orgCrudMessages,
+  useOrgMutationHandlers,
+} from '@/modules/organization/hooks/use-org-mutation-handlers';
+import { scopedQueryOptions } from '@/modules/organization/hooks/use-org-query';
 
 interface LegalEntityFormState {
   code: string;
@@ -115,10 +127,51 @@ const EMPTY_PROFILE_FORM: ProfileFormState = {
 };
 
 const EMPTY_LEGAL_ENTITIES: LegalEntitySummaryResponse[] = [];
+const CASL_SUBJECT = 'LegalEntity';
+const API_PREFIX = '/api/v1/organizations/legal-entities';
+const UPDATE_REQUIRED = ['code', 'legalName', 'intlName', 'taxId', 'baseCurrency'] as const;
+const CREATE_REQUIRED = ['code', 'countryCode', 'legalName', 'intlName', 'taxId', 'baseCurrency'] as const;
+
+const messages = {
+  ...orgCrudMessages('Legal entity'),
+  profile: { success: 'Company profile updated', failure: 'Failed to update profile' },
+  addBranch: { success: 'Tax branch added', failure: 'Failed to add branch' },
+  activateBranch: { success: 'Branch activated', failure: 'Failed to activate branch' },
+  closeBranch: { success: 'Branch closed', failure: 'Failed to close branch' },
+  removeBranch: { success: 'Branch removed', failure: 'Failed to remove branch' },
+};
+
+function summaryToFormState(item: LegalEntitySummaryResponse): LegalEntityFormState {
+  return {
+    code: item.code,
+    countryCode: item.countryCode,
+    legalName: item.legalName,
+    intlName: item.intlName,
+    taxId: item.taxId,
+    baseCurrency: item.baseCurrency,
+    regNumber: '',
+    fiscalYearStartMonth: '1',
+    timeZoneId: 'Asia/Bangkok',
+  };
+}
+
+function detailToFormState(detail: LegalEntityDetailResponse): LegalEntityFormState {
+  return {
+    code: detail.code,
+    countryCode: detail.countryCode,
+    legalName: detail.legalName,
+    intlName: detail.intlName,
+    taxId: detail.taxId,
+    baseCurrency: detail.baseCurrency,
+    regNumber: detail.regNumber ?? '',
+    fiscalYearStartMonth:
+      detail.fiscalYearStartMonth != null ? String(detail.fiscalYearStartMonth) : '',
+    timeZoneId: detail.timeZoneId ?? '',
+  };
+}
 
 export default function LegalEntitiesPage({ module, menu, sectionId, search }: WorkspacePageProps) {
   const navigate = useNavigate();
-  const invalidate = useOrgInvalidate();
   const {
     scope,
     eyebrow,
@@ -126,29 +179,27 @@ export default function LegalEntitiesPage({ module, menu, sectionId, search }: W
     copyDeepLink,
     updateSearch,
     applyFilterPatch,
+    toGridPagination,
     pageNumber,
-    setPageNumber,
     pageSize,
-    setPageSize,
     keyword,
     setKeyword,
   } = useOrgModulePage({ module, menu, sectionId, search, defaultPageSize: 15 });
+  const mutationHandlers = useOrgMutationHandlers(API_PREFIX);
 
   const countryFilter = search.country ?? '';
+  const inspectRefId = search.inspectId ?? '';
 
-  const [dialogOpen, setDialogOpen] = useState(false);
-  const [editingRefId, setEditingRefId] = useState<string | null>(null);
-  const [form, setForm] = useState<LegalEntityFormState>(INITIAL_FORM);
-  const [errors, setErrors] = useState<Record<string, string>>({});
+  const dialog = useOrgFormDialog({
+    initialForm: INITIAL_FORM,
+    action: search.action,
+    updateSearch,
+  });
+  const { form, setField, editingRefId, isEditing, openEdit } = dialog;
+
   const [deleteTarget, setDeleteTarget] = useState<LegalEntitySummaryResponse | null>(null);
-
   const [profileDialogOpen, setProfileDialogOpen] = useState(false);
-  const [profileErrors, setProfileErrors] = useState<Record<string, string>>({});
-  const [profileForm, setProfileForm] = useState<ProfileFormState>(EMPTY_PROFILE_FORM);
-
   const [branchDialogOpen, setBranchDialogOpen] = useState(false);
-  const [branchForm, setBranchForm] = useState<BranchFormState>(EMPTY_BRANCH_FORM);
-  const [branchErrors, setBranchErrors] = useState<Record<string, string>>({});
 
   const listQuery = useQuery(
     scopedQueryOptions(
@@ -164,12 +215,8 @@ export default function LegalEntitiesPage({ module, menu, sectionId, search }: W
     ),
   );
 
-  const inspectRefId = search.inspectId ?? '';
   const detailQuery = useQuery({
-    ...scopedQueryOptions(
-      scope,
-      getLegalEntityQueryOptions({ path: { refId: inspectRefId } }),
-    ),
+    ...scopedQueryOptions(scope, getLegalEntityQueryOptions({ path: { refId: inspectRefId } })),
     enabled: Boolean(inspectRefId),
   });
 
@@ -178,190 +225,52 @@ export default function LegalEntitiesPage({ module, menu, sectionId, search }: W
       scope,
       getLegalEntityQueryOptions({ path: { refId: editingRefId ?? '' } }),
     ),
-    enabled: Boolean(editingRefId && dialogOpen),
+    enabled: Boolean(editingRefId && dialog.dialogOpen),
   });
 
   const serverEditValues = useMemo<LegalEntityFormState | null>(() => {
-    const d = editDetailQuery.data;
-    if (!editingRefId || !d || d.refId !== editingRefId) return null;
-    return {
-      code: d.code,
-      countryCode: d.countryCode,
-      legalName: d.legalName,
-      intlName: d.intlName,
-      taxId: d.taxId,
-      baseCurrency: d.baseCurrency,
-      regNumber: d.regNumber ?? '',
-      fiscalYearStartMonth: d.fiscalYearStartMonth != null ? String(d.fiscalYearStartMonth) : '',
-      timeZoneId: d.timeZoneId ?? '',
-    };
+    const detail = editDetailQuery.data;
+    if (!editingRefId || !detail || detail.refId !== editingRefId) return null;
+    return detailToFormState(detail);
   }, [editingRefId, editDetailQuery.data]);
 
   const draft = useOrgAutoDraft<LegalEntityFormState>({
     draftKey: 'legal-entity',
-    open: dialogOpen,
+    open: dialog.dialogOpen,
     editingRefId,
     values: form,
-    setValues: setForm,
+    setValues: dialog.setForm,
     initialCreateValues: INITIAL_FORM,
     serverEditValues,
     toastDescription: 'Unsaved legal entity draft restored from IndexedDB.',
   });
 
-  const serverProfileValues = useMemo<ProfileFormState | null>(() => {
-    const d = detailQuery.data;
-    if (!inspectRefId || !d || d.refId !== inspectRefId) return null;
-    return {
-      tradeName: d.profile.tradeName ?? '',
-      email: d.profile.email ?? '',
-      phone: d.profile.phone ?? '',
-      website: d.profile.website ?? '',
-      logoUrl: d.profile.logoUrl ?? '',
-    };
-  }, [inspectRefId, detailQuery.data]);
-
-  const profileDraft = useOrgAutoDraft<ProfileFormState>({
-    draftKey: 'legal-entity-profile',
-    open: profileDialogOpen,
-    editingRefId: inspectRefId || null,
-    values: profileForm,
-    setValues: setProfileForm,
-    initialCreateValues: EMPTY_PROFILE_FORM,
-    serverEditValues: serverProfileValues,
-    toastDescription: 'Unsaved company profile draft restored from IndexedDB.',
-  });
-
-  const branchDraft = useOrgAutoDraft<BranchFormState>({
-    draftKey: `legal-entity-branch:${inspectRefId || 'none'}`,
-    open: branchDialogOpen,
-    editingRefId: null,
-    values: branchForm,
-    setValues: setBranchForm,
-    initialCreateValues: EMPTY_BRANCH_FORM,
-    serverEditValues: null,
-    toastDescription: 'Unsaved tax branch draft restored from IndexedDB.',
-  });
-
-  useEffect(() => {
-    if (search.action !== 'create') return;
-    if (editingRefId !== null) {
-      setEditingRefId(null);
-      setForm(INITIAL_FORM);
-    }
-    setErrors({});
-    setDialogOpen(true);
-    updateSearch({ action: undefined }, true);
-  }, [search.action, editingRefId, updateSearch]);
+  const finishSave = () => {
+    draft.clearAfterSubmit();
+    dialog.closeDialog();
+  };
 
   const createMutation = useMutation({
     ...createLegalEntityMutationOptions(),
-    onSuccess: () => {
-      toast.success('Legal entity created');
-      draft.clearAfterSubmit();
-      setDialogOpen(false);
-      void invalidate('/api/v1/organizations/legal-entities');
-    },
-    onError: (err) => toast.error(err instanceof Error ? err.message : 'Failed to create'),
+    ...mutationHandlers(messages.create, finishSave),
   });
-
   const updateMutation = useMutation({
     ...updateLegalEntityMutationOptions(),
-    onSuccess: () => {
-      toast.success('Legal entity updated');
-      draft.clearAfterSubmit();
-      setDialogOpen(false);
-      void invalidate('/api/v1/organizations/legal-entities');
-    },
-    onError: (err) => toast.error(err instanceof Error ? err.message : 'Failed to update'),
+    ...mutationHandlers(messages.update, finishSave),
   });
-
   const deleteMutation = useMutation({
     ...deleteLegalEntityMutationOptions(),
+    ...mutationHandlers(messages.remove),
     onSuccess: (_data, variables) => {
-      toast.success('Legal entity deleted');
-      setDeleteTarget(null);
-      if (inspectRefId && inspectRefId === variables.path.refId) {
-        updateSearch({ inspectId: undefined }, true);
-      }
-      void invalidate('/api/v1/organizations/legal-entities');
+      const base = mutationHandlers(messages.remove, () => {
+        setDeleteTarget(null);
+        if (inspectRefId && inspectRefId === variables.path.refId) {
+          updateSearch({ inspectId: undefined }, true);
+        }
+      });
+      base.onSuccess();
     },
-    onError: (err) => toast.error(err instanceof Error ? err.message : 'Failed to delete'),
   });
-
-  const profileMutation = useMutation({
-    ...updateLegalEntityProfileMutationOptions(),
-    onSuccess: () => {
-      toast.success('Company profile updated');
-      profileDraft.clearAfterSubmit();
-      setProfileDialogOpen(false);
-      void invalidate('/api/v1/organizations/legal-entities');
-    },
-    onError: (err) => toast.error(err instanceof Error ? err.message : 'Failed to update profile'),
-  });
-
-  const addBranchMutation = useMutation({
-    ...addTaxBranchMutationOptions(),
-    onSuccess: () => {
-      toast.success('Tax branch added');
-      branchDraft.clearAfterSubmit();
-      setBranchDialogOpen(false);
-      void invalidate('/api/v1/organizations/legal-entities');
-    },
-    onError: (err) => toast.error(err instanceof Error ? err.message : 'Failed to add branch'),
-  });
-
-  const activateBranchMutation = useMutation({
-    ...activateTaxBranchMutationOptions(),
-    onSuccess: () => {
-      toast.success('Branch activated');
-      void invalidate('/api/v1/organizations/legal-entities');
-    },
-    onError: (err) => toast.error(err instanceof Error ? err.message : 'Failed to activate branch'),
-  });
-
-  const closeBranchMutation = useMutation({
-    ...closeTaxBranchMutationOptions(),
-    onSuccess: () => {
-      toast.success('Branch closed');
-      void invalidate('/api/v1/organizations/legal-entities');
-    },
-    onError: (err) => toast.error(err instanceof Error ? err.message : 'Failed to close branch'),
-  });
-
-  const removeBranchMutation = useMutation({
-    ...removeTaxBranchMutationOptions(),
-    onSuccess: () => {
-      toast.success('Branch removed');
-      void invalidate('/api/v1/organizations/legal-entities');
-    },
-    onError: (err) => toast.error(err instanceof Error ? err.message : 'Failed to remove branch'),
-  });
-
-  const openCreate = () => {
-    if (editingRefId !== null) {
-      setEditingRefId(null);
-      setForm(INITIAL_FORM);
-    }
-    setErrors({});
-    setDialogOpen(true);
-  };
-
-  const openEdit = (item: LegalEntitySummaryResponse) => {
-    setEditingRefId(item.refId);
-    setForm({
-      code: item.code,
-      countryCode: item.countryCode,
-      legalName: item.legalName,
-      intlName: item.intlName,
-      taxId: item.taxId,
-      baseCurrency: item.baseCurrency,
-      regNumber: '',
-      fiscalYearStartMonth: '1',
-      timeZoneId: 'Asia/Bangkok',
-    });
-    setErrors({});
-    setDialogOpen(true);
-  };
 
   const linkToCreateCostCenter = (legalEntityRefId: string) => {
     navigate({
@@ -371,57 +280,31 @@ export default function LegalEntitiesPage({ module, menu, sectionId, search }: W
     });
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSubmit = (event: React.FormEvent) => {
+    event.preventDefault();
     const fyMonth = form.fiscalYearStartMonth ? Number(form.fiscalYearStartMonth) : null;
+    const common = {
+      code: form.code.trim(),
+      legalName: form.legalName.trim(),
+      intlName: form.intlName.trim(),
+      taxId: form.taxId.trim(),
+      baseCurrency: form.baseCurrency.trim().toUpperCase(),
+      regNumber: emptyToNull(form.regNumber),
+      fiscalYearStartMonth: fyMonth,
+      timeZoneId: emptyToNull(form.timeZoneId),
+    };
 
     if (editingRefId) {
-      const payload = {
-        code: form.code.trim(),
-        legalName: form.legalName.trim(),
-        intlName: form.intlName.trim(),
-        taxId: form.taxId.trim(),
-        baseCurrency: form.baseCurrency.trim().toUpperCase(),
-        regNumber: emptyToNull(form.regNumber),
-        fiscalYearStartMonth: fyMonth,
-        timeZoneId: emptyToNull(form.timeZoneId),
-      };
-      const result = validateWithZod(updateLegalEntityBodySchema, payload, [
-        'code',
-        'legalName',
-        'intlName',
-        'taxId',
-        'baseCurrency',
-      ]);
-      if (!result.success) {
-        setErrors(result.errors);
-        return;
-      }
+      const result = validateWithZod(updateLegalEntityBodySchema, common, UPDATE_REQUIRED);
+      if (!result.success) return dialog.setErrors(result.errors);
       updateMutation.mutate({ path: { refId: editingRefId }, body: result.data });
     } else {
-      const payload = {
-        code: form.code.trim(),
-        countryCode: form.countryCode.trim().toUpperCase(),
-        legalName: form.legalName.trim(),
-        intlName: form.intlName.trim(),
-        taxId: form.taxId.trim(),
-        baseCurrency: form.baseCurrency.trim().toUpperCase(),
-        regNumber: emptyToNull(form.regNumber),
-        fiscalYearStartMonth: fyMonth,
-        timeZoneId: emptyToNull(form.timeZoneId),
-      };
-      const result = validateWithZod(createLegalEntityBodySchema, payload, [
-        'code',
-        'countryCode',
-        'legalName',
-        'intlName',
-        'taxId',
-        'baseCurrency',
-      ]);
-      if (!result.success) {
-        setErrors(result.errors);
-        return;
-      }
+      const result = validateWithZod(
+        createLegalEntityBodySchema,
+        { ...common, countryCode: form.countryCode.trim().toUpperCase() },
+        CREATE_REQUIRED,
+      );
+      if (!result.success) return dialog.setErrors(result.errors);
       createMutation.mutate({ body: result.data });
     }
   };
@@ -430,13 +313,7 @@ export default function LegalEntitiesPage({ module, menu, sectionId, search }: W
 
   const columns = useMemo<ColumnDef<LegalEntitySummaryResponse, unknown>[]>(
     () => [
-      {
-        accessorKey: 'code',
-        header: 'Code',
-        cell: ({ row }) => (
-          <span className="font-mono text-xs font-semibold text-foreground">{row.original.code}</span>
-        ),
-      },
+      orgCodeColumn(),
       {
         accessorKey: 'legalName',
         header: 'Legal Entity',
@@ -471,47 +348,45 @@ export default function LegalEntitiesPage({ module, menu, sectionId, search }: W
           </span>
         ),
       },
-      {
-        id: 'actions',
-        header: '',
-        enableSorting: false,
-        cell: ({ row }) => (
-          <div className="flex items-center justify-end gap-1" onClick={(e) => e.stopPropagation()}>
-            <Can I="create" a="CostCenter">
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => linkToCreateCostCenter(row.original.refId)}
-                title="Create Cost Center for this Legal Entity"
-              >
-                <Landmark className="size-3.5" />
-                <span className="hidden xl:inline">+ Cost Center</span>
-              </Button>
-            </Can>
-            <Can I="update" a="LegalEntity">
-              <Button variant="ghost" size="icon-sm" onClick={() => openEdit(row.original)} title="Edit">
-                <Pencil className="size-3.5" />
-              </Button>
-            </Can>
-            <Can I="delete" a="LegalEntity">
-              <Button
-                variant="ghost"
-                size="icon-sm"
-                className="text-destructive hover:text-destructive"
-                onClick={() => setDeleteTarget(row.original)}
-                title="Delete"
-              >
-                <Trash2 className="size-3.5" />
-              </Button>
-            </Can>
-          </div>
-        ),
-      },
+      orgActionsColumn((item) => (
+        <div className="flex items-center justify-end gap-1" onClick={(e) => e.stopPropagation()}>
+          <Can I="create" a="CostCenter">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => linkToCreateCostCenter(item.refId)}
+              title="Create Cost Center for this Legal Entity"
+            >
+              <Landmark className="size-3.5" />
+              <span className="hidden xl:inline">+ Cost Center</span>
+            </Button>
+          </Can>
+          <Can I="update" a={CASL_SUBJECT}>
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              onClick={() => openEdit(item.refId, summaryToFormState(item))}
+              title="Edit"
+            >
+              <Pencil className="size-3.5" />
+            </Button>
+          </Can>
+          <Can I="delete" a={CASL_SUBJECT}>
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              className="text-destructive hover:text-destructive"
+              onClick={() => setDeleteTarget(item)}
+              title="Delete"
+            >
+              <Trash2 className="size-3.5" />
+            </Button>
+          </Can>
+        </div>
+      )),
     ],
-    [],
+    [openEdit],
   );
-
-  const detail = detailQuery.data;
 
   const tableFilters = useMemo<DataGridFilter[]>(
     () => [
@@ -535,25 +410,17 @@ export default function LegalEntitiesPage({ module, menu, sectionId, search }: W
         title={menu.title}
         description="Manage tenant legal entities, corporate profiles, and tax branches."
         meta={
-          <>
-            <Badge variant="outline" className="normal-case tracking-normal tabular">
-              {String(listQuery.data?.totalCount ?? items.length)} entities
-            </Badge>
-            <Badge variant="secondary" className="normal-case tracking-normal">
-              {sectionTitle}
-            </Badge>
-            {draft.hasCreateDraft ? (
-              <Badge variant="info" className="normal-case tracking-normal">
-                Saved draft
-              </Badge>
-            ) : null}
-          </>
+          <OrgHeaderMeta
+            countLabel={`${String(listQuery.data?.totalCount ?? items.length)} entities`}
+            sectionTitle={sectionTitle}
+            hasCreateDraft={draft.hasCreateDraft}
+          />
         }
         actions={
           <>
             <OrgCopyLinkButton onClick={copyDeepLink} />
-            <Can I="create" a="LegalEntity">
-              <Button size="sm" onClick={openCreate}>
+            <Can I="create" a={CASL_SUBJECT}>
+              <Button size="sm" onClick={dialog.openCreate}>
                 <Plus className="size-3.5" />
                 New Legal Entity
               </Button>
@@ -583,434 +450,128 @@ export default function LegalEntitiesPage({ module, menu, sectionId, search }: W
           emptyTitle="No legal entities"
           emptyDescription="Create your first legal entity to anchor cost centers, OUs, and positions."
           onRowClick={(row) => updateSearch({ inspectId: row.refId }, false)}
-          pagination={{
-            pageNumber: Number(listQuery.data?.pageNumber ?? pageNumber),
-            pageSize: clampGridPageSize(Number(listQuery.data?.pageSize ?? pageSize)),
-            totalCount: Number(listQuery.data?.totalCount ?? 0),
-            totalPages: Number(listQuery.data?.totalPages ?? 1),
-            onPageChange: setPageNumber,
-            onPageSizeChange: (nextSize) => {
-              setPageSize(nextSize);
-              setPageNumber(1);
-            },
-          }}
+          pagination={toGridPagination(listQuery.data)}
           getRowId={(row) => row.refId}
         />
       </Panel>
 
-      {/* Inspect Legal Entity Sheet */}
-      <Sheet
-        open={Boolean(inspectRefId)}
-        onOpenChange={(open) => !open && updateSearch({ inspectId: undefined }, true)}
+      <LegalEntityInspectSheet
+        inspectRefId={inspectRefId}
+        detail={detailQuery.data}
+        onClose={() => updateSearch({ inspectId: undefined }, true)}
+        onCopyDeepLink={copyDeepLink}
+        onCreateCostCenter={linkToCreateCostCenter}
+        onOpenProfile={() => setProfileDialogOpen(true)}
+        onOpenAddBranch={() => setBranchDialogOpen(true)}
+        mutationHandlers={mutationHandlers}
+      />
+
+      <OrgFormDialog
+        open={dialog.dialogOpen}
+        onOpenChange={dialog.setDialogOpen}
+        title={isEditing ? 'Edit Legal Entity' : 'Create Legal Entity'}
+        description="Registered corporate entity used across cost centers, OUs, and positions."
+        onSubmit={handleSubmit}
+        draft={draft}
+        isEditing={isEditing}
+        isSaving={createMutation.isPending || updateMutation.isPending}
+        isLoadingDetail={editDetailQuery.isLoading}
       >
-        <SheetContent className="flex w-full flex-col gap-0 p-0 sm:max-w-lg">
-          <SheetHeader className="border-b border-border/70 px-6 py-4">
-            <SheetTitle className="flex items-center gap-2">
-              <Building2 className="size-4 text-primary" />
-              {detail?.legalName ?? 'Legal Entity'}
-            </SheetTitle>
-            <SheetDescription>
-              {detail ? `${detail.code} · ${detail.intlName}` : 'Loading details…'}
-            </SheetDescription>
-          </SheetHeader>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <OrgTextField
+            label="Code"
+            required
+            error={dialog.errors.code}
+            value={form.code}
+            onChange={(value) => setField('code', value)}
+            placeholder="TH-HQ"
+          />
+          <OrgTextField
+            label="Tax ID"
+            required
+            error={dialog.errors.taxId}
+            value={form.taxId}
+            onChange={(value) => setField('taxId', value)}
+            placeholder="0105560000000"
+          />
+        </div>
 
-          <ScrollArea className="flex-1 px-6 py-4">
-            {detail ? (
-              <div className="space-y-6">
-                <div className="flex flex-wrap gap-2">
-                  <Can I="create" a="CostCenter">
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => linkToCreateCostCenter(detail.refId)}
-                    >
-                      <Landmark className="size-3.5" />
-                      Create Cost Center
-                    </Button>
-                  </Can>
-                  <Can I="update" a="LegalEntity">
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => {
-                        setProfileErrors({});
-                        setProfileDialogOpen(true);
-                      }}
-                    >
-                      Edit Profile
-                    </Button>
-                  </Can>
-                </div>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <OrgTextField
+            label="Legal Name"
+            required
+            error={dialog.errors.legalName}
+            value={form.legalName}
+            onChange={(value) => setField('legalName', value)}
+          />
+          <OrgTextField
+            label="International Name"
+            required
+            error={dialog.errors.intlName}
+            value={form.intlName}
+            onChange={(value) => setField('intlName', value)}
+          />
+        </div>
 
-                <div className="space-y-2 rounded-lg border border-border/70 p-3">
-                  <InfoRow label="Tax ID" value={detail.taxId} />
-                  <InfoRow label="Reg. Number" value={detail.regNumber ?? '—'} />
-                  <InfoRow label="Country / Currency" value={`${detail.countryCode} · ${detail.baseCurrency}`} />
-                  <InfoRow label="Time Zone" value={detail.timeZoneId ?? '—'} />
-                  <InfoRow label="Trade Name" value={detail.profile.tradeName ?? '—'} />
-                  <InfoRow label="Email" value={detail.profile.email ?? '—'} />
-                </div>
-
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between">
-                    <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                      Tax Branches ({detail.branches.length})
-                    </h3>
-                    <Can I="update" a="LegalEntity">
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => {
-                          setBranchErrors({});
-                          setBranchDialogOpen(true);
-                        }}
-                      >
-                        <Plus className="size-3" />
-                        Add Branch
-                      </Button>
-                    </Can>
-                  </div>
-
-                  {detail.branches.length === 0 ? (
-                    <p className="text-xs text-muted-foreground">No tax branches registered.</p>
-                  ) : (
-                    <div className="space-y-2">
-                      {detail.branches.map((b) => (
-                        <div
-                          key={b.refId}
-                          className="flex items-center justify-between gap-2 rounded-lg border border-border/70 p-3"
-                        >
-                          <div className="min-w-0">
-                            <div className="flex items-center gap-1.5">
-                              <span className="font-mono text-xs font-semibold">{b.branchCode}</span>
-                              {b.isHeadOffice ? <Badge variant="secondary">HQ</Badge> : null}
-                              <StatusPill status={b.isActive ? 'Active' : 'Closed'} />
-                            </div>
-                            <p className="truncate text-xs font-medium text-foreground">{b.name}</p>
-                            <p className="truncate text-[11px] text-muted-foreground">
-                              {b.address?.rawAddress || b.intlName}
-                            </p>
-                          </div>
-                          <Can I="update" a="LegalEntity">
-                            <div className="flex shrink-0 items-center gap-1">
-                              {b.isActive ? (
-                                <Button
-                                  size="icon-sm"
-                                  variant="ghost"
-                                  title="Close branch"
-                                  onClick={() =>
-                                    closeBranchMutation.mutate({
-                                      path: { legalEntityRefId: detail.refId, refId: b.refId },
-                                    })
-                                  }
-                                >
-                                  <XCircle className="size-3.5" />
-                                </Button>
-                              ) : (
-                                <Button
-                                  size="icon-sm"
-                                  variant="ghost"
-                                  title="Activate branch"
-                                  onClick={() =>
-                                    activateBranchMutation.mutate({
-                                      path: { legalEntityRefId: detail.refId, refId: b.refId },
-                                    })
-                                  }
-                                >
-                                  <Power className="size-3.5" />
-                                </Button>
-                              )}
-                              {!b.isHeadOffice ? (
-                                <Button
-                                  size="icon-sm"
-                                  variant="ghost"
-                                  className="text-destructive"
-                                  title="Remove branch"
-                                  onClick={() =>
-                                    removeBranchMutation.mutate({
-                                      path: { legalEntityRefId: detail.refId, refId: b.refId },
-                                    })
-                                  }
-                                >
-                                  <Trash2 className="size-3.5" />
-                                </Button>
-                              ) : null}
-                            </div>
-                          </Can>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              </div>
-            ) : null}
-          </ScrollArea>
-          {detail ? (
-            <SheetFooter className="border-t border-border/70 px-6 py-3">
-              <div className="flex w-full items-center gap-2">
-                <OrgCopyLinkButton variant="ghost" label="Link" onClick={copyDeepLink} />
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  className="ml-auto"
-                  onClick={() => updateSearch({ inspectId: undefined }, true)}
-                >
-                  Close
-                </Button>
-              </div>
-            </SheetFooter>
+        <div className="grid gap-3 sm:grid-cols-3">
+          {!isEditing ? (
+            <OrgTextField
+              label="Country Code"
+              required
+              error={dialog.errors.countryCode}
+              value={form.countryCode}
+              onChange={(value) => setField('countryCode', value)}
+              placeholder="TH"
+            />
           ) : null}
-        </SheetContent>
-      </Sheet>
+          <OrgTextField
+            label="Base Currency"
+            required
+            error={dialog.errors.baseCurrency}
+            value={form.baseCurrency}
+            onChange={(value) => setField('baseCurrency', value)}
+            placeholder="THB"
+          />
+          <OrgTextField
+            label="FY Start Month"
+            type="number"
+            min={1}
+            error={dialog.errors.fiscalYearStartMonth}
+            value={form.fiscalYearStartMonth}
+            onChange={(value) => setField('fiscalYearStartMonth', value)}
+          />
+        </div>
 
-      {/* Create / Edit Legal Entity Dialog */}
-      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-        <DialogContent className="max-w-lg">
-          <DialogHeader>
-            <DialogTitle>{editingRefId ? 'Edit Legal Entity' : 'Create Legal Entity'}</DialogTitle>
-            <DialogDescription>
-              Registered corporate entity used across cost centers, OUs, and positions.
-            </DialogDescription>
-          </DialogHeader>
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="grid gap-3 sm:grid-cols-2">
-              <FormField label="Code" required error={errors.code}>
-                <Input
-                  value={form.code}
-                  onChange={(e) => setForm((f) => ({ ...f, code: e.target.value }))}
-                  placeholder="TH-HQ"
-                />
-              </FormField>
-              <FormField label="Tax ID" required error={errors.taxId}>
-                <Input
-                  value={form.taxId}
-                  onChange={(e) => setForm((f) => ({ ...f, taxId: e.target.value }))}
-                  placeholder="0105560000000"
-                />
-              </FormField>
-            </div>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <OrgTextField
+            label="Registration Number"
+            error={dialog.errors.regNumber}
+            value={form.regNumber}
+            onChange={(value) => setField('regNumber', value)}
+          />
+          <OrgTextField
+            label="Time Zone"
+            error={dialog.errors.timeZoneId}
+            value={form.timeZoneId}
+            onChange={(value) => setField('timeZoneId', value)}
+          />
+        </div>
+      </OrgFormDialog>
 
-            <div className="grid gap-3 sm:grid-cols-2">
-              <FormField label="Legal Name" required error={errors.legalName}>
-                <Input
-                  value={form.legalName}
-                  onChange={(e) => setForm((f) => ({ ...f, legalName: e.target.value }))}
-                />
-              </FormField>
-              <FormField label="International Name" required error={errors.intlName}>
-                <Input
-                  value={form.intlName}
-                  onChange={(e) => setForm((f) => ({ ...f, intlName: e.target.value }))}
-                />
-              </FormField>
-            </div>
+      <CompanyProfileDialog
+        open={profileDialogOpen}
+        onOpenChange={setProfileDialogOpen}
+        inspectRefId={inspectRefId}
+        detail={detailQuery.data}
+        mutationHandlers={mutationHandlers}
+      />
 
-            <div className="grid gap-3 sm:grid-cols-3">
-              {!editingRefId ? (
-                <FormField label="Country Code" required error={errors.countryCode}>
-                  <Input
-                    value={form.countryCode}
-                    onChange={(e) => setForm((f) => ({ ...f, countryCode: e.target.value }))}
-                    placeholder="TH"
-                  />
-                </FormField>
-              ) : null}
-              <FormField label="Base Currency" required error={errors.baseCurrency}>
-                <Input
-                  value={form.baseCurrency}
-                  onChange={(e) => setForm((f) => ({ ...f, baseCurrency: e.target.value }))}
-                  placeholder="THB"
-                />
-              </FormField>
-              <FormField label="FY Start Month" error={errors.fiscalYearStartMonth}>
-                <Input
-                  type="number"
-                  min={1}
-                  max={12}
-                  value={form.fiscalYearStartMonth}
-                  onChange={(e) => setForm((f) => ({ ...f, fiscalYearStartMonth: e.target.value }))}
-                />
-              </FormField>
-            </div>
-
-            <div className="grid gap-3 sm:grid-cols-2">
-              <FormField label="Registration Number" error={errors.regNumber}>
-                <Input
-                  value={form.regNumber}
-                  onChange={(e) => setForm((f) => ({ ...f, regNumber: e.target.value }))}
-                />
-              </FormField>
-              <FormField label="Time Zone" error={errors.timeZoneId}>
-                <Input
-                  value={form.timeZoneId}
-                  onChange={(e) => setForm((f) => ({ ...f, timeZoneId: e.target.value }))}
-                />
-              </FormField>
-            </div>
-
-            <OrgDraftStatusBar draft={draft} />
-
-            <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => setDialogOpen(false)}>
-                Cancel
-              </Button>
-              <Button
-                type="submit"
-                disabled={
-                  createMutation.isPending ||
-                  updateMutation.isPending ||
-                  (Boolean(editingRefId) && editDetailQuery.isLoading)
-                }
-              >
-                {createMutation.isPending || updateMutation.isPending
-                  ? 'Saving…'
-                  : editingRefId
-                    ? 'Save Changes'
-                    : 'Create'}
-              </Button>
-            </DialogFooter>
-          </form>
-        </DialogContent>
-      </Dialog>
-
-      {/* Edit Profile Dialog */}
-      <Dialog open={profileDialogOpen} onOpenChange={setProfileDialogOpen}>
-        <DialogContent className="max-w-md">
-          <DialogHeader>
-            <DialogTitle>Edit Company Profile</DialogTitle>
-          </DialogHeader>
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              if (!inspectRefId) return;
-              const payload = {
-                tradeName: emptyToNull(profileForm.tradeName),
-                email: emptyToNull(profileForm.email),
-                phone: emptyToNull(profileForm.phone),
-                website: emptyToNull(profileForm.website),
-                logoUrl: emptyToNull(profileForm.logoUrl),
-              };
-              const res = validateWithZod(updateLegalEntityProfileBodySchema, payload);
-              if (!res.success) {
-                setProfileErrors(res.errors);
-                return;
-              }
-              setProfileErrors({});
-              profileMutation.mutate({ path: { refId: inspectRefId }, body: res.data });
-            }}
-            className="space-y-3"
-          >
-            <FormField label="Trade Name" error={profileErrors.tradeName}>
-              <Input
-                value={profileForm.tradeName}
-                onChange={(e) => setProfileForm((f) => ({ ...f, tradeName: e.target.value }))}
-              />
-            </FormField>
-            <FormField label="Email" error={profileErrors.email}>
-              <Input
-                type="email"
-                value={profileForm.email}
-                onChange={(e) => setProfileForm((f) => ({ ...f, email: e.target.value }))}
-              />
-            </FormField>
-            <FormField label="Phone" error={profileErrors.phone}>
-              <Input
-                value={profileForm.phone}
-                onChange={(e) => setProfileForm((f) => ({ ...f, phone: e.target.value }))}
-              />
-            </FormField>
-            <FormField label="Website" error={profileErrors.website}>
-              <Input
-                value={profileForm.website}
-                onChange={(e) => setProfileForm((f) => ({ ...f, website: e.target.value }))}
-              />
-            </FormField>
-            <OrgDraftStatusBar draft={profileDraft} />
-
-            <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => setProfileDialogOpen(false)}>
-                Cancel
-              </Button>
-              <Button type="submit" disabled={profileMutation.isPending}>
-                Save Profile
-              </Button>
-            </DialogFooter>
-          </form>
-        </DialogContent>
-      </Dialog>
-
-      {/* Add Tax Branch Dialog */}
-      <Dialog open={branchDialogOpen} onOpenChange={setBranchDialogOpen}>
-        <DialogContent className="max-w-md">
-          <DialogHeader>
-            <DialogTitle>Add Tax Branch</DialogTitle>
-          </DialogHeader>
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              if (!inspectRefId) return;
-              const payload = {
-                branchCode: branchForm.branchCode.trim(),
-                name: branchForm.name.trim(),
-                intlName: branchForm.intlName.trim(),
-                taxSubId: emptyToNull(branchForm.taxSubId),
-                address: { rawAddress: emptyToNull(branchForm.rawAddress) },
-                isActive: true,
-              };
-              const res = validateWithZod(addTaxBranchBodySchema, payload, [
-                'branchCode',
-                'name',
-                'intlName',
-              ]);
-              if (!res.success) {
-                setBranchErrors(res.errors);
-                return;
-              }
-              addBranchMutation.mutate({
-                path: { legalEntityRefId: inspectRefId },
-                body: res.data,
-              });
-            }}
-            className="space-y-3"
-          >
-            <FormField label="Branch Code" required error={branchErrors.branchCode}>
-              <Input
-                value={branchForm.branchCode}
-                onChange={(e) => setBranchForm((f) => ({ ...f, branchCode: e.target.value }))}
-                placeholder="00001"
-              />
-            </FormField>
-            <FormField label="Branch Name" required error={branchErrors.name}>
-              <Input
-                value={branchForm.name}
-                onChange={(e) => setBranchForm((f) => ({ ...f, name: e.target.value }))}
-              />
-            </FormField>
-            <FormField label="International Name" required error={branchErrors.intlName}>
-              <Input
-                value={branchForm.intlName}
-                onChange={(e) => setBranchForm((f) => ({ ...f, intlName: e.target.value }))}
-              />
-            </FormField>
-            <FormField label="Address">
-              <Input
-                value={branchForm.rawAddress}
-                onChange={(e) => setBranchForm((f) => ({ ...f, rawAddress: e.target.value }))}
-              />
-            </FormField>
-            <OrgDraftStatusBar draft={branchDraft} />
-
-            <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => setBranchDialogOpen(false)}>
-                Cancel
-              </Button>
-              <Button type="submit" disabled={addBranchMutation.isPending}>
-                Add Branch
-              </Button>
-            </DialogFooter>
-          </form>
-        </DialogContent>
-      </Dialog>
+      <AddTaxBranchDialog
+        open={branchDialogOpen}
+        onOpenChange={setBranchDialogOpen}
+        inspectRefId={inspectRefId}
+        mutationHandlers={mutationHandlers}
+      />
 
       <ConfirmActionDialog
         open={Boolean(deleteTarget)}
@@ -1021,11 +582,425 @@ export default function LegalEntitiesPage({ module, menu, sectionId, search }: W
         destructive
         isPending={deleteMutation.isPending}
         onConfirm={() => {
-          if (deleteTarget) {
-            deleteMutation.mutate({ path: { refId: deleteTarget.refId } });
-          }
+          if (deleteTarget) deleteMutation.mutate({ path: { refId: deleteTarget.refId } });
         }}
       />
     </PageShell>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* Inspect Sheet & Sub-dialogs                                                 */
+/* -------------------------------------------------------------------------- */
+
+type MutationHandlersFn = ReturnType<typeof useOrgMutationHandlers>;
+
+function LegalEntityInspectSheet({
+  inspectRefId,
+  detail,
+  onClose,
+  onCopyDeepLink,
+  onCreateCostCenter,
+  onOpenProfile,
+  onOpenAddBranch,
+  mutationHandlers,
+}: {
+  inspectRefId: string;
+  detail: LegalEntityDetailResponse | undefined;
+  onClose: () => void;
+  onCopyDeepLink: () => void;
+  onCreateCostCenter: (refId: string) => void;
+  onOpenProfile: () => void;
+  onOpenAddBranch: () => void;
+  mutationHandlers: MutationHandlersFn;
+}) {
+  const activateBranchMutation = useMutation({
+    ...activateTaxBranchMutationOptions(),
+    ...mutationHandlers(messages.activateBranch),
+  });
+  const closeBranchMutation = useMutation({
+    ...closeTaxBranchMutationOptions(),
+    ...mutationHandlers(messages.closeBranch),
+  });
+  const removeBranchMutation = useMutation({
+    ...removeTaxBranchMutationOptions(),
+    ...mutationHandlers(messages.removeBranch),
+  });
+
+  return (
+    <Sheet open={Boolean(inspectRefId)} onOpenChange={(open) => !open && onClose()}>
+      <SheetContent className="flex w-full flex-col gap-0 p-0 sm:max-w-lg">
+        <SheetHeader className="border-b border-border/70 px-6 py-4">
+          <SheetTitle className="flex items-center gap-2">
+            <Building2 className="size-4 text-primary" />
+            {detail?.legalName ?? 'Legal Entity'}
+          </SheetTitle>
+          <SheetDescription>
+            {detail ? `${detail.code} · ${detail.intlName}` : 'Loading details…'}
+          </SheetDescription>
+        </SheetHeader>
+
+        <ScrollArea className="flex-1 px-6 py-4">
+          {detail ? (
+            <div className="space-y-6">
+              <div className="flex flex-wrap gap-2">
+                <Can I="create" a="CostCenter">
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => onCreateCostCenter(detail.refId)}
+                  >
+                    <Landmark className="size-3.5" />
+                    Create Cost Center
+                  </Button>
+                </Can>
+                <Can I="update" a={CASL_SUBJECT}>
+                  <Button size="sm" variant="outline" onClick={onOpenProfile}>
+                    Edit Profile
+                  </Button>
+                </Can>
+              </div>
+
+              <div className="space-y-2 rounded-lg border border-border/70 p-3">
+                <InfoRow label="Tax ID" value={detail.taxId} />
+                <InfoRow label="Reg. Number" value={detail.regNumber ?? '—'} />
+                <InfoRow
+                  label="Country / Currency"
+                  value={`${detail.countryCode} · ${detail.baseCurrency}`}
+                />
+                <InfoRow label="Time Zone" value={detail.timeZoneId ?? '—'} />
+                <InfoRow label="Trade Name" value={detail.profile.tradeName ?? '—'} />
+                <InfoRow label="Email" value={detail.profile.email ?? '—'} />
+              </div>
+
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                    Tax Branches ({detail.branches.length})
+                  </h3>
+                  <Can I="update" a={CASL_SUBJECT}>
+                    <Button size="sm" variant="outline" onClick={onOpenAddBranch}>
+                      <Plus className="size-3" />
+                      Add Branch
+                    </Button>
+                  </Can>
+                </div>
+
+                {detail.branches.length === 0 ? (
+                  <p className="text-xs text-muted-foreground">No tax branches registered.</p>
+                ) : (
+                  <div className="space-y-2">
+                    {detail.branches.map((b) => (
+                      <div
+                        key={b.refId}
+                        className="flex items-center justify-between gap-2 rounded-lg border border-border/70 p-3"
+                      >
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-1.5">
+                            <span className="font-mono text-xs font-semibold">{b.branchCode}</span>
+                            {b.isHeadOffice ? <Badge variant="secondary">HQ</Badge> : null}
+                            <StatusPill status={b.isActive ? 'Active' : 'Closed'} />
+                          </div>
+                          <p className="truncate text-xs font-medium text-foreground">{b.name}</p>
+                          <p className="truncate text-[11px] text-muted-foreground">
+                            {b.address?.rawAddress || b.intlName}
+                          </p>
+                        </div>
+                        <Can I="update" a={CASL_SUBJECT}>
+                          <div className="flex shrink-0 items-center gap-1">
+                            {b.isActive ? (
+                              <Button
+                                size="icon-sm"
+                                variant="ghost"
+                                title="Close branch"
+                                onClick={() =>
+                                  closeBranchMutation.mutate({
+                                    path: { legalEntityRefId: detail.refId, refId: b.refId },
+                                  })
+                                }
+                              >
+                                <XCircle className="size-3.5" />
+                              </Button>
+                            ) : (
+                              <Button
+                                size="icon-sm"
+                                variant="ghost"
+                                title="Activate branch"
+                                onClick={() =>
+                                  activateBranchMutation.mutate({
+                                    path: { legalEntityRefId: detail.refId, refId: b.refId },
+                                  })
+                                }
+                              >
+                                <Power className="size-3.5" />
+                              </Button>
+                            )}
+                            {!b.isHeadOffice ? (
+                              <Button
+                                size="icon-sm"
+                                variant="ghost"
+                                className="text-destructive"
+                                title="Remove branch"
+                                onClick={() =>
+                                  removeBranchMutation.mutate({
+                                    path: { legalEntityRefId: detail.refId, refId: b.refId },
+                                  })
+                                }
+                              >
+                                <Trash2 className="size-3.5" />
+                              </Button>
+                            ) : null}
+                          </div>
+                        </Can>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          ) : null}
+        </ScrollArea>
+        {detail ? (
+          <SheetFooter className="border-t border-border/70 px-6 py-3">
+            <div className="flex w-full items-center gap-2">
+              <OrgCopyLinkButton variant="ghost" label="Link" onClick={onCopyDeepLink} />
+              <Button size="sm" variant="ghost" className="ml-auto" onClick={onClose}>
+                Close
+              </Button>
+            </div>
+          </SheetFooter>
+        ) : null}
+      </SheetContent>
+    </Sheet>
+  );
+}
+
+function CompanyProfileDialog({
+  open,
+  onOpenChange,
+  inspectRefId,
+  detail,
+  mutationHandlers,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  inspectRefId: string;
+  detail: LegalEntityDetailResponse | undefined;
+  mutationHandlers: MutationHandlersFn;
+}) {
+  const [form, setForm] = useState<ProfileFormState>(EMPTY_PROFILE_FORM);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+
+  const serverValues = useMemo<ProfileFormState | null>(() => {
+    if (!inspectRefId || !detail || detail.refId !== inspectRefId) return null;
+    return {
+      tradeName: detail.profile.tradeName ?? '',
+      email: detail.profile.email ?? '',
+      phone: detail.profile.phone ?? '',
+      website: detail.profile.website ?? '',
+      logoUrl: detail.profile.logoUrl ?? '',
+    };
+  }, [inspectRefId, detail]);
+
+  const draft = useOrgAutoDraft<ProfileFormState>({
+    draftKey: 'legal-entity-profile',
+    open,
+    editingRefId: inspectRefId || null,
+    values: form,
+    setValues: setForm,
+    initialCreateValues: EMPTY_PROFILE_FORM,
+    serverEditValues: serverValues,
+    toastDescription: 'Unsaved company profile draft restored from IndexedDB.',
+  });
+
+  const profileMutation = useMutation({
+    ...updateLegalEntityProfileMutationOptions(),
+    ...mutationHandlers(messages.profile, () => {
+      draft.clearAfterSubmit();
+      onOpenChange(false);
+    }),
+  });
+
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        if (next) setErrors({});
+        onOpenChange(next);
+      }}
+    >
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle>Edit Company Profile</DialogTitle>
+        </DialogHeader>
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (!inspectRefId) return;
+            const payload = {
+              tradeName: emptyToNull(form.tradeName),
+              email: emptyToNull(form.email),
+              phone: emptyToNull(form.phone),
+              website: emptyToNull(form.website),
+              logoUrl: emptyToNull(form.logoUrl),
+            };
+            const res = validateWithZod(updateLegalEntityProfileBodySchema, payload);
+            if (!res.success) return setErrors(res.errors);
+            setErrors({});
+            profileMutation.mutate({ path: { refId: inspectRefId }, body: res.data });
+          }}
+          className="space-y-3"
+        >
+          <OrgTextField
+            label="Trade Name"
+            error={errors.tradeName}
+            value={form.tradeName}
+            onChange={(value) => setForm((f) => ({ ...f, tradeName: value }))}
+          />
+          <FormField label="Email" error={errors.email}>
+            <Input
+              type="email"
+              value={form.email}
+              onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
+            />
+          </FormField>
+          <OrgTextField
+            label="Phone"
+            error={errors.phone}
+            value={form.phone}
+            onChange={(value) => setForm((f) => ({ ...f, phone: value }))}
+          />
+          <OrgTextField
+            label="Website"
+            error={errors.website}
+            value={form.website}
+            onChange={(value) => setForm((f) => ({ ...f, website: value }))}
+          />
+          <OrgDraftStatusBar draft={draft} />
+
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+              Cancel
+            </Button>
+            <Button type="submit" disabled={profileMutation.isPending}>
+              Save Profile
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function AddTaxBranchDialog({
+  open,
+  onOpenChange,
+  inspectRefId,
+  mutationHandlers,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  inspectRefId: string;
+  mutationHandlers: MutationHandlersFn;
+}) {
+  const [form, setForm] = useState<BranchFormState>(EMPTY_BRANCH_FORM);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+
+  const draft = useOrgAutoDraft<BranchFormState>({
+    draftKey: `legal-entity-branch:${inspectRefId || 'none'}`,
+    open,
+    editingRefId: null,
+    values: form,
+    setValues: setForm,
+    initialCreateValues: EMPTY_BRANCH_FORM,
+    serverEditValues: null,
+    toastDescription: 'Unsaved tax branch draft restored from IndexedDB.',
+  });
+
+  const addBranchMutation = useMutation({
+    ...addTaxBranchMutationOptions(),
+    ...mutationHandlers(messages.addBranch, () => {
+      draft.clearAfterSubmit();
+      onOpenChange(false);
+    }),
+  });
+
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        if (next) setErrors({});
+        onOpenChange(next);
+      }}
+    >
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle>Add Tax Branch</DialogTitle>
+        </DialogHeader>
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (!inspectRefId) return;
+            const payload = {
+              branchCode: form.branchCode.trim(),
+              name: form.name.trim(),
+              intlName: form.intlName.trim(),
+              taxSubId: emptyToNull(form.taxSubId),
+              address: { rawAddress: emptyToNull(form.rawAddress) },
+              isActive: true,
+            };
+            const res = validateWithZod(addTaxBranchBodySchema, payload, [
+              'branchCode',
+              'name',
+              'intlName',
+            ]);
+            if (!res.success) return setErrors(res.errors);
+            addBranchMutation.mutate({
+              path: { legalEntityRefId: inspectRefId },
+              body: res.data,
+            });
+          }}
+          className="space-y-3"
+        >
+          <OrgTextField
+            label="Branch Code"
+            required
+            error={errors.branchCode}
+            value={form.branchCode}
+            onChange={(value) => setForm((f) => ({ ...f, branchCode: value }))}
+            placeholder="00001"
+          />
+          <OrgTextField
+            label="Branch Name"
+            required
+            error={errors.name}
+            value={form.name}
+            onChange={(value) => setForm((f) => ({ ...f, name: value }))}
+          />
+          <OrgTextField
+            label="International Name"
+            required
+            error={errors.intlName}
+            value={form.intlName}
+            onChange={(value) => setForm((f) => ({ ...f, intlName: value }))}
+          />
+          <OrgTextField
+            label="Address"
+            value={form.rawAddress}
+            onChange={(value) => setForm((f) => ({ ...f, rawAddress: value }))}
+          />
+          <OrgDraftStatusBar draft={draft} />
+
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+              Cancel
+            </Button>
+            <Button type="submit" disabled={addBranchMutation.isPending}>
+              Add Branch
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
   );
 }

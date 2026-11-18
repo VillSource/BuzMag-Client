@@ -2044,7 +2044,7 @@ function WorkflowStudioCanvasInner({
               Final State
             </Button>
           </div>
-          <p className="text-[10px] leading-snug text-muted-foreground">
+          <p className="break-words text-[10px] leading-snug text-muted-foreground">
             {selectedState
               ? `Clicking an activity below attaches to ${selectedState.name}'s Entry/Exit.`
               : selectedTransition
@@ -2110,17 +2110,17 @@ function WorkflowStudioCanvasInner({
       className={`flex h-full min-h-0 flex-1 flex-col overflow-hidden ${headerPaddingClass}`}
     >
       <div className="shrink-0 border-b border-border/70 px-3 pt-2.5 pb-2">
-        <TabsList className="grid w-full grid-cols-4">
-          <TabsTrigger value="activity" className="px-1.5 text-[11px]">
+        <TabsList className="grid w-full min-w-0 grid-cols-4">
+          <TabsTrigger value="activity" className="min-w-0 truncate px-1.5 text-[11px]">
             {inspectorActivityTabTitle}
           </TabsTrigger>
-          <TabsTrigger value="variables" className="px-1.5 text-[11px]">
+          <TabsTrigger value="variables" className="min-w-0 truncate px-1.5 text-[11px]">
             Vars ({draft.variables.length})
           </TabsTrigger>
-          <TabsTrigger value="io" className="px-1.5 text-[11px]">
+          <TabsTrigger value="io" className="min-w-0 truncate px-1.5 text-[11px]">
             I/O ({draft.inputs.length + draft.outputs.length})
           </TabsTrigger>
-          <TabsTrigger value="settings" className="px-1.5 text-[11px]">
+          <TabsTrigger value="settings" className="min-w-0 truncate px-1.5 text-[11px]">
             Settings
           </TabsTrigger>
         </TabsList>
@@ -2759,7 +2759,7 @@ function WorkflowStudioCanvasInner({
             isLoading={descriptorsQuery.isLoading}
             onAddActivity={handleAddFromPalette}
             headerSlot={paletteHeaderSlot}
-            className="hidden lg:flex"
+            className="hidden min-w-0 lg:flex"
           />
         ) : null}
 
@@ -2938,7 +2938,7 @@ function WorkflowStudioCanvasInner({
 
         {/* Right: 3-Tab Studio Inspector (Desktop) */}
         {studioRightPanelOpen ? (
-          <aside className="hidden h-full min-h-0 flex-col overflow-hidden border-l border-border bg-card lg:flex">
+          <aside className="hidden h-full min-h-0 min-w-0 flex-col overflow-hidden border-l border-border bg-card lg:flex">
             {renderInspectorTabs()}
           </aside>
         ) : null}

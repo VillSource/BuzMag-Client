@@ -59,6 +59,7 @@ import {
   resolveVariableRef,
   setActivityProp,
   syncExpressionInputRef,
+  syncExpressionVariableRef,
 } from '@/modules/workflows/adapters/io-adapter';
 
 export {
@@ -972,6 +973,19 @@ export function syncActivitiesVariableRefs(
           next[key] = buildVariableExpressionValue(matched);
         }
       }
+    }
+
+    const casesRaw = next.cases ?? next.Cases;
+    if (Array.isArray(casesRaw)) {
+      const targetKey = 'Cases' in next && !('cases' in next) ? 'Cases' : 'cases';
+      next[targetKey] = casesRaw.map((entry) => {
+        if (!entry || typeof entry !== 'object') return entry;
+        const rec = entry as { condition?: ElsaExpression | null };
+        if (rec.condition?.type === 'Variable') {
+          return { ...rec, condition: syncExpressionVariableRef(rec.condition, variables) };
+        }
+        return entry;
+      });
     }
 
     const slots = extractEmbeddedSlots(next, descriptorsMap?.get(next.type));
@@ -2665,6 +2679,7 @@ export function syncDraftVariableRefs(
     transitions: draft.transitions.map((tr) => ({
       ...tr,
       trigger: syncSingleActivityVariableRefs(tr.trigger, variables, descriptorsMap),
+      condition: syncExpressionVariableRef(tr.condition, variables) ?? null,
       action: syncSingleActivityVariableRefs(tr.action, variables, descriptorsMap),
     })),
   };
@@ -3405,7 +3420,11 @@ export function buildSaveWorkflowRequest(
             syncSingleActivityVariableRefs(tr.trigger, draft.variables),
             draft.inputs,
           ),
-          condition: syncExpressionInputRef(tr.condition, draft.inputs) ?? null,
+          condition:
+            syncExpressionInputRef(
+              syncExpressionVariableRef(tr.condition, draft.variables),
+              draft.inputs,
+            ) ?? null,
           action: syncSingleActivityInputRefs(
             syncSingleActivityVariableRefs(tr.action, draft.variables),
             draft.inputs,

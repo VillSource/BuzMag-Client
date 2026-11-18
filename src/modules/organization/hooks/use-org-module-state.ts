@@ -1,10 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import type { WorkspacePageProps } from '@/core/registries/page-registry';
-import { clampGridPageSize } from '@/modules/organization/components/org-data-table';
+import {
+  clampGridPageSize,
+  type OrgPaginationState,
+} from '@/modules/organization/components/org-data-table';
 import { useOrgScope, useOrgSearchNav } from '@/modules/organization/hooks/use-org-query';
 import { useOrganizationStore } from '@/modules/organization/stores/use-organization-store';
 import { buildWorkspaceHref, type WorkspaceSearch } from '@/core/utils/nav-model';
+
+type PagedCount = number | string | bigint;
 
 interface UseOrgModulePageOptions extends WorkspacePageProps {
   defaultPageSize?: number;
@@ -133,8 +138,34 @@ export function useOrgModulePage({
     [updateSearch, setFeaturePagination, scopeKey, menu.id, defaultPageSize],
   );
 
+  /** Maps a paged API response onto the DataGrid pagination contract. */
+  const toGridPagination = useCallback(
+    (
+      data:
+        | {
+            pageNumber?: PagedCount;
+            pageSize?: PagedCount;
+            totalCount?: PagedCount;
+            totalPages?: PagedCount;
+          }
+        | undefined,
+    ): OrgPaginationState => ({
+      pageNumber: Number(data?.pageNumber ?? pageNumber),
+      pageSize: clampGridPageSize(Number(data?.pageSize ?? pageSize)),
+      totalCount: Number(data?.totalCount ?? 0),
+      totalPages: Number(data?.totalPages ?? 1),
+      onPageChange: setPageNumber,
+      onPageSizeChange: (nextSize) => {
+        setPageSize(nextSize);
+        setPageNumber(1);
+      },
+    }),
+    [pageNumber, pageSize, setPageNumber, setPageSize],
+  );
+
   return {
     scope,
+    toGridPagination,
     scopeKey: storedScopeKey ?? scopeKey,
     activeSectionId,
     sectionTitle,
