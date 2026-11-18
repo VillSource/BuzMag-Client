@@ -84,3 +84,9 @@ Immutable log of structural choices in BuzMag. Consult this before proposing alt
   - `sequence`: Top-to-bottom linear pipeline (`ElsaSequenceStepNode`) with derived sequential connectors, `+` index insertion, `↑`/`↓` reordering, and ordered `activities[]` without `connections`.
   - `statemachine`: Directed state-transition graph (`ElsaStateNode` + `ElsaTransitionEdge`), `StatePropertyForm` (`Entry`/`Exit` activities, initial/final flags, outbound priority), and `TransitionPropertyForm` (`Trigger` vs automatic triggerless mode, guard `Condition`, transition `Action`).
 - **Consequences:** All three Elsa 3.9 workflow paradigms share tenant-scoped IndexedDB drafts, live execution telemetry in `InstanceExecutionViewer`, and strict TypeScript serialization without duplicating Studio shell chrome.
+
+### ADR-013: Elsa 3.9 Adapter Boundary (React Flow <-> Studio Draft <-> Elsa JSON/API)
+- **Context:** Elsa JSON conversion (definition, UI, input, output, REST bodies) was spread across a 3.9k-line mapper plus API helpers.
+- **Decision:** Put the stable entry points in `src/modules/workflows/adapters/` (`elsa-schema`, `io-adapter`, `workflow-adapter`, `ui-adapter`, `api-adapter`; barrel `index.ts`). `utils/workflow-io-helpers.ts` re-exports `io-adapter`; `flowchart-mapper.ts` consumes `elsa-schema`/`io-adapter` and keeps tree/React Flow logic. Import/Paste/Export JSON and Execute/Dispatch/Resume bodies go through adapters. Wire facts live in [ELSA-SCHEMA](ELSA-SCHEMA.md).
+- **Consequences:** One place for Elsa wire quirks (type aliases, VersionOptions, Input expression objects, persistable inputs); existing imports unchanged.
+

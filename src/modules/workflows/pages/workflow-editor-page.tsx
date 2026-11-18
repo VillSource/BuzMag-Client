@@ -1,3 +1,4 @@
+import { parseElsaWorkflowJson } from '@/modules/workflows/adapters/workflow-adapter';
 import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent } from 'react';
 import { useBlocker, useNavigate } from '@tanstack/react-router';
 import { Can } from '@casl/react';
@@ -161,6 +162,7 @@ import {
   reorderTransitionFromState,
   rootTypeToWorkflowKind,
   setInitialStateInDraft,
+  syncDraftInputRefs,
   syncDraftVariableRefs,
   syncFlowNodesToTree,
   syncStateNodesToDraft,
@@ -1800,8 +1802,7 @@ function WorkflowStudioCanvasInner({
 
   const handleApplyJson = () => {
     try {
-      const parsed = JSON.parse(jsonEditorText) as LinkedWorkflowDefinitionModel;
-      const nextDraft = modelToDraftState(parsed, draft.labelIds);
+      const nextDraft = parseElsaWorkflowJson(jsonEditorText, { labelIds: draft.labelIds }).draft;
       setDraft(nextDraft);
       setSelectedNodeId(null);
       setSelectedTransitionId(null);
@@ -2246,7 +2247,7 @@ function WorkflowStudioCanvasInner({
           storageDrivers={storageDriversQuery.data?.items ?? []}
           readOnly={draft.isReadonly}
           onChangeInputs={(nextInputs) =>
-            setDraft((prev) => ({ ...prev, inputs: nextInputs }))
+            setDraft((prev) => syncDraftInputRefs(prev, nextInputs, descriptorsMap))
           }
           onChangeOutputs={(nextOutputs) =>
             setDraft((prev) => ({ ...prev, outputs: nextOutputs }))
@@ -3160,6 +3161,7 @@ function WorkflowStudioCanvasInner({
         workflowName={draft.name}
         inputs={draft.inputs}
         outputs={draft.outputs}
+        defaultVersionOptions={draft.isPublished ? 'Published' : 'Latest'}
       />
 
       {/* Delete Version Confirmation */}

@@ -34,12 +34,14 @@ import type {
   VariableDefinition,
 } from '@/modules/workflows/types/elsa.types';
 import {
+  buildInputExpressionValue,
   buildVariableExpressionValue,
   getActivityProp,
   readBoundOutput,
   readFlowSwitchCases,
   readForkBranches,
   readWrappedInput,
+  resolveInputExpressionName,
   resolveVariableRef,
   setActivityProp,
 } from '@/modules/workflows/utils/flowchart-mapper';
@@ -483,6 +485,10 @@ export function ActivityPropertyForm({
                 syntax === 'Variable' || input.uiHint === 'variable-picker'
                   ? resolveVariableRef(rawVal, wrapped.memoryReference?.id, variables)
                   : null;
+              const selectedInputName =
+                syntax === 'Input' || input.uiHint === 'input-picker'
+                  ? resolveInputExpressionName(rawVal)
+                  : '';
               const hasOrphanVarOption = Boolean(
                 selectedVarRef && !variables.some((v) => v.id === selectedVarRef.id),
               );
@@ -501,15 +507,17 @@ export function ActivityPropertyForm({
                         disabled={disabled}
                         onChange={(e) => {
                           const nextSyntax = e.target.value;
+                          const matchedInput = workflowInputs.find(
+                            (wi) => wi.name === resolveInputExpressionName(rawVal),
+                          );
                           const nextValue =
                             nextSyntax === 'Variable'
                               ? null
                               : nextSyntax === 'Input'
-                                ? typeof rawVal === 'string' &&
-                                  workflowInputs.some((wi) => wi.name === rawVal)
-                                  ? rawVal
-                                  : ''
-                                : syntax === 'Variable'
+                                ? matchedInput
+                                  ? buildInputExpressionValue(matchedInput)
+                                  : null
+                                : syntax === 'Variable' || syntax === 'Input'
                                   ? ''
                                   : rawVal;
                           updateWrappedInput(input, {
@@ -567,23 +575,28 @@ export function ActivityPropertyForm({
                     </Select>
                   ) : syntax === 'Input' || input.uiHint === 'input-picker' ? (
                     <Select
-                      value={strVal}
+                      value={selectedInputName}
                       disabled={disabled}
-                      onChange={(e) =>
+                      onChange={(e) => {
+                        const picked = e.target.value;
+                        const inputPayload = picked
+                          ? buildInputExpressionValue(picked, workflowInputs)
+                          : null;
                         updateInputValue(
                           input,
                           input.isWrapped !== false && syntax === 'Input' ? 'Input' : syntax,
-                          e.target.value,
-                        )
-                      }
+                          inputPayload,
+                        );
+                      }}
                     >
                       <option value="">
                         {workflowInputs.length > 0
                           ? 'Select workflow input...'
                           : 'No workflow inputs declared (add in I/O tab)'}
                       </option>
-                      {strVal && !workflowInputs.some((wi) => wi.name === strVal) ? (
-                        <option value={strVal}>{strVal} (Custom)</option>
+                      {selectedInputName &&
+                      !workflowInputs.some((wi) => wi.name === selectedInputName) ? (
+                        <option value={selectedInputName}>{selectedInputName} (Custom)</option>
                       ) : null}
                       {workflowInputs.map((wi) => (
                         <option key={wi.name ?? ''} value={wi.name ?? ''}>

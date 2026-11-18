@@ -344,11 +344,19 @@ export interface WorkflowStudioDraftState {
   transitions: ElsaStateMachineTransition[];
 }
 
+export type WorkflowExecutionVersionOption =
+  | 'Published'
+  | 'Latest'
+  | 'LatestOrPublished'
+  | 'Draft';
+
 export interface WorkflowExecuteResult {
+  workflowState?: WorkflowState | null;
   workflowInstanceId?: string;
   status?: WorkflowStatusKey;
   subStatus?: WorkflowSubStatusKey;
   incidents?: ActivityIncident[];
   bookmarks?: Bookmark[];
+  input?: Record<string, unknown> | null;
   output?: Record<string, unknown> | null;
 }

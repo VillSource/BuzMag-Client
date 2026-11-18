@@ -80,3 +80,5 @@ Whenever a feature, bugfix, refactor, or OpenAPI sync completes:
 3. **Non-obvious bug, quirk, or reusable tip:** Append an `LRN-NNN` entry to [Learnings](LEARNINGS.md).
 4. **OpenAPI spec regenerated (`npm run api:generate`):** Note newly wired tags here and update [Kubb & Data Skill](../../skills/buzmag-kubb-data/SKILL.md) if conventions evolved.
 5. **Validate:** Run `npm run skill:check` so Markdown links, skill adapters, and token budgets stay green.
+
+- [Elsa 3.9 Schema](ELSA-SCHEMA.md) — Elsa JSON/API wire facts + `workflows/adapters/`.

@@ -23,8 +23,11 @@ import type {
 } from '@/modules/workflows/types/elsa.types';
 import {
   ELSA_INPUT_UI_HINTS,
+  formatStorageDriverDisplayName,
+  isPersistableInputStorageDriver,
   mergeStorageDriverDescriptors,
   mergeVariableTypeDescriptors,
+  resolveMatchingStorageDriverTypeName,
   resolveTypeLabel,
 } from '@/modules/workflows/utils/workflow-io-helpers';
 
@@ -123,10 +126,11 @@ export function WorkflowInputOutputPanel({
       displayName: item.displayName ?? name,
       type: resolveTypeLabel(item.type),
       uiHint: item.uiHint ?? '',
-      storageDriverType:
-        typeof item.storageDriverType === 'string' && item.storageDriverType.trim()
-          ? item.storageDriverType
-          : defaultDriver,
+      storageDriverType: resolveMatchingStorageDriverTypeName(
+        item.storageDriverType,
+        mergedDrivers,
+        defaultDriver,
+      ),
       category: item.category ?? 'Primitives',
       description: item.description ?? '',
     });
@@ -256,10 +260,13 @@ export function WorkflowInputOutputPanel({
                   const hintLabel = item.uiHint
                     ? ELSA_INPUT_UI_HINTS.find((h) => h.value === item.uiHint)?.label ?? item.uiHint
                     : null;
-                  const driverLabel =
-                    typeof item.storageDriverType === 'string'
-                      ? mergedDrivers.find((d) => d.typeName === item.storageDriverType)?.displayName
-                      : null;
+                  const driverLabel = formatStorageDriverDisplayName(
+                    item.storageDriverType,
+                    mergedDrivers,
+                  );
+                  const persistsToInstance = isPersistableInputStorageDriver(
+                    item.storageDriverType,
+                  );
 
                   return (
                     <div
@@ -283,6 +290,11 @@ export function WorkflowInputOutputPanel({
                             {hintLabel ? (
                               <Badge variant="default" className="px-1.5 py-0 text-[9px]">
                                 {hintLabel}
+                              </Badge>
+                            ) : null}
+                            {!persistsToInstance ? (
+                              <Badge variant="warning" className="px-1.5 py-0 text-[9px]">
+                                Transient (not saved to state)
                               </Badge>
                             ) : null}
                           </div>

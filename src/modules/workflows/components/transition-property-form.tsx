@@ -23,8 +23,10 @@ import type {
   VariableDefinition,
 } from '@/modules/workflows/types/elsa.types';
 import {
+  buildInputExpressionValue,
   createActivityFromDescriptor,
   createClientId,
+  resolveInputExpressionName,
 } from '@/modules/workflows/utils/flowchart-mapper';
 import {
   mergeSerializableSyntaxes,
@@ -357,19 +359,23 @@ export function TransitionPropertyForm({
                   value={transition.condition.type || 'Literal'}
                   onChange={(e) => {
                     const nextSyntax = e.target.value;
+                    const prevSyntax = transition.condition?.type;
                     const curVal = transition.condition?.value;
+                    const curInputName = resolveInputExpressionName(curVal);
+                    const matchedInput = workflowInputs.find((wi) => wi.name === curInputName);
                     const nextValue =
                       nextSyntax === 'Input'
-                        ? typeof curVal === 'string' &&
-                          workflowInputs.some((wi) => wi.name === curVal)
-                          ? curVal
-                          : ''
+                        ? matchedInput
+                          ? buildInputExpressionValue(matchedInput)
+                          : null
                         : nextSyntax === 'Variable'
                           ? typeof curVal === 'string' &&
                             variables.some((v) => v.name === curVal || v.id === curVal)
                             ? curVal
                             : ''
-                          : (curVal ?? '');
+                          : prevSyntax === 'Input'
+                            ? ''
+                            : (curVal ?? '');
                     onUpdateTransition({
                       ...transition,
                       condition: {
@@ -389,36 +395,40 @@ export function TransitionPropertyForm({
               <div className="space-y-1">
                 <Label className="text-[11px]">Condition Expression</Label>
                 {transition.condition.type === 'Input' ? (
-                  <Select
-                    disabled={readOnly}
-                    value={String(transition.condition.value ?? '')}
-                    onChange={(e) =>
-                      onUpdateTransition({
-                        ...transition,
-                        condition: {
-                          type: 'Input',
-                          value: e.target.value,
-                        },
-                      })
-                    }
-                  >
-                    <option value="">
-                      {workflowInputs.length > 0
-                        ? 'Select workflow input...'
-                        : 'No workflow inputs declared (add in I/O tab)'}
-                    </option>
-                    {transition.condition.value &&
-                    !workflowInputs.some((wi) => wi.name === String(transition.condition?.value)) ? (
-                      <option value={String(transition.condition.value)}>
-                        {String(transition.condition.value)} (Custom)
-                      </option>
-                    ) : null}
-                    {workflowInputs.map((wi) => (
-                      <option key={wi.name ?? ''} value={wi.name ?? ''}>
-                        {wi.displayName || wi.name} ({wi.name}) · {resolveTypeLabel(wi.type)}
-                      </option>
-                    ))}
-                  </Select>
+                  (() => {
+                    const selectedInputName = resolveInputExpressionName(transition.condition.value);
+                    return (
+                      <Select
+                        disabled={readOnly}
+                        value={selectedInputName}
+                        onChange={(e) => {
+                          const picked = e.target.value;
+                          onUpdateTransition({
+                            ...transition,
+                            condition: {
+                              type: 'Input',
+                              value: picked ? buildInputExpressionValue(picked, workflowInputs) : null,
+                            },
+                          });
+                        }}
+                      >
+                        <option value="">
+                          {workflowInputs.length > 0
+                            ? 'Select workflow input...'
+                            : 'No workflow inputs declared (add in I/O tab)'}
+                        </option>
+                        {selectedInputName &&
+                        !workflowInputs.some((wi) => wi.name === selectedInputName) ? (
+                          <option value={selectedInputName}>{selectedInputName} (Custom)</option>
+                        ) : null}
+                        {workflowInputs.map((wi) => (
+                          <option key={wi.name ?? ''} value={wi.name ?? ''}>
+                            {wi.displayName || wi.name} ({wi.name}) · {resolveTypeLabel(wi.type)}
+                          </option>
+                        ))}
+                      </Select>
+                    );
+                  })()
                 ) : transition.condition.type === 'Variable' ? (
                   <Select
                     disabled={readOnly}

@@ -605,7 +605,12 @@ export function InstanceExecutionViewer({ instanceId, onClose }: InstanceExecuti
                         {JSON.stringify(workflowInputs, null, 2)}
                       </pre>
                     </div>
-                  ) : null}
+                  ) : (
+                    <div className="rounded-xl border border-dashed border-border/70 bg-muted/20 p-2.5 text-[11px] text-muted-foreground">
+                      No persisted workflow inputs in <code className="font-mono">workflowState.input</code>.
+                      Declare inputs with <strong className="text-foreground">Workflow Instance</strong> storage in Studio I/O to persist runtime inputs here.
+                    </div>
+                  )}
 
                   {hasWorkflowOutputs ? (
                     <div className="space-y-1.5 rounded-xl border border-success/40 bg-success/10 p-2.5">

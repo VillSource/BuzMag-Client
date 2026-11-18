@@ -1,3 +1,4 @@
+import { prepareWorkflowImportPayload } from '@/modules/workflows/adapters/workflow-adapter';
 import { useMemo, useState } from 'react';
 import { useNavigate } from '@tanstack/react-router';
 import { Can } from '@casl/react';
@@ -93,7 +94,7 @@ import type {
   InputDefinition,
   LinkedWorkflowDefinitionSummary,
   OutputDefinition,
-  WorkflowDefinitionModel,
+  WorkflowExecutionVersionOption,
 } from '@/modules/workflows/types/elsa.types';
 import {
   createEmptyDraftState,
@@ -151,6 +152,7 @@ export default function WorkflowDefinitionsPage(props: WorkspacePageProps) {
     name: string;
     inputs?: InputDefinition[];
     outputs?: OutputDefinition[];
+    defaultVersionOptions?: WorkflowExecutionVersionOption;
   } | null>(null);
   const [createOpen, setCreateOpen] = useState(false);
   const [creatingNew, setCreatingNew] = useState(false);
@@ -395,8 +397,7 @@ export default function WorkflowDefinitionsPage(props: WorkspacePageProps) {
   const handleImportSubmit = () => {
     setImportError(null);
     try {
-      const parsed = JSON.parse(importJson) as WorkflowDefinitionModel;
-      importMut.mutate(parsed);
+      importMut.mutate(prepareWorkflowImportPayload(importJson));
     } catch {
       setImportError('Please provide valid JSON matching Elsa WorkflowDefinitionModel.');
     }
@@ -506,7 +507,11 @@ export default function WorkflowDefinitionsPage(props: WorkspacePageProps) {
                   variant="ghost"
                   title="Execute / Dispatch"
                   onClick={() =>
-                    setRunTarget({ definitionId: defId, name: item.name || defId })
+                    setRunTarget({
+                      definitionId: defId,
+                      name: item.name || defId,
+                      defaultVersionOptions: item.isPublished ? 'Published' : 'LatestOrPublished',
+                    })
                   }
                 >
                   <Play className="size-3.5 text-success" />
@@ -989,6 +994,9 @@ export default function WorkflowDefinitionsPage(props: WorkspacePageProps) {
                     outputs: detailQuery.data?.outputs
                       ? normalizeOutputDefinitions(detailQuery.data.outputs)
                       : undefined,
+                    defaultVersionOptions: detailQuery.data?.isPublished
+                      ? 'Published'
+                      : 'LatestOrPublished',
                   })
                 }
               >
@@ -1054,6 +1062,7 @@ export default function WorkflowDefinitionsPage(props: WorkspacePageProps) {
           workflowName={runTarget.name}
           inputs={runTarget.inputs}
           outputs={runTarget.outputs}
+          defaultVersionOptions={runTarget.defaultVersionOptions}
         />
       ) : null}
 

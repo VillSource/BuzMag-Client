@@ -2,10 +2,12 @@ import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from '@tanstack/react-router';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import {
+  AlertTriangle,
   ArrowDownToLine,
   ArrowUpFromLine,
   Braces,
   ExternalLink,
+  Info,
   ListChecks,
   Play,
   Plus,
@@ -40,9 +42,11 @@ import {
   useWorkflowScope,
 } from '@/modules/workflows/hooks/use-workflow-module-state';
 import type {
+  ActivityIncident,
   InputDefinition,
   OutputDefinition,
   WorkflowExecuteResult,
+  WorkflowExecutionVersionOption,
 } from '@/modules/workflows/types/elsa.types';
 import {
   normalizeInputDefinitions,
@@ -52,6 +56,7 @@ import {
   buildInputPayloadFromForm,
   buildOutputResultEntries,
   inferInputControlKind,
+  isPersistableInputStorageDriver,
   parseJsonToFormState,
   resolveTypeLabel,
   type AdhocInputEntry,
@@ -65,6 +70,7 @@ interface WorkflowExecuteDialogProps {
   workflowName: string;
   inputs?: InputDefinition[];
   outputs?: OutputDefinition[];
+  defaultVersionOptions?: WorkflowExecutionVersionOption;
 }
 
 interface LastRunSummary {
@@ -72,7 +78,10 @@ interface LastRunSummary {
   workflowInstanceId?: string;
   status?: WorkflowExecuteResult['status'];
   subStatus?: WorkflowExecuteResult['subStatus'];
+  input?: Record<string, unknown> | null;
   output?: Record<string, unknown> | null;
+  incidents?: ActivityIncident[];
+  sentInputs?: Record<string, unknown>;
 }
 
 export function WorkflowExecuteDialog({
@@ -82,25 +91,44 @@ export function WorkflowExecuteDialog({
   workflowName,
   inputs: inputsProp,
   outputs: outputsProp,
+  defaultVersionOptions,
 }: WorkflowExecuteDialogProps) {
   const navigate = useNavigate();
   const scope = useWorkflowScope();
   const invalidate = useWorkflowInvalidate();
 
-  const shouldFetchDefinition = open && Boolean(definitionId) && inputsProp === undefined;
+  const initialVersion: WorkflowExecutionVersionOption =
+    defaultVersionOptions ?? 'LatestOrPublished';
+  const [versionOptions, setVersionOptions] =
+    useState<WorkflowExecutionVersionOption>(initialVersion);
+
+  const usePropIo = inputsProp !== undefined && versionOptions === initialVersion;
+  const shouldFetchDefinition = open && Boolean(definitionId) && !usePropIo;
   const defQuery = useQuery({
-    ...scopedWorkflowQueryOptions(scope, workflowDefinitionByDefinitionIdQueryOptions(definitionId)),
+    ...scopedWorkflowQueryOptions(
+      scope,
+      workflowDefinitionByDefinitionIdQueryOptions(definitionId, versionOptions),
+    ),
     enabled: shouldFetchDefinition,
     staleTime: 30_000,
   });
 
+  const defRaw = defQuery.data as
+    | { inputs?: unknown; Inputs?: unknown; outputs?: unknown; Outputs?: unknown }
+    | undefined;
   const resolvedInputs = useMemo(
-    () => normalizeInputDefinitions(inputsProp ?? defQuery.data?.inputs ?? []),
-    [inputsProp, defQuery.data?.inputs],
+    () =>
+      normalizeInputDefinitions(
+        (usePropIo ? inputsProp : undefined) ?? defRaw?.inputs ?? defRaw?.Inputs ?? [],
+      ),
+    [usePropIo, inputsProp, defRaw],
   );
   const resolvedOutputs = useMemo(
-    () => normalizeOutputDefinitions(outputsProp ?? defQuery.data?.outputs ?? []),
-    [outputsProp, defQuery.data?.outputs],
+    () =>
+      normalizeOutputDefinitions(
+        (usePropIo ? outputsProp : undefined) ?? defRaw?.outputs ?? defRaw?.Outputs ?? [],
+      ),
+    [usePropIo, outputsProp, defRaw],
   );
 
   const [mode, setMode] = useState<'execute' | 'dispatch'>('execute');
@@ -116,6 +144,7 @@ export function WorkflowExecuteDialog({
 
   useEffect(() => {
     if (!open) return;
+    setVersionOptions(defaultVersionOptions ?? 'LatestOrPublished');
     setCorrelationId('');
     setFormValues({});
     setTouchedBooleans(new Set());
@@ -125,22 +154,28 @@ export function WorkflowExecuteDialog({
     setJsonError(null);
     setLastResult(null);
     setInputFormat('form');
-  }, [open, definitionId]);
+  }, [open, definitionId, defaultVersionOptions]);
 
   const executeMut = useMutation({
     ...executeWorkflowDefinitionMutationOptions(),
-    onSuccess: (result) => {
+    onSuccess: (result, variables) => {
       void invalidate('/api/v1/elsa/workflow-instances');
+      const instanceId = result?.workflowInstanceId ?? result?.workflowState?.id;
+      const status = result?.status ?? result?.workflowState?.status;
+      const subStatus = result?.subStatus ?? result?.workflowState?.subStatus;
       setLastResult({
         mode: 'execute',
-        workflowInstanceId: result?.workflowInstanceId,
-        status: result?.status,
-        subStatus: result?.subStatus,
+        workflowInstanceId: instanceId,
+        status,
+        subStatus,
+        input: result?.input ?? null,
         output: result?.output ?? null,
+        incidents: result?.incidents ?? [],
+        sentInputs: variables.input,
       });
       toast.success('Workflow executed', {
-        description: result?.workflowInstanceId
-          ? `Instance ${result.workflowInstanceId} (${result.subStatus ?? result.status ?? 'Finished'})`
+        description: instanceId
+          ? `Instance ${instanceId} (${subStatus ?? status ?? 'Finished'})`
           : undefined,
       });
     },
@@ -149,11 +184,12 @@ export function WorkflowExecuteDialog({
 
   const dispatchMut = useMutation({
     ...dispatchWorkflowDefinitionMutationOptions(),
-    onSuccess: (result) => {
+    onSuccess: (result, variables) => {
       void invalidate('/api/v1/elsa/workflow-instances');
       setLastResult({
         mode: 'dispatch',
         workflowInstanceId: result?.workflowInstanceId,
+        sentInputs: variables.input,
       });
       toast.success('Workflow dispatched', {
         description: result?.workflowInstanceId
@@ -335,6 +371,7 @@ export function WorkflowExecuteDialog({
 
     const payload = {
       definitionId,
+      versionOptions,
       correlationId: correlationId.trim() || undefined,
       input: parsedInput,
     };
@@ -345,6 +382,25 @@ export function WorkflowExecuteDialog({
       dispatchMut.mutate(payload);
     }
   };
+
+  const nonPersistableInputNames = useMemo(
+    () =>
+      resolvedInputs
+        .filter((def) => !isPersistableInputStorageDriver(def.storageDriverType))
+        .map((def) => def.name ?? '')
+        .filter(Boolean),
+    [resolvedInputs],
+  );
+
+  const hasAdhocCustomKeys = useMemo(
+    () => customEntries.some((entry) => entry.key.trim().length > 0),
+    [customEntries],
+  );
+
+  const persistedInputEntries = useMemo(
+    () => Object.entries(lastResult?.input ?? {}),
+    [lastResult],
+  );
 
   const outputEntries = useMemo(
     () =>
@@ -368,7 +424,7 @@ export function WorkflowExecuteDialog({
         </DialogHeader>
 
         <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-6 py-4">
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid gap-3 sm:grid-cols-3">
             <div className="space-y-1.5">
               <Label className="text-xs">Run Mode</Label>
               <Select
@@ -377,6 +433,21 @@ export function WorkflowExecuteDialog({
               >
                 <option value="execute">Execute Synchronously</option>
                 <option value="dispatch">Dispatch to Queue (Async)</option>
+              </Select>
+            </div>
+
+            <div className="space-y-1.5">
+              <Label className="text-xs">Target Version</Label>
+              <Select
+                value={versionOptions}
+                onChange={(e) =>
+                  setVersionOptions(e.target.value as WorkflowExecutionVersionOption)
+                }
+              >
+                <option value="LatestOrPublished">Published or Latest</option>
+                <option value="Published">Published</option>
+                <option value="Latest">Latest (incl. Draft)</option>
+                <option value="Draft">Draft Only</option>
               </Select>
             </div>
 
@@ -697,8 +768,26 @@ export function WorkflowExecuteDialog({
                 className="font-mono text-xs"
               />
               {jsonError ? <p className="text-xs text-destructive">{jsonError}</p> : null}
+              <p className="text-[10px] text-muted-foreground">
+                Sent to Elsa as <code className="font-mono">{'{ input: <this JSON object>, versionOptions }'}</code>.
+              </p>
             </TabsContent>
           </Tabs>
+
+          {nonPersistableInputNames.length > 0 || hasAdhocCustomKeys ? (
+            <div className="flex items-start gap-2 rounded-xl border border-warning/40 bg-warning/10 p-2.5 text-[11px] text-foreground">
+              <Info className="mt-0.5 size-3.5 shrink-0 text-warning" />
+              <div className="space-y-0.5">
+                <p className="font-medium">Instance state persistence notice</p>
+                <p className="text-muted-foreground">
+                  Elsa persists inputs into <code className="font-mono">workflowState.input</code> only
+                  when declared in Workflow I/O with <strong className="text-foreground">Workflow Instance</strong>{' '}
+                  storage. Undeclared or memory-only keys ({[...nonPersistableInputNames, ...(hasAdhocCustomKeys ? ['ad-hoc fields'] : [])].join(', ')}) are available during execution via{' '}
+                  <code className="font-mono">getInput(&apos;key&apos;)</code> but are omitted from saved instance state.
+                </p>
+              </div>
+            </div>
+          ) : null}
 
           {/* Declared Outputs Overview */}
           {resolvedOutputs.length > 0 ? (
@@ -726,7 +815,15 @@ export function WorkflowExecuteDialog({
 
           {/* Execution Instance & Returned Outputs */}
           {lastResult ? (
-            <div className="space-y-2.5 rounded-xl border border-success/40 bg-success/10 p-3 text-xs">
+            <div
+              className={`space-y-2.5 rounded-xl border p-3 text-xs ${
+                lastResult.subStatus === 'Faulted'
+                  ? 'border-destructive/40 bg-destructive/10'
+                  : lastResult.subStatus === 'Suspended'
+                    ? 'border-warning/40 bg-warning/10'
+                    : 'border-success/40 bg-success/10'
+              }`}
+            >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="min-w-0 space-y-0.5">
                   <div className="flex flex-wrap items-center gap-1.5">
@@ -734,7 +831,16 @@ export function WorkflowExecuteDialog({
                       {lastResult.mode === 'execute' ? 'Executed instance' : 'Queued instance'}
                     </span>
                     {lastResult.subStatus || lastResult.status ? (
-                      <Badge variant="success" className="px-1.5 py-0 text-[9px]">
+                      <Badge
+                        variant={
+                          lastResult.subStatus === 'Faulted'
+                            ? 'destructive'
+                            : lastResult.subStatus === 'Suspended'
+                              ? 'warning'
+                              : 'success'
+                        }
+                        className="px-1.5 py-0 text-[9px]"
+                      >
                         {lastResult.subStatus ?? lastResult.status}
                       </Badge>
                     ) : null}
@@ -765,6 +871,43 @@ export function WorkflowExecuteDialog({
                 ) : null}
               </div>
 
+              {lastResult.mode === 'execute' && persistedInputEntries.length > 0 ? (
+                <div className="space-y-1.5 rounded-lg border border-border/70 bg-card p-2.5">
+                  <p className="text-[11px] font-semibold text-foreground">
+                    Persisted Workflow Inputs ({persistedInputEntries.length})
+                  </p>
+                  <div className="space-y-1.5">
+                    {persistedInputEntries.map(([k, val]) => (
+                      <div
+                        key={k}
+                        className="flex flex-wrap items-start justify-between gap-2 rounded-md border border-border/60 bg-background/70 px-2 py-1.5 text-[11px]"
+                      >
+                        <span className="font-mono font-medium text-foreground">{k}</span>
+                        <span className="max-w-full break-all font-mono text-foreground">
+                          {val === null || val === undefined
+                            ? 'null'
+                            : typeof val === 'string'
+                              ? val
+                              : JSON.stringify(val)}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ) : lastResult.mode === 'execute' &&
+                lastResult.sentInputs &&
+                Object.keys(lastResult.sentInputs).length > 0 ? (
+                <div className="rounded-lg border border-border/70 bg-card/90 p-2.5 text-[11px] text-muted-foreground">
+                  Sent {Object.keys(lastResult.sentInputs).length} runtime input(s) (
+                  <span className="font-mono text-foreground">
+                    {Object.keys(lastResult.sentInputs).join(', ')}
+                  </span>
+                  ); <code className="font-mono">workflowState.input</code> is empty because those
+                  keys are not declared with <strong className="text-foreground">Workflow Instance</strong>{' '}
+                  storage on this version.
+                </div>
+              ) : null}
+
               {lastResult.mode === 'execute' && outputEntries.length > 0 ? (
                 <div className="space-y-1.5 rounded-lg border border-border/70 bg-card p-2.5">
                   <p className="text-[11px] font-semibold text-foreground">Workflow Outputs</p>
@@ -793,6 +936,22 @@ export function WorkflowExecuteDialog({
                               : JSON.stringify(entry.value)}
                         </span>
                       </div>
+                    ))}
+                  </div>
+                </div>
+              ) : null}
+
+              {lastResult.mode === 'execute' && (lastResult.incidents?.length ?? 0) > 0 ? (
+                <div className="space-y-1.5 rounded-lg border border-destructive/40 bg-destructive/10 p-2.5">
+                  <div className="flex items-center gap-1.5 text-[11px] font-semibold text-destructive">
+                    <AlertTriangle className="size-3.5" />
+                    <span>Incidents ({lastResult.incidents?.length ?? 0})</span>
+                  </div>
+                  <div className="space-y-1">
+                    {lastResult.incidents?.map((inc, idx) => (
+                      <p key={`${inc.activityId ?? idx}`} className="text-[11px] text-foreground">
+                        {inc.message || inc.activityId}
+                      </p>
                     ))}
                   </div>
                 </div>

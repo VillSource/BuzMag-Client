@@ -6,7 +6,6 @@ import type {
   ActivityStatusKey,
   ElsaActivityCustomProperties,
   ElsaActivityMetadata,
-  ElsaBoundOutput,
   ElsaConnection,
   ElsaExpression,
   ElsaFlowchartActivity,
@@ -26,17 +25,60 @@ import type {
   ElsaWorkflowKind,
   ElsaWrappedInput,
   InputDefinition,
-  InputDescriptor,
   LinkedWorkflowDefinitionModel,
   NodeExecutionTelemetry,
-  OutputDefinition,
-  OutputDescriptor,
   ResolvedPortDefinition,
   SaveWorkflowDefinitionRequest,
   VariableDefinition,
   WorkflowExecutionLogRecord,
   WorkflowStudioDraftState,
 } from '@/modules/workflows/types/elsa.types';
+import {
+  createClientId,
+  normalizeElsaConnection,
+  readCaseField,
+  readStringArrayField,
+  readTypeString,
+  stripCaseKeys,
+  toCamelCase,
+  toPascalCase,
+} from '@/modules/workflows/adapters/elsa-schema';
+import {
+  buildInputExpressionValue,
+  buildVariableExpressionValue,
+  getActivityProp,
+  isInputDefinitionObject,
+  isVariableObject,
+  isWrappedInputValue,
+  normalizeConditionExpression,
+  normalizeInputDefinitions,
+  normalizeOutputDefinitions,
+  readBoundOutput,
+  readWrappedInput,
+  resolveInputExpressionName,
+  resolveVariableRef,
+  setActivityProp,
+  syncExpressionInputRef,
+} from '@/modules/workflows/adapters/io-adapter';
+
+export {
+  buildInputExpressionValue,
+  buildVariableExpressionValue,
+  createClientId,
+  getActivityProp,
+  isInputDefinitionObject,
+  isVariableObject,
+  isWrappedInputValue,
+  normalizeInputDefinitions,
+  normalizeOutputDefinitions,
+  readBoundOutput,
+  readWrappedInput,
+  resolveInputExpressionName,
+  resolveVariableRef,
+  setActivityProp,
+  toCamelCase,
+  toPascalCase,
+};
 
 export type ElsaStudioNode = Node<
   ElsaFlowNodeData | ElsaGroupNodeData | ElsaSequenceStepNodeData | ElsaStateNodeData
@@ -130,193 +172,6 @@ const KNOWN_EMBEDDED_PROP_KEYS = [
   'catch',
   'child',
 ] as const;
-
-export function createClientId(prefix: string): string {
-  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
-    return `${prefix}-${crypto.randomUUID().slice(0, 8)}`;
-  }
-  return `${prefix}-${Math.random().toString(36).slice(2, 10)}`;
-}
-
-export function toCamelCase(name: string): string {
-  if (!name) return name;
-  return name.charAt(0).toLowerCase() + name.slice(1);
-}
-
-export function toPascalCase(name: string): string {
-  if (!name) return name;
-  return name.charAt(0).toUpperCase() + name.slice(1);
-}
-
-/** Reads an object field regardless of camelCase vs PascalCase serialization. */
-function readCaseField<T = unknown>(obj: Record<string, unknown>, key: string): T | undefined {
-  if (key in obj && obj[key] !== undefined) return obj[key] as T;
-  const camel = toCamelCase(key);
-  if (camel in obj && obj[camel] !== undefined) return obj[camel] as T;
-  const pascal = toPascalCase(key);
-  if (pascal in obj && obj[pascal] !== undefined) return obj[pascal] as T;
-  return undefined;
-}
-
-function readStringArrayField(
-  obj: Record<string, unknown> | null | undefined,
-  key: string,
-): string[] {
-  if (!obj || typeof obj !== 'object') return [];
-  const raw = readCaseField<unknown>(obj, key);
-  if (!Array.isArray(raw)) return [];
-  return raw
-    .map((item) => (typeof item === 'string' ? item.trim() : ''))
-    .filter((item) => item.length > 0);
-}
-
-function stripCaseKeys<T extends Record<string, unknown>>(obj: T, keys: readonly string[]): T {
-  const next = { ...obj };
-  for (const key of keys) {
-    delete next[key];
-    delete next[toCamelCase(key)];
-    delete next[toPascalCase(key)];
-  }
-  return next;
-}
-
-/** Reads an activity property regardless of camelCase vs PascalCase serialization. */
-export function getActivityProp(activity: ElsaFlowchartActivity, propName: string): unknown {
-  return readCaseField(activity, propName);
-}
-
-/** Writes an activity property preserving existing key casing or defaulting to camelCase. */
-export function setActivityProp(
-  activity: ElsaFlowchartActivity,
-  propName: string,
-  value: unknown,
-): ElsaFlowchartActivity {
-  const camel = toCamelCase(propName);
-  const pascal = toPascalCase(propName);
-  const targetKey =
-    pascal in activity && !(camel in activity) ? pascal : camel in activity ? camel : camel;
-
-  const next: ElsaFlowchartActivity = { ...activity };
-  if (targetKey !== pascal && pascal in next) delete next[pascal];
-  if (targetKey !== camel && camel in next) delete next[camel];
-  next[targetKey] = value;
-  return next;
-}
-
-export function isWrappedInputValue(raw: unknown): raw is ElsaWrappedInput {
-  return (
-    typeof raw === 'object' &&
-    raw !== null &&
-    'expression' in raw &&
-    typeof (raw as ElsaWrappedInput).expression === 'object'
-  );
-}
-
-export function isVariableObject(raw: unknown): raw is Partial<VariableDefinition> & { name?: string; id?: string } {
-  if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) return false;
-  const rec = raw as Record<string, unknown>;
-  return (
-    ('id' in rec || 'name' in rec) &&
-    ('storageDriverTypeName' in rec || 'typeName' in rec)
-  );
-}
-
-export function buildVariableExpressionValue(variable: VariableDefinition): Record<string, unknown> {
-  return {
-    id: variable.id,
-    name: variable.name,
-    typeName: variable.typeName,
-    ...(variable.isArray ? { isArray: true } : {}),
-    value: variable.value ?? null,
-    storageDriverTypeName: variable.storageDriverTypeName ?? 'WorkflowInstanceStorageDriver',
-  };
-}
-
-export function resolveVariableRef(
-  rawVal: unknown,
-  memoryRefId: string | undefined,
-  variables: VariableDefinition[],
-): { id: string; name: string; variable?: VariableDefinition; rawObject?: Record<string, unknown> } | null {
-  if (memoryRefId) {
-    const byMem = variables.find((v) => v.id === memoryRefId);
-    if (byMem) return { id: byMem.id, name: byMem.name, variable: byMem };
-  }
-
-  if (typeof rawVal === 'object' && rawVal !== null && !Array.isArray(rawVal)) {
-    const rec = rawVal as Record<string, unknown>;
-    const objId = typeof rec.id === 'string' ? rec.id : '';
-    const objName = typeof rec.name === 'string' ? rec.name : '';
-    const matched =
-      (objId ? variables.find((v) => v.id === objId) : undefined) ??
-      (objName ? variables.find((v) => v.name === objName) : undefined);
-    if (matched) {
-      return { id: matched.id, name: matched.name, variable: matched, rawObject: rec };
-    }
-    if (objId || objName) {
-      return { id: objId || objName, name: objName || objId, rawObject: rec };
-    }
-  }
-
-  if (typeof rawVal === 'string' && rawVal.trim()) {
-    const trimmed = rawVal.trim();
-    const matched = variables.find((v) => v.id === trimmed || v.name === trimmed);
-    if (matched) {
-      return { id: matched.id, name: matched.name, variable: matched };
-    }
-    return { id: trimmed, name: trimmed };
-  }
-
-  if (memoryRefId) {
-    return { id: memoryRefId, name: memoryRefId };
-  }
-
-  return null;
-}
-
-export function readWrappedInput(
-  activity: ElsaFlowchartActivity,
-  input: InputDescriptor,
-): ElsaWrappedInput {
-  const propName = input.name ?? '';
-  const raw = getActivityProp(activity, propName);
-  const typeName =
-    typeof input.typeName === 'string' && input.typeName.length > 0 ? input.typeName : 'Object';
-
-  if (isWrappedInputValue(raw)) {
-    return {
-      typeName: raw.typeName || typeName,
-      expression: {
-        type: raw.expression?.type || input.defaultSyntax || 'Literal',
-        value: raw.expression?.value ?? '',
-      },
-      ...(raw.memoryReference ? { memoryReference: raw.memoryReference } : {}),
-    };
-  }
-
-  return {
-    typeName,
-    expression: {
-      type: input.defaultSyntax || 'Literal',
-      value: raw !== undefined ? raw : (input.defaultValue ?? ''),
-    },
-  };
-}
-
-export function readBoundOutput(
-  activity: ElsaFlowchartActivity,
-  output: OutputDescriptor,
-): ElsaBoundOutput | null {
-  const raw = getActivityProp(activity, output.name ?? '');
-  if (
-    typeof raw === 'object' &&
-    raw !== null &&
-    'memoryReference' in raw &&
-    typeof (raw as ElsaBoundOutput).memoryReference?.id === 'string'
-  ) {
-    return raw as ElsaBoundOutput;
-  }
-  return null;
-}
 
 export function readFlowSwitchCases(activity: ElsaFlowchartActivity): ElsaFlowSwitchCase[] {
   const raw = getActivityProp(activity, 'Cases');
@@ -445,14 +300,20 @@ function normalizeRawActivity(raw: Record<string, unknown>): ElsaFlowchartActivi
 
   if (Array.isArray(raw.activities) || Array.isArray(raw.Activities)) {
     const rawActs = (readCaseField<unknown[]>(raw, 'activities') ?? []) as Array<Record<string, unknown>>;
+    delete (out as Record<string, unknown>).Activities;
     out.activities = rawActs.filter((a) => typeof a === 'object' && a !== null).map(normalizeRawActivity);
   }
   if (Array.isArray(raw.connections) || Array.isArray(raw.Connections)) {
-    out.connections = (readCaseField<ElsaConnection[]>(raw, 'connections') ?? []).map((c) => ({ ...c }));
+    delete (out as Record<string, unknown>).Connections;
+    out.connections = (readCaseField<unknown[]>(raw, 'connections') ?? [])
+      .map(normalizeElsaConnection)
+      .filter((c): c is ElsaConnection => c !== null);
   }
 
   for (const key of KNOWN_EMBEDDED_PROP_KEYS) {
     const val = readCaseField<unknown>(raw, key);
+    const pascalKey = toPascalCase(key);
+    if (pascalKey in out) delete (out as Record<string, unknown>)[pascalKey];
     if (isActivityLike(val)) {
       const normalizedChild = normalizeRawActivity(val as unknown as Record<string, unknown>);
       out[key] = normalizedChild;
@@ -626,7 +487,7 @@ export function extractEmbeddedSlots(
   return slots;
 }
 
-function writeEmbeddedSlot(
+export function writeEmbeddedSlot(
   activity: ElsaFlowchartActivity,
   slot: EmbeddedSlotInfo,
   nextActivities: ElsaFlowchartActivity[],
@@ -1111,6 +972,54 @@ export function syncActivitiesVariableRefs(
           next[key] = buildVariableExpressionValue(matched);
         }
       }
+    }
+
+    const slots = extractEmbeddedSlots(next, descriptorsMap?.get(next.type));
+    for (const slot of slots) {
+      const syncedChildren = slot.activities.map(syncAct);
+      next = writeEmbeddedSlot(next, slot, syncedChildren, slot.connections);
+    }
+    return next;
+  };
+
+  return activities.map(syncAct);
+}
+
+/**
+ * Synchronizes `Input` expression values recursively across all activities so Elsa 3.9
+ * deserializes `expression.value` as an `InputDefinition` object rather than a bare string.
+ */
+export function syncActivitiesInputRefs(
+  activities: ElsaFlowchartActivity[],
+  inputs: InputDefinition[],
+  descriptorsMap?: Map<string, ActivityDescriptor>,
+): ElsaFlowchartActivity[] {
+  const syncAct = (act: ElsaFlowchartActivity): ElsaFlowchartActivity => {
+    let next = { ...act };
+
+    for (const [key, val] of Object.entries(next)) {
+      if (isWrappedInputValue(val) && val.expression?.type === 'Input') {
+        const syncedExpr = syncExpressionInputRef(val.expression, inputs);
+        const name = resolveInputExpressionName(val.expression.value);
+        const matched = inputs.find((item) => (item.name ?? '').trim() === name);
+        next[key] = {
+          typeName: val.typeName || (matched ? readTypeString(matched.type, 'Object') : 'Object'),
+          expression: syncedExpr ?? { type: 'Input', value: null },
+        };
+      }
+    }
+
+    const casesRaw = next.cases ?? next.Cases;
+    if (Array.isArray(casesRaw)) {
+      const targetKey = 'Cases' in next && !('cases' in next) ? 'Cases' : 'cases';
+      next[targetKey] = casesRaw.map((entry) => {
+        if (!entry || typeof entry !== 'object') return entry;
+        const rec = entry as { condition?: ElsaExpression | null };
+        if (rec.condition?.type === 'Input') {
+          return { ...rec, condition: syncExpressionInputRef(rec.condition, inputs) };
+        }
+        return entry;
+      });
     }
 
     const slots = extractEmbeddedSlots(next, descriptorsMap?.get(next.type));
@@ -1764,73 +1673,6 @@ export function createEmptyDraftState(
   };
 }
 
-function readTypeString(val: unknown, fallback = 'String'): string {
-  if (typeof val === 'string' && val.trim()) return val.trim();
-  if (val && typeof val === 'object') {
-    const rec = val as Record<string, unknown>;
-    const candidate = readCaseField<unknown>(rec, 'typeName') ?? readCaseField<unknown>(rec, 'name');
-    if (typeof candidate === 'string' && candidate.trim()) return candidate.trim();
-  }
-  return fallback;
-}
-
-/** Normalizes workflow input definitions from camelCase or PascalCase JSON payloads. */
-export function normalizeInputDefinitions(rawInputs: unknown): InputDefinition[] {
-  if (!Array.isArray(rawInputs)) return [];
-  const result: InputDefinition[] = [];
-  for (const item of rawInputs) {
-    if (!item || typeof item !== 'object') continue;
-    const rec = item as Record<string, unknown>;
-    const name = String(readCaseField<unknown>(rec, 'name') ?? '').trim();
-    if (!name) continue;
-    const displayNameRaw = readCaseField<unknown>(rec, 'displayName');
-    const descRaw = readCaseField<unknown>(rec, 'description');
-    const catRaw = readCaseField<unknown>(rec, 'category');
-    const uiHintRaw = readCaseField<unknown>(rec, 'uiHint') ?? rec['UIHint'];
-    const storageRaw =
-      readCaseField<unknown>(rec, 'storageDriverType') ??
-      readCaseField<unknown>(rec, 'storageDriverTypeName');
-    const typeRaw = readCaseField<unknown>(rec, 'type') ?? readCaseField<unknown>(rec, 'typeName');
-
-    result.push({
-      name,
-      displayName: typeof displayNameRaw === 'string' && displayNameRaw.trim() ? displayNameRaw.trim() : name,
-      description: typeof descRaw === 'string' ? descRaw : undefined,
-      category: typeof catRaw === 'string' && catRaw.trim() ? catRaw.trim() : undefined,
-      type: readTypeString(typeRaw, 'String'),
-      uiHint: typeof uiHintRaw === 'string' && uiHintRaw.trim() ? uiHintRaw.trim() : undefined,
-      storageDriverType:
-        typeof storageRaw === 'string' && storageRaw.trim() ? storageRaw.trim() : undefined,
-    });
-  }
-  return result;
-}
-
-/** Normalizes workflow output definitions from camelCase or PascalCase JSON payloads. */
-export function normalizeOutputDefinitions(rawOutputs: unknown): OutputDefinition[] {
-  if (!Array.isArray(rawOutputs)) return [];
-  const result: OutputDefinition[] = [];
-  for (const item of rawOutputs) {
-    if (!item || typeof item !== 'object') continue;
-    const rec = item as Record<string, unknown>;
-    const name = String(readCaseField<unknown>(rec, 'name') ?? '').trim();
-    if (!name) continue;
-    const displayNameRaw = readCaseField<unknown>(rec, 'displayName');
-    const descRaw = readCaseField<unknown>(rec, 'description');
-    const catRaw = readCaseField<unknown>(rec, 'category');
-    const typeRaw = readCaseField<unknown>(rec, 'type') ?? readCaseField<unknown>(rec, 'typeName');
-
-    result.push({
-      name,
-      displayName: typeof displayNameRaw === 'string' && displayNameRaw.trim() ? displayNameRaw.trim() : name,
-      description: typeof descRaw === 'string' ? descRaw : undefined,
-      category: typeof catRaw === 'string' && catRaw.trim() ? catRaw.trim() : undefined,
-      type: readTypeString(typeRaw, 'String'),
-    });
-  }
-  return result;
-}
-
 /** Normalizes camelCase or PascalCase Elsa WorkflowDefinitionModel payloads. */
 export function normalizeWorkflowDefinitionModel(rawInput: unknown): LinkedWorkflowDefinitionModel {
   const raw = (rawInput ?? {}) as Record<string, unknown>;
@@ -1882,30 +1724,6 @@ export function normalizeWorkflowDefinitionModel(rawInput: unknown): LinkedWorkf
 function normalizeOptionalActivity(raw: unknown): ElsaFlowchartActivity | null {
   if (!isActivityLike(raw)) return null;
   return normalizeRawActivity(raw as unknown as Record<string, unknown>);
-}
-
-function normalizeConditionExpression(raw: unknown): ElsaExpression | null {
-  if (raw === null || raw === undefined || raw === '') return null;
-  if (typeof raw === 'object' && !Array.isArray(raw)) {
-    const rec = raw as Record<string, unknown>;
-    if ('expression' in rec && typeof rec.expression === 'object' && rec.expression !== null) {
-      const expr = rec.expression as Record<string, unknown>;
-      return {
-        type: String(expr.type ?? expr.syntax ?? 'Literal'),
-        value: expr.value ?? '',
-      };
-    }
-    if ('type' in rec || 'syntax' in rec || 'value' in rec) {
-      return {
-        type: String(rec.type ?? rec.syntax ?? 'Literal'),
-        value: rec.value ?? rec.expression ?? '',
-      };
-    }
-  }
-  return {
-    type: 'Literal',
-    value: typeof raw === 'string' || typeof raw === 'boolean' || typeof raw === 'number' ? raw : String(raw),
-  };
 }
 
 export function computeStateMachinePositions(
@@ -2798,6 +2616,38 @@ function syncSingleActivityVariableRefs(
   return syncActivitiesVariableRefs([activity], variables, descriptorsMap)[0] ?? null;
 }
 
+function syncSingleActivityInputRefs(
+  activity: ElsaFlowchartActivity | null | undefined,
+  inputs: InputDefinition[],
+  descriptorsMap?: Map<string, ActivityDescriptor>,
+): ElsaFlowchartActivity | null {
+  if (!activity) return null;
+  return syncActivitiesInputRefs([activity], inputs, descriptorsMap)[0] ?? null;
+}
+
+export function syncDraftInputRefs(
+  draft: WorkflowStudioDraftState,
+  inputs: InputDefinition[],
+  descriptorsMap?: Map<string, ActivityDescriptor>,
+): WorkflowStudioDraftState {
+  return {
+    ...draft,
+    inputs,
+    activities: syncActivitiesInputRefs(draft.activities, inputs, descriptorsMap),
+    states: draft.states.map((st) => ({
+      ...st,
+      entry: syncSingleActivityInputRefs(st.entry, inputs, descriptorsMap),
+      exit: syncSingleActivityInputRefs(st.exit, inputs, descriptorsMap),
+    })),
+    transitions: draft.transitions.map((tr) => ({
+      ...tr,
+      trigger: syncSingleActivityInputRefs(tr.trigger, inputs, descriptorsMap),
+      condition: syncExpressionInputRef(tr.condition, inputs) ?? null,
+      action: syncSingleActivityInputRefs(tr.action, inputs, descriptorsMap),
+    })),
+  };
+}
+
 export function syncDraftVariableRefs(
   draft: WorkflowStudioDraftState,
   variables: VariableDefinition[],
@@ -3522,8 +3372,14 @@ export function buildSaveWorkflowRequest(
       draft.rootNodeId || `${draft.definitionId}:${draft.rootId || 'statemachine'}`;
     const syncedStates = syncStateNodesToDraft(draft.states, nodes, rootSmNodeId).map((st) => ({
       ...st,
-      entry: syncSingleActivityVariableRefs(st.entry, draft.variables),
-      exit: syncSingleActivityVariableRefs(st.exit, draft.variables),
+      entry: syncSingleActivityInputRefs(
+        syncSingleActivityVariableRefs(st.entry, draft.variables),
+        draft.inputs,
+      ),
+      exit: syncSingleActivityInputRefs(
+        syncSingleActivityVariableRefs(st.exit, draft.variables),
+        draft.inputs,
+      ),
     }));
     const validStateNames = new Set(syncedStates.map((s) => s.name));
     const resolvedInitial =
@@ -3545,9 +3401,15 @@ export function buildSaveWorkflowRequest(
           sourceState: tr.from,
           targetState: tr.to,
           order,
-          trigger: syncSingleActivityVariableRefs(tr.trigger, draft.variables),
-          condition: tr.condition ?? null,
-          action: syncSingleActivityVariableRefs(tr.action, draft.variables),
+          trigger: syncSingleActivityInputRefs(
+            syncSingleActivityVariableRefs(tr.trigger, draft.variables),
+            draft.inputs,
+          ),
+          condition: syncExpressionInputRef(tr.condition, draft.inputs) ?? null,
+          action: syncSingleActivityInputRefs(
+            syncSingleActivityVariableRefs(tr.action, draft.variables),
+            draft.inputs,
+          ),
         };
       });
 
@@ -3603,7 +3465,10 @@ export function buildSaveWorkflowRequest(
     const rootSeqNodeId =
       draft.rootNodeId || `${draft.definitionId}:${draft.rootId || 'sequence'}`;
     const syncedPositions = syncFlowNodesToTree(draft.activities, nodes, rootSeqNodeId);
-    const serializedActivities = syncActivitiesVariableRefs(syncedPositions, draft.variables);
+    const serializedActivities = syncActivitiesInputRefs(
+      syncActivitiesVariableRefs(syncedPositions, draft.variables),
+      draft.inputs,
+    );
 
     const root: ElsaSequenceRoot = {
       id: draft.rootId || 'sequence',
@@ -3627,7 +3492,10 @@ export function buildSaveWorkflowRequest(
   const rootFlowchartNodeId =
     draft.rootNodeId || `${draft.definitionId}:${draft.rootId || 'flowchart'}`;
   const syncedPositions = syncFlowNodesToTree(draft.activities, nodes, rootFlowchartNodeId);
-  const serializedActivities = syncActivitiesVariableRefs(syncedPositions, draft.variables);
+  const serializedActivities = syncActivitiesInputRefs(
+    syncActivitiesVariableRefs(syncedPositions, draft.variables),
+    draft.inputs,
+  );
 
   // Root-level edges belong to Root.connections; nested edges live inside their container flowcharts
   const rootActivityIds = new Set(serializedActivities.map((a) => a.id));

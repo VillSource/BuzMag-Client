@@ -12,6 +12,13 @@ import { elsaWorkflowsApiEndpointsWorkflowActivationStrategiesListList } from '@
 import { elsaWorkflowsApiEndpointsWorkflowDefinitionsPostPost } from '@/core/api/generated/clients/elsa/elsaWorkflowsApiEndpointsWorkflowDefinitionsPostPost';
 import { elsaWorkflowsApiEndpointsWorkflowDefinitionsReloadReload } from '@/core/api/generated/clients/elsa/elsaWorkflowsApiEndpointsWorkflowDefinitionsReloadReload';
 import { client } from '@/core/utils/kubb-client';
+import {
+  buildDispatchRequestBody,
+  buildExecuteRequestBody,
+  buildResumeBookmarkBody,
+  parseDispatchResponse,
+  parseExecuteResponse,
+} from '@/modules/workflows/adapters/api-adapter';
 import type {
   ActivityDescriptor,
   ActivityExecutionRecord,
@@ -34,6 +41,7 @@ import type {
   WorkflowDefinitionModel,
   WorkflowExecuteResult,
   WorkflowExecutionLogRecord,
+  WorkflowExecutionVersionOption,
   WorkflowInstanceModel,
   WorkflowInstanceSummary,
   WorkflowLabelModel,
@@ -470,38 +478,109 @@ export function bulkDeleteDefinitionsMutationOptions() {
 export interface ExecuteWorkflowPayload {
   definitionId: string;
   correlationId?: string;
+  name?: string;
   triggerActivityId?: string;
   input?: Record<string, unknown>;
   variables?: Record<string, unknown>;
-  versionOptions?: string;
+  versionOptions?: WorkflowExecutionVersionOption | string;
+}
+
+function readEnvelopeField<T>(rec: Record<string, unknown> | undefined, camel: string, pascal: string): T | undefined {
+  if (!rec) return undefined;
+  return (rec[camel] !== undefined ? rec[camel] : rec[pascal]) as T | undefined;
+}
+
+function toRecordOrNull(value: unknown): Record<string, unknown> | null {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+  return value as Record<string, unknown>;
+}
+
+/**
+ * Normalizes Elsa 3 `/workflow-definitions/{definitionId}/execute` responses (`{ workflowState }`)
+ * as well as legacy/flat `{ workflowInstanceId, status, subStatus, input, output }` payloads.
+ */
+export function normalizeWorkflowExecuteResult(raw: unknown): WorkflowExecuteResult {
+  return parseExecuteResponse(raw);
+}
+
+/** Normalizes camelCase or PascalCase WorkflowInstance payloads returned by `/workflow-instances/{id}`. */
+export function normalizeWorkflowInstanceModel(raw: unknown): WorkflowInstanceModel {
+  const rec = toRecordOrNull(raw) ?? {};
+  const rawState = readEnvelopeField<unknown>(rec, 'workflowState', 'WorkflowState');
+  const stateRec = toRecordOrNull(rawState);
+
+  const normalizedState = stateRec
+    ? {
+        ...stateRec,
+        id: readEnvelopeField<string>(stateRec, 'id', 'Id'),
+        definitionId: readEnvelopeField<string>(stateRec, 'definitionId', 'DefinitionId'),
+        definitionVersionId: readEnvelopeField<string>(stateRec, 'definitionVersionId', 'DefinitionVersionId'),
+        definitionVersion: readEnvelopeField<number | string>(stateRec, 'definitionVersion', 'DefinitionVersion'),
+        correlationId: readEnvelopeField<string | null>(stateRec, 'correlationId', 'CorrelationId'),
+        name: readEnvelopeField<string | null>(stateRec, 'name', 'Name'),
+        status: readEnvelopeField<WorkflowInstanceModel['status']>(stateRec, 'status', 'Status'),
+        subStatus: readEnvelopeField<WorkflowInstanceModel['subStatus']>(stateRec, 'subStatus', 'SubStatus'),
+        incidents: readEnvelopeField<NonNullable<WorkflowInstanceModel['workflowState']>['incidents']>(
+          stateRec,
+          'incidents',
+          'Incidents',
+        ),
+        bookmarks: readEnvelopeField<NonNullable<WorkflowInstanceModel['workflowState']>['bookmarks']>(
+          stateRec,
+          'bookmarks',
+          'Bookmarks',
+        ),
+        input: toRecordOrNull(readEnvelopeField<unknown>(stateRec, 'input', 'Input')) ?? undefined,
+        output: toRecordOrNull(readEnvelopeField<unknown>(stateRec, 'output', 'Output')) ?? undefined,
+      }
+    : undefined;
+
+  return {
+    ...(rec as WorkflowInstanceModel),
+    id: readEnvelopeField<string>(rec, 'id', 'Id'),
+    definitionId: readEnvelopeField<string>(rec, 'definitionId', 'DefinitionId'),
+    definitionVersionId: readEnvelopeField<string>(rec, 'definitionVersionId', 'DefinitionVersionId'),
+    version: readEnvelopeField<number | string>(rec, 'version', 'Version'),
+    correlationId: readEnvelopeField<string | null>(rec, 'correlationId', 'CorrelationId'),
+    name: readEnvelopeField<string | null>(rec, 'name', 'Name'),
+    status: readEnvelopeField<WorkflowInstanceModel['status']>(rec, 'status', 'Status'),
+    subStatus: readEnvelopeField<WorkflowInstanceModel['subStatus']>(rec, 'subStatus', 'SubStatus'),
+    ...(normalizedState ? { workflowState: normalizedState } : {}),
+  };
+}
+
+function buildExecutionRequestBody(payload: Omit<ExecuteWorkflowPayload, 'definitionId'>): Record<string, unknown> {
+  return buildExecuteRequestBody(payload);
 }
 
 export function executeWorkflowDefinitionMutationOptions() {
   return mutationOptions({
-    mutationFn: async ({ definitionId, ...body }: ExecuteWorkflowPayload) => {
-      const res = await client<{ 200: WorkflowExecuteResult }>({
+    mutationFn: async ({ definitionId, ...rest }: ExecuteWorkflowPayload) => {
+      const body = buildExecutionRequestBody(rest);
+      const res = await client<{ 200: unknown }>({
         method: 'POST',
         url: '/api/v1/elsa/workflow-definitions/{definitionId}/execute',
         path: { definitionId },
         body,
         contentType: 'application/json',
       });
-      return res.data;
+      return normalizeWorkflowExecuteResult(res.data);
     },
   });
 }
 
 export function dispatchWorkflowDefinitionMutationOptions() {
   return mutationOptions({
-    mutationFn: async ({ definitionId, ...body }: ExecuteWorkflowPayload) => {
-      const res = await client<{ 200: { workflowInstanceId?: string } }>({
+    mutationFn: async ({ definitionId, ...rest }: ExecuteWorkflowPayload) => {
+      const body = buildDispatchRequestBody(rest);
+      const res = await client<{ 200: { workflowInstanceId?: string; WorkflowInstanceId?: string } }>({
         method: 'POST',
         url: '/api/v1/elsa/workflow-definitions/{definitionId}/dispatch',
         path: { definitionId },
         body,
         contentType: 'application/json',
       });
-      return res.data;
+      return parseDispatchResponse(res.data);
     },
   });
 }
@@ -662,7 +741,7 @@ export function workflowInstanceDetailQueryOptions(id: string) {
         path: { id },
         signal,
       });
-      return res.data;
+      return normalizeWorkflowInstanceModel(res.data);
     },
   });
 }
@@ -813,7 +892,7 @@ export function resumeBookmarkMutationOptions() {
       await client({
         method: 'POST',
         url: '/api/v1/elsa/bookmarks/resume',
-        body: payload,
+        body: buildResumeBookmarkBody(payload),
         contentType: 'application/json',
       });
     },

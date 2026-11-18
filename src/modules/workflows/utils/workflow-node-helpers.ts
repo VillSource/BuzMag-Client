@@ -3,6 +3,7 @@ import {
   getActivityProp,
   isVariableObject,
   isWrappedInputValue,
+  resolveInputExpressionName,
 } from '@/modules/workflows/utils/flowchart-mapper';
 
 export const KIND_ACCENT: Record<string, string> = {
@@ -50,10 +51,12 @@ export function summarizeActivityInputs(
       if (raw.expression?.type === 'Variable') {
         const varLabel = isVariableObject(val) ? val.name || val.id || 'Variable' : String(val);
         items.push({ key: input.displayName || input.name, summary: `$${varLabel}` });
+      } else if (raw.expression?.type === 'Input') {
+        const inputLabel = resolveInputExpressionName(val) || (typeof val === 'object' ? JSON.stringify(val) : String(val));
+        items.push({ key: input.displayName || input.name, summary: `in:${inputLabel}` });
       } else {
-        const prefix = raw.expression?.type === 'Input' ? 'in:' : '';
         const formatted = typeof val === 'object' ? JSON.stringify(val) : String(val);
-        items.push({ key: input.displayName || input.name, summary: `${prefix}${formatted}` });
+        items.push({ key: input.displayName || input.name, summary: formatted });
       }
     } else if (isVariableObject(raw)) {
       items.push({

@@ -28,7 +28,7 @@ updated: 2026-11-18
 | [Living Memory](docs/memory/MEMORY.md) | 4-Tier memory overview, 12-module maturity matrix, update protocol | Humans & AI |
 | [Architecture Decisions](docs/memory/DECISIONS.md) | ADRs (`ADR-001` to `ADR-010`) explaining why BuzMag is built this way | Humans & AI |
 | [Engineering Learnings](docs/memory/LEARNINGS.md) | Hard-won fixes (`LRN-001` to `LRN-007`): Kubb scoping, drafts, Vite/CDP | Humans & AI |
-| [Digest](skills/buzmag-project/DIGEST.md) | Tier 1 fast-path operational capsule (~1.5k tokens) | AI entry / quick ref |
+| [Elsa 3.9 Schema](docs/memory/ELSA-SCHEMA.md) | Verified Elsa JSON/API wire schemas + adapter map | Humans & AI |`r`n| [Digest](skills/buzmag-project/DIGEST.md) | Tier 1 fast-path operational capsule (~1.5k tokens) | AI entry / quick ref |
 | [Architecture Notes](docs/ARCHITECTURE.md) | Deep zone-by-zone rationale, bootstrap, URL policy, resilience | Humans & AI |
 | [README](README.md) | Setup, environment variables, commands, overview | Humans |
 | [Obsidian Guide](docs/OBSIDIAN.md) | Vault settings, graph colors, editing rules | Humans |
@@ -71,3 +71,4 @@ npm run dev        # http://127.0.0.1:5173
 ```
 
 Run `npm run skill:check` after editing any memory note, skill, or vault doc.
+
