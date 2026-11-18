@@ -242,6 +242,10 @@ export function InstanceExecutionViewer({ instanceId, onClose }: InstanceExecuti
   const totalDurationMs = computeDurationBetween(instance?.createdAt, instance?.finishedAt);
   const incidents = instance?.workflowState?.incidents ?? [];
   const bookmarks = instance?.workflowState?.bookmarks ?? [];
+  const workflowInputs = (instance?.workflowState?.input ?? {}) as Record<string, unknown>;
+  const workflowOutputs = (instance?.workflowState?.output ?? {}) as Record<string, unknown>;
+  const hasWorkflowInputs = Object.keys(workflowInputs).length > 0;
+  const hasWorkflowOutputs = Object.keys(workflowOutputs).length > 0;
   const journalItems = journalQuery.data?.items ?? [];
   const resolvedVariables = variablesQuery.data?.items ?? [];
 
@@ -593,7 +597,25 @@ export function InstanceExecutionViewer({ instanceId, onClose }: InstanceExecuti
 
             <TabsContent value="variables" className="mt-0 flex min-h-0 flex-1 flex-col overflow-hidden data-[state=inactive]:hidden">
               <ScrollArea className="min-h-0 flex-1">
-                <div className="space-y-2 p-3">
+                <div className="space-y-3 p-3">
+                  {hasWorkflowInputs ? (
+                    <div className="space-y-1.5 rounded-xl border border-border/80 bg-background/60 p-2.5">
+                      <p className="text-[11px] font-semibold text-foreground">Workflow Inputs</p>
+                      <pre className="max-h-36 overflow-auto rounded bg-muted/50 px-2 py-1.5 font-mono text-[10px] text-foreground">
+                        {JSON.stringify(workflowInputs, null, 2)}
+                      </pre>
+                    </div>
+                  ) : null}
+
+                  {hasWorkflowOutputs ? (
+                    <div className="space-y-1.5 rounded-xl border border-success/40 bg-success/10 p-2.5">
+                      <p className="text-[11px] font-semibold text-foreground">Workflow Outputs</p>
+                      <pre className="max-h-36 overflow-auto rounded bg-card/80 px-2 py-1.5 font-mono text-[10px] text-foreground">
+                        {JSON.stringify(workflowOutputs, null, 2)}
+                      </pre>
+                    </div>
+                  ) : null}
+
                   {resolvedVariables.length === 0 ? (
                     <div className="py-10 text-center text-xs text-muted-foreground">
                       <VariableIcon className="mx-auto mb-2 size-5" />

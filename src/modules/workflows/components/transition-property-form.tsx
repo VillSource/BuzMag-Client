@@ -17,13 +17,19 @@ import type {
   ElsaStateMachineState,
   ElsaStateMachineTransition,
   ExpressionDescriptorModel,
+  InputDefinition,
   LogPersistenceStrategyDescriptor,
+  OutputDefinition,
   VariableDefinition,
 } from '@/modules/workflows/types/elsa.types';
 import {
   createActivityFromDescriptor,
   createClientId,
 } from '@/modules/workflows/utils/flowchart-mapper';
+import {
+  mergeSerializableSyntaxes,
+  resolveTypeLabel,
+} from '@/modules/workflows/utils/workflow-io-helpers';
 
 interface TransitionPropertyFormProps {
   transition: ElsaStateMachineTransition;
@@ -34,6 +40,8 @@ interface TransitionPropertyFormProps {
   descriptors: ActivityDescriptor[];
   descriptorsMap: Map<string, ActivityDescriptor>;
   variables: VariableDefinition[];
+  workflowInputs?: InputDefinition[];
+  workflowOutputs?: OutputDefinition[];
   expressionDescriptors: ExpressionDescriptorModel[];
   commitStrategies: CommitStrategyDescriptor[];
   logPersistenceStrategies: LogPersistenceStrategyDescriptor[];
@@ -53,6 +61,8 @@ export function TransitionPropertyForm({
   descriptors,
   descriptorsMap,
   variables,
+  workflowInputs = [],
+  workflowOutputs = [],
   expressionDescriptors,
   commitStrategies,
   logPersistenceStrategies,
@@ -65,16 +75,10 @@ export function TransitionPropertyForm({
   const isTriggered = Boolean(transition.trigger);
   const hasCondition = Boolean(transition.condition);
 
-  const serializableSyntaxes = useMemo(() => {
-    const list = expressionDescriptors.filter((e) => e.isSerializable !== false);
-    if (list.length > 0) return list;
-    return [
-      { type: 'Literal', displayName: 'Literal', isSerializable: true, isBrowsable: false, properties: {} },
-      { type: 'JavaScript', displayName: 'JavaScript', isSerializable: true, isBrowsable: true, properties: {} },
-      { type: 'Liquid', displayName: 'Liquid', isSerializable: true, isBrowsable: true, properties: {} },
-      { type: 'Variable', displayName: 'Variable', isSerializable: true, isBrowsable: true, properties: {} },
-    ];
-  }, [expressionDescriptors]);
+  const serializableSyntaxes = useMemo(
+    () => mergeSerializableSyntaxes(expressionDescriptors),
+    [expressionDescriptors],
+  );
 
   const fromStateObj = allStates.find((s) => s.name === transition.from);
   const toStateObj = allStates.find((s) => s.name === transition.to);
@@ -311,6 +315,8 @@ export function TransitionPropertyForm({
             descriptorsMap={descriptorsMap}
             preferKind="Trigger"
             variables={variables}
+            workflowInputs={workflowInputs}
+            workflowOutputs={workflowOutputs}
             expressionDescriptors={expressionDescriptors}
             commitStrategies={commitStrategies}
             logPersistenceStrategies={logPersistenceStrategies}
@@ -349,15 +355,29 @@ export function TransitionPropertyForm({
                 <Select
                   disabled={readOnly}
                   value={transition.condition.type || 'Literal'}
-                  onChange={(e) =>
+                  onChange={(e) => {
+                    const nextSyntax = e.target.value;
+                    const curVal = transition.condition?.value;
+                    const nextValue =
+                      nextSyntax === 'Input'
+                        ? typeof curVal === 'string' &&
+                          workflowInputs.some((wi) => wi.name === curVal)
+                          ? curVal
+                          : ''
+                        : nextSyntax === 'Variable'
+                          ? typeof curVal === 'string' &&
+                            variables.some((v) => v.name === curVal || v.id === curVal)
+                            ? curVal
+                            : ''
+                          : (curVal ?? '');
                     onUpdateTransition({
                       ...transition,
                       condition: {
-                        type: e.target.value,
-                        value: transition.condition?.value ?? '',
+                        type: nextSyntax,
+                        value: nextValue,
                       },
-                    })
-                  }
+                    });
+                  }}
                 >
                   {serializableSyntaxes.map((s) => (
                     <option key={s.type} value={s.type}>
@@ -368,28 +388,82 @@ export function TransitionPropertyForm({
               </div>
               <div className="space-y-1">
                 <Label className="text-[11px]">Condition Expression</Label>
-                <Textarea
-                  rows={2}
-                  disabled={readOnly}
-                  value={
-                    transition.condition.value === null || transition.condition.value === undefined
-                      ? ''
-                      : typeof transition.condition.value === 'object'
-                        ? JSON.stringify(transition.condition.value)
-                        : String(transition.condition.value)
-                  }
-                  onChange={(e) =>
-                    onUpdateTransition({
-                      ...transition,
-                      condition: {
-                        type: transition.condition?.type || 'Literal',
-                        value: e.target.value,
-                      },
-                    })
-                  }
-                  placeholder="e.g. getVariable('Approved') === true"
-                  className="font-mono text-[11px]"
-                />
+                {transition.condition.type === 'Input' ? (
+                  <Select
+                    disabled={readOnly}
+                    value={String(transition.condition.value ?? '')}
+                    onChange={(e) =>
+                      onUpdateTransition({
+                        ...transition,
+                        condition: {
+                          type: 'Input',
+                          value: e.target.value,
+                        },
+                      })
+                    }
+                  >
+                    <option value="">
+                      {workflowInputs.length > 0
+                        ? 'Select workflow input...'
+                        : 'No workflow inputs declared (add in I/O tab)'}
+                    </option>
+                    {transition.condition.value &&
+                    !workflowInputs.some((wi) => wi.name === String(transition.condition?.value)) ? (
+                      <option value={String(transition.condition.value)}>
+                        {String(transition.condition.value)} (Custom)
+                      </option>
+                    ) : null}
+                    {workflowInputs.map((wi) => (
+                      <option key={wi.name ?? ''} value={wi.name ?? ''}>
+                        {wi.displayName || wi.name} ({wi.name}) · {resolveTypeLabel(wi.type)}
+                      </option>
+                    ))}
+                  </Select>
+                ) : transition.condition.type === 'Variable' ? (
+                  <Select
+                    disabled={readOnly}
+                    value={String(transition.condition.value ?? '')}
+                    onChange={(e) =>
+                      onUpdateTransition({
+                        ...transition,
+                        condition: {
+                          type: 'Variable',
+                          value: e.target.value,
+                        },
+                      })
+                    }
+                  >
+                    <option value="">Select workflow variable...</option>
+                    {variables.map((v) => (
+                      <option key={v.id} value={v.name}>
+                        {v.name} ({v.typeName})
+                      </option>
+                    ))}
+                  </Select>
+                ) : (
+                  <Textarea
+                    rows={2}
+                    disabled={readOnly}
+                    value={
+                      transition.condition.value === null || transition.condition.value === undefined
+                        ? ''
+                        : typeof transition.condition.value === 'object'
+                          ? JSON.stringify(transition.condition.value)
+                          : String(transition.condition.value)
+                    }
+                    onChange={(e) =>
+                      onUpdateTransition({
+                        ...transition,
+                        condition: {
+                          type: transition.condition?.type || 'Literal',
+                          value: e.target.value,
+                        },
+                      })
+                    }
+                    placeholder="e.g. getVariable('Approved') === true"
+                    className="font-mono text-[11px]"
+                  />
+                )}
               </div>
             </div>
           ) : null}
@@ -405,6 +479,8 @@ export function TransitionPropertyForm({
           descriptors={descriptors}
           descriptorsMap={descriptorsMap}
           variables={variables}
+          workflowInputs={workflowInputs}
+          workflowOutputs={workflowOutputs}
           expressionDescriptors={expressionDescriptors}
           commitStrategies={commitStrategies}
           logPersistenceStrategies={logPersistenceStrategies}

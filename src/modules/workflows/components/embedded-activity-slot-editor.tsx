@@ -11,7 +11,9 @@ import type {
   CommitStrategyDescriptor,
   ElsaFlowchartActivity,
   ExpressionDescriptorModel,
+  InputDefinition,
   LogPersistenceStrategyDescriptor,
+  OutputDefinition,
   VariableDefinition,
 } from '@/modules/workflows/types/elsa.types';
 import {
@@ -32,6 +34,8 @@ interface EmbeddedActivitySlotEditorProps {
   descriptorsMap: Map<string, ActivityDescriptor>;
   preferKind?: 'Trigger' | 'Action';
   variables: VariableDefinition[];
+  workflowInputs?: InputDefinition[];
+  workflowOutputs?: OutputDefinition[];
   expressionDescriptors: ExpressionDescriptorModel[];
   commitStrategies: CommitStrategyDescriptor[];
   logPersistenceStrategies: LogPersistenceStrategyDescriptor[];
@@ -49,6 +53,8 @@ export function EmbeddedActivitySlotEditor({
   descriptorsMap,
   preferKind,
   variables,
+  workflowInputs = [],
+  workflowOutputs = [],
   expressionDescriptors,
   commitStrategies,
   logPersistenceStrategies,
@@ -247,6 +253,8 @@ export function EmbeddedActivitySlotEditor({
             activity={activity}
             descriptor={selectedDescriptor}
             variables={variables}
+            workflowInputs={workflowInputs}
+            workflowOutputs={workflowOutputs}
             expressionDescriptors={expressionDescriptors}
             commitStrategies={commitStrategies}
             logPersistenceStrategies={logPersistenceStrategies}

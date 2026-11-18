@@ -112,6 +112,7 @@ import { StatePropertyForm } from '@/modules/workflows/components/state-property
 import { TransitionPropertyForm } from '@/modules/workflows/components/transition-property-form';
 import { WorkflowConfirmDialog } from '@/modules/workflows/components/workflow-confirm-dialog';
 import { WorkflowExecuteDialog } from '@/modules/workflows/components/workflow-execute-dialog';
+import { WorkflowInputOutputPanel } from '@/modules/workflows/components/workflow-input-output-panel';
 import { WorkflowSettingsPanel } from '@/modules/workflows/components/workflow-settings-panel';
 import { WorkflowVariablesPanel } from '@/modules/workflows/components/workflow-variables-panel';
 import {
@@ -335,7 +336,9 @@ function WorkflowStudioCanvasInner({
   const [sequenceInsertIndex, setSequenceInsertIndex] = useState<number | null>(null);
   const [newWorkflowPromptOpen, setNewWorkflowPromptOpen] = useState(false);
   const [collapsedGroupIds, setCollapsedGroupIds] = useState<Set<string>>(() => new Set());
-  const [inspectorTab, setInspectorTab] = useState<'activity' | 'variables' | 'settings'>('activity');
+  const [inspectorTab, setInspectorTab] = useState<'activity' | 'variables' | 'io' | 'settings'>(
+    'activity',
+  );
   const [mobilePaletteOpen, setMobilePaletteOpen] = useState(false);
   const [mobileInspectorOpen, setMobileInspectorOpen] = useState(false);
   const [jsonModalOpen, setJsonModalOpen] = useState(false);
@@ -2015,14 +2018,17 @@ function WorkflowStudioCanvasInner({
       className={`flex h-full min-h-0 flex-1 flex-col overflow-hidden ${headerPaddingClass}`}
     >
       <div className="shrink-0 border-b border-border/70 px-3 pt-2.5 pb-2">
-        <TabsList className="grid w-full grid-cols-3">
-          <TabsTrigger value="activity" className="text-[11px]">
+        <TabsList className="grid w-full grid-cols-4">
+          <TabsTrigger value="activity" className="px-1.5 text-[11px]">
             {inspectorActivityTabTitle}
           </TabsTrigger>
-          <TabsTrigger value="variables" className="text-[11px]">
-            Variables ({draft.variables.length})
+          <TabsTrigger value="variables" className="px-1.5 text-[11px]">
+            Vars ({draft.variables.length})
           </TabsTrigger>
-          <TabsTrigger value="settings" className="text-[11px]">
+          <TabsTrigger value="io" className="px-1.5 text-[11px]">
+            I/O ({draft.inputs.length + draft.outputs.length})
+          </TabsTrigger>
+          <TabsTrigger value="settings" className="px-1.5 text-[11px]">
             Settings
           </TabsTrigger>
         </TabsList>
@@ -2043,6 +2049,8 @@ function WorkflowStudioCanvasInner({
               descriptors={descriptors}
               descriptorsMap={descriptorsMap}
               variables={draft.variables}
+              workflowInputs={draft.inputs}
+              workflowOutputs={draft.outputs}
               expressionDescriptors={expressionDescriptorsQuery.data?.items ?? []}
               commitStrategies={actCommitStrategiesQuery.data?.items ?? []}
               logPersistenceStrategies={logPersistenceQuery.data?.items ?? []}
@@ -2068,6 +2076,8 @@ function WorkflowStudioCanvasInner({
               descriptors={descriptors}
               descriptorsMap={descriptorsMap}
               variables={draft.variables}
+              workflowInputs={draft.inputs}
+              workflowOutputs={draft.outputs}
               expressionDescriptors={expressionDescriptorsQuery.data?.items ?? []}
               commitStrategies={actCommitStrategiesQuery.data?.items ?? []}
               logPersistenceStrategies={logPersistenceQuery.data?.items ?? []}
@@ -2097,6 +2107,8 @@ function WorkflowStudioCanvasInner({
             activity={selectedActivity}
             descriptor={descriptorsMap.get(selectedActivity.type)}
             variables={draft.variables}
+            workflowInputs={draft.inputs}
+            workflowOutputs={draft.outputs}
             expressionDescriptors={expressionDescriptorsQuery.data?.items ?? []}
             commitStrategies={actCommitStrategiesQuery.data?.items ?? []}
             logPersistenceStrategies={logPersistenceQuery.data?.items ?? []}
@@ -2129,6 +2141,25 @@ function WorkflowStudioCanvasInner({
           storageDrivers={storageDriversQuery.data?.items ?? []}
           readOnly={draft.isReadonly}
           onChange={handleVariablesChange}
+        />
+      </TabsContent>
+
+      <TabsContent
+        value="io"
+        className="mt-0 flex min-h-0 flex-1 flex-col overflow-hidden data-[state=inactive]:hidden"
+      >
+        <WorkflowInputOutputPanel
+          inputs={draft.inputs}
+          outputs={draft.outputs}
+          variableTypes={variableTypesQuery.data?.items ?? []}
+          storageDrivers={storageDriversQuery.data?.items ?? []}
+          readOnly={draft.isReadonly}
+          onChangeInputs={(nextInputs) =>
+            setDraft((prev) => ({ ...prev, inputs: nextInputs }))
+          }
+          onChangeOutputs={(nextOutputs) =>
+            setDraft((prev) => ({ ...prev, outputs: nextOutputs }))
+          }
         />
       </TabsContent>
 
@@ -3024,6 +3055,8 @@ function WorkflowStudioCanvasInner({
         onOpenChange={setExecuteOpen}
         definitionId={draft.definitionId}
         workflowName={draft.name}
+        inputs={draft.inputs}
+        outputs={draft.outputs}
       />
 
       {/* Delete Version Confirmation */}

@@ -25,9 +25,11 @@ import type {
   ElsaTransitionEdgeData,
   ElsaWorkflowKind,
   ElsaWrappedInput,
+  InputDefinition,
   InputDescriptor,
   LinkedWorkflowDefinitionModel,
   NodeExecutionTelemetry,
+  OutputDefinition,
   OutputDescriptor,
   ResolvedPortDefinition,
   SaveWorkflowDefinitionRequest,
@@ -1489,8 +1491,8 @@ export function ensureDraftState(raw: Partial<WorkflowStudioDraftState>): Workfl
     outcomes: Array.isArray(raw.outcomes) ? raw.outcomes : [],
     labelIds: Array.isArray(raw.labelIds) ? raw.labelIds : [],
     variables: Array.isArray(raw.variables) ? raw.variables : [],
-    inputs: Array.isArray(raw.inputs) ? raw.inputs : [],
-    outputs: Array.isArray(raw.outputs) ? raw.outputs : [],
+    inputs: normalizeInputDefinitions(raw.inputs),
+    outputs: normalizeOutputDefinitions(raw.outputs),
     rootId,
     rootNodeId: raw.rootNodeId || `${defId}:${rootId}`,
     rootName:
@@ -1719,6 +1721,73 @@ export function createEmptyDraftState(
   };
 }
 
+function readTypeString(val: unknown, fallback = 'String'): string {
+  if (typeof val === 'string' && val.trim()) return val.trim();
+  if (val && typeof val === 'object') {
+    const rec = val as Record<string, unknown>;
+    const candidate = readCaseField<unknown>(rec, 'typeName') ?? readCaseField<unknown>(rec, 'name');
+    if (typeof candidate === 'string' && candidate.trim()) return candidate.trim();
+  }
+  return fallback;
+}
+
+/** Normalizes workflow input definitions from camelCase or PascalCase JSON payloads. */
+export function normalizeInputDefinitions(rawInputs: unknown): InputDefinition[] {
+  if (!Array.isArray(rawInputs)) return [];
+  const result: InputDefinition[] = [];
+  for (const item of rawInputs) {
+    if (!item || typeof item !== 'object') continue;
+    const rec = item as Record<string, unknown>;
+    const name = String(readCaseField<unknown>(rec, 'name') ?? '').trim();
+    if (!name) continue;
+    const displayNameRaw = readCaseField<unknown>(rec, 'displayName');
+    const descRaw = readCaseField<unknown>(rec, 'description');
+    const catRaw = readCaseField<unknown>(rec, 'category');
+    const uiHintRaw = readCaseField<unknown>(rec, 'uiHint') ?? rec['UIHint'];
+    const storageRaw =
+      readCaseField<unknown>(rec, 'storageDriverType') ??
+      readCaseField<unknown>(rec, 'storageDriverTypeName');
+    const typeRaw = readCaseField<unknown>(rec, 'type') ?? readCaseField<unknown>(rec, 'typeName');
+
+    result.push({
+      name,
+      displayName: typeof displayNameRaw === 'string' && displayNameRaw.trim() ? displayNameRaw.trim() : name,
+      description: typeof descRaw === 'string' ? descRaw : undefined,
+      category: typeof catRaw === 'string' && catRaw.trim() ? catRaw.trim() : undefined,
+      type: readTypeString(typeRaw, 'String'),
+      uiHint: typeof uiHintRaw === 'string' && uiHintRaw.trim() ? uiHintRaw.trim() : undefined,
+      storageDriverType:
+        typeof storageRaw === 'string' && storageRaw.trim() ? storageRaw.trim() : undefined,
+    });
+  }
+  return result;
+}
+
+/** Normalizes workflow output definitions from camelCase or PascalCase JSON payloads. */
+export function normalizeOutputDefinitions(rawOutputs: unknown): OutputDefinition[] {
+  if (!Array.isArray(rawOutputs)) return [];
+  const result: OutputDefinition[] = [];
+  for (const item of rawOutputs) {
+    if (!item || typeof item !== 'object') continue;
+    const rec = item as Record<string, unknown>;
+    const name = String(readCaseField<unknown>(rec, 'name') ?? '').trim();
+    if (!name) continue;
+    const displayNameRaw = readCaseField<unknown>(rec, 'displayName');
+    const descRaw = readCaseField<unknown>(rec, 'description');
+    const catRaw = readCaseField<unknown>(rec, 'category');
+    const typeRaw = readCaseField<unknown>(rec, 'type') ?? readCaseField<unknown>(rec, 'typeName');
+
+    result.push({
+      name,
+      displayName: typeof displayNameRaw === 'string' && displayNameRaw.trim() ? displayNameRaw.trim() : name,
+      description: typeof descRaw === 'string' ? descRaw : undefined,
+      category: typeof catRaw === 'string' && catRaw.trim() ? catRaw.trim() : undefined,
+      type: readTypeString(typeRaw, 'String'),
+    });
+  }
+  return result;
+}
+
 /** Normalizes camelCase or PascalCase Elsa WorkflowDefinitionModel payloads. */
 export function normalizeWorkflowDefinitionModel(rawInput: unknown): LinkedWorkflowDefinitionModel {
   const raw = (rawInput ?? {}) as Record<string, unknown>;
@@ -1739,8 +1808,8 @@ export function normalizeWorkflowDefinitionModel(rawInput: unknown): LinkedWorkf
     version: readCaseField<number | string>(raw, 'version'),
     toolVersion: readCaseField<string | null>(raw, 'toolVersion') ?? '3.0.0',
     variables: Array.isArray(variablesRaw) ? variablesRaw : [],
-    inputs: readCaseField<LinkedWorkflowDefinitionModel['inputs']>(raw, 'inputs') ?? [],
-    outputs: readCaseField<LinkedWorkflowDefinitionModel['outputs']>(raw, 'outputs') ?? [],
+    inputs: normalizeInputDefinitions(readCaseField(raw, 'inputs')),
+    outputs: normalizeOutputDefinitions(readCaseField(raw, 'outputs')),
     outcomes: readCaseField<string[] | null>(raw, 'outcomes') ?? [],
     customProperties: readCaseField<object | null>(raw, 'customProperties') ?? {},
     isReadonly: Boolean(readCaseField<boolean>(raw, 'isReadonly')),
@@ -2739,8 +2808,8 @@ export function modelToDraftState(
     outcomes: model.outcomes ?? [],
     labelIds,
     variables: (model.variables ?? []).map((v) => ({ ...v })),
-    inputs: model.inputs ?? [],
-    outputs: model.outputs ?? [],
+    inputs: normalizeInputDefinitions(model.inputs),
+    outputs: normalizeOutputDefinitions(model.outputs),
     rootId,
     rootNodeId,
     rootName,

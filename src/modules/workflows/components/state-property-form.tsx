@@ -27,7 +27,9 @@ import type {
   ElsaStateMachineState,
   ElsaStateMachineTransition,
   ExpressionDescriptorModel,
+  InputDefinition,
   LogPersistenceStrategyDescriptor,
+  OutputDefinition,
   VariableDefinition,
 } from '@/modules/workflows/types/elsa.types';
 
@@ -39,6 +41,8 @@ interface StatePropertyFormProps {
   descriptors: ActivityDescriptor[];
   descriptorsMap: Map<string, ActivityDescriptor>;
   variables: VariableDefinition[];
+  workflowInputs?: InputDefinition[];
+  workflowOutputs?: OutputDefinition[];
   expressionDescriptors: ExpressionDescriptorModel[];
   commitStrategies: CommitStrategyDescriptor[];
   logPersistenceStrategies: LogPersistenceStrategyDescriptor[];
@@ -62,6 +66,8 @@ export function StatePropertyForm({
   descriptors,
   descriptorsMap,
   variables,
+  workflowInputs = [],
+  workflowOutputs = [],
   expressionDescriptors,
   commitStrategies,
   logPersistenceStrategies,
@@ -363,6 +369,8 @@ export function StatePropertyForm({
           descriptors={descriptors}
           descriptorsMap={descriptorsMap}
           variables={variables}
+          workflowInputs={workflowInputs}
+          workflowOutputs={workflowOutputs}
           expressionDescriptors={expressionDescriptors}
           commitStrategies={commitStrategies}
           logPersistenceStrategies={logPersistenceStrategies}
@@ -380,6 +388,8 @@ export function StatePropertyForm({
           descriptors={descriptors}
           descriptorsMap={descriptorsMap}
           variables={variables}
+          workflowInputs={workflowInputs}
+          workflowOutputs={workflowOutputs}
           expressionDescriptors={expressionDescriptors}
           commitStrategies={commitStrategies}
           logPersistenceStrategies={logPersistenceStrategies}

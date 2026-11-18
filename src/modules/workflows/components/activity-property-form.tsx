@@ -26,8 +26,10 @@ import type {
   ElsaFlowSwitchCase,
   ElsaWrappedInput,
   ExpressionDescriptorModel,
+  InputDefinition,
   InputDescriptor,
   LogPersistenceStrategyDescriptor,
+  OutputDefinition,
   OutputDescriptor,
   VariableDefinition,
 } from '@/modules/workflows/types/elsa.types';
@@ -41,11 +43,17 @@ import {
   resolveVariableRef,
   setActivityProp,
 } from '@/modules/workflows/utils/flowchart-mapper';
+import {
+  mergeSerializableSyntaxes,
+  resolveTypeLabel,
+} from '@/modules/workflows/utils/workflow-io-helpers';
 
 interface ActivityPropertyFormProps {
   activity: ElsaFlowchartActivity;
   descriptor?: ActivityDescriptor;
   variables: VariableDefinition[];
+  workflowInputs?: InputDefinition[];
+  workflowOutputs?: OutputDefinition[];
   expressionDescriptors: ExpressionDescriptorModel[];
   commitStrategies: CommitStrategyDescriptor[];
   logPersistenceStrategies: LogPersistenceStrategyDescriptor[];
@@ -290,6 +298,8 @@ export function ActivityPropertyForm({
   activity,
   descriptor,
   variables,
+  workflowInputs = [],
+  workflowOutputs = [],
   expressionDescriptors,
   commitStrategies,
   logPersistenceStrategies,
@@ -305,15 +315,10 @@ export function ActivityPropertyForm({
       .sort((a, b) => Number(a.order ?? 0) - Number(b.order ?? 0));
   }, [descriptor]);
 
-  const serializableSyntaxes = useMemo(() => {
-    const list = expressionDescriptors.filter((e) => e.isSerializable !== false);
-    if (list.length > 0) return list;
-    return [
-      { type: 'Literal', displayName: 'Literal', isSerializable: true, isBrowsable: false, properties: {} },
-      { type: 'Variable', displayName: 'Variable', isSerializable: true, isBrowsable: true, properties: {} },
-      { type: 'Json', displayName: 'Json', isSerializable: true, isBrowsable: false, properties: {} },
-    ];
-  }, [expressionDescriptors]);
+  const serializableSyntaxes = useMemo(
+    () => mergeSerializableSyntaxes(expressionDescriptors),
+    [expressionDescriptors],
+  );
 
   const updateWrappedInput = (input: InputDescriptor, nextWrapped: ElsaWrappedInput) => {
     if (!input.name) return;
@@ -496,16 +501,22 @@ export function ActivityPropertyForm({
                         disabled={disabled}
                         onChange={(e) => {
                           const nextSyntax = e.target.value;
+                          const nextValue =
+                            nextSyntax === 'Variable'
+                              ? null
+                              : nextSyntax === 'Input'
+                                ? typeof rawVal === 'string' &&
+                                  workflowInputs.some((wi) => wi.name === rawVal)
+                                  ? rawVal
+                                  : ''
+                                : syntax === 'Variable'
+                                  ? ''
+                                  : rawVal;
                           updateWrappedInput(input, {
                             typeName: wrapped.typeName,
                             expression: {
                               type: nextSyntax,
-                              value:
-                                nextSyntax === 'Variable'
-                                  ? null
-                                  : syntax === 'Variable'
-                                    ? ''
-                                    : rawVal,
+                              value: nextValue,
                             },
                           });
                         }}
@@ -551,6 +562,56 @@ export function ActivityPropertyForm({
                       {variables.map((v) => (
                         <option key={v.id} value={v.id}>
                           {v.name} ({v.typeName})
+                        </option>
+                      ))}
+                    </Select>
+                  ) : syntax === 'Input' || input.uiHint === 'input-picker' ? (
+                    <Select
+                      value={strVal}
+                      disabled={disabled}
+                      onChange={(e) =>
+                        updateInputValue(
+                          input,
+                          input.isWrapped !== false && syntax === 'Input' ? 'Input' : syntax,
+                          e.target.value,
+                        )
+                      }
+                    >
+                      <option value="">
+                        {workflowInputs.length > 0
+                          ? 'Select workflow input...'
+                          : 'No workflow inputs declared (add in I/O tab)'}
+                      </option>
+                      {strVal && !workflowInputs.some((wi) => wi.name === strVal) ? (
+                        <option value={strVal}>{strVal} (Custom)</option>
+                      ) : null}
+                      {workflowInputs.map((wi) => (
+                        <option key={wi.name ?? ''} value={wi.name ?? ''}>
+                          {wi.displayName || wi.name} ({wi.name}) · {resolveTypeLabel(wi.type)}
+                        </option>
+                      ))}
+                    </Select>
+                  ) : input.uiHint === 'output-picker' ||
+                    (activity.type === 'Elsa.SetOutput' &&
+                      propName.toLowerCase() === 'outputname' &&
+                      syntax === 'Literal' &&
+                      workflowOutputs.length > 0) ? (
+                    <Select
+                      value={strVal}
+                      disabled={disabled}
+                      onChange={(e) => updateInputValue(input, syntax, e.target.value)}
+                    >
+                      <option value="">
+                        {workflowOutputs.length > 0
+                          ? 'Select workflow output...'
+                          : 'No workflow outputs declared (add in I/O tab)'}
+                      </option>
+                      {strVal && !workflowOutputs.some((wo) => wo.name === strVal) ? (
+                        <option value={strVal}>{strVal} (Custom)</option>
+                      ) : null}
+                      {workflowOutputs.map((wo) => (
+                        <option key={wo.name ?? ''} value={wo.name ?? ''}>
+                          {wo.displayName || wo.name} ({wo.name}) · {resolveTypeLabel(wo.type)}
                         </option>
                       ))}
                     </Select>

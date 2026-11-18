@@ -90,14 +90,19 @@ import {
 } from '@/modules/workflows/hooks/use-workflow-module-state';
 import type {
   ElsaWorkflowKind,
+  InputDefinition,
   LinkedWorkflowDefinitionSummary,
+  OutputDefinition,
   WorkflowDefinitionModel,
 } from '@/modules/workflows/types/elsa.types';
 import {
   createEmptyDraftState,
   detectWorkflowKindFromModel,
   getWorkflowKindMeta,
+  normalizeInputDefinitions,
+  normalizeOutputDefinitions,
 } from '@/modules/workflows/utils/flowchart-mapper';
+import { resolveTypeLabel } from '@/modules/workflows/utils/workflow-io-helpers';
 import {
   deleteWorkflowLocalDraft,
   listWorkflowLocalDrafts,
@@ -139,7 +144,12 @@ export default function WorkflowDefinitionsPage(props: WorkspacePageProps) {
     definitionId: string;
     version: number;
   } | null>(null);
-  const [runTarget, setRunTarget] = useState<{ definitionId: string; name: string } | null>(null);
+  const [runTarget, setRunTarget] = useState<{
+    definitionId: string;
+    name: string;
+    inputs?: InputDefinition[];
+    outputs?: OutputDefinition[];
+  } | null>(null);
   const [createOpen, setCreateOpen] = useState(false);
   const [creatingNew, setCreatingNew] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
@@ -780,6 +790,10 @@ export default function WorkflowDefinitionsPage(props: WorkspacePageProps) {
                     value={String(detailQuery.data.variables?.length ?? 0)}
                   />
                   <InfoRow
+                    label="Inputs / Outputs"
+                    value={`${detailQuery.data.inputs?.length ?? 0} in · ${detailQuery.data.outputs?.length ?? 0} out`}
+                  />
+                  <InfoRow
                     label="Activation Strategy"
                     value={String(
                       detailQuery.data.options?.activationStrategyType ?? 'AllowAlwaysStrategy',
@@ -802,6 +816,25 @@ export default function WorkflowDefinitionsPage(props: WorkspacePageProps) {
                       {defLabelsQuery.data?.map((lbl) => (
                         <Badge key={lbl.id} variant="outline">
                           {lbl.name}
+                        </Badge>
+                      ))}
+                    </div>
+                  </div>
+                ) : null}
+
+                {normalizeInputDefinitions(detailQuery.data.inputs).length > 0 ||
+                normalizeOutputDefinitions(detailQuery.data.outputs).length > 0 ? (
+                  <div className="space-y-2">
+                    <p className="text-xs font-semibold text-foreground">Workflow Inputs &amp; Outputs</p>
+                    <div className="flex flex-wrap gap-1.5">
+                      {normalizeInputDefinitions(detailQuery.data.inputs).map((inp) => (
+                        <Badge key={`in:${inp.name}`} variant="default" className="font-mono text-[10px]">
+                          in: {inp.displayName || inp.name} ({resolveTypeLabel(inp.type)})
+                        </Badge>
+                      ))}
+                      {normalizeOutputDefinitions(detailQuery.data.outputs).map((out) => (
+                        <Badge key={`out:${out.name}`} variant="success" className="font-mono text-[10px]">
+                          out: {out.displayName || out.name} ({resolveTypeLabel(out.type)})
                         </Badge>
                       ))}
                     </div>
@@ -931,6 +964,12 @@ export default function WorkflowDefinitionsPage(props: WorkspacePageProps) {
                   setRunTarget({
                     definitionId: inspectDefId,
                     name: detailQuery.data?.name || inspectDefId,
+                    inputs: detailQuery.data?.inputs
+                      ? normalizeInputDefinitions(detailQuery.data.inputs)
+                      : undefined,
+                    outputs: detailQuery.data?.outputs
+                      ? normalizeOutputDefinitions(detailQuery.data.outputs)
+                      : undefined,
                   })
                 }
               >
@@ -994,6 +1033,8 @@ export default function WorkflowDefinitionsPage(props: WorkspacePageProps) {
           }}
           definitionId={runTarget.definitionId}
           workflowName={runTarget.name}
+          inputs={runTarget.inputs}
+          outputs={runTarget.outputs}
         />
       ) : null}
 
