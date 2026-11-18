@@ -354,14 +354,14 @@ export function ActivityPropertyForm({
   };
 
   const content = (
-    <div className={embedded ? 'space-y-3' : 'space-y-4 p-3'}>
+    <div className={embedded ? 'min-w-0 space-y-3' : 'min-w-0 space-y-4 p-3'}>
         {/* Identity */}
-        <div className="space-y-2.5 rounded-xl border border-border/80 bg-background/60 p-3">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-semibold text-foreground">
+        <div className="min-w-0 space-y-2.5 rounded-xl border border-border/80 bg-background/60 p-3">
+          <div className="flex min-w-0 items-center justify-between gap-2">
+            <span className="min-w-0 truncate text-xs font-semibold text-foreground">
               {embedded ? 'Activity Properties' : 'Node Identity'}
             </span>
-            <div className="flex items-center gap-1.5">
+            <div className="flex shrink-0 items-center gap-1.5">
               {!readOnly && onClone ? (
                 <Button
                   type="button"
@@ -379,7 +379,7 @@ export function ActivityPropertyForm({
               </Badge>
             </div>
           </div>
-          <p className="font-mono text-[10px] text-muted-foreground">{activity.type}</p>
+          <p className="break-all font-mono text-[10px] text-muted-foreground">{activity.type}</p>
 
           <div className="space-y-1.5">
             <Label className="text-[11px]">Activity Name (ID)</Label>
@@ -409,8 +409,8 @@ export function ActivityPropertyForm({
 
           {!hideLifecycleSwitches ? (
             <>
-              <div className="flex items-center justify-between pt-1">
-                <span className="text-[11px] text-muted-foreground">Can Start Workflow</span>
+              <div className="flex min-w-0 items-center justify-between gap-2 pt-1">
+                <span className="min-w-0 truncate text-[11px] text-muted-foreground">Can Start Workflow</span>
                 <Switch
                   disabled={readOnly}
                   checked={Boolean(activity.customProperties?.canStartWorkflow)}
@@ -420,11 +420,12 @@ export function ActivityPropertyForm({
                       customProperties: { ...activity.customProperties, canStartWorkflow: checked },
                     })
                   }
+                  className="shrink-0"
                 />
               </div>
 
-              <div className="flex items-center justify-between">
-                <span className="text-[11px] text-muted-foreground">Run Asynchronously</span>
+              <div className="flex min-w-0 items-center justify-between gap-2">
+                <span className="min-w-0 truncate text-[11px] text-muted-foreground">Run Asynchronously</span>
                 <Switch
                   disabled={readOnly}
                   checked={Boolean(activity.customProperties?.runAsynchronously)}
@@ -434,6 +435,7 @@ export function ActivityPropertyForm({
                       customProperties: { ...activity.customProperties, runAsynchronously: checked },
                     })
                   }
+                  className="shrink-0"
                 />
               </div>
             </>
@@ -496,9 +498,9 @@ export function ActivityPropertyForm({
               const disabled = readOnly || Boolean(input.isReadOnly);
 
               return (
-                <div key={propName} className="space-y-1.5 border-t border-border/50 pt-2.5 first:border-0 first:pt-0">
-                  <div className="flex items-center justify-between gap-2">
-                    <Label className="text-[11px] font-medium text-foreground">
+                <div key={propName} className="min-w-0 space-y-1.5 border-t border-border/50 pt-2.5 first:border-0 first:pt-0">
+                  <div className="flex min-w-0 items-center justify-between gap-2">
+                    <Label className="min-w-0 flex-1 break-words text-[11px] font-medium text-foreground">
                       {input.displayName || propName}
                     </Label>
                     {input.isWrapped !== false ? (
@@ -528,7 +530,7 @@ export function ActivityPropertyForm({
                             },
                           });
                         }}
-                        className="rounded border border-border bg-card px-1.5 py-0.5 text-[10px] text-muted-foreground"
+                        className="max-w-[120px] shrink-0 truncate rounded border border-border bg-card px-1.5 py-0.5 text-[10px] text-muted-foreground"
                       >
                         {serializableSyntaxes.map((s) => (
                           <option key={s.type} value={s.type}>
@@ -584,7 +586,7 @@ export function ActivityPropertyForm({
                           : null;
                         updateInputValue(
                           input,
-                          input.isWrapped !== false && syntax === 'Input' ? 'Input' : syntax,
+                          input.isWrapped !== false ? 'Input' : syntax,
                           inputPayload,
                         );
                       }}
@@ -671,7 +673,7 @@ export function ActivityPropertyForm({
                   )}
 
                   {input.description ? (
-                    <p className="text-[10px] leading-snug text-muted-foreground">
+                    <p className="break-words text-[10px] leading-snug text-muted-foreground">
                       {input.description}
                     </p>
                   ) : null}
@@ -683,7 +685,7 @@ export function ActivityPropertyForm({
 
         {/* Outputs */}
         {(descriptor?.outputs?.length ?? 0) > 0 ? (
-          <div className="space-y-2.5 rounded-xl border border-border/80 bg-background/60 p-3">
+          <div className="min-w-0 space-y-2.5 rounded-xl border border-border/80 bg-background/60 p-3">
             <span className="text-xs font-semibold text-foreground">Outputs -&gt; Variables</span>
             {(descriptor?.outputs ?? [])
               .filter((o) => o.isBrowsable !== false)
@@ -691,8 +693,8 @@ export function ActivityPropertyForm({
                 const propName = output.name ?? '';
                 const bound = readBoundOutput(activity, output);
                 return (
-                  <div key={propName} className="space-y-1">
-                    <Label className="text-[11px] text-foreground">
+                  <div key={propName} className="min-w-0 space-y-1">
+                    <Label className="block break-words text-[11px] text-foreground">
                       {output.displayName || propName}
                     </Label>
                     <Select
@@ -779,5 +781,12 @@ export function ActivityPropertyForm({
 
   if (embedded) return content;
 
-  return <ScrollArea className="min-h-0 flex-1">{content}</ScrollArea>;
+  return (
+    <ScrollArea
+      className="min-h-0 flex-1"
+      viewportClassName="[&>div]:!block [&>div]:min-w-0 [&>div]:w-full"
+    >
+      {content}
+    </ScrollArea>
+  );
 }

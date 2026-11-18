@@ -24,9 +24,11 @@ import type {
 } from '@/modules/workflows/types/elsa.types';
 import {
   buildInputExpressionValue,
+  buildVariableExpressionValue,
   createActivityFromDescriptor,
   createClientId,
   resolveInputExpressionName,
+  resolveVariableRef,
 } from '@/modules/workflows/utils/flowchart-mapper';
 import {
   mergeSerializableSyntaxes,
@@ -111,10 +113,13 @@ export function TransitionPropertyForm({
   };
 
   return (
-    <ScrollArea className="min-h-0 flex-1">
-      <div className="space-y-4 p-3">
+    <ScrollArea
+      className="min-h-0 flex-1"
+      viewportClassName="[&>div]:!block [&>div]:min-w-0 [&>div]:w-full"
+    >
+      <div className="min-w-0 space-y-4 p-3">
         {/* Identity & State Routing */}
-        <div className="space-y-2.5 rounded-xl border border-border/80 bg-background/60 p-3">
+        <div className="min-w-0 space-y-2.5 rounded-xl border border-border/80 bg-background/60 p-3">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-semibold text-foreground">Transition Routing</span>
             <div className="flex items-center gap-1">
@@ -363,17 +368,17 @@ export function TransitionPropertyForm({
                     const curVal = transition.condition?.value;
                     const curInputName = resolveInputExpressionName(curVal);
                     const matchedInput = workflowInputs.find((wi) => wi.name === curInputName);
+                    const resolvedVar = resolveVariableRef(curVal, undefined, variables);
                     const nextValue =
                       nextSyntax === 'Input'
                         ? matchedInput
                           ? buildInputExpressionValue(matchedInput)
                           : null
                         : nextSyntax === 'Variable'
-                          ? typeof curVal === 'string' &&
-                            variables.some((v) => v.name === curVal || v.id === curVal)
-                            ? curVal
-                            : ''
-                          : prevSyntax === 'Input'
+                          ? resolvedVar?.variable
+                            ? buildVariableExpressionValue(resolvedVar.variable)
+                            : null
+                          : prevSyntax === 'Input' || prevSyntax === 'Variable'
                             ? ''
                             : (curVal ?? '');
                     onUpdateTransition({
@@ -430,26 +435,46 @@ export function TransitionPropertyForm({
                     );
                   })()
                 ) : transition.condition.type === 'Variable' ? (
-                  <Select
-                    disabled={readOnly}
-                    value={String(transition.condition.value ?? '')}
-                    onChange={(e) =>
-                      onUpdateTransition({
-                        ...transition,
-                        condition: {
-                          type: 'Variable',
-                          value: e.target.value,
-                        },
-                      })
-                    }
-                  >
-                    <option value="">Select workflow variable...</option>
-                    {variables.map((v) => (
-                      <option key={v.id} value={v.name}>
-                        {v.name} ({v.typeName})
-                      </option>
-                    ))}
-                  </Select>
+                  (() => {
+                    const selectedVarRef = resolveVariableRef(
+                      transition.condition.value,
+                      undefined,
+                      variables,
+                    );
+                    const hasOrphanVar = Boolean(
+                      selectedVarRef && !variables.some((v) => v.id === selectedVarRef.id),
+                    );
+                    return (
+                      <Select
+                        disabled={readOnly}
+                        value={selectedVarRef?.id ?? ''}
+                        onChange={(e) => {
+                          const selectedVar = variables.find(
+                            (v) => v.id === e.target.value || v.name === e.target.value,
+                          );
+                          onUpdateTransition({
+                            ...transition,
+                            condition: {
+                              type: 'Variable',
+                              value: selectedVar ? buildVariableExpressionValue(selectedVar) : null,
+                            },
+                          });
+                        }}
+                      >
+                        <option value="">Select workflow variable...</option>
+                        {hasOrphanVar && selectedVarRef ? (
+                          <option value={selectedVarRef.id}>
+                            {selectedVarRef.name} (Embedded)
+                          </option>
+                        ) : null}
+                        {variables.map((v) => (
+                          <option key={v.id} value={v.id}>
+                            {v.name} ({v.typeName})
+                          </option>
+                        ))}
+                      </Select>
+                    );
+                  })()
                 ) : (
                   <Textarea
                     rows={2}

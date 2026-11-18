@@ -4,11 +4,11 @@ import { cn } from '@/core/utils/cn';
 
 const Select = React.forwardRef<HTMLSelectElement, React.ComponentProps<'select'>>(
   ({ className, children, ...props }, ref) => (
-    <div className="relative">
+    <div className="relative min-w-0 w-full">
       <select
         ref={ref}
         className={cn(
-          'flex h-9 w-full appearance-none rounded-md border border-input bg-card px-3 py-1 pr-8 text-sm text-foreground shadow-xs transition-colors',
+          'flex h-9 w-full min-w-0 max-w-full appearance-none truncate rounded-md border border-input bg-card px-3 py-1 pr-8 text-sm text-foreground shadow-xs transition-colors',
           'focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/25',
           'disabled:cursor-not-allowed disabled:opacity-50',
           className,

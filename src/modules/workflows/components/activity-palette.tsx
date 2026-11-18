@@ -71,14 +71,14 @@ export function ActivityPalette({
   };
 
   return (
-    <aside className={cn('flex h-full min-h-0 flex-col overflow-hidden border-r border-border bg-card', className)}>
+    <aside className={cn('flex h-full min-h-0 min-w-0 flex-col overflow-hidden border-r border-border bg-card', className)}>
       <div className="shrink-0 space-y-2.5 border-b border-border/80 p-3">
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-1.5">
-            <Sparkles className="size-3.5 text-primary" />
-            <h2 className="text-xs font-semibold tracking-tight text-foreground">Activities</h2>
+        <div className="flex min-w-0 items-center justify-between gap-2">
+          <div className="flex min-w-0 items-center gap-1.5">
+            <Sparkles className="size-3.5 shrink-0 text-primary" />
+            <h2 className="truncate text-xs font-semibold tracking-tight text-foreground">Activities</h2>
           </div>
-          <Badge variant="outline" className="px-1.5 py-0 text-[10px] tabular">
+          <Badge variant="outline" className="shrink-0 px-1.5 py-0 text-[10px] tabular">
             {browsableCount} / {descriptors.length}
           </Badge>
         </div>
@@ -93,18 +93,21 @@ export function ActivityPalette({
           />
         </div>
 
-        <label className="flex cursor-pointer items-center justify-between text-[11px] text-muted-foreground">
-          <span>Include non-browsable</span>
-          <Switch checked={showSystem} onCheckedChange={setShowSystem} />
+        <label className="flex min-w-0 cursor-pointer items-center justify-between gap-2 text-[11px] text-muted-foreground">
+          <span className="truncate">Include non-browsable</span>
+          <Switch checked={showSystem} onCheckedChange={setShowSystem} className="shrink-0" />
         </label>
       </div>
 
       {headerSlot ? (
-        <div className="shrink-0 border-b border-border/80 bg-muted/25 p-2.5">{headerSlot}</div>
+        <div className="min-w-0 shrink-0 border-b border-border/80 bg-muted/25 p-2.5">{headerSlot}</div>
       ) : null}
 
-      <ScrollArea className="min-h-0 flex-1">
-        <div className="space-y-1 p-2">
+      <ScrollArea
+        className="min-h-0 flex-1"
+        viewportClassName="[&>div]:!block [&>div]:min-w-0 [&>div]:w-full"
+      >
+        <div className="min-w-0 space-y-1 p-2">
           {isLoading ? (
             <div className="space-y-2 p-1">
               {Array.from({ length: 8 }).map((_, idx) => (
@@ -123,17 +126,17 @@ export function ActivityPalette({
                   <button
                     type="button"
                     onClick={() => toggleCategory(category)}
-                    className="flex w-full items-center justify-between rounded-md px-2 py-1.5 text-left text-[11px] font-semibold uppercase tracking-wider text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground"
+                    className="flex w-full min-w-0 items-center justify-between gap-2 rounded-md px-2 py-1.5 text-left text-[11px] font-semibold uppercase tracking-wider text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground"
                   >
-                    <span className="flex items-center gap-1 truncate">
+                    <span className="flex min-w-0 flex-1 items-center gap-1">
                       {isCollapsed ? (
                         <ChevronRight className="size-3 shrink-0" />
                       ) : (
                         <ChevronDown className="size-3 shrink-0" />
                       )}
-                      {category}
+                      <span className="truncate">{category}</span>
                     </span>
-                    <span className="text-[10px] font-normal tabular">{items.length}</span>
+                    <span className="shrink-0 text-[10px] font-normal tabular">{items.length}</span>
                   </button>
 
                   {!isCollapsed ? (
@@ -155,16 +158,16 @@ export function ActivityPalette({
                             className="group flex items-start gap-2 rounded-lg border border-border/60 bg-background/60 p-2 transition-colors hover:border-primary/45 hover:bg-muted/40"
                           >
                             <div className="min-w-0 flex-1 space-y-0.5">
-                              <div className="flex items-center gap-1.5">
+                              <div className="flex min-w-0 items-center gap-1.5">
                                 {isTrigger ? (
                                   <Zap className="size-3 shrink-0 text-success" />
                                 ) : null}
-                                <span className="truncate text-xs font-medium text-foreground">
+                                <span className="min-w-0 truncate text-xs font-medium text-foreground">
                                   {title}
                                 </span>
                               </div>
                               {descriptor.description ? (
-                                <p className="line-clamp-2 text-[10px] leading-snug text-muted-foreground">
+                                <p className="line-clamp-2 break-words text-[10px] leading-snug text-muted-foreground">
                                   {descriptor.description}
                                 </p>
                               ) : null}

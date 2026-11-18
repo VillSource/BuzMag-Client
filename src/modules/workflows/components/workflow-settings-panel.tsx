@@ -102,13 +102,16 @@ export function WorkflowSettingsPanel({
   const kindMeta = getWorkflowKindMeta(draft.workflowKind ?? 'flowchart');
 
   return (
-    <ScrollArea className="min-h-0 flex-1">
-      <div className="space-y-4 p-3">
+    <ScrollArea
+      className="min-h-0 flex-1"
+      viewportClassName="[&>div]:!block [&>div]:min-w-0 [&>div]:w-full"
+    >
+      <div className="min-w-0 space-y-4 p-3">
         {/* General */}
-        <div className="space-y-3 rounded-xl border border-border/80 bg-background/60 p-3">
-          <div className="flex items-center justify-between gap-2">
-            <p className="text-xs font-semibold text-foreground">Definition Metadata</p>
-            <Badge variant="outline" className="font-mono text-[10px]">
+        <div className="min-w-0 space-y-3 rounded-xl border border-border/80 bg-background/60 p-3">
+          <div className="flex min-w-0 items-center justify-between gap-2">
+            <p className="shrink-0 text-xs font-semibold text-foreground">Definition Metadata</p>
+            <Badge variant="outline" className="min-w-0 max-w-full truncate font-mono text-[10px]">
               {kindMeta.label} · {kindMeta.rootType}
             </Badge>
           </div>

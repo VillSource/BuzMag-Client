@@ -180,8 +180,11 @@ export function WorkflowVariablesPanel({
         ) : null}
       </div>
 
-      <ScrollArea className="min-h-0 flex-1">
-        <div className="space-y-2 p-3">
+      <ScrollArea
+        className="min-h-0 flex-1"
+        viewportClassName="[&>div]:!block [&>div]:min-w-0 [&>div]:w-full"
+      >
+        <div className="min-w-0 space-y-2 p-3">
           {variables.length === 0 ? (
             <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border p-6 text-center">
               <VariableIcon className="mb-2 size-5 text-muted-foreground" />
@@ -208,18 +211,18 @@ export function WorkflowVariablesPanel({
                   key={variable.id}
                   className="rounded-xl border border-border/80 bg-background/60 p-2.5 transition-colors hover:border-border"
                 >
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-1.5">
-                        <span className="truncate font-mono text-xs font-semibold text-foreground">
+                  <div className="flex min-w-0 items-start justify-between gap-2">
+                    <div className="min-w-0 flex-1">
+                      <div className="flex min-w-0 items-center gap-1.5">
+                        <span className="min-w-0 truncate font-mono text-xs font-semibold text-foreground">
                           {variable.name}
                         </span>
-                        <Badge variant="outline" className="px-1.5 py-0 text-[10px]">
+                        <Badge variant="outline" className="shrink-0 px-1.5 py-0 text-[10px]">
                           {variable.typeName}
                           {variable.isArray ? '[]' : ''}
                         </Badge>
                       </div>
-                      <p className="mt-1 text-[10px] text-muted-foreground">
+                      <p className="mt-1 break-words text-[10px] text-muted-foreground">
                         Storage: {driverLabel}
                         {variable.value ? ` · Default: ${variable.value}` : ''}
                       </p>

@@ -118,10 +118,13 @@ export function StatePropertyForm({
   };
 
   return (
-    <ScrollArea className="min-h-0 flex-1">
-      <div className="space-y-4 p-3">
+    <ScrollArea
+      className="min-h-0 flex-1"
+      viewportClassName="[&>div]:!block [&>div]:min-w-0 [&>div]:w-full"
+    >
+      <div className="min-w-0 space-y-4 p-3">
         {/* Identity */}
-        <div className="space-y-2.5 rounded-xl border border-border/80 bg-background/60 p-3">
+        <div className="min-w-0 space-y-2.5 rounded-xl border border-border/80 bg-background/60 p-3">
           <div className="flex items-center justify-between gap-2">
             <div className="flex min-w-0 items-center gap-1.5">
               <span className="text-xs font-semibold text-foreground">State Identity</span>

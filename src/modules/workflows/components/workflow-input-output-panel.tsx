@@ -226,8 +226,11 @@ export function WorkflowInputOutputPanel({
         </div>
       </div>
 
-      <ScrollArea className="min-h-0 flex-1">
-        <div className="space-y-4 p-3">
+      <ScrollArea
+        className="min-h-0 flex-1"
+        viewportClassName="[&>div]:!block [&>div]:min-w-0 [&>div]:w-full"
+      >
+        <div className="min-w-0 space-y-4 p-3">
           {/* Inputs Section */}
           <div className="space-y-2.5 rounded-xl border border-border/80 bg-background/60 p-3">
             <div className="flex items-center justify-between gap-2">
@@ -273,22 +276,22 @@ export function WorkflowInputOutputPanel({
                       key={name}
                       className="rounded-lg border border-border/70 bg-card p-2.5 transition-colors hover:border-border"
                     >
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="min-w-0">
-                          <div className="flex flex-wrap items-center gap-1.5">
-                            <span className="truncate text-xs font-semibold text-foreground">
+                      <div className="flex min-w-0 items-start justify-between gap-2">
+                        <div className="min-w-0 flex-1">
+                          <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+                            <span className="max-w-full truncate text-xs font-semibold text-foreground">
                               {item.displayName || name}
                             </span>
                             {item.displayName && item.displayName !== name ? (
-                              <span className="font-mono text-[10px] text-muted-foreground">
+                              <span className="max-w-full truncate font-mono text-[10px] text-muted-foreground">
                                 {name}
                               </span>
                             ) : null}
-                            <Badge variant="outline" className="px-1.5 py-0 font-mono text-[9px]">
+                            <Badge variant="outline" className="max-w-full truncate px-1.5 py-0 font-mono text-[9px]">
                               {typeLabel}
                             </Badge>
                             {hintLabel ? (
-                              <Badge variant="default" className="px-1.5 py-0 text-[9px]">
+                              <Badge variant="default" className="max-w-full truncate px-1.5 py-0 text-[9px]">
                                 {hintLabel}
                               </Badge>
                             ) : null}
@@ -299,10 +302,10 @@ export function WorkflowInputOutputPanel({
                             ) : null}
                           </div>
                           {item.description ? (
-                            <p className="mt-1 text-[10px] text-muted-foreground">{item.description}</p>
+                            <p className="mt-1 break-words text-[10px] text-muted-foreground">{item.description}</p>
                           ) : null}
                           {driverLabel || item.category ? (
-                            <p className="mt-1 text-[10px] text-muted-foreground/90">
+                            <p className="mt-1 break-words text-[10px] text-muted-foreground/90">
                               {[item.category, driverLabel ? `Storage: ${driverLabel}` : null]
                                 .filter(Boolean)
                                 .join(' · ')}
