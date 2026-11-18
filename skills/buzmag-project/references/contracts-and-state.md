@@ -1,29 +1,28 @@
 # BuzMag Contracts and State
 
-Canonical contracts: `src/core/api/contracts.ts`.
-Mock data: `src/core/api/fixtures.ts` and `mock-backend.ts`.
-Architecture rationale: `docs/ARCHITECTURE.md`.
+Canonical shell contracts: `src/core/api/contracts.ts`.
+Dev mock blueprint: `src/core/api/fixtures.ts` and `src/core/api/mock-backend.ts`.
+OpenAPI codegen config: `kubb.config.ts` -> `src/core/api/generated/*`.
 
-## 1. Bootstrap sequence
+## 1. Bootstrap Sequence & Dual-Mode Data Flow
 
-`src/main.tsx` imports i18n and CSS, then mounts `App`.
+`src/main.tsx` imports i18n and CSS, then renders `App`.
 
-1. `AppProviders`: auth provider, query provider, cross-tab sync, CASL ability, tooltip provider, Toaster.
-2. `ShellBootstrap` waits for auth and fires four queries:
-   - profile
-   - tenant config
-   - system modules
-   - notifications
-3. On success it calls `hydrateFromBackend` and hydrates notifications.
-4. `useThemeSync` applies the theme/density/language to `<html>`.
-5. The splash is removed and only then are children rendered.
-6. On tenant/role/impersonation change, queries refetch; the shell stays mounted.
+1. `AppProviders`: `AppAuthProvider` -> `QueryProvider` -> `CrossTabSync` -> `AbilityProvider` -> `TooltipProvider` -> `AppToaster`.
+2. `ShellBootstrap` (`src/app/bootstrap-loader.tsx`) waits for auth, saves deep link if unauthenticated (`saveReturnUrl`), and runs four parallel `useQueries`:
+   - `userProfileQueryOptions` (`/api/user/profile`)
+   - `tenantConfigQueryOptions` (`/api/tenant/config`)
+   - `systemModulesQueryOptions` (`/api/system/modules`)
+   - `notificationsQueryOptions` (`/api/notifications`)
+3. `src/core/api/shell-queries.ts` switches on `RUNTIME_CONFIG.useMockApi` (`VITE_USE_MOCK_API !== 'false'`):
+   - `true` (default in dev): returns `mockFetch*` from `mock-backend.ts` + `fixtures.ts`.
+   - `false` (prod/live API): calls `httpClient.get(...)`.
+4. On success: `hydrateFromBackend`, `hydrateNotifications`, `popReturnUrl`, `useThemeSync` applies DOM theme/density/lang, and `dismissSplash` removes `#app-splash-screen`.
+5. Fatal initial errors show `BootstrapError`; subsequent context-switch refetches keep the shell mounted.
 
-Fatal initial errors show `BootstrapError`; later refetch errors must not blank the shell.
+## 2. Shell Contracts (`src/core/api/contracts.ts`)
 
-## 2. Core contracts
-
-~~~ts
+```ts
 SystemModulesResponse { primary: ModuleDefinition[]; pinned: ModuleDefinition[]; more: ModuleDefinition[] }
 
 ModuleDefinition {
@@ -39,161 +38,81 @@ MenuItemDefinition {
   id; title; path; icon?; badgeKey?; shortcut?; description?;
   requiredPermission?; featureFlag?; contextActions?;
 }
-~~~
+```
 
-Profile carries permissions, feature flags, language, mode/density preferences, personal theme, and
-optional impersonation metadata. Tenant config carries branding, mode, density, language, fiscal year.
+## 3. Query Keys, Kubb Isolation & Request Headers
 
-## 3. Query keys and request headers
+Shell query keys (`src/core/api/shell-queries.ts`):
+- `profile`: `['shell', 'profile', tenantId, role, language, impersonatedUserId ?? 'self']`
+- `tenant`: `['shell', 'tenant', tenantId]`
+- `modules`: `['shell', 'modules', tenantId, language]`
+- `notifications`: `['shell', 'notifications', tenantId, language]`
 
-Keys in `core/api/shell-queries.ts`:
+Kubb-generated query keys (`src/core/api/generated/hooks/*`) only contain `[{ url }, params]` and **omit** tenant/language/user!
+Therefore, module queries **must** wrap generated `*QueryOptions` with `scopedQueryOptions(scope, options)` (`src/modules/organization/hooks/use-org-query.ts`), prepending `{ tenantId, language, effectiveUserId }`. Invalidations match the URL segment inside the key (`useOrgInvalidate`).
 
-- profile: tenant + role + language + impersonated user
-- tenant: tenant
-- modules: tenant + language
-- notifications: tenant + language
-
-The Axios interceptor in `core/utils/http-client.ts` adds:
-
-- `Authorization: Bearer <token>` (from OIDC session storage)
+`src/core/utils/http-client.ts` injects headers on every Axios and Kubb (`kubb-client.ts`) request:
+- `Authorization: Bearer <token>` (OIDC sessionStorage)
 - `Accept-Language`
 - `X-Tenant-ID`
 - `X-Impersonate-User`
 - `X-Client: buzmag-shell`
 
-Never move these into path params.
+## 4. URL State & History Policy
 
-## 4. URL state and history
+Schema (`src/core/utils/nav-model.ts`):
 
-Schema (`core/utils/nav-model.ts`):
-
-~~~ts
-interface WorkspaceSearch {
+```ts
+export interface WorkspaceSearch {
   section?: string;
   tab?: string;
   q?: string;
   inspectId?: string;
   status?: string;
   period?: string;
+  legalEntityRefId?: string;
+  orgUnitRefId?: string;
+  group?: string;
+  country?: string;
+  functionType?: string;
+  familyRefId?: string;
+  jobGradeRefId?: string;
+  module?: string;
+  action?: string;
 }
-~~~
+```
 
-`normalizeWorkspaceSearch` drops empty values and normalizes arrays.
+`normalizeWorkspaceSearch` drops empty strings and normalizes arrays to their first string value.
 
-| Change | History mode |
-| :--- | :--- |
-| menu, section, tab, filter, search | replace: true |
-| open detail drawer / `inspectId` | push |
-| module switch | replace: true |
-| palette navigation | replace: true |
+| Interaction | History Mode | Notes |
+| :--- | :--- | :--- |
+| Module switch / menu / section / tab / filter / `q` | `replace: true` | Keeps browser Back stack clean |
+| Detail sheet / drawer (`inspectId`) | `replace: false` (push) | Browser Back closes the drawer |
+| Cross-module action link (e.g., `?action=create`) | `navigate` + replace clear | Consumed on mount via `useEffect`, then stripped |
 
-Pages get `search` and a local `updateSearch` helper. Preserve the existing pattern.
+## 5. Store Responsibilities
 
-## 5. Store responsibilities
+| Store | Owns | Persistence |
+| :--- | :--- | :--- |
+| `useShellConfigStore` | auth status, `tenantId`, `language`, `demoRole`, `impersonatedUserId`, `user`, `tenant`, `modules`, `mode`, `density`, overrides | Preferences & `tenantId` (`buzmag.shell.prefs`) |
+| `useNavigationMemoryStore` | `activeModuleId`, `latestMobileModuleId`, `isSidebarCollapsed`, `moduleMemoryMap`, `recentModuleIds` | `isSidebarCollapsed` only; map is RAM-only |
+| `useNotificationStore` | notification list, unread counters, `badges` | RAM |
+| `useUiStore` | command palette, notification drawer, mobile More sheet, shortcuts dialog | RAM |
+| `useOrganizationStore` | `activeScopeKey`, active section/feature, `featureBySection`, `searchByFeature`, `paginationByFeature` (`{ pageNumber, pageSize }`) | RAM |
 
-`useShellConfigStore`:
+Never write auth tokens or tenant business data directly to `localStorage`.
 
-- status: idle/authenticating/loading/ready/error
-- tenantId, language/languageOverride, role, impersonatedUserId
-- user, tenant, modules
-- mode/density and overrides
-- hydrateFromBackend, setLanguage, setTenant, setDemoRole, setImpersonation,
-  applyRemoteContext, setMode, setDensity, resolvePreferences, resetSession
+## 6. Access Control (CASL + Feature Flags)
 
-`useNavigationMemoryStore`:
+1. `buildAbility(user.permissions)` builds CASL ability.
+2. `filterVisibleModules` / `filterVisibleItems` pre-filter nav across rail, sidebar, dock, mobile sheet, and command palette.
+3. `WorkspaceRoute` wraps every page in `<AccessGuard action={...} subject={...} featureFlag={...}>`.
+4. Inline actions use `<Can I="create" a="LegalEntity">` from `@casl/react`.
+5. Mock roles (`fixtures.ts`): `admin` (`manage all`, all flags), `controller` (`read all` + approvals/PO update + `ai_copilot`/`po_workflow_v2`), `viewer` (read-only subset, no flags). Impersonation forces `viewer` permissions and renders `ImpersonationBanner`.
 
-- activeModuleId, latestMobileModuleId, isSidebarCollapsed
-- moduleMemoryMap: moduleId → { selectedSectionId, selectedMenuId, lastFullPath }
-- recentModuleIds
-- setActiveModule, setLatestMobileModule, rememberSelection, resetModuleMemory, toggleSidebar
+## 7. Theme, Density & Resilience
 
-`useNotificationStore`: items, badges, hydrate, pushNotification, setBadge, markRead, markAllRead.
-
-`useUiStore`: command palette, notifications, mobile more sheet, shortcuts.
-
-Persistence rules:
-
-- localStorage persist only explicit preferences and sidebar collapse.
-- navigation memory must reset on refresh.
-- never store tokens or tenant data manually in localStorage.
-
-## 6. Access control
-
-Flow:
-
-1. Permission rules arrive in profile.
-2. `buildAbility` creates the CASL ability.
-3. Nav uses `filterVisibleModules` / `filterVisibleItems` with permissions + flags.
-4. Routes/pages use `AccessGuard` for defence in depth.
-5. Inline actions use `<Can>` from `@casl/react`.
-
-Mock roles:
-
-- admin: manage all; flags admin_console, ai_copilot, po_workflow_v2
-- controller: read all, update PO, approve Invoice/Leave, export Report; flags ai_copilot, po_workflow_v2
-- viewer: read Dashboard, Invoice, Stock, Employee, Report, PurchaseOrder; no flags
-
-Impersonation uses the viewer rule set and renders the amber banner. Keep it read-only.
-
-## 7. Theme and density
-
-Three tiers:
-
-1. personal override
-2. tenant palette
-3. CSS defaults
-
-`applyThemeAndDensityToDOM` sets:
-
-- `.dark` + `color-scheme`
-- root font size and `--radius`
-- `--primary`, `--primary-foreground`, `--ring`, tenant CSS variables
-- cleans stale tenant variables
-
-Density: comfortable 16px/0.75rem, normal 14px/0.5rem, compact 12px/0.25rem.
-
-Use semantic Tailwind tokens (`bg-card`, `border-border`, `text-muted-foreground`). No raw hex in components.
-
-## 8. Navigation memory semantics
-
-- `workspace-route.tsx` writes the current snapshot on every route/search change.
-- `useShellNav.openModule` reads the remembered snapshot, validates the menu, and navigates.
-- `openMenuItem` records the section/menu/full path and switches with replace.
-- Reset memory from the nav context menu or `resetModuleMemory`.
-- Hard refresh loses `moduleMemoryMap` but keeps sidebar collapse.
-
-## 9. Drafts, SSE, cross-tab
-
-Draft key:
-
-~~~text
-draft:<tenantId>:<userId>:<pathname>:<draftKey>
-~~~
-
-`useAutoDraftForm` restores once on mount, saves dirty values after 500ms, and supports discard/clear.
-Clear immediately after a successful submit.
-
-SSE:
-
-- `useShellSSE` uses `@microsoft/fetch-event-source` when a real API is configured.
-- Mock mode uses a demo ticker that calls the same notification store.
-- One stream per tab; tenant header required.
-
-Cross-tab:
-
-- `setTenant` / `setImpersonation` broadcast `context-changed`.
-- Sibling tabs apply the context and `queryClient.clear()`.
-
-## 10. Data-driven widget/page seam
-
-- `page-registry.tsx` maps `moduleId:menuId` → lazy page; fallback is the contract view.
-- `module-widget-registry.tsx` maps registry keys → lazy widget; each is wrapped in a widget boundary.
-- Backend never sends React code, only keys.
-
-## 11. Canonical references
-
-- `README.md`
-- `docs/ARCHITECTURE.md`
-- `src/core/api/contracts.ts`
-- `src/core/utils/nav-model.ts`
-- `src/core/store/use-shell-config-store.ts`
+- **Three-tier theme:** `personalTheme` -> `tenant.theme` -> `src/index.css` defaults. `applyThemeAndDensityToDOM` updates `.dark`, `color-scheme`, `--primary`, computed `--primary-foreground`, `--ring`, tenant `cssVars`, root `fontSize`, and `--radius`, while clearing stale CSS vars.
+- **Density:** `comfortable` (`16px` / `0.75rem`), `normal` (`14px` / `0.5rem`), `compact` (`12px` / `0.25rem`). All Tailwind spacing scales proportionally via `rem`.
+- **IndexedDB drafts:** `useAutoDraftForm` keys by `draft:<tenantId>:<userId>:<pathname>:<draftKey>`. `useOrgAutoDraft` isolates `<key>:create` and `<key>:edit:<refId>`, protects restored drafts from being overwritten by server hydration, flushes dirty forms on dialog close, and clears on submit.
+- **Cross-tab & SSE:** `BroadcastChannel` broadcasts `context-changed` -> `queryClient.clear()` + re-hydration. `useShellSSE` uses `@microsoft/fetch-event-source` in live mode or demo ticker in mock mode.

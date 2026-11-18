@@ -1,50 +1,38 @@
 # BuzMag — Agent Instructions
 
-## Read order (do not scan)
+**Role:** Principal Frontend Architect for **BuzMag** (React 19, TS 7, Vite 8, Kubb, TanStack Router/Query/Table, Zustand, shadcn/ui, Tailwind v4, CASL) — a **data-driven modular ERP SPA**.
 
-1. `skills/buzmag-project/DIGEST.md` — compact operational digest (~1.5k tokens).
-2. Only the reference/source files that digest routes you to.
-3. `skills/buzmag-project/SKILL.md` — full skill, for architecture changes or when the digest is insufficient.
-4. `docs/ARCHITECTURE.md` — only for cross-zone architecture.
+## 1. Progressive disclosure & anti-crawl
 
-Never crawl `node_modules`, `dist`, screenshots or unrelated modules. Use targeted grep/glob.
-The full skill is canonical if the digest conflicts.
+1. Read `skills/buzmag-project/DIGEST.md` (fast path & routing table).
+2. Read `docs/memory/MEMORY.md` (module matrix & living memory index).
+3. Load only the routed skill (`buzmag-project`, `buzmag-kubb-data`, `buzmag-ui-module`), reference, and target files.
 
-## Non-negotiables
+**Never crawl:** `node_modules/`, `dist/`, `shots/`, `.git/`, `.npm-cache/`, `.chrome-*/`, lockfiles, `openapi/v1.json`, or bulk-scan `src/core/api/generated/`. Never hand-edit `generated/*` (use `npm run api:generate`).
 
-1. Vite + React 19 + TanStack Router. No Next.js, SSR, Remix or alternate router.
-2. Clean URLs: never put tenant, locale, token or impersonation in the path. Use `http-client.ts` headers.
-3. URL state uses typed search (`normalizeWorkspaceSearch`). Views replace; drill-downs push.
-4. Navigation is data-driven from contracts/fixtures; never hardcode menus.
-5. `src/modules/*` imports only `@/core/*`; no cross-module imports.
-6. Zustand owns shared state; persist only preferences; navigation memory is RAM-only.
-7. Query keys include tenant, language and effective user.
-8. Filter nav by CASL + flags; guard pages/actions with `AccessGuard` / `<Can>`.
-9. Semantic theme tokens + rem spacing; no tenant palettes or second design system.
-10. Keep desktop (`lg:flex`) and mobile (`lg:hidden`) twins functional.
-11. Keep error boundaries and tenant-scoped draft keys.
-12. Strict TypeScript: no `any`, no TODO stubs.
+## 2. Non-negotiable invariants
 
-## Commands
+1. **SPA:** Vite + React 19 + TanStack Router; never Next.js or SSR.
+2. **Data-driven:** Menus, permissions, flags, and branding come from server contracts (`VITE_USE_MOCK_API=false`) or dev fixtures (`true`); never hardcode menus.
+3. **Kubb & tenancy:** Use generated hooks/types/Zod via `http-client.ts`; wrap `*QueryOptions` with `scopedQueryOptions` (tenant + language + user).
+4. **Clean URLs:** No tenant, locale, token, or impersonation in path; send via `http-client.ts` headers.
+5. **History:** Typed `normalizeWorkspaceSearch`; views/filters use `replace: true`, `inspectId` pushes.
+6. **Isolation:** `src/modules/*` imports `@/core/*` and own files only; compose via `core/registries/*`.
+7. **State:** Zustand owns shared state (persist preferences only; nav memory is RAM-only).
+8. **Access:** Filter nav and guard routes/actions with CASL (`AccessGuard`, `<Can>`) + flags; impersonation is read-only.
+9. **Design:** `shadcn/ui` + semantic tokens (`--primary`, `bg-card`) + `rem` density scaling; no raw tenant hex.
+10. **Twins:** Keep desktop (`hidden lg:flex`) and mobile (`lg:hidden`) functional.
+11. **Resilience:** Keep error boundaries and tenant/user/route IndexedDB drafts (`useAutoDraftForm`/`useOrgAutoDraft`).
+12. **Strict TS:** No `any`, no TODO stubs; pass `typecheck`, `build`, and `skill:check`.
 
-~~~bash
-npm run typecheck
-npm run build
-npm run skill:check
-npm run dev        # http://127.0.0.1:5173
-~~~
+## 3. Commands & memory write-back
 
-Node 22.6+ (Node 24 recommended). Vite uses the native config loader.
+```bash
+npm run typecheck    # strict TS check
+npm run build        # typecheck + Vite bundle
+npm run skill:check  # validate skills, links & budgets
+npm run api:generate # regenerate Kubb from openapi/v1.json
+npm run dev          # http://127.0.0.1:5173
+```
 
-## Definition of done
-
-- typecheck and build pass
-- affected route verified at desktop 1440×980 and mobile 390×844
-- deep links/history, tenancy, access and theme/density checked
-- docs/ADR updated when behavior changed
-- report files, invariants, commands and unverified items
-
-## Known gaps
-
-Mock API by default; five reference pages; OIDC env-driven; no Kubb generator; no React Activity;
-module boundaries conventional. Ask before inventing contracts, permissions, flags or routes.
+**Write-back:** Update `docs/memory/MEMORY.md`, `DECISIONS.md`, `LEARNINGS.md`, and `skills/buzmag-project/references/repo-map.md` when modules, contracts, ADRs, or gotchas change; run `npm run skill:check`.

@@ -1,156 +1,107 @@
 # BuzMag Repository Map
 
-Purpose: locate the right file quickly. Do not read every file in a folder.
+Purpose: locate the exact file immediately without crawling folders.
 
-## Root
+> [!warning] Never Crawl
+> Do **not** scan `node_modules/`, `dist/`, `shots/`, `openapi/v1.json`, or bulk-scan `src/core/api/generated/`.
+> To discover generated Kubb hooks, list `src/core/api/generated/hooks/` tag folders or search inside one tag.
+
+## 1. Root & Agent Memory
 
 | Path | Role |
 | :--- | :--- |
-| `index.html` | HTML splash screen, root mount, favicon |
-| `vite.config.ts` | React + Tailwind plugins, `@` alias, watcher ignores, native config loader |
-| `tsconfig.json` | strict TS, `@/*` paths, no emit |
-| `src/main.tsx` | i18n import, CSS import, React root |
-| `src/index.css` | Tailwind v4 import, design tokens, light/dark variables, density radius |
-| `README.md` | setup, features, env |
-| `docs/ARCHITECTURE.md` | architecture rationale and verification log |
-| `AGENTS.md` | always-on OpenAI Codex/agent instructions |
-| `CLAUDE.md` | Claude Code pointer to AGENTS + project skill |
-| `skills/buzmag-project/DIGEST.md` | fast path: condensed operational context |
-| `skills/buzmag-project/` | canonical portable skill (visible to Obsidian) |
-| `.agents/skills/buzmag-project/` | Agent Skills discovery adapter (hidden) |
-| `.claude/skills/buzmag-project/` | Claude Code adapter (hidden) |
+| `index.html` | HTML splash (`#app-splash-screen`), root mount, favicon |
+| `vite.config.ts` | Vite 8 + React + Tailwind v4 plugins, `@` alias, watcher ignores |
+| `tsconfig.json` | Strict TS 7, `@/*` -> `./src/*`, `noUnusedLocals`, `noUnusedParameters`, `noEmit` |
+| `kubb.config.ts` | Kubb v5 OpenAPI codegen (`./openapi/v1.json` -> `./src/core/api/generated`) |
+| `openapi/v1.json` | Platform OpenAPI specification (do not read whole file into context) |
+| `package.json` | Scripts (`dev`, `build`, `typecheck`, `preview`, `skill:check`, `api:generate`) |
+| `AGENTS.md` / `CLAUDE.md` | Tier 0 always-on agent entrypoints |
+| `.agents/skills.json` | Antigravity skill discovery manifest (`entries: [{ path: "skills" }]`) |
+| `BuzMag.md` | Obsidian Vault Hub (Map of Content) |
+| `docs/memory/MEMORY.md` | Tier 3 living memory: module matrix, active conventions, write-back rules |
+| `docs/memory/DECISIONS.md` | Architecture Decision Records (`ADR-001`+) |
+| `docs/memory/LEARNINGS.md` | Engineering learnings, gotchas & verification fixes (`LRN-001`+) |
+| `docs/ARCHITECTURE.md` | Detailed zone-by-zone architecture & verification log |
+| `docs/OBSIDIAN.md` | Obsidian vault configuration & graph maintenance |
+| `skills/buzmag-project/` | Tier 1/2 canonical architecture skill (`DIGEST.md`, `SKILL.md`, `references/`) |
+| `skills/buzmag-kubb-data/` | Tier 2 Kubb + TanStack Query + Zod + Mock/HTTP data skill |
+| `skills/buzmag-ui-module/` | Tier 2 React 19 + shadcn/ui + Tailwind v4 + DataGrid module skill |
 
-## src/app
-
-| Path | Responsibility |
-| :--- | :--- |
-| `App.tsx` | providers → bootstrap → runtime → router |
-| `bootstrap-loader.tsx` | auth gate, four parallel queries, hydration, splash dismissal, fatal error UI |
-| `shell-runtime.tsx` | theme sync + SSE + document title |
-| `sign-in-screen.tsx` | OIDC/demo sign-in surface |
-| `providers/auth-provider.tsx` | mock session or OIDC bridge; exposes `useShellAuth` |
-| `providers/query-provider.tsx` | QueryClient defaults |
-| `providers/ability-provider.tsx` | CASL ability from profile rules |
-| `providers/app-providers.tsx` | provider composition, tooltip provider, Toaster, cross-tab sync |
-
-## src/core
-
-### API and contracts
+## 2. `src/app`
 
 | Path | Responsibility |
 | :--- | :--- |
-| `api/contracts.ts` | canonical TypeScript shapes for profile, tenant, modules, menus, notifications |
-| `api/fixtures.ts` | localized module/menu blueprint, tenants, roles, impersonation personas, notifications |
-| `api/mock-backend.ts` | latency + mock responses |
-| `api/shell-queries.ts` | mock/HTTP switch, tenant-scoped query keys and options |
-| `utils/http-client.ts` | Axios instance; injects Bearer, Accept-Language, X-Tenant-ID, X-Impersonate-User |
+| `src/main.tsx` | i18n import, CSS import, React 19 root mount |
+| `src/index.css` | Tailwind v4 `@theme inline`, light/dark tokens, density radius, utilities |
+| `src/app/App.tsx` | `AppProviders` -> `ShellBootstrap` -> `ShellRuntime` -> `RouterProvider` |
+| `src/app/bootstrap-loader.tsx` | Auth gate, 4 parallel queries, store hydration, `popReturnUrl`, splash dismissal |
+| `src/app/shell-runtime.tsx` | `useThemeSync` + `useShellSSE` |
+| `src/app/sign-in-screen.tsx` | OIDC / demo sign-in UI |
+| `src/app/providers/` | `app-providers.tsx`, `auth-provider.tsx`, `query-provider.tsx`, `ability-provider.tsx` |
 
-### Stores
+## 3. `src/core`
+
+### API, Contracts & Kubb Output
+
+| Path | Responsibility |
+| :--- | :--- |
+| `src/core/api/contracts.ts` | Canonical shell TypeScript shapes (profile, tenant, modules, menus, notifications) |
+| `src/core/api/fixtures.ts` | Localized EN/TH module blueprint, tenants, roles, impersonation personas, notifications |
+| `src/core/api/mock-backend.ts` | Simulated latency + mock bootstrap responses |
+| `src/core/api/shell-queries.ts` | `VITE_USE_MOCK_API` switch + tenant-scoped `shellQueryKeys` & `queryOptions` |
+| `src/core/api/generated/{types,zod,clients,hooks}` | Kubb-generated OpenAPI artifacts grouped by tag (`legalEntities`, `costCenters`, `jobs`, `organizationUnits`, `positions`, `positionDelegations`, `organizationUnitTypes`, `jobGrades`, `jobFamilies`, `documentTypes`, `audits`, `billing`, `catalog`, `chat`, `files`, `health`, `humanResource`, `identity`, `notifications`, `oidc`, `oidcApplications`, `playGround`, `SSE`, `tenants`, `tickets`, `villsourceBuzMagApi`, `webhooks`) — **never edit manually** |
+| `src/core/utils/http-client.ts` | Single Axios instance; injects `Authorization`, `Accept-Language`, `X-Tenant-ID`, `X-Impersonate-User`, `X-Client` |
+| `src/core/utils/kubb-client.ts` | Kubb custom client adapter delegating to `httpClient` + `{param}` URL interpolation |
+
+### Stores (`src/core/store/`)
 
 | Store | Holds | Persistence |
 | :--- | :--- | :--- |
-| `store/use-shell-config-store.ts` | status, user, tenant, modules, language, role, impersonation, mode, density, overrides | overrides + tenantId only |
-| `store/use-navigation-memory-store.ts` | active module, latest mobile module, sidebar collapse, per-module snapshots, recents | sidebar only |
-| `store/use-notification-store.ts` | notifications, badges | RAM |
-| `store/use-ui-store.ts` | command palette, notification drawer, mobile sheet, shortcuts | RAM |
+| `use-shell-config-store.ts` | status, user, tenant, modules, language, role, impersonation, mode, density, overrides | preferences + `tenantId` |
+| `use-navigation-memory-store.ts` | active module, latest mobile module, sidebar collapse, `moduleMemoryMap`, recents | `isSidebarCollapsed` only (map is RAM-only) |
+| `use-notification-store.ts` | notifications, badges | RAM |
+| `use-ui-store.ts` | command palette, notification drawer, mobile More sheet, shortcuts modal | RAM |
 
-### Shell components
-
-| Path | Zone |
-| :--- | :--- |
-| `components/shell/app-shell.tsx` | composition, skip link, fetch indicator, content boundary |
-| `components/shell/impersonation-banner.tsx` | zone 0 |
-| `components/shell/shell-logo.tsx` | mark/wordmark |
-| `components/shell/module-icon.tsx` | Lucide name → icon map |
-| `components/shell/desktop/mini-rail.tsx` | zone 1/2/5 desktop |
-| `components/shell/desktop/top-bar.tsx` | zone 4 desktop |
-| `components/shell/desktop/secondary-sidebar.tsx` | zone 3/6 desktop |
-| `components/shell/mobile/mobile-top-bar.tsx` | zone 4 mobile |
-| `components/shell/mobile/mobile-section-tabs.tsx` | zone 3 mobile |
-| `components/shell/mobile/mobile-floating-dock.tsx` | zone 2 mobile |
-| `components/shell/mobile/mobile-more-sheet.tsx` | zone 6 mobile |
-| `components/shell/command-palette.tsx` | Cmd/Ctrl+K navigation, workspace, roles, actions |
-| `components/shell/notification-drawer.tsx` | notification sheet |
-| `components/shell/profile-menu.tsx` | tenant, role, impersonation, theme, density, language, sign-out |
-| `components/shell/nav-context-menu.tsx` | right-click open/copy/reset/pin |
-| `components/shell/contract-view-page.tsx` | fallback view for unregistered menus |
-| `registries/module-widget-registry.tsx` | lazy widget slot + boundary + registry |
-
-### Guards, UI kit, hooks, registries, utils
+### Shell Components, UI Kit, Guards, Hooks, Registries & Utils
 
 | Path | Responsibility |
 | :--- | :--- |
-| `components/guards/access-guard.tsx` | CASL + feature-flag guard; AccessDenied UI |
-| `components/guards/error-boundaries.tsx` | content/widget/command/notification boundaries |
-| `components/ui/*` | shadcn-style primitives, page kit, command, sheet, tabs, etc. |
-| `hooks/use-active-workspace.ts` | current module/menu/section/search read model |
-| `hooks/use-shell-nav.ts` | navigation, module restore, deep links |
-| `hooks/use-shell-shortcuts.ts` | mod+k, mod+b, alt+digits, ? |
-| `hooks/use-auto-draft-form.ts` | IndexedDB draft lifecycle |
-| `hooks/use-shell-sse.ts` | real SSE or demo ticker |
-| `hooks/use-cross-tab-sync.tsx` | BroadcastChannel → store + query clear |
-| `hooks/use-theme-sync.ts` | DOM theme/density/language sync |
-| `registries/page-registry.tsx` | module:menu → lazy page, fallback |
-| `registries/module-widget-registry.tsx` | registry key → lazy widget |
-| `utils/permissions.ts` | CASL build/filter helpers |
-| `utils/nav-model.ts` | path/search parsing, active lookups, href building |
-| `utils/theme-density-engine.ts` | three-tier theme + density |
-| `utils/i18n.ts` | en/th resources |
-| `utils/format.ts` | currency/date/relative time/initials |
-| `utils/chart-geometry.ts` | sparkline/area path math |
-| `utils/splash.ts` | splash status/dismiss bridge |
-| `utils/auth-return-url.ts` | sessionStorage deep-link `returnUrl` save/pop/sanitize across auth |
+| `components/shell/app-shell.tsx` | 7-zone adaptive shell composition, skip link, fetch indicator, `ContentBoundary` |
+| `components/shell/desktop/{mini-rail,secondary-sidebar,top-bar}.tsx` | Desktop rail, collapsible sidebar + widget slot, breadcrumb + Cmd-K bar |
+| `components/shell/mobile/{mobile-top-bar,mobile-section-tabs,mobile-floating-dock,mobile-more-sheet}.tsx` | Mobile header, scrollable tabs, MD3 floating dock, All-modules sheet + widget |
+| `components/shell/{impersonation-banner,shell-logo,module-icon,command-palette,notification-drawer,profile-menu,nav-context-menu,shortcuts-dialog,contract-view-page}.tsx` | Shared shell surfaces & contract fallback page |
+| `components/guards/{access-guard,error-boundaries}.tsx` | `AccessGuard`, `FeatureFlagGuard`, `Content/Widget/Command/NotificationBoundary` |
+| `components/ui/*` | shadcn/ui primitives + `page-kit.tsx` (`PageShell`, `PageHeader`, `Panel`, `MetricCard`, `StatusPill`, `InfoRow`, `EmptyState`) + `data-grid.tsx` (`DataGrid` via `@tanstack/react-table`) |
+| `hooks/` | `use-active-workspace.ts`, `use-shell-nav.ts`, `use-shell-shortcuts.ts`, `use-auto-draft-form.ts`, `use-shell-sse.ts`, `use-cross-tab-sync.tsx`, `use-theme-sync.ts` |
+| `registries/page-registry.tsx` | `moduleId:menuId` -> lazy page (`PAGE_REGISTRY`, fallback `ContractViewPage`) |
+| `registries/module-widget-registry.tsx` | `registryKey` -> lazy sidebar/sheet widget (`WIDGET_REGISTRY` + `WidgetBoundary`) |
+| `utils/` | `permissions.ts`, `nav-model.ts`, `theme-density-engine.ts`, `i18n.ts`, `format.ts`, `chart-geometry.ts`, `splash.ts`, `auth-return-url.ts`, `cn.ts`, `env.ts`, `cross-tab-broadcast.ts` |
 
-## src/routes
+## 4. `src/routes`
 
 | Path | Responsibility |
 | :--- | :--- |
-| `router.tsx` | root/index/module/workspace routes, landing resolution, redirects |
-| `workspace-route.tsx` | access guard, page resolution, memory sync, page skeleton |
-| `route-not-found.tsx` | router-level fallback |
+| `src/routes/router.tsx` | Code-based TanStack Router (`/`, `/$moduleId`, `/$moduleId/$menuId`) |
+| `src/routes/workspace-route.tsx` | Navigation memory sync, `document.title`, `AccessGuard`, lazy page + `PageSkeleton` |
+| `src/routes/route-not-found.tsx` | Router-level fallback |
 
-Route shapes:
+## 5. `src/modules`
 
-- `/` → first authorized module/menu
-- `/$moduleId` → remembered or first visible menu
-- `/$moduleId/$menuId?section=&tab=&q=&inspectId=` → workspace view
-
-## src/modules
-
-| Module | Page | Widget |
+| Module | Files | Registry Keys |
 | :--- | :--- | :--- |
-| `dashboard` | `pages/dashboard-page.tsx` | none |
-| `accounting` | `pages/invoices-page.tsx` | `widgets/accounting-period-widget.tsx` |
-| `inventory` | `pages/stock-page.tsx` | `widgets/warehouse-capacity-widget.tsx` |
-| `hrm` | `pages/employees-page.tsx` | `widgets/pending-leaves-widget.tsx` |
-| `sales` | `pages/pipeline-page.tsx` | `widgets/pipeline-velocity-widget.tsx` |
+| `dashboard` | `pages/dashboard-page.tsx` | `dashboard:overview` |
+| `sales` | `pages/pipeline-page.tsx`, `widgets/pipeline-velocity-widget.tsx` | `sales:pipeline` / `sales-pipeline-velocity` |
+| `accounting` | `pages/invoices-page.tsx`, `widgets/accounting-period-widget.tsx` | `accounting:invoices` / `accounting-period-status` |
+| `inventory` | `pages/stock-page.tsx`, `widgets/warehouse-capacity-widget.tsx` | `inventory:stock` / `warehouse-capacity` |
+| `hrm` | `pages/employees-page.tsx`, `widgets/pending-leaves-widget.tsx` | `hrm:employees` / `hrm-pending-leaves` |
+| `workflows` | `components/workflow-page-scaffold.tsx`, `pages/{definitions,running,labels}-page.tsx` | `workflows:definitions`, `workflows:running`, `workflows:labels` (`workflows:assignment` commented out -> `ContractViewPage`) |
+| `organization` | `stores/use-organization-store.ts`, `hooks/{use-org-query,use-org-module-state,use-org-draft-form}.ts`, `components/{org-data-table,org-form-helpers}.tsx`, `pages/{legal-entities,cost-centers,jobs,organization-units,positions,position-delegations,unit-types,job-grades,job-families,document-types}-page.tsx` | `organization:legal-entities`, `cost-centers`, `jobs`, `organization-units`, `positions`, `position-delegations`, `unit-types`, `job-grades`, `job-families`, `document-types` |
 
-Registry keys:
+## 6. Import & Change Impact Rules
 
-- `dashboard:overview`
-- `sales:pipeline`
-- `accounting:invoices`
-- `inventory:stock`
-- `hrm:employees`
-- Widgets: `accounting-period-status`, `warehouse-capacity`, `hrm-pending-leaves`, `sales-pipeline-velocity`
-
-## Change impact matrix
-
-| If you change... | Also update / check |
-| :--- | :--- |
-| Module tree, menu title/path/icon/badge | `core/api/fixtures.ts` (or backend contract); palette and nav auto-consume |
-| New menu that needs a real page | module page + `core/registries/page-registry.tsx` |
-| New widget registry key | module widget + `core/registries/module-widget-registry.tsx` |
-| URL parameter | `WorkspaceSearch` in `nav-model.ts`, normalize function, page updateSearch, docs |
-| Permission or flag | contract item/module, CASL rules in fixtures, guard usage, role tests |
-| Theme token/palette | `src/index.css`, `theme-density-engine.ts`, tenant fixture |
-| Shell zone | `app-shell.tsx` and both responsive twins |
-| Query/bootstrap behavior | `shell-queries.ts`, `bootstrap-loader.tsx`, store hydration |
-| Navigation memory | nav store, rail/sidebar/dock, `use-shell-nav.ts`, `workspace-route.tsx` |
-
-## Import rules
-
-- `src/app/*` may import `core and routes`.
-- `src/core/*` must not import `src/modules/*`; registries are the composition seam.
-- `src/modules/*` may import `@/core/*` only; never another module.
-- `src/routes/*` may import app/core; route-level page resolution goes through the registry.
+- `src/app/*` -> may import `core` and `routes`.
+- `src/core/*` -> must **never** import `src/modules/*` (compose through `core/registries/*`).
+- `src/modules/*` -> may import `@/core/*` and own module files only; never another module.
+- `src/routes/*` -> may import `app` and `core`.
+- Any new page/widget/module must update `core/registries/*` (and `fixtures.ts` for mock menus), `docs/memory/MEMORY.md`, and this `repo-map.md`.

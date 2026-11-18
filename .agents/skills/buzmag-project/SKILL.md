@@ -1,24 +1,18 @@
 ---
 name: buzmag-project
-description: "Use when developing, extending, reviewing, or debugging the BuzMag ERP app shell in this repository: modules, menus, routes, pages, widgets, permissions, feature flags, themes, density, navigation memory, command palette, bootstrap, SSE, drafts, or build verification. Also use when onboarding an AI agent to BuzMag architecture and conventions."
-compatibility: "Agent Skills open standard. Discovery adapter for the canonical BuzMag skill."
+description: "Use when developing, extending, reviewing, or debugging the BuzMag ERP app shell in this repository: architecture, modules, menus, routes, registries, permissions, feature flags, themes, density, navigation memory, command palette, bootstrap, SSE, drafts, memory updates, or build verification."
+compatibility: "Agent Skills open standard. Discovery adapter for skills/buzmag-project."
 ---
 
 # BuzMag Project — Agent Skills Adapter
 
-**Fast path:** read `skills/buzmag-project/DIGEST.md` first (~1.5k tokens). It covers the mental
-model, invariants, routing, workflow and verification.
+1. **Fast path:** Read `skills/buzmag-project/DIGEST.md` and `docs/memory/MEMORY.md` first.
+2. **Full skill:** Load `skills/buzmag-project/SKILL.md` and only the references/files it routes to. Never crawl `node_modules/`, `dist/`, `shots/`, `openapi/v1.json`, or bulk-scan `src/core/api/generated/`.
+3. **Domain skills:** Load `skills/buzmag-kubb-data/SKILL.md` for OpenAPI/Kubb/Query/Zod work and `skills/buzmag-ui-module/SKILL.md` for module UI/DataGrid/form work.
 
-**Full skill:** read `skills/buzmag-project/SKILL.md` for architecture changes or when the digest
-is insufficient, then load only the references it routes to. Never scan the repository.
-
-If the digest or canonical skill is unavailable, stop and ask the user.
-
-## If you read nothing else
-
-- Vite + React 19 + TanStack Router; no Next.js or SSR.
-- Clean URLs: tenant/locale/token only in headers, never the path.
-- Data-driven navigation; never hardcode menus.
-- `src/modules/*` imports only `@/core/*`.
-- Views use `replace: true`; drill-downs push.
-- Verify with `npm run typecheck` and `npm run build`.
+## Non-negotiables
+- Vite + React 19 + TanStack Router SPA; never Next.js or SSR.
+- Data-driven contracts (dev mock vs live API); clean URLs (`http-client.ts` headers).
+- Kubb queries wrapped in `scopedQueryOptions`; `src/modules/*` imports `@/core/*` only.
+- Views use `replace: true`; `inspectId` pushes. CASL + feature flags; semantic tokens; desktop/mobile twins.
+- Verify with `npm run typecheck`, `npm run build`, and `npm run skill:check`.

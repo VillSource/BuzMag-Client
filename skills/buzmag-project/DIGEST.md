@@ -8,129 +8,73 @@ tags:
   - digest
   - moc
 status: active
-updated: 2026-11-09
+updated: 2026-11-18
 ---
 
 # BuzMag Digest — Fast Path
 
 > [!info] How to use this note
-> This is the compact operational digest of BuzMag: enough to make correct changes without
-> loading the full skill. Read it first. If it conflicts with `SKILL.md` or
-> `references/`, the full skill wins.
+> Tier 1 operational capsule for BuzMag (~1.5k tokens). Read this and [Living Memory](../../docs/memory/MEMORY.md)
+> first, then open only the routed skill/reference and target files. If anything conflicts with
+> [Full Skill](SKILL.md), the full skill wins.
 
-## 1. Project
+## 1. Project & Data-Driven Architecture
 
-- **Vite + React 19 + TypeScript SPA** for ERP operations. No Next.js, SSR, Remix or alternate router.
-- Desktop: VS Code-style Mini Rail, sectioned sidebar, breadcrumb/Cmd-K top bar.
-- Mobile: Material Design 3 floating dock, 2-line section selector, scrollable tabs.
-- Backend owns modules, menus, permissions, flags, branding and locale; the client renders the contract.
-- Mock API by default. Reference pages: Dashboard, Accounting invoices, Inventory stock, HRM people, Sales pipeline.
-- Other authorized menus render the contract fallback view.
+- **Stack:** Vite 8 + React 19 + TypeScript 7 (strict) + TanStack Router + TanStack Query v5 + TanStack Table v8 + Zustand v5 + Kubb v5 + shadcn/ui (Radix) + Tailwind CSS v4 + CASL + Zod v4 + i18next. **Never** use Next.js or SSR.
+- **Data-driven shell:** Every module, section, menu, icon, badge, permission, feature flag, branding token, and locale flows from backend contracts (`src/core/api/contracts.ts`) or dev fixtures (`fixtures.ts`). Nothing about navigation is hardcoded.
+- **Dev Mock vs Live API:**
+  - Shell bootstrap (`src/core/api/shell-queries.ts`): controlled by `VITE_USE_MOCK_API` (`true` = `mock-backend.ts` + `fixtures.ts`; `false` = `httpClient` calls `/api/user/profile`, `/api/tenant/config`, `/api/system/modules`, `/api/notifications`).
+  - Domain APIs: generated from `openapi/v1.json` by `kubb.config.ts` into `src/core/api/generated/{types,zod,clients,hooks}` via `src/core/utils/kubb-client.ts` -> `httpClient`.
+- **Unregistered menus** automatically render `ContractViewPage` (`src/core/components/shell/contract-view-page.tsx`).
 
-## 2. Bootstrap in 60 seconds
+## 2. Bootstrap & Shell Zones
 
-~~~text
-OIDC or mock auth
-  -> profile + tenant + modules + notifications (parallel)
-  -> hydrate Zustand, CASL, i18n
-  -> apply theme/density/lang to <html>
-  -> remove HTML splash
-  -> router renders /$moduleId/$menuId
-       -> filter nav by ability + flags
-       -> resolve page from registry (or contract view)
-       -> record per-module navigation memory
-~~~
+```text
+Auth (OIDC or mock)
+  -> 4 parallel queries (profile, tenant, modules, notifications)
+  -> hydrate Zustand + CASL ability + i18n
+  -> apply 3-tier theme / rem density / lang to <html>
+  -> dismiss #app-splash-screen
+  -> router resolves /$moduleId/$menuId (AccessGuard -> registered page or ContractViewPage)
+```
 
-Seven shell zones live in `src/core/components/shell/app-shell.tsx`. Mobile swaps zones 1–6
-for its own components; the content outlet is shared.
+Seven zones in `src/core/components/shell/app-shell.tsx`: Impersonation banner, Logo, Mini Rail / MD3 Floating Dock, Sectioned Sidebar / Scrollable Tabs, Top Bar (Breadcrumb + Cmd-K), Module Widget slot, Shared Content Outlet.
 
-## 3. Non-negotiables
+## 3. Module Inventory (Current Codebase)
 
-1. **Clean URLs:** no tenant, locale, token or impersonation in the path. Headers come from
-   `src/core/utils/http-client.ts`.
-2. **URL state:** typed TanStack Router search (`normalizeWorkspaceSearch`). Views use
-   `replace: true`; drill-down drawers (`inspectId`) push.
-3. **Data-driven nav:** modules/menus/icons/badges/permissions/widget keys come from
-   `src/core/api/contracts.ts` and `fixtures.ts`. Never hardcode a menu.
-4. **Module isolation:** `src/modules/*` may import only `@/core/*`; never another module.
-5. **State:** shared state in Zustand. Persist only preferences. Navigation memory is RAM-only.
-6. **Tenancy:** every query key includes tenant, language and effective user.
-7. **Access:** filter nav by CASL + feature flags; guard pages with `AccessGuard` and actions with
-   `<Can>`. Impersonation is read-only.
-8. **Theme:** semantic tokens and rem spacing (`bg-card`, `--primary`, `--radius`).
-   No hardcoded tenant palettes or second design system.
-9. **Responsive twins:** desktop `hidden lg:flex`, mobile `lg:hidden`. Keep both functional.
-10. **Resilience:** keep content/widget/palette/notification error boundaries. Drafts are namespaced
-    by tenant/user/route and cleared after save.
-11. **Type safety:** strict TS, no `any`, no TODO stubs, respect unused checks.
-12. **Verification:** `npm run typecheck` and `npm run build` must pass.
-
-## 4. Where to look
-
-| Task | Read first | Then open |
+| Module | Status | Backing |
 | :--- | :--- | :--- |
-| Add module/menu/page/widget | `references/recipes.md` | `fixtures.ts`, `page-registry.tsx`, `module-widget-registry.tsx` |
-| Routing/deep links | `references/contracts-and-state.md` | `router.tsx`, `nav-model.ts`, `use-shell-nav.ts` |
-| Permissions/flags/impersonation | `references/contracts-and-state.md` | `permissions.ts`, `access-guard.tsx`, `fixtures.ts` |
-| Navigation memory | `references/contracts-and-state.md` | `use-navigation-memory-store.ts`, rail/sidebar/dock |
-| Bootstrap/API/tenant switch | `references/contracts-and-state.md` | `bootstrap-loader.tsx`, `shell-queries.ts` |
-| Theme/density | `references/contracts-and-state.md` | `theme-density-engine.ts`, `src/index.css` |
-| Shell layout | `SKILL.md` section 3 | `app-shell.tsx` and the specific zone |
-| File locations | `references/repo-map.md` | only the named file |
-| Build/debug | `references/verification.md` | `vite.config.ts`, `scripts/` |
+| `organization` | 10 full CRUD/tree/grid pages | Kubb OpenAPI + `scopedQueryOptions` + `OrgDataTable` + `useOrgAutoDraft` |
+| `dashboard`, `sales`, `accounting`, `inventory`, `hrm` | 5 reference pages + 4 widgets | Core contracts/fixtures + `PageShell` / `page-kit` |
+| `workflows` | 3 scaffold pages (`definitions`, `running`, `labels`) + 1 contract (`assignment`) | `WorkflowPageScaffold` (ready for Kubb wiring) |
+| `procurement`, `analytics`, `reports`, `settings`, `admin` | Contract-driven | `ContractViewPage` |
 
-Open only what the row names. Use targeted grep/glob; never crawl `node_modules` or `dist`.
+See [Living Memory](../../docs/memory/MEMORY.md) for the full 12-module matrix.
 
-## 5. Change workflow
+## 4. Non-Negotiables
 
-1. Classify the layer: `app`, `core`, a module, or `routes`.
-2. Read the routed reference and exact files.
-3. State the invariants you must preserve.
-4. Make the smallest coherent diff; extend a registry/contract instead of editing many zones.
-5. Verify typecheck/build and the affected route at desktop + mobile.
-6. Update `docs/ARCHITECTURE.md`, a module note, or an ADR when architecture/contracts change.
-7. Report: summary, files, invariants, commands, unverified items.
+1. **No crawling:** Never crawl `node_modules/`, `dist/`, `shots/`, `openapi/v1.json`, or bulk-scan `src/core/api/generated/`. Never hand-edit `generated/*`.
+2. **Clean URLs:** No tenant, locale, token, or impersonation in URL path; inject via `http-client.ts` headers.
+3. **URL search & history:** Validate with `normalizeWorkspaceSearch`. Views/tabs/filters use `replace: true`; `inspectId` drawers push (`replace: false`).
+4. **Module isolation:** `src/modules/<name>/*` imports only `@/core/*` and its own files. Never import across modules.
+5. **Tenancy & Kubb:** Never use raw Kubb `useX` hooks without wrapping `*QueryOptions` in `scopedQueryOptions(scope, ...)` (tenant + language + effective user).
+6. **Access control:** Filter nav and guard routes/actions with CASL (`AccessGuard`, `<Can>`) + feature flags. Impersonation is read-only.
+7. **State & drafts:** Shared state in Zustand (RAM-only nav memory; persist preferences only). Use `useAutoDraftForm` / `useOrgAutoDraft` for IndexedDB drafts.
+8. **UI & responsive twins:** Semantic Tailwind tokens (`bg-card`, `--primary`), `rem` density scaling, and functional desktop (`hidden lg:flex`) + mobile (`lg:hidden`) twins.
 
-## 6. Verify
+## 5. Context Routing Table
 
-~~~bash
-npm run typecheck
-npm run build
-npm run skill:check
-npm run dev        # http://127.0.0.1:5173
-npm run preview    # built bundle on :4173
-~~~
+| Task | Load Skill / Memory | Then Open |
+| :--- | :--- | :--- |
+| Project overview, modules, known quirks | [Living Memory](../../docs/memory/MEMORY.md) | [Decisions](../../docs/memory/DECISIONS.md), [Learnings](../../docs/memory/LEARNINGS.md) |
+| Kubb endpoints, TanStack Query, Zod, Mock/HTTP | [Kubb & Data Skill](../buzmag-kubb-data/SKILL.md) | `kubb.config.ts`, `shell-queries.ts`, `use-org-query.ts` |
+| React 19 UI, DataGrid, shadcn/ui, Tailwind, forms | [UI & Module Skill](../buzmag-ui-module/SKILL.md) | `page-kit.tsx`, `data-grid.tsx`, `org-form-helpers.tsx` |
+| Add module, menu, page, widget, search key, guard | [Recipes](references/recipes.md) | `fixtures.ts`, `page-registry.tsx`, `nav-model.ts` |
+| Routing, state stores, CASL, theme/density, SSE | [Contracts & State](references/contracts-and-state.md) | `router.tsx`, `permissions.ts`, `theme-density-engine.ts` |
+| Exact file paths & impact matrix | [Repo Map](references/repo-map.md) | Only the named target file |
+| Build, CDP scripts, viewport tests | [Verification](references/verification.md) | `package.json`, `scripts/` |
 
-Definition of done:
+## 6. Memory Write-Back & Verification
 
-- typecheck and build pass
-- deep link opens directly; Back is clean
-- module memory restores
-- nav filtered by role/flags
-- light/dark, density, desktop/mobile still work
-- no console errors
-- docs updated if architecture changed
-
-## 7. Known gaps
-
-- Mock API is the default; no live backend ships.
-- Only five reference pages are implemented; others intentionally use the contract view.
-- OIDC is env-driven and cannot be verified without an IdP.
-- Kubb is represented by local contracts; no OpenAPI spec ships.
-- React 19 Activity is not used; RAM memory + IndexedDB drafts cover retention.
-- Module boundaries are conventional, not enforced by ESLint.
-
-## 8. Stop and ask
-
-Ask when a contract, permission, flag or route is missing; when a change would alter URL/tenancy
-policy; when credentials are required; or when the request conflicts with section 3.
-
-## 9. Deep dives
-
-- [Full skill](SKILL.md) — rationale, full workflow, detailed guardrails
-- [Repository map](references/repo-map.md)
-- [Contracts and state](references/contracts-and-state.md)
-- [Recipes](references/recipes.md)
-- [Verification](references/verification.md)
-- [Architecture](../../docs/ARCHITECTURE.md)
-- [Vault hub](../../BuzMag.md)
+- Record architectural changes in [Decisions](../../docs/memory/DECISIONS.md), non-obvious discoveries/gotchas in [Learnings](../../docs/memory/LEARNINGS.md), and module/route status changes in [Living Memory](../../docs/memory/MEMORY.md) + [Repo Map](references/repo-map.md).
+- Verify before finishing: `npm run typecheck`, `npm run build`, `npm run skill:check`, and desktop (`1440x980`) + mobile (`390x844`) checks for UI changes.

@@ -1,0 +1,73 @@
+---
+title: BuzMag Architecture Decisions
+aliases:
+  - ADRs
+  - BuzMag Decisions
+tags:
+  - buzmag
+  - memory
+  - adr
+  - architecture
+status: active
+updated: 2026-11-18
+---
+
+# Architecture Decision Records (ADRs)
+
+Immutable log of structural choices in BuzMag. Consult this before proposing alternative libraries, URL schemes, or state boundaries. Back to [Living Memory](MEMORY.md).
+
+---
+
+### ADR-001: Pure Client SPA (Vite 8 + React 19 + TanStack Router)
+- **Context:** BuzMag is a highly stateful multi-tenant ERP shell with client-side memory, keyboard shortcuts, and OIDC auth.
+- **Decision:** Use Vite + React 19 + code-based TanStack Router (`src/routes/router.tsx`); explicitly forbid Next.js, Remix, or SSR adapters.
+- **Consequences:** All state/routing conventions stay lightweight and predictable; Vite requires Node 22.6+ (`--configLoader native`).
+
+### ADR-002: Clean URLs + Header-Injected Context
+- **Context:** Multi-tenancy, localization, and support impersonation must be tamper-resistant and deep-link portable across tenants.
+- **Decision:** Keep route paths strictly `/$moduleId/$menuId` (plus `/` and `/$moduleId` redirects). Never put `tenantId`, `lang`, `token`, or `impersonateUser` in the path. Inject `Authorization`, `Accept-Language`, `X-Tenant-ID`, `X-Impersonate-User`, and `X-Client` inside `src/core/utils/http-client.ts`.
+- **Consequences:** Every Axios and Kubb call inherits the active workspace context transparently without polluting URLs.
+
+### ADR-003: Dual-Mode Data-Driven Shell (Server Contracts + Dev Mock)
+- **Context:** Frontend development and review must run smoothly without a live backend or IdP while guaranteeing 1:1 parity with server contracts.
+- **Decision:** `src/core/api/shell-queries.ts` switches cleanly on `VITE_USE_MOCK_API` between `mock-backend.ts` + localized `fixtures.ts` and `httpClient.get`. Every menu, icon, badge, permission, flag, and branding palette renders from data; unregistered menus render `ContractViewPage`.
+- **Consequences:** No hardcoded navigation menus are permitted in desktop or mobile shell components.
+
+### ADR-004: URL Search Validation & Replace/Push History Split
+- **Context:** ERP tables have dense filters (`tab`, `q`, `country`, `status`, etc.) and detail drawers (`inspectId`). Pushing every filter keystroke ruins browser Back.
+- **Decision:** Store view state in typed `WorkspaceSearch` validated by `normalizeWorkspaceSearch` (`src/core/utils/nav-model.ts`). View, tab, section, search, and filter updates use `replace: true`; detail inspection (`inspectId`) pushes (`replace: false`).
+- **Consequences:** Pressing browser Back closes an open drawer cleanly without stepping through prior filter clicks.
+
+### ADR-005: Kubb OpenAPI Codegen + Mandatory `scopedQueryOptions`
+- **Context:** `kubb.config.ts` generates types, Zod v4 schemas, Axios clients (via `src/core/utils/kubb-client.ts`), and TanStack Query v5 options from `openapi/v1.json`. However, Kubb-generated query keys (`[{ url }, params]`) omit tenant, language, and effective user.
+- **Decision:** Never hand-edit `src/core/api/generated/*` (regenerate via `npm run api:generate`). Wrap all Kubb `*QueryOptions` with `scopedQueryOptions(scope, options)` (`src/modules/organization/hooks/use-org-query.ts`) and invalidate by URL prefix (`useOrgInvalidate`).
+- **Consequences:** Switching tenant or impersonated user never serves another tenant's cached data; bulk-scanning `generated/` or `openapi/v1.json` is banned to protect agent context budgets.
+
+### ADR-006: Strict State Partitioning (Zustand / Query / IndexedDB)
+- **Context:** Mixing URL state, server cache, volatile navigation history, and form drafts leads to stale leaks across tenants.
+- **Decision:**
+  - Server data -> TanStack Query (tenant/user-scoped keys)
+  - URL view/filter/drawer state -> TanStack Router `WorkspaceSearch`
+  - Shared UI & per-module pagination -> RAM Zustand stores (`useShellConfigStore`, `useNavigationMemoryStore`, `useNotificationStore`, `useUiStore`, `useOrganizationStore`), persisting only real user preferences + `isSidebarCollapsed`
+  - Unsaved forms -> IndexedDB via `useAutoDraftForm` / `useOrgAutoDraft`, keyed by `draft:<tenantId>:<userId>:<pathname>:<draftKey>`
+- **Consequences:** Hard refresh cleanly resets volatile RAM module memory while restoring unsaved drafts and user theme/density preferences.
+
+### ADR-007: Strict Module Isolation via Core Composition Seams
+- **Context:** An ERP with 12+ modules becomes unmaintainable if modules import each other's internals.
+- **Decision:** `src/modules/<name>/*` may import only `@/core/*` and its own files. `src/core/*` never imports `src/modules/*`; composition occurs strictly through lazy `PAGE_REGISTRY` and `WIDGET_REGISTRY` in `src/core/registries/`.
+- **Consequences:** Cross-module workflows link via TanStack Router URLs + `WorkspaceSearch` (e.g., `?legalEntityRefId=...&action=create`).
+
+### ADR-008: Three-Tier Theme Precedence & Proportional `rem` Density
+- **Context:** Tenants require brand customization (`primaryColor`, `cssVars`) and density modes without duplicating component CSS.
+- **Decision:** `applyThemeAndDensityToDOM` applies `personalTheme > tenant.theme > src/index.css` defaults onto `<html>`, calculates readable `--primary-foreground` luminance, cleans stale vars, and sets root `fontSize` + `--radius` (`comfortable` 16px/0.75rem, `normal` 14px/0.5rem, `compact` 12px/0.25rem).
+- **Consequences:** Components must strictly use semantic Tailwind v4 tokens (`bg-card`, `text-muted-foreground`, `--primary`) and `rem` utilities.
+
+### ADR-009: Responsive Twins & Fault Isolation Boundaries
+- **Context:** Desktop workspace (Mini Rail + collapsible sidebar) and mobile workspace (MD3 floating dock + scrollable tabs + More sheet) have distinct ergonomics.
+- **Decision:** Render desktop (`hidden lg:flex`) and mobile (`lg:hidden`) shell twins around a shared `<Outlet />`, protected by `ContentBoundary`, `WidgetBoundary`, `CommandBoundary`, and `NotificationBoundary`.
+- **Consequences:** Changing any shell chrome requires checking both `1440x980` desktop and `390x844` mobile viewports.
+
+### ADR-010: 4-Tier Progressive Disclosure Memory & Obsidian Vault
+- **Context:** Monolithic `CLAUDE.md`/`AGENTS.md` files cause context rot and repeated repo crawling across coding agents, while opaque memory databases cannot be audited by humans.
+- **Decision:** Structure repository knowledge as 4 progressive tiers stored in Git-tracked Markdown formatted for Obsidian (`AGENTS.md` -> `DIGEST.md` + `docs/memory/MEMORY.md` -> specialized domain skills -> `DECISIONS.md` & `LEARNINGS.md`), validated by `npm run skill:check`.
+- **Consequences:** Agents onboard accurately in ~2k tokens without crawling `node_modules/`, `dist/`, or `generated/`, and humans can browse/edit the exact same brain in Obsidian.

@@ -1,17 +1,18 @@
 # GitHub Copilot — BuzMag
 
-Project instructions for Copilot. The full portable skill is:
+**Read order:**
+1. `skills/buzmag-project/DIGEST.md`
+2. `docs/memory/MEMORY.md`
+3. Routed skill (`skills/buzmag-project/`, `skills/buzmag-kubb-data/`, `skills/buzmag-ui-module/`)
 
-    skills/buzmag-project/SKILL.md
+Do not crawl `node_modules/`, `dist/`, `shots/`, `openapi/v1.json`, or bulk-scan `src/core/api/generated/`.
 
-Read it (and the relevant reference) before non-trivial changes. Do not scan the whole repository.
-
-- Vite + React 19 + TanStack Router; never Next.js or SSR.
-- Clean URLs: no tenant/locale in the path; use `http-client.ts` headers.
-- View changes replace history; drill-downs push.
-- Navigation is data-driven from `core/api/fixtures.ts`; never hardcode menus.
-- `src/modules/*` imports only `@/core/*`.
-- Every query key includes tenant, language, and effective user.
-- Filter nav and guard pages with CASL + feature flags.
-- Use semantic theme tokens and rem spacing.
-- Verify with `npm run typecheck` and `npm run build`.
+## Invariants
+- Vite + React 19 + TanStack Router SPA; never Next.js or SSR.
+- Data-driven nav and permissions from server contracts (`VITE_USE_MOCK_API=false`) or `core/api/fixtures.ts` (`true`).
+- Use Kubb-generated hooks/types/Zod via `http-client.ts` and `scopedQueryOptions` (tenant + language + effective user). Never hand-edit `src/core/api/generated/*`.
+- Clean URLs: no tenant/locale in path; views replace, `inspectId` pushes.
+- Module isolation: `src/modules/*` imports only `@/core/*` and own files.
+- Guard routes/actions with CASL (`AccessGuard`, `<Can>`) + feature flags.
+- Use shadcn/ui primitives, semantic tokens, rem density scaling, and keep desktop/mobile twins functional.
+- Verify with `npm run typecheck`, `npm run build`, and `npm run skill:check`. Update `docs/memory/` when patterns or modules change.

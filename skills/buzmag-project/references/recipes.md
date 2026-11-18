@@ -1,203 +1,87 @@
 # BuzMag Recipes
 
-Each recipe lists the minimum files to change and how to verify. Do not add shell logic when a
-contract or registry already exists for the job.
+Step-by-step playbooks. Always follow the minimum-diff rule and extend registries/contracts instead of modifying shell zones.
 
-## 1. Add a module or menu
+## 1. Add a Module or Menu (Data-Driven Nav)
 
-Files:
+**Files:** `src/core/api/fixtures.ts` (and backend `/api/system/modules` contract), optionally `page-registry.tsx` and `module-widget-registry.tsx`.
 
-- `src/core/api/fixtures.ts` (mock/blueprint) or the backend contract in a real integration
-- optionally `core/registries/page-registry.tsx` for a real page
-- optionally `core/registries/module-widget-registry.tsx` for a widget
+1. Add module to `MODULE_BLUEPRINT` (`id`, `code`, `{ en, th }` `title`, Lucide `icon`, `defaultPath`, optional `shortcut`, `requiredPermission`, `featureFlag`, `widget.registryKey`, `sections`).
+2. Add module id to `MODULE_GROUPS` (`primary` 4-5 max, `pinned`, or `more`).
+3. Register `moduleId:menuId` in `PAGE_REGISTRY` if building a custom page; otherwise `ContractViewPage` renders automatically.
+4. Verify visibility across `admin`, `controller`, `viewer`, and impersonation, plus deep-link load.
 
-Steps:
+## 2. Add a Kubb-Backed Modular CRUD Page (Reference Pattern: `organization`)
 
-1. Add the module to `MODULE_BLUEPRINT` in `fixtures.ts`:
-   - `id`, `code`, localized `title`, Lucide `icon`, `defaultPath`, shortcut
-   - optional `requiredPermission`, `featureFlag`, `widget.registryKey`
-   - sections with items: id, localized title, path, icon, badgeKey, permission/flag
-2. Add the module id to `MODULE_GROUPS` (primary/pinned/more). Keep 4–5 primary items.
-3. If the menu needs a real page, add it and register `moduleId:menuId`.
-4. If it needs a widget, add the widget and register its key; set `widget.registryKey`.
-5. Verify the nav appears for admin, hides for roles/flags that fail, and deep links resolve.
+Load [Kubb & Data Skill](../../buzmag-kubb-data/SKILL.md) and [UI & Module Skill](../../buzmag-ui-module/SKILL.md) first.
 
-Do not hardcode the module in any shell component. The rail, sidebar, dock, palette, and mobile
-sheet consume the contract automatically.
-
-## 2. Add a deep-linked page
-
-Files:
-
-- `src/modules/<module>/pages/<page>.tsx`
+**Files:**
+- `src/modules/<module>/pages/<entity>-page.tsx`
 - `src/core/registries/page-registry.tsx`
+- `src/core/utils/nav-model.ts` (only if adding new URL search filter keys)
 
-Steps:
+1. Verify endpoint tags exist in `src/core/api/generated/hooks/<tag>/` (if `openapi/v1.json` changed, run `npm run api:generate` — never hand-edit generated files).
+2. Create default-export component accepting `WorkspacePageProps` (`{ module, menu, sectionId, search }`).
+3. Initialize page state via `useOrgModulePage` (or module equivalent): coordinates `scope`, `eyebrow`, `copyDeepLink`, `updateSearch`, `applyFilterPatch`, RAM pagination, and 220ms debounced `keyword` <-> `?q=`.
+4. Fetch list & detail queries via `useQuery(scopedQueryOptions(scope, <kubb>QueryOptions(...)))` so query keys carry `{ tenantId, language, effectiveUserId }`.
+5. Define `useMutation({ ...<kubb>MutationOptions(), onSuccess: ... })` and invalidate via URL prefix (`invalidate('/api/v1/...')`).
+6. Render `PageShell` -> `PageHeader` (with `<Can>` Create button + copy link) -> `Panel` -> `DataGrid` / `OrgDataTable` (`onRowClick` opens drawer with `updateSearch({ inspectId }, false)`).
+7. Add `Sheet` for `inspectId` (close via `updateSearch({ inspectId: undefined }, true)`) and `Dialog` for Create/Edit using `useOrgAutoDraft`, `OrgDraftStatusBar`, and `validateWithZod(<kubbZodSchema>, payload, requiredKeys)`.
+8. Register lazy import in `src/core/registries/page-registry.tsx`.
+9. Update `docs/memory/MEMORY.md` and `references/repo-map.md`.
 
-1. Create a default-export component typed as `WorkspacePageProps`:
-   `{ module, menu, sectionId, search }`.
-2. Use `PageShell` + `PageHeader` + `Panel` from `@/core/components/ui/page-kit`.
-3. Read state from `search`; never keep URL-backed tabs in local state.
-4. Build `updateSearch(patch, { replace })` with `useNavigate`, passing
-   `to: '/$moduleId/$menuId'`, current params, and `{ ...search, ...patch }`.
-5. Use `replace: true` for tabs/filters and `replace: false` for `inspectId` drawers.
-6. Register a lazy import in `PAGE_REGISTRY` under `moduleId:menuId`.
-7. Verify direct URL load, refresh, Back behavior, and that an unregistered sibling still renders the
-   contract view.
+## 3. Add a Reference / Scaffold Page (No Backend Endpoint Yet)
 
-The route already wraps pages in `AccessGuard`; do not duplicate module-level guards.
+**Files:** `src/modules/<module>/pages/<page>.tsx`, `src/core/registries/page-registry.tsx`.
 
-## 3. Add a lazy module widget
+1. Follow `src/modules/workflows/pages/definitions-page.tsx` using a domain scaffold or `PageShell`/`PageHeader`/`Panel`.
+2. Read state from `search`; update tabs/filters with `replace: true`, drawers with `replace: false`.
+3. Register `'moduleId:menuId': lazy(...)` in `PAGE_REGISTRY`.
 
-Files:
+## 4. Add a Lazy Module Widget
 
-- `src/modules/<module>/widgets/<widget>.tsx`
-- `src/core/registries/module-widget-registry.tsx`
-- module fixture `widget.registryKey`
+**Files:** `src/modules/<module>/widgets/<widget>.tsx`, `src/core/registries/module-widget-registry.tsx`, `fixtures.ts`.
 
-Steps:
+1. Build a compact widget (120-200px tall) importing only `@/core/*` and own module files.
+2. Add `'my-key': lazy(() => import('@/modules/<module>/widgets/<widget>'))` to `WIDGET_REGISTRY`.
+3. Set `widget: { registryKey: 'my-key' }` on the module contract (`ModuleWidgetSlot` already provides `WidgetBoundary` + `Suspense`).
+4. Verify in desktop sidebar bottom and mobile More sheet.
 
-1. Build a compact, self-contained widget (typically 120–200px tall).
-2. Import only `@/core/*` and the module's own files.
-3. Register:
-   `'my-key': lazy(() => import('@/modules/<module>/widgets/<widget>'))`.
-4. Set `widget: { registryKey: 'my-key' }` on the module fixture.
-5. The registry supplies `WidgetBoundary` + Suspense; do not add another boundary inside.
-6. Verify desktop sidebar bottom, mobile More sheet, and a broken widget collapses without taking
-   down the shell.
+## 5. Add Shared URL Search State
 
-## 4. Add shared URL state
+**Files:** `src/core/utils/nav-model.ts`, owning page(s).
 
-Files:
+1. Add optional property to `WorkspaceSearch` and string literal to `SEARCH_KEYS`.
+2. Verify `normalizeWorkspaceSearch` handles trimming and empty removal.
+3. Update page `updateSearch` / `applyFilterPatch` calls (`replace: true` for filters, `false` for `inspectId`).
+4. Document the new key in `references/contracts-and-state.md`.
 
-- `src/core/utils/nav-model.ts`
-- the page that owns the state
+## 6. Add a Permission or Feature Flag
 
-Steps:
+**Files:** `src/core/api/fixtures.ts`, `src/core/utils/permissions.ts` (if logic changes), page/component `<Can>` usage.
 
-1. Add the key to `WorkspaceSearch` and `SEARCH_KEYS`.
-2. Normalize in `normalizeWorkspaceSearch`; drop empty values.
-3. Update the page's `updateSearch` call sites.
-4. Classify history: view/filter → replace; drill-down → push.
-5. Update `references/contracts-and-state.md` and `docs/ARCHITECTURE.md` if the
-   policy changes.
-6. Verify a copied URL reproduces the exact view and Back is not polluted by filter clicks.
+1. Add CASL rule `{ action, subject }` to `ROLE_PERMISSIONS` and/or flag to `ROLE_FEATURE_FLAGS`.
+2. Attach `requiredPermission` / `featureFlag` on module or menu item in `MODULE_BLUEPRINT`.
+3. Wrap inline buttons with `<Can I="..." a="...">` (route-level `AccessGuard` runs automatically in `WorkspaceRoute`).
+4. Test role switching (`admin` / `controller` / `viewer`) and impersonation in profile menu.
 
-Do not add a second URL-state library. TanStack Router search is the single source of truth.
+## 7. Add a Tenant Theme / Palette
 
-## 5. Add a permission or feature flag
+**Files:** `src/core/api/fixtures.ts` (`TENANT_FIXTURES`), optionally `src/index.css`.
 
-Files:
+1. Add/update `TenantSummary` + `TENANT_FIXTURES[id]` (`primaryColor`, `accentColor`, `cssVars`, `mode`, `density`, `defaultLanguage`, `productName`).
+2. Keep components strictly on semantic tokens (`bg-card`, `text-foreground`, `border-border`, `--primary`); never hardcode tenant hex values in JSX.
+3. Verify light/dark contrast and stale variable cleanup when switching tenants.
 
-- `src/core/api/contracts.ts` only if the shape changes
-- `src/core/api/fixtures.ts` for rules, role flags, item/module requirements
-- `src/core/utils/permissions.ts` helpers if a new evaluation is needed
-- guard usage at the route/page/action
-- `src/core/components/guards/access-guard.tsx` for the fallback
+## 8. Add an SSE Badge / Notification or Command Palette Action
 
-Steps:
+- **SSE (`src/core/hooks/use-shell-sse.ts` + `use-notification-store.ts`):** Parse payload safely in real mode; add deterministic event in mock ticker; update via `setBadge` or `pushNotification`.
+- **Command Palette (`src/core/components/shell/command-palette.tsx`):** Add `ShellAction` (`id`, `label`, `hint`, `icon`, `run`), close palette after execution, avoid hardcoded routes.
 
-1. Define the action/subject or flag name in the contract/fixture.
-2. Add the rule to the relevant mock role; admin manages all, controller/viewer are narrower.
-3. Set `requiredPermission` / `featureFlag` on the module or menu item.
-4. Confirm nav filtering (rail/sidebar/dock/palette/sheet).
-5. Add `AccessGuard` or `<Can>` for in-page actions.
-6. Test by switching role and impersonation from the profile menu.
-7. Add the flag/permission to the known-access list in this reference if it becomes canonical.
+## 9. Debug Bootstrap or Blank Workspace
 
-Never rely on hidden navigation alone for security; guard the route/action.
-
-## 6. Add a tenant theme/palette
-
-Files:
-
-- `src/core/api/fixtures.ts` (`TENANT_FIXTURES`)
-- `src/core/utils/theme-density-engine.ts` only if the engine contract changes
-- `src/index.css` for new tokens
-
-Steps:
-
-1. Add/update a tenant config: primary, accent, optional chart CSS vars, mode, density, locale.
-2. Keep the tenant in `availableTenants` for the switcher.
-3. Use semantic tokens in components; never read tenant colors directly.
-4. Verify theme switching cleans stale variables and updates primary-foreground contrast.
-5. Check light, dark, and compact combinations.
-
-## 7. Add an SSE badge or notification
-
-Files:
-
-- `src/core/hooks/use-shell-sse.ts`
-- `src/core/store/use-notification-store.ts`
-- optional `src/core/api/contracts.ts` if the event shape changes
-
-Steps:
-
-1. Define the payload (badgeKey/badgeValue, title/body/href/kind).
-2. In real mode, handle the parsed frame without breaking the stream on malformed data.
-3. In mock mode, add a deterministic demo event to the ticker.
-4. Update badges with `setBadge` or add an item with `pushNotification`; do not double-count.
-5. Verify the bell count, sidebar badge, drawer item, and cleanup on tenant switch.
-
-One stream per tab; it must carry tenant and auth headers.
-
-## 8. Add an IndexedDB draft form
-
-Files:
-
-- `src/core/hooks/use-auto-draft-form.ts` (consume, rarely modify)
-- the form component
-
-Steps:
-
-1. Define a module-level `EMPTY_DRAFT` object (stable identity).
-2. Call `useAutoDraftForm({ draftKey, values, initialValues, onRestore })`.
-3. The key is automatically tenant/user/route scoped; do not duplicate those prefixes.
-4. Show saving/saved/restored status; offer discard that clears storage and resets values.
-5. On successful submit, clear the draft immediately and reset the form.
-6. Verify switching modules/tabs, closing the page, reopening, and switching tenant.
-
-## 9. Add a command-palette action
-
-Files:
-
-- `src/core/components/shell/command-palette.tsx`
-- optionally the store/action it calls
-
-Steps:
-
-1. Add a `ShellAction` (id, label, hint, icon, run).
-2. Close the palette after the action.
-3. Use stores/navigation, not direct DOM or hardcoded routes.
-4. Verify search finds it by label and it remains available under the right role.
-5. Keep destructive actions explicit; no hidden side effects.
-
-## 10. Debug bootstrap or a blank workspace
-
-Checklist:
-
-1. Is `#app-splash-screen` replaced by `#buzmag-workspace`? If not, inspect auth and bootstrap.
-2. Mock auth resolves after ~380ms; queries add ~200–460ms. Wait before assuming a blank page.
-3. Check the four query keys and `enabled: auth.isAuthenticated`.
-4. Check console/network for a failed profile, tenant, modules, or notifications request.
-5. Confirm `hydrateFromBackend` ran and `status` is `ready`.
-6. Check persisted prefs in localStorage (`buzmag.shell.prefs`); use `resolvePreferences`.
-7. For a single view, check `page-registry`; an unregistered menu should show the contract view.
-8. Check the route guard and ability; a viewer may be denied.
-9. If Vite reloads endlessly, ensure browser profiles/screenshots are outside the watched tree.
-
-## 11. Add a module-owned query/API hook
-
-Files:
-
-- `src/modules/<module>/api/` (new)
-- `src/core/utils/http-client.ts` (shared client, never bypass)
-- optionally `src/core/api/contracts.ts` for shared types
-
-Steps:
-
-1. Put module endpoints under the module's own `api/` folder.
-2. Use the shared `httpClient` so headers are injected.
-3. Scope keys with tenant/language/effective user.
-4. Keep shell bootstrap queries in `core/api/shell-queries.ts`; do not add module data there.
-5. Verify cache isolation when switching tenant.
+1. Check if `#app-splash-screen` cleared; wait ~400-800ms in mock mode (simulated latency).
+2. Inspect console/network for the 4 bootstrap queries (`profile`, `tenant`, `modules`, `notifications`).
+3. Confirm `hydrateFromBackend` succeeded and `useShellConfigStore.status === 'ready'`.
+4. If Vite loops HMR, verify browser profiles/screenshots are outside the workspace (`%TEMP%`).
+5. If a Kubb query shows stale tenant data, check that `scopedQueryOptions` wraps its `*QueryOptions`.

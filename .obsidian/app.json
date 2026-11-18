@@ -12,6 +12,8 @@
     "shots/",
     ".git/",
     ".npm-cache/",
-    ".chrome-*/"
+    ".chrome-*/",
+    "src/core/api/generated/",
+    "openapi/"
   ]
 }

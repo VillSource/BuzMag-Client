@@ -1,0 +1,54 @@
+---
+title: BuzMag Engineering Learnings
+aliases:
+  - BuzMag Gotchas
+  - Learnings Log
+tags:
+  - buzmag
+  - memory
+  - learnings
+  - debugging
+status: active
+updated: 2026-11-18
+---
+
+# Engineering Learnings & Gotchas
+
+Curated technical discoveries from building and verifying BuzMag. Review relevant entries before modifying Kubb queries, `useOrgAutoDraft`, URL filters, or Vite/CDP tooling. Back to [Living Memory](MEMORY.md).
+
+---
+
+### LRN-001: Kubb Query Keys Omit Tenant, Language, and User
+- **Symptom / Risk:** Calling Kubb's generated `useSearchLegalEntities()` hook directly caches under `[{ url: '/api/v1/organizations/legal-entities' }, query]`, leaking Tenant A's rows to Tenant B after switching tenants or impersonation.
+- **Fix / Rule:** Never call raw Kubb `use*` query hooks in multi-tenant pages. Always pass `*QueryOptions(...)` into `scopedQueryOptions(scope, ...)` inside `useQuery(...)`, and invalidate via `useOrgInvalidate()` (which predicates on the `{ url }` key segment).
+- **Where:** [use-org-query.ts](../../src/modules/organization/hooks/use-org-query.ts)
+
+### LRN-002: Server Edit Hydration vs. IndexedDB Draft Race
+- **Symptom / Risk:** When opening an Edit dialog, `detailQuery` resolves asynchronously from the API and would overwrite unsaved edits restored from IndexedDB unless guarded.
+- **Fix / Rule:** `useOrgAutoDraft` sets `enabled: open && isEditReady`, isolates `<draftKey>:create` vs `<draftKey>:edit:<refId>`, tracks `restoredKeyRef`, skips server hydration when a draft was already restored/saved, and flushes dirty values on dialog close if closing before the 400ms debounce finishes.
+- **Where:** [use-org-draft-form.ts](../../src/modules/organization/hooks/use-org-draft-form.ts)
+
+### LRN-003: Debounced Search (`?q=`) Must Reset Pagination to Page 1
+- **Symptom / Risk:** Typing a search keyword while sitting on Page 3 produces empty results if `pageNumber` stays `3` in the RAM Zustand store.
+- **Fix / Rule:** `useOrgModulePage` debounces local `keyword` input by `220ms`, commits `{ q: trimmed || undefined }` via `replace: true`, and resets `pageNumber: 1` simultaneously (same for `applyFilterPatch`).
+- **Where:** [use-org-module-state.ts](../../src/modules/organization/hooks/use-org-module-state.ts)
+
+### LRN-004: Cross-Module Create Links (`?action=create`) Need Immediate URL Cleanup
+- **Symptom / Risk:** Navigating from Legal Entities to Cost Centers with `?legalEntityRefId=...&action=create` opens the Create modal, but leaving `action=create` in the URL re-triggers the modal on Back/refresh.
+- **Fix / Rule:** Consume `search.action === 'create'` inside `useEffect`, reset editing state, open the dialog, and immediately call `updateSearch({ action: undefined }, true)`.
+- **Where:** [legal-entities-page.tsx](../../src/modules/organization/pages/legal-entities-page.tsx)
+
+### LRN-005: Vite `--configLoader native` & TypeScript 7 Paths
+- **Symptom / Risk:** Standard Vite config bundling fails or complains when loading TypeScript + `@tailwindcss/vite` on newer Node/TS 7 setups, and `baseUrl` in `tsconfig.json` triggers TS 7 deprecation errors.
+- **Fix / Rule:** Keep `"paths": { "@/*": ["./src/*"] }` without `baseUrl` in `tsconfig.json`, run Node 22.6+ (Node 24 recommended), and invoke Vite with `--configLoader native` as wired in `package.json`.
+- **Where:** [package.json](../../package.json), [tsconfig.json](../../tsconfig.json)
+
+### LRN-006: Browser Profiles or Screenshots Inside Repo Cause Endless Vite HMR Reloads
+- **Symptom / Risk:** Pointing headless Chrome `--user-data-dir` or writing screenshots inside the repo triggers Vite's file watcher in an infinite reload loop.
+- **Fix / Rule:** Keep Chrome CDP profiles in `$env:TEMP\buzmag-cdp`, and preserve `vite.config.ts` watcher ignores (`**/.chrome-*/**`, `**/shots/**`, `**/.npm-cache/**`, `**/dist/**`).
+- **Where:** [vite.config.ts](../../vite.config.ts), [Verification Reference](../../skills/buzmag-project/references/verification.md)
+
+### LRN-007: Targeted Inspection of Kubb Outputs Beats Full-Tree Reading
+- **Symptom / Risk:** `openapi/v1.json` and `src/core/api/generated/` span 27 OpenAPI tag folders; scanning them floods the context window and degrades coding accuracy.
+- **Fix / Rule:** List only directory names inside `src/core/api/generated/hooks/` and read the exact operation hook/type/zod schema needed for the target tag. Exclude `src/core/api/generated/` and `openapi/` from Obsidian indexing via `.obsidian/app.json`.
+- **Where:** [Kubb & Data Skill](../../skills/buzmag-kubb-data/SKILL.md), [.obsidian/app.json](../../.obsidian/app.json)

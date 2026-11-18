@@ -4,73 +4,56 @@ tags:
   - buzmag
   - obsidian
   - docs
+  - memory
 status: active
-updated: 2026-11-09
+updated: 2026-11-18
 ---
 
 # Obsidian Vault Guide
 
-This repository is a ready-to-open Obsidian vault. The vault hub is [BuzMag.md](../BuzMag.md).
+This repository is a shared **Human + AI Knowledge Vault**. The vault root hub is [BuzMag.md](../BuzMag.md),
+and the living project brain lives in [Living Memory](memory/MEMORY.md).
 
-## Open the vault
+## Open the Vault
 
-1. Obsidian → **Open folder as vault**.
-2. Choose the repository root (the folder containing `README.md` and `package.json`).
+1. Obsidian -> **Open folder as vault**.
+2. Select the repository root (the folder containing `package.json` and `BuzMag.md`).
 3. Trust the vault when prompted.
-4. Open `BuzMag.md` and use it as the map of content.
+4. Start at [BuzMag.md](../BuzMag.md) or [Living Memory](memory/MEMORY.md).
 
-Do not open `.agents` or `.claude` as a vault; those are hidden agent adapters and are not
-indexed by Obsidian.
+Do not open `.agents` or `.claude` as a vault; those hold hidden agent discovery adapters.
 
-## What Obsidian indexes
+## What Obsidian Indexes vs. Excludes
 
-Visible Markdown only:
-
-- `BuzMag.md` (hub)
+Visible Markdown knowledge:
+- [BuzMag.md](../BuzMag.md) (Vault Hub / MOC)
 - `README.md`, `AGENTS.md`, `CLAUDE.md`
-- `docs/` (architecture, screenshots, this guide)
-- `skills/buzmag-project/` (DIGEST.md, full SKILL.md and four references)
+- `docs/memory/` (`MEMORY.md`, `DECISIONS.md`, `LEARNINGS.md`)
+- `docs/` (`ARCHITECTURE.md`, `OBSIDIAN.md`, `screenshots/`)
+- `skills/` (`buzmag-project`, `buzmag-kubb-data`, `buzmag-ui-module`)
 
-Hidden paths are intentionally invisible to Obsidian:
+Excluded via `.obsidian/app.json` (`userIgnoreFilters`) to keep search and graph clutter-free:
+- `node_modules/`, `dist/`, `shots/`, `.git/`, `.npm-cache/`, `.chrome-*/`
+- `src/core/api/generated/` and `openapi/` (generated OpenAPI artifacts)
 
-- `.agents/skills/buzmag-project/` — Agent Skills discovery adapter
-- `.claude/skills/buzmag-project/` — Claude Code adapter
-- `.github/` — Copilot instructions
-- `node_modules/`, `dist/`, `shots/` — excluded by `.obsidian/app.json`
+## Portable Settings & Graph Colors
 
-## Settings that keep it portable
-
-`.obsidian/app.json` sets:
-
-- Markdown links instead of wikilinks, so links still work in GitHub, Claude, Codex and Obsidian.
-- Relative link updates when notes move.
-- Excluded folders for `node_modules`, `dist`, `shots`, `.npm-cache` and browser profiles.
+`.obsidian/app.json` configures:
+- Relative **Markdown links** (`useMarkdownLinks: true`) instead of wikilinks, so every link works in Obsidian, GitHub, Antigravity, Claude Code, and Codex.
+- Automatic link updates on file rename (`alwaysUpdateLinks: true`).
 - New notes default to `docs/` and attachments to `docs/assets/`.
 
-`.obsidian/appearance.json` sets the BuzMag indigo accent and a readable base font.
+`.obsidian/graph.json` colors the knowledge graph into four clusters:
+- **Hub (`BuzMag.md`)** — Indigo
+- **Living Memory (`docs/memory/`)** — Emerald
+- **Skills & Capsules (`skills/`)** — Amber
+- **Architecture & Guides (`docs/`)** — Sky
 
-Obsidian may create `.obsidian/workspace.json` or `.obsidian/cache`; those are user state and ignored by Git.
+`.obsidian/workspace.json` and `.obsidian/cache` are ignored by Git.
 
-## Properties and graph
+## Maintenance Rules
 
-Visible notes use YAML properties:
-
-- `tags` — buzmag, erp, architecture, agent-skill, obsidian
-- `status` — active
-- `updated` — 2026-11-09
-
-The graph shows standard Markdown links, so the skill, references, architecture and hub form a
-connected cluster without plugins. Dataview or other plugins are optional; nothing depends on them.
-
-## Editing rules
-
-- the canonical skill is `skills/buzmag-project/SKILL.md`
-- the references are under `skills/buzmag-project/references/`
-- `AGENTS.md`, `CLAUDE.md` and the hidden adapters only point to the canonical skill
-- after editing the skill or vault notes, run `npm run skill:check`
-
-## Safety
-
-- Do not paste tokens, `.env` values, tenant data or personal information into notes.
-- The application remains functional if the vault or skill files are removed; they are documentation
-  and agent instructions, not runtime dependencies.
+1. Edit canonical skills in `skills/<skill-name>/SKILL.md` (and `skills/buzmag-project/references/*`); hidden adapters in `.agents/skills/*` and `.claude/skills/*` only route.
+2. Record architectural choices in [DECISIONS.md](memory/DECISIONS.md), bugfixes/gotchas in [LEARNINGS.md](memory/LEARNINGS.md), and module changes in [MEMORY.md](memory/MEMORY.md).
+3. Always run `npm run skill:check` after editing vault notes or skills to verify links, frontmatter, and token budgets.
+4. Never paste `.env` secrets, bearer tokens, or private tenant credentials into notes.

@@ -1,13 +1,9 @@
 # Claude Code — BuzMag
 
-Read `skills/buzmag-project/DIGEST.md` first. Open the full `skills/buzmag-project/SKILL.md` only for
-architecture changes or when the digest is insufficient. The auto-discovered adapter is
-`.claude/skills/buzmag-project/SKILL.md`; `/buzmag-project` also works.
+**Read order:** `skills/buzmag-project/DIGEST.md` -> `docs/memory/MEMORY.md` -> routed skill (`buzmag-project`, `buzmag-kubb-data`, `buzmag-ui-module`) and target files. Do not scan the repo, `node_modules/`, `dist/`, `shots/`, `openapi/v1.json`, or bulk-scan `src/core/api/generated/`.
 
-Do not scan the repository. Use the digest routing table and targeted searches.
+**Skills:** `.claude/skills/buzmag-project/`, `.claude/skills/buzmag-kubb-data/`, `.claude/skills/buzmag-ui-module/` (canonical in `skills/*`).
 
-Hard rules: no Next.js; tenant-free clean URLs; data-driven nav; module isolation
-(`src/modules/*` → `@/core/*`); views replace, drill-downs push; tenant-scoped query keys;
-CASL + feature flags; semantic theme tokens; functional desktop/mobile twins.
+**Rules:** Vite + React 19 SPA; data-driven contracts (mock dev vs HTTP prod); Kubb + `scopedQueryOptions`; tenant-free URLs (`http-client.ts` headers); views replace, `inspectId` pushes; `src/modules/*` imports `@/core/*` only; CASL + flags; semantic shadcn/Tailwind tokens; desktop/mobile twins; strict TS.
 
-Verify with `npm run typecheck` and `npm run build`. Update docs when architecture changes.
+**Verify & persist:** Run `npm run typecheck`, `npm run build`, and `npm run skill:check`. Record durable learnings/decisions in `docs/memory/`.
