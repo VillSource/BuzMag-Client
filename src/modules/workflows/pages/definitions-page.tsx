@@ -1,14 +1,16 @@
 import { useMemo, useState } from 'react';
 import { useNavigate } from '@tanstack/react-router';
 import { Can } from '@casl/react';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { type ColumnDef } from '@tanstack/react-table';
 import {
+  ChevronDown,
   Copy,
   Download,
   ExternalLink,
   Eye,
   GitBranch,
+  HardDrive,
   History,
   Pencil,
   Play,
@@ -32,6 +34,14 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/core/components/ui/dialog';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/core/components/ui/dropdown-menu';
 import {
   InfoRow,
   MetricCard,
@@ -81,12 +91,20 @@ import type {
   LinkedWorkflowDefinitionSummary,
   WorkflowDefinitionModel,
 } from '@/modules/workflows/types/elsa.types';
+import {
+  deleteWorkflowLocalDraft,
+  listWorkflowLocalDrafts,
+  workflowLocalDraftsQueryKey,
+  type WorkflowLocalDraftRecord,
+} from '@/modules/workflows/utils/workflow-local-drafts';
 
 const EMPTY_ITEMS: LinkedWorkflowDefinitionSummary[] = [];
+const EMPTY_LOCAL_DRAFTS: WorkflowLocalDraftRecord[] = [];
 
 export default function WorkflowDefinitionsPage(props: WorkspacePageProps) {
   const { search } = props;
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const invalidate = useWorkflowInvalidate();
   const language = useShellConfigStore((state) => state.language);
 
@@ -134,6 +152,29 @@ export default function WorkflowDefinitionsPage(props: WorkspacePageProps) {
   const activitiesQuery = useQuery(
     scopedWorkflowQueryOptions(scope, activityDescriptorsQueryOptions()),
   );
+
+  const localDraftsQuery = useQuery({
+    queryKey: workflowLocalDraftsQueryKey(scope),
+    queryFn: () => listWorkflowLocalDrafts(scope),
+    staleTime: 0,
+  });
+
+  const localDrafts = localDraftsQuery.data ?? EMPTY_LOCAL_DRAFTS;
+  const localDraftsByWorkflowKey = useMemo(() => {
+    const map = new Map<string, WorkflowLocalDraftRecord>();
+    for (const draft of localDrafts) {
+      map.set(draft.workflowKey, draft);
+    }
+    return map;
+  }, [localDrafts]);
+
+  const handleDiscardLocalDraft = async (record: WorkflowLocalDraftRecord) => {
+    await deleteWorkflowLocalDraft(scope, record.draftKey);
+    await queryClient.invalidateQueries({ queryKey: workflowLocalDraftsQueryKey(scope) });
+    toast.success('Discarded local draft', {
+      description: record.name || (record.workflowKey === 'new' ? 'New Workflow' : record.workflowKey),
+    });
+  };
 
   const inspectDefId = search.inspectId ?? '';
   const detailQuery = useQuery({
@@ -288,12 +329,24 @@ export default function WorkflowDefinitionsPage(props: WorkspacePageProps) {
         accessorFn: (row) => row.name ?? row.definitionId ?? '',
         cell: ({ row }) => {
           const item = row.original;
+          const localDraft = item.definitionId
+            ? localDraftsByWorkflowKey.get(item.definitionId)
+            : undefined;
           return (
             <div className="min-w-0 py-0.5">
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <span className="truncate font-medium text-foreground">
                   {item.name || 'Untitled Workflow'}
                 </span>
+                {localDraft ? (
+                  <Badge
+                    variant="outline"
+                    className="border-warning/40 bg-warning/10 px-1.5 py-0 text-[9px] text-warning"
+                    title={`Unsaved local draft saved ${formatDate(localDraft.savedAt, language)}`}
+                  >
+                    Local draft
+                  </Badge>
+                ) : null}
                 {item.isReadonly ? (
                   <Badge variant="outline" className="px-1.5 py-0 text-[9px]">
                     Readonly
@@ -425,7 +478,7 @@ export default function WorkflowDefinitionsPage(props: WorkspacePageProps) {
         },
       },
     ],
-    [language, publishMut, retractMut],
+    [language, publishMut, retractMut, localDraftsByWorkflowKey],
   );
 
   const filters = useMemo<DataGridFilter[]>(
@@ -479,6 +532,61 @@ export default function WorkflowDefinitionsPage(props: WorkspacePageProps) {
               </Button>
             </Can>
             <Can I="create" a="Workflow">
+              {localDrafts.length > 0 ? (
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      data-testid="definitions-local-drafts-trigger"
+                    >
+                      <HardDrive className="size-3.5 text-warning" />
+                      Local Drafts ({localDrafts.length})
+                      <ChevronDown className="size-3.5" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className="w-72">
+                    <DropdownMenuLabel className="text-xs">
+                      Saved Local Workflow Drafts
+                    </DropdownMenuLabel>
+                    <DropdownMenuSeparator />
+                    {localDrafts.map((record) => {
+                      const title =
+                        record.name ||
+                        (record.workflowKey === 'new' ? 'New Workflow' : record.workflowKey);
+                      return (
+                        <div key={record.draftKey} className="flex items-center gap-1 pr-1">
+                          <DropdownMenuItem
+                            className="min-w-0 flex-1 flex-col items-start gap-0.5"
+                            onSelect={() => openEditor(record.workflowKey)}
+                          >
+                            <span className="w-full truncate text-xs font-medium text-foreground">
+                              {title}
+                            </span>
+                            <span className="w-full truncate font-mono text-[10px] text-muted-foreground">
+                              {record.workflowKey === 'new'
+                                ? 'Unsaved new workflow'
+                                : `${record.workflowKey} · v${record.baseVersion}`}{' '}
+                              · {record.nodeCount} nodes
+                            </span>
+                          </DropdownMenuItem>
+                          <Button
+                            type="button"
+                            size="icon-sm"
+                            variant="ghost"
+                            className="size-6 shrink-0 text-muted-foreground hover:text-destructive"
+                            title="Discard local draft"
+                            aria-label={`Discard local draft ${title}`}
+                            onClick={() => void handleDiscardLocalDraft(record)}
+                          >
+                            <Trash2 className="size-3" />
+                          </Button>
+                        </div>
+                      );
+                    })}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              ) : null}
               <Button size="sm" onClick={() => openEditor('new')}>
                 <Plus className="size-3.5" />
                 New Workflow

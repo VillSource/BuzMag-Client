@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent } from 'react';
-import { useNavigate } from '@tanstack/react-router';
+import { useBlocker, useNavigate } from '@tanstack/react-router';
 import { Can } from '@casl/react';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   addEdge,
   Background,
@@ -22,17 +22,26 @@ import {
   Check,
   CheckCircle2,
   ChevronDown,
+  CloudUpload,
   Code2,
   Download,
+  FileEdit,
+  GitBranch,
+  HardDrive,
   History,
   LayoutGrid,
   PanelLeft,
+  PanelLeftClose,
+  PanelLeftOpen,
   PanelRight,
+  PanelRightClose,
+  PanelRightOpen,
   Play,
   RefreshCw,
   Rocket,
   RotateCcw,
   Save,
+  Trash2,
   Undo2,
   Upload,
 } from 'lucide-react';
@@ -61,7 +70,6 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/core/components/
 import { Skeleton } from '@/core/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/core/components/ui/tabs';
 import { Textarea } from '@/core/components/ui/textarea';
-import { useAutoDraftForm } from '@/core/hooks/use-auto-draft-form';
 import type { WorkspacePageProps } from '@/core/registries/page-registry';
 import { useNavigationMemoryStore } from '@/core/store/use-navigation-memory-store';
 import { useShellConfigStore } from '@/core/store/use-shell-config-store';
@@ -101,6 +109,7 @@ import {
   useWorkflowInvalidate,
   useWorkflowScope,
 } from '@/modules/workflows/hooks/use-workflow-module-state';
+import { useWorkflowsStore } from '@/modules/workflows/stores/use-workflows-store';
 import type {
   ActivityDescriptor,
   ElsaConnection,
@@ -128,12 +137,29 @@ import {
   updateActivityInTree,
   type ElsaStudioNode,
 } from '@/modules/workflows/utils/flowchart-mapper';
+import {
+  deleteWorkflowLocalDraft,
+  getWorkflowLocalDraft,
+  listWorkflowLocalDrafts,
+  makeWorkflowDraftKey,
+  saveWorkflowLocalDraft,
+  workflowLocalDraftsQueryKey,
+  type WorkflowLocalDraftRecord,
+} from '@/modules/workflows/utils/workflow-local-drafts';
 
 const NODE_TYPES = {
   elsaActivity: ElsaActivityNode,
   labeledGroup: LabeledGroupNode,
 };
 const EDGE_TYPES = { elsaConnection: ElsaConnectionEdge };
+const EMPTY_DESCRIPTORS: ActivityDescriptor[] = [];
+const EMPTY_LOCAL_DRAFTS: WorkflowLocalDraftRecord[] = [];
+
+interface ServerVersionConflict {
+  localRecord: WorkflowLocalDraftRecord;
+  serverModel: LinkedWorkflowDefinitionModel;
+  serverDraft: WorkflowStudioDraftState;
+}
 
 function getNodeAbsolutePosition(
   node: ElsaStudioNode,
@@ -238,12 +264,19 @@ function WorkflowStudioCanvasInner({
   requestedVersion: string | undefined;
 }) {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const scope = useWorkflowScope();
   const invalidate = useWorkflowInvalidate();
   const language = useShellConfigStore((state) => state.language);
   const reactFlow = useReactFlow<ElsaStudioNode, Edge<ElsaFlowEdgeData>>();
   const nodesInitialized = useNodesInitialized();
   const isNew = workflowId === 'new';
+
+  // Persistent Desktop Studio Side Panel State
+  const studioLeftPanelOpen = useWorkflowsStore((state) => state.studioLeftPanelOpen);
+  const studioRightPanelOpen = useWorkflowsStore((state) => state.studioRightPanelOpen);
+  const toggleStudioLeftPanel = useWorkflowsStore((state) => state.toggleStudioLeftPanel);
+  const toggleStudioRightPanel = useWorkflowsStore((state) => state.toggleStudioRightPanel);
 
   const initialStub = useMemo(() => createEmptyDraftState(workflowId), [workflowId]);
   const [draft, setDraft] = useState<WorkflowStudioDraftState>(initialStub);
@@ -261,11 +294,36 @@ function WorkflowStudioCanvasInner({
   const [executeOpen, setExecuteOpen] = useState(false);
   const [deleteVersionTarget, setDeleteVersionTarget] = useState<number | null>(null);
 
-  const hydratedServerKeyRef = useRef<string | null>(null);
-  const hydratedLabelsKeyRef = useRef<string | null>(null);
-  const restoredDraftRef = useRef(false);
-  const [isHydrated, setIsHydrated] = useState(isNew);
+  // Local draft + conflict resolution state
+  const [isHydrated, setIsHydrated] = useState(false);
   const [fitViewTick, setFitViewTick] = useState(0);
+  const [localDraftStatus, setLocalDraftStatus] = useState<'idle' | 'saving' | 'saved' | 'restored'>(
+    'idle',
+  );
+  const [serverConflict, setServerConflict] = useState<ServerVersionConflict | null>(null);
+
+  const selectedNodeIdRef = useRef<string | null>(null);
+  selectedNodeIdRef.current = selectedNodeId;
+  const liveStateRef = useRef({
+    draft,
+    baselineDraft,
+    isDirty: false,
+    descriptorsMap: new Map<string, ActivityDescriptor>(),
+  });
+  const lastFittedTickRef = useRef(0);
+  const hydratedContextKeyRef = useRef<string | null>(null);
+  const hydratedServerIdRef = useRef<string | null>(null);
+  const hydratedLabelsKeyRef = useRef<string | null>(null);
+  const acknowledgedServerIdRef = useRef<string | null>(null);
+  const skipBlockerRef = useRef(false);
+  const leavingViaBlockerRef = useRef(false);
+  const justSavedRef = useRef(false);
+
+  const parsedReqVer = requestedVersion
+    ? Number(String(requestedVersion).replace(/^"|"$/g, '').replace(/^v/i, ''))
+    : NaN;
+  const requestedVersionNum =
+    Number.isFinite(parsedReqVer) && parsedReqVer > 0 ? parsedReqVer : null;
 
   // Catalog Queries
   const descriptorsQuery = useQuery(
@@ -299,6 +357,13 @@ function WorkflowStudioCanvasInner({
     scopedWorkflowQueryOptions(scope, workflowLabelsListQueryOptions()),
   );
 
+  // List of all local drafts in IndexedDB for current tenant+user
+  const localDraftsQuery = useQuery({
+    queryKey: workflowLocalDraftsQueryKey(scope),
+    queryFn: () => listWorkflowLocalDrafts(scope),
+    staleTime: 10_000,
+  });
+
   // Latest Definition & Version Catalog
   const latestDefinitionQuery = useQuery({
     ...scopedWorkflowQueryOptions(
@@ -326,12 +391,6 @@ function WorkflowStudioCanvasInner({
     latestDefinitionQuery.data?.version ?? latestVersionMeta?.version ?? 1,
   );
   const latestVersionId = latestDefinitionQuery.data?.id ?? latestVersionMeta?.id;
-
-  const parsedReqVer = requestedVersion
-    ? Number(String(requestedVersion).replace(/^"|"$/g, '').replace(/^v/i, ''))
-    : NaN;
-  const requestedVersionNum =
-    Number.isFinite(parsedReqVer) && parsedReqVer > 0 ? parsedReqVer : null;
 
   const isViewingOldVersion = Boolean(
     !isNew &&
@@ -393,7 +452,7 @@ function WorkflowStudioCanvasInner({
     enabled: Boolean(defVersionId) && !isNew,
   });
 
-  const descriptors = descriptorsQuery.data?.items ?? [];
+  const descriptors = descriptorsQuery.data?.items ?? EMPTY_DESCRIPTORS;
   const descriptorsMap = useMemo(() => {
     const map = new Map<string, ActivityDescriptor>();
     for (const d of descriptors) {
@@ -402,102 +461,271 @@ function WorkflowStudioCanvasInner({
     return map;
   }, [descriptors]);
 
-  // IndexedDB Draft Persistence (scoped per workflow + viewed version)
-  const draftKey = isViewingOldVersion
-    ? `workflow-studio:${workflowId}:v${requestedVersionNum}`
-    : `workflow-studio:${workflowId}`;
+  const draftKey = makeWorkflowDraftKey(workflowId, isViewingOldVersion ? requestedVersionNum : null);
 
-  const handleRestoreDraft = useCallback(
-    (saved: WorkflowStudioDraftState) => {
-      if (!isNew && saved.definitionId !== workflowId) return;
-      restoredDraftRef.current = true;
-      setDraft(saved);
-      setIsHydrated(true);
-      setFitViewTick((t) => t + 1);
-      toast.info('Studio draft restored', {
-        description: 'Unsaved flowchart changes were restored from IndexedDB.',
-      });
-    },
-    [isNew, workflowId],
-  );
-
-  const autoDraft = useAutoDraftForm<WorkflowStudioDraftState>({
-    draftKey,
-    values: draft,
-    initialValues: baselineDraft,
-    onRestore: handleRestoreDraft,
-    enabled: isNew || (Boolean(activeDefinition) && isHydrated),
-    debounceMs: 450,
+  // IndexedDB lookup for the active workflow + scope
+  const localDraftLookupQuery = useQuery({
+    queryKey: [
+      'workflows',
+      'local-draft-entry',
+      scope.tenantId ?? 'none',
+      scope.effectiveUserId,
+      draftKey,
+    ] as const,
+    queryFn: () => getWorkflowLocalDraft(scope, draftKey),
+    staleTime: 0,
+    gcTime: 0,
   });
 
-  // Reset state cleanly when workflowId or viewed version changes
+  const isDirty = useMemo(
+    () => isHydrated && JSON.stringify(draft) !== JSON.stringify(baselineDraft),
+    [isHydrated, draft, baselineDraft],
+  );
+  liveStateRef.current = {
+    draft,
+    baselineDraft,
+    isDirty,
+    descriptorsMap,
+  };
+
+  // Reset hydration & selection state cleanly when switching workflow or version
   useEffect(() => {
-    hydratedServerKeyRef.current = null;
+    hydratedContextKeyRef.current = null;
+    hydratedServerIdRef.current = null;
     hydratedLabelsKeyRef.current = null;
-    restoredDraftRef.current = false;
+    acknowledgedServerIdRef.current = null;
+    lastFittedTickRef.current = 0;
+    skipBlockerRef.current = false;
+    leavingViaBlockerRef.current = false;
     setSelectedNodeId(null);
     setCollapsedGroupIds(new Set());
-    setIsHydrated(isNew);
-    if (isNew) {
-      setBaselineDraft(initialStub);
-      setDraft(initialStub);
-      setFitViewTick((t) => t + 1);
-    }
-  }, [workflowId, requestedVersionNum, isNew, initialStub]);
+    setServerConflict(null);
+    setLocalDraftStatus('idle');
+    setIsHydrated(false);
+  }, [workflowId, requestedVersionNum, scope.tenantId, scope.effectiveUserId]);
 
-  // Hydrate from server once active definition and IndexedDB check settle
+  // Hydrate Studio from IndexedDB local draft or server definition (+ detect newer server version)
   useEffect(() => {
-    if (isNew || !activeDefinition) return;
-    if (autoDraft.status === 'loading') return;
+    if (localDraftLookupQuery.isLoading) return;
+    if (!isNew && !activeDefinition) return;
 
-    const serverKey = `${scope.tenantId ?? 'none'}:${workflowId}:v${activeDefinition.version ?? 1}:${activeDefinition.id ?? 'id'}`;
-    if (hydratedServerKeyRef.current === serverKey) return;
-    hydratedServerKeyRef.current = serverKey;
+    const contextKey = isNew
+      ? `${scope.tenantId ?? 'none'}:${scope.effectiveUserId}:new`
+      : `${scope.tenantId ?? 'none'}:${scope.effectiveUserId}:${workflowId}:v${activeDefinition?.version ?? 1}:${activeDefinition?.id ?? 'id'}`;
 
+    const existingLocal = localDraftLookupQuery.data ?? null;
+
+    if (isNew) {
+      if (hydratedContextKeyRef.current === contextKey) return;
+      hydratedContextKeyRef.current = contextKey;
+      setBaselineDraft(initialStub);
+      if (existingLocal) {
+        setDraft(existingLocal.draft);
+        setLocalDraftStatus('restored');
+        toast.info('Local draft restored', {
+          description: `Resumed unsaved new workflow "${existingLocal.name}".`,
+        });
+      } else {
+        setDraft(initialStub);
+        setLocalDraftStatus('idle');
+      }
+      setIsHydrated(true);
+      setFitViewTick((t) => t + 1);
+      return;
+    }
+
+    if (!activeDefinition) return;
     const labelIds = (defLabelsQuery.data ?? []).map((l) => l.id);
-    const serverDraft = modelToDraftState(activeDefinition, labelIds);
-
-    // Allow editing when viewing a historical version of an editable workflow;
-    // edits save forward to the newest version.
+    const rawServerDraft = modelToDraftState(activeDefinition, labelIds);
     const effectiveReadonly = Boolean(
       activeDefinition.isSystem ||
-        (latestDefinitionQuery.data?.isReadonly ?? (!isViewingOldVersion && serverDraft.isReadonly)),
+        (latestDefinitionQuery.data?.isReadonly ?? (!isViewingOldVersion && rawServerDraft.isReadonly)),
     );
-    const normalizedServerDraft: WorkflowStudioDraftState = {
-      ...serverDraft,
+    const serverDraft: WorkflowStudioDraftState = {
+      ...rawServerDraft,
       isReadonly: effectiveReadonly,
     };
+    const serverId = activeDefinition.id ?? '';
+    const serverVersionNum = Number(activeDefinition.version ?? 1);
 
-    setBaselineDraft(normalizedServerDraft);
+    // Case 1: Initial hydration for this workflow/version
+    if (hydratedContextKeyRef.current === null) {
+      hydratedContextKeyRef.current = contextKey;
+      hydratedServerIdRef.current = serverId;
+      setBaselineDraft(serverDraft);
 
-    if (!restoredDraftRef.current && autoDraft.status !== 'restored') {
-      setDraft(normalizedServerDraft);
+      if (existingLocal) {
+        const isServerNewerThanLocal =
+          !isViewingOldVersion &&
+          (serverVersionNum > existingLocal.baseVersion ||
+            (Boolean(existingLocal.baseVersionId) &&
+              Boolean(serverId) &&
+              serverId !== existingLocal.baseVersionId)) &&
+          existingLocal.acknowledgedServerVersionId !== serverId;
+
+        if (isServerNewerThanLocal) {
+          // Render server workflow visibly behind the conflict dialog until user chooses
+          setDraft(serverDraft);
+          setIsHydrated(true);
+          setFitViewTick((t) => t + 1);
+          setServerConflict({
+            localRecord: existingLocal,
+            serverModel: activeDefinition,
+            serverDraft,
+          });
+          return;
+        }
+
+        acknowledgedServerIdRef.current = existingLocal.acknowledgedServerVersionId ?? null;
+        setDraft(existingLocal.draft);
+        setLocalDraftStatus('restored');
+        setIsHydrated(true);
+        setFitViewTick((t) => t + 1);
+        toast.info('Local draft restored', {
+          description: `Resumed local edits for "${existingLocal.name}".`,
+        });
+        return;
+      }
+
+      setDraft(serverDraft);
+      setLocalDraftStatus('idle');
+      setIsHydrated(true);
+      setFitViewTick((t) => t + 1);
+      return;
     }
-    setIsHydrated(true);
-    setFitViewTick((t) => t + 1);
+
+    // Case 2: Background refetch brought a brand-new server version while Studio is open
+    if (
+      hydratedServerIdRef.current &&
+      serverId &&
+      serverId !== hydratedServerIdRef.current &&
+      !isViewingOldVersion
+    ) {
+      if (justSavedRef.current) {
+        justSavedRef.current = false;
+        hydratedServerIdRef.current = serverId;
+        hydratedContextKeyRef.current = contextKey;
+        setBaselineDraft(serverDraft);
+        return;
+      }
+
+      hydratedServerIdRef.current = serverId;
+      hydratedContextKeyRef.current = contextKey;
+
+      const live = liveStateRef.current;
+      if (live.isDirty && acknowledgedServerIdRef.current !== serverId) {
+        setServerConflict({
+          localRecord: {
+            draftKey,
+            workflowKey: workflowId,
+            definitionId: live.draft.definitionId,
+            name: live.draft.name,
+            baseVersion: live.baselineDraft.version,
+            baseVersionId: live.baselineDraft.id,
+            baseUpdatedAt: null,
+            savedAt: new Date().toISOString(),
+            nodeCount: flattenActivities(live.draft.activities, live.descriptorsMap).length,
+            draft: live.draft,
+          },
+          serverModel: activeDefinition,
+          serverDraft,
+        });
+      } else if (!live.isDirty) {
+        setBaselineDraft(serverDraft);
+        setDraft(serverDraft);
+        setFitViewTick((t) => t + 1);
+      }
+    }
   }, [
+    localDraftLookupQuery.isLoading,
+    localDraftLookupQuery.data,
     isNew,
     activeDefinition,
     defLabelsQuery.data,
     scope.tenantId,
+    scope.effectiveUserId,
     workflowId,
-    autoDraft.status,
+    initialStub,
     isViewingOldVersion,
     latestDefinitionQuery.data?.isReadonly,
+    draftKey,
   ]);
 
   // Sync labels once defLabelsQuery resolves after initial definition hydration
   useEffect(() => {
-    if (isNew || !defLabelsQuery.data || !defVersionId) return;
+    if (isNew || !defLabelsQuery.data || !defVersionId || !isHydrated) return;
     const labelsKey = `${defVersionId}:${defLabelsQuery.data.map((l) => l.id).join(',')}`;
     if (hydratedLabelsKeyRef.current === labelsKey) return;
     hydratedLabelsKeyRef.current = labelsKey;
     const labelIds = defLabelsQuery.data.map((l) => l.id);
     setBaselineDraft((prev) => ({ ...prev, labelIds }));
-    if (!restoredDraftRef.current) {
+    if (localDraftStatus !== 'restored' && !isDirty) {
       setDraft((prev) => ({ ...prev, labelIds }));
     }
-  }, [isNew, defLabelsQuery.data, defVersionId]);
+  }, [isNew, defLabelsQuery.data, defVersionId, isHydrated, localDraftStatus, isDirty]);
+
+  const buildLocalDraftRecord = useCallback(
+    (ackServerId?: string | null): WorkflowLocalDraftRecord => ({
+      draftKey,
+      workflowKey: isNew ? 'new' : workflowId,
+      definitionId: draft.definitionId,
+      name: draft.name.trim() || 'Untitled Workflow',
+      baseVersion: isNew ? 1 : Number(activeDefinition?.version ?? baselineDraft.version ?? 1),
+      baseVersionId: isNew ? '' : (activeDefinition?.id ?? baselineDraft.id ?? ''),
+      baseUpdatedAt: activeDefinition?.createdAt ?? null,
+      acknowledgedServerVersionId: ackServerId ?? acknowledgedServerIdRef.current ?? null,
+      savedAt: new Date().toISOString(),
+      nodeCount: flattenActivities(draft.activities, descriptorsMap).length,
+      draft,
+    }),
+    [
+      draftKey,
+      isNew,
+      workflowId,
+      draft,
+      activeDefinition?.version,
+      activeDefinition?.id,
+      activeDefinition?.createdAt,
+      baselineDraft.version,
+      baselineDraft.id,
+      descriptorsMap,
+    ],
+  );
+
+  const flushLocalDraftNow = useCallback(async () => {
+    if (!isHydrated || !isDirty) return;
+    const record = buildLocalDraftRecord();
+    await saveWorkflowLocalDraft(scope, record);
+    setLocalDraftStatus('saved');
+    void queryClient.invalidateQueries({ queryKey: workflowLocalDraftsQueryKey(scope) });
+  }, [isHydrated, isDirty, buildLocalDraftRecord, scope, queryClient]);
+
+  // Debounced temporary local auto-save whenever dirty
+  const serializedDraft = useMemo(() => JSON.stringify(draft), [draft]);
+  useEffect(() => {
+    if (!isHydrated || !isDirty || serverConflict) return;
+    setLocalDraftStatus('saving');
+    const timer = window.setTimeout(() => {
+      const record = buildLocalDraftRecord();
+      void saveWorkflowLocalDraft(scope, record)
+        .then(() => {
+          setLocalDraftStatus('saved');
+          void queryClient.invalidateQueries({ queryKey: workflowLocalDraftsQueryKey(scope) });
+        })
+        .catch(() => {
+          // Non-fatal IndexedDB failure
+        });
+    }, 400);
+    return () => window.clearTimeout(timer);
+  }, [serializedDraft, isHydrated, isDirty, serverConflict, buildLocalDraftRecord, scope, queryClient]);
+
+  // Block navigation when unsaved edits exist so user can choose Server vs Temporary Local Draft
+  const blocker = useBlocker({
+    shouldBlockFn: ({ current, next }) =>
+      isDirty && !skipBlockerRef.current && current.fullPath !== next.fullPath,
+    withResolver: true,
+    enableBeforeUnload: false,
+  });
 
   const handleToggleCollapseGroup = useCallback((nodeId: string) => {
     setCollapsedGroupIds((prev) => {
@@ -600,7 +828,7 @@ function WorkflowStudioCanvasInner({
     [setEdges, descriptorsMap],
   );
 
-  // Sync draft + descriptors -> React Flow nodes (LabeledGroup + Activity) & edges
+  // Sync draft + descriptors -> React Flow nodes & edges (NEVER triggered by selectedNodeId!)
   useEffect(() => {
     if (!isHydrated) return;
     const { nodes: mappedNodes, edges: mappedEdges } = draftStateToReactFlow(
@@ -617,10 +845,11 @@ function WorkflowStudioCanvasInner({
       },
     );
 
+    const activeSelId = selectedNodeIdRef.current;
     setNodes(
       mappedNodes.map((n) => ({
         ...n,
-        selected: selectedNodeId ? n.id === selectedNodeId : false,
+        selected: activeSelId ? n.id === activeSelId : false,
       })),
     );
     setEdges(mappedEdges);
@@ -628,7 +857,6 @@ function WorkflowStudioCanvasInner({
     isHydrated,
     draft,
     descriptorsMap,
-    selectedNodeId,
     collapsedGroupIds,
     handleToggleCollapseGroup,
     handleDeleteNode,
@@ -639,8 +867,25 @@ function WorkflowStudioCanvasInner({
     setEdges,
   ]);
 
+  // Lightweight selection sync without rebuilding nodes/edges or altering viewport zoom
   useEffect(() => {
-    if (!isHydrated || !nodesInitialized || fitViewTick === 0 || nodes.length === 0) return;
+    setNodes((prev) => {
+      let changed = false;
+      const next = prev.map((n) => {
+        const nextSelected = selectedNodeId ? n.id === selectedNodeId : false;
+        if (Boolean(n.selected) === nextSelected) return n;
+        changed = true;
+        return { ...n, selected: nextSelected };
+      });
+      return changed ? next : prev;
+    });
+  }, [selectedNodeId, setNodes]);
+
+  // Strictly one-shot fitView per explicit fitViewTick increment
+  useEffect(() => {
+    if (!isHydrated || !nodesInitialized || nodes.length === 0) return;
+    if (fitViewTick <= lastFittedTickRef.current) return;
+    lastFittedTickRef.current = fitViewTick;
     const id = window.setTimeout(() => void reactFlow.fitView({ padding: 0.14, duration: 180 }), 60);
     return () => window.clearTimeout(id);
   }, [isHydrated, nodesInitialized, fitViewTick, nodes.length, reactFlow]);
@@ -833,12 +1078,19 @@ function WorkflowStudioCanvasInner({
     [latestVersionNum, navigate, workflowId],
   );
 
+  const clearCurrentLocalDraft = useCallback(async () => {
+    await deleteWorkflowLocalDraft(scope, draftKey);
+    setLocalDraftStatus('idle');
+    void queryClient.invalidateQueries({ queryKey: workflowLocalDraftsQueryKey(scope) });
+  }, [scope, draftKey, queryClient]);
+
   // Save / Publish / Retract / Revert / Delete Version Mutations
   const saveLabelsMut = useMutation(updateDefinitionLabelsMutationOptions());
   const saveMut = useMutation({
     ...saveWorkflowDefinitionMutationOptions(),
     onSuccess: async (savedModel, variables) => {
-      autoDraft.clearDraft();
+      justSavedRef.current = true;
+      await clearCurrentLocalDraft();
       const savedDefId = savedModel?.definitionId || draft.definitionId;
       const savedVersionId = savedModel?.id;
 
@@ -852,22 +1104,30 @@ function WorkflowStudioCanvasInner({
 
       if (savedModel) {
         const nextBaseline = modelToDraftState(savedModel, draft.labelIds);
+        hydratedServerIdRef.current = savedModel.id ?? hydratedServerIdRef.current;
+        acknowledgedServerIdRef.current = savedModel.id ?? null;
         setBaselineDraft(nextBaseline);
         setDraft(nextBaseline);
       }
 
       void invalidate('/api/v1/elsa/workflow-definitions');
-      toast.success(variables.publish ? 'Workflow published' : 'Workflow draft saved', {
+      toast.success(variables.publish ? 'Workflow published' : 'Workflow draft saved to server', {
         description: `${savedModel?.name ?? draft.name} (v${savedModel?.version ?? draft.version})`,
       });
 
+      if (leavingViaBlockerRef.current) {
+        return;
+      }
+
       if (isNew && savedDefId) {
+        skipBlockerRef.current = true;
         void navigate({
           to: '/workflows/defindation/$workflowId/edit',
           params: { workflowId: savedDefId },
           replace: true,
         });
       } else if (isViewingOldVersion) {
+        skipBlockerRef.current = true;
         void navigate({
           to: '/workflows/defindation/$workflowId/edit',
           params: { workflowId: savedDefId },
@@ -895,8 +1155,8 @@ function WorkflowStudioCanvasInner({
 
   const revertMut = useMutation({
     ...revertWorkflowVersionMutationOptions(),
-    onSuccess: (updated) => {
-      autoDraft.clearDraft();
+    onSuccess: async (updated) => {
+      await clearCurrentLocalDraft();
       if (updated) {
         const nextState = modelToDraftState(updated, draft.labelIds);
         setBaselineDraft(nextState);
@@ -905,6 +1165,7 @@ function WorkflowStudioCanvasInner({
       }
       void invalidate('/api/v1/elsa/workflow-definitions');
       if (isViewingOldVersion) {
+        skipBlockerRef.current = true;
         void navigate({
           to: '/workflows/defindation/$workflowId/edit',
           params: { workflowId },
@@ -943,6 +1204,15 @@ function WorkflowStudioCanvasInner({
     saveMut.mutate(payload);
   };
 
+  const handleSaveLocalExplicit = async () => {
+    await saveWorkflowLocalDraft(scope, buildLocalDraftRecord());
+    setLocalDraftStatus('saved');
+    void queryClient.invalidateQueries({ queryKey: workflowLocalDraftsQueryKey(scope) });
+    toast.success('Local draft saved', {
+      description: `Saved "${draft.name || draft.definitionId}" to browser storage.`,
+    });
+  };
+
   const handleOpenJsonModal = () => {
     const req = buildSaveWorkflowRequest(draft, nodes, edges, draft.isPublished);
     setJsonEditorText(JSON.stringify(req.model, null, 2));
@@ -974,12 +1244,81 @@ function WorkflowStudioCanvasInner({
     URL.revokeObjectURL(url);
   };
 
-  const handleDiscardLocalDraft = () => {
-    autoDraft.clearDraft();
-    restoredDraftRef.current = false;
+  const handleDiscardLocalDraft = async () => {
+    await clearCurrentLocalDraft();
     setDraft(baselineDraft);
     setFitViewTick((t) => t + 1);
-    toast.success('Reverted to saved definition');
+    toast.success('Reset to saved definition');
+  };
+
+  // Conflict resolution handlers
+  const handleKeepLocalConflictDraft = async () => {
+    if (!serverConflict) return;
+    const serverId = serverConflict.serverModel.id ?? '';
+    acknowledgedServerIdRef.current = serverId || null;
+    const updatedRecord: WorkflowLocalDraftRecord = {
+      ...serverConflict.localRecord,
+      acknowledgedServerVersionId: serverId || null,
+    };
+    await saveWorkflowLocalDraft(scope, updatedRecord);
+    void queryClient.invalidateQueries({ queryKey: workflowLocalDraftsQueryKey(scope) });
+    setBaselineDraft(serverConflict.serverDraft);
+    setDraft(serverConflict.localRecord.draft);
+    setLocalDraftStatus('restored');
+    setFitViewTick((t) => t + 1);
+    setServerConflict(null);
+    toast.info('Kept editing local draft', {
+      description: `Saving later will write to newest version (v${serverConflict.serverDraft.version}).`,
+    });
+  };
+
+  const handleLoadNewServerVersion = async () => {
+    if (!serverConflict) return;
+    await deleteWorkflowLocalDraft(scope, serverConflict.localRecord.draftKey);
+    void queryClient.invalidateQueries({ queryKey: workflowLocalDraftsQueryKey(scope) });
+    setBaselineDraft(serverConflict.serverDraft);
+    setDraft(serverConflict.serverDraft);
+    setLocalDraftStatus('idle');
+    setFitViewTick((t) => t + 1);
+    setServerConflict(null);
+    toast.success(`Loaded server version v${serverConflict.serverDraft.version}`);
+  };
+
+  // Unsaved Navigation Blocker handlers
+  const handleBlockerKeepLocal = async () => {
+    await flushLocalDraftNow();
+    toast.info('Saved temporary local draft', {
+      description: 'You can resume your edits anytime from Local Drafts.',
+    });
+    skipBlockerRef.current = true;
+    blocker.proceed?.();
+  };
+
+  const handleBlockerSaveServer = async () => {
+    if (!draft.name.trim()) {
+      toast.error('Workflow name is required');
+      blocker.reset?.();
+      setInspectorTab('settings');
+      return;
+    }
+    leavingViaBlockerRef.current = true;
+    try {
+      const targetVersionOverride = isViewingOldVersion
+        ? { id: latestVersionId, version: latestVersionNum }
+        : undefined;
+      const payload = buildSaveWorkflowRequest(draft, nodes, edges, false, targetVersionOverride);
+      await saveMut.mutateAsync(payload);
+      skipBlockerRef.current = true;
+      blocker.proceed?.();
+    } catch {
+      leavingViaBlockerRef.current = false;
+    }
+  };
+
+  const handleBlockerDiscard = async () => {
+    await clearCurrentLocalDraft();
+    skipBlockerRef.current = true;
+    blocker.proceed?.();
   };
 
   const allActivities = useMemo(
@@ -1003,7 +1342,18 @@ function WorkflowStudioCanvasInner({
     [descriptorsMap],
   );
 
-  if (!isNew && (isLoadingActiveDefinition || (!isHydrated && !activeDefinitionError))) {
+  const localDrafts = localDraftsQuery.data ?? EMPTY_LOCAL_DRAFTS;
+
+  const gridColsClass =
+    studioLeftPanelOpen && studioRightPanelOpen
+      ? 'lg:grid-cols-[280px_1fr_340px]'
+      : studioLeftPanelOpen
+        ? 'lg:grid-cols-[280px_1fr]'
+        : studioRightPanelOpen
+          ? 'lg:grid-cols-[1fr_340px]'
+          : 'lg:grid-cols-[1fr]';
+
+  if (localDraftLookupQuery.isLoading || (!isNew && isLoadingActiveDefinition && !activeDefinition)) {
     return (
       <div className="space-y-4 p-4">
         <Skeleton className="h-14 w-full rounded-xl" />
@@ -1065,7 +1415,7 @@ function WorkflowStudioCanvasInner({
     <div className="flex h-full min-h-0 flex-col overflow-hidden bg-background">
       {/* Top Studio Header Bar */}
       <header className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-border bg-card px-3 py-2">
-        <div className="flex min-w-0 items-center gap-2">
+        <div className="flex min-w-0 flex-wrap items-center gap-1.5 sm:gap-2">
           <Button
             size="sm"
             variant="ghost"
@@ -1080,13 +1430,29 @@ function WorkflowStudioCanvasInner({
             <span className="hidden sm:inline">Definitions</span>
           </Button>
 
+          {/* Desktop Left Panel Toggle */}
+          <Button
+            size="icon-sm"
+            variant={studioLeftPanelOpen ? 'secondary' : 'ghost'}
+            className="hidden lg:inline-flex"
+            aria-label={studioLeftPanelOpen ? 'Hide activities panel' : 'Show activities panel'}
+            title={studioLeftPanelOpen ? 'Hide activities panel' : 'Show activities panel'}
+            onClick={toggleStudioLeftPanel}
+          >
+            {studioLeftPanelOpen ? (
+              <PanelLeftClose className="size-4" />
+            ) : (
+              <PanelLeftOpen className="size-4" />
+            )}
+          </Button>
+
           <div className="h-5 w-px bg-border" />
 
           <Input
             value={draft.name}
             disabled={draft.isReadonly}
             onChange={(e) => setDraft((prev) => ({ ...prev, name: e.target.value }))}
-            className="h-8 w-40 border-transparent bg-transparent px-2 text-sm font-semibold hover:border-border focus:border-ring sm:w-60"
+            className="h-8 w-36 border-transparent bg-transparent px-2 text-sm font-semibold hover:border-border focus:border-ring sm:w-56"
           />
 
           {/* Version Switcher */}
@@ -1153,24 +1519,119 @@ function WorkflowStudioCanvasInner({
             {draft.isPublished ? 'Published' : 'Draft'}
           </Badge>
 
-          {autoDraft.status === 'saved' || autoDraft.status === 'restored' ? (
-            <div className="hidden items-center gap-1.5 md:inline-flex">
+          {/* Local Drafts Switcher */}
+          {localDrafts.length > 0 || isDirty ? (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  className="h-7 gap-1 px-2 text-[11px]"
+                  title="Switch between local workflow drafts"
+                >
+                  <FileEdit className="size-3 text-primary" />
+                  <span className="hidden md:inline">Local Drafts</span>
+                  <Badge variant="secondary" className="h-4 px-1 text-[9px] tabular">
+                    {localDrafts.length}
+                  </Badge>
+                  <ChevronDown className="size-3 text-muted-foreground" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="start" className="w-72">
+                <DropdownMenuLabel className="text-[11px]">
+                  Local Temporary Drafts ({localDrafts.length})
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                {localDrafts.length === 0 ? (
+                  <p className="px-2 py-2 text-[11px] text-muted-foreground">
+                    Unsaved edits auto-save locally to IndexedDB.
+                  </p>
+                ) : (
+                  localDrafts.map((item) => {
+                    const isCurrent = item.draftKey === draftKey;
+                    return (
+                      <div
+                        key={item.draftKey}
+                        className="flex items-center justify-between gap-1 rounded-md px-1 py-0.5 hover:bg-muted/60"
+                      >
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (isCurrent) return;
+                            void navigate({
+                              to: '/workflows/defindation/$workflowId/edit',
+                              params: { workflowId: item.workflowKey },
+                            });
+                          }}
+                          className="flex min-w-0 flex-1 items-center gap-2 rounded px-1.5 py-1 text-left"
+                        >
+                          <GitBranch className="size-3.5 shrink-0 text-primary" />
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center gap-1">
+                              <span className="truncate text-xs font-medium text-foreground">
+                                {item.name}
+                              </span>
+                              {isCurrent ? (
+                                <Badge variant="info" className="px-1 py-0 text-[9px]">
+                                  Open
+                                </Badge>
+                              ) : null}
+                            </div>
+                            <p className="truncate font-mono text-[10px] text-muted-foreground">
+                              {item.workflowKey === 'new' ? 'New workflow' : item.workflowKey} ·{' '}
+                              {item.nodeCount} nodes
+                            </p>
+                          </div>
+                        </button>
+                        <button
+                          type="button"
+                          title="Discard local draft"
+                          aria-label={`Discard local draft ${item.name}`}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            void deleteWorkflowLocalDraft(scope, item.draftKey).then(() => {
+                              if (isCurrent) {
+                                setDraft(baselineDraft);
+                                setLocalDraftStatus('idle');
+                                setFitViewTick((t) => t + 1);
+                              }
+                              void queryClient.invalidateQueries({
+                                queryKey: workflowLocalDraftsQueryKey(scope),
+                              });
+                              toast.success('Local draft discarded');
+                            });
+                          }}
+                          className="rounded p-1 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                        >
+                          <Trash2 className="size-3" />
+                        </button>
+                      </div>
+                    );
+                  })
+                )}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          ) : null}
+
+          {localDraftStatus === 'saved' || localDraftStatus === 'restored' ? (
+            <div className="hidden items-center gap-1.5 xl:inline-flex">
               <span className="inline-flex items-center gap-1 text-[10px] text-success">
                 <CheckCircle2 className="size-3" />
-                Draft saved
+                Local draft
               </span>
-              {autoDraft.status === 'restored' && !isNew ? (
+              {isDirty ? (
                 <button
                   type="button"
-                  onClick={handleDiscardLocalDraft}
+                  onClick={() => void handleDiscardLocalDraft()}
                   className="text-[10px] text-muted-foreground underline hover:text-foreground"
                 >
                   Reset
                 </button>
               ) : null}
             </div>
-          ) : autoDraft.isDirty ? (
-            <span className="hidden text-[10px] text-muted-foreground md:inline">
+          ) : isDirty ? (
+            <span className="hidden text-[10px] text-muted-foreground xl:inline">
               Unsaved edits
             </span>
           ) : null}
@@ -1236,6 +1697,17 @@ function WorkflowStudioCanvasInner({
             <Button
               size="sm"
               variant="outline"
+              disabled={draft.isReadonly}
+              onClick={() => void handleSaveLocalExplicit()}
+              title="Save temporary local draft in browser"
+            >
+              <HardDrive className="size-3.5" />
+              <span className="hidden xl:inline">Save Local</span>
+            </Button>
+
+            <Button
+              size="sm"
+              variant="outline"
               disabled={saveMut.isPending || draft.isReadonly}
               onClick={() => handleSave(false)}
             >
@@ -1252,6 +1724,22 @@ function WorkflowStudioCanvasInner({
               {isViewingOldVersion ? 'Publish as Newest' : 'Publish'}
             </Button>
           </Can>
+
+          {/* Desktop Right Panel Toggle */}
+          <Button
+            size="icon-sm"
+            variant={studioRightPanelOpen ? 'secondary' : 'ghost'}
+            className="hidden lg:inline-flex"
+            aria-label={studioRightPanelOpen ? 'Hide inspector panel' : 'Show inspector panel'}
+            title={studioRightPanelOpen ? 'Hide inspector panel' : 'Show inspector panel'}
+            onClick={toggleStudioRightPanel}
+          >
+            {studioRightPanelOpen ? (
+              <PanelRightClose className="size-4" />
+            ) : (
+              <PanelRightOpen className="size-4" />
+            )}
+          </Button>
         </div>
       </header>
 
@@ -1293,15 +1781,19 @@ function WorkflowStudioCanvasInner({
         </div>
       ) : null}
 
-      {/* 3-Pane Studio Workspace */}
-      <div className="grid min-h-0 flex-1 grid-cols-1 grid-rows-[minmax(0,1fr)] overflow-hidden lg:grid-cols-[280px_1fr_340px]">
+      {/* Studio Workspace (Collapsible Left + Wide Canvas + Collapsible Right) */}
+      <div
+        className={`grid min-h-0 flex-1 grid-cols-1 grid-rows-[minmax(0,1fr)] overflow-hidden ${gridColsClass}`}
+      >
         {/* Left: Activity Palette (Desktop) */}
-        <ActivityPalette
-          descriptors={descriptors}
-          isLoading={descriptorsQuery.isLoading}
-          onAddActivity={handleAddFromPalette}
-          className="hidden lg:flex"
-        />
+        {studioLeftPanelOpen ? (
+          <ActivityPalette
+            descriptors={descriptors}
+            isLoading={descriptorsQuery.isLoading}
+            onAddActivity={handleAddFromPalette}
+            className="hidden lg:flex"
+          />
+        ) : null}
 
         {/* Center: React Flow Canvas */}
         <div
@@ -1312,6 +1804,33 @@ function WorkflowStudioCanvasInner({
           }}
           onDrop={handleDropOnCanvas}
         >
+          {/* Floating reopen pills when desktop panels are collapsed */}
+          {!studioLeftPanelOpen ? (
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={toggleStudioLeftPanel}
+              className="absolute left-3 top-3 z-10 hidden h-7 gap-1.5 bg-card/90 px-2.5 text-[11px] shadow-xs backdrop-blur lg:inline-flex"
+            >
+              <PanelLeftOpen className="size-3.5" />
+              Activities
+            </Button>
+          ) : null}
+
+          {!studioRightPanelOpen ? (
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={toggleStudioRightPanel}
+              className="absolute right-3 top-3 z-10 hidden h-7 gap-1.5 bg-card/90 px-2.5 text-[11px] shadow-xs backdrop-blur lg:inline-flex"
+            >
+              <PanelRightOpen className="size-3.5" />
+              Inspector
+            </Button>
+          ) : null}
+
           <ReactFlow<ElsaStudioNode, Edge<ElsaFlowEdgeData>>
             nodes={nodes}
             edges={edges}
@@ -1331,8 +1850,6 @@ function WorkflowStudioCanvasInner({
             elevateNodesOnSelect={false}
             minZoom={0.15}
             maxZoom={2}
-            fitView
-            fitViewOptions={{ padding: 0.14 }}
             deleteKeyCode={draft.isReadonly ? null : ['Backspace', 'Delete']}
             proOptions={{ hideAttribution: true }}
           >
@@ -1348,91 +1865,93 @@ function WorkflowStudioCanvasInner({
         </div>
 
         {/* Right: 3-Tab Studio Inspector (Desktop) */}
-        <aside className="hidden h-full min-h-0 flex-col overflow-hidden border-l border-border bg-card lg:flex">
-          <Tabs
-            value={inspectorTab}
-            onValueChange={(v) => setInspectorTab(v as typeof inspectorTab)}
-            className="flex h-full min-h-0 flex-col overflow-hidden"
-          >
-            <div className="shrink-0 border-b border-border/70 px-3 pt-2.5 pb-2">
-              <TabsList className="grid w-full grid-cols-3">
-                <TabsTrigger value="activity" className="text-[11px]">
-                  Activity
-                </TabsTrigger>
-                <TabsTrigger value="variables" className="text-[11px]">
-                  Variables ({draft.variables.length})
-                </TabsTrigger>
-                <TabsTrigger value="settings" className="text-[11px]">
-                  Settings
-                </TabsTrigger>
-              </TabsList>
-            </div>
-
-            <TabsContent
-              value="activity"
-              className="mt-0 flex min-h-0 flex-1 flex-col overflow-hidden data-[state=inactive]:hidden"
+        {studioRightPanelOpen ? (
+          <aside className="hidden h-full min-h-0 flex-col overflow-hidden border-l border-border bg-card lg:flex">
+            <Tabs
+              value={inspectorTab}
+              onValueChange={(v) => setInspectorTab(v as typeof inspectorTab)}
+              className="flex h-full min-h-0 flex-col overflow-hidden"
             >
-              {selectedActivity ? (
-                <ActivityPropertyForm
-                  activity={selectedActivity}
-                  descriptor={descriptorsMap.get(selectedActivity.type)}
+              <div className="shrink-0 border-b border-border/70 px-3 pt-2.5 pb-2">
+                <TabsList className="grid w-full grid-cols-3">
+                  <TabsTrigger value="activity" className="text-[11px]">
+                    Activity
+                  </TabsTrigger>
+                  <TabsTrigger value="variables" className="text-[11px]">
+                    Variables ({draft.variables.length})
+                  </TabsTrigger>
+                  <TabsTrigger value="settings" className="text-[11px]">
+                    Settings
+                  </TabsTrigger>
+                </TabsList>
+              </div>
+
+              <TabsContent
+                value="activity"
+                className="mt-0 flex min-h-0 flex-1 flex-col overflow-hidden data-[state=inactive]:hidden"
+              >
+                {selectedActivity ? (
+                  <ActivityPropertyForm
+                    activity={selectedActivity}
+                    descriptor={descriptorsMap.get(selectedActivity.type)}
+                    variables={draft.variables}
+                    expressionDescriptors={expressionDescriptorsQuery.data?.items ?? []}
+                    commitStrategies={actCommitStrategiesQuery.data?.items ?? []}
+                    logPersistenceStrategies={logPersistenceQuery.data?.items ?? []}
+                    readOnly={draft.isReadonly}
+                    onChange={updateSelectedActivity}
+                    onClone={() => handleCloneNode(selectedActivity.id)}
+                  />
+                ) : (
+                  <div className="flex flex-1 flex-col items-center justify-center p-6 text-center">
+                    <p className="text-xs font-medium text-foreground">No activity selected</p>
+                    <p className="mt-1 text-[11px] text-muted-foreground">
+                      Click any node or container on the canvas to configure its properties,
+                      expression syntax, and variable bindings.
+                    </p>
+                  </div>
+                )}
+              </TabsContent>
+
+              <TabsContent
+                value="variables"
+                className="mt-0 flex min-h-0 flex-1 flex-col overflow-hidden data-[state=inactive]:hidden"
+              >
+                <WorkflowVariablesPanel
                   variables={draft.variables}
-                  expressionDescriptors={expressionDescriptorsQuery.data?.items ?? []}
-                  commitStrategies={actCommitStrategiesQuery.data?.items ?? []}
-                  logPersistenceStrategies={logPersistenceQuery.data?.items ?? []}
+                  activities={draft.activities}
+                  variableTypes={variableTypesQuery.data?.items ?? []}
+                  storageDrivers={storageDriversQuery.data?.items ?? []}
                   readOnly={draft.isReadonly}
-                  onChange={updateSelectedActivity}
-                  onClone={() => handleCloneNode(selectedActivity.id)}
+                  onChange={handleVariablesChange}
                 />
-              ) : (
-                <div className="flex flex-1 flex-col items-center justify-center p-6 text-center">
-                  <p className="text-xs font-medium text-foreground">No activity selected</p>
-                  <p className="mt-1 text-[11px] text-muted-foreground">
-                    Click any node or container on the canvas to configure its properties,
-                    expression syntax, and variable bindings.
-                  </p>
-                </div>
-              )}
-            </TabsContent>
+              </TabsContent>
 
-            <TabsContent
-              value="variables"
-              className="mt-0 flex min-h-0 flex-1 flex-col overflow-hidden data-[state=inactive]:hidden"
-            >
-              <WorkflowVariablesPanel
-                variables={draft.variables}
-                activities={draft.activities}
-                variableTypes={variableTypesQuery.data?.items ?? []}
-                storageDrivers={storageDriversQuery.data?.items ?? []}
-                readOnly={draft.isReadonly}
-                onChange={handleVariablesChange}
-              />
-            </TabsContent>
-
-            <TabsContent
-              value="settings"
-              className="mt-0 flex min-h-0 flex-1 flex-col overflow-hidden data-[state=inactive]:hidden"
-            >
-              <WorkflowSettingsPanel
-                draft={draft}
-                activationStrategies={activationStrategiesQuery.data?.items ?? []}
-                incidentStrategies={incidentStrategiesQuery.data?.items ?? []}
-                commitStrategies={wfCommitStrategiesQuery.data?.items ?? []}
-                allLabels={labelsListQuery.data?.items ?? []}
-                versions={sortedVersions}
-                readOnly={draft.isReadonly}
-                onUpdateDraft={(patch) => setDraft((prev) => ({ ...prev, ...patch }))}
-                onSelectVersion={switchVersion}
-                onRevertVersion={(version) =>
-                  revertMut.mutate({ definitionId: draft.definitionId, version })
-                }
-                onDeleteVersion={(version) => setDeleteVersionTarget(version)}
-                isReverting={revertMut.isPending}
-                isDeletingVersion={deleteVersionMut.isPending}
-              />
-            </TabsContent>
-          </Tabs>
-        </aside>
+              <TabsContent
+                value="settings"
+                className="mt-0 flex min-h-0 flex-1 flex-col overflow-hidden data-[state=inactive]:hidden"
+              >
+                <WorkflowSettingsPanel
+                  draft={draft}
+                  activationStrategies={activationStrategiesQuery.data?.items ?? []}
+                  incidentStrategies={incidentStrategiesQuery.data?.items ?? []}
+                  commitStrategies={wfCommitStrategiesQuery.data?.items ?? []}
+                  allLabels={labelsListQuery.data?.items ?? []}
+                  versions={sortedVersions}
+                  readOnly={draft.isReadonly}
+                  onUpdateDraft={(patch) => setDraft((prev) => ({ ...prev, ...patch }))}
+                  onSelectVersion={switchVersion}
+                  onRevertVersion={(version) =>
+                    revertMut.mutate({ definitionId: draft.definitionId, version })
+                  }
+                  onDeleteVersion={(version) => setDeleteVersionTarget(version)}
+                  isReverting={revertMut.isPending}
+                  isDeletingVersion={deleteVersionMut.isPending}
+                />
+              </TabsContent>
+            </Tabs>
+          </aside>
+        ) : null}
       </div>
 
       {/* Mobile Palette Sheet */}
@@ -1534,6 +2053,139 @@ function WorkflowStudioCanvasInner({
           </Tabs>
         </SheetContent>
       </Sheet>
+
+      {/* Unsaved Changes Exit Confirmation Dialog */}
+      <Dialog
+        open={blocker.status === 'blocked'}
+        onOpenChange={(open) => {
+          if (!open && blocker.status === 'blocked') {
+            blocker.reset?.();
+          }
+        }}
+      >
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <FileEdit className="size-4 text-warning" />
+              Unsaved Workflow Changes
+            </DialogTitle>
+            <DialogDescription>
+              You have unsaved edits in <strong className="text-foreground">{draft.name || draft.definitionId}</strong>.
+              Your changes are saved temporarily as a local browser draft so you can resume anytime, or
+              you can save them to the server before leaving.
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="rounded-lg border border-border/80 bg-muted/35 px-3 py-2.5 text-xs text-muted-foreground">
+            Choosing <strong className="text-foreground">Keep Local Draft &amp; Leave</strong> preserves
+            your edits independently per workflow (including New Workflow and existing definitions) in
+            temporary local storage.
+          </div>
+
+          <DialogFooter className="flex flex-col gap-2 sm:flex-row sm:justify-between">
+            <Button
+              type="button"
+              variant="ghost"
+              className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+              disabled={saveMut.isPending}
+              onClick={() => void handleBlockerDiscard()}
+            >
+              <Trash2 className="size-3.5" />
+              Discard Changes
+            </Button>
+
+            <div className="flex flex-wrap items-center justify-end gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                disabled={saveMut.isPending}
+                onClick={() => blocker.reset?.()}
+              >
+                Stay
+              </Button>
+              <Button
+                type="button"
+                variant="secondary"
+                disabled={saveMut.isPending}
+                onClick={() => void handleBlockerKeepLocal()}
+              >
+                <HardDrive className="size-3.5" />
+                Keep Local Draft &amp; Leave
+              </Button>
+              <Can I="update" a="Workflow">
+                <Button
+                  type="button"
+                  disabled={saveMut.isPending || draft.isReadonly}
+                  onClick={() => void handleBlockerSaveServer()}
+                >
+                  <CloudUpload className="size-3.5" />
+                  {saveMut.isPending ? 'Saving...' : 'Save to Server & Leave'}
+                </Button>
+              </Can>
+            </div>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Server Newer Version vs Local Draft Choice Dialog */}
+      <Dialog open={Boolean(serverConflict)} onOpenChange={() => undefined}>
+        <DialogContent className="max-w-lg" onEscapeKeyDown={(e) => e.preventDefault()}>
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <AlertTriangle className="size-4 text-warning" />
+              Newer Server Version Available
+            </DialogTitle>
+            <DialogDescription>
+              The server has a newer version of{' '}
+              <strong className="text-foreground">{serverConflict?.serverDraft.name}</strong> than
+              the local temporary draft saved in your browser. Choose which version to load in Studio.
+            </DialogDescription>
+          </DialogHeader>
+
+          {serverConflict ? (
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="space-y-1 rounded-xl border border-primary/40 bg-primary/5 p-3">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-semibold text-foreground">Server Latest</span>
+                  <Badge variant="info" className="font-mono text-[10px]">
+                    v{serverConflict.serverDraft.version}
+                  </Badge>
+                </div>
+                <p className="truncate text-xs text-foreground">{serverConflict.serverDraft.name}</p>
+                <p className="text-[11px] text-muted-foreground tabular">
+                  {flattenActivities(serverConflict.serverDraft.activities, descriptorsMap).length}{' '}
+                  nodes · {serverConflict.serverDraft.isPublished ? 'Published' : 'Draft'}
+                </p>
+              </div>
+
+              <div className="space-y-1 rounded-xl border border-border bg-muted/35 p-3">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-semibold text-foreground">Local Draft</span>
+                  <Badge variant="outline" className="font-mono text-[10px]">
+                    from v{serverConflict.localRecord.baseVersion}
+                  </Badge>
+                </div>
+                <p className="truncate text-xs text-foreground">{serverConflict.localRecord.name}</p>
+                <p className="text-[11px] text-muted-foreground tabular">
+                  {serverConflict.localRecord.nodeCount} nodes · saved{' '}
+                  {formatDate(serverConflict.localRecord.savedAt, language)}
+                </p>
+              </div>
+            </div>
+          ) : null}
+
+          <DialogFooter className="gap-2">
+            <Button type="button" variant="outline" onClick={() => void handleKeepLocalConflictDraft()}>
+              <HardDrive className="size-3.5" />
+              Keep Editing Local Draft
+            </Button>
+            <Button type="button" onClick={() => void handleLoadNewServerVersion()}>
+              <RefreshCw className="size-3.5" />
+              Render New Server Version (v{serverConflict?.serverDraft.version})
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       {/* JSON Schema Modal */}
       <Dialog open={jsonModalOpen} onOpenChange={setJsonModalOpen}>
