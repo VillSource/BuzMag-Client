@@ -1,9 +1,8 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { Can } from '@casl/react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { type ColumnDef, type GroupingState } from '@tanstack/react-table';
 import { Lock, LockOpen, Pencil, Plus, Power, Trash2 } from 'lucide-react';
-import { toast } from 'sonner';
 import { activateCostCenterMutationOptions } from '@/core/api/generated/hooks/costCenters/useActivateCostCenter';
 import { blockCostCenterPostingMutationOptions } from '@/core/api/generated/hooks/costCenters/useBlockCostCenterPosting';
 import { createCostCenterMutationOptions } from '@/core/api/generated/hooks/costCenters/useCreateCostCenter';
@@ -17,43 +16,48 @@ import { updateCostCenterMutationOptions } from '@/core/api/generated/hooks/cost
 import { searchLegalEntitiesQueryOptions } from '@/core/api/generated/hooks/legalEntities/useSearchLegalEntities';
 import { searchOrganizationUnitsQueryOptions } from '@/core/api/generated/hooks/organizationUnits/useSearchOrganizationUnits';
 import { getPositionLookupsQueryOptions } from '@/core/api/generated/hooks/positions/useGetPositionLookups';
+import type { CostCenterDetailResponse } from '@/core/api/generated/types/CostCenterDetailResponse';
 import type { CostCenterFunctionTypeResponse } from '@/core/api/generated/types/CostCenterFunctionTypeResponse';
 import type { CostCenterSummaryResponse } from '@/core/api/generated/types/CostCenterSummaryResponse';
 import { createCostCenterBodySchema } from '@/core/api/generated/zod/costCenters/createCostCenterSchema';
 import { updateCostCenterBodySchema } from '@/core/api/generated/zod/costCenters/updateCostCenterSchema';
 import { Badge } from '@/core/components/ui/badge';
 import { Button } from '@/core/components/ui/button';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/core/components/ui/dialog';
-import { Input } from '@/core/components/ui/input';
 import { PageHeader, PageShell, Panel, StatusPill } from '@/core/components/ui/page-kit';
 import { Select } from '@/core/components/ui/select';
-import { Switch } from '@/core/components/ui/switch';
-import { Textarea } from '@/core/components/ui/textarea';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/core/components/ui/tooltip';
 import type { WorkspacePageProps } from '@/core/registries/page-registry';
-import { clampGridPageSize, OrgDataTable, type DataGridFilter } from '@/modules/organization/components/org-data-table';
+import {
+  orgActionsColumn,
+  orgCodeColumn,
+  OrgDeleteDialog,
+  OrgFormDialog,
+  OrgHeaderMeta,
+  orgNameColumn,
+  OrgSwitchField,
+  OrgTextareaField,
+  OrgTextField,
+} from '@/modules/organization/components/org-crud-ui';
+import {
+  clampGridPageSize,
+  OrgDataTable,
+  type DataGridFilter,
+} from '@/modules/organization/components/org-data-table';
 import {
   collectDescendantIds,
-  ConfirmActionDialog,
   emptyToNull,
   FormField,
   OrgCopyLinkButton,
-  OrgDraftStatusBar,
   validateWithZod,
 } from '@/modules/organization/components/org-form-helpers';
 import { useOrgAutoDraft } from '@/modules/organization/hooks/use-org-draft-form';
+import { useOrgFormDialog } from '@/modules/organization/hooks/use-org-form-dialog';
 import { useOrgModulePage } from '@/modules/organization/hooks/use-org-module-state';
 import {
-  scopedQueryOptions,
-  useOrgInvalidate,
-} from '@/modules/organization/hooks/use-org-query';
+  orgCrudMessages,
+  useOrgMutationHandlers,
+} from '@/modules/organization/hooks/use-org-mutation-handlers';
+import { scopedQueryOptions } from '@/modules/organization/hooks/use-org-query';
 
 interface CostCenterFormState {
   legalEntityRefId: string;
@@ -87,8 +91,50 @@ const EMPTY_ITEMS: CostCenterSummaryResponse[] = [];
 const EMPTY_FUNCTION_TYPES: CostCenterFunctionTypeResponse[] = [];
 const EMPTY_GROUPING: GroupingState = [];
 
+const CASL_SUBJECT = 'CostCenter';
+const API_PREFIX = '/api/v1/organizations/cost-centers';
+const UPDATE_REQUIRED = ['code', 'name', 'intlName', 'functionType'] as const;
+const CREATE_REQUIRED = ['legalEntityRefId', ...UPDATE_REQUIRED] as const;
+
+const messages = {
+  ...orgCrudMessages('Cost center'),
+  block: { success: 'Posting blocked', failure: 'Failed to block posting' },
+  unblock: { success: 'Posting unblocked', failure: 'Failed to unblock posting' },
+};
+
+function summaryToFormState(item: CostCenterSummaryResponse): CostCenterFormState {
+  return {
+    legalEntityRefId: item.legalEntityRefId,
+    code: item.code,
+    name: item.name,
+    intlName: item.intlName,
+    functionType: item.functionType,
+    parentRefId: item.parentRefId ?? '',
+    orgUnitRefId: item.orgUnitRefId ?? '',
+    responsibleRefId: item.responsibleRefId ?? '',
+    description: '',
+    isActive: item.isActive,
+    isPostingBlocked: item.isPostingBlocked,
+  };
+}
+
+function detailToFormState(detail: CostCenterDetailResponse): CostCenterFormState {
+  return {
+    legalEntityRefId: detail.legalEntityRefId,
+    code: detail.code,
+    name: detail.name,
+    intlName: detail.intlName,
+    functionType: detail.functionType.key,
+    parentRefId: detail.parent?.refId ?? '',
+    orgUnitRefId: detail.orgUnitRefId ?? '',
+    responsibleRefId: detail.responsibleRefId ?? '',
+    description: detail.description ?? '',
+    isActive: detail.isActive,
+    isPostingBlocked: detail.isPostingBlocked,
+  };
+}
+
 export default function CostCentersPage({ module, menu, sectionId, search }: WorkspacePageProps) {
-  const invalidate = useOrgInvalidate();
   const {
     scope,
     eyebrow,
@@ -96,26 +142,48 @@ export default function CostCentersPage({ module, menu, sectionId, search }: Wor
     copyDeepLink,
     updateSearch,
     applyFilterPatch,
+    toGridPagination,
     pageNumber,
-    setPageNumber,
     pageSize,
-    setPageSize,
     keyword,
     setKeyword,
   } = useOrgModulePage({ module, menu, sectionId, search, defaultPageSize: 20 });
+  const mutationHandlers = useOrgMutationHandlers(API_PREFIX);
 
   const legalEntityFilter = search.legalEntityRefId ?? '';
   const functionFilter = search.functionType ?? '';
   const groupBy: 'none' | 'legalEntityName' | 'functionType' =
-    search.group === 'legalEntityName' || search.group === 'functionType'
-      ? search.group
-      : 'none';
+    search.group === 'legalEntityName' || search.group === 'functionType' ? search.group : 'none';
 
-  const [dialogOpen, setDialogOpen] = useState(false);
-  const [editingRefId, setEditingRefId] = useState<string | null>(null);
-  const [form, setForm] = useState<CostCenterFormState>(INITIAL_FORM);
-  const [errors, setErrors] = useState<Record<string, string>>({});
   const [deleteTarget, setDeleteTarget] = useState<CostCenterSummaryResponse | null>(null);
+  const linkPrefillRef = useRef<{ legalEntityRefId: string } | null>(null);
+
+  const functionTypesQuery = useQuery(
+    scopedQueryOptions(scope, getCostCenterFunctionTypesQueryOptions()),
+  );
+
+  // Support deep link from Legal Entity -> Create Cost Center
+  const handleActionCreate = useCallback(
+    (setForm: React.Dispatch<React.SetStateAction<CostCenterFormState>>) => {
+      if (search.legalEntityRefId) {
+        linkPrefillRef.current = { legalEntityRefId: search.legalEntityRefId };
+      }
+      setForm({
+        ...INITIAL_FORM,
+        legalEntityRefId: search.legalEntityRefId ?? '',
+        functionType: functionTypesQuery.data?.[0]?.key ?? '',
+      });
+    },
+    [search.legalEntityRefId, functionTypesQuery.data],
+  );
+
+  const dialog = useOrgFormDialog({
+    initialForm: INITIAL_FORM,
+    action: search.action,
+    updateSearch,
+    onActionCreate: handleActionCreate,
+  });
+  const { form, setField, editingRefId, isEditing, openEdit } = dialog;
 
   const listQuery = useQuery(
     scopedQueryOptions(
@@ -134,10 +202,6 @@ export default function CostCentersPage({ module, menu, sectionId, search }: Wor
 
   const legalEntitiesQuery = useQuery(
     scopedQueryOptions(scope, searchLegalEntitiesQueryOptions({ query: { PageSize: 100 } })),
-  );
-
-  const functionTypesQuery = useQuery(
-    scopedQueryOptions(scope, getCostCenterFunctionTypesQueryOptions()),
   );
 
   const orgUnitsQuery = useQuery(
@@ -167,11 +231,8 @@ export default function CostCentersPage({ module, menu, sectionId, search }: Wor
   );
 
   const editDetailQuery = useQuery({
-    ...scopedQueryOptions(
-      scope,
-      getCostCenterQueryOptions({ path: { refId: editingRefId ?? '' } }),
-    ),
-    enabled: Boolean(editingRefId && dialogOpen),
+    ...scopedQueryOptions(scope, getCostCenterQueryOptions({ path: { refId: editingRefId ?? '' } })),
+    enabled: Boolean(editingRefId && dialog.dialogOpen),
   });
 
   const parentCandidatesQuery = useQuery({
@@ -184,41 +245,31 @@ export default function CostCentersPage({ module, menu, sectionId, search }: Wor
         },
       }),
     ),
-    enabled: Boolean(dialogOpen && form.legalEntityRefId),
+    enabled: Boolean(dialog.dialogOpen && form.legalEntityRefId),
   });
 
   const serverEditValues = useMemo<CostCenterFormState | null>(() => {
-    const d = editDetailQuery.data;
-    if (!editingRefId || !d || d.refId !== editingRefId) return null;
-    return {
-      legalEntityRefId: d.legalEntityRefId,
-      code: d.code,
-      name: d.name,
-      intlName: d.intlName,
-      functionType: d.functionType.key,
-      parentRefId: d.parent?.refId ?? '',
-      orgUnitRefId: d.orgUnitRefId ?? '',
-      responsibleRefId: d.responsibleRefId ?? '',
-      description: d.description ?? '',
-      isActive: d.isActive,
-      isPostingBlocked: d.isPostingBlocked,
-    };
+    const detail = editDetailQuery.data;
+    if (!editingRefId || !detail || detail.refId !== editingRefId) return null;
+    return detailToFormState(detail);
   }, [editingRefId, editDetailQuery.data]);
 
-  const linkPrefillRef = useRef<{ legalEntityRefId: string } | null>(null);
-  const setFormFromDraft = useCallback((next: CostCenterFormState) => {
-    const prefill = linkPrefillRef.current;
-    if (prefill) {
-      linkPrefillRef.current = null;
-      setForm({ ...next, legalEntityRefId: prefill.legalEntityRefId });
-      return;
-    }
-    setForm(next);
-  }, []);
+  const setFormFromDraft = useCallback(
+    (next: CostCenterFormState) => {
+      const prefill = linkPrefillRef.current;
+      if (prefill) {
+        linkPrefillRef.current = null;
+        dialog.setForm({ ...next, legalEntityRefId: prefill.legalEntityRefId });
+        return;
+      }
+      dialog.setForm(next);
+    },
+    [dialog.setForm],
+  );
 
   const draft = useOrgAutoDraft<CostCenterFormState>({
     draftKey: 'cost-center',
-    open: dialogOpen,
+    open: dialog.dialogOpen,
     editingRefId,
     values: form,
     setValues: setFormFromDraft,
@@ -227,164 +278,69 @@ export default function CostCentersPage({ module, menu, sectionId, search }: Wor
     toastDescription: 'Unsaved cost center draft restored from IndexedDB.',
   });
 
-  // Support deep link from Legal Entity -> Create Cost Center
-  useEffect(() => {
-    if (search.action !== 'create') return;
-    if (search.legalEntityRefId) {
-      linkPrefillRef.current = { legalEntityRefId: search.legalEntityRefId };
-    }
-    setEditingRefId(null);
-    setForm({
-      ...INITIAL_FORM,
-      legalEntityRefId: search.legalEntityRefId ?? '',
-      functionType: functionTypesQuery.data?.[0]?.key ?? '',
-    });
-    setErrors({});
-    setDialogOpen(true);
-    updateSearch({ action: undefined }, true);
-  }, [search.action, search.legalEntityRefId, functionTypesQuery.data, updateSearch]);
+  const finishSave = () => {
+    draft.clearAfterSubmit();
+    dialog.closeDialog();
+  };
 
   const createMutation = useMutation({
     ...createCostCenterMutationOptions(),
-    onSuccess: () => {
-      toast.success('Cost center created');
-      draft.clearAfterSubmit();
-      setDialogOpen(false);
-      void invalidate('/api/v1/organizations/cost-centers');
-    },
-    onError: (err) => toast.error(err instanceof Error ? err.message : 'Failed to create'),
+    ...mutationHandlers(messages.create, finishSave),
   });
-
   const updateMutation = useMutation({
     ...updateCostCenterMutationOptions(),
-    onSuccess: () => {
-      toast.success('Cost center updated');
-      draft.clearAfterSubmit();
-      setDialogOpen(false);
-      void invalidate('/api/v1/organizations/cost-centers');
-    },
-    onError: (err) => toast.error(err instanceof Error ? err.message : 'Failed to update'),
+    ...mutationHandlers(messages.update, finishSave),
   });
-
   const deleteMutation = useMutation({
     ...deleteCostCenterMutationOptions(),
-    onSuccess: () => {
-      toast.success('Cost center deleted');
-      setDeleteTarget(null);
-      void invalidate('/api/v1/organizations/cost-centers');
-    },
-    onError: (err) => toast.error(err instanceof Error ? err.message : 'Failed to delete'),
+    ...mutationHandlers(messages.remove, () => setDeleteTarget(null)),
   });
-
   const activateMutation = useMutation({
     ...activateCostCenterMutationOptions(),
-    onSuccess: () => {
-      toast.success('Cost center activated');
-      void invalidate('/api/v1/organizations/cost-centers');
-    },
+    ...mutationHandlers(messages.activate),
   });
-
   const deactivateMutation = useMutation({
     ...deactivateCostCenterMutationOptions(),
-    onSuccess: () => {
-      toast.success('Cost center deactivated');
-      void invalidate('/api/v1/organizations/cost-centers');
-    },
+    ...mutationHandlers(messages.deactivate),
   });
-
   const blockMutation = useMutation({
     ...blockCostCenterPostingMutationOptions(),
-    onSuccess: () => {
-      toast.success('Posting blocked');
-      void invalidate('/api/v1/organizations/cost-centers');
-    },
+    ...mutationHandlers(messages.block),
   });
-
   const unblockMutation = useMutation({
     ...unblockCostCenterPostingMutationOptions(),
-    onSuccess: () => {
-      toast.success('Posting unblocked');
-      void invalidate('/api/v1/organizations/cost-centers');
-    },
+    ...mutationHandlers(messages.unblock),
   });
 
-  const openCreate = () => {
-    if (editingRefId !== null) {
-      setEditingRefId(null);
-      setForm(INITIAL_FORM);
-    }
-    setErrors({});
-    setDialogOpen(true);
-  };
+  const handleSubmit = (event: React.FormEvent) => {
+    event.preventDefault();
+    const common = {
+      code: form.code.trim(),
+      name: form.name.trim(),
+      intlName: form.intlName.trim(),
+      functionType: form.functionType,
+      parentRefId: emptyToNull(form.parentRefId),
+      orgUnitRefId: emptyToNull(form.orgUnitRefId),
+      responsibleRefId: emptyToNull(form.responsibleRefId),
+      description: emptyToNull(form.description),
+    };
 
-  const openEdit = (item: CostCenterSummaryResponse) => {
-    setEditingRefId(item.refId);
-    setForm({
-      legalEntityRefId: item.legalEntityRefId,
-      code: item.code,
-      name: item.name,
-      intlName: item.intlName,
-      functionType: item.functionType,
-      parentRefId: item.parentRefId ?? '',
-      orgUnitRefId: item.orgUnitRefId ?? '',
-      responsibleRefId: item.responsibleRefId ?? '',
-      description: '',
-      isActive: item.isActive,
-      isPostingBlocked: item.isPostingBlocked,
-    });
-    setErrors({});
-    setDialogOpen(true);
-  };
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
     if (editingRefId) {
-      const payload = {
-        code: form.code.trim(),
-        name: form.name.trim(),
-        intlName: form.intlName.trim(),
-        functionType: form.functionType,
-        parentRefId: emptyToNull(form.parentRefId),
-        orgUnitRefId: emptyToNull(form.orgUnitRefId),
-        responsibleRefId: emptyToNull(form.responsibleRefId),
-        description: emptyToNull(form.description),
-      };
-      const res = validateWithZod(updateCostCenterBodySchema, payload, [
-        'code',
-        'name',
-        'intlName',
-        'functionType',
-      ]);
-      if (!res.success) {
-        setErrors(res.errors);
-        return;
-      }
+      const res = validateWithZod(updateCostCenterBodySchema, common, UPDATE_REQUIRED);
+      if (!res.success) return dialog.setErrors(res.errors);
       updateMutation.mutate({ path: { refId: editingRefId }, body: res.data });
     } else {
-      const payload = {
-        legalEntityRefId: form.legalEntityRefId,
-        code: form.code.trim(),
-        name: form.name.trim(),
-        intlName: form.intlName.trim(),
-        functionType: form.functionType,
-        parentRefId: emptyToNull(form.parentRefId),
-        orgUnitRefId: emptyToNull(form.orgUnitRefId),
-        responsibleRefId: emptyToNull(form.responsibleRefId),
-        description: emptyToNull(form.description),
-        isActive: form.isActive,
-        isPostingBlocked: form.isPostingBlocked,
-      };
-      const res = validateWithZod(createCostCenterBodySchema, payload, [
-        'legalEntityRefId',
-        'code',
-        'name',
-        'intlName',
-        'functionType',
-      ]);
-      if (!res.success) {
-        setErrors(res.errors);
-        return;
-      }
+      const res = validateWithZod(
+        createCostCenterBodySchema,
+        {
+          ...common,
+          legalEntityRefId: form.legalEntityRefId,
+          isActive: form.isActive,
+          isPostingBlocked: form.isPostingBlocked,
+        },
+        CREATE_REQUIRED,
+      );
+      if (!res.success) return dialog.setErrors(res.errors);
       createMutation.mutate({ body: res.data });
     }
   };
@@ -418,23 +374,8 @@ export default function CostCentersPage({ module, menu, sectionId, search }: Wor
 
   const columns = useMemo<ColumnDef<CostCenterSummaryResponse, unknown>[]>(
     () => [
-      {
-        accessorKey: 'code',
-        header: 'Code',
-        cell: ({ row }) => (
-          <span className="font-mono text-xs font-semibold text-foreground">{row.original.code}</span>
-        ),
-      },
-      {
-        accessorKey: 'name',
-        header: 'Cost Center',
-        cell: ({ row }) => (
-          <div>
-            <div className="font-medium text-foreground">{row.original.name}</div>
-            <div className="text-xs text-muted-foreground">{row.original.intlName}</div>
-          </div>
-        ),
-      },
+      orgCodeColumn(),
+      orgNameColumn('Cost Center'),
       {
         accessorKey: 'legalEntityName',
         header: 'Legal Entity',
@@ -465,67 +406,65 @@ export default function CostCentersPage({ module, menu, sectionId, search }: Wor
         cell: ({ row }) => (
           <div className="flex items-center gap-1.5">
             <StatusPill status={row.original.isActive ? 'Active' : 'Inactive'} />
-            {row.original.isPostingBlocked ? (
-              <StatusPill status="Blocked" />
-            ) : null}
+            {row.original.isPostingBlocked ? <StatusPill status="Blocked" /> : null}
           </div>
         ),
       },
-      {
-        id: 'actions',
-        header: '',
-        enableSorting: false,
-        cell: ({ row }) => (
-          <div className="flex items-center justify-end gap-1" onClick={(e) => e.stopPropagation()}>
-            <Can I="update" a="CostCenter">
-              <Button variant="ghost" size="icon-sm" onClick={() => openEdit(row.original)} title="Edit">
-                <Pencil className="size-3.5" />
-              </Button>
-              <Button
-                variant="ghost"
-                size="icon-sm"
-                onClick={() =>
-                  row.original.isPostingBlocked
-                    ? unblockPosting({ path: { refId: row.original.refId } })
-                    : blockPosting({ path: { refId: row.original.refId } })
-                }
-                title={row.original.isPostingBlocked ? 'Unblock posting' : 'Block posting'}
-              >
-                {row.original.isPostingBlocked ? (
-                  <LockOpen className="size-3.5" />
-                ) : (
-                  <Lock className="size-3.5" />
-                )}
-              </Button>
-              <Button
-                variant="ghost"
-                size="icon-sm"
-                onClick={() =>
-                  row.original.isActive
-                    ? deactivateCostCenter({ path: { refId: row.original.refId } })
-                    : activateCostCenter({ path: { refId: row.original.refId } })
-                }
-                title={row.original.isActive ? 'Deactivate' : 'Activate'}
-              >
-                <Power className="size-3.5" />
-              </Button>
-            </Can>
-            <Can I="delete" a="CostCenter">
-              <Button
-                variant="ghost"
-                size="icon-sm"
-                className="text-destructive hover:text-destructive"
-                onClick={() => setDeleteTarget(row.original)}
-                title="Delete"
-              >
-                <Trash2 className="size-3.5" />
-              </Button>
-            </Can>
-          </div>
-        ),
-      },
+      orgActionsColumn((item) => (
+        <div className="flex items-center justify-end gap-1" onClick={(e) => e.stopPropagation()}>
+          <Can I="update" a={CASL_SUBJECT}>
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              onClick={() => openEdit(item.refId, summaryToFormState(item))}
+              title="Edit"
+            >
+              <Pencil className="size-3.5" />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              onClick={() =>
+                item.isPostingBlocked
+                  ? unblockPosting({ path: { refId: item.refId } })
+                  : blockPosting({ path: { refId: item.refId } })
+              }
+              title={item.isPostingBlocked ? 'Unblock posting' : 'Block posting'}
+            >
+              {item.isPostingBlocked ? (
+                <LockOpen className="size-3.5" />
+              ) : (
+                <Lock className="size-3.5" />
+              )}
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              onClick={() =>
+                item.isActive
+                  ? deactivateCostCenter({ path: { refId: item.refId } })
+                  : activateCostCenter({ path: { refId: item.refId } })
+              }
+              title={item.isActive ? 'Deactivate' : 'Activate'}
+            >
+              <Power className="size-3.5" />
+            </Button>
+          </Can>
+          <Can I="delete" a={CASL_SUBJECT}>
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              className="text-destructive hover:text-destructive"
+              onClick={() => setDeleteTarget(item)}
+              title="Delete"
+            >
+              <Trash2 className="size-3.5" />
+            </Button>
+          </Can>
+        </div>
+      )),
     ],
-    [activateCostCenter, blockPosting, deactivateCostCenter, functionTypeMap, unblockPosting],
+    [activateCostCenter, blockPosting, deactivateCostCenter, functionTypeMap, openEdit, unblockPosting],
   );
 
   const tableFilters = useMemo<DataGridFilter[]>(
@@ -559,25 +498,17 @@ export default function CostCentersPage({ module, menu, sectionId, search }: Wor
         title={menu.title}
         description="Manage cost centers, posting controls, and grouping by legal entity or function type."
         meta={
-          <>
-            <Badge variant="outline" className="normal-case tracking-normal tabular">
-              {String(listQuery.data?.totalCount ?? items.length)} cost centers
-            </Badge>
-            <Badge variant="secondary" className="normal-case tracking-normal">
-              {sectionTitle}
-            </Badge>
-            {draft.hasCreateDraft ? (
-              <Badge variant="info" className="normal-case tracking-normal">
-                Saved draft
-              </Badge>
-            ) : null}
-          </>
+          <OrgHeaderMeta
+            countLabel={`${String(listQuery.data?.totalCount ?? items.length)} cost centers`}
+            sectionTitle={sectionTitle}
+            hasCreateDraft={draft.hasCreateDraft}
+          />
         }
         actions={
           <>
             <OrgCopyLinkButton onClick={copyDeepLink} />
-            <Can I="create" a="CostCenter">
-              <Button size="sm" onClick={openCreate}>
+            <Can I="create" a={CASL_SUBJECT}>
+              <Button size="sm" onClick={dialog.openCreate}>
                 <Plus className="size-3.5" />
                 New Cost Center
               </Button>
@@ -626,201 +557,160 @@ export default function CostCentersPage({ module, menu, sectionId, search }: Wor
           emptyIcon="Landmark"
           emptyTitle="No cost centers"
           emptyDescription="Create a cost center or adjust your legal entity / function filters."
-          pagination={{
-            pageNumber: Number(listQuery.data?.pageNumber ?? pageNumber),
-            pageSize: clampGridPageSize(Number(listQuery.data?.pageSize ?? pageSize)),
-            totalCount: Number(listQuery.data?.totalCount ?? 0),
-            totalPages: Number(listQuery.data?.totalPages ?? 1),
-            onPageChange: setPageNumber,
-            onPageSizeChange: (nextSize) => {
-              setPageSize(nextSize);
-              setPageNumber(1);
-            },
-          }}
+          pagination={toGridPagination(listQuery.data)}
           getRowId={(row) => row.refId}
         />
       </Panel>
 
-      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-        <DialogContent className="max-w-lg">
-          <DialogHeader>
-            <DialogTitle>{editingRefId ? 'Edit Cost Center' : 'Create Cost Center'}</DialogTitle>
-            <DialogDescription>
-              Assign legal entity, function type, and optional OU / responsible position.
-            </DialogDescription>
-          </DialogHeader>
+      <OrgFormDialog
+        open={dialog.dialogOpen}
+        onOpenChange={dialog.setDialogOpen}
+        title={isEditing ? 'Edit Cost Center' : 'Create Cost Center'}
+        description="Assign legal entity, function type, and optional OU / responsible position."
+        onSubmit={handleSubmit}
+        draft={draft}
+        isEditing={isEditing}
+        isSaving={createMutation.isPending || updateMutation.isPending}
+        isLoadingDetail={editDetailQuery.isLoading}
+      >
+        <FormField label="Legal Entity" required error={dialog.errors.legalEntityRefId}>
+          <Select
+            value={form.legalEntityRefId}
+            disabled={isEditing}
+            onChange={(e) =>
+              dialog.setForm((f) => ({
+                ...f,
+                legalEntityRefId: e.target.value,
+                parentRefId: '',
+                orgUnitRefId: '',
+                responsibleRefId: '',
+              }))
+            }
+          >
+            <option value="">Select legal entity…</option>
+            {legalEntities.map((le) => (
+              <option key={le.refId} value={le.refId}>
+                {le.code} · {le.legalName}
+              </option>
+            ))}
+          </Select>
+        </FormField>
 
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <FormField label="Legal Entity" required error={errors.legalEntityRefId}>
-              <Select
-                value={form.legalEntityRefId}
-                disabled={Boolean(editingRefId)}
-                onChange={(e) =>
-                  setForm((f) => ({
-                    ...f,
-                    legalEntityRefId: e.target.value,
-                    parentRefId: '',
-                    orgUnitRefId: '',
-                    responsibleRefId: '',
-                  }))
-                }
-              >
-                <option value="">Select legal entity…</option>
-                {legalEntities.map((le) => (
-                  <option key={le.refId} value={le.refId}>
-                    {le.code} · {le.legalName}
-                  </option>
-                ))}
-              </Select>
-            </FormField>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <OrgTextField
+            label="Code"
+            required
+            error={dialog.errors.code}
+            value={form.code}
+            onChange={(value) => setField('code', value)}
+            placeholder="CC-FIN-01"
+          />
+          <FormField label="Function Type" required error={dialog.errors.functionType}>
+            <Select
+              value={form.functionType}
+              onChange={(e) => setField('functionType', e.target.value)}
+            >
+              <option value="">Select function…</option>
+              {functionTypes.map((ft) => (
+                <option key={ft.key} value={ft.key}>
+                  {ft.displayName}
+                </option>
+              ))}
+            </Select>
+          </FormField>
+        </div>
 
-            <div className="grid gap-3 sm:grid-cols-2">
-              <FormField label="Code" required error={errors.code}>
-                <Input
-                  value={form.code}
-                  onChange={(e) => setForm((f) => ({ ...f, code: e.target.value }))}
-                  placeholder="CC-FIN-01"
-                />
-              </FormField>
-              <FormField label="Function Type" required error={errors.functionType}>
-                <Select
-                  value={form.functionType}
-                  onChange={(e) => setForm((f) => ({ ...f, functionType: e.target.value }))}
-                >
-                  <option value="">Select function…</option>
-                  {functionTypes.map((ft) => (
-                    <option key={ft.key} value={ft.key}>
-                      {ft.displayName}
-                    </option>
-                  ))}
-                </Select>
-              </FormField>
-            </div>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <OrgTextField
+            label="Name"
+            required
+            error={dialog.errors.name}
+            value={form.name}
+            onChange={(value) => setField('name', value)}
+          />
+          <OrgTextField
+            label="International Name"
+            required
+            error={dialog.errors.intlName}
+            value={form.intlName}
+            onChange={(value) => setField('intlName', value)}
+          />
+        </div>
 
-            <div className="grid gap-3 sm:grid-cols-2">
-              <FormField label="Name" required error={errors.name}>
-                <Input
-                  value={form.name}
-                  onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
-                />
-              </FormField>
-              <FormField label="International Name" required error={errors.intlName}>
-                <Input
-                  value={form.intlName}
-                  onChange={(e) => setForm((f) => ({ ...f, intlName: e.target.value }))}
-                />
-              </FormField>
-            </div>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <FormField label="Parent Cost Center" error={dialog.errors.parentRefId}>
+            <Select
+              value={form.parentRefId}
+              onChange={(e) => setField('parentRefId', e.target.value)}
+            >
+              <option value="">None (Root)</option>
+              {sameEntityCostCenters.map((cc) => (
+                <option key={cc.refId} value={cc.refId}>
+                  {cc.code} · {cc.name}
+                </option>
+              ))}
+            </Select>
+          </FormField>
+          <FormField label="Organization Unit" error={dialog.errors.orgUnitRefId}>
+            <Select
+              value={form.orgUnitRefId}
+              onChange={(e) => setField('orgUnitRefId', e.target.value)}
+            >
+              <option value="">None</option>
+              {(orgUnitsQuery.data?.items ?? []).map((ou) => (
+                <option key={ou.refId} value={ou.refId}>
+                  {ou.code} · {ou.name}
+                </option>
+              ))}
+            </Select>
+          </FormField>
+        </div>
 
-            <div className="grid gap-3 sm:grid-cols-2">
-              <FormField label="Parent Cost Center" error={errors.parentRefId}>
-                <Select
-                  value={form.parentRefId}
-                  onChange={(e) => setForm((f) => ({ ...f, parentRefId: e.target.value }))}
-                >
-                  <option value="">None (Root)</option>
-                  {sameEntityCostCenters.map((cc) => (
-                    <option key={cc.refId} value={cc.refId}>
-                      {cc.code} · {cc.name}
-                    </option>
-                  ))}
-                </Select>
-              </FormField>
-              <FormField label="Organization Unit" error={errors.orgUnitRefId}>
-                <Select
-                  value={form.orgUnitRefId}
-                  onChange={(e) => setForm((f) => ({ ...f, orgUnitRefId: e.target.value }))}
-                >
-                  <option value="">None</option>
-                  {(orgUnitsQuery.data?.items ?? []).map((ou) => (
-                    <option key={ou.refId} value={ou.refId}>
-                      {ou.code} · {ou.name}
-                    </option>
-                  ))}
-                </Select>
-              </FormField>
-            </div>
+        <FormField label="Responsible Position" error={dialog.errors.responsibleRefId}>
+          <Select
+            value={form.responsibleRefId}
+            onChange={(e) => setField('responsibleRefId', e.target.value)}
+          >
+            <option value="">None</option>
+            {(positionsQuery.data ?? []).map((pos) => (
+              <option key={pos.refId} value={pos.refId}>
+                {pos.code} · {pos.title}
+              </option>
+            ))}
+          </Select>
+        </FormField>
 
-            <FormField label="Responsible Position" error={errors.responsibleRefId}>
-              <Select
-                value={form.responsibleRefId}
-                onChange={(e) => setForm((f) => ({ ...f, responsibleRefId: e.target.value }))}
-              >
-                <option value="">None</option>
-                {(positionsQuery.data ?? []).map((pos) => (
-                  <option key={pos.refId} value={pos.refId}>
-                    {pos.code} · {pos.title}
-                  </option>
-                ))}
-              </Select>
-            </FormField>
+        <OrgTextareaField
+          label="Description"
+          rows={2}
+          error={dialog.errors.description}
+          value={form.description}
+          onChange={(value) => setField('description', value)}
+        />
 
-            <FormField label="Description" error={errors.description}>
-              <Textarea
-                rows={2}
-                value={form.description}
-                onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
-              />
-            </FormField>
+        {!isEditing ? (
+          <div className="grid gap-2 sm:grid-cols-2">
+            <OrgSwitchField
+              label="Active"
+              checked={form.isActive}
+              onCheckedChange={(checked) => setField('isActive', checked)}
+            />
+            <OrgSwitchField
+              label="Block Posting"
+              checked={form.isPostingBlocked}
+              onCheckedChange={(checked) => setField('isPostingBlocked', checked)}
+            />
+          </div>
+        ) : null}
+      </OrgFormDialog>
 
-            {!editingRefId ? (
-              <div className="grid gap-2 sm:grid-cols-2">
-                <div className="flex items-center justify-between rounded-lg border border-border/70 px-3 py-2">
-                  <span className="text-xs font-medium">Active</span>
-                  <Switch
-                    checked={form.isActive}
-                    onCheckedChange={(checked) => setForm((f) => ({ ...f, isActive: checked }))}
-                  />
-                </div>
-                <div className="flex items-center justify-between rounded-lg border border-border/70 px-3 py-2">
-                  <span className="text-xs font-medium">Block Posting</span>
-                  <Switch
-                    checked={form.isPostingBlocked}
-                    onCheckedChange={(checked) =>
-                      setForm((f) => ({ ...f, isPostingBlocked: checked }))
-                    }
-                  />
-                </div>
-              </div>
-            ) : null}
-
-            <OrgDraftStatusBar draft={draft} />
-
-            <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => setDialogOpen(false)}>
-                Cancel
-              </Button>
-              <Button
-                type="submit"
-                disabled={
-                  createMutation.isPending ||
-                  updateMutation.isPending ||
-                  (Boolean(editingRefId) && editDetailQuery.isLoading)
-                }
-              >
-                {createMutation.isPending || updateMutation.isPending
-                  ? 'Saving…'
-                  : editingRefId
-                    ? 'Save Changes'
-                    : 'Create'}
-              </Button>
-            </DialogFooter>
-          </form>
-        </DialogContent>
-      </Dialog>
-
-      <ConfirmActionDialog
-        open={Boolean(deleteTarget)}
-        onOpenChange={(open) => !open && setDeleteTarget(null)}
-        title="Delete Cost Center"
-        description={`Delete "${deleteTarget?.name ?? ''}" (${deleteTarget?.code ?? ''})?`}
-        confirmLabel="Delete"
-        destructive
+      <OrgDeleteDialog
+        target={deleteTarget}
+        entityLabel="Cost Center"
         isPending={deleteMutation.isPending}
+        onClose={() => setDeleteTarget(null)}
         onConfirm={() => {
-          if (deleteTarget) {
-            deleteMutation.mutate({ path: { refId: deleteTarget.refId } });
-          }
+          if (deleteTarget) deleteMutation.mutate({ path: { refId: deleteTarget.refId } });
         }}
       />
     </PageShell>
