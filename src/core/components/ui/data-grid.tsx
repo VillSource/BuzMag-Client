@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   flexRender,
   getCoreRowModel,
@@ -31,6 +31,7 @@ import {
   ChevronsRight,
   ChevronsUpDown,
   Columns3,
+  MoreHorizontal,
   RefreshCw,
   RotateCcw,
   Search,
@@ -130,6 +131,7 @@ export interface DataGridProps<TData> {
   filters?: DataGridFilter[];
   toolbarEnd?: ReactNode;
   enableColumnVisibility?: boolean;
+  floatingActions?: boolean;
   onRowClick?: (row: TData) => void;
   getRowId?: (row: TData, index: number) => string;
 }
@@ -148,7 +150,13 @@ const COMPACT_GROUPED_COL_WIDTHS: Record<string, number> = {
   actions: 168,
 };
 
-function getGroupedColumnWidth<TData>(column: Column<TData, unknown>): string | undefined {
+function getGroupedColumnWidth<TData>(
+  column: Column<TData, unknown>,
+  floatingActions = false,
+): string | undefined {
+  if (floatingActions && column.id === 'actions') {
+    return '0px';
+  }
   if (typeof column.columnDef.size === 'number') {
     return `${column.columnDef.size}px`;
   }
@@ -171,9 +179,77 @@ function buildPageWindow(current: number, total: number): Array<number | 'ellips
   return pages;
 }
 
+function MobileActionMenu({ children }: { children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+
+    const handlePointerDown = (event: PointerEvent) => {
+      if (!containerRef.current?.contains(event.target as Node)) {
+        setOpen(false);
+      }
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setOpen(false);
+      }
+    };
+
+    document.addEventListener('pointerdown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [open]);
+
+  return (
+    <div
+      ref={containerRef}
+      onClick={(e) => e.stopPropagation()}
+      className="relative hidden shrink-0 has-[button,a,[role=button]]:block"
+    >
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon-sm"
+        aria-label="Row actions"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        onClick={() => setOpen((prev) => !prev)}
+        className="size-7 text-muted-foreground hover:text-foreground"
+      >
+        <MoreHorizontal className="size-4" />
+      </Button>
+
+      <div
+        role="menu"
+        onClickCapture={(e) => {
+          const target = e.target as HTMLElement | null;
+          if (target?.closest('button, a, [role="button"], [role="menuitem"]')) {
+            queueMicrotask(() => setOpen(false));
+          }
+        }}
+        className={cn(
+          'absolute right-0 top-full z-30 mt-1 min-w-48 rounded-lg border border-border bg-popover p-1 text-popover-foreground shadow-float animate-scale-in',
+          '[&>div]:flex [&>div]:flex-col [&>div]:items-stretch [&>div]:gap-0.5',
+          '[&_button]:h-auto [&_button]:w-full [&_button]:justify-start [&_button]:gap-2 [&_button]:rounded-md [&_button]:px-2 [&_button]:py-1.5 [&_button]:text-left [&_button]:text-sm [&_button]:font-normal',
+          '[&_button[title]:not(:has(>span:not(.hidden)))]:after:content-[attr(title)]',
+          open ? 'block' : 'hidden',
+        )}
+      >
+        {children}
+      </div>
+    </div>
+  );
+}
+
 function renderMobileCard<TData>(
   row: Row<TData>,
   onRowClick?: (row: TData) => void,
+  floatingActions = false,
 ) {
   const cells = row.getVisibleCells();
   const actionCell = cells.find((c) => c.column.id === 'actions');
@@ -208,9 +284,18 @@ function renderMobileCard<TData>(
             </div>
           ) : null}
         </div>
-        {statusCell ? (
-          <div className="shrink-0">
-            {flexRender(statusCell.column.columnDef.cell, statusCell.getContext())}
+        {statusCell || (actionCell && floatingActions) ? (
+          <div className="flex shrink-0 items-center gap-1.5">
+            {statusCell ? (
+              <div className="shrink-0">
+                {flexRender(statusCell.column.columnDef.cell, statusCell.getContext())}
+              </div>
+            ) : null}
+            {actionCell && floatingActions ? (
+              <MobileActionMenu>
+                {flexRender(actionCell.column.columnDef.cell, actionCell.getContext())}
+              </MobileActionMenu>
+            ) : null}
           </div>
         ) : null}
       </div>
@@ -234,7 +319,7 @@ function renderMobileCard<TData>(
         </div>
       ) : null}
 
-      {actionCell ? (
+      {actionCell && !floatingActions ? (
         <div
           className="mt-3 flex flex-wrap items-center justify-end gap-1 border-t border-border/50 pt-2"
           onClick={(e) => e.stopPropagation()}
@@ -275,6 +360,7 @@ export function DataGrid<TData>({
   filters = EMPTY_FILTERS,
   toolbarEnd,
   enableColumnVisibility = true,
+  floatingActions = false,
   onRowClick,
   getRowId,
 }: DataGridProps<TData>) {
@@ -702,7 +788,7 @@ export function DataGrid<TData>({
                   </button>
                 );
               }
-              return renderMobileCard(row, onRowClick);
+              return renderMobileCard(row, onRowClick, floatingActions);
             })}
           </div>
 
@@ -712,7 +798,7 @@ export function DataGrid<TData>({
               {isGrouped ? (
                 <colgroup>
                   {visibleLeafColumns.map((col) => {
-                    const width = getGroupedColumnWidth(col);
+                    const width = getGroupedColumnWidth(col, floatingActions);
                     return <col key={col.id} style={width ? { width } : undefined} />;
                   })}
                 </colgroup>
@@ -721,6 +807,9 @@ export function DataGrid<TData>({
                 {table.getHeaderGroups().map((headerGroup) => (
                   <TableRow key={headerGroup.id} className="hover:bg-transparent">
                     {headerGroup.headers.map((header) => {
+                      if (floatingActions && header.column.id === 'actions') {
+                        return <TableHead key={header.id} className="w-0 p-0" aria-hidden="true" />;
+                      }
                       const canSort = header.column.getCanSort();
                       const sortState = header.column.getIsSorted();
                       return (
@@ -752,7 +841,8 @@ export function DataGrid<TData>({
                 ))}
               </TableHeader>
               <TableBody>
-                {rows.map((row) => {
+                {rows.map((row, rowIndex) => {
+                  const isLastRow = rowIndex === rows.length - 1;
                   if (row.getIsGrouped()) {
                     const meta = resolveGroupMeta(row);
                     const isRowExpanded = row.getIsExpanded();
@@ -802,25 +892,59 @@ export function DataGrid<TData>({
                     <TableRow
                       key={row.id}
                       onClick={onRowClick ? () => onRowClick(row.original) : undefined}
-                      className={cn(onRowClick ? 'cursor-pointer' : undefined)}
+                      className={cn(
+                        floatingActions ? 'group/row' : undefined,
+                        onRowClick ? 'cursor-pointer' : undefined,
+                      )}
                     >
-                      {row.getVisibleCells().map((cell) => (
-                        <TableCell
-                          key={cell.id}
-                          className={
-                            isGrouped && cell.column.id !== 'actions' ? 'break-words' : undefined
-                          }
-                        >
-                          {cell.getIsAggregated()
-                            ? flexRender(
-                                cell.column.columnDef.aggregatedCell ?? cell.column.columnDef.cell,
-                                cell.getContext(),
-                              )
-                            : cell.getIsPlaceholder()
-                              ? null
-                              : flexRender(cell.column.columnDef.cell, cell.getContext())}
-                        </TableCell>
-                      ))}
+                      {row.getVisibleCells().map((cell) => {
+                        const cellContent = cell.getIsAggregated()
+                          ? flexRender(
+                              cell.column.columnDef.aggregatedCell ?? cell.column.columnDef.cell,
+                              cell.getContext(),
+                            )
+                          : cell.getIsPlaceholder()
+                            ? null
+                            : flexRender(cell.column.columnDef.cell, cell.getContext());
+
+                        if (floatingActions && cell.column.id === 'actions') {
+                          return (
+                            <TableCell
+                              key={cell.id}
+                              className={cn(
+                                'sticky right-0 z-10 w-0 p-0 group-hover/row:z-20 group-focus-within/row:z-20',
+                                isLastRow ? 'align-top' : 'align-bottom',
+                              )}
+                            >
+                              <div className="relative h-0 w-0">
+                                <div
+                                  onClick={(e) => e.stopPropagation()}
+                                  className={cn(
+                                    'pointer-events-none absolute right-3 hidden items-center gap-0.5 whitespace-nowrap rounded-lg border border-border/80 bg-popover/95 px-1.5 py-0.5 shadow-md backdrop-blur-sm transition-all duration-150',
+                                    isLastRow ? '-bottom-1.5 origin-bottom-right' : '-top-1.5 origin-top-right',
+                                    'scale-95 opacity-0 group-hover/row:pointer-events-auto group-hover/row:scale-100 group-hover/row:opacity-100',
+                                    'group-focus-within/row:pointer-events-auto group-focus-within/row:scale-100 group-focus-within/row:opacity-100',
+                                    'has-[button,a,[role="button"]]:flex',
+                                  )}
+                                >
+                                  {cellContent}
+                                </div>
+                              </div>
+                            </TableCell>
+                          );
+                        }
+
+                        return (
+                          <TableCell
+                            key={cell.id}
+                            className={
+                              isGrouped && cell.column.id !== 'actions' ? 'break-words' : undefined
+                            }
+                          >
+                            {cellContent}
+                          </TableCell>
+                        );
+                      })}
                     </TableRow>
                   );
                 })}
