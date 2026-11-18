@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Plus, Trash2 } from 'lucide-react';
+import { Copy, Plus, Trash2 } from 'lucide-react';
 import { Badge } from '@/core/components/ui/badge';
 import { Button } from '@/core/components/ui/button';
 import { Input } from '@/core/components/ui/input';
@@ -32,10 +32,13 @@ import type {
   VariableDefinition,
 } from '@/modules/workflows/types/elsa.types';
 import {
+  buildVariableExpressionValue,
+  getActivityProp,
   readBoundOutput,
   readFlowSwitchCases,
   readForkBranches,
   readWrappedInput,
+  resolveVariableRef,
   setActivityProp,
 } from '@/modules/workflows/utils/flowchart-mapper';
 
@@ -48,6 +51,7 @@ interface ActivityPropertyFormProps {
   logPersistenceStrategies: LogPersistenceStrategyDescriptor[];
   readOnly?: boolean;
   onChange: (nextActivity: ElsaFlowchartActivity) => void;
+  onClone?: () => void;
 }
 
 function extractInlineOptions(input: InputDescriptor): ActivityOptionItem[] {
@@ -289,10 +293,11 @@ export function ActivityPropertyForm({
   logPersistenceStrategies,
   readOnly = false,
   onChange,
+  onClone,
 }: ActivityPropertyFormProps) {
   const sortedInputs = useMemo(() => {
     return [...(descriptor?.inputs ?? [])]
-      .filter((i) => i.isBrowsable !== false)
+      .filter((i) => i.isBrowsable !== false && i.uiHint !== 'embedded-activity')
       .sort((a, b) => Number(a.order ?? 0) - Number(b.order ?? 0));
   }, [descriptor]);
 
@@ -309,6 +314,19 @@ export function ActivityPropertyForm({
   const updateWrappedInput = (input: InputDescriptor, nextWrapped: ElsaWrappedInput) => {
     if (!input.name) return;
     onChange(setActivityProp(activity, input.name, nextWrapped));
+  };
+
+  const updateInputValue = (input: InputDescriptor, syntax: string, nextVal: unknown) => {
+    if (!input.name) return;
+    if (input.isWrapped === false) {
+      onChange(setActivityProp(activity, input.name, nextVal));
+      return;
+    }
+    const wrapped = readWrappedInput(activity, input);
+    updateWrappedInput(input, {
+      typeName: wrapped.typeName,
+      expression: { type: syntax, value: nextVal },
+    });
   };
 
   const updateOutputBinding = (output: OutputDescriptor, variableId: string) => {
@@ -331,9 +349,23 @@ export function ActivityPropertyForm({
         <div className="space-y-2.5 rounded-xl border border-border/80 bg-background/60 p-3">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-semibold text-foreground">Node Identity</span>
-            <Badge variant="outline" className="font-mono text-[10px]">
-              v{activity.version ?? descriptor?.version ?? 1}
-            </Badge>
+            <div className="flex items-center gap-1.5">
+              {!readOnly && onClone ? (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={onClone}
+                  className="h-6 px-2 text-[10px]"
+                >
+                  <Copy className="size-3" />
+                  Clone
+                </Button>
+              ) : null}
+              <Badge variant="outline" className="font-mono text-[10px]">
+                v{activity.version ?? descriptor?.version ?? 1}
+              </Badge>
+            </div>
           </div>
           <p className="font-mono text-[10px] text-muted-foreground">{activity.type}</p>
 
@@ -422,15 +454,24 @@ export function ActivityPropertyForm({
                 );
               }
 
+              const rawProp = getActivityProp(activity, propName);
               const wrapped = readWrappedInput(activity, input);
               const syntax = wrapped.expression?.type || 'Literal';
-              const rawVal = wrapped.expression?.value;
+              const rawVal = input.isWrapped === false ? (rawProp ?? input.defaultValue) : wrapped.expression?.value;
               const strVal =
                 rawVal === null || rawVal === undefined
                   ? ''
                   : typeof rawVal === 'object'
                     ? JSON.stringify(rawVal, null, 2)
                     : String(rawVal);
+
+              const selectedVarRef =
+                syntax === 'Variable' || input.uiHint === 'variable-picker'
+                  ? resolveVariableRef(rawVal, wrapped.memoryReference?.id, variables)
+                  : null;
+              const hasOrphanVarOption = Boolean(
+                selectedVarRef && !variables.some((v) => v.id === selectedVarRef.id),
+              );
 
               const disabled = readOnly || Boolean(input.isReadOnly);
 
@@ -447,12 +488,16 @@ export function ActivityPropertyForm({
                         onChange={(e) => {
                           const nextSyntax = e.target.value;
                           updateWrappedInput(input, {
-                            ...wrapped,
+                            typeName: wrapped.typeName,
                             expression: {
                               type: nextSyntax,
-                              value: nextSyntax === 'Variable' ? '' : rawVal,
+                              value:
+                                nextSyntax === 'Variable'
+                                  ? null
+                                  : syntax === 'Variable'
+                                    ? ''
+                                    : rawVal,
                             },
-                            memoryReference: undefined,
                           });
                         }}
                         className="rounded border border-border bg-card px-1.5 py-0.5 text-[10px] text-muted-foreground"
@@ -468,23 +513,32 @@ export function ActivityPropertyForm({
 
                   {syntax === 'Variable' || input.uiHint === 'variable-picker' ? (
                     <Select
-                      value={wrapped.memoryReference?.id || strVal}
+                      value={selectedVarRef?.id ?? ''}
                       disabled={disabled}
                       onChange={(e) => {
                         const selectedVar = variables.find(
                           (v) => v.id === e.target.value || v.name === e.target.value,
                         );
+                        const varPayload = selectedVar ? buildVariableExpressionValue(selectedVar) : null;
+                        if (input.isWrapped === false) {
+                          onChange(setActivityProp(activity, propName, varPayload));
+                          return;
+                        }
                         updateWrappedInput(input, {
-                          ...wrapped,
+                          typeName: wrapped.typeName,
                           expression: {
                             type: 'Variable',
-                            value: selectedVar ? selectedVar.name : e.target.value,
+                            value: varPayload,
                           },
-                          memoryReference: selectedVar ? { id: selectedVar.id } : undefined,
                         });
                       }}
                     >
                       <option value="">Select workflow variable...</option>
+                      {hasOrphanVarOption && selectedVarRef ? (
+                        <option value={selectedVarRef.id}>
+                          {selectedVarRef.name} (Embedded)
+                        </option>
+                      ) : null}
                       {variables.map((v) => (
                         <option key={v.id} value={v.id}>
                           {v.name} ({v.typeName})
@@ -497,12 +551,7 @@ export function ActivityPropertyForm({
                       <Switch
                         disabled={disabled}
                         checked={rawVal === true || strVal.toLowerCase() === 'true'}
-                        onCheckedChange={(checked) =>
-                          updateWrappedInput(input, {
-                            ...wrapped,
-                            expression: { type: syntax, value: checked },
-                          })
-                        }
+                        onCheckedChange={(checked) => updateInputValue(input, syntax, checked)}
                       />
                     </div>
                   ) : input.uiHint === 'dropdown' ? (
@@ -511,35 +560,20 @@ export function ActivityPropertyForm({
                       input={input}
                       value={strVal}
                       disabled={disabled}
-                      onChange={(nextVal) =>
-                        updateWrappedInput(input, {
-                          ...wrapped,
-                          expression: { type: syntax, value: nextVal },
-                        })
-                      }
+                      onChange={(nextVal) => updateInputValue(input, syntax, nextVal)}
                     />
                   ) : input.uiHint === 'workflow-definition-picker' ? (
                     <WorkflowDefinitionPickerField
                       value={strVal}
                       disabled={disabled}
-                      onChange={(nextVal) =>
-                        updateWrappedInput(input, {
-                          ...wrapped,
-                          expression: { type: syntax, value: nextVal },
-                        })
-                      }
+                      onChange={(nextVal) => updateInputValue(input, syntax, nextVal)}
                     />
                   ) : syntax === 'Json' || syntax === 'Object' ? (
                     <Textarea
                       rows={3}
                       value={strVal}
                       disabled={disabled}
-                      onChange={(e) =>
-                        updateWrappedInput(input, {
-                          ...wrapped,
-                          expression: { type: syntax, value: e.target.value },
-                        })
-                      }
+                      onChange={(e) => updateInputValue(input, syntax, e.target.value)}
                       className="font-mono text-[11px]"
                     />
                   ) : (
@@ -547,12 +581,7 @@ export function ActivityPropertyForm({
                       type={input.isSensitive ? 'password' : 'text'}
                       value={strVal}
                       disabled={disabled}
-                      onChange={(e) =>
-                        updateWrappedInput(input, {
-                          ...wrapped,
-                          expression: { type: syntax, value: e.target.value },
-                        })
-                      }
+                      onChange={(e) => updateInputValue(input, syntax, e.target.value)}
                       placeholder={input.description || `Enter ${input.displayName || propName}`}
                       className="h-8 text-xs"
                     />

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { CheckCircle2, History, RotateCcw, Tag, XCircle } from 'lucide-react';
+import { CheckCircle2, Eye, History, RotateCcw, Tag, Trash2, XCircle } from 'lucide-react';
 import { Badge } from '@/core/components/ui/badge';
 import { Button } from '@/core/components/ui/button';
 import { Input } from '@/core/components/ui/input';
@@ -29,8 +29,11 @@ interface WorkflowSettingsPanelProps {
   versions: LinkedWorkflowDefinitionSummary[];
   readOnly?: boolean;
   onUpdateDraft: (patch: Partial<WorkflowStudioDraftState>) => void;
+  onSelectVersion?: (version: number) => void;
   onRevertVersion?: (version: number) => void;
+  onDeleteVersion?: (version: number) => void;
   isReverting?: boolean;
+  isDeletingVersion?: boolean;
 }
 
 export function WorkflowSettingsPanel({
@@ -42,8 +45,11 @@ export function WorkflowSettingsPanel({
   versions,
   readOnly = false,
   onUpdateDraft,
+  onSelectVersion,
   onRevertVersion,
+  onDeleteVersion,
   isReverting = false,
+  isDeletingVersion = false,
 }: WorkflowSettingsPanelProps) {
   const language = useShellConfigStore((state) => state.language);
   const [nameUnique, setNameUnique] = useState<boolean | null>(null);
@@ -295,53 +301,98 @@ export function WorkflowSettingsPanel({
         {/* Version History */}
         {versions.length > 0 ? (
           <div className="space-y-2 rounded-xl border border-border/80 bg-background/60 p-3">
-            <div className="flex items-center gap-1.5">
-              <History className="size-3.5 text-primary" />
-              <p className="text-xs font-semibold text-foreground">Version History</p>
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5">
+                <History className="size-3.5 text-primary" />
+                <p className="text-xs font-semibold text-foreground">Version History</p>
+              </div>
+              <Badge variant="outline" className="px-1.5 py-0 text-[9px] tabular">
+                {versions.length} versions
+              </Badge>
             </div>
             <div className="space-y-1.5">
-              {versions.map((ver) => {
-                const verNum = Number(ver.version ?? 1);
-                return (
-                  <div
-                    key={ver.id ?? verNum}
-                    className="flex items-center justify-between gap-2 rounded-lg border border-border/60 px-2.5 py-1.5"
-                  >
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-1.5">
-                        <span className="font-mono text-xs font-semibold text-foreground tabular">
-                          v{verNum}
-                        </span>
-                        {ver.isPublished ? (
-                          <Badge variant="success" className="px-1.5 py-0 text-[9px]">
-                            Published
-                          </Badge>
+              {[...versions]
+                .sort((a, b) => Number(b.version ?? 0) - Number(a.version ?? 0))
+                .map((ver) => {
+                  const verNum = Number(ver.version ?? 1);
+                  const isViewing = verNum === draft.version;
+                  const canDelete =
+                    !readOnly && Boolean(onDeleteVersion) && !ver.isLatest && versions.length > 1;
+
+                  return (
+                    <div
+                      key={ver.id ?? verNum}
+                      className={`flex items-center justify-between gap-2 rounded-lg border px-2.5 py-1.5 transition-colors ${
+                        isViewing ? 'border-primary/60 bg-primary/5' : 'border-border/60'
+                      }`}
+                    >
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-1">
+                          <span className="font-mono text-xs font-semibold text-foreground tabular">
+                            v{verNum}
+                          </span>
+                          {isViewing ? (
+                            <Badge variant="outline" className="border-primary/50 px-1.5 py-0 text-[9px] text-primary">
+                              Viewing
+                            </Badge>
+                          ) : null}
+                          {ver.isPublished ? (
+                            <Badge variant="success" className="px-1.5 py-0 text-[9px]">
+                              Published
+                            </Badge>
+                          ) : null}
+                          {ver.isLatest ? (
+                            <Badge variant="info" className="px-1.5 py-0 text-[9px]">
+                              Latest
+                            </Badge>
+                          ) : null}
+                        </div>
+                        <p className="text-[10px] text-muted-foreground">
+                          {ver.createdAt ? formatDate(ver.createdAt, language) : '—'}
+                        </p>
+                      </div>
+                      <div className="flex shrink-0 items-center gap-1">
+                        {onSelectVersion && !isViewing ? (
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            title={`View version v${verNum}`}
+                            onClick={() => onSelectVersion(verNum)}
+                            className="h-7 px-2 text-[11px]"
+                          >
+                            <Eye className="size-3" />
+                            View
+                          </Button>
                         ) : null}
-                        {ver.isLatest ? (
-                          <Badge variant="info" className="px-1.5 py-0 text-[9px]">
-                            Latest
-                          </Badge>
+                        {!readOnly && onRevertVersion && !ver.isLatest ? (
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            title={`Revert latest to v${verNum}`}
+                            disabled={isReverting}
+                            onClick={() => onRevertVersion(verNum)}
+                            className="h-7 px-2 text-[11px]"
+                          >
+                            <RotateCcw className="size-3" />
+                            Revert
+                          </Button>
+                        ) : null}
+                        {canDelete ? (
+                          <Button
+                            size="icon-sm"
+                            variant="ghost"
+                            title={`Delete version v${verNum}`}
+                            disabled={isDeletingVersion}
+                            onClick={() => onDeleteVersion?.(verNum)}
+                            className="size-7 text-muted-foreground hover:text-destructive"
+                          >
+                            <Trash2 className="size-3" />
+                          </Button>
                         ) : null}
                       </div>
-                      <p className="text-[10px] text-muted-foreground">
-                        {ver.createdAt ? formatDate(ver.createdAt, language) : '—'}
-                      </p>
                     </div>
-                    {!readOnly && onRevertVersion && verNum !== draft.version ? (
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        disabled={isReverting}
-                        onClick={() => onRevertVersion(verNum)}
-                        className="h-7 px-2 text-[11px]"
-                      >
-                        <RotateCcw className="size-3" />
-                        Revert
-                      </Button>
-                    ) : null}
-                  </div>
-                );
-              })}
+                  );
+                })}
             </div>
           </div>
         ) : null}

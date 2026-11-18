@@ -10,26 +10,33 @@ import {
   ReactFlow,
   ReactFlowProvider,
   useEdgesState,
+  useNodesInitialized,
   useNodesState,
   useReactFlow,
   type Connection,
   type Edge,
-  type Node,
 } from '@xyflow/react';
 import {
+  AlertTriangle,
   ArrowLeft,
+  Check,
   CheckCircle2,
+  ChevronDown,
   Code2,
   Download,
+  History,
   LayoutGrid,
   PanelLeft,
   PanelRight,
   Play,
+  RefreshCw,
   Rocket,
+  RotateCcw,
   Save,
   Undo2,
   Upload,
 } from 'lucide-react';
+import { useHotkeys } from 'react-hotkeys-hook';
 import { toast } from 'sonner';
 import { Badge } from '@/core/components/ui/badge';
 import { Button } from '@/core/components/ui/button';
@@ -41,6 +48,14 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/core/components/ui/dialog';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/core/components/ui/dropdown-menu';
 import { Input } from '@/core/components/ui/input';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/core/components/ui/sheet';
 import { Skeleton } from '@/core/components/ui/skeleton';
@@ -48,11 +63,15 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/core/components/ui/t
 import { Textarea } from '@/core/components/ui/textarea';
 import { useAutoDraftForm } from '@/core/hooks/use-auto-draft-form';
 import type { WorkspacePageProps } from '@/core/registries/page-registry';
+import { useNavigationMemoryStore } from '@/core/store/use-navigation-memory-store';
+import { useShellConfigStore } from '@/core/store/use-shell-config-store';
+import { formatDate } from '@/core/utils/format';
 import {
   activationStrategiesQueryOptions,
   activityCommitStrategiesQueryOptions,
   activityDescriptorsQueryOptions,
   definitionLabelsQueryOptions,
+  deleteWorkflowVersionMutationOptions,
   expressionDescriptorsQueryOptions,
   incidentStrategiesQueryOptions,
   logPersistenceStrategiesQueryOptions,
@@ -64,6 +83,7 @@ import {
   variableTypesQueryOptions,
   workflowCommitStrategiesQueryOptions,
   workflowDefinitionByDefinitionIdQueryOptions,
+  workflowDefinitionByIdQueryOptions,
   workflowDefinitionVersionsQueryOptions,
   workflowLabelsListQueryOptions,
 } from '@/modules/workflows/api/elsa-api';
@@ -71,6 +91,8 @@ import { ACTIVITY_DRAG_MIME, ActivityPalette } from '@/modules/workflows/compone
 import { ActivityPropertyForm } from '@/modules/workflows/components/activity-property-form';
 import { ElsaActivityNode } from '@/modules/workflows/components/elsa-activity-node';
 import { ElsaConnectionEdge } from '@/modules/workflows/components/elsa-connection-edge';
+import { LabeledGroupNode } from '@/modules/workflows/components/labeled-group-node';
+import { WorkflowConfirmDialog } from '@/modules/workflows/components/workflow-confirm-dialog';
 import { WorkflowExecuteDialog } from '@/modules/workflows/components/workflow-execute-dialog';
 import { WorkflowSettingsPanel } from '@/modules/workflows/components/workflow-settings-panel';
 import { WorkflowVariablesPanel } from '@/modules/workflows/components/workflow-variables-panel';
@@ -84,42 +106,152 @@ import type {
   ElsaConnection,
   ElsaFlowchartActivity,
   ElsaFlowEdgeData,
-  ElsaFlowNodeData,
+  ElsaGroupNodeData,
   LinkedWorkflowDefinitionModel,
   WorkflowStudioDraftState,
 } from '@/modules/workflows/types/elsa.types';
 import {
+  addActivityToTree,
+  addConnectionInTree,
   buildSaveWorkflowRequest,
-  computeTopologicalPositions,
-  createActivityFromDescriptor,
+  cloneActivityInTree,
+  computeNestedAutoLayout,
   createEmptyDraftState,
+  deleteActivityInTree,
+  deleteEdgeInTree,
   draftStateToReactFlow,
+  findActivityInTree,
+  flattenActivities,
   modelToDraftState,
+  syncActivitiesVariableRefs,
+  syncFlowNodesToTree,
+  updateActivityInTree,
+  type ElsaStudioNode,
 } from '@/modules/workflows/utils/flowchart-mapper';
 
-const NODE_TYPES = { elsaActivity: ElsaActivityNode };
+const NODE_TYPES = {
+  elsaActivity: ElsaActivityNode,
+  labeledGroup: LabeledGroupNode,
+};
 const EDGE_TYPES = { elsaConnection: ElsaConnectionEdge };
+
+function getNodeAbsolutePosition(
+  node: ElsaStudioNode,
+  nodeById: Map<string, ElsaStudioNode>,
+): { x: number; y: number } {
+  let x = node.position.x;
+  let y = node.position.y;
+  let parentId = node.parentId;
+  const visited = new Set<string>([node.id]);
+  while (parentId && !visited.has(parentId)) {
+    visited.add(parentId);
+    const parent = nodeById.get(parentId);
+    if (!parent) break;
+    x += parent.position.x;
+    y += parent.position.y;
+    parentId = parent.parentId;
+  }
+  return { x, y };
+}
+
+function getNodeDepth(node: ElsaStudioNode, nodeById: Map<string, ElsaStudioNode>): number {
+  let depth = 0;
+  let parentId = node.parentId;
+  const visited = new Set<string>([node.id]);
+  while (parentId && !visited.has(parentId)) {
+    visited.add(parentId);
+    depth += 1;
+    parentId = nodeById.get(parentId)?.parentId;
+  }
+  return depth;
+}
+
+function findDeepestGroupAtPosition(
+  flowPos: { x: number; y: number },
+  nodes: ElsaStudioNode[],
+): {
+  containerActivityId: string;
+  slotKey?: string;
+  localPosition: { x: number; y: number };
+} | null {
+  const nodeById = new Map(nodes.map((n) => [n.id, n]));
+  let best: {
+    containerActivityId: string;
+    slotKey?: string;
+    localPosition: { x: number; y: number };
+    depth: number;
+    area: number;
+  } | null = null;
+
+  for (const node of nodes) {
+    if (node.type !== 'labeledGroup') continue;
+    const gData = node.data as ElsaGroupNodeData;
+    if (gData.collapsed) continue;
+
+    const abs = getNodeAbsolutePosition(node, nodeById);
+    const width =
+      node.measured?.width ??
+      node.width ??
+      (typeof node.style?.width === 'number' ? node.style.width : 340);
+    const height =
+      node.measured?.height ??
+      node.height ??
+      (typeof node.style?.height === 'number' ? node.style.height : 190);
+
+    if (
+      flowPos.x >= abs.x &&
+      flowPos.x <= abs.x + width &&
+      flowPos.y >= abs.y &&
+      flowPos.y <= abs.y + height
+    ) {
+      const depth = getNodeDepth(node, nodeById);
+      const area = width * height;
+      if (!best || depth > best.depth || (depth === best.depth && area < best.area)) {
+        best = {
+          containerActivityId: gData.ownerActivityId ?? node.id,
+          slotKey: gData.slotKey,
+          localPosition: {
+            x: Math.max(20, Math.round(flowPos.x - abs.x - 100)),
+            y: Math.max(58, Math.round(flowPos.y - abs.y - 30)),
+          },
+          depth,
+          area,
+        };
+      }
+    }
+  }
+
+  return best
+    ? {
+        containerActivityId: best.containerActivityId,
+        slotKey: best.slotKey,
+        localPosition: best.localPosition,
+      }
+    : null;
+}
 
 function WorkflowStudioCanvasInner({
   workflowId,
+  requestedVersion,
 }: {
   workflowId: string;
+  requestedVersion: string | undefined;
 }) {
   const navigate = useNavigate();
   const scope = useWorkflowScope();
   const invalidate = useWorkflowInvalidate();
-  const reactFlow = useReactFlow();
+  const language = useShellConfigStore((state) => state.language);
+  const reactFlow = useReactFlow<ElsaStudioNode, Edge<ElsaFlowEdgeData>>();
+  const nodesInitialized = useNodesInitialized();
   const isNew = workflowId === 'new';
 
-  const [draft, setDraft] = useState<WorkflowStudioDraftState>(() =>
-    createEmptyDraftState(workflowId),
-  );
-  const [baselineDraft, setBaselineDraft] = useState<WorkflowStudioDraftState>(() =>
-    createEmptyDraftState(workflowId),
-  );
-  const [nodes, setNodes, onNodesChange] = useNodesState<Node<ElsaFlowNodeData>>([]);
+  const initialStub = useMemo(() => createEmptyDraftState(workflowId), [workflowId]);
+  const [draft, setDraft] = useState<WorkflowStudioDraftState>(initialStub);
+  const [baselineDraft, setBaselineDraft] = useState<WorkflowStudioDraftState>(initialStub);
+  const [nodes, setNodes, onNodesChange] = useNodesState<ElsaStudioNode>([]);
   const [edges, setEdges, onEdgesChange] = useEdgesState<Edge<ElsaFlowEdgeData>>([]);
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
+  const [collapsedGroupIds, setCollapsedGroupIds] = useState<Set<string>>(() => new Set());
   const [inspectorTab, setInspectorTab] = useState<'activity' | 'variables' | 'settings'>('activity');
   const [mobilePaletteOpen, setMobilePaletteOpen] = useState(false);
   const [mobileInspectorOpen, setMobileInspectorOpen] = useState(false);
@@ -127,9 +259,13 @@ function WorkflowStudioCanvasInner({
   const [jsonEditorText, setJsonEditorText] = useState('');
   const [jsonError, setJsonError] = useState<string | null>(null);
   const [executeOpen, setExecuteOpen] = useState(false);
+  const [deleteVersionTarget, setDeleteVersionTarget] = useState<number | null>(null);
 
   const hydratedServerKeyRef = useRef<string | null>(null);
+  const hydratedLabelsKeyRef = useRef<string | null>(null);
   const restoredDraftRef = useRef(false);
+  const [isHydrated, setIsHydrated] = useState(isNew);
+  const [fitViewTick, setFitViewTick] = useState(0);
 
   // Catalog Queries
   const descriptorsQuery = useQuery(
@@ -163,8 +299,8 @@ function WorkflowStudioCanvasInner({
     scopedWorkflowQueryOptions(scope, workflowLabelsListQueryOptions()),
   );
 
-  // Definition Queries
-  const definitionQuery = useQuery({
+  // Latest Definition & Version Catalog
+  const latestDefinitionQuery = useQuery({
     ...scopedWorkflowQueryOptions(
       scope,
       workflowDefinitionByDefinitionIdQueryOptions(workflowId, 'Latest'),
@@ -177,7 +313,81 @@ function WorkflowStudioCanvasInner({
     enabled: !isNew && Boolean(workflowId),
   });
 
-  const defVersionId = definitionQuery.data?.id ?? '';
+  const sortedVersions = useMemo(() => {
+    const items = versionsQuery.data?.items ?? [];
+    return [...items].sort((a, b) => Number(b.version ?? 0) - Number(a.version ?? 0));
+  }, [versionsQuery.data]);
+
+  const latestVersionMeta = useMemo(() => {
+    return sortedVersions.find((v) => v.isLatest) ?? sortedVersions[0] ?? null;
+  }, [sortedVersions]);
+
+  const latestVersionNum = Number(
+    latestDefinitionQuery.data?.version ?? latestVersionMeta?.version ?? 1,
+  );
+  const latestVersionId = latestDefinitionQuery.data?.id ?? latestVersionMeta?.id;
+
+  const parsedReqVer = requestedVersion
+    ? Number(String(requestedVersion).replace(/^"|"$/g, '').replace(/^v/i, ''))
+    : NaN;
+  const requestedVersionNum =
+    Number.isFinite(parsedReqVer) && parsedReqVer > 0 ? parsedReqVer : null;
+
+  const isViewingOldVersion = Boolean(
+    !isNew &&
+      requestedVersionNum !== null &&
+      latestVersionNum > 0 &&
+      requestedVersionNum !== latestVersionNum,
+  );
+
+  const matchedVersionRecord = useMemo(
+    () =>
+      requestedVersionNum !== null
+        ? sortedVersions.find((v) => Number(v.version) === requestedVersionNum) ?? null
+        : null,
+    [requestedVersionNum, sortedVersions],
+  );
+
+  const selectedVersionByIdQuery = useQuery({
+    ...scopedWorkflowQueryOptions(
+      scope,
+      workflowDefinitionByIdQueryOptions(matchedVersionRecord?.id ?? ''),
+    ),
+    enabled: !isNew && isViewingOldVersion && Boolean(matchedVersionRecord?.id),
+  });
+
+  const selectedVersionFallbackQuery = useQuery({
+    ...scopedWorkflowQueryOptions(
+      scope,
+      workflowDefinitionByDefinitionIdQueryOptions(workflowId, String(requestedVersionNum ?? '')),
+    ),
+    enabled:
+      !isNew &&
+      isViewingOldVersion &&
+      !matchedVersionRecord?.id &&
+      requestedVersionNum !== null &&
+      versionsQuery.isSuccess,
+  });
+
+  const activeDefinition = isViewingOldVersion
+    ? (selectedVersionByIdQuery.data ?? selectedVersionFallbackQuery.data)
+    : latestDefinitionQuery.data;
+
+  const isLoadingActiveDefinition =
+    !isNew &&
+    (isViewingOldVersion
+      ? selectedVersionByIdQuery.isLoading ||
+        (versionsQuery.isLoading && !activeDefinition) ||
+        selectedVersionFallbackQuery.isLoading
+      : latestDefinitionQuery.isLoading);
+
+  const activeDefinitionError = !isNew
+    ? isViewingOldVersion
+      ? (selectedVersionByIdQuery.error ?? selectedVersionFallbackQuery.error)
+      : latestDefinitionQuery.error
+    : null;
+
+  const defVersionId = activeDefinition?.id ?? '';
   const defLabelsQuery = useQuery({
     ...scopedWorkflowQueryOptions(scope, definitionLabelsQueryOptions(defVersionId)),
     enabled: Boolean(defVersionId) && !isNew,
@@ -192,127 +402,260 @@ function WorkflowStudioCanvasInner({
     return map;
   }, [descriptors]);
 
-  // IndexedDB Draft Persistence
-  const handleRestoreDraft = useCallback((saved: WorkflowStudioDraftState) => {
-    restoredDraftRef.current = true;
-    setDraft(saved);
-    toast.info('Studio draft restored', {
-      description: 'Unsaved flowchart changes were restored from IndexedDB.',
-    });
-  }, []);
+  // IndexedDB Draft Persistence (scoped per workflow + viewed version)
+  const draftKey = isViewingOldVersion
+    ? `workflow-studio:${workflowId}:v${requestedVersionNum}`
+    : `workflow-studio:${workflowId}`;
+
+  const handleRestoreDraft = useCallback(
+    (saved: WorkflowStudioDraftState) => {
+      if (!isNew && saved.definitionId !== workflowId) return;
+      restoredDraftRef.current = true;
+      setDraft(saved);
+      setIsHydrated(true);
+      setFitViewTick((t) => t + 1);
+      toast.info('Studio draft restored', {
+        description: 'Unsaved flowchart changes were restored from IndexedDB.',
+      });
+    },
+    [isNew, workflowId],
+  );
 
   const autoDraft = useAutoDraftForm<WorkflowStudioDraftState>({
-    draftKey: `workflow-studio:${workflowId}`,
+    draftKey,
     values: draft,
     initialValues: baselineDraft,
     onRestore: handleRestoreDraft,
-    enabled: isNew || Boolean(definitionQuery.data),
+    enabled: isNew || (Boolean(activeDefinition) && isHydrated),
     debounceMs: 450,
   });
 
-  // Reset hydration tracking when workflowId changes
+  // Reset state cleanly when workflowId or viewed version changes
   useEffect(() => {
     hydratedServerKeyRef.current = null;
+    hydratedLabelsKeyRef.current = null;
     restoredDraftRef.current = false;
     setSelectedNodeId(null);
+    setCollapsedGroupIds(new Set());
+    setIsHydrated(isNew);
     if (isNew) {
-      const fresh = createEmptyDraftState('new');
-      setBaselineDraft(fresh);
-      setDraft(fresh);
+      setBaselineDraft(initialStub);
+      setDraft(initialStub);
+      setFitViewTick((t) => t + 1);
     }
-  }, [workflowId, isNew]);
+  }, [workflowId, requestedVersionNum, isNew, initialStub]);
 
-  // Hydrate from server once definition resolves (unless an IndexedDB draft was restored)
+  // Hydrate from server once active definition and IndexedDB check settle
   useEffect(() => {
-    if (isNew || !definitionQuery.data) return;
-    const serverKey = `${scope.tenantId ?? 'none'}:${definitionQuery.data.definitionId}:${definitionQuery.data.id}`;
+    if (isNew || !activeDefinition) return;
+    if (autoDraft.status === 'loading') return;
+
+    const serverKey = `${scope.tenantId ?? 'none'}:${workflowId}:v${activeDefinition.version ?? 1}:${activeDefinition.id ?? 'id'}`;
     if (hydratedServerKeyRef.current === serverKey) return;
     hydratedServerKeyRef.current = serverKey;
 
     const labelIds = (defLabelsQuery.data ?? []).map((l) => l.id);
-    const serverDraft = modelToDraftState(definitionQuery.data, labelIds);
-    setBaselineDraft(serverDraft);
+    const serverDraft = modelToDraftState(activeDefinition, labelIds);
+
+    // Allow editing when viewing a historical version of an editable workflow;
+    // edits save forward to the newest version.
+    const effectiveReadonly = Boolean(
+      activeDefinition.isSystem ||
+        (latestDefinitionQuery.data?.isReadonly ?? (!isViewingOldVersion && serverDraft.isReadonly)),
+    );
+    const normalizedServerDraft: WorkflowStudioDraftState = {
+      ...serverDraft,
+      isReadonly: effectiveReadonly,
+    };
+
+    setBaselineDraft(normalizedServerDraft);
 
     if (!restoredDraftRef.current && autoDraft.status !== 'restored') {
-      setDraft(serverDraft);
+      setDraft(normalizedServerDraft);
     }
-  }, [isNew, definitionQuery.data, defLabelsQuery.data, scope.tenantId, autoDraft.status]);
+    setIsHydrated(true);
+    setFitViewTick((t) => t + 1);
+  }, [
+    isNew,
+    activeDefinition,
+    defLabelsQuery.data,
+    scope.tenantId,
+    workflowId,
+    autoDraft.status,
+    isViewingOldVersion,
+    latestDefinitionQuery.data?.isReadonly,
+  ]);
 
-  // Delete handlers passed into custom React Flow nodes/edges
-  const handleDeleteNode = useCallback((nodeId: string) => {
-    setDraft((prev) => ({
-      ...prev,
-      activities: prev.activities.filter((a) => a.id !== nodeId),
-      connections: prev.connections.filter(
-        (c) => c.source.activity !== nodeId && c.target.activity !== nodeId,
-      ),
-    }));
-    setSelectedNodeId((prev) => (prev === nodeId ? null : prev));
+  // Sync labels once defLabelsQuery resolves after initial definition hydration
+  useEffect(() => {
+    if (isNew || !defLabelsQuery.data || !defVersionId) return;
+    const labelsKey = `${defVersionId}:${defLabelsQuery.data.map((l) => l.id).join(',')}`;
+    if (hydratedLabelsKeyRef.current === labelsKey) return;
+    hydratedLabelsKeyRef.current = labelsKey;
+    const labelIds = defLabelsQuery.data.map((l) => l.id);
+    setBaselineDraft((prev) => ({ ...prev, labelIds }));
+    if (!restoredDraftRef.current) {
+      setDraft((prev) => ({ ...prev, labelIds }));
+    }
+  }, [isNew, defLabelsQuery.data, defVersionId]);
+
+  const handleToggleCollapseGroup = useCallback((nodeId: string) => {
+    setCollapsedGroupIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(nodeId)) {
+        next.delete(nodeId);
+      } else {
+        next.add(nodeId);
+      }
+      return next;
+    });
   }, []);
 
-  const handleDeleteEdge = useCallback((edgeId: string) => {
-    setEdges((prevEdges) => {
-      const targetEdge = prevEdges.find((e) => e.id === edgeId);
-      if (targetEdge) {
-        setDraft((prev) => ({
+  const handleResizeGroup = useCallback((nodeId: string, size: { width: number; height: number }) => {
+    setDraft((prev) => {
+      const target = findActivityInTree(prev.activities, nodeId);
+      if (!target) return prev;
+      const updated: ElsaFlowchartActivity = {
+        ...target,
+        metadata: {
+          ...target.metadata,
+          designer: {
+            ...target.metadata?.designer,
+            size: { width: Math.round(size.width), height: Math.round(size.height) },
+          },
+        },
+      };
+      return {
+        ...prev,
+        activities: updateActivityInTree(prev.activities, updated),
+      };
+    });
+  }, []);
+
+  const handleDeleteNode = useCallback(
+    (nodeId: string) => {
+      setDraft((prev) => {
+        const res = deleteActivityInTree(prev.activities, prev.connections, nodeId, descriptorsMap);
+        return {
           ...prev,
-          connections: prev.connections.filter(
-            (c) =>
-              !(
-                c.source.activity === targetEdge.source &&
-                (c.source.port || 'Done') === (targetEdge.sourceHandle || 'Done') &&
-                c.target.activity === targetEdge.target &&
-                (c.target.port || 'In') === (targetEdge.targetHandle || 'In')
-              ),
-          ),
-        }));
+          activities: res.activities,
+          connections: res.connections,
+        };
+      });
+      setSelectedNodeId((prev) => (prev === nodeId ? null : prev));
+    },
+    [descriptorsMap],
+  );
+
+  const handleCloneNode = useCallback(
+    (nodeId: string) => {
+      if (draft.isReadonly) return;
+      const rootFcNodeId = draft.rootNodeId || `${draft.definitionId}:${draft.rootId || 'flowchart'}`;
+      let clonedId: string | null = null;
+      setDraft((prev) => {
+        const res = cloneActivityInTree(prev.activities, nodeId, rootFcNodeId, descriptorsMap);
+        if (!res.cloned) return prev;
+        clonedId = res.cloned.id;
+        return {
+          ...prev,
+          activities: res.activities,
+        };
+      });
+      if (clonedId) {
+        setSelectedNodeId(clonedId);
+        setInspectorTab('activity');
+        toast.success('Activity cloned');
       }
-      return prevEdges.filter((e) => e.id !== edgeId);
-    });
-  }, [setEdges]);
+    },
+    [draft.isReadonly, draft.rootNodeId, draft.definitionId, draft.rootId, descriptorsMap],
+  );
 
-  // Sync draft + descriptors -> React Flow nodes & edges (preserving live dragged positions)
+  const handleDeleteEdge = useCallback(
+    (edgeId: string) => {
+      setEdges((prevEdges) => {
+        const targetEdge = prevEdges.find((e) => e.id === edgeId);
+        if (targetEdge) {
+          const sourcePort = targetEdge.sourceHandle || targetEdge.data?.sourcePort || 'Done';
+          const targetPort = targetEdge.targetHandle || targetEdge.data?.targetPort || 'In';
+          setDraft((prev) => {
+            const res = deleteEdgeInTree(
+              prev.activities,
+              prev.connections,
+              targetEdge.source,
+              sourcePort,
+              targetEdge.target,
+              targetPort,
+              descriptorsMap,
+            );
+            return {
+              ...prev,
+              activities: res.activities,
+              connections: res.connections,
+            };
+          });
+        }
+        return prevEdges.filter((e) => e.id !== edgeId);
+      });
+    },
+    [setEdges, descriptorsMap],
+  );
+
+  // Sync draft + descriptors -> React Flow nodes (LabeledGroup + Activity) & edges
   useEffect(() => {
-    const { nodes: mappedNodes, edges: mappedEdges } = draftStateToReactFlow(draft, descriptorsMap, {
-      readOnly: draft.isReadonly,
-      onDeleteNode: handleDeleteNode,
-      onDeleteEdge: handleDeleteEdge,
-    });
+    if (!isHydrated) return;
+    const { nodes: mappedNodes, edges: mappedEdges } = draftStateToReactFlow(
+      draft,
+      descriptorsMap,
+      {
+        readOnly: draft.isReadonly,
+        collapsedGroupIds,
+        onToggleCollapse: handleToggleCollapseGroup,
+        onDeleteNode: handleDeleteNode,
+        onCloneNode: handleCloneNode,
+        onDeleteEdge: handleDeleteEdge,
+        onResizeGroup: handleResizeGroup,
+      },
+    );
 
-    setNodes((prevNodes) => {
-      const prevPos = new Map(prevNodes.map((n) => [n.id, n.position]));
-      const prevSelected = new Map(prevNodes.map((n) => [n.id, n.selected]));
-      return mappedNodes.map((n) => ({
+    setNodes(
+      mappedNodes.map((n) => ({
         ...n,
-        position: prevPos.get(n.id) ?? n.position,
-        selected: selectedNodeId ? n.id === selectedNodeId : Boolean(prevSelected.get(n.id)),
-      }));
-    });
+        selected: selectedNodeId ? n.id === selectedNodeId : false,
+      })),
+    );
     setEdges(mappedEdges);
-  }, [draft, descriptorsMap, selectedNodeId, handleDeleteNode, handleDeleteEdge, setNodes, setEdges]);
+  }, [
+    isHydrated,
+    draft,
+    descriptorsMap,
+    selectedNodeId,
+    collapsedGroupIds,
+    handleToggleCollapseGroup,
+    handleDeleteNode,
+    handleCloneNode,
+    handleDeleteEdge,
+    handleResizeGroup,
+    setNodes,
+    setEdges,
+  ]);
+
+  useEffect(() => {
+    if (!isHydrated || !nodesInitialized || fitViewTick === 0 || nodes.length === 0) return;
+    const id = window.setTimeout(() => void reactFlow.fitView({ padding: 0.14, duration: 180 }), 60);
+    return () => window.clearTimeout(id);
+  }, [isHydrated, nodesInitialized, fitViewTick, nodes.length, reactFlow]);
 
   const syncPositionsToDraft = useCallback(
-    (nextNodes: Node<ElsaFlowNodeData>[]) => {
-      const posMap = new Map(nextNodes.map((n) => [n.id, n.position]));
-      setDraft((prev) => ({
-        ...prev,
-        activities: prev.activities.map((act) => {
-          const p = posMap.get(act.id);
-          if (!p) return act;
-          return {
-            ...act,
-            metadata: {
-              ...act.metadata,
-              designer: {
-                ...act.metadata?.designer,
-                position: { x: Math.round(p.x), y: Math.round(p.y) },
-              },
-            },
-          };
-        }),
-      }));
+    (allNodes: ElsaStudioNode[]) => {
+      setDraft((prev) => {
+        const rootFcNodeId = prev.rootNodeId || `${prev.definitionId}:${prev.rootId || 'flowchart'}`;
+        return {
+          ...prev,
+          activities: syncFlowNodesToTree(prev.activities, allNodes, rootFcNodeId, descriptorsMap),
+        };
+      });
     },
-    [],
+    [descriptorsMap],
   );
 
   const handleConnect = useCallback(
@@ -327,17 +670,27 @@ function WorkflowStudioCanvasInner({
         vertices: [],
       };
 
-      setDraft((prev) => {
-        const exists = prev.connections.some(
-          (c) =>
-            c.source.activity === newConn.source.activity &&
-            (c.source.port || 'Done') === sourcePort &&
-            c.target.activity === newConn.target.activity &&
-            (c.target.port || 'In') === targetPort,
-        );
-        if (exists) return prev;
-        return { ...prev, connections: [...prev.connections, newConn] };
-      });
+      const res = addConnectionInTree(
+        draft.activities,
+        draft.connections,
+        newConn,
+        descriptorsMap,
+      );
+
+      if (res.crossScope) {
+        toast.warning('Connect activities inside the same container', {
+          description: 'Elsa edges must stay within the same flowchart or container scope.',
+        });
+        return;
+      }
+
+      if (!res.added) return;
+
+      setDraft((prev) => ({
+        ...prev,
+        activities: res.activities,
+        connections: res.connections,
+      }));
 
       setEdges((eds) =>
         addEdge(
@@ -356,40 +709,64 @@ function WorkflowStudioCanvasInner({
         ),
       );
     },
-    [draft.isReadonly, handleDeleteEdge, setEdges],
+    [draft.isReadonly, draft.activities, draft.connections, descriptorsMap, handleDeleteEdge, setEdges],
   );
 
-  const addActivityAtPosition = useCallback(
-    (descriptor: ActivityDescriptor, position: { x: number; y: number }) => {
+  const addActivityToCanvas = useCallback(
+    (
+      descriptor: ActivityDescriptor,
+      position: { x: number; y: number },
+      targetContainer?: { containerActivityId: string; slotKey?: string; localPosition: { x: number; y: number } } | null,
+    ) => {
       if (draft.isReadonly) return;
-      const flowchartNodeId = `${draft.definitionId}:flowchart`;
-      const newActivity = createActivityFromDescriptor(
-        descriptor,
-        flowchartNodeId,
-        position,
-        draft.activities,
-      );
-      setDraft((prev) => ({
-        ...prev,
-        activities: [...prev.activities, newActivity],
-      }));
-      setSelectedNodeId(newActivity.id);
-      setInspectorTab('activity');
+      const rootFcNodeId = draft.rootNodeId || `${draft.definitionId}:${draft.rootId || 'flowchart'}`;
+      let createdId: string | null = null;
+      setDraft((prev) => {
+        const res = addActivityToTree(
+          prev.activities,
+          descriptor,
+          targetContainer ? targetContainer.localPosition : position,
+          rootFcNodeId,
+          targetContainer?.containerActivityId,
+          targetContainer?.slotKey,
+          descriptorsMap,
+        );
+        createdId = res.created.id;
+        return {
+          ...prev,
+          activities: res.activities,
+        };
+      });
+      if (createdId) {
+        setSelectedNodeId(createdId);
+        setInspectorTab('activity');
+      }
     },
-    [draft.isReadonly, draft.definitionId, draft.activities],
+    [draft.isReadonly, draft.rootNodeId, draft.definitionId, draft.rootId, descriptorsMap],
   );
 
   const handleAddFromPalette = useCallback(
     (descriptor: ActivityDescriptor) => {
-      const offset = draft.activities.length * 36;
+      const selectedNode = selectedNodeId ? nodes.find((n) => n.id === selectedNodeId) : null;
+      const selectedGroupTarget =
+        selectedNode && selectedNode.type === 'labeledGroup'
+          ? {
+              containerActivityId:
+                (selectedNode.data as ElsaGroupNodeData).ownerActivityId ?? selectedNode.id,
+              slotKey: (selectedNode.data as ElsaGroupNodeData).slotKey,
+              localPosition: { x: 24, y: 64 },
+            }
+          : null;
+
+      const offset = flattenActivities(draft.activities, descriptorsMap).length * 32;
       const center = reactFlow.screenToFlowPosition({
         x: window.innerWidth * 0.45 + (offset % 120),
         y: window.innerHeight * 0.4 + (offset % 120),
       });
-      addActivityAtPosition(descriptor, center);
+      addActivityToCanvas(descriptor, center, selectedGroupTarget);
       setMobilePaletteOpen(false);
     },
-    [addActivityAtPosition, draft.activities.length, reactFlow],
+    [addActivityToCanvas, draft.activities, descriptorsMap, nodes, reactFlow, selectedNodeId],
   );
 
   const handleDropOnCanvas = useCallback(
@@ -399,48 +776,64 @@ function WorkflowStudioCanvasInner({
       if (!typeName) return;
       const descriptor = descriptorsMap.get(typeName);
       if (!descriptor) return;
-      const position = reactFlow.screenToFlowPosition({
+      const flowPos = reactFlow.screenToFlowPosition({
         x: event.clientX,
         y: event.clientY,
       });
-      addActivityAtPosition(descriptor, position);
+      const containerTarget = findDeepestGroupAtPosition(flowPos, nodes);
+      addActivityToCanvas(descriptor, flowPos, containerTarget);
     },
-    [addActivityAtPosition, descriptorsMap, reactFlow],
+    [addActivityToCanvas, descriptorsMap, nodes, reactFlow],
   );
 
   const handleAutoLayout = useCallback(() => {
-    const positions = computeTopologicalPositions(draft.activities, draft.connections);
     setDraft((prev) => ({
       ...prev,
-      activities: prev.activities.map((act) => {
-        const pos = positions.get(act.id);
-        if (!pos) return act;
-        return {
-          ...act,
-          metadata: {
-            ...act.metadata,
-            designer: { ...act.metadata?.designer, position: pos },
-          },
-        };
-      }),
+      activities: computeNestedAutoLayout(prev.activities, prev.connections, descriptorsMap),
     }));
-    setNodes((prev) =>
-      prev.map((n) => ({
-        ...n,
-        position: positions.get(n.id) ?? n.position,
-      })),
-    );
-    window.setTimeout(() => void reactFlow.fitView({ padding: 0.2 }), 50);
-  }, [draft.activities, draft.connections, reactFlow, setNodes]);
+    setFitViewTick((t) => t + 1);
+  }, [descriptorsMap]);
 
-  const updateSelectedActivity = useCallback((nextActivity: ElsaFlowchartActivity) => {
-    setDraft((prev) => ({
-      ...prev,
-      activities: prev.activities.map((a) => (a.id === nextActivity.id ? nextActivity : a)),
-    }));
-  }, []);
+  const updateSelectedActivity = useCallback(
+    (nextActivity: ElsaFlowchartActivity) => {
+      setDraft((prev) => ({
+        ...prev,
+        activities: updateActivityInTree(prev.activities, nextActivity, descriptorsMap),
+      }));
+    },
+    [descriptorsMap],
+  );
 
-  // Save / Publish / Retract / Revert Mutations
+  // Keyboard shortcut Ctrl/Cmd+D to clone selected activity
+  useHotkeys(
+    'mod+d',
+    (event) => {
+      if (!selectedNodeId || draft.isReadonly) return;
+      event.preventDefault();
+      handleCloneNode(selectedNodeId);
+    },
+    { preventDefault: true, enableOnFormTags: false },
+    [selectedNodeId, draft.isReadonly, handleCloneNode],
+  );
+
+  const switchVersion = useCallback(
+    (targetVersion: number) => {
+      const nextVersionParam =
+        targetVersion === latestVersionNum ? undefined : `v${targetVersion}`;
+      void navigate({
+        to: '/workflows/defindation/$workflowId/edit',
+        params: { workflowId },
+        search: (prev) => ({
+          ...prev,
+          version: nextVersionParam,
+        }),
+        replace: true,
+      });
+    },
+    [latestVersionNum, navigate, workflowId],
+  );
+
+  // Save / Publish / Retract / Revert / Delete Version Mutations
   const saveLabelsMut = useMutation(updateDefinitionLabelsMutationOptions());
   const saveMut = useMutation({
     ...saveWorkflowDefinitionMutationOptions(),
@@ -474,6 +867,13 @@ function WorkflowStudioCanvasInner({
           params: { workflowId: savedDefId },
           replace: true,
         });
+      } else if (isViewingOldVersion) {
+        void navigate({
+          to: '/workflows/defindation/$workflowId/edit',
+          params: { workflowId: savedDefId },
+          search: (prev) => ({ ...prev, version: undefined }),
+          replace: true,
+        });
       }
     },
     onError: (err) => toast.error('Save failed', { description: err.message }),
@@ -496,15 +896,38 @@ function WorkflowStudioCanvasInner({
   const revertMut = useMutation({
     ...revertWorkflowVersionMutationOptions(),
     onSuccess: (updated) => {
+      autoDraft.clearDraft();
       if (updated) {
         const nextState = modelToDraftState(updated, draft.labelIds);
         setBaselineDraft(nextState);
         setDraft(nextState);
+        setFitViewTick((t) => t + 1);
       }
       void invalidate('/api/v1/elsa/workflow-definitions');
+      if (isViewingOldVersion) {
+        void navigate({
+          to: '/workflows/defindation/$workflowId/edit',
+          params: { workflowId },
+          search: (prev) => ({ ...prev, version: undefined }),
+          replace: true,
+        });
+      }
       toast.success('Reverted to selected version');
     },
     onError: (err) => toast.error('Revert failed', { description: err.message }),
+  });
+
+  const deleteVersionMut = useMutation({
+    ...deleteWorkflowVersionMutationOptions(),
+    onSuccess: (_data, vars) => {
+      setDeleteVersionTarget(null);
+      void invalidate('/api/v1/elsa/workflow-definitions');
+      if (requestedVersionNum === vars.version) {
+        switchVersion(latestVersionNum);
+      }
+      toast.success(`Deleted version v${vars.version}`);
+    },
+    onError: (err) => toast.error('Delete version failed', { description: err.message }),
   });
 
   const handleSave = (publish: boolean) => {
@@ -513,7 +936,10 @@ function WorkflowStudioCanvasInner({
       setInspectorTab('settings');
       return;
     }
-    const payload = buildSaveWorkflowRequest(draft, nodes, edges, publish);
+    const targetVersionOverride = isViewingOldVersion
+      ? { id: latestVersionId, version: latestVersionNum }
+      : undefined;
+    const payload = buildSaveWorkflowRequest(draft, nodes, edges, publish, targetVersionOverride);
     saveMut.mutate(payload);
   };
 
@@ -529,6 +955,7 @@ function WorkflowStudioCanvasInner({
       const parsed = JSON.parse(jsonEditorText) as LinkedWorkflowDefinitionModel;
       const nextDraft = modelToDraftState(parsed, draft.labelIds);
       setDraft(nextDraft);
+      setFitViewTick((t) => t + 1);
       setJsonModalOpen(false);
       toast.success('Flowchart updated from JSON');
     } catch {
@@ -547,12 +974,36 @@ function WorkflowStudioCanvasInner({
     URL.revokeObjectURL(url);
   };
 
-  const selectedActivity = useMemo(
-    () => draft.activities.find((a) => a.id === selectedNodeId) ?? null,
-    [draft.activities, selectedNodeId],
+  const handleDiscardLocalDraft = () => {
+    autoDraft.clearDraft();
+    restoredDraftRef.current = false;
+    setDraft(baselineDraft);
+    setFitViewTick((t) => t + 1);
+    toast.success('Reverted to saved definition');
+  };
+
+  const allActivities = useMemo(
+    () => flattenActivities(draft.activities, descriptorsMap),
+    [draft.activities, descriptorsMap],
   );
 
-  if (!isNew && definitionQuery.isLoading) {
+  const selectedActivity = useMemo(
+    () => (selectedNodeId ? findActivityInTree(draft.activities, selectedNodeId, descriptorsMap) : null),
+    [draft.activities, selectedNodeId, descriptorsMap],
+  );
+
+  const handleVariablesChange = useCallback(
+    (nextVariables: WorkflowStudioDraftState['variables']) => {
+      setDraft((prev) => ({
+        ...prev,
+        variables: nextVariables,
+        activities: syncActivitiesVariableRefs(prev.activities, nextVariables, descriptorsMap),
+      }));
+    },
+    [descriptorsMap],
+  );
+
+  if (!isNew && (isLoadingActiveDefinition || (!isHydrated && !activeDefinitionError))) {
     return (
       <div className="space-y-4 p-4">
         <Skeleton className="h-14 w-full rounded-xl" />
@@ -561,10 +1012,59 @@ function WorkflowStudioCanvasInner({
     );
   }
 
+  if (!isNew && activeDefinitionError && !activeDefinition) {
+    return (
+      <div className="flex h-full min-h-[480px] flex-col items-center justify-center gap-3 p-6 text-center">
+        <div className="grid size-11 place-items-center rounded-full bg-destructive/10 text-destructive">
+          <AlertTriangle className="size-5" />
+        </div>
+        <div className="space-y-1">
+          <h2 className="text-sm font-semibold text-foreground">Unable to load workflow definition</h2>
+          <p className="max-w-md text-xs text-muted-foreground">
+            {activeDefinitionError instanceof Error
+              ? activeDefinitionError.message
+              : `Definition "${workflowId}" could not be retrieved from Elsa.`}
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center justify-center gap-2">
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() =>
+              void navigate({
+                to: '/$moduleId/$menuId',
+                params: { moduleId: 'workflows', menuId: 'definitions' },
+              })
+            }
+          >
+            <ArrowLeft className="size-3.5" />
+            Definitions
+          </Button>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => {
+              void latestDefinitionQuery.refetch();
+              void selectedVersionByIdQuery.refetch();
+              void selectedVersionFallbackQuery.refetch();
+            }}
+          >
+            <RefreshCw className="size-3.5" />
+            Retry
+          </Button>
+          <Button size="sm" onClick={handleOpenJsonModal}>
+            <Code2 className="size-3.5" />
+            Import / View JSON
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div className="flex h-[calc(100dvh-3.5rem)] min-h-[560px] flex-col overflow-hidden bg-background">
+    <div className="flex h-full min-h-0 flex-col overflow-hidden bg-background">
       {/* Top Studio Header Bar */}
-      <header className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-card px-3 py-2">
+      <header className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-border bg-card px-3 py-2">
         <div className="flex min-w-0 items-center gap-2">
           <Button
             size="sm"
@@ -586,20 +1086,89 @@ function WorkflowStudioCanvasInner({
             value={draft.name}
             disabled={draft.isReadonly}
             onChange={(e) => setDraft((prev) => ({ ...prev, name: e.target.value }))}
-            className="h-8 w-44 border-transparent bg-transparent px-2 text-sm font-semibold hover:border-border focus:border-ring sm:w-64"
+            className="h-8 w-40 border-transparent bg-transparent px-2 text-sm font-semibold hover:border-border focus:border-ring sm:w-60"
           />
 
-          <Badge variant="outline" className="font-mono text-[10px] tabular">
-            v{draft.version}
-          </Badge>
+          {/* Version Switcher */}
+          {!isNew && sortedVersions.length > 0 ? (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant={isViewingOldVersion ? 'secondary' : 'outline'}
+                  className="h-7 gap-1 px-2 font-mono text-[11px] tabular"
+                >
+                  <History className="size-3 text-primary" />
+                  v{draft.version}
+                  {isViewingOldVersion ? ' (Old)' : ''}
+                  <ChevronDown className="size-3 text-muted-foreground" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="start" className="w-64">
+                <DropdownMenuLabel className="text-[11px]">
+                  Workflow Versions ({sortedVersions.length})
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                {sortedVersions.map((ver) => {
+                  const verNum = Number(ver.version ?? 1);
+                  const isCurrent = verNum === draft.version;
+                  return (
+                    <DropdownMenuItem
+                      key={ver.id ?? verNum}
+                      onClick={() => switchVersion(verNum)}
+                      className="flex items-center justify-between gap-2"
+                    >
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-1.5">
+                          <span className="font-mono text-xs font-semibold tabular">v{verNum}</span>
+                          {ver.isLatest ? (
+                            <Badge variant="info" className="px-1 py-0 text-[9px]">
+                              Latest
+                            </Badge>
+                          ) : null}
+                          {ver.isPublished ? (
+                            <Badge variant="success" className="px-1 py-0 text-[9px]">
+                              Published
+                            </Badge>
+                          ) : null}
+                        </div>
+                        <p className="text-[10px] text-muted-foreground">
+                          {ver.createdAt ? formatDate(ver.createdAt, language) : '—'}
+                        </p>
+                      </div>
+                      {isCurrent ? <Check className="size-3.5 text-primary" /> : null}
+                    </DropdownMenuItem>
+                  );
+                })}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          ) : (
+            <Badge variant="outline" className="font-mono text-[10px] tabular">
+              v{draft.version}
+            </Badge>
+          )}
+
           <Badge variant={draft.isPublished ? 'success' : 'warning'} className="text-[10px]">
             {draft.isPublished ? 'Published' : 'Draft'}
           </Badge>
+
           {autoDraft.status === 'saved' || autoDraft.status === 'restored' ? (
-            <span className="hidden items-center gap-1 text-[10px] text-success md:inline-flex">
-              <CheckCircle2 className="size-3" />
-              Draft saved
-            </span>
+            <div className="hidden items-center gap-1.5 md:inline-flex">
+              <span className="inline-flex items-center gap-1 text-[10px] text-success">
+                <CheckCircle2 className="size-3" />
+                Draft saved
+              </span>
+              {autoDraft.status === 'restored' && !isNew ? (
+                <button
+                  type="button"
+                  onClick={handleDiscardLocalDraft}
+                  className="text-[10px] text-muted-foreground underline hover:text-foreground"
+                >
+                  Reset
+                </button>
+              ) : null}
+            </div>
           ) : autoDraft.isDirty ? (
             <span className="hidden text-[10px] text-muted-foreground md:inline">
               Unsaved edits
@@ -652,7 +1221,7 @@ function WorkflowStudioCanvasInner({
           ) : null}
 
           <Can I="update" a="Workflow">
-            {draft.isPublished && !isNew ? (
+            {draft.isPublished && !isNew && !isViewingOldVersion ? (
               <Button
                 size="sm"
                 variant="outline"
@@ -671,7 +1240,7 @@ function WorkflowStudioCanvasInner({
               onClick={() => handleSave(false)}
             >
               <Save className="size-3.5" />
-              Save Draft
+              {isViewingOldVersion ? 'Save as Newest' : 'Save Draft'}
             </Button>
 
             <Button
@@ -680,14 +1249,52 @@ function WorkflowStudioCanvasInner({
               onClick={() => handleSave(true)}
             >
               <Rocket className="size-3.5" />
-              Publish
+              {isViewingOldVersion ? 'Publish as Newest' : 'Publish'}
             </Button>
           </Can>
         </div>
       </header>
 
+      {/* Historical Version Banner */}
+      {isViewingOldVersion ? (
+        <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-warning/35 bg-warning/10 px-3 py-1.5 text-xs">
+          <div className="flex items-center gap-2 text-foreground">
+            <History className="size-3.5 shrink-0 text-warning" />
+            <span>
+              Viewing historical version <strong className="font-mono">v{draft.version}</strong>{' '}
+              (latest is <strong className="font-mono">v{latestVersionNum}</strong>). Saving or
+              publishing edits will write to the newest version.
+            </span>
+          </div>
+          <div className="flex items-center gap-1.5">
+            <Can I="update" a="Workflow">
+              <Button
+                size="sm"
+                variant="outline"
+                className="h-7 px-2.5 text-[11px]"
+                disabled={revertMut.isPending}
+                onClick={() =>
+                  revertMut.mutate({ definitionId: draft.definitionId, version: draft.version })
+                }
+              >
+                <RotateCcw className="size-3" />
+                Revert Latest to v{draft.version}
+              </Button>
+            </Can>
+            <Button
+              size="sm"
+              variant="secondary"
+              className="h-7 px-2.5 text-[11px]"
+              onClick={() => switchVersion(latestVersionNum)}
+            >
+              Back to Latest (v{latestVersionNum})
+            </Button>
+          </div>
+        </div>
+      ) : null}
+
       {/* 3-Pane Studio Workspace */}
-      <div className="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-[280px_1fr_340px]">
+      <div className="grid min-h-0 flex-1 grid-cols-1 grid-rows-[minmax(0,1fr)] overflow-hidden lg:grid-cols-[280px_1fr_340px]">
         {/* Left: Activity Palette (Desktop) */}
         <ActivityPalette
           descriptors={descriptors}
@@ -698,14 +1305,14 @@ function WorkflowStudioCanvasInner({
 
         {/* Center: React Flow Canvas */}
         <div
-          className="relative min-h-[360px] flex-1"
+          className="relative h-full min-h-0 w-full overflow-hidden"
           onDragOver={(e) => {
             e.preventDefault();
             e.dataTransfer.dropEffect = 'copy';
           }}
           onDrop={handleDropOnCanvas}
         >
-          <ReactFlow
+          <ReactFlow<ElsaStudioNode, Edge<ElsaFlowEdgeData>>
             nodes={nodes}
             edges={edges}
             nodeTypes={NODE_TYPES}
@@ -715,33 +1322,39 @@ function WorkflowStudioCanvasInner({
             onNodeDragStop={(_e, _n, allNodes) => syncPositionsToDraft(allNodes)}
             onConnect={handleConnect}
             onNodeClick={(_event, node) => {
-              setSelectedNodeId(node.id);
+              const gData = node.type === 'labeledGroup' ? (node.data as ElsaGroupNodeData) : null;
+              const targetId = gData?.isSlot && gData.ownerActivityId ? gData.ownerActivityId : node.id;
+              setSelectedNodeId(targetId);
               setInspectorTab('activity');
             }}
             onPaneClick={() => setSelectedNodeId(null)}
+            elevateNodesOnSelect={false}
+            minZoom={0.15}
+            maxZoom={2}
             fitView
+            fitViewOptions={{ padding: 0.14 }}
             deleteKeyCode={draft.isReadonly ? null : ['Backspace', 'Delete']}
             proOptions={{ hideAttribution: true }}
           >
             <Background gap={18} size={1} />
-            <Controls />
-            <MiniMap pannable zoomable />
+            <Controls className="!bottom-16 lg:!bottom-0" />
+            <MiniMap pannable zoomable className="!bottom-16 lg:!bottom-0" />
           </ReactFlow>
 
           <div className="pointer-events-none absolute bottom-3 left-14 hidden rounded-lg border border-border/70 bg-card/85 px-2.5 py-1 text-[10px] text-muted-foreground backdrop-blur sm:block">
-            Drag activities from the palette or click + · Connect ports to route flow ·{' '}
-            {draft.activities.length} nodes · {draft.connections.length} edges
+            Drag activities onto canvas or inside containers · Ctrl+D clones selected ·{' '}
+            {allActivities.length} nodes · {edges.length} edges
           </div>
         </div>
 
         {/* Right: 3-Tab Studio Inspector (Desktop) */}
-        <aside className="hidden h-full flex-col border-l border-border bg-card lg:flex">
+        <aside className="hidden h-full min-h-0 flex-col overflow-hidden border-l border-border bg-card lg:flex">
           <Tabs
             value={inspectorTab}
             onValueChange={(v) => setInspectorTab(v as typeof inspectorTab)}
-            className="flex h-full flex-col"
+            className="flex h-full min-h-0 flex-col overflow-hidden"
           >
-            <div className="border-b border-border/70 px-3 pt-2.5 pb-2">
+            <div className="shrink-0 border-b border-border/70 px-3 pt-2.5 pb-2">
               <TabsList className="grid w-full grid-cols-3">
                 <TabsTrigger value="activity" className="text-[11px]">
                   Activity
@@ -755,7 +1368,10 @@ function WorkflowStudioCanvasInner({
               </TabsList>
             </div>
 
-            <TabsContent value="activity" className="mt-0 flex min-h-0 flex-1 flex-col">
+            <TabsContent
+              value="activity"
+              className="mt-0 flex min-h-0 flex-1 flex-col overflow-hidden data-[state=inactive]:hidden"
+            >
               {selectedActivity ? (
                 <ActivityPropertyForm
                   activity={selectedActivity}
@@ -766,45 +1382,53 @@ function WorkflowStudioCanvasInner({
                   logPersistenceStrategies={logPersistenceQuery.data?.items ?? []}
                   readOnly={draft.isReadonly}
                   onChange={updateSelectedActivity}
+                  onClone={() => handleCloneNode(selectedActivity.id)}
                 />
               ) : (
                 <div className="flex flex-1 flex-col items-center justify-center p-6 text-center">
                   <p className="text-xs font-medium text-foreground">No activity selected</p>
                   <p className="mt-1 text-[11px] text-muted-foreground">
-                    Click any node on the canvas to configure its properties, expression syntax, and
-                    variable bindings.
+                    Click any node or container on the canvas to configure its properties,
+                    expression syntax, and variable bindings.
                   </p>
                 </div>
               )}
             </TabsContent>
 
-            <TabsContent value="variables" className="mt-0 flex min-h-0 flex-1 flex-col">
+            <TabsContent
+              value="variables"
+              className="mt-0 flex min-h-0 flex-1 flex-col overflow-hidden data-[state=inactive]:hidden"
+            >
               <WorkflowVariablesPanel
                 variables={draft.variables}
                 activities={draft.activities}
                 variableTypes={variableTypesQuery.data?.items ?? []}
                 storageDrivers={storageDriversQuery.data?.items ?? []}
                 readOnly={draft.isReadonly}
-                onChange={(nextVariables) =>
-                  setDraft((prev) => ({ ...prev, variables: nextVariables }))
-                }
+                onChange={handleVariablesChange}
               />
             </TabsContent>
 
-            <TabsContent value="settings" className="mt-0 flex min-h-0 flex-1 flex-col">
+            <TabsContent
+              value="settings"
+              className="mt-0 flex min-h-0 flex-1 flex-col overflow-hidden data-[state=inactive]:hidden"
+            >
               <WorkflowSettingsPanel
                 draft={draft}
                 activationStrategies={activationStrategiesQuery.data?.items ?? []}
                 incidentStrategies={incidentStrategiesQuery.data?.items ?? []}
                 commitStrategies={wfCommitStrategiesQuery.data?.items ?? []}
                 allLabels={labelsListQuery.data?.items ?? []}
-                versions={versionsQuery.data?.items ?? []}
+                versions={sortedVersions}
                 readOnly={draft.isReadonly}
                 onUpdateDraft={(patch) => setDraft((prev) => ({ ...prev, ...patch }))}
+                onSelectVersion={switchVersion}
                 onRevertVersion={(version) =>
                   revertMut.mutate({ definitionId: draft.definitionId, version })
                 }
+                onDeleteVersion={(version) => setDeleteVersionTarget(version)}
                 isReverting={revertMut.isPending}
+                isDeletingVersion={deleteVersionMut.isPending}
               />
             </TabsContent>
           </Tabs>
@@ -813,7 +1437,7 @@ function WorkflowStudioCanvasInner({
 
       {/* Mobile Palette Sheet */}
       <Sheet open={mobilePaletteOpen} onOpenChange={setMobilePaletteOpen}>
-        <SheetContent side="left" className="w-[88vw] max-w-sm p-0">
+        <SheetContent side="left" className="flex h-full w-[88vw] max-w-sm flex-col overflow-hidden p-0">
           <SheetHeader className="sr-only">
             <SheetTitle>Activity Palette</SheetTitle>
           </SheetHeader>
@@ -821,22 +1445,23 @@ function WorkflowStudioCanvasInner({
             descriptors={descriptors}
             isLoading={descriptorsQuery.isLoading}
             onAddActivity={handleAddFromPalette}
+            className="min-h-0 flex-1 border-r-0"
           />
         </SheetContent>
       </Sheet>
 
       {/* Mobile Inspector Sheet */}
       <Sheet open={mobileInspectorOpen} onOpenChange={setMobileInspectorOpen}>
-        <SheetContent side="right" className="w-[92vw] max-w-md p-0">
+        <SheetContent side="right" className="flex h-full w-[92vw] max-w-md flex-col overflow-hidden p-0">
           <SheetHeader className="sr-only">
             <SheetTitle>Studio Inspector</SheetTitle>
           </SheetHeader>
           <Tabs
             value={inspectorTab}
             onValueChange={(v) => setInspectorTab(v as typeof inspectorTab)}
-            className="flex h-full flex-col pt-4"
+            className="flex h-full min-h-0 flex-1 flex-col overflow-hidden pt-4"
           >
-            <div className="border-b border-border/70 px-3 pb-2">
+            <div className="shrink-0 border-b border-border/70 px-3 pb-2">
               <TabsList className="grid w-full grid-cols-3">
                 <TabsTrigger value="activity" className="text-[11px]">
                   Activity
@@ -849,7 +1474,10 @@ function WorkflowStudioCanvasInner({
                 </TabsTrigger>
               </TabsList>
             </div>
-            <TabsContent value="activity" className="mt-0 flex min-h-0 flex-1 flex-col">
+            <TabsContent
+              value="activity"
+              className="mt-0 flex min-h-0 flex-1 flex-col overflow-hidden data-[state=inactive]:hidden"
+            >
               {selectedActivity ? (
                 <ActivityPropertyForm
                   activity={selectedActivity}
@@ -860,6 +1488,7 @@ function WorkflowStudioCanvasInner({
                   logPersistenceStrategies={logPersistenceQuery.data?.items ?? []}
                   readOnly={draft.isReadonly}
                   onChange={updateSelectedActivity}
+                  onClone={() => handleCloneNode(selectedActivity.id)}
                 />
               ) : (
                 <div className="p-6 text-center text-xs text-muted-foreground">
@@ -867,28 +1496,39 @@ function WorkflowStudioCanvasInner({
                 </div>
               )}
             </TabsContent>
-            <TabsContent value="variables" className="mt-0 flex min-h-0 flex-1 flex-col">
+            <TabsContent
+              value="variables"
+              className="mt-0 flex min-h-0 flex-1 flex-col overflow-hidden data-[state=inactive]:hidden"
+            >
               <WorkflowVariablesPanel
                 variables={draft.variables}
                 activities={draft.activities}
                 variableTypes={variableTypesQuery.data?.items ?? []}
                 storageDrivers={storageDriversQuery.data?.items ?? []}
                 readOnly={draft.isReadonly}
-                onChange={(nextVariables) =>
-                  setDraft((prev) => ({ ...prev, variables: nextVariables }))
-                }
+                onChange={handleVariablesChange}
               />
             </TabsContent>
-            <TabsContent value="settings" className="mt-0 flex min-h-0 flex-1 flex-col">
+            <TabsContent
+              value="settings"
+              className="mt-0 flex min-h-0 flex-1 flex-col overflow-hidden data-[state=inactive]:hidden"
+            >
               <WorkflowSettingsPanel
                 draft={draft}
                 activationStrategies={activationStrategiesQuery.data?.items ?? []}
                 incidentStrategies={incidentStrategiesQuery.data?.items ?? []}
                 commitStrategies={wfCommitStrategiesQuery.data?.items ?? []}
                 allLabels={labelsListQuery.data?.items ?? []}
-                versions={versionsQuery.data?.items ?? []}
+                versions={sortedVersions}
                 readOnly={draft.isReadonly}
                 onUpdateDraft={(patch) => setDraft((prev) => ({ ...prev, ...patch }))}
+                onSelectVersion={switchVersion}
+                onRevertVersion={(version) =>
+                  revertMut.mutate({ definitionId: draft.definitionId, version })
+                }
+                onDeleteVersion={(version) => setDeleteVersionTarget(version)}
+                isReverting={revertMut.isPending}
+                isDeletingVersion={deleteVersionMut.isPending}
               />
             </TabsContent>
           </Tabs>
@@ -901,7 +1541,7 @@ function WorkflowStudioCanvasInner({
           <DialogHeader>
             <DialogTitle>Elsa v3 Workflow Definition JSON</DialogTitle>
             <DialogDescription>
-              Inspect or modify the serialized Elsa Flowchart model directly.
+              Inspect or paste an Elsa Flowchart model (supports nested FlowNode / Loop containers).
             </DialogDescription>
           </DialogHeader>
           <Textarea
@@ -932,16 +1572,44 @@ function WorkflowStudioCanvasInner({
         definitionId={draft.definitionId}
         workflowName={draft.name}
       />
+
+      {/* Delete Version Confirmation */}
+      <WorkflowConfirmDialog
+        open={deleteVersionTarget !== null}
+        onOpenChange={(open) => {
+          if (!open) setDeleteVersionTarget(null);
+        }}
+        title="Delete Workflow Version"
+        description={`Delete version v${deleteVersionTarget ?? ''} of "${draft.name}"? This cannot be undone.`}
+        confirmLabel="Delete Version"
+        destructive
+        isPending={deleteVersionMut.isPending}
+        onConfirm={() => {
+          if (deleteVersionTarget !== null) {
+            deleteVersionMut.mutate({
+              definitionId: draft.definitionId,
+              version: deleteVersionTarget,
+            });
+          }
+        }}
+      />
     </div>
   );
 }
 
-export default function WorkflowEditorPage({ routeParams }: WorkspacePageProps) {
+export default function WorkflowEditorPage({ routeParams, search }: WorkspacePageProps) {
   const workflowId = routeParams?.workflowId || 'new';
+
+  useEffect(() => {
+    useNavigationMemoryStore.getState().enterStudioSidebarCollapse();
+    return () => {
+      useNavigationMemoryStore.getState().restoreStudioSidebarCollapse();
+    };
+  }, []);
 
   return (
     <ReactFlowProvider>
-      <WorkflowStudioCanvasInner workflowId={workflowId} />
+      <WorkflowStudioCanvasInner workflowId={workflowId} requestedVersion={search.version} />
     </ReactFlowProvider>
   );
 }

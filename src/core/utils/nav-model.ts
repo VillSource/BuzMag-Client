@@ -14,6 +14,7 @@ export interface WorkspaceSearch {
   status?: string;
   subStatus?: string;
   definitionId?: string;
+  version?: string;
   labelId?: string;
   period?: string;
   legalEntityRefId?: string;
@@ -35,6 +36,7 @@ const SEARCH_KEYS = [
   'status',
   'subStatus',
   'definitionId',
+  'version',
   'labelId',
   'period',
   'legalEntityRefId',

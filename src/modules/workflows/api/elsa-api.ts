@@ -224,14 +224,27 @@ export function workflowDefinitionByDefinitionIdQueryOptions(
       versionOptions,
     ] as const,
     queryFn: async ({ signal }) => {
-      const res = await client<{ 200: LinkedWorkflowDefinitionModel }>({
+      try {
+        const res = await client<{ 200: LinkedWorkflowDefinitionModel }>({
+          method: 'GET',
+          url: '/api/v1/elsa/workflow-definitions/by-definition-id/{definitionId}',
+          path: { definitionId },
+          query: { VersionOptions: versionOptions },
+          signal,
+        });
+        if (res.data) return res.data;
+      } catch (err) {
+        if (signal?.aborted) throw err;
+      }
+
+      const fallbackRes = await client<{ 200: LinkedWorkflowDefinitionModel }>({
         method: 'GET',
-        url: '/api/v1/elsa/workflow-definitions/by-definition-id/{definitionId}',
+        url: '/api/v1/elsa/workflow-definitions/{definitionId}',
         path: { definitionId },
         query: { VersionOptions: versionOptions },
         signal,
       });
-      return res.data;
+      return fallbackRes.data;
     },
   });
 }
@@ -255,13 +268,30 @@ export function workflowDefinitionVersionsQueryOptions(definitionId: string) {
   return queryOptions({
     queryKey: [{ url: '/api/v1/elsa/workflow-definitions/versions' }, definitionId] as const,
     queryFn: async ({ signal }) => {
-      const res = await client<{ 200: ElsaListResponse<LinkedWorkflowDefinitionSummary> }>({
+      const res = await client<{
+        200:
+          | ElsaListResponse<LinkedWorkflowDefinitionSummary>
+          | LinkedWorkflowDefinitionSummary[]
+          | { Items?: LinkedWorkflowDefinitionSummary[] };
+      }>({
         method: 'GET',
         url: '/api/v1/elsa/workflow-definitions/{definitionId}/versions',
         path: { definitionId },
         signal,
       });
-      return res.data;
+      const payload = res.data;
+      if (Array.isArray(payload)) {
+        return { items: payload, count: payload.length, totalCount: payload.length };
+      }
+      const items =
+        (payload as ElsaListResponse<LinkedWorkflowDefinitionSummary>)?.items ??
+        (payload as { Items?: LinkedWorkflowDefinitionSummary[] })?.Items ??
+        [];
+      return {
+        items,
+        count: items.length,
+        totalCount: items.length,
+      };
     },
   });
 }

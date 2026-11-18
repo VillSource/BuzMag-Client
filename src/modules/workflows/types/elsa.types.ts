@@ -195,6 +195,18 @@ export interface ElsaFlowNodeData extends Record<string, unknown> {
   execution?: NodeExecutionTelemetry;
   readOnly?: boolean;
   onDeleteNode?: (nodeId: string) => void;
+  onCloneNode?: (nodeId: string) => void;
+}
+
+export interface ElsaGroupNodeData extends ElsaFlowNodeData {
+  isSlot?: boolean;
+  slotKey?: string;
+  slotLabel?: string;
+  ownerActivityId?: string;
+  childCount: number;
+  collapsed?: boolean;
+  onToggleCollapse?: (nodeId: string) => void;
+  onResizeGroup?: (nodeId: string, size: { width: number; height: number }) => void;
 }
 
 export interface ElsaFlowEdgeData extends Record<string, unknown> {
@@ -214,6 +226,7 @@ export interface WorkflowStudioDraftState {
   definitionId: string;
   id: string;
   version: number;
+  toolVersion: string;
   name: string;
   description: string;
   isPublished: boolean;
@@ -228,6 +241,10 @@ export interface WorkflowStudioDraftState {
   variables: VariableDefinition[];
   inputs: InputDefinition[];
   outputs: OutputDefinition[];
+  rootId: string;
+  rootNodeId: string;
+  rootName: string;
+  rootCustomProperties: ElsaActivityCustomProperties;
   activities: ElsaFlowchartActivity[];
   connections: ElsaConnection[];
 }

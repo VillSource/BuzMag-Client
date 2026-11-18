@@ -5,6 +5,7 @@ import {
   Bookmark,
   CheckCircle2,
   Clock,
+  Copy,
   GitBranch,
   Loader2,
   Play,
@@ -18,6 +19,7 @@ import type { ActivityStatusKey, ElsaFlowNodeData } from '@/modules/workflows/ty
 import {
   formatDurationMs,
   getActivityProp,
+  isVariableObject,
   isWrappedInputValue,
 } from '@/modules/workflows/utils/flowchart-mapper';
 
@@ -58,11 +60,24 @@ function summarizeConfiguredInputs(data: ElsaFlowNodeData): Array<{ key: string;
     if (isWrappedInputValue(raw)) {
       const val = raw.expression?.value;
       if (val === undefined || val === null || val === '') continue;
-      const prefix = raw.expression?.type === 'Variable' ? '$' : raw.expression?.type === 'Input' ? 'in:' : '';
-      const formatted = typeof val === 'object' ? JSON.stringify(val) : String(val);
+      if (raw.expression?.type === 'Variable') {
+        const varLabel = isVariableObject(val) ? val.name || val.id || 'Variable' : String(val);
+        items.push({
+          key: input.displayName || input.name,
+          summary: `$${varLabel}`,
+        });
+      } else {
+        const prefix = raw.expression?.type === 'Input' ? 'in:' : '';
+        const formatted = typeof val === 'object' ? JSON.stringify(val) : String(val);
+        items.push({
+          key: input.displayName || input.name,
+          summary: `${prefix}${formatted}`,
+        });
+      }
+    } else if (isVariableObject(raw)) {
       items.push({
         key: input.displayName || input.name,
-        summary: `${prefix}${formatted}`,
+        summary: `$${raw.name || raw.id || 'Variable'}`,
       });
     } else if (Array.isArray(raw)) {
       items.push({
@@ -85,7 +100,7 @@ export const ElsaActivityNode = memo(function ElsaActivityNode({
   data,
   selected,
 }: NodeProps<ElsaActivityFlowNode>) {
-  const { activity, descriptor, outboundPorts, execution, readOnly, onDeleteNode } = data;
+  const { activity, descriptor, outboundPorts, execution, readOnly, onDeleteNode, onCloneNode } = data;
   const kind = descriptor?.kind ?? 'Action';
   const category = descriptor?.category ?? 'Activity';
   const displayTitle =
@@ -141,19 +156,37 @@ export const ElsaActivityNode = memo(function ElsaActivityNode({
           ) : null}
         </div>
 
-        {!readOnly && onDeleteNode ? (
-          <button
-            type="button"
-            aria-label={`Delete ${displayTitle}`}
-            onClick={(event) => {
-              event.stopPropagation();
-              onDeleteNode(id);
-            }}
-            className="nodrag rounded p-1 text-muted-foreground opacity-0 transition-opacity hover:bg-destructive/10 hover:text-destructive group-hover:opacity-100 focus-visible:opacity-100"
-          >
-            <Trash2 className="size-3.5" />
-          </button>
-        ) : null}
+        <div className="flex shrink-0 items-center gap-0.5">
+          {!readOnly && onCloneNode ? (
+            <button
+              type="button"
+              title="Clone activity"
+              aria-label={`Clone ${activity.name || displayTitle}`}
+              onClick={(event) => {
+                event.stopPropagation();
+                onCloneNode(id);
+              }}
+              className="nodrag rounded p-1 text-muted-foreground opacity-0 transition-opacity hover:bg-primary/10 hover:text-primary group-hover:opacity-100 focus-visible:opacity-100"
+            >
+              <Copy className="size-3.5" />
+            </button>
+          ) : null}
+
+          {!readOnly && onDeleteNode ? (
+            <button
+              type="button"
+              title="Delete activity"
+              aria-label={`Delete ${activity.name || displayTitle}`}
+              onClick={(event) => {
+                event.stopPropagation();
+                onDeleteNode(id);
+              }}
+              className="nodrag rounded p-1 text-muted-foreground opacity-0 transition-opacity hover:bg-destructive/10 hover:text-destructive group-hover:opacity-100 focus-visible:opacity-100"
+            >
+              <Trash2 className="size-3.5" />
+            </button>
+          ) : null}
+        </div>
 
         {execution ? (
           <Badge variant={EXEC_BADGE[execution.status]} className="shrink-0 gap-1 px-1.5 py-0 text-[10px]">

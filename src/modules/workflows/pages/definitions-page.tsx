@@ -7,6 +7,7 @@ import {
   Copy,
   Download,
   ExternalLink,
+  Eye,
   GitBranch,
   History,
   Pencil,
@@ -57,6 +58,7 @@ import {
   activityDescriptorsQueryOptions,
   definitionLabelsQueryOptions,
   deleteWorkflowDefinitionMutationOptions,
+  deleteWorkflowVersionMutationOptions,
   exportWorkflowDefinitionJson,
   importWorkflowDefinitionMutationOptions,
   publishWorkflowDefinitionMutationOptions,
@@ -107,6 +109,10 @@ export default function WorkflowDefinitionsPage(props: WorkspacePageProps) {
     statusFilter === 'published' ? true : statusFilter === 'draft' ? false : undefined;
 
   const [deleteTarget, setDeleteTarget] = useState<LinkedWorkflowDefinitionSummary | null>(null);
+  const [deleteVersionTarget, setDeleteVersionTarget] = useState<{
+    definitionId: string;
+    version: number;
+  } | null>(null);
   const [runTarget, setRunTarget] = useState<{ definitionId: string; name: string } | null>(null);
   const [importOpen, setImportOpen] = useState(false);
   const [importJson, setImportJson] = useState('');
@@ -195,6 +201,16 @@ export default function WorkflowDefinitionsPage(props: WorkspacePageProps) {
     onError: (err) => toast.error('Revert failed', { description: err.message }),
   });
 
+  const deleteVersionMut = useMutation({
+    ...deleteWorkflowVersionMutationOptions(),
+    onSuccess: () => {
+      toast.success('Workflow version deleted');
+      setDeleteVersionTarget(null);
+      void invalidate('/api/v1/elsa/workflow-definitions');
+    },
+    onError: (err) => toast.error('Delete version failed', { description: err.message }),
+  });
+
   const reloadMut = useMutation({
     ...reloadWorkflowDefinitionsMutationOptions(),
     onSuccess: () => {
@@ -227,10 +243,11 @@ export default function WorkflowDefinitionsPage(props: WorkspacePageProps) {
     (a) => a.isBrowsable !== false,
   ).length;
 
-  const openEditor = (workflowId: string) => {
+  const openEditor = (workflowId: string, version?: number) => {
     void navigate({
       to: '/workflows/defindation/$workflowId/edit',
       params: { workflowId },
+      ...(version ? { search: { version: `v${version}` } } : {}),
     });
   };
 
@@ -619,51 +636,85 @@ export default function WorkflowDefinitionsPage(props: WorkspacePageProps) {
                     <p className="text-xs font-semibold text-foreground">Version History</p>
                   </div>
                   <div className="space-y-2">
-                    {(versionsQuery.data?.items ?? []).map((ver) => {
-                      const verNum = Number(ver.version ?? 1);
-                      return (
-                        <div
-                          key={ver.id ?? verNum}
-                          className="flex items-center justify-between gap-2 rounded-xl border border-border/70 px-3 py-2"
-                        >
-                          <div>
-                            <div className="flex items-center gap-1.5">
-                              <span className="font-mono text-xs font-semibold tabular">
-                                v{verNum}
-                              </span>
-                              {ver.isPublished ? (
-                                <Badge variant="success" className="px-1.5 py-0 text-[9px]">
-                                  Published
-                                </Badge>
-                              ) : null}
-                              {ver.isLatest ? (
-                                <Badge variant="info" className="px-1.5 py-0 text-[9px]">
-                                  Latest
-                                </Badge>
-                              ) : null}
+                    {[...(versionsQuery.data?.items ?? [])]
+                      .sort((a, b) => Number(b.version ?? 0) - Number(a.version ?? 0))
+                      .map((ver) => {
+                        const verNum = Number(ver.version ?? 1);
+                        const allVersions = versionsQuery.data?.items ?? [];
+                        return (
+                          <div
+                            key={ver.id ?? verNum}
+                            className="flex items-center justify-between gap-2 rounded-xl border border-border/70 px-3 py-2"
+                          >
+                            <div>
+                              <div className="flex items-center gap-1.5">
+                                <span className="font-mono text-xs font-semibold tabular">
+                                  v{verNum}
+                                </span>
+                                {ver.isPublished ? (
+                                  <Badge variant="success" className="px-1.5 py-0 text-[9px]">
+                                    Published
+                                  </Badge>
+                                ) : null}
+                                {ver.isLatest ? (
+                                  <Badge variant="info" className="px-1.5 py-0 text-[9px]">
+                                    Latest
+                                  </Badge>
+                                ) : null}
+                              </div>
+                              <p className="text-[11px] text-muted-foreground">
+                                {ver.createdAt ? formatDate(ver.createdAt, language) : '—'}
+                              </p>
                             </div>
-                            <p className="text-[11px] text-muted-foreground">
-                              {ver.createdAt ? formatDate(ver.createdAt, language) : '—'}
-                            </p>
-                          </div>
-                          <Can I="update" a="Workflow">
-                            {!ver.isLatest ? (
+                            <div className="flex items-center gap-1">
                               <Button
                                 size="sm"
                                 variant="ghost"
-                                disabled={revertMut.isPending}
+                                title={`Open v${verNum} in Studio`}
                                 onClick={() =>
-                                  revertMut.mutate({ definitionId: inspectDefId, version: verNum })
+                                  openEditor(inspectDefId, ver.isLatest ? undefined : verNum)
                                 }
                               >
-                                <RotateCcw className="size-3.5" />
-                                Revert
+                                <Eye className="size-3.5" />
+                                View
                               </Button>
-                            ) : null}
-                          </Can>
-                        </div>
-                      );
-                    })}
+                              <Can I="update" a="Workflow">
+                                {!ver.isLatest ? (
+                                  <Button
+                                    size="sm"
+                                    variant="ghost"
+                                    disabled={revertMut.isPending}
+                                    onClick={() =>
+                                      revertMut.mutate({ definitionId: inspectDefId, version: verNum })
+                                    }
+                                  >
+                                    <RotateCcw className="size-3.5" />
+                                    Revert
+                                  </Button>
+                                ) : null}
+                              </Can>
+                              <Can I="delete" a="Workflow">
+                                {!ver.isLatest && allVersions.length > 1 ? (
+                                  <Button
+                                    size="icon-sm"
+                                    variant="ghost"
+                                    title={`Delete v${verNum}`}
+                                    disabled={deleteVersionMut.isPending}
+                                    onClick={() =>
+                                      setDeleteVersionTarget({
+                                        definitionId: inspectDefId,
+                                        version: verNum,
+                                      })
+                                    }
+                                  >
+                                    <Trash2 className="size-3.5 text-destructive" />
+                                  </Button>
+                                ) : null}
+                              </Can>
+                            </div>
+                          </div>
+                        );
+                      })}
                   </div>
                 </div>
 
@@ -772,6 +823,24 @@ export default function WorkflowDefinitionsPage(props: WorkspacePageProps) {
         onConfirm={() => {
           if (deleteTarget?.definitionId) {
             deleteMut.mutate(deleteTarget.definitionId);
+          }
+        }}
+      />
+
+      {/* Delete Version Confirmation */}
+      <WorkflowConfirmDialog
+        open={Boolean(deleteVersionTarget)}
+        onOpenChange={(open) => {
+          if (!open) setDeleteVersionTarget(null);
+        }}
+        title="Delete Workflow Version"
+        description={`Delete version v${deleteVersionTarget?.version ?? ''} of this workflow definition? This action cannot be undone.`}
+        confirmLabel="Delete Version"
+        destructive
+        isPending={deleteVersionMut.isPending}
+        onConfirm={() => {
+          if (deleteVersionTarget) {
+            deleteVersionMut.mutate(deleteVersionTarget);
           }
         }}
       />

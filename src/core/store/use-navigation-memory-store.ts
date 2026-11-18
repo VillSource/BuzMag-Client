@@ -12,6 +12,7 @@ interface NavigationMemoryState {
   activeModuleId: string | null;
   latestMobileModuleId: string | null;
   isSidebarCollapsed: boolean;
+  studioSavedSidebarCollapsed: boolean | null;
   moduleMemoryMap: Record<string, ModuleSavedSnapshot>;
   recentModuleIds: string[];
 
@@ -23,6 +24,8 @@ interface NavigationMemoryState {
   forgetAll: () => void;
   toggleSidebar: () => void;
   setSidebarCollapsed: (collapsed: boolean) => void;
+  enterStudioSidebarCollapse: () => void;
+  restoreStudioSidebarCollapse: () => void;
 }
 
 export const useNavigationMemoryStore = create<NavigationMemoryState>()(
@@ -31,6 +34,7 @@ export const useNavigationMemoryStore = create<NavigationMemoryState>()(
       activeModuleId: null,
       latestMobileModuleId: null,
       isSidebarCollapsed: false,
+      studioSavedSidebarCollapsed: null,
       moduleMemoryMap: {},
       recentModuleIds: [],
 
@@ -60,14 +64,33 @@ export const useNavigationMemoryStore = create<NavigationMemoryState>()(
 
       toggleSidebar: () => set((state) => ({ isSidebarCollapsed: !state.isSidebarCollapsed })),
       setSidebarCollapsed: (collapsed) => set({ isSidebarCollapsed: collapsed }),
+      enterStudioSidebarCollapse: () =>
+        set((state) => ({
+          studioSavedSidebarCollapsed:
+            state.studioSavedSidebarCollapsed !== null
+              ? state.studioSavedSidebarCollapsed
+              : state.isSidebarCollapsed,
+          isSidebarCollapsed: true,
+        })),
+      restoreStudioSidebarCollapse: () =>
+        set((state) => {
+          if (state.studioSavedSidebarCollapsed === null) return state;
+          return {
+            isSidebarCollapsed: state.studioSavedSidebarCollapsed,
+            studioSavedSidebarCollapsed: null,
+          };
+        }),
     }),
     {
       name: 'buzmag.nav.prefs',
-      version: 1,
+      version: 2,
       storage: createJSONStorage(() => localStorage),
       // Sidebar collapse survives reloads; per-module memory is intentionally RAM-only
       // so a hard refresh (F5) resets the VS Code memory exactly as specified.
-      partialize: (state) => ({ isSidebarCollapsed: state.isSidebarCollapsed }),
+      partialize: (state) => ({
+        isSidebarCollapsed: state.isSidebarCollapsed,
+        studioSavedSidebarCollapsed: state.studioSavedSidebarCollapsed,
+      }),
     },
   ),
 );

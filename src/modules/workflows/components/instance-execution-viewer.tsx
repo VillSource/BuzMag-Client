@@ -47,6 +47,7 @@ import {
 } from '@/modules/workflows/api/elsa-api';
 import { ElsaActivityNode } from '@/modules/workflows/components/elsa-activity-node';
 import { ElsaConnectionEdge } from '@/modules/workflows/components/elsa-connection-edge';
+import { LabeledGroupNode } from '@/modules/workflows/components/labeled-group-node';
 import {
   scopedWorkflowQueryOptions,
   useWorkflowInvalidate,
@@ -57,11 +58,12 @@ import {
   buildNodeTelemetryMap,
   computeDurationBetween,
   draftStateToReactFlow,
+  flattenActivities,
   formatDurationMs,
   modelToDraftState,
 } from '@/modules/workflows/utils/flowchart-mapper';
 
-const NODE_TYPES = { elsaActivity: ElsaActivityNode };
+const NODE_TYPES = { elsaActivity: ElsaActivityNode, labeledGroup: LabeledGroupNode };
 const EDGE_TYPES = { elsaConnection: ElsaConnectionEdge };
 
 interface InstanceExecutionViewerProps {
@@ -201,10 +203,15 @@ export function InstanceExecutionViewer({ instanceId, onClose }: InstanceExecuti
     return telemetryMap.get(selectedActivityId) ?? null;
   }, [selectedActivityId, telemetryMap]);
 
+  const allActivities = useMemo(
+    () => (draft ? flattenActivities(draft.activities, descriptorsMap) : []),
+    [draft, descriptorsMap],
+  );
+
   const selectedActivity = useMemo(() => {
     const targetId = selectedActivityId ?? selectedTelemetry?.activityId;
-    return draft?.activities.find((a) => a.id === targetId) ?? null;
-  }, [draft, selectedActivityId, selectedTelemetry]);
+    return allActivities.find((a) => a.id === targetId) ?? null;
+  }, [allActivities, selectedActivityId, selectedTelemetry]);
 
   const totalDurationMs = computeDurationBetween(instance?.createdAt, instance?.finishedAt);
   const incidents = instance?.workflowState?.incidents ?? [];
@@ -320,10 +327,14 @@ export function InstanceExecutionViewer({ instanceId, onClose }: InstanceExecuti
               edges={flowGraph.edges}
               nodeTypes={NODE_TYPES}
               edgeTypes={EDGE_TYPES}
+              minZoom={0.15}
+              maxZoom={2}
               fitView
+              fitViewOptions={{ padding: 0.14 }}
               nodesDraggable={false}
               nodesConnectable={false}
               elementsSelectable
+              elevateNodesOnSelect={false}
               onNodeClick={(_event, node) => {
                 setSelectedActivityId(node.id);
                 setActiveTab('node');
@@ -348,9 +359,9 @@ export function InstanceExecutionViewer({ instanceId, onClose }: InstanceExecuti
           <Tabs
             value={activeTab}
             onValueChange={(v) => setActiveTab(v as typeof activeTab)}
-            className="flex h-full flex-col"
+            className="flex h-full min-h-0 flex-col overflow-hidden"
           >
-            <div className="border-b border-border/70 px-3 pt-2.5 pb-2">
+            <div className="shrink-0 border-b border-border/70 px-3 pt-2.5 pb-2">
               <TabsList className="grid w-full grid-cols-4">
                 <TabsTrigger value="node" className="text-[11px]">
                   Node
@@ -367,13 +378,13 @@ export function InstanceExecutionViewer({ instanceId, onClose }: InstanceExecuti
               </TabsList>
             </div>
 
-            <TabsContent value="node" className="mt-0 min-h-0 flex-1">
-              <ScrollArea className="h-full max-h-[540px]">
+            <TabsContent value="node" className="mt-0 flex min-h-0 flex-1 flex-col overflow-hidden data-[state=inactive]:hidden">
+              <ScrollArea className="min-h-0 flex-1">
                 <div className="space-y-3 p-3">
                   {/* Quick Node Selector List (great for mobile & unreached nodes) */}
-                  {draft && draft.activities.length > 0 ? (
+                  {allActivities.length > 0 ? (
                     <div className="flex flex-wrap gap-1">
-                      {draft.activities.map((act) => {
+                      {allActivities.map((act) => {
                         const t = telemetryMap.get(act.id);
                         const isSelected = (selectedActivity?.id ?? '') === act.id;
                         return (
@@ -509,8 +520,8 @@ export function InstanceExecutionViewer({ instanceId, onClose }: InstanceExecuti
               </ScrollArea>
             </TabsContent>
 
-            <TabsContent value="journal" className="mt-0 min-h-0 flex-1">
-              <ScrollArea className="h-full max-h-[540px]">
+            <TabsContent value="journal" className="mt-0 flex min-h-0 flex-1 flex-col overflow-hidden data-[state=inactive]:hidden">
+              <ScrollArea className="min-h-0 flex-1">
                 <div className="space-y-2 p-3">
                   {journalItems.length === 0 ? (
                     <div className="py-10 text-center text-xs text-muted-foreground">
@@ -556,8 +567,8 @@ export function InstanceExecutionViewer({ instanceId, onClose }: InstanceExecuti
               </ScrollArea>
             </TabsContent>
 
-            <TabsContent value="variables" className="mt-0 min-h-0 flex-1">
-              <ScrollArea className="h-full max-h-[540px]">
+            <TabsContent value="variables" className="mt-0 flex min-h-0 flex-1 flex-col overflow-hidden data-[state=inactive]:hidden">
+              <ScrollArea className="min-h-0 flex-1">
                 <div className="space-y-2 p-3">
                   {resolvedVariables.length === 0 ? (
                     <div className="py-10 text-center text-xs text-muted-foreground">
@@ -627,8 +638,8 @@ export function InstanceExecutionViewer({ instanceId, onClose }: InstanceExecuti
               </ScrollArea>
             </TabsContent>
 
-            <TabsContent value="incidents" className="mt-0 min-h-0 flex-1">
-              <ScrollArea className="h-full max-h-[540px]">
+            <TabsContent value="incidents" className="mt-0 flex min-h-0 flex-1 flex-col overflow-hidden data-[state=inactive]:hidden">
+              <ScrollArea className="min-h-0 flex-1">
                 <div className="space-y-3 p-3">
                   <div className="space-y-2">
                     <p className="text-xs font-semibold text-foreground">

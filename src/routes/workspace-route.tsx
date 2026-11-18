@@ -10,7 +10,7 @@ import { useActiveWorkspace } from '@/core/hooks/use-active-workspace';
 import { useShellNav } from '@/core/hooks/use-shell-nav';
 import { useNavigationMemoryStore } from '@/core/store/use-navigation-memory-store';
 import { useShellConfigStore } from '@/core/store/use-shell-config-store';
-import { flattenModules, moduleGroup } from '@/core/utils/nav-model';
+import { firstItemOfModule, flattenModules, moduleGroup } from '@/core/utils/nav-model';
 
 function PageSkeleton() {
   return (
@@ -67,44 +67,57 @@ export function WorkspaceRoute({ pageKeyOverride, routeParams }: WorkspaceRouteP
   const { module, menu, section, search, moduleId, menuId, pathname, searchStr } = useActiveWorkspace();
   const modules = useShellConfigStore((state) => state.modules);
 
+  const fallbackEntry = module ? firstItemOfModule(module) : null;
+  const resolvedMenu = menu ?? (pageKeyOverride ? fallbackEntry?.item ?? null : null);
+  const resolvedSection = section ?? (pageKeyOverride ? fallbackEntry?.section ?? null : null);
+
   useEffect(() => {
-    if (!module || !menu || !section) return;
+    if (!module || !resolvedMenu || !resolvedSection) return;
     const nav = useNavigationMemoryStore.getState();
     nav.setActiveModule(module.id);
     if (moduleGroup(useShellConfigStore.getState().modules, module.id) !== 'primary') {
       nav.setLatestMobileModule(module.id);
     }
     nav.rememberSelection(module.id, {
-      selectedSectionId: section.id,
-      selectedMenuId: menu.id,
+      selectedSectionId: resolvedSection.id,
+      selectedMenuId: resolvedMenu.id,
       lastFullPath: pathname + (searchStr ?? ''),
     });
-  }, [module, menu, section, pathname, searchStr]);
+  }, [module, resolvedMenu, resolvedSection, pathname, searchStr]);
 
   useEffect(() => {
-    document.title = menu && module ? menu.title + ' · ' + module.title + ' | BuzMag' : 'BuzMag Workspace';
+    if (pageKeyOverride === 'workflows:definition-editor') return;
+    const nav = useNavigationMemoryStore.getState();
+    if (nav.studioSavedSidebarCollapsed !== null) {
+      nav.restoreStudioSidebarCollapse();
+    }
+  }, [pageKeyOverride]);
+
+  useEffect(() => {
+    document.title =
+      resolvedMenu && module ? resolvedMenu.title + ' · ' + module.title + ' | BuzMag' : 'BuzMag Workspace';
     return () => {
       document.title = 'BuzMag Workspace';
     };
-  }, [module, menu]);
+  }, [module, resolvedMenu]);
 
   if (!modules) return <PageSkeleton />;
-  if (!module || !menu) {
+  if (!module || !resolvedMenu) {
     return <WorkspaceNotFound moduleId={moduleId} menuId={menuId} />;
   }
 
-  const [overrideModuleId, overrideMenuId] = pageKeyOverride ? pageKeyOverride.split(':') : [module.id, menu.id];
-  const Page = resolveWorkspacePage(overrideModuleId || module.id, overrideMenuId || menu.id);
-  const guard = menu.requiredPermission ?? module.requiredPermission;
-  const flag = menu.featureFlag ?? module.featureFlag;
+  const [overrideModuleId, overrideMenuId] = pageKeyOverride ? pageKeyOverride.split(':') : [module.id, resolvedMenu.id];
+  const Page = resolveWorkspacePage(overrideModuleId || module.id, overrideMenuId || resolvedMenu.id);
+  const guard = resolvedMenu.requiredPermission ?? module.requiredPermission;
+  const flag = resolvedMenu.featureFlag ?? module.featureFlag;
 
   return (
     <AccessGuard action={guard?.action} subject={guard?.subject} featureFlag={flag}>
       <Suspense fallback={<PageSkeleton />}>
         <Page
           module={module}
-          menu={menu}
-          sectionId={section?.id ?? 'default'}
+          menu={resolvedMenu}
+          sectionId={resolvedSection?.id ?? 'default'}
           search={search}
           routeParams={routeParams}
         />

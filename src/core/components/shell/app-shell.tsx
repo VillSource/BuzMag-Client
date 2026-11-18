@@ -51,7 +51,7 @@ export function AppShell() {
   }, [locationKey]);
 
   return (
-    <div className="flex h-dvh flex-col overflow-hidde text-foreground">
+    <div className="flex h-dvh flex-col overflow-hidden text-foreground">
       <a
         href="#buzmag-workspace"
         className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[80] focus:rounded-md focus:bg-card focus:px-3 focus:py-2 focus:text-sm focus:shadow-float"

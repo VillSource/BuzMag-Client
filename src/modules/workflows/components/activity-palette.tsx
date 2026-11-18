@@ -69,8 +69,8 @@ export function ActivityPalette({
   };
 
   return (
-    <aside className={cn('flex h-full flex-col border-r border-border bg-card', className)}>
-      <div className="space-y-2.5 border-b border-border/80 p-3">
+    <aside className={cn('flex h-full min-h-0 flex-col overflow-hidden border-r border-border bg-card', className)}>
+      <div className="shrink-0 space-y-2.5 border-b border-border/80 p-3">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-1.5">
             <Sparkles className="size-3.5 text-primary" />

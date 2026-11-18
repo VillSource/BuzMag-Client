@@ -21,7 +21,7 @@ import type {
   VariableDefinition,
   VariableTypeDescriptor,
 } from '@/modules/workflows/types/elsa.types';
-import { createClientId } from '@/modules/workflows/utils/flowchart-mapper';
+import { createClientId, flattenActivities } from '@/modules/workflows/utils/flowchart-mapper';
 
 interface WorkflowVariablesPanelProps {
   variables: VariableDefinition[];
@@ -76,23 +76,22 @@ export function WorkflowVariablesPanel({
     return [...map.entries()];
   }, [variableTypes]);
 
+  const allActivities = useMemo(() => flattenActivities(activities), [activities]);
+
   const usageMap = useMemo(() => {
     const map = new Map<string, number>();
     for (const v of variables) {
       let count = 0;
-      const serialized = JSON.stringify(activities);
-      if (serialized.includes(v.id) || (v.name && serialized.includes(`"${v.name}"`))) {
-        for (const act of activities) {
-          const actStr = JSON.stringify(act);
-          if (actStr.includes(v.id) || (v.name && actStr.includes(`"${v.name}"`))) {
-            count += 1;
-          }
+      for (const act of allActivities) {
+        const actStr = JSON.stringify(act);
+        if (actStr.includes(v.id) || (v.name && actStr.includes(`"${v.name}"`))) {
+          count += 1;
         }
       }
       map.set(v.id, count);
     }
     return map;
-  }, [variables, activities]);
+  }, [variables, allActivities]);
 
   const openCreate = () => {
     setError(null);
@@ -160,8 +159,8 @@ export function WorkflowVariablesPanel({
   };
 
   return (
-    <div className="flex h-full flex-col">
-      <div className="flex items-center justify-between gap-2 border-b border-border/70 px-3 py-2.5">
+    <div className="flex h-full min-h-0 flex-col overflow-hidden">
+      <div className="flex shrink-0 items-center justify-between gap-2 border-b border-border/70 px-3 py-2.5">
         <div>
           <p className="text-xs font-semibold text-foreground">Workflow Variables</p>
           <p className="text-[11px] text-muted-foreground">
