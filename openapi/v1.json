@@ -15247,10 +15247,10 @@
         ]
       }
     },
-    "/elsa/api/workflow-instances/{id}/variables": {
+    "/api/v1/elsa/workflow-instances/{id}/variables": {
       "post": {
         "tags": [
-          "Villsource.BuzMag.Api"
+          "Elsa"
         ],
         "operationId": "ElsaWorkflowsApiEndpointsWorkflowInstancesVariablesPostList",
         "requestBody": {
@@ -15286,7 +15286,7 @@
       },
       "get": {
         "tags": [
-          "Villsource.BuzMag.Api"
+          "Elsa"
         ],
         "operationId": "ElsaWorkflowsApiEndpointsWorkflowInstancesVariablesListList",
         "responses": {
@@ -15311,10 +15311,10 @@
         ]
       }
     },
-    "/elsa/api/workflow-instances": {
+    "/api/v1/elsa/workflow-instances": {
       "get": {
         "tags": [
-          "Villsource.BuzMag.Api"
+          "Elsa"
         ],
         "operationId": "GetElsaWorkflowsApiEndpointsWorkflowInstancesListList",
         "requestBody": {
@@ -15355,7 +15355,7 @@
       },
       "post": {
         "tags": [
-          "Villsource.BuzMag.Api"
+          "Elsa"
         ],
         "operationId": "PostElsaWorkflowsApiEndpointsWorkflowInstancesListList",
         "requestBody": {
@@ -15395,10 +15395,10 @@
         ]
       }
     },
-    "/elsa/api/workflow-instances/{id}/journal": {
+    "/api/v1/elsa/workflow-instances/{id}/journal": {
       "get": {
         "tags": [
-          "Villsource.BuzMag.Api"
+          "Elsa"
         ],
         "operationId": "ElsaWorkflowsApiEndpointsWorkflowInstancesJournalListGet",
         "requestBody": {
@@ -15439,7 +15439,7 @@
       },
       "post": {
         "tags": [
-          "Villsource.BuzMag.Api"
+          "Elsa"
         ],
         "operationId": "ElsaWorkflowsApiEndpointsWorkflowInstancesJournalFilteredListGet",
         "requestBody": {
@@ -15474,10 +15474,10 @@
         ]
       }
     },
-    "/elsa/api/workflow-instances/{workflowInstanceId}/journal/{activityId}": {
+    "/api/v1/elsa/workflow-instances/{workflowInstanceId}/journal/{activityId}": {
       "get": {
         "tags": [
-          "Villsource.BuzMag.Api"
+          "Elsa"
         ],
         "operationId": "ElsaWorkflowsApiEndpointsWorkflowInstancesJournalGetLastEntryGet",
         "requestBody": {
@@ -15517,10 +15517,10 @@
         ]
       }
     },
-    "/elsa/api/bulk-actions/import/workflow-instances": {
+    "/api/v1/elsa/bulk-actions/import/workflow-instances": {
       "post": {
         "tags": [
-          "Villsource.BuzMag.Api"
+          "Elsa"
         ],
         "operationId": "ElsaWorkflowsApiEndpointsWorkflowInstancesImportImport",
         "requestBody": {
@@ -15555,10 +15555,10 @@
         ]
       }
     },
-    "/elsa/api/workflow-instances/{id}": {
+    "/api/v1/elsa/workflow-instances/{id}": {
       "get": {
         "tags": [
-          "Villsource.BuzMag.Api"
+          "Elsa"
         ],
         "operationId": "ElsaWorkflowsApiEndpointsWorkflowInstancesGetGet",
         "requestBody": {
@@ -15599,7 +15599,7 @@
       },
       "delete": {
         "tags": [
-          "Villsource.BuzMag.Api"
+          "Elsa"
         ],
         "operationId": "ElsaWorkflowsApiEndpointsWorkflowInstancesDeleteDelete",
         "requestBody": {
@@ -15632,10 +15632,10 @@
         ]
       }
     },
-    "/elsa/api/bulk-actions/export/workflow-instances": {
+    "/api/v1/elsa/bulk-actions/export/workflow-instances": {
       "get": {
         "tags": [
-          "Villsource.BuzMag.Api"
+          "Elsa"
         ],
         "operationId": "GetElsaWorkflowsApiEndpointsWorkflowInstancesExportExport1",
         "requestBody": {
@@ -15669,7 +15669,7 @@
       },
       "post": {
         "tags": [
-          "Villsource.BuzMag.Api"
+          "Elsa"
         ],
         "operationId": "PostElsaWorkflowsApiEndpointsWorkflowInstancesExportExport1",
         "requestBody": {
@@ -15702,10 +15702,10 @@
         ]
       }
     },
-    "/elsa/api/workflow-instances/{id}/export": {
+    "/api/v1/elsa/workflow-instances/{id}/export": {
       "get": {
         "tags": [
-          "Villsource.BuzMag.Api"
+          "Elsa"
         ],
         "operationId": "GetElsaWorkflowsApiEndpointsWorkflowInstancesExportExport2",
         "requestBody": {
@@ -15739,7 +15739,7 @@
       },
       "post": {
         "tags": [
-          "Villsource.BuzMag.Api"
+          "Elsa"
         ],
         "operationId": "PostElsaWorkflowsApiEndpointsWorkflowInstancesExportExport2",
         "requestBody": {
@@ -15772,10 +15772,10 @@
         ]
       }
     },
-    "/elsa/api/workflow-instances/{id}/execution-state": {
+    "/api/v1/elsa/workflow-instances/{id}/execution-state": {
       "get": {
         "tags": [
-          "Villsource.BuzMag.Api"
+          "Elsa"
         ],
         "operationId": "ElsaWorkflowsApiEndpointsWorkflowInstancesExecutionStateExecutionState",
         "requestBody": {
@@ -15815,10 +15815,10 @@
         ]
       }
     },
-    "/elsa/api/cancel/workflow-instances/{id}": {
+    "/api/v1/elsa/cancel/workflow-instances/{id}": {
       "post": {
         "tags": [
-          "Villsource.BuzMag.Api"
+          "Elsa"
         ],
         "operationId": "ElsaWorkflowsApiEndpointsWorkflowInstancesCancelCancel",
         "requestBody": {
@@ -15843,10 +15843,10 @@
         ]
       }
     },
-    "/elsa/api/bulk-actions/delete/workflow-instances": {
+    "/api/v1/elsa/bulk-actions/delete/workflow-instances": {
       "post": {
         "tags": [
-          "Villsource.BuzMag.Api"
+          "Elsa"
         ],
         "operationId": "ElsaWorkflowsApiEndpointsWorkflowInstancesBulkDeleteBulkDelete1",
         "requestBody": {
@@ -15881,10 +15881,10 @@
         ]
       }
     },
-    "/elsa/api/bulk-actions/delete/workflow-instances/by-id": {
+    "/api/v1/elsa/bulk-actions/delete/workflow-instances/by-id": {
       "post": {
         "tags": [
-          "Villsource.BuzMag.Api"
+          "Elsa"
         ],
         "operationId": "ElsaWorkflowsApiEndpointsWorkflowInstancesBulkDeleteBulkDelete2",
         "requestBody": {
@@ -15919,10 +15919,10 @@
         ]
       }
     },
-    "/elsa/api/bulk-actions/cancel/workflow-instances": {
+    "/api/v1/elsa/bulk-actions/cancel/workflow-instances": {
       "post": {
         "tags": [
-          "Villsource.BuzMag.Api"
+          "Elsa"
         ],
         "operationId": "ElsaWorkflowsApiEndpointsWorkflowInstancesBulkCancelBulkCancel",
         "requestBody": {
@@ -15957,10 +15957,10 @@
         ]
       }
     },
-    "/elsa/api/workflow-definitions/{definitionId}/version/{version}": {
+    "/api/v1/elsa/workflow-definitions/{definitionId}/version/{version}": {
       "delete": {
         "tags": [
-          "Villsource.BuzMag.Api"
+          "Elsa"
         ],
         "operationId": "ElsaWorkflowsApiEndpointsWorkflowDefinitionsVersionDeleteVersion",
         "responses": {
@@ -15978,10 +15978,10 @@
         ]
       }
     },
-    "/elsa/api/workflow-definitions/{definitionId}/versions": {
+    "/api/v1/elsa/workflow-definitions/{definitionId}/versions": {
       "get": {
         "tags": [
-          "Villsource.BuzMag.Api"
+          "Elsa"
         ],
         "operationId": "ElsaWorkflowsApiEndpointsWorkflowDefinitionsVersionListVersions",
         "responses": {
@@ -15999,10 +15999,10 @@
         ]
       }
     },
-    "/elsa/api/workflow-definitions/{definitionId}/revert/{version}": {
+    "/api/v1/elsa/workflow-definitions/{definitionId}/revert/{version}": {
       "post": {
         "tags": [
-          "Villsource.BuzMag.Api"
+          "Elsa"
         ],
         "operationId": "ElsaWorkflowsApiEndpointsWorkflowDefinitionsVersionRevertVersion",
         "responses": {
@@ -16020,10 +16020,10 @@
         ]
       }
     },
-    "/elsa/api/workflow-definitions/{definitionId}/update-references": {
+    "/api/v1/elsa/workflow-definitions/{definitionId}/update-references": {
       "post": {
         "tags": [
-          "Villsource.BuzMag.Api"
+          "Elsa"
         ],
         "operationId": "ElsaWorkflowsApiEndpointsWorkflowDefinitionsUpdateReferencesUpdateReferences",
         "requestBody": {
@@ -16058,10 +16058,10 @@
         ]
       }
     },
-    "/elsa/api/workflow-definitions/{definitionId}/retract": {
+    "/api/v1/elsa/workflow-definitions/{definitionId}/retract": {
       "post": {
         "tags": [
-          "Villsource.BuzMag.Api"
+          "Elsa"
         ],
         "operationId": "ElsaWorkflowsApiEndpointsWorkflowDefinitionsRetractRetract",
         "requestBody": {
@@ -16096,10 +16096,10 @@
         ]
       }
     },
-    "/elsa/api/actions/workflow-definitions/reload": {
+    "/api/v1/elsa/actions/workflow-definitions/reload": {
       "post": {
         "tags": [
-          "Villsource.BuzMag.Api"
+          "Elsa"
         ],
         "operationId": "ElsaWorkflowsApiEndpointsWorkflowDefinitionsReloadReload",
         "responses": {
@@ -16117,10 +16117,10 @@
         ]
       }
     },
-    "/elsa/api/actions/workflow-definitions/refresh": {
+    "/api/v1/elsa/actions/workflow-definitions/refresh": {
       "post": {
         "tags": [
-          "Villsource.BuzMag.Api"
+          "Elsa"
         ],
         "operationId": "ElsaWorkflowsApiEndpointsWorkflowDefinitionsRefreshRefresh",
         "requestBody": {
@@ -16148,10 +16148,10 @@
         ]
       }
     },
-    "/elsa/api/workflow-definitions/{definitionId}/publish": {
+    "/api/v1/elsa/workflow-definitions/{definitionId}/publish": {
       "post": {
         "tags": [
-          "Villsource.BuzMag.Api"
+          "Elsa"
         ],
         "operationId": "ElsaWorkflowsApiEndpointsWorkflowDefinitionsPublishPublish",
         "requestBody": {
@@ -16186,10 +16186,10 @@
         ]
       }
     },
-    "/elsa/api/workflow-definitions": {
+    "/api/v1/elsa/workflow-definitions": {
       "post": {
         "tags": [
-          "Villsource.BuzMag.Api"
+          "Elsa"
         ],
         "operationId": "ElsaWorkflowsApiEndpointsWorkflowDefinitionsPostPost",
         "requestBody": {
@@ -16225,7 +16225,7 @@
       },
       "get": {
         "tags": [
-          "Villsource.BuzMag.Api"
+          "Elsa"
         ],
         "operationId": "ElsaWorkflowsApiEndpointsWorkflowDefinitionsListList",
         "requestBody": {
@@ -16265,10 +16265,10 @@
         ]
       }
     },
-    "/elsa/api/workflow-definitions/validation/is-name-unique": {
+    "/api/v1/elsa/workflow-definitions/validation/is-name-unique": {
       "get": {
         "tags": [
-          "Villsource.BuzMag.Api"
+          "Elsa"
         ],
         "operationId": "ElsaWorkflowsApiEndpointsWorkflowDefinitionsIsNameUniqueIsNameUnique",
         "requestBody": {
@@ -16301,10 +16301,10 @@
         ]
       }
     },
-    "/elsa/api/workflow-definitions/import-files": {
+    "/api/v1/elsa/workflow-definitions/import-files": {
       "post": {
         "tags": [
-          "Villsource.BuzMag.Api"
+          "Elsa"
         ],
         "operationId": "ElsaWorkflowsApiEndpointsWorkflowDefinitionsImportFilesImportFiles",
         "requestBody": {
@@ -16332,10 +16332,10 @@
         ]
       }
     },
-    "/elsa/api/workflow-definitions/import": {
+    "/api/v1/elsa/workflow-definitions/import": {
       "post": {
         "tags": [
-          "Villsource.BuzMag.Api"
+          "Elsa"
         ],
         "operationId": "PostElsaWorkflowsApiEndpointsWorkflowDefinitionsImportImport1",
         "requestBody": {
@@ -16364,7 +16364,7 @@
       },
       "put": {
         "tags": [
-          "Villsource.BuzMag.Api"
+          "Elsa"
         ],
         "operationId": "PutElsaWorkflowsApiEndpointsWorkflowDefinitionsImportImport1",
         "requestBody": {
@@ -16392,10 +16392,10 @@
         ]
       }
     },
-    "/elsa/api/workflow-definitions/{definitionId}/import": {
+    "/api/v1/elsa/workflow-definitions/{definitionId}/import": {
       "post": {
         "tags": [
-          "Villsource.BuzMag.Api"
+          "Elsa"
         ],
         "operationId": "PostElsaWorkflowsApiEndpointsWorkflowDefinitionsImportImport2",
         "requestBody": {
@@ -16424,7 +16424,7 @@
       },
       "put": {
         "tags": [
-          "Villsource.BuzMag.Api"
+          "Elsa"
         ],
         "operationId": "PutElsaWorkflowsApiEndpointsWorkflowDefinitionsImportImport2",
         "requestBody": {
@@ -16452,10 +16452,10 @@
         ]
       }
     },
-    "/elsa/api/workflow-definitions/subgraph/{id}": {
+    "/api/v1/elsa/workflow-definitions/subgraph/{id}": {
       "get": {
         "tags": [
-          "Villsource.BuzMag.Api"
+          "Elsa"
         ],
         "operationId": "ElsaWorkflowsApiEndpointsWorkflowDefinitionsGraphGraph",
         "requestBody": {
@@ -16488,10 +16488,10 @@
         ]
       }
     },
-    "/elsa/api/workflow-definitions/subgraph/segments/{id}": {
+    "/api/v1/elsa/workflow-definitions/subgraph/segments/{id}": {
       "get": {
         "tags": [
-          "Villsource.BuzMag.Api"
+          "Elsa"
         ],
         "operationId": "ElsaWorkflowsApiEndpointsWorkflowDefinitionsGraphSegmentsNodes",
         "requestBody": {
@@ -16524,10 +16524,10 @@
         ]
       }
     },
-    "/elsa/api/workflow-definitions/many-by-id": {
+    "/api/v1/elsa/workflow-definitions/many-by-id": {
       "get": {
         "tags": [
-          "Villsource.BuzMag.Api"
+          "Elsa"
         ],
         "operationId": "ElsaWorkflowsApiEndpointsWorkflowDefinitionsGetManyByIdGetManyById",
         "requestBody": {
@@ -16560,10 +16560,10 @@
         ]
       }
     },
-    "/elsa/api/workflow-definitions/by-id/{id}": {
+    "/api/v1/elsa/workflow-definitions/by-id/{id}": {
       "get": {
         "tags": [
-          "Villsource.BuzMag.Api"
+          "Elsa"
         ],
         "operationId": "GetWorkflowDefinitionById",
         "requestBody": {
@@ -16596,10 +16596,10 @@
         ]
       }
     },
-    "/elsa/api/workflow-definitions/by-definition-id/{definitionId}": {
+    "/api/v1/elsa/workflow-definitions/by-definition-id/{definitionId}": {
       "get": {
         "tags": [
-          "Villsource.BuzMag.Api"
+          "Elsa"
         ],
         "operationId": "ElsaWorkflowsApiEndpointsWorkflowDefinitionsGetByDefinitionIdGetByDefinitionId1",
         "requestBody": {
@@ -16632,10 +16632,10 @@
         ]
       }
     },
-    "/elsa/api/workflow-definitions/{definitionId}": {
+    "/api/v1/elsa/workflow-definitions/{definitionId}": {
       "get": {
         "tags": [
-          "Villsource.BuzMag.Api"
+          "Elsa"
         ],
         "operationId": "ElsaWorkflowsApiEndpointsWorkflowDefinitionsGetByDefinitionIdGetByDefinitionId2",
         "requestBody": {
@@ -16669,7 +16669,7 @@
       },
       "delete": {
         "tags": [
-          "Villsource.BuzMag.Api"
+          "Elsa"
         ],
         "operationId": "ElsaWorkflowsApiEndpointsWorkflowDefinitionsDeleteDelete",
         "requestBody": {
@@ -16702,10 +16702,10 @@
         ]
       }
     },
-    "/elsa/api/bulk-actions/export/workflow-definitions": {
+    "/api/v1/elsa/bulk-actions/export/workflow-definitions": {
       "get": {
         "tags": [
-          "Villsource.BuzMag.Api"
+          "Elsa"
         ],
         "operationId": "GetElsaWorkflowsApiEndpointsWorkflowDefinitionsExportExport1",
         "requestBody": {
@@ -16739,7 +16739,7 @@
       },
       "post": {
         "tags": [
-          "Villsource.BuzMag.Api"
+          "Elsa"
         ],
         "operationId": "PostElsaWorkflowsApiEndpointsWorkflowDefinitionsExportExport1",
         "requestBody": {
@@ -16772,10 +16772,10 @@
         ]
       }
     },
-    "/elsa/api/workflow-definitions/{definitionId}/export": {
+    "/api/v1/elsa/workflow-definitions/{definitionId}/export": {
       "get": {
         "tags": [
-          "Villsource.BuzMag.Api"
+          "Elsa"
         ],
         "operationId": "GetElsaWorkflowsApiEndpointsWorkflowDefinitionsExportExport2",
         "requestBody": {
@@ -16809,7 +16809,7 @@
       },
       "post": {
         "tags": [
-          "Villsource.BuzMag.Api"
+          "Elsa"
         ],
         "operationId": "PostElsaWorkflowsApiEndpointsWorkflowDefinitionsExportExport2",
         "requestBody": {
@@ -16842,10 +16842,10 @@
         ]
       }
     },
-    "/elsa/api/workflow-definitions/{definitionId}/execute": {
+    "/api/v1/elsa/workflow-definitions/{definitionId}/execute": {
       "get": {
         "tags": [
-          "Villsource.BuzMag.Api"
+          "Elsa"
         ],
         "operationId": "ElsaWorkflowsApiEndpointsWorkflowDefinitionsExecuteGetEndpoint",
         "requestBody": {
@@ -16879,7 +16879,7 @@
       },
       "post": {
         "tags": [
-          "Villsource.BuzMag.Api"
+          "Elsa"
         ],
         "operationId": "ElsaWorkflowsApiEndpointsWorkflowDefinitionsExecutePostEndpoint",
         "responses": {
@@ -16904,10 +16904,10 @@
         ]
       }
     },
-    "/elsa/api/workflow-definitions/{definitionId}/dispatch": {
+    "/api/v1/elsa/workflow-definitions/{definitionId}/dispatch": {
       "post": {
         "tags": [
-          "Villsource.BuzMag.Api"
+          "Elsa"
         ],
         "operationId": "ElsaWorkflowsApiEndpointsWorkflowDefinitionsDispatchEndpoint",
         "requestBody": {
@@ -16942,10 +16942,10 @@
         ]
       }
     },
-    "/elsa/api/workflow-definition-versions/{id}": {
+    "/api/v1/elsa/workflow-definition-versions/{id}": {
       "delete": {
         "tags": [
-          "Villsource.BuzMag.Api"
+          "Elsa"
         ],
         "operationId": "ElsaWorkflowsApiEndpointsWorkflowDefinitionsDeleteVersionDeleteVersion",
         "requestBody": {
@@ -16978,10 +16978,10 @@
         ]
       }
     },
-    "/elsa/api/workflow-definitions/query/count": {
+    "/api/v1/elsa/workflow-definitions/query/count": {
       "get": {
         "tags": [
-          "Villsource.BuzMag.Api"
+          "Elsa"
         ],
         "operationId": "ElsaWorkflowsApiEndpointsWorkflowDefinitionsCountCount",
         "responses": {
@@ -17006,10 +17006,10 @@
         ]
       }
     },
-    "/elsa/api/workflow-definitions/{definitionId}/consumers": {
+    "/api/v1/elsa/workflow-definitions/{definitionId}/consumers": {
       "get": {
         "tags": [
-          "Villsource.BuzMag.Api"
+          "Elsa"
         ],
         "operationId": "ElsaWorkflowsApiEndpointsWorkflowDefinitionsConsumersConsumers",
         "requestBody": {
@@ -17049,10 +17049,10 @@
         ]
       }
     },
-    "/elsa/api/bulk-actions/retract/workflow-definitions/by-definition-ids": {
+    "/api/v1/elsa/bulk-actions/retract/workflow-definitions/by-definition-ids": {
       "post": {
         "tags": [
-          "Villsource.BuzMag.Api"
+          "Elsa"
         ],
         "operationId": "ElsaWorkflowsApiEndpointsWorkflowDefinitionsBulkRetractBulkRetract",
         "requestBody": {
@@ -17087,10 +17087,10 @@
         ]
       }
     },
-    "/elsa/api/bulk-actions/publish/workflow-definitions/by-definition-ids": {
+    "/api/v1/elsa/bulk-actions/publish/workflow-definitions/by-definition-ids": {
       "post": {
         "tags": [
-          "Villsource.BuzMag.Api"
+          "Elsa"
         ],
         "operationId": "ElsaWorkflowsApiEndpointsWorkflowDefinitionsBulkPublishBulkPublish",
         "requestBody": {
@@ -17125,10 +17125,10 @@
         ]
       }
     },
-    "/elsa/api/workflow-definitions/{definitionId}/bulk-dispatch": {
+    "/api/v1/elsa/workflow-definitions/{definitionId}/bulk-dispatch": {
       "post": {
         "tags": [
-          "Villsource.BuzMag.Api"
+          "Elsa"
         ],
         "operationId": "ElsaWorkflowsApiEndpointsWorkflowDefinitionsBulkDispatchEndpoint",
         "requestBody": {
@@ -17163,10 +17163,10 @@
         ]
       }
     },
-    "/elsa/api/bulk-actions/delete/workflow-definitions/by-id": {
+    "/api/v1/elsa/bulk-actions/delete/workflow-definitions/by-id": {
       "post": {
         "tags": [
-          "Villsource.BuzMag.Api"
+          "Elsa"
         ],
         "operationId": "ElsaWorkflowsApiEndpointsWorkflowDefinitionsBulkDeleteVersionsBulkDeleteVersions",
         "requestBody": {
@@ -17201,10 +17201,10 @@
         ]
       }
     },
-    "/elsa/api/bulk-actions/delete/workflow-definitions/by-definition-id": {
+    "/api/v1/elsa/bulk-actions/delete/workflow-definitions/by-definition-id": {
       "post": {
         "tags": [
-          "Villsource.BuzMag.Api"
+          "Elsa"
         ],
         "operationId": "ElsaWorkflowsApiEndpointsWorkflowDefinitionsBulkDeleteBulkDelete",
         "requestBody": {
@@ -17239,10 +17239,10 @@
         ]
       }
     },
-    "/elsa/api/descriptors/workflow-activation-strategies": {
+    "/api/v1/elsa/descriptors/workflow-activation-strategies": {
       "get": {
         "tags": [
-          "Villsource.BuzMag.Api"
+          "Elsa"
         ],
         "operationId": "ElsaWorkflowsApiEndpointsWorkflowActivationStrategiesListList",
         "responses": {
@@ -17267,10 +17267,10 @@
         ]
       }
     },
-    "/elsa/api/descriptors/variables": {
+    "/api/v1/elsa/descriptors/variables": {
       "get": {
         "tags": [
-          "Villsource.BuzMag.Api"
+          "Elsa"
         ],
         "operationId": "ElsaWorkflowsApiEndpointsVariableTypesListList",
         "responses": {
@@ -17295,10 +17295,10 @@
         ]
       }
     },
-    "/elsa/api/tests/activities": {
+    "/api/v1/elsa/tests/activities": {
       "post": {
         "tags": [
-          "Villsource.BuzMag.Api"
+          "Elsa"
         ],
         "operationId": "ElsaWorkflowsApiEndpointsTestsActivitiesEndpoint",
         "requestBody": {
@@ -17326,10 +17326,10 @@
         ]
       }
     },
-    "/elsa/api/tasks/{taskId}/complete": {
+    "/api/v1/elsa/tasks/{taskId}/complete": {
       "post": {
         "tags": [
-          "Villsource.BuzMag.Api"
+          "Elsa"
         ],
         "operationId": "ElsaWorkflowsApiEndpointsTasksCompleteComplete",
         "requestBody": {
@@ -17364,10 +17364,10 @@
         ]
       }
     },
-    "/elsa/api/descriptors/storage-drivers": {
+    "/api/v1/elsa/descriptors/storage-drivers": {
       "get": {
         "tags": [
-          "Villsource.BuzMag.Api"
+          "Elsa"
         ],
         "operationId": "ElsaWorkflowsApiEndpointsStorageDriversListList",
         "responses": {
@@ -17392,10 +17392,10 @@
         ]
       }
     },
-    "/elsa/api/descriptors/expression-descriptors": {
+    "/api/v1/elsa/descriptors/expression-descriptors": {
       "get": {
         "tags": [
-          "Villsource.BuzMag.Api"
+          "Elsa"
         ],
         "operationId": "ElsaWorkflowsApiEndpointsScriptingExpressionDescriptorsListList",
         "responses": {
@@ -17420,10 +17420,10 @@
         ]
       }
     },
-    "/elsa/api/admin/workflow-runtime/status": {
+    "/api/v1/elsa/admin/workflow-runtime/status": {
       "get": {
         "tags": [
-          "Villsource.BuzMag.Api"
+          "Elsa"
         ],
         "operationId": "ElsaWorkflowsApiEndpointsRuntimeAdminStatusStatusEndpoint",
         "responses": {
@@ -17448,10 +17448,10 @@
         ]
       }
     },
-    "/elsa/api/admin/workflow-runtime/resume": {
+    "/api/v1/elsa/admin/workflow-runtime/resume": {
       "post": {
         "tags": [
-          "Villsource.BuzMag.Api"
+          "Elsa"
         ],
         "operationId": "ElsaWorkflowsApiEndpointsRuntimeAdminResumeResumeEndpoint",
         "responses": {
@@ -17476,10 +17476,10 @@
         ]
       }
     },
-    "/elsa/api/admin/workflow-runtime/pause": {
+    "/api/v1/elsa/admin/workflow-runtime/pause": {
       "post": {
         "tags": [
-          "Villsource.BuzMag.Api"
+          "Elsa"
         ],
         "operationId": "ElsaWorkflowsApiEndpointsRuntimeAdminPausePauseEndpoint",
         "requestBody": {
@@ -17514,10 +17514,10 @@
         ]
       }
     },
-    "/elsa/api/admin/workflow-runtime/force-drain": {
+    "/api/v1/elsa/admin/workflow-runtime/force-drain": {
       "post": {
         "tags": [
-          "Villsource.BuzMag.Api"
+          "Elsa"
         ],
         "operationId": "ElsaWorkflowsApiEndpointsRuntimeAdminForceDrainForceDrainEndpoint",
         "requestBody": {
@@ -17552,10 +17552,10 @@
         ]
       }
     },
-    "/elsa/api/package/version": {
+    "/api/v1/elsa/package/version": {
       "get": {
         "tags": [
-          "Villsource.BuzMag.Api"
+          "Elsa"
         ],
         "operationId": "ElsaWorkflowsApiEndpointsPackageVersion",
         "responses": {
@@ -17577,10 +17577,10 @@
         ]
       }
     },
-    "/elsa/api/descriptors/output-converters": {
+    "/api/v1/elsa/descriptors/output-converters": {
       "get": {
         "tags": [
-          "Villsource.BuzMag.Api"
+          "Elsa"
         ],
         "operationId": "ElsaWorkflowsApiEndpointsOutputConvertersListList",
         "responses": {
@@ -17605,10 +17605,10 @@
         ]
       }
     },
-    "/elsa/api/descriptors/log-persistence-strategies": {
+    "/api/v1/elsa/descriptors/log-persistence-strategies": {
       "get": {
         "tags": [
-          "Villsource.BuzMag.Api"
+          "Elsa"
         ],
         "operationId": "ElsaWorkflowsApiEndpointsLogPersistenceStrategiesListEndpoint",
         "responses": {
@@ -17633,10 +17633,10 @@
         ]
       }
     },
-    "/elsa/api/descriptors/incident-strategies": {
+    "/api/v1/elsa/descriptors/incident-strategies": {
       "get": {
         "tags": [
-          "Villsource.BuzMag.Api"
+          "Elsa"
         ],
         "operationId": "ElsaWorkflowsApiEndpointsIncidentStrategiesListList",
         "responses": {
@@ -17661,10 +17661,10 @@
         ]
       }
     },
-    "/elsa/api/features/installed": {
+    "/api/v1/elsa/features/installed": {
       "get": {
         "tags": [
-          "Villsource.BuzMag.Api"
+          "Elsa"
         ],
         "operationId": "ElsaWorkflowsApiEndpointsFeaturesListList",
         "responses": {
@@ -17689,10 +17689,10 @@
         ]
       }
     },
-    "/elsa/api/features/installed/{fullName}": {
+    "/api/v1/elsa/features/installed/{fullName}": {
       "get": {
         "tags": [
-          "Villsource.BuzMag.Api"
+          "Elsa"
         ],
         "operationId": "ElsaWorkflowsApiEndpointsFeaturesGetGet",
         "responses": {
@@ -17717,10 +17717,10 @@
         ]
       }
     },
-    "/elsa/api/events/trigger": {
+    "/api/v1/elsa/events/trigger": {
       "get": {
         "tags": [
-          "Villsource.BuzMag.Api"
+          "Elsa"
         ],
         "operationId": "ElsaWorkflowsApiEndpointsEventsTriggerPublicTrigger",
         "responses": {
@@ -17735,10 +17735,10 @@
         ]
       }
     },
-    "/elsa/api/events/{eventName}/trigger": {
+    "/api/v1/elsa/events/{eventName}/trigger": {
       "post": {
         "tags": [
-          "Villsource.BuzMag.Api"
+          "Elsa"
         ],
         "operationId": "ElsaWorkflowsApiEndpointsEventsTriggerAuthenticatedTrigger",
         "requestBody": {
@@ -17766,10 +17766,10 @@
         ]
       }
     },
-    "/elsa/api/descriptors/commit-strategies/workflows": {
+    "/api/v1/elsa/descriptors/commit-strategies/workflows": {
       "get": {
         "tags": [
-          "Villsource.BuzMag.Api"
+          "Elsa"
         ],
         "operationId": "ElsaWorkflowsApiEndpointsCommitStrategiesWorkflowsListList",
         "responses": {
@@ -17794,10 +17794,10 @@
         ]
       }
     },
-    "/elsa/api/descriptors/commit-strategies/activities": {
+    "/api/v1/elsa/descriptors/commit-strategies/activities": {
       "get": {
         "tags": [
-          "Villsource.BuzMag.Api"
+          "Elsa"
         ],
         "operationId": "ElsaWorkflowsApiEndpointsCommitStrategiesActivitiesListList",
         "responses": {
@@ -17822,10 +17822,10 @@
         ]
       }
     },
-    "/elsa/api/bookmarks/resume": {
+    "/api/v1/elsa/bookmarks/resume": {
       "get": {
         "tags": [
-          "Villsource.BuzMag.Api"
+          "Elsa"
         ],
         "operationId": "GetElsaWorkflowsApiEndpointsBookmarksResumeResume",
         "responses": {
@@ -17841,7 +17841,7 @@
       },
       "post": {
         "tags": [
-          "Villsource.BuzMag.Api"
+          "Elsa"
         ],
         "operationId": "PostElsaWorkflowsApiEndpointsBookmarksResumeResume",
         "responses": {
@@ -17856,10 +17856,10 @@
         ]
       }
     },
-    "/elsa/api/bookmark-queue/dead-letters/{id}/replay": {
+    "/api/v1/elsa/bookmark-queue/dead-letters/{id}/replay": {
       "post": {
         "tags": [
-          "Villsource.BuzMag.Api"
+          "Elsa"
         ],
         "operationId": "ElsaWorkflowsApiEndpointsBookmarkQueueDeadLettersReplayEndpoint",
         "responses": {
@@ -17884,10 +17884,10 @@
         ]
       }
     },
-    "/elsa/api/bookmark-queue/dead-letters": {
+    "/api/v1/elsa/bookmark-queue/dead-letters": {
       "get": {
         "tags": [
-          "Villsource.BuzMag.Api"
+          "Elsa"
         ],
         "operationId": "GetElsaWorkflowsApiEndpointsBookmarkQueueDeadLettersListEndpoint",
         "requestBody": {
@@ -17928,7 +17928,7 @@
       },
       "post": {
         "tags": [
-          "Villsource.BuzMag.Api"
+          "Elsa"
         ],
         "operationId": "PostElsaWorkflowsApiEndpointsBookmarkQueueDeadLettersListEndpoint",
         "requestBody": {
@@ -17968,10 +17968,10 @@
         ]
       }
     },
-    "/elsa/api/bookmark-queue/dead-letters/{id}": {
+    "/api/v1/elsa/bookmark-queue/dead-letters/{id}": {
       "get": {
         "tags": [
-          "Villsource.BuzMag.Api"
+          "Elsa"
         ],
         "operationId": "ElsaWorkflowsApiEndpointsBookmarkQueueDeadLettersGetEndpoint",
         "responses": {
@@ -17997,7 +17997,7 @@
       },
       "delete": {
         "tags": [
-          "Villsource.BuzMag.Api"
+          "Elsa"
         ],
         "operationId": "ElsaWorkflowsApiEndpointsBookmarkQueueDeadLettersDeleteEndpoint",
         "responses": {
@@ -18015,10 +18015,10 @@
         ]
       }
     },
-    "/elsa/api/activity-execution-summaries/list": {
+    "/api/v1/elsa/activity-execution-summaries/list": {
       "get": {
         "tags": [
-          "Villsource.BuzMag.Api"
+          "Elsa"
         ],
         "operationId": "ElsaWorkflowsApiEndpointsActivityExecutionSummariesListSummariesEndpoint",
         "requestBody": {
@@ -18058,10 +18058,10 @@
         ]
       }
     },
-    "/elsa/api/activity-executions/report": {
+    "/api/v1/elsa/activity-executions/report": {
       "post": {
         "tags": [
-          "Villsource.BuzMag.Api"
+          "Elsa"
         ],
         "operationId": "ElsaWorkflowsApiEndpointsActivityExecutionsReportReport",
         "requestBody": {
@@ -18096,10 +18096,10 @@
         ]
       }
     },
-    "/elsa/api/activity-executions/list": {
+    "/api/v1/elsa/activity-executions/list": {
       "get": {
         "tags": [
-          "Villsource.BuzMag.Api"
+          "Elsa"
         ],
         "operationId": "ElsaWorkflowsApiEndpointsActivityExecutionsListList",
         "requestBody": {
@@ -18139,10 +18139,10 @@
         ]
       }
     },
-    "/elsa/api/activity-executions/{id}/call-stack": {
+    "/api/v1/elsa/activity-executions/{id}/call-stack": {
       "get": {
         "tags": [
-          "Villsource.BuzMag.Api"
+          "Elsa"
         ],
         "operationId": "ElsaWorkflowsApiEndpointsActivityExecutionsGetCallStackEndpoint",
         "requestBody": {
@@ -18182,10 +18182,10 @@
         ]
       }
     },
-    "/elsa/api/activity-executions/{id}": {
+    "/api/v1/elsa/activity-executions/{id}": {
       "get": {
         "tags": [
-          "Villsource.BuzMag.Api"
+          "Elsa"
         ],
         "operationId": "ElsaWorkflowsApiEndpointsActivityExecutionsGetEndpoint2",
         "responses": {
@@ -18210,10 +18210,10 @@
         ]
       }
     },
-    "/elsa/api/activity-executions/by-id": {
+    "/api/v1/elsa/activity-executions/by-id": {
       "get": {
         "tags": [
-          "Villsource.BuzMag.Api"
+          "Elsa"
         ],
         "operationId": "ElsaWorkflowsApiEndpointsActivityExecutionsGetEndpoint3",
         "responses": {
@@ -18238,10 +18238,10 @@
         ]
       }
     },
-    "/elsa/api/activity-executions/count": {
+    "/api/v1/elsa/activity-executions/count": {
       "get": {
         "tags": [
-          "Villsource.BuzMag.Api"
+          "Elsa"
         ],
         "operationId": "ElsaWorkflowsApiEndpointsActivityExecutionsCountCount",
         "requestBody": {
@@ -18281,10 +18281,10 @@
         ]
       }
     },
-    "/elsa/api/descriptors/activities": {
+    "/api/v1/elsa/descriptors/activities": {
       "get": {
         "tags": [
-          "Villsource.BuzMag.Api"
+          "Elsa"
         ],
         "operationId": "ElsaWorkflowsApiEndpointsActivityDescriptorsListList",
         "responses": {
@@ -18309,10 +18309,10 @@
         ]
       }
     },
-    "/elsa/api/descriptors/activities/{typeName}": {
+    "/api/v1/elsa/descriptors/activities/{typeName}": {
       "get": {
         "tags": [
-          "Villsource.BuzMag.Api"
+          "Elsa"
         ],
         "operationId": "ElsaWorkflowsApiEndpointsActivityDescriptorsGetGet",
         "requestBody": {
@@ -18352,10 +18352,10 @@
         ]
       }
     },
-    "/elsa/api/descriptors/activities/{activityTypeName}/options/{propertyName}": {
+    "/api/v1/elsa/descriptors/activities/{activityTypeName}/options/{propertyName}": {
       "post": {
         "tags": [
-          "Villsource.BuzMag.Api"
+          "Elsa"
         ],
         "operationId": "ElsaWorkflowsApiEndpointsActivityDescriptorOptionsGetGet",
         "requestBody": {
@@ -18390,10 +18390,10 @@
         ]
       }
     },
-    "/elsa/api/workflow-definitions/{id}/labels": {
+    "/api/v1/elsa/workflow-definitions/{id}/labels": {
       "post": {
         "tags": [
-          "Villsource.BuzMag.Api"
+          "Elsa"
         ],
         "operationId": "ElsaLabelsEndpointsWorkflowDefinitionLabelsUpdateUpdate",
         "requestBody": {
@@ -18429,7 +18429,7 @@
       },
       "get": {
         "tags": [
-          "Villsource.BuzMag.Api"
+          "Elsa"
         ],
         "operationId": "ElsaLabelsEndpointsWorkflowDefinitionLabelsListList",
         "requestBody": {
@@ -18469,10 +18469,10 @@
         ]
       }
     },
-    "/elsa/api/labels/{id}": {
+    "/api/v1/elsa/labels/{id}": {
       "post": {
         "tags": [
-          "Villsource.BuzMag.Api"
+          "Elsa"
         ],
         "operationId": "ElsaLabelsEndpointsLabelsUpdateUpdate",
         "requestBody": {
@@ -18508,7 +18508,7 @@
       },
       "get": {
         "tags": [
-          "Villsource.BuzMag.Api"
+          "Elsa"
         ],
         "operationId": "ElsaLabelsEndpointsLabelsGetGet",
         "requestBody": {
@@ -18549,7 +18549,7 @@
       },
       "delete": {
         "tags": [
-          "Villsource.BuzMag.Api"
+          "Elsa"
         ],
         "operationId": "ElsaLabelsEndpointsLabelsDeleteDelete",
         "requestBody": {
@@ -18582,10 +18582,10 @@
         ]
       }
     },
-    "/elsa/api/labels": {
+    "/api/v1/elsa/labels": {
       "post": {
         "tags": [
-          "Villsource.BuzMag.Api"
+          "Elsa"
         ],
         "operationId": "ElsaLabelsEndpointsLabelsPostCreate",
         "requestBody": {
@@ -18621,7 +18621,7 @@
       },
       "get": {
         "tags": [
-          "Villsource.BuzMag.Api"
+          "Elsa"
         ],
         "operationId": "ElsaLabelsEndpointsLabelsListList",
         "requestBody": {
@@ -18661,10 +18661,10 @@
         ]
       }
     },
-    "/elsa/api/dashboard/workflow-trends": {
+    "/api/v1/elsa/dashboard/workflow-trends": {
       "post": {
         "tags": [
-          "Villsource.BuzMag.Api"
+          "Elsa"
         ],
         "operationId": "ElsaDashboardApiEndpointsDashboardWorkflowTrendsEndpoint",
         "requestBody": {
@@ -18699,10 +18699,10 @@
         ]
       }
     },
-    "/elsa/api/dashboard/workflow-hotspots": {
+    "/api/v1/elsa/dashboard/workflow-hotspots": {
       "post": {
         "tags": [
-          "Villsource.BuzMag.Api"
+          "Elsa"
         ],
         "operationId": "ElsaDashboardApiEndpointsDashboardWorkflowHotspotsEndpoint",
         "requestBody": {
@@ -18737,10 +18737,10 @@
         ]
       }
     },
-    "/elsa/api/dashboard/recent-activity": {
+    "/api/v1/elsa/dashboard/recent-activity": {
       "get": {
         "tags": [
-          "Villsource.BuzMag.Api"
+          "Elsa"
         ],
         "operationId": "ElsaDashboardApiEndpointsDashboardRecentActivityEndpoint",
         "responses": {
@@ -18765,10 +18765,10 @@
         ]
       }
     },
-    "/elsa/api/dashboard/overview": {
+    "/api/v1/elsa/dashboard/overview": {
       "get": {
         "tags": [
-          "Villsource.BuzMag.Api"
+          "Elsa"
         ],
         "operationId": "ElsaDashboardApiEndpointsDashboardOverviewEndpoint",
         "responses": {
@@ -18793,10 +18793,10 @@
         ]
       }
     },
-    "/elsa/api/dashboard/needs-attention": {
+    "/api/v1/elsa/dashboard/needs-attention": {
       "get": {
         "tags": [
-          "Villsource.BuzMag.Api"
+          "Elsa"
         ],
         "operationId": "ElsaDashboardApiEndpointsDashboardNeedsAttentionEndpoint",
         "responses": {

@@ -769,6 +769,7 @@ export const ROLE_PERMISSIONS: Record<DemoRole, PermissionRule[]> = {
     { action: 'approve', subject: 'Invoice' },
     { action: 'approve', subject: 'Leave' },
     { action: 'export', subject: 'Report' },
+    { action: 'execute', subject: 'Workflow' },
   ],
   viewer: [
     { action: 'read', subject: 'Dashboard' },
@@ -777,6 +778,7 @@ export const ROLE_PERMISSIONS: Record<DemoRole, PermissionRule[]> = {
     { action: 'read', subject: 'Employee' },
     { action: 'read', subject: 'Report' },
     { action: 'read', subject: 'PurchaseOrder' },
+    { action: 'read', subject: 'Workflow' },
   ],
 };
 

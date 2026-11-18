@@ -8,6 +8,7 @@ export interface WorkspacePageProps {
   menu: MenuItemDefinition;
   sectionId: string;
   search: WorkspaceSearch;
+  routeParams?: Record<string, string>;
 }
 
 type WorkspacePage = ComponentType<WorkspacePageProps>;
@@ -24,6 +25,7 @@ const PAGE_REGISTRY: Record<string, LazyWorkspacePage> = {
   'inventory:stock': lazy(() => import('@/modules/inventory/pages/stock-page')),
   'hrm:employees': lazy(() => import('@/modules/hrm/pages/employees-page')),
   'workflows:definitions': lazy(() => import('@/modules/workflows/pages/definitions-page')),
+  'workflows:definition-editor': lazy(() => import('@/modules/workflows/pages/workflow-editor-page')),
   'workflows:running': lazy(() => import('@/modules/workflows/pages/running-page')),
   'workflows:labels': lazy(() => import('@/modules/workflows/pages/labels-page')),
   'organization:legal-entities': lazy(() => import('@/modules/organization/pages/legal-entities-page')),

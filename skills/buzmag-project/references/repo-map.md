@@ -50,7 +50,7 @@ Purpose: locate the exact file immediately without crawling folders.
 | `src/core/api/fixtures.ts` | Localized EN/TH module blueprint, tenants, roles, impersonation personas, notifications |
 | `src/core/api/mock-backend.ts` | Simulated latency + mock bootstrap responses |
 | `src/core/api/shell-queries.ts` | `VITE_USE_MOCK_API` switch + tenant-scoped `shellQueryKeys` & `queryOptions` |
-| `src/core/api/generated/{types,zod,clients,hooks}` | Kubb-generated OpenAPI artifacts grouped by tag (`legalEntities`, `costCenters`, `jobs`, `organizationUnits`, `positions`, `positionDelegations`, `organizationUnitTypes`, `jobGrades`, `jobFamilies`, `documentTypes`, `audits`, `billing`, `catalog`, `chat`, `files`, `health`, `humanResource`, `identity`, `notifications`, `oidc`, `oidcApplications`, `playGround`, `SSE`, `tenants`, `tickets`, `villsourceBuzMagApi`, `webhooks`) — **never edit manually** |
+| `src/core/api/generated/{types,zod,clients,hooks}` | Kubb-generated OpenAPI artifacts grouped by tag (`legalEntities`, `costCenters`, `jobs`, `organizationUnits`, `positions`, `positionDelegations`, `organizationUnitTypes`, `jobGrades`, `jobFamilies`, `documentTypes`, `audits`, `billing`, `catalog`, `chat`, `elsa`, `files`, `health`, `humanResource`, `identity`, `notifications`, `oidc`, `oidcApplications`, `playGround`, `SSE`, `tenants`, `tickets`, `villsourceBuzMagApi`, `webhooks`) — **never edit manually** |
 | `src/core/utils/http-client.ts` | Single Axios instance; injects `Authorization`, `Accept-Language`, `X-Tenant-ID`, `X-Impersonate-User`, `X-Client` |
 | `src/core/utils/kubb-client.ts` | Kubb custom client adapter delegating to `httpClient` + `{param}` URL interpolation |
 
@@ -95,7 +95,7 @@ Purpose: locate the exact file immediately without crawling folders.
 | `accounting` | `pages/invoices-page.tsx`, `widgets/accounting-period-widget.tsx` | `accounting:invoices` / `accounting-period-status` |
 | `inventory` | `pages/stock-page.tsx`, `widgets/warehouse-capacity-widget.tsx` | `inventory:stock` / `warehouse-capacity` |
 | `hrm` | `pages/employees-page.tsx`, `widgets/pending-leaves-widget.tsx` | `hrm:employees` / `hrm-pending-leaves` |
-| `workflows` | `components/workflow-page-scaffold.tsx`, `pages/{definitions,running,labels}-page.tsx` | `workflows:definitions`, `workflows:running`, `workflows:labels` (`workflows:assignment` commented out -> `ContractViewPage`) |
+| `workflows` | `stores/use-workflows-store.ts`, `hooks/use-workflow-module-state.ts`, `api/elsa-api.ts`, `types/elsa.types.ts`, `utils/flowchart-mapper.ts`, `components/{elsa-activity-node,elsa-connection-edge,activity-palette,activity-property-form,workflow-variables-panel,workflow-settings-panel,workflow-execute-dialog,workflow-confirm-dialog,instance-execution-viewer}.tsx`, `pages/{definitions,workflow-editor,running,labels}-page.tsx` | `workflows:definitions`, `workflows:definition-editor`, `workflows:running`, `workflows:labels` (`workflows:assignment` -> `ContractViewPage`) |
 | `organization` | `stores/use-organization-store.ts`, `hooks/{use-org-query,use-org-module-state,use-org-draft-form}.ts`, `components/{org-data-table,org-form-helpers}.tsx`, `pages/{legal-entities,cost-centers,jobs,organization-units,positions,position-delegations,unit-types,job-grades,job-families,document-types}-page.tsx` | `organization:legal-entities`, `cost-centers`, `jobs`, `organization-units`, `positions`, `position-delegations`, `unit-types`, `job-grades`, `job-families`, `document-types` |
 
 ## 6. Import & Change Impact Rules

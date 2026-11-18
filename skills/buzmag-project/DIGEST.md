@@ -46,7 +46,7 @@ Seven zones in `src/core/components/shell/app-shell.tsx`: Impersonation banner, 
 | :--- | :--- | :--- |
 | `organization` | 10 full CRUD/tree/grid pages | Kubb OpenAPI + `scopedQueryOptions` + `OrgDataTable` + `useOrgAutoDraft` |
 | `dashboard`, `sales`, `accounting`, `inventory`, `hrm` | 5 reference pages + 4 widgets | Core contracts/fixtures + `PageShell` / `page-kit` |
-| `workflows` | 3 scaffold pages (`definitions`, `running`, `labels`) + 1 contract (`assignment`) | `WorkflowPageScaffold` (ready for Kubb wiring) |
+| `workflows` | 4 Kubb/Elsa pages (`definitions`, `definition-editor`, `running`, `labels`) + 1 contract (`assignment`) | Elsa OpenAPI (`elsa` tag) + `@xyflow/react` Studio + `scopedWorkflowQueryOptions` |
 | `procurement`, `analytics`, `reports`, `settings`, `admin` | Contract-driven | `ContractViewPage` |
 
 See [Living Memory](../../docs/memory/MEMORY.md) for the full 12-module matrix.

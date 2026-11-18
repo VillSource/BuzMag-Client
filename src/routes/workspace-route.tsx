@@ -58,7 +58,12 @@ function WorkspaceNotFound({ moduleId, menuId }: { moduleId: string | null; menu
   );
 }
 
-export function WorkspaceRoute() {
+export interface WorkspaceRouteProps {
+  pageKeyOverride?: string;
+  routeParams?: Record<string, string>;
+}
+
+export function WorkspaceRoute({ pageKeyOverride, routeParams }: WorkspaceRouteProps = {}) {
   const { module, menu, section, search, moduleId, menuId, pathname, searchStr } = useActiveWorkspace();
   const modules = useShellConfigStore((state) => state.modules);
 
@@ -88,14 +93,21 @@ export function WorkspaceRoute() {
     return <WorkspaceNotFound moduleId={moduleId} menuId={menuId} />;
   }
 
-  const Page = resolveWorkspacePage(module.id, menu.id);
+  const [overrideModuleId, overrideMenuId] = pageKeyOverride ? pageKeyOverride.split(':') : [module.id, menu.id];
+  const Page = resolveWorkspacePage(overrideModuleId || module.id, overrideMenuId || menu.id);
   const guard = menu.requiredPermission ?? module.requiredPermission;
   const flag = menu.featureFlag ?? module.featureFlag;
 
   return (
     <AccessGuard action={guard?.action} subject={guard?.subject} featureFlag={flag}>
       <Suspense fallback={<PageSkeleton />}>
-        <Page module={module} menu={menu} sectionId={section?.id ?? 'default'} search={search} />
+        <Page
+          module={module}
+          menu={menu}
+          sectionId={section?.id ?? 'default'}
+          search={search}
+          routeParams={routeParams}
+        />
       </Suspense>
     </AccessGuard>
   );

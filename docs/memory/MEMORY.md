@@ -44,7 +44,7 @@ All modules are declared dynamically via `/api/system/modules` (dev default: `sr
 | `primary` | `inventory` | `stock` (`stock-page.tsx`); `transfers`, `locations`, `capacity` use ContractView | Shell contracts/fixtures | `warehouse-capacity` |
 | `primary` | `hrm` | `employees` (`employees-page.tsx`); `org-chart`, `leave`, `attendance`, `payroll` use ContractView | Shell contracts/fixtures | `hrm-pending-leaves` |
 | `pinned` | `organization` | **10 full pages:** `legal-entities`, `cost-centers`, `jobs`, `organization-units`, `positions`, `position-delegations`, `unit-types`, `job-grades`, `job-families`, `document-types` | Kubb OpenAPI hooks (`scopedQueryOptions`) + Zod v4 + `OrgDataTable` + `useOrganizationStore` (RAM) + `useOrgAutoDraft` | — |
-| `pinned` | `workflows` | **3 scaffolds:** `definitions`, `running`, `labels` (`WorkflowPageScaffold`); `assignment` commented out (ContractView) | Ready for Kubb wiring | — |
+| `pinned` | `workflows` | **4 full pages:** `definitions`, `definition-editor` (`/workflows/defindation/$workflowId/edit`), `running` (with live React Flow instance telemetry), `labels`; `assignment` uses ContractView | Kubb/Elsa OpenAPI (`elsa` tag, `scopedWorkflowQueryOptions`) + `@xyflow/react` Studio + `useWorkflowsStore` (RAM) + `useAutoDraftForm` | — |
 | `pinned` | `procurement` | ContractView (`orders`, `suppliers`) | Contract fallback | — |
 | `pinned` | `analytics` | ContractView (`revenue`, `cohorts`, `forecast`) | Contract fallback | — |
 | `pinned` | `reports` | ContractView (`finance`, `tax`, `stock`) | Contract fallback | — |
@@ -59,7 +59,7 @@ All modules are declared dynamically via `/api/system/modules` (dev default: `sr
   - When `VITE_USE_MOCK_API !== 'false'` (default in dev), calls `mock-backend.ts` + localized `fixtures.ts` (`en` / `th`, 3 tenants, 3 roles, impersonation personas).
   - When `VITE_USE_MOCK_API=false`, calls live endpoints via `httpClient` (`Authorization`, `Accept-Language`, `X-Tenant-ID`, `X-Impersonate-User`, `X-Client`).
 - **Kubb API layer (`kubb.config.ts`):** Generates TypeScript types, Zod v4 schemas, Axios clients (`kubb-client.ts` -> `httpClient`), and TanStack Query v5 options from `openapi/v1.json` into `src/core/api/generated/`. Always wrap `*QueryOptions` with `scopedQueryOptions` for tenant/user cache isolation.
-- **Kubb OpenAPI Tags Present:** `audits`, `billing`, `catalog`, `chat`, `costCenters`, `documentTypes`, `files`, `health`, `humanResource`, `identity`, `jobFamilies`, `jobGrades`, `jobs`, `legalEntities`, `notifications`, `oidc`, `oidcApplications`, `organizationUnits`, `organizationUnitTypes`, `playGround`, `positionDelegations`, `positions`, `SSE`, `tenants`, `tickets`, `villsourceBuzMagApi`, `webhooks`.
+- **Kubb OpenAPI Tags Present:** `audits`, `billing`, `catalog`, `chat`, `costCenters`, `documentTypes`, `elsa`, `files`, `health`, `humanResource`, `identity`, `jobFamilies`, `jobGrades`, `jobs`, `legalEntities`, `notifications`, `oidc`, `oidcApplications`, `organizationUnits`, `organizationUnitTypes`, `playGround`, `positionDelegations`, `positions`, `SSE`, `tenants`, `tickets`, `villsourceBuzMagApi`, `webhooks`.
 
 ---
 

@@ -1,0 +1,197 @@
+import { useMemo, useState } from 'react';
+import { ChevronDown, ChevronRight, Plus, Search, Sparkles, Zap } from 'lucide-react';
+import { Badge } from '@/core/components/ui/badge';
+import { Input } from '@/core/components/ui/input';
+import { ScrollArea } from '@/core/components/ui/scroll-area';
+import { Skeleton } from '@/core/components/ui/skeleton';
+import { Switch } from '@/core/components/ui/switch';
+import { cn } from '@/core/utils/cn';
+import type { ActivityDescriptor } from '@/modules/workflows/types/elsa.types';
+
+export const ACTIVITY_DRAG_MIME = 'application/x-elsa-activity';
+
+interface ActivityPaletteProps {
+  descriptors: ActivityDescriptor[];
+  isLoading?: boolean;
+  onAddActivity: (descriptor: ActivityDescriptor) => void;
+  className?: string;
+}
+
+export function ActivityPalette({
+  descriptors,
+  isLoading = false,
+  onAddActivity,
+  className,
+}: ActivityPaletteProps) {
+  const [search, setSearch] = useState('');
+  const [showSystem, setShowSystem] = useState(false);
+  const [collapsedCategories, setCollapsedCategories] = useState<Record<string, boolean>>({});
+
+  const browsableCount = useMemo(
+    () => descriptors.filter((d) => d.isBrowsable !== false).length,
+    [descriptors],
+  );
+
+  const grouped = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    const filtered = descriptors.filter((d) => {
+      if (!showSystem && d.isBrowsable === false) return false;
+      if (!q) return true;
+      return (
+        (d.displayName ?? '').toLowerCase().includes(q) ||
+        (d.name ?? '').toLowerCase().includes(q) ||
+        (d.typeName ?? '').toLowerCase().includes(q) ||
+        (d.category ?? '').toLowerCase().includes(q) ||
+        (d.description ?? '').toLowerCase().includes(q)
+      );
+    });
+
+    const buckets = new Map<string, ActivityDescriptor[]>();
+    for (const item of filtered) {
+      const cat = item.category || 'Other';
+      const arr = buckets.get(cat) ?? [];
+      arr.push(item);
+      buckets.set(cat, arr);
+    }
+
+    return [...buckets.entries()]
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([category, items]) => ({
+        category,
+        items: items.sort((a, b) =>
+          (a.displayName || a.name || '').localeCompare(b.displayName || b.name || ''),
+        ),
+      }));
+  }, [descriptors, search, showSystem]);
+
+  const toggleCategory = (category: string) => {
+    setCollapsedCategories((prev) => ({ ...prev, [category]: !prev[category] }));
+  };
+
+  return (
+    <aside className={cn('flex h-full flex-col border-r border-border bg-card', className)}>
+      <div className="space-y-2.5 border-b border-border/80 p-3">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-1.5">
+            <Sparkles className="size-3.5 text-primary" />
+            <h2 className="text-xs font-semibold tracking-tight text-foreground">Activities</h2>
+          </div>
+          <Badge variant="outline" className="px-1.5 py-0 text-[10px] tabular">
+            {browsableCount} / {descriptors.length}
+          </Badge>
+        </div>
+
+        <div className="relative">
+          <Search className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Filter activities..."
+            className="h-8 pl-8 text-xs"
+          />
+        </div>
+
+        <label className="flex cursor-pointer items-center justify-between text-[11px] text-muted-foreground">
+          <span>Include non-browsable</span>
+          <Switch checked={showSystem} onCheckedChange={setShowSystem} />
+        </label>
+      </div>
+
+      <ScrollArea className="min-h-0 flex-1">
+        <div className="space-y-1 p-2">
+          {isLoading ? (
+            <div className="space-y-2 p-1">
+              {Array.from({ length: 8 }).map((_, idx) => (
+                <Skeleton key={idx} className="h-12 w-full rounded-lg" />
+              ))}
+            </div>
+          ) : grouped.length === 0 ? (
+            <p className="px-2 py-8 text-center text-xs text-muted-foreground">
+              No activities match &ldquo;{search}&rdquo;.
+            </p>
+          ) : (
+            grouped.map(({ category, items }) => {
+              const isCollapsed = Boolean(collapsedCategories[category]) && !search.trim();
+              return (
+                <div key={category} className="space-y-1">
+                  <button
+                    type="button"
+                    onClick={() => toggleCategory(category)}
+                    className="flex w-full items-center justify-between rounded-md px-2 py-1.5 text-left text-[11px] font-semibold uppercase tracking-wider text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground"
+                  >
+                    <span className="flex items-center gap-1 truncate">
+                      {isCollapsed ? (
+                        <ChevronRight className="size-3 shrink-0" />
+                      ) : (
+                        <ChevronDown className="size-3 shrink-0" />
+                      )}
+                      {category}
+                    </span>
+                    <span className="text-[10px] font-normal tabular">{items.length}</span>
+                  </button>
+
+                  {!isCollapsed ? (
+                    <div className="space-y-1 pl-1">
+                      {items.map((descriptor) => {
+                        const title = descriptor.displayName || descriptor.name || descriptor.typeName;
+                        const isTrigger = descriptor.kind === 'Trigger';
+                        return (
+                          <div
+                            key={`${descriptor.typeName}:${descriptor.version ?? 1}`}
+                            draggable
+                            onDragStart={(event) => {
+                              event.dataTransfer.setData(
+                                ACTIVITY_DRAG_MIME,
+                                descriptor.typeName || '',
+                              );
+                              event.dataTransfer.effectAllowed = 'copy';
+                            }}
+                            className="group flex items-start gap-2 rounded-lg border border-border/60 bg-background/60 p-2 transition-colors hover:border-primary/45 hover:bg-muted/40"
+                          >
+                            <div className="min-w-0 flex-1 space-y-0.5">
+                              <div className="flex items-center gap-1.5">
+                                {isTrigger ? (
+                                  <Zap className="size-3 shrink-0 text-success" />
+                                ) : null}
+                                <span className="truncate text-xs font-medium text-foreground">
+                                  {title}
+                                </span>
+                              </div>
+                              {descriptor.description ? (
+                                <p className="line-clamp-2 text-[10px] leading-snug text-muted-foreground">
+                                  {descriptor.description}
+                                </p>
+                              ) : null}
+                              <div className="flex flex-wrap items-center gap-1 pt-0.5">
+                                <Badge variant="outline" className="px-1 py-0 text-[9px]">
+                                  {descriptor.kind ?? 'Action'}
+                                </Badge>
+                                {(descriptor.ports?.length ?? 0) > 0 ? (
+                                  <span className="text-[9px] text-muted-foreground tabular">
+                                    {descriptor.ports?.length} ports
+                                  </span>
+                                ) : null}
+                              </div>
+                            </div>
+                            <button
+                              type="button"
+                              title={`Add ${title} to canvas`}
+                              onClick={() => onAddActivity(descriptor)}
+                              className="shrink-0 rounded-md border border-border/70 bg-card p-1 text-muted-foreground transition-colors hover:border-primary hover:bg-primary/10 hover:text-primary"
+                            >
+                              <Plus className="size-3.5" />
+                            </button>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  ) : null}
+                </div>
+              );
+            })
+          )}
+        </div>
+      </ScrollArea>
+    </aside>
+  );
+}

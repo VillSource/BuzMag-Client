@@ -120,10 +120,66 @@ const workspaceRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '$moduleId/$menuId',
   validateSearch: (search: Record<string, unknown>): WorkspaceSearch => normalizeWorkspaceSearch(search),
-  component: WorkspaceRoute,
+  component: () => <WorkspaceRoute />,
 });
 
-const routeTree = rootRoute.addChildren([indexRoute, moduleRoute, workspaceRoute]);
+function WorkflowEditorRouteView() {
+  const { workflowId } = workflowsDefindationEditRoute.useParams();
+  return <WorkspaceRoute pageKeyOverride="workflows:definition-editor" routeParams={{ workflowId }} />;
+}
+
+function WorkflowDefinitionsEditRouteView() {
+  const { workflowId } = workflowsDefinitionsEditRoute.useParams();
+  return <WorkspaceRoute pageKeyOverride="workflows:definition-editor" routeParams={{ workflowId }} />;
+}
+
+function WorkflowRunningDetailRouteView() {
+  const { instanceId } = workflowsRunningDetailRoute.useParams();
+  return <WorkspaceRoute routeParams={{ instanceId }} />;
+}
+
+function WorkflowInstantsDetailRouteView() {
+  const { instanceId } = workflowsInstantsDetailRoute.useParams();
+  return <WorkspaceRoute routeParams={{ instanceId }} />;
+}
+
+const workflowsDefindationEditRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: 'workflows/defindation/$workflowId/edit',
+  validateSearch: (search: Record<string, unknown>): WorkspaceSearch => normalizeWorkspaceSearch(search),
+  component: WorkflowEditorRouteView,
+});
+
+const workflowsDefinitionsEditRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: 'workflows/definitions/$workflowId/edit',
+  validateSearch: (search: Record<string, unknown>): WorkspaceSearch => normalizeWorkspaceSearch(search),
+  component: WorkflowDefinitionsEditRouteView,
+});
+
+const workflowsRunningDetailRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: 'workflows/running/$instanceId',
+  validateSearch: (search: Record<string, unknown>): WorkspaceSearch => normalizeWorkspaceSearch(search),
+  component: WorkflowRunningDetailRouteView,
+});
+
+const workflowsInstantsDetailRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: 'workflows/instants/$instanceId',
+  validateSearch: (search: Record<string, unknown>): WorkspaceSearch => normalizeWorkspaceSearch(search),
+  component: WorkflowInstantsDetailRouteView,
+});
+
+const routeTree = rootRoute.addChildren([
+  indexRoute,
+  moduleRoute,
+  workflowsDefindationEditRoute,
+  workflowsDefinitionsEditRoute,
+  workflowsRunningDetailRoute,
+  workflowsInstantsDetailRoute,
+  workspaceRoute,
+]);
 
 export const router = createRouter({
   routeTree,

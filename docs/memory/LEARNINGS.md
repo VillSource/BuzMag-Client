@@ -52,3 +52,8 @@ Curated technical discoveries from building and verifying BuzMag. Review relevan
 - **Symptom / Risk:** `openapi/v1.json` and `src/core/api/generated/` span 27 OpenAPI tag folders; scanning them floods the context window and degrades coding accuracy.
 - **Fix / Rule:** List only directory names inside `src/core/api/generated/hooks/` and read the exact operation hook/type/zod schema needed for the target tag. Exclude `src/core/api/generated/` and `openapi/` from Obsidian indexing via `.obsidian/app.json`.
 - **Where:** [Kubb & Data Skill](../../skills/buzmag-kubb-data/SKILL.md), [.obsidian/app.json](../../.obsidian/app.json)
+
+### LRN-008: Elsa FastEndpoints OpenAPI `GET` RequestBody & Schema Name Collisions
+- **Symptom / Risk:** Elsa v3 endpoints in `openapi/v1.json` declare `requestBody` (`#/components/schemas/Request`) on `GET` routes without `parameters` (`in: "path"` / `in: "query"`), emit `204` on `GET` routes that actually return JSON, and share short schema names (`Request`, `Response`) across different endpoints. Calling raw Kubb `GET` hooks with `{ body }` leaves `{definitionId}` / `{id}` uninterpolated and drops query filters.
+- **Fix / Rule:** Keep `src/core/api/generated/*` untouched and wrap Elsa calls in `src/modules/workflows/api/elsa-api.ts` using `@/core/utils/kubb-client` (`client({ method: 'GET', url, path, query })`) plus strongly-typed response envelopes from `src/modules/workflows/types/elsa.types.ts` and `scopedWorkflowQueryOptions`. Note also that Elsa pagination `Page` is 0-based (`Math.max(0, pageNumber - 1)`).
+- **Where:** [elsa-api.ts](../../src/modules/workflows/api/elsa-api.ts), [elsa.types.ts](../../src/modules/workflows/types/elsa.types.ts)

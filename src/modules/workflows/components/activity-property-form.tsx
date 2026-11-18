@@ -1,0 +1,668 @@
+import { useMemo } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { Plus, Trash2 } from 'lucide-react';
+import { Badge } from '@/core/components/ui/badge';
+import { Button } from '@/core/components/ui/button';
+import { Input } from '@/core/components/ui/input';
+import { Label } from '@/core/components/ui/label';
+import { ScrollArea } from '@/core/components/ui/scroll-area';
+import { Select } from '@/core/components/ui/select';
+import { Switch } from '@/core/components/ui/switch';
+import { Textarea } from '@/core/components/ui/textarea';
+import {
+  activityPropertyOptionsQueryOptions,
+  workflowDefinitionsListQueryOptions,
+} from '@/modules/workflows/api/elsa-api';
+import {
+  scopedWorkflowQueryOptions,
+  useWorkflowScope,
+} from '@/modules/workflows/hooks/use-workflow-module-state';
+import type {
+  ActivityDescriptor,
+  ActivityOptionItem,
+  CommitStrategyDescriptor,
+  ElsaBoundOutput,
+  ElsaFlowchartActivity,
+  ElsaFlowSwitchCase,
+  ElsaWrappedInput,
+  ExpressionDescriptorModel,
+  InputDescriptor,
+  LogPersistenceStrategyDescriptor,
+  OutputDescriptor,
+  VariableDefinition,
+} from '@/modules/workflows/types/elsa.types';
+import {
+  readBoundOutput,
+  readFlowSwitchCases,
+  readForkBranches,
+  readWrappedInput,
+  setActivityProp,
+} from '@/modules/workflows/utils/flowchart-mapper';
+
+interface ActivityPropertyFormProps {
+  activity: ElsaFlowchartActivity;
+  descriptor?: ActivityDescriptor;
+  variables: VariableDefinition[];
+  expressionDescriptors: ExpressionDescriptorModel[];
+  commitStrategies: CommitStrategyDescriptor[];
+  logPersistenceStrategies: LogPersistenceStrategyDescriptor[];
+  readOnly?: boolean;
+  onChange: (nextActivity: ElsaFlowchartActivity) => void;
+}
+
+function extractInlineOptions(input: InputDescriptor): ActivityOptionItem[] {
+  const specs = input.uiSpecifications as
+    | { dropdown?: { selectList?: { items?: unknown } } }
+    | null
+    | undefined;
+  const rawItems = specs?.dropdown?.selectList?.items;
+  if (!Array.isArray(rawItems)) return [];
+  return rawItems
+    .map((item) => {
+      if (typeof item === 'string') return { text: item, value: item };
+      if (typeof item === 'object' && item !== null) {
+        const rec = item as { text?: unknown; label?: unknown; value?: unknown };
+        const value = String(rec.value ?? rec.text ?? '');
+        const text = String(rec.text ?? rec.label ?? value);
+        return value ? { text, value } : null;
+      }
+      return null;
+    })
+    .filter((x): x is ActivityOptionItem => x !== null);
+}
+
+function DynamicDropdownField({
+  activityTypeName,
+  input,
+  value,
+  disabled,
+  onChange,
+}: {
+  activityTypeName: string;
+  input: InputDescriptor;
+  value: string;
+  disabled?: boolean;
+  onChange: (nextValue: string) => void;
+}) {
+  const scope = useWorkflowScope();
+  const inlineOptions = useMemo(() => extractInlineOptions(input), [input]);
+  const propName = input.name ?? '';
+
+  const optionsQuery = useQuery({
+    ...scopedWorkflowQueryOptions(
+      scope,
+      activityPropertyOptionsQueryOptions(activityTypeName, propName),
+    ),
+    enabled: Boolean(activityTypeName && propName && inlineOptions.length === 0),
+  });
+
+  const options = inlineOptions.length > 0 ? inlineOptions : (optionsQuery.data ?? []);
+
+  if (options.length === 0) {
+    return (
+      <Input
+        value={value}
+        disabled={disabled}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder={optionsQuery.isLoading ? 'Loading options...' : 'Enter value'}
+      />
+    );
+  }
+
+  return (
+    <Select value={value} disabled={disabled} onChange={(e) => onChange(e.target.value)}>
+      <option value="">Select {input.displayName || propName}...</option>
+      {options.map((opt) => (
+        <option key={opt.value} value={opt.value}>
+          {opt.text}
+        </option>
+      ))}
+    </Select>
+  );
+}
+
+function WorkflowDefinitionPickerField({
+  value,
+  disabled,
+  onChange,
+}: {
+  value: string;
+  disabled?: boolean;
+  onChange: (nextValue: string) => void;
+}) {
+  const scope = useWorkflowScope();
+  const defsQuery = useQuery(
+    scopedWorkflowQueryOptions(
+      scope,
+      workflowDefinitionsListQueryOptions({ pageNumber: 1, pageSize: 100, versionOptions: 'Latest' }),
+    ),
+  );
+  const items = defsQuery.data?.items ?? [];
+
+  return (
+    <Select value={value} disabled={disabled} onChange={(e) => onChange(e.target.value)}>
+      <option value="">Select workflow definition...</option>
+      {items.map((def) => (
+        <option key={def.definitionId ?? def.id} value={def.definitionId ?? ''}>
+          {def.name || def.definitionId} (v{def.version ?? 1})
+        </option>
+      ))}
+    </Select>
+  );
+}
+
+function FlowSwitchCasesEditor({
+  cases,
+  disabled,
+  onChange,
+}: {
+  cases: ElsaFlowSwitchCase[];
+  disabled?: boolean;
+  onChange: (next: ElsaFlowSwitchCase[]) => void;
+}) {
+  const addCase = () => {
+    const idx = cases.length + 1;
+    onChange([...cases, { label: `Case ${idx}`, condition: { type: 'Literal', value: '' } }]);
+  };
+
+  const updateCase = (index: number, patch: Partial<ElsaFlowSwitchCase>) => {
+    onChange(cases.map((c, i) => (i === index ? { ...c, ...patch } : c)));
+  };
+
+  const removeCase = (index: number) => {
+    onChange(cases.filter((_, i) => i !== index));
+  };
+
+  return (
+    <div className="space-y-2 rounded-lg border border-border/80 bg-muted/25 p-2.5">
+      <div className="flex items-center justify-between">
+        <span className="text-[11px] font-medium text-foreground">Switch Cases (Outbound Ports)</span>
+        {!disabled ? (
+          <Button type="button" size="sm" variant="outline" onClick={addCase}>
+            <Plus className="size-3" />
+            Add Case
+          </Button>
+        ) : null}
+      </div>
+      {cases.length === 0 ? (
+        <p className="text-[11px] text-muted-foreground">No cases yet — add a case to create an outbound port.</p>
+      ) : (
+        <div className="space-y-2">
+          {cases.map((item, idx) => (
+            <div key={idx} className="space-y-1.5 rounded-md border border-border/70 bg-card p-2">
+              <div className="flex items-center gap-1.5">
+                <Input
+                  value={item.label}
+                  disabled={disabled}
+                  onChange={(e) => updateCase(idx, { label: e.target.value })}
+                  placeholder="Port label"
+                  className="h-7 text-xs"
+                />
+                {!disabled ? (
+                  <Button
+                    type="button"
+                    size="icon-sm"
+                    variant="ghost"
+                    onClick={() => removeCase(idx)}
+                  >
+                    <Trash2 className="size-3.5 text-destructive" />
+                  </Button>
+                ) : null}
+              </div>
+              <Input
+                value={String(item.condition?.value ?? '')}
+                disabled={disabled}
+                onChange={(e) =>
+                  updateCase(idx, {
+                    condition: { type: item.condition?.type || 'Literal', value: e.target.value },
+                  })
+                }
+                placeholder="Condition expression"
+                className="h-7 font-mono text-[11px]"
+              />
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function ForkBranchesEditor({
+  branches,
+  disabled,
+  onChange,
+}: {
+  branches: string[];
+  disabled?: boolean;
+  onChange: (next: string[]) => void;
+}) {
+  const addBranch = () => {
+    onChange([...branches, `Branch ${branches.length + 1}`]);
+  };
+
+  return (
+    <div className="space-y-2 rounded-lg border border-border/80 bg-muted/25 p-2.5">
+      <div className="flex items-center justify-between">
+        <span className="text-[11px] font-medium text-foreground">Fork Branches</span>
+        {!disabled ? (
+          <Button type="button" size="sm" variant="outline" onClick={addBranch}>
+            <Plus className="size-3" />
+            Add Branch
+          </Button>
+        ) : null}
+      </div>
+      <div className="space-y-1.5">
+        {branches.map((branch, idx) => (
+          <div key={idx} className="flex items-center gap-1.5">
+            <Input
+              value={branch}
+              disabled={disabled}
+              onChange={(e) =>
+                onChange(branches.map((b, i) => (i === idx ? e.target.value : b)))
+              }
+              className="h-7 text-xs"
+            />
+            {!disabled ? (
+              <Button
+                type="button"
+                size="icon-sm"
+                variant="ghost"
+                onClick={() => onChange(branches.filter((_, i) => i !== idx))}
+              >
+                <Trash2 className="size-3.5 text-destructive" />
+              </Button>
+            ) : null}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export function ActivityPropertyForm({
+  activity,
+  descriptor,
+  variables,
+  expressionDescriptors,
+  commitStrategies,
+  logPersistenceStrategies,
+  readOnly = false,
+  onChange,
+}: ActivityPropertyFormProps) {
+  const sortedInputs = useMemo(() => {
+    return [...(descriptor?.inputs ?? [])]
+      .filter((i) => i.isBrowsable !== false)
+      .sort((a, b) => Number(a.order ?? 0) - Number(b.order ?? 0));
+  }, [descriptor]);
+
+  const serializableSyntaxes = useMemo(() => {
+    const list = expressionDescriptors.filter((e) => e.isSerializable !== false);
+    if (list.length > 0) return list;
+    return [
+      { type: 'Literal', displayName: 'Literal', isSerializable: true, isBrowsable: false, properties: {} },
+      { type: 'Variable', displayName: 'Variable', isSerializable: true, isBrowsable: true, properties: {} },
+      { type: 'Json', displayName: 'Json', isSerializable: true, isBrowsable: false, properties: {} },
+    ];
+  }, [expressionDescriptors]);
+
+  const updateWrappedInput = (input: InputDescriptor, nextWrapped: ElsaWrappedInput) => {
+    if (!input.name) return;
+    onChange(setActivityProp(activity, input.name, nextWrapped));
+  };
+
+  const updateOutputBinding = (output: OutputDescriptor, variableId: string) => {
+    if (!output.name) return;
+    if (!variableId) {
+      onChange(setActivityProp(activity, output.name, null));
+      return;
+    }
+    const bound: ElsaBoundOutput = {
+      typeName: typeof output.typeName === 'string' ? output.typeName : 'Object',
+      memoryReference: { id: variableId },
+    };
+    onChange(setActivityProp(activity, output.name, bound));
+  };
+
+  return (
+    <ScrollArea className="min-h-0 flex-1">
+      <div className="space-y-4 p-3">
+        {/* Identity */}
+        <div className="space-y-2.5 rounded-xl border border-border/80 bg-background/60 p-3">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-semibold text-foreground">Node Identity</span>
+            <Badge variant="outline" className="font-mono text-[10px]">
+              v{activity.version ?? descriptor?.version ?? 1}
+            </Badge>
+          </div>
+          <p className="font-mono text-[10px] text-muted-foreground">{activity.type}</p>
+
+          <div className="space-y-1.5">
+            <Label className="text-[11px]">Activity Name (ID)</Label>
+            <Input
+              value={activity.name ?? ''}
+              disabled={readOnly}
+              onChange={(e) => onChange({ ...activity, name: e.target.value })}
+              className="h-8 font-mono text-xs"
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <Label className="text-[11px]">Display Label</Label>
+            <Input
+              value={activity.metadata?.displayText ?? ''}
+              disabled={readOnly}
+              onChange={(e) =>
+                onChange({
+                  ...activity,
+                  metadata: { ...activity.metadata, displayText: e.target.value },
+                })
+              }
+              placeholder={descriptor?.displayName ?? descriptor?.name ?? ''}
+              className="h-8 text-xs"
+            />
+          </div>
+
+          <div className="flex items-center justify-between pt-1">
+            <span className="text-[11px] text-muted-foreground">Can Start Workflow</span>
+            <Switch
+              disabled={readOnly}
+              checked={Boolean(activity.customProperties?.canStartWorkflow)}
+              onCheckedChange={(checked) =>
+                onChange({
+                  ...activity,
+                  customProperties: { ...activity.customProperties, canStartWorkflow: checked },
+                })
+              }
+            />
+          </div>
+
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] text-muted-foreground">Run Asynchronously</span>
+            <Switch
+              disabled={readOnly}
+              checked={Boolean(activity.customProperties?.runAsynchronously)}
+              onCheckedChange={(checked) =>
+                onChange({
+                  ...activity,
+                  customProperties: { ...activity.customProperties, runAsynchronously: checked },
+                })
+              }
+            />
+          </div>
+        </div>
+
+        {/* Inputs */}
+        {sortedInputs.length > 0 ? (
+          <div className="space-y-3 rounded-xl border border-border/80 bg-background/60 p-3">
+            <span className="text-xs font-semibold text-foreground">Inputs</span>
+
+            {sortedInputs.map((input) => {
+              const propName = input.name ?? '';
+              if (input.uiHint === 'flow-switch-editor' || input.uiHint === 'switch-editor') {
+                return (
+                  <FlowSwitchCasesEditor
+                    key={propName}
+                    cases={readFlowSwitchCases(activity)}
+                    disabled={readOnly || Boolean(input.isReadOnly)}
+                    onChange={(nextCases) => onChange(setActivityProp(activity, propName, nextCases))}
+                  />
+                );
+              }
+              if (input.uiHint === 'dynamic-outcomes') {
+                return (
+                  <ForkBranchesEditor
+                    key={propName}
+                    branches={readForkBranches(activity)}
+                    disabled={readOnly || Boolean(input.isReadOnly)}
+                    onChange={(nextBranches) =>
+                      onChange(setActivityProp(activity, propName, nextBranches))
+                    }
+                  />
+                );
+              }
+
+              const wrapped = readWrappedInput(activity, input);
+              const syntax = wrapped.expression?.type || 'Literal';
+              const rawVal = wrapped.expression?.value;
+              const strVal =
+                rawVal === null || rawVal === undefined
+                  ? ''
+                  : typeof rawVal === 'object'
+                    ? JSON.stringify(rawVal, null, 2)
+                    : String(rawVal);
+
+              const disabled = readOnly || Boolean(input.isReadOnly);
+
+              return (
+                <div key={propName} className="space-y-1.5 border-t border-border/50 pt-2.5 first:border-0 first:pt-0">
+                  <div className="flex items-center justify-between gap-2">
+                    <Label className="text-[11px] font-medium text-foreground">
+                      {input.displayName || propName}
+                    </Label>
+                    {input.isWrapped !== false ? (
+                      <select
+                        value={syntax}
+                        disabled={disabled}
+                        onChange={(e) => {
+                          const nextSyntax = e.target.value;
+                          updateWrappedInput(input, {
+                            ...wrapped,
+                            expression: {
+                              type: nextSyntax,
+                              value: nextSyntax === 'Variable' ? '' : rawVal,
+                            },
+                            memoryReference: undefined,
+                          });
+                        }}
+                        className="rounded border border-border bg-card px-1.5 py-0.5 text-[10px] text-muted-foreground"
+                      >
+                        {serializableSyntaxes.map((s) => (
+                          <option key={s.type} value={s.type}>
+                            {s.displayName}
+                          </option>
+                        ))}
+                      </select>
+                    ) : null}
+                  </div>
+
+                  {syntax === 'Variable' || input.uiHint === 'variable-picker' ? (
+                    <Select
+                      value={wrapped.memoryReference?.id || strVal}
+                      disabled={disabled}
+                      onChange={(e) => {
+                        const selectedVar = variables.find(
+                          (v) => v.id === e.target.value || v.name === e.target.value,
+                        );
+                        updateWrappedInput(input, {
+                          ...wrapped,
+                          expression: {
+                            type: 'Variable',
+                            value: selectedVar ? selectedVar.name : e.target.value,
+                          },
+                          memoryReference: selectedVar ? { id: selectedVar.id } : undefined,
+                        });
+                      }}
+                    >
+                      <option value="">Select workflow variable...</option>
+                      {variables.map((v) => (
+                        <option key={v.id} value={v.id}>
+                          {v.name} ({v.typeName})
+                        </option>
+                      ))}
+                    </Select>
+                  ) : input.uiHint === 'checkbox' ? (
+                    <div className="flex items-center justify-between rounded-lg border border-border/70 px-2.5 py-1.5">
+                      <span className="text-[11px] text-muted-foreground">Enabled</span>
+                      <Switch
+                        disabled={disabled}
+                        checked={rawVal === true || strVal.toLowerCase() === 'true'}
+                        onCheckedChange={(checked) =>
+                          updateWrappedInput(input, {
+                            ...wrapped,
+                            expression: { type: syntax, value: checked },
+                          })
+                        }
+                      />
+                    </div>
+                  ) : input.uiHint === 'dropdown' ? (
+                    <DynamicDropdownField
+                      activityTypeName={activity.type}
+                      input={input}
+                      value={strVal}
+                      disabled={disabled}
+                      onChange={(nextVal) =>
+                        updateWrappedInput(input, {
+                          ...wrapped,
+                          expression: { type: syntax, value: nextVal },
+                        })
+                      }
+                    />
+                  ) : input.uiHint === 'workflow-definition-picker' ? (
+                    <WorkflowDefinitionPickerField
+                      value={strVal}
+                      disabled={disabled}
+                      onChange={(nextVal) =>
+                        updateWrappedInput(input, {
+                          ...wrapped,
+                          expression: { type: syntax, value: nextVal },
+                        })
+                      }
+                    />
+                  ) : syntax === 'Json' || syntax === 'Object' ? (
+                    <Textarea
+                      rows={3}
+                      value={strVal}
+                      disabled={disabled}
+                      onChange={(e) =>
+                        updateWrappedInput(input, {
+                          ...wrapped,
+                          expression: { type: syntax, value: e.target.value },
+                        })
+                      }
+                      className="font-mono text-[11px]"
+                    />
+                  ) : (
+                    <Input
+                      type={input.isSensitive ? 'password' : 'text'}
+                      value={strVal}
+                      disabled={disabled}
+                      onChange={(e) =>
+                        updateWrappedInput(input, {
+                          ...wrapped,
+                          expression: { type: syntax, value: e.target.value },
+                        })
+                      }
+                      placeholder={input.description || `Enter ${input.displayName || propName}`}
+                      className="h-8 text-xs"
+                    />
+                  )}
+
+                  {input.description ? (
+                    <p className="text-[10px] leading-snug text-muted-foreground">
+                      {input.description}
+                    </p>
+                  ) : null}
+                </div>
+              );
+            })}
+          </div>
+        ) : null}
+
+        {/* Outputs */}
+        {(descriptor?.outputs?.length ?? 0) > 0 ? (
+          <div className="space-y-2.5 rounded-xl border border-border/80 bg-background/60 p-3">
+            <span className="text-xs font-semibold text-foreground">Outputs -&gt; Variables</span>
+            {(descriptor?.outputs ?? [])
+              .filter((o) => o.isBrowsable !== false)
+              .map((output) => {
+                const propName = output.name ?? '';
+                const bound = readBoundOutput(activity, output);
+                return (
+                  <div key={propName} className="space-y-1">
+                    <Label className="text-[11px] text-foreground">
+                      {output.displayName || propName}
+                    </Label>
+                    <Select
+                      value={bound?.memoryReference?.id ?? ''}
+                      disabled={readOnly}
+                      onChange={(e) => updateOutputBinding(output, e.target.value)}
+                    >
+                      <option value="">Not bound to variable</option>
+                      {variables.map((v) => (
+                        <option key={v.id} value={v.id}>
+                          {v.name} ({v.typeName})
+                        </option>
+                      ))}
+                    </Select>
+                  </div>
+                );
+              })}
+          </div>
+        ) : null}
+
+        {/* Runtime Resilience Policies */}
+        {(commitStrategies.length > 0 || logPersistenceStrategies.length > 0) ? (
+          <div className="space-y-2.5 rounded-xl border border-border/80 bg-background/60 p-3">
+            <span className="text-xs font-semibold text-foreground">Execution Policies</span>
+            {commitStrategies.length > 0 ? (
+              <div className="space-y-1">
+                <Label className="text-[11px]">Commit Strategy</Label>
+                <Select
+                  disabled={readOnly}
+                  value={activity.customProperties?.commitStrategyName ?? ''}
+                  onChange={(e) =>
+                    onChange({
+                      ...activity,
+                      customProperties: {
+                        ...activity.customProperties,
+                        commitStrategyName: e.target.value || undefined,
+                      },
+                    })
+                  }
+                >
+                  <option value="">Inherit workflow default</option>
+                  {commitStrategies.map((s) => (
+                    <option key={s.name} value={s.name}>
+                      {s.displayName}
+                    </option>
+                  ))}
+                </Select>
+              </div>
+            ) : null}
+
+            {logPersistenceStrategies.length > 0 ? (
+              <div className="space-y-1">
+                <Label className="text-[11px]">Log Persistence</Label>
+                <Select
+                  disabled={readOnly}
+                  value={
+                    typeof activity.customProperties?.logPersistenceMode === 'string'
+                      ? activity.customProperties.logPersistenceMode
+                      : ''
+                  }
+                  onChange={(e) =>
+                    onChange({
+                      ...activity,
+                      customProperties: {
+                        ...activity.customProperties,
+                        logPersistenceMode: e.target.value || undefined,
+                      },
+                    })
+                  }
+                >
+                  <option value="">Default</option>
+                  {logPersistenceStrategies.map((s) => (
+                    <option key={s.typeName} value={s.typeName}>
+                      {s.displayName}
+                    </option>
+                  ))}
+                </Select>
+              </div>
+            ) : null}
+          </div>
+        ) : null}
+      </div>
+    </ScrollArea>
+  );
+}

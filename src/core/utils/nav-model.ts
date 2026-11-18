@@ -12,6 +12,9 @@ export interface WorkspaceSearch {
   q?: string;
   inspectId?: string;
   status?: string;
+  subStatus?: string;
+  definitionId?: string;
+  labelId?: string;
   period?: string;
   legalEntityRefId?: string;
   orgUnitRefId?: string;
@@ -30,6 +33,9 @@ const SEARCH_KEYS = [
   'q',
   'inspectId',
   'status',
+  'subStatus',
+  'definitionId',
+  'labelId',
   'period',
   'legalEntityRefId',
   'orgUnitRefId',
@@ -72,7 +78,16 @@ export interface ParsedWorkspacePath {
 export function parseWorkspacePath(pathname: string): ParsedWorkspacePath | null {
   const segments = pathname.split('?')[0].split('/').filter(Boolean);
   if (segments.length < 2) return null;
-  return { moduleId: segments[0], menuId: segments[1] };
+  const [moduleId, rawMenuId] = segments;
+  if (moduleId === 'workflows') {
+    if (rawMenuId === 'defindation') {
+      return { moduleId, menuId: 'definitions' };
+    }
+    if (rawMenuId === 'instants') {
+      return { moduleId, menuId: 'running' };
+    }
+  }
+  return { moduleId, menuId: rawMenuId };
 }
 
 export interface ParsedMenuPath extends ParsedWorkspacePath {
