@@ -174,6 +174,7 @@ import {
   listWorkflowLocalDrafts,
   makeWorkflowDraftKey,
   saveWorkflowLocalDraft,
+  workflowLocalDraftEntryQueryKey,
   workflowLocalDraftsQueryKey,
   type WorkflowLocalDraftRecord,
 } from '@/modules/workflows/utils/workflow-local-drafts';
@@ -354,6 +355,7 @@ function WorkflowStudioCanvasInner({
     'idle',
   );
   const [serverConflict, setServerConflict] = useState<ServerVersionConflict | null>(null);
+  const [isSavingWorkflow, setIsSavingWorkflow] = useState(false);
 
   const selectedNodeIdRef = useRef<string | null>(null);
   selectedNodeIdRef.current = selectedNodeId;
@@ -373,6 +375,16 @@ function WorkflowStudioCanvasInner({
   const skipBlockerRef = useRef(false);
   const leavingViaBlockerRef = useRef(false);
   const justSavedRef = useRef(false);
+  const autoSaveTimerRef = useRef<number | null>(null);
+  const localDraftEpochRef = useRef(0);
+
+  const cancelPendingLocalAutoSave = useCallback(() => {
+    localDraftEpochRef.current += 1;
+    if (autoSaveTimerRef.current !== null) {
+      window.clearTimeout(autoSaveTimerRef.current);
+      autoSaveTimerRef.current = null;
+    }
+  }, []);
 
   const parsedReqVer = requestedVersion
     ? Number(String(requestedVersion).replace(/^"|"$/g, '').replace(/^v/i, ''))
@@ -416,7 +428,7 @@ function WorkflowStudioCanvasInner({
   const localDraftsQuery = useQuery({
     queryKey: workflowLocalDraftsQueryKey(scope),
     queryFn: () => listWorkflowLocalDrafts(scope),
-    staleTime: 10_000,
+    staleTime: 0,
   });
 
   // Latest Definition & Version Catalog
@@ -520,13 +532,7 @@ function WorkflowStudioCanvasInner({
 
   // IndexedDB lookup for the active workflow + scope
   const localDraftLookupQuery = useQuery({
-    queryKey: [
-      'workflows',
-      'local-draft-entry',
-      scope.tenantId ?? 'none',
-      scope.effectiveUserId,
-      draftKey,
-    ] as const,
+    queryKey: workflowLocalDraftEntryQueryKey(scope, draftKey),
     queryFn: () => getWorkflowLocalDraft(scope, draftKey),
     staleTime: 0,
     gcTime: 0,
@@ -545,6 +551,7 @@ function WorkflowStudioCanvasInner({
 
   // Reset hydration & selection state cleanly when switching workflow or version
   useEffect(() => {
+    cancelPendingLocalAutoSave();
     hydratedContextKeyRef.current = null;
     hydratedServerIdRef.current = null;
     hydratedLabelsKeyRef.current = null;
@@ -560,7 +567,7 @@ function WorkflowStudioCanvasInner({
     setServerConflict(null);
     setLocalDraftStatus('idle');
     setIsHydrated(false);
-  }, [workflowId, requestedVersionNum, scope.tenantId, scope.effectiveUserId]);
+  }, [workflowId, requestedVersionNum, scope.tenantId, scope.effectiveUserId, cancelPendingLocalAutoSave]);
 
   // Hydrate Studio from IndexedDB local draft or server definition (+ detect newer server version)
   useEffect(() => {
@@ -674,6 +681,9 @@ function WorkflowStudioCanvasInner({
         hydratedServerIdRef.current = serverId;
         hydratedContextKeyRef.current = contextKey;
         setBaselineDraft(serverDraft);
+        if (!liveStateRef.current.isDirty) {
+          setDraft(serverDraft);
+        }
         return;
       }
 
@@ -770,21 +780,28 @@ function WorkflowStudioCanvasInner({
 
   const flushLocalDraftNow = useCallback(async () => {
     if (!isHydrated || !isDirty) return;
+    cancelPendingLocalAutoSave();
     const record = buildLocalDraftRecord();
     await saveWorkflowLocalDraft(scope, record);
+    queryClient.setQueryData(workflowLocalDraftEntryQueryKey(scope, record.draftKey), record);
     setLocalDraftStatus('saved');
     void queryClient.invalidateQueries({ queryKey: workflowLocalDraftsQueryKey(scope) });
-  }, [isHydrated, isDirty, buildLocalDraftRecord, scope, queryClient]);
+  }, [cancelPendingLocalAutoSave, isHydrated, isDirty, buildLocalDraftRecord, scope, queryClient]);
 
   // Debounced temporary local auto-save whenever dirty
   const serializedDraft = useMemo(() => JSON.stringify(draft), [draft]);
   useEffect(() => {
-    if (!isHydrated || !isDirty || serverConflict) return;
+    if (!isHydrated || !isDirty || serverConflict || isSavingWorkflow) return;
+    const epoch = localDraftEpochRef.current;
     setLocalDraftStatus('saving');
-    const timer = window.setTimeout(() => {
+    autoSaveTimerRef.current = window.setTimeout(() => {
+      autoSaveTimerRef.current = null;
+      if (localDraftEpochRef.current !== epoch) return;
       const record = buildLocalDraftRecord();
       void saveWorkflowLocalDraft(scope, record)
         .then(() => {
+          if (localDraftEpochRef.current !== epoch) return;
+          queryClient.setQueryData(workflowLocalDraftEntryQueryKey(scope, record.draftKey), record);
           setLocalDraftStatus('saved');
           void queryClient.invalidateQueries({ queryKey: workflowLocalDraftsQueryKey(scope) });
         })
@@ -792,8 +809,22 @@ function WorkflowStudioCanvasInner({
           // Non-fatal IndexedDB failure
         });
     }, 400);
-    return () => window.clearTimeout(timer);
-  }, [serializedDraft, isHydrated, isDirty, serverConflict, buildLocalDraftRecord, scope, queryClient]);
+    return () => {
+      if (autoSaveTimerRef.current !== null) {
+        window.clearTimeout(autoSaveTimerRef.current);
+        autoSaveTimerRef.current = null;
+      }
+    };
+  }, [
+    serializedDraft,
+    isHydrated,
+    isDirty,
+    serverConflict,
+    isSavingWorkflow,
+    buildLocalDraftRecord,
+    scope,
+    queryClient,
+  ]);
 
   // Block navigation when unsaved edits exist so user can choose Server vs Temporary Local Draft
   const blocker = useBlocker({
@@ -1581,36 +1612,71 @@ function WorkflowStudioCanvasInner({
     [latestVersionNum, navigate, workflowId],
   );
 
-  const clearCurrentLocalDraft = useCallback(async () => {
-    await deleteWorkflowLocalDraft(scope, draftKey);
-    setLocalDraftStatus('idle');
-    void queryClient.invalidateQueries({ queryKey: workflowLocalDraftsQueryKey(scope) });
-  }, [scope, draftKey, queryClient]);
+  const clearCurrentLocalDraft = useCallback(
+    async (extraDraftKeys?: string[]) => {
+      cancelPendingLocalAutoSave();
+      const keysToClear = Array.from(
+        new Set([draftKey, ...(extraDraftKeys ?? [])].filter((k): k is string => Boolean(k))),
+      );
+      await Promise.all(keysToClear.map((key) => deleteWorkflowLocalDraft(scope, key)));
+      for (const key of keysToClear) {
+        queryClient.setQueryData(workflowLocalDraftEntryQueryKey(scope, key), null);
+      }
+      const clearedSet = new Set(keysToClear);
+      queryClient.setQueryData<WorkflowLocalDraftRecord[]>(
+        workflowLocalDraftsQueryKey(scope),
+        (prev) => (prev ? prev.filter((item) => !clearedSet.has(item.draftKey)) : prev),
+      );
+      setLocalDraftStatus('idle');
+      await queryClient.invalidateQueries({ queryKey: workflowLocalDraftsQueryKey(scope) });
+    },
+    [cancelPendingLocalAutoSave, scope, draftKey, queryClient],
+  );
 
   // Save / Publish / Retract / Revert / Delete Version Mutations
   const saveLabelsMut = useMutation(updateDefinitionLabelsMutationOptions());
   const saveMut = useMutation({
     ...saveWorkflowDefinitionMutationOptions(),
+    onMutate: () => {
+      setIsSavingWorkflow(true);
+      cancelPendingLocalAutoSave();
+    },
     onSuccess: async (savedModel, variables) => {
-      justSavedRef.current = true;
-      await clearCurrentLocalDraft();
+      cancelPendingLocalAutoSave();
       const savedDefId = savedModel?.definitionId || draft.definitionId;
       const savedVersionId = savedModel?.id;
+      const currentLabelIds = [...draft.labelIds];
 
-      if (savedVersionId && draft.labelIds.length > 0) {
+      const nextBaseline: WorkflowStudioDraftState = savedModel
+        ? modelToDraftState(savedModel, currentLabelIds)
+        : {
+            ...draft,
+            isPublished: Boolean(variables.publish),
+          };
+
+      justSavedRef.current = !savedModel?.id;
+      if (savedModel?.id) {
+        hydratedServerIdRef.current = savedModel.id;
+      }
+      acknowledgedServerIdRef.current = savedModel?.id ?? null;
+      if (savedVersionId) {
+        hydratedLabelsKeyRef.current = `${savedVersionId}:${currentLabelIds.join(',')}`;
+      }
+
+      setBaselineDraft(nextBaseline);
+      setDraft(nextBaseline);
+
+      const extraClearKeys = isNew
+        ? ['new', ...(savedDefId && savedDefId !== 'new' ? [savedDefId] : [])]
+        : undefined;
+      await clearCurrentLocalDraft(extraClearKeys);
+
+      if (savedVersionId && currentLabelIds.length > 0) {
         try {
-          await saveLabelsMut.mutateAsync({ id: savedVersionId, labelIds: draft.labelIds });
+          await saveLabelsMut.mutateAsync({ id: savedVersionId, labelIds: currentLabelIds });
         } catch {
           // Non-fatal if label update fails
         }
-      }
-
-      if (savedModel) {
-        const nextBaseline = modelToDraftState(savedModel, draft.labelIds);
-        hydratedServerIdRef.current = savedModel.id ?? hydratedServerIdRef.current;
-        acknowledgedServerIdRef.current = savedModel.id ?? null;
-        setBaselineDraft(nextBaseline);
-        setDraft(nextBaseline);
       }
 
       void invalidate('/api/v1/elsa/workflow-definitions');
@@ -1640,6 +1706,9 @@ function WorkflowStudioCanvasInner({
       }
     },
     onError: (err) => toast.error('Save failed', { description: err.message }),
+    onSettled: () => {
+      setIsSavingWorkflow(false);
+    },
   });
 
   const retractMut = useMutation({
@@ -1658,14 +1727,17 @@ function WorkflowStudioCanvasInner({
 
   const revertMut = useMutation({
     ...revertWorkflowVersionMutationOptions(),
+    onMutate: () => {
+      cancelPendingLocalAutoSave();
+    },
     onSuccess: async (updated) => {
-      await clearCurrentLocalDraft();
       if (updated) {
         const nextState = modelToDraftState(updated, draft.labelIds);
         setBaselineDraft(nextState);
         setDraft(nextState);
         setFitViewTick((t) => t + 1);
       }
+      await clearCurrentLocalDraft();
       void invalidate('/api/v1/elsa/workflow-definitions');
       if (isViewingOldVersion) {
         skipBlockerRef.current = true;
@@ -1708,7 +1780,10 @@ function WorkflowStudioCanvasInner({
   };
 
   const handleSaveLocalExplicit = async () => {
-    await saveWorkflowLocalDraft(scope, buildLocalDraftRecord());
+    cancelPendingLocalAutoSave();
+    const record = buildLocalDraftRecord();
+    await saveWorkflowLocalDraft(scope, record);
+    queryClient.setQueryData(workflowLocalDraftEntryQueryKey(scope, record.draftKey), record);
     setLocalDraftStatus('saved');
     void queryClient.invalidateQueries({ queryKey: workflowLocalDraftsQueryKey(scope) });
     toast.success('Local draft saved', {
@@ -1751,8 +1826,8 @@ function WorkflowStudioCanvasInner({
   };
 
   const handleDiscardLocalDraft = async () => {
-    await clearCurrentLocalDraft();
     setDraft(baselineDraft);
+    await clearCurrentLocalDraft();
     setFitViewTick((t) => t + 1);
     toast.success('Reset to saved definition');
   };
@@ -1767,6 +1842,10 @@ function WorkflowStudioCanvasInner({
       acknowledgedServerVersionId: serverId || null,
     };
     await saveWorkflowLocalDraft(scope, updatedRecord);
+    queryClient.setQueryData(
+      workflowLocalDraftEntryQueryKey(scope, updatedRecord.draftKey),
+      updatedRecord,
+    );
     void queryClient.invalidateQueries({ queryKey: workflowLocalDraftsQueryKey(scope) });
     setBaselineDraft(serverConflict.serverDraft);
     setDraft(ensureDraftState(serverConflict.localRecord.draft));
@@ -1780,10 +1859,22 @@ function WorkflowStudioCanvasInner({
 
   const handleLoadNewServerVersion = async () => {
     if (!serverConflict) return;
-    await deleteWorkflowLocalDraft(scope, serverConflict.localRecord.draftKey);
-    void queryClient.invalidateQueries({ queryKey: workflowLocalDraftsQueryKey(scope) });
+    cancelPendingLocalAutoSave();
     setBaselineDraft(serverConflict.serverDraft);
     setDraft(serverConflict.serverDraft);
+    await deleteWorkflowLocalDraft(scope, serverConflict.localRecord.draftKey);
+    queryClient.setQueryData(
+      workflowLocalDraftEntryQueryKey(scope, serverConflict.localRecord.draftKey),
+      null,
+    );
+    queryClient.setQueryData<WorkflowLocalDraftRecord[]>(
+      workflowLocalDraftsQueryKey(scope),
+      (prev) =>
+        prev
+          ? prev.filter((item) => item.draftKey !== serverConflict.localRecord.draftKey)
+          : prev,
+    );
+    await queryClient.invalidateQueries({ queryKey: workflowLocalDraftsQueryKey(scope) });
     setLocalDraftStatus('idle');
     setFitViewTick((t) => t + 1);
     setServerConflict(null);
@@ -2453,12 +2544,24 @@ function WorkflowStudioCanvasInner({
                           aria-label={`Discard local draft ${item.name}`}
                           onClick={(e) => {
                             e.stopPropagation();
-                            void deleteWorkflowLocalDraft(scope, item.draftKey).then(() => {
-                              if (isCurrent) {
-                                setDraft(baselineDraft);
-                                setLocalDraftStatus('idle');
+                            if (isCurrent) {
+                              setDraft(baselineDraft);
+                              void clearCurrentLocalDraft().then(() => {
                                 setFitViewTick((t) => t + 1);
-                              }
+                                toast.success('Local draft discarded');
+                              });
+                              return;
+                            }
+                            void deleteWorkflowLocalDraft(scope, item.draftKey).then(() => {
+                              queryClient.setQueryData(
+                                workflowLocalDraftEntryQueryKey(scope, item.draftKey),
+                                null,
+                              );
+                              queryClient.setQueryData<WorkflowLocalDraftRecord[]>(
+                                workflowLocalDraftsQueryKey(scope),
+                                (prev) =>
+                                  prev ? prev.filter((d) => d.draftKey !== item.draftKey) : prev,
+                              );
                               void queryClient.invalidateQueries({
                                 queryKey: workflowLocalDraftsQueryKey(scope),
                               });

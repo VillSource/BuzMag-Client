@@ -20,6 +20,20 @@ export interface WorkflowLocalDraftRecord {
   draft: WorkflowStudioDraftState;
 }
 
+const keyMutationQueue = new Map<string, Promise<void>>();
+
+function enqueueKeyOp(fullKey: string, op: () => Promise<void>): Promise<void> {
+  const prev = keyMutationQueue.get(fullKey) ?? Promise.resolve();
+  const next = prev.catch(() => undefined).then(op);
+  keyMutationQueue.set(fullKey, next);
+  void next.finally(() => {
+    if (keyMutationQueue.get(fullKey) === next) {
+      keyMutationQueue.delete(fullKey);
+    }
+  });
+  return next;
+}
+
 function scopePrefix(scope: WorkflowTenantScope): string {
   return `wf-draft:${scope.tenantId ?? 'none'}:${scope.effectiveUserId}:`;
 }
@@ -36,12 +50,24 @@ export function workflowLocalDraftsQueryKey(scope: WorkflowTenantScope) {
   return ['workflows', 'local-drafts', scope.tenantId ?? 'none', scope.effectiveUserId] as const;
 }
 
+export function workflowLocalDraftEntryQueryKey(scope: WorkflowTenantScope, draftKey: string) {
+  return [
+    'workflows',
+    'local-draft-entry',
+    scope.tenantId ?? 'none',
+    scope.effectiveUserId,
+    draftKey,
+  ] as const;
+}
+
 export async function getWorkflowLocalDraft(
   scope: WorkflowTenantScope,
   draftKey: string,
 ): Promise<WorkflowLocalDraftRecord | null> {
+  const fullKey = scopePrefix(scope) + draftKey;
+  await (keyMutationQueue.get(fullKey) ?? Promise.resolve()).catch(() => undefined);
   try {
-    const raw = await get<WorkflowLocalDraftRecord>(scopePrefix(scope) + draftKey);
+    const raw = await get<WorkflowLocalDraftRecord>(fullKey);
     return raw ?? null;
   } catch {
     return null;
@@ -52,14 +78,33 @@ export async function saveWorkflowLocalDraft(
   scope: WorkflowTenantScope,
   record: WorkflowLocalDraftRecord,
 ): Promise<void> {
-  await set(scopePrefix(scope) + record.draftKey, record);
+  const fullKey = scopePrefix(scope) + record.draftKey;
+  await enqueueKeyOp(fullKey, () => set(fullKey, record));
 }
 
 export async function deleteWorkflowLocalDraft(
   scope: WorkflowTenantScope,
   draftKey: string,
 ): Promise<void> {
-  await del(scopePrefix(scope) + draftKey).catch(() => undefined);
+  const fullKey = scopePrefix(scope) + draftKey;
+  await enqueueKeyOp(fullKey, () => del(fullKey).catch(() => undefined));
+}
+
+export async function deleteWorkflowLocalDraftsForWorkflow(
+  scope: WorkflowTenantScope,
+  definitionId: string,
+): Promise<string[]> {
+  if (!definitionId) return [];
+  const all = await listWorkflowLocalDrafts(scope);
+  const matched = all.filter(
+    (item) =>
+      item.workflowKey === definitionId ||
+      item.definitionId === definitionId ||
+      item.draftKey === definitionId ||
+      item.draftKey.startsWith(`${definitionId}:`),
+  );
+  await Promise.all(matched.map((item) => deleteWorkflowLocalDraft(scope, item.draftKey)));
+  return matched.map((item) => item.draftKey);
 }
 
 export async function listWorkflowLocalDrafts(

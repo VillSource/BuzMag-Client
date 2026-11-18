@@ -124,6 +124,9 @@ export interface ElsaActivityMetadata {
   designer?: ElsaDesignerMetadata;
   displayText?: string;
   description?: string;
+  isFinal?: boolean;
+  finalStates?: string[];
+  finalStateIds?: string[];
   [key: string]: unknown;
 }
 
@@ -133,6 +136,9 @@ export interface ElsaActivityCustomProperties {
   commitStrategyName?: string;
   logPersistenceMode?: unknown;
   notFoundConnections?: unknown[];
+  isFinal?: boolean;
+  finalStates?: string[];
+  finalStateIds?: string[];
   [key: string]: unknown;
 }
 
@@ -330,6 +336,7 @@ export interface WorkflowStudioDraftState {
   rootNodeId: string;
   rootName: string;
   rootCustomProperties: ElsaActivityCustomProperties;
+  modelCustomProperties?: Record<string, unknown>;
   activities: ElsaFlowchartActivity[];
   connections: ElsaConnection[];
   initialState: string;

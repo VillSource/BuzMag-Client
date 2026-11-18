@@ -105,8 +105,10 @@ import {
 import { resolveTypeLabel } from '@/modules/workflows/utils/workflow-io-helpers';
 import {
   deleteWorkflowLocalDraft,
+  deleteWorkflowLocalDraftsForWorkflow,
   listWorkflowLocalDrafts,
   saveWorkflowLocalDraft,
+  workflowLocalDraftEntryQueryKey,
   workflowLocalDraftsQueryKey,
   type WorkflowLocalDraftRecord,
 } from '@/modules/workflows/utils/workflow-local-drafts';
@@ -190,6 +192,11 @@ export default function WorkflowDefinitionsPage(props: WorkspacePageProps) {
 
   const handleDiscardLocalDraft = async (record: WorkflowLocalDraftRecord) => {
     await deleteWorkflowLocalDraft(scope, record.draftKey);
+    queryClient.setQueryData(workflowLocalDraftEntryQueryKey(scope, record.draftKey), null);
+    queryClient.setQueryData<WorkflowLocalDraftRecord[]>(
+      workflowLocalDraftsQueryKey(scope),
+      (prev) => (prev ? prev.filter((item) => item.draftKey !== record.draftKey) : prev),
+    );
     await queryClient.invalidateQueries({ queryKey: workflowLocalDraftsQueryKey(scope) });
     toast.success('Discarded local draft', {
       description: record.name || (record.workflowKey === 'new' ? 'New Workflow' : record.workflowKey),
@@ -242,7 +249,19 @@ export default function WorkflowDefinitionsPage(props: WorkspacePageProps) {
 
   const deleteMut = useMutation({
     ...deleteWorkflowDefinitionMutationOptions(),
-    onSuccess: () => {
+    onSuccess: async (_data, deletedDefId) => {
+      const removedKeys = await deleteWorkflowLocalDraftsForWorkflow(scope, deletedDefId);
+      for (const key of removedKeys) {
+        queryClient.setQueryData(workflowLocalDraftEntryQueryKey(scope, key), null);
+      }
+      if (removedKeys.length > 0) {
+        const removedSet = new Set(removedKeys);
+        queryClient.setQueryData<WorkflowLocalDraftRecord[]>(
+          workflowLocalDraftsQueryKey(scope),
+          (prev) => (prev ? prev.filter((item) => !removedSet.has(item.draftKey)) : prev),
+        );
+        await queryClient.invalidateQueries({ queryKey: workflowLocalDraftsQueryKey(scope) });
+      }
       toast.success('Workflow definition deleted');
       if (deleteTarget?.definitionId === inspectDefId) {
         updateSearch({ inspectId: undefined }, true);

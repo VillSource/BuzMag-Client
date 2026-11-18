@@ -158,6 +158,28 @@ function readCaseField<T = unknown>(obj: Record<string, unknown>, key: string): 
   return undefined;
 }
 
+function readStringArrayField(
+  obj: Record<string, unknown> | null | undefined,
+  key: string,
+): string[] {
+  if (!obj || typeof obj !== 'object') return [];
+  const raw = readCaseField<unknown>(obj, key);
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .map((item) => (typeof item === 'string' ? item.trim() : ''))
+    .filter((item) => item.length > 0);
+}
+
+function stripCaseKeys<T extends Record<string, unknown>>(obj: T, keys: readonly string[]): T {
+  const next = { ...obj };
+  for (const key of keys) {
+    delete next[key];
+    delete next[toCamelCase(key)];
+    delete next[toPascalCase(key)];
+  }
+  return next;
+}
+
 /** Reads an activity property regardless of camelCase vs PascalCase serialization. */
 export function getActivityProp(activity: ElsaFlowchartActivity, propName: string): unknown {
   return readCaseField(activity, propName);
@@ -1464,7 +1486,25 @@ export function ensureDraftState(raw: Partial<WorkflowStudioDraftState>): Workfl
       : workflowKind === 'statemachine'
         ? 'statemachine'
         : 'flowchart');
-  const states = Array.isArray(raw.states) ? raw.states : [];
+  const rawRootCustomProps = (raw.rootCustomProperties ?? {}) as Record<string, unknown>;
+  const fallbackFinalNames = new Set(readStringArrayField(rawRootCustomProps, 'finalStates'));
+  const fallbackFinalIds = new Set(readStringArrayField(rawRootCustomProps, 'finalStateIds'));
+  const states = Array.isArray(raw.states)
+    ? raw.states.map((s) => {
+        const explicitIsFinal = typeof s.isFinal === 'boolean' ? s.isFinal : undefined;
+        const customProps = (s.customProperties ?? {}) as Record<string, unknown>;
+        const meta = (s.metadata ?? {}) as Record<string, unknown>;
+        const shadowIsFinal =
+          readCaseField<unknown>(customProps, 'isFinal') === true ||
+          readCaseField<unknown>(meta, 'isFinal') === true ||
+          fallbackFinalIds.has(s.id) ||
+          fallbackFinalNames.has(s.name);
+        return {
+          ...s,
+          isFinal: explicitIsFinal ?? shadowIsFinal,
+        };
+      })
+    : [];
   const transitions = Array.isArray(raw.transitions) ? raw.transitions : [];
   const initialState =
     raw.initialState ??
@@ -1507,6 +1547,9 @@ export function ensureDraftState(raw: Partial<WorkflowStudioDraftState>): Workfl
       canStartWorkflow: false,
       runAsynchronously: false,
     },
+    ...(raw.modelCustomProperties && Object.keys(raw.modelCustomProperties).length > 0
+      ? { modelCustomProperties: raw.modelCustomProperties }
+      : {}),
     activities: Array.isArray(raw.activities) ? raw.activities : [],
     connections: Array.isArray(raw.connections) ? raw.connections : [],
     initialState,
@@ -1950,6 +1993,7 @@ export function computeStateMachinePositions(
 function normalizeStateMachineData(
   root: Record<string, unknown>,
   fallbackDefId: string,
+  modelCustomProperties?: Record<string, unknown> | null,
 ): {
   rootId: string;
   rootNodeId: string;
@@ -1962,10 +2006,26 @@ function normalizeStateMachineData(
   const rootId = String(readCaseField(root, 'id') ?? 'statemachine');
   const rootNodeId = String(readCaseField(root, 'nodeId') ?? `${fallbackDefId}:${rootId}`);
   const rootName = String(readCaseField(root, 'name') ?? 'StateMachine1');
-  const rootCustomProperties = (readCaseField<ElsaActivityCustomProperties>(root, 'customProperties') ?? {
+  const rawRootCustomProperties = (readCaseField<ElsaActivityCustomProperties>(root, 'customProperties') ?? {
     canStartWorkflow: true,
     runAsynchronously: false,
   }) as ElsaActivityCustomProperties;
+  const rawRootMetadata = (readCaseField<Record<string, unknown>>(root, 'metadata') ?? {}) as Record<
+    string,
+    unknown
+  >;
+
+  const finalStateNameSet = new Set<string>([
+    ...readStringArrayField(rawRootCustomProperties, 'finalStates'),
+    ...readStringArrayField(rawRootMetadata, 'finalStates'),
+    ...readStringArrayField(modelCustomProperties, 'finalStates'),
+  ]);
+  const finalStateIdSet = new Set<string>([
+    ...readStringArrayField(rawRootCustomProperties, 'finalStateIds'),
+    ...readStringArrayField(rawRootMetadata, 'finalStateIds'),
+    ...readStringArrayField(modelCustomProperties, 'finalStateIds'),
+  ]);
+  const rootCustomProperties = stripCaseKeys(rawRootCustomProperties, ['finalStates', 'finalStateIds']);
 
   const rawStates = (readCaseField<unknown[]>(root, 'states') ?? []) as Array<Record<string, unknown>>;
   const nestedTransitions: Array<{ ownerName: string; raw: Record<string, unknown> }> = [];
@@ -1974,10 +2034,12 @@ function normalizeStateMachineData(
     .filter((s) => typeof s === 'object' && s !== null)
     .map((s, idx) => {
       const id = String(readCaseField(s, 'id') ?? createClientId('state'));
-      const metadata = (readCaseField<ElsaStateMachineState['metadata']>(s, 'metadata') ??
+      const rawMetadata = (readCaseField<ElsaStateMachineState['metadata']>(s, 'metadata') ??
         {}) as NonNullable<ElsaStateMachineState['metadata']>;
+      const rawCustomProps = (readCaseField<ElsaActivityCustomProperties>(s, 'customProperties') ??
+        {}) as ElsaActivityCustomProperties;
       const name = String(
-        readCaseField(s, 'name') ?? metadata?.displayText ?? `State${idx + 1}`,
+        readCaseField(s, 'name') ?? rawMetadata?.displayText ?? `State${idx + 1}`,
       );
       const entry = normalizeOptionalActivity(
         readCaseField(s, 'entry') ?? readCaseField(s, 'entryActivity') ?? readCaseField(s, 'body'),
@@ -1994,6 +2056,19 @@ function normalizeStateMachineData(
         }
       }
 
+      const rawIsFinal = readCaseField<unknown>(s, 'isFinal') ?? readCaseField<unknown>(s, 'isTerminal');
+      const customIsFinal = readCaseField<unknown>(rawCustomProps, 'isFinal');
+      const metaIsFinal = readCaseField<unknown>(rawMetadata, 'isFinal');
+      const isFinal =
+        rawIsFinal === true ||
+        customIsFinal === true ||
+        metaIsFinal === true ||
+        finalStateIdSet.has(id) ||
+        finalStateNameSet.has(name);
+
+      const cleanCustomProps = stripCaseKeys(rawCustomProps, ['isFinal']);
+      const cleanMetadata = stripCaseKeys(rawMetadata, ['isFinal']);
+
       return {
         ...(s as unknown as ElsaStateMachineState),
         id,
@@ -2002,14 +2077,13 @@ function normalizeStateMachineData(
         type: String(readCaseField(s, 'type') ?? 'Elsa.StateMachineState'),
         version: Number(readCaseField(s, 'version') ?? 1),
         isInitial: Boolean(readCaseField(s, 'isInitial') ?? readCaseField(s, 'initial')),
-        isFinal: Boolean(readCaseField(s, 'isFinal')),
+        isFinal,
         entry,
         exit,
-        customProperties: (readCaseField<ElsaActivityCustomProperties>(s, 'customProperties') ??
-          {}) as ElsaActivityCustomProperties,
+        customProperties: cleanCustomProps,
         metadata: {
-          ...metadata,
-          displayText: metadata?.displayText ?? name,
+          ...cleanMetadata,
+          displayText: cleanMetadata?.displayText ?? name,
         },
       };
     });
@@ -2208,7 +2282,11 @@ export function extractFlowchartRoot(model: LinkedWorkflowDefinitionModel): {
   }
 
   if (workflowKind === 'statemachine') {
-    const sm = normalizeStateMachineData(root, fallbackDefId);
+    const sm = normalizeStateMachineData(
+      root,
+      fallbackDefId,
+      normalized.customProperties as Record<string, unknown> | null | undefined,
+    );
     return {
       workflowKind: 'statemachine',
       rootType: 'Elsa.StateMachine',
@@ -2786,6 +2864,11 @@ export function modelToDraftState(
 
   const activationRaw = model.options?.activationStrategyType;
   const incidentRaw = model.options?.incidentStrategyType;
+  const rawModelCustomProps = (model.customProperties ?? {}) as Record<string, unknown>;
+  const cleanedModelCustomProps = stripCaseKeys(rawModelCustomProps, [
+    'finalStates',
+    'finalStateIds',
+  ]);
 
   return {
     definitionId: model.definitionId || createClientId('wf'),
@@ -2814,6 +2897,9 @@ export function modelToDraftState(
     rootNodeId,
     rootName,
     rootCustomProperties,
+    ...(Object.keys(cleanedModelCustomProps).length > 0
+      ? { modelCustomProperties: cleanedModelCustomProps }
+      : {}),
     activities: normalizedActivities,
     connections: connections.map((c) => ({ ...c })),
     initialState,
@@ -3394,30 +3480,42 @@ export function buildSaveWorkflowRequest(
 ): SaveWorkflowDefinitionRequest {
   const draft = ensureDraftState(rawDraft);
 
-  const buildModelEnvelope = (root: ElsaFlowchartActivity) => ({
-    publish,
-    model: {
-      id: targetVersionOverride?.id ?? draft.id,
-      definitionId: draft.definitionId,
-      name: draft.name.trim() || 'Untitled Workflow',
-      description: draft.description.trim() || null,
-      version: targetVersionOverride?.version ?? draft.version,
-      toolVersion: draft.toolVersion || '3.0.0',
-      variables: draft.variables,
-      inputs: draft.inputs,
-      outputs: draft.outputs,
-      outcomes: draft.outcomes,
-      usableAsActivity: draft.usableAsActivity,
-      options: {
-        activationStrategyType: draft.activationStrategyType || null,
-        incidentStrategyType: draft.incidentStrategyType || null,
-        commitStrategyName: draft.commitStrategyName || null,
+  const buildModelEnvelope = (
+    root: ElsaFlowchartActivity,
+    extraModelCustomProps?: Record<string, unknown>,
+  ) => {
+    const mergedModelCustomProps = {
+      ...(draft.modelCustomProperties ?? {}),
+      ...(extraModelCustomProps ?? {}),
+    };
+    return {
+      publish,
+      model: {
+        id: targetVersionOverride?.id ?? draft.id,
+        definitionId: draft.definitionId,
+        name: draft.name.trim() || 'Untitled Workflow',
+        description: draft.description.trim() || null,
+        version: targetVersionOverride?.version ?? draft.version,
+        toolVersion: draft.toolVersion || '3.0.0',
+        variables: draft.variables,
+        inputs: draft.inputs,
+        outputs: draft.outputs,
+        outcomes: draft.outcomes,
+        ...(Object.keys(mergedModelCustomProps).length > 0
+          ? { customProperties: mergedModelCustomProps }
+          : {}),
         usableAsActivity: draft.usableAsActivity,
-        autoUpdateConsumingWorkflows: draft.autoUpdateConsumingWorkflows,
+        options: {
+          activationStrategyType: draft.activationStrategyType || null,
+          incidentStrategyType: draft.incidentStrategyType || null,
+          commitStrategyName: draft.commitStrategyName || null,
+          usableAsActivity: draft.usableAsActivity,
+          autoUpdateConsumingWorkflows: draft.autoUpdateConsumingWorkflows,
+        },
+        root,
       },
-      root,
-    },
-  });
+    };
+  };
 
   if (draft.workflowKind === 'statemachine') {
     const rootSmNodeId =
@@ -3453,6 +3551,16 @@ export function buildSaveWorkflowRequest(
         };
       });
 
+    const finalStates = syncedStates.filter((st) => Boolean(st.isFinal)).map((st) => st.name);
+    const finalStateIds = syncedStates.filter((st) => Boolean(st.isFinal)).map((st) => st.id);
+    const baseRootCustomProps = stripCaseKeys(
+      (draft.rootCustomProperties ?? {
+        canStartWorkflow: true,
+        runAsynchronously: false,
+      }) as ElsaActivityCustomProperties,
+      ['finalStates', 'finalStateIds'],
+    );
+
     const root: ElsaStateMachineRoot = {
       id: draft.rootId || 'statemachine',
       nodeId: rootSmNodeId,
@@ -3460,21 +3568,35 @@ export function buildSaveWorkflowRequest(
       type: 'Elsa.StateMachine',
       version: 1,
       initialState: resolvedInitial,
-      customProperties: draft.rootCustomProperties ?? {
-        canStartWorkflow: true,
-        runAsynchronously: false,
+      customProperties: {
+        ...baseRootCustomProps,
+        finalStates,
+        finalStateIds,
       },
       metadata: {
         displayText: draft.name.trim() || 'State Machine',
+        finalStates,
+        finalStateIds,
       },
-      states: syncedStates.map((st) => ({
-        ...st,
-        isInitial: Boolean(resolvedInitial && st.name === resolvedInitial),
-      })),
+      states: syncedStates.map((st) => {
+        const isFinal = Boolean(st.isFinal);
+        const stateCustomProps = stripCaseKeys(
+          (st.customProperties ?? {}) as ElsaActivityCustomProperties,
+          ['isFinal'],
+        );
+        const stateMeta = stripCaseKeys((st.metadata ?? {}) as ElsaActivityMetadata, ['isFinal']);
+        return {
+          ...st,
+          isInitial: Boolean(resolvedInitial && st.name === resolvedInitial),
+          isFinal,
+          customProperties: isFinal ? { ...stateCustomProps, isFinal: true } : stateCustomProps,
+          metadata: isFinal ? { ...stateMeta, isFinal: true } : stateMeta,
+        };
+      }),
       transitions: serializedTransitions,
     };
 
-    return buildModelEnvelope(root);
+    return buildModelEnvelope(root, { finalStates, finalStateIds });
   }
 
   if (draft.workflowKind === 'sequence') {
