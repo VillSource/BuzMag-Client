@@ -22,6 +22,7 @@ import type { GetPositionReportingChainStatus200 } from '@/core/api/generated/ty
 import type { PositionSummaryResponse } from '@/core/api/generated/types/PositionSummaryResponse';
 import { createPositionBodySchema } from '@/core/api/generated/zod/positions/createPositionSchema';
 import { updatePositionBodySchema } from '@/core/api/generated/zod/positions/updatePositionSchema';
+import { CodeEditorField } from '@/core/components/code-editor';
 import { Badge } from '@/core/components/ui/badge';
 import { Button } from '@/core/components/ui/button';
 import { InfoRow, PageHeader, PageShell, Panel, StatusPill } from '@/core/components/ui/page-kit';
@@ -1034,6 +1035,21 @@ function PositionInspectSheet({
                     })}
                   </div>
                 )}
+              </div>
+
+              <div className="space-y-2">
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  JSON Payload
+                </h3>
+                <CodeEditorField
+                  value={JSON.stringify(detail, null, 2)}
+                  onChange={() => {}}
+                  language="json"
+                  label="Position JSON"
+                  modalTitle={`${detail.code} — Position JSON`}
+                  modalDescription="Read-only JSON representation of the inspected position."
+                  readOnly
+                />
               </div>
             </div>
           ) : null}

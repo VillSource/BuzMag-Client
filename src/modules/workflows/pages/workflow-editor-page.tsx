@@ -2140,6 +2140,7 @@ function WorkflowStudioCanvasInner({
               siblingCount={selectedTransitionSiblings.count}
               descriptors={descriptors}
               descriptorsMap={descriptorsMap}
+              workflowDefinitionId={draft.definitionId}
               variables={draft.variables}
               workflowInputs={draft.inputs}
               workflowOutputs={draft.outputs}
@@ -2167,6 +2168,7 @@ function WorkflowStudioCanvasInner({
               outboundTransitions={selectedStateOutboundTransitions}
               descriptors={descriptors}
               descriptorsMap={descriptorsMap}
+              workflowDefinitionId={draft.definitionId}
               variables={draft.variables}
               workflowInputs={draft.inputs}
               workflowOutputs={draft.outputs}
@@ -2198,6 +2200,7 @@ function WorkflowStudioCanvasInner({
           <ActivityPropertyForm
             activity={selectedActivity}
             descriptor={descriptorsMap.get(selectedActivity.type)}
+            workflowDefinitionId={draft.definitionId}
             variables={draft.variables}
             workflowInputs={draft.inputs}
             workflowOutputs={draft.outputs}

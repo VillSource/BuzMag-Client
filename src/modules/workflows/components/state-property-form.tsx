@@ -40,6 +40,7 @@ interface StatePropertyFormProps {
   outboundTransitions: ElsaStateMachineTransition[];
   descriptors: ActivityDescriptor[];
   descriptorsMap: Map<string, ActivityDescriptor>;
+  workflowDefinitionId?: string;
   variables: VariableDefinition[];
   workflowInputs?: InputDefinition[];
   workflowOutputs?: OutputDefinition[];
@@ -65,6 +66,7 @@ export function StatePropertyForm({
   outboundTransitions,
   descriptors,
   descriptorsMap,
+  workflowDefinitionId,
   variables,
   workflowInputs = [],
   workflowOutputs = [],
@@ -371,6 +373,7 @@ export function StatePropertyForm({
           parentNodeId={state.nodeId}
           descriptors={descriptors}
           descriptorsMap={descriptorsMap}
+          workflowDefinitionId={workflowDefinitionId}
           variables={variables}
           workflowInputs={workflowInputs}
           workflowOutputs={workflowOutputs}
@@ -390,6 +393,7 @@ export function StatePropertyForm({
           parentNodeId={state.nodeId}
           descriptors={descriptors}
           descriptorsMap={descriptorsMap}
+          workflowDefinitionId={workflowDefinitionId}
           variables={variables}
           workflowInputs={workflowInputs}
           workflowOutputs={workflowOutputs}

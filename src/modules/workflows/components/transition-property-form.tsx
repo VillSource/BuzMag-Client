@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { ArrowDown, ArrowRight, ArrowUp, RefreshCw, Trash2, Zap } from 'lucide-react';
+import { CodeEditorField } from '@/core/components/code-editor';
 import { Badge } from '@/core/components/ui/badge';
 import { Button } from '@/core/components/ui/button';
 import { Input } from '@/core/components/ui/input';
@@ -10,6 +11,10 @@ import { Switch } from '@/core/components/ui/switch';
 import { Textarea } from '@/core/components/ui/textarea';
 import { cn } from '@/core/utils/cn';
 import { EmbeddedActivitySlotEditor } from '@/modules/workflows/components/embedded-activity-slot-editor';
+import {
+  ELSA_JS_HELPER_HINT,
+  useElsaJsTypeDefinitions,
+} from '@/modules/workflows/hooks/use-elsa-js-types';
 import type {
   ActivityDescriptor,
   CommitStrategyDescriptor,
@@ -43,6 +48,7 @@ interface TransitionPropertyFormProps {
   siblingCount: number;
   descriptors: ActivityDescriptor[];
   descriptorsMap: Map<string, ActivityDescriptor>;
+  workflowDefinitionId?: string;
   variables: VariableDefinition[];
   workflowInputs?: InputDefinition[];
   workflowOutputs?: OutputDefinition[];
@@ -64,6 +70,7 @@ export function TransitionPropertyForm({
   siblingCount,
   descriptors,
   descriptorsMap,
+  workflowDefinitionId,
   variables,
   workflowInputs = [],
   workflowOutputs = [],
@@ -76,6 +83,10 @@ export function TransitionPropertyForm({
   onDeleteTransition,
   onSelectState,
 }: TransitionPropertyFormProps) {
+  const { data: jsTypeDefinitions } = useElsaJsTypeDefinitions(
+    workflowDefinitionId,
+    variables,
+  );
   const isTriggered = Boolean(transition.trigger);
   const hasCondition = Boolean(transition.condition);
 
@@ -321,6 +332,7 @@ export function TransitionPropertyForm({
             descriptors={descriptors}
             descriptorsMap={descriptorsMap}
             preferKind="Trigger"
+            workflowDefinitionId={workflowDefinitionId}
             variables={variables}
             workflowInputs={workflowInputs}
             workflowOutputs={workflowOutputs}
@@ -475,6 +487,57 @@ export function TransitionPropertyForm({
                       </Select>
                     );
                   })()
+                ) : transition.condition.type?.toLowerCase() === 'javascript' ? (
+                  <CodeEditorField
+                    value={
+                      transition.condition.value === null || transition.condition.value === undefined
+                        ? ''
+                        : typeof transition.condition.value === 'object'
+                          ? JSON.stringify(transition.condition.value)
+                          : String(transition.condition.value)
+                    }
+                    onChange={(nextVal) =>
+                      onUpdateTransition({
+                        ...transition,
+                        condition: {
+                          type: transition.condition?.type || 'JavaScript',
+                          value: nextVal,
+                        },
+                      })
+                    }
+                    language="javascript"
+                    label="Guard Condition"
+                    modalTitle="Transition Guard Condition — JavaScript"
+                    placeholder="e.g. getVariable('Approved') === true"
+                    helperHint={ELSA_JS_HELPER_HINT}
+                    typeDefinitions={jsTypeDefinitions}
+                    readOnly={readOnly}
+                  />
+                ) : transition.condition.type?.toLowerCase() === 'json' ||
+                  transition.condition.type?.toLowerCase() === 'object' ? (
+                  <CodeEditorField
+                    value={
+                      transition.condition.value === null || transition.condition.value === undefined
+                        ? ''
+                        : typeof transition.condition.value === 'object'
+                          ? JSON.stringify(transition.condition.value, null, 2)
+                          : String(transition.condition.value)
+                    }
+                    onChange={(nextVal) =>
+                      onUpdateTransition({
+                        ...transition,
+                        condition: {
+                          type: transition.condition?.type || 'Json',
+                          value: nextVal,
+                        },
+                      })
+                    }
+                    language="json"
+                    label="Guard Condition"
+                    modalTitle={`Transition Guard Condition — ${transition.condition.type}`}
+                    placeholder="{ }"
+                    readOnly={readOnly}
+                  />
                 ) : (
                   <Textarea
                     rows={2}
@@ -513,6 +576,7 @@ export function TransitionPropertyForm({
           parentNodeId={`${rootNodeId}:${transition.id}`}
           descriptors={descriptors}
           descriptorsMap={descriptorsMap}
+          workflowDefinitionId={workflowDefinitionId}
           variables={variables}
           workflowInputs={workflowInputs}
           workflowOutputs={workflowOutputs}

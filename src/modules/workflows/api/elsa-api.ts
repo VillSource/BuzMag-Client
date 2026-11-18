@@ -909,3 +909,51 @@ export function elsaDashboardOverviewQueryOptions() {
     staleTime: 30_000,
   });
 }
+
+/* ------------------------------------------------------------------ *
+ * JavaScript Expression Type Definitions (.d.ts for Monaco IntelliSense)
+ * ------------------------------------------------------------------ */
+
+export function elsaJsTypeDefinitionsQueryOptions(
+  workflowDefinitionId: string,
+  variables: Array<{ id: string; name?: string; typeName?: string; value?: unknown }> = [],
+) {
+  const variablesSignature = variables
+    .map((v) => `${v.id}:${v.name ?? ''}:${v.typeName ?? ''}`)
+    .join('|');
+
+  return queryOptions({
+    queryKey: [
+      {
+        url: '/api/v1/elsa/scripting/javascript/type-definitions/{workflowDefinitionId}',
+        workflowDefinitionId,
+        variablesSignature,
+      },
+    ] as const,
+    queryFn: async ({ signal }) => {
+      try {
+        const res = await client<{ 200: string; 204: string }>({
+          method: 'POST',
+          url: '/api/v1/elsa/scripting/javascript/type-definitions/{workflowDefinitionId}',
+          path: { workflowDefinitionId },
+          body: {
+            variables: variables.map((v) => ({
+              id: v.id,
+              value: v.value ?? null,
+            })),
+          },
+          responseType: 'text',
+          headers: { Accept: 'text/plain' },
+          security: [{ type: 'http', scheme: 'bearer' }],
+          contentType: { request: 'application/json' },
+          signal,
+        });
+        return typeof res.data === 'string' ? res.data : '';
+      } catch {
+        return '';
+      }
+    },
+    enabled: Boolean(workflowDefinitionId),
+    staleTime: 60_000,
+  });
+}

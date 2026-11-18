@@ -90,3 +90,8 @@ Immutable log of structural choices in BuzMag. Consult this before proposing alt
 - **Decision:** Put the stable entry points in `src/modules/workflows/adapters/` (`elsa-schema`, `io-adapter`, `workflow-adapter`, `ui-adapter`, `api-adapter`; barrel `index.ts`). `utils/workflow-io-helpers.ts` re-exports `io-adapter`; `flowchart-mapper.ts` consumes `elsa-schema`/`io-adapter` and keeps tree/React Flow logic. Import/Paste/Export JSON and Execute/Dispatch/Resume bodies go through adapters. Wire facts live in [ELSA-SCHEMA](ELSA-SCHEMA.md).
 - **Consequences:** One place for Elsa wire quirks (type aliases, VersionOptions, Input expression objects, persistable inputs); existing imports unchanged.
 
+### ADR-014: Shareable Core Code Editor (`src/core/components/code-editor/`) & Elsa JS IntelliSense
+- **Context:** Workflow Studio needed Monaco-based JavaScript scripting with Elsa `.d.ts` autocomplete, and future modules need a reusable code editor without violating module isolation (`src/modules/*` cannot import across modules).
+- **Decision:** Place `CodeEditor`, `CodeEditorField` (inline code block preview + trigger), and `CodeEditorModal` (Radix `Dialog` + Monaco with `fixedOverflowWidgets: true` and theme sync) in `src/core/components/code-editor/`. Wire `useElsaJsTypeDefinitions` in `src/modules/workflows/hooks/use-elsa-js-types.ts` to `POST /api/v1/elsa/scripting/javascript/type-definitions/{workflowDefinitionId}` and render `CodeEditorField` for `JavaScript` expressions in `ActivityPropertyForm` and `TransitionPropertyForm`.
+- **Consequences:** Any module can reuse `@/core/components/code-editor` while keeping module boundaries strict and bundling `monaco-editor` locally via `loader.config({ monaco })`.
+

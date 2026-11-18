@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Copy, Plus, Trash2 } from 'lucide-react';
+import { CodeEditorField } from '@/core/components/code-editor';
 import { Badge } from '@/core/components/ui/badge';
 import { Button } from '@/core/components/ui/button';
 import { Input } from '@/core/components/ui/input';
@@ -8,11 +9,14 @@ import { Label } from '@/core/components/ui/label';
 import { ScrollArea } from '@/core/components/ui/scroll-area';
 import { Select } from '@/core/components/ui/select';
 import { Switch } from '@/core/components/ui/switch';
-import { Textarea } from '@/core/components/ui/textarea';
 import {
   activityPropertyOptionsQueryOptions,
   workflowDefinitionsListQueryOptions,
 } from '@/modules/workflows/api/elsa-api';
+import {
+  ELSA_JS_HELPER_HINT,
+  useElsaJsTypeDefinitions,
+} from '@/modules/workflows/hooks/use-elsa-js-types';
 import {
   scopedWorkflowQueryOptions,
   useWorkflowScope,
@@ -53,6 +57,7 @@ import {
 interface ActivityPropertyFormProps {
   activity: ElsaFlowchartActivity;
   descriptor?: ActivityDescriptor;
+  workflowDefinitionId?: string;
   variables: VariableDefinition[];
   workflowInputs?: InputDefinition[];
   workflowOutputs?: OutputDefinition[];
@@ -299,6 +304,7 @@ function ForkBranchesEditor({
 export function ActivityPropertyForm({
   activity,
   descriptor,
+  workflowDefinitionId,
   variables,
   workflowInputs = [],
   workflowOutputs = [],
@@ -311,6 +317,11 @@ export function ActivityPropertyForm({
   onChange,
   onClone,
 }: ActivityPropertyFormProps) {
+  const { data: jsTypeDefinitions } = useElsaJsTypeDefinitions(
+    workflowDefinitionId,
+    variables,
+  );
+
   const sortedInputs = useMemo(() => {
     return [...(descriptor?.inputs ?? [])]
       .filter((i) => i.isBrowsable !== false && i.uiHint !== 'embedded-activity')
@@ -653,13 +664,35 @@ export function ActivityPropertyForm({
                       disabled={disabled}
                       onChange={(nextVal) => updateInputValue(input, syntax, nextVal)}
                     />
-                  ) : syntax === 'Json' || syntax === 'Object' ? (
-                    <Textarea
-                      rows={3}
+                  ) : syntax.toLowerCase() === 'javascript' ? (
+                    <CodeEditorField
                       value={strVal}
-                      disabled={disabled}
-                      onChange={(e) => updateInputValue(input, syntax, e.target.value)}
-                      className="font-mono text-[11px]"
+                      onChange={(nextVal) => updateInputValue(input, syntax, nextVal)}
+                      language="javascript"
+                      label={input.displayName || propName}
+                      modalTitle={`${input.displayName || propName} — JavaScript`}
+                      modalDescription={input.description || undefined}
+                      placeholder={
+                        input.description ||
+                        `// Enter JavaScript for ${input.displayName || propName}`
+                      }
+                      helperHint={ELSA_JS_HELPER_HINT}
+                      typeDefinitions={jsTypeDefinitions}
+                      readOnly={disabled}
+                    />
+                  ) : syntax === 'Json' || syntax === 'Object' || input.uiHint === 'json-editor' ? (
+                    <CodeEditorField
+                      value={strVal}
+                      onChange={(nextVal) => updateInputValue(input, syntax, nextVal)}
+                      language="json"
+                      label={input.displayName || propName}
+                      modalTitle={`${input.displayName || propName} — ${syntax}`}
+                      modalDescription={input.description || undefined}
+                      placeholder={
+                        input.description ||
+                        `{\n  // Enter ${syntax} for ${input.displayName || propName}\n}`
+                      }
+                      readOnly={disabled}
                     />
                   ) : (
                     <Input

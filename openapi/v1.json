@@ -18821,6 +18821,37 @@
         ]
       }
     },
+    "/api/v1/elsa/scripting/javascript/type-definitions/{workflowDefinitionId}": {
+      "post": {
+        "tags": [
+          "Elsa"
+        ],
+        "operationId": "ElsaExpressionsJavaScriptEndpointsTypeDefinitionsGet",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Request"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
     "/api/v1/oidc/is-authenticated": {
       "get": {
         "tags": [

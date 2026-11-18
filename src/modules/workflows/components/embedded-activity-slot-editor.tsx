@@ -33,6 +33,7 @@ interface EmbeddedActivitySlotEditorProps {
   descriptors: ActivityDescriptor[];
   descriptorsMap: Map<string, ActivityDescriptor>;
   preferKind?: 'Trigger' | 'Action';
+  workflowDefinitionId?: string;
   variables: VariableDefinition[];
   workflowInputs?: InputDefinition[];
   workflowOutputs?: OutputDefinition[];
@@ -52,6 +53,7 @@ export function EmbeddedActivitySlotEditor({
   descriptors,
   descriptorsMap,
   preferKind,
+  workflowDefinitionId,
   variables,
   workflowInputs = [],
   workflowOutputs = [],
@@ -252,6 +254,7 @@ export function EmbeddedActivitySlotEditor({
             hideLifecycleSwitches
             activity={activity}
             descriptor={selectedDescriptor}
+            workflowDefinitionId={workflowDefinitionId}
             variables={variables}
             workflowInputs={workflowInputs}
             workflowOutputs={workflowOutputs}
