@@ -1,18 +1,29 @@
-import type { Edge, Node } from '@xyflow/react';
+import { MarkerType, type Edge, type Node } from '@xyflow/react';
 import type {
   ActivityDescriptor,
   ActivityExecutionRecord,
   ActivityExecutionRecordSummary,
   ActivityStatusKey,
   ElsaActivityCustomProperties,
+  ElsaActivityMetadata,
   ElsaBoundOutput,
   ElsaConnection,
+  ElsaExpression,
   ElsaFlowchartActivity,
   ElsaFlowchartRoot,
   ElsaFlowEdgeData,
   ElsaFlowNodeData,
   ElsaFlowSwitchCase,
   ElsaGroupNodeData,
+  ElsaRootTypeName,
+  ElsaSequenceRoot,
+  ElsaSequenceStepNodeData,
+  ElsaStateMachineRoot,
+  ElsaStateMachineState,
+  ElsaStateMachineTransition,
+  ElsaStateNodeData,
+  ElsaTransitionEdgeData,
+  ElsaWorkflowKind,
   ElsaWrappedInput,
   InputDescriptor,
   LinkedWorkflowDefinitionModel,
@@ -25,10 +36,19 @@ import type {
   WorkflowStudioDraftState,
 } from '@/modules/workflows/types/elsa.types';
 
-export type ElsaStudioNode = Node<ElsaFlowNodeData | ElsaGroupNodeData>;
+export type ElsaStudioNode = Node<
+  ElsaFlowNodeData | ElsaGroupNodeData | ElsaSequenceStepNodeData | ElsaStateNodeData
+>;
+export type ElsaStudioEdge = Edge<ElsaFlowEdgeData | ElsaTransitionEdgeData>;
 
 const LEAF_WIDTH = 264;
 const LEAF_BASE_HEIGHT = 112;
+const SEQUENCE_STEP_WIDTH = 320;
+const SEQUENCE_SPINE_CENTER_X = 360;
+const SEQUENCE_TOP_Y = 72;
+const SEQUENCE_GAP_Y = 64;
+const STATE_NODE_WIDTH = 288;
+const STATE_NODE_HEIGHT = 192;
 const GROUP_PAD_X = 20;
 const GROUP_PAD_TOP = 58;
 const GROUP_PAD_BOTTOM = 20;
@@ -37,6 +57,53 @@ const MIN_GROUP_HEIGHT = 190;
 const COLLAPSED_GROUP_WIDTH = 264;
 const COLLAPSED_GROUP_HEIGHT = 96;
 const SLOT_HEADER_TOP = 48;
+
+export function workflowKindToRootType(kind: ElsaWorkflowKind): ElsaRootTypeName {
+  if (kind === 'sequence') return 'Elsa.Sequence';
+  if (kind === 'statemachine') return 'Elsa.StateMachine';
+  return 'Elsa.Flowchart';
+}
+
+export function rootTypeToWorkflowKind(rootType?: string | null): ElsaWorkflowKind {
+  const normalized = (rootType ?? '').trim().toLowerCase();
+  if (normalized === 'elsa.sequence' || normalized === 'sequence') return 'sequence';
+  if (normalized === 'elsa.statemachine' || normalized === 'statemachine') return 'statemachine';
+  return 'flowchart';
+}
+
+export function getWorkflowKindMeta(kind: ElsaWorkflowKind): {
+  kind: ElsaWorkflowKind;
+  rootType: ElsaRootTypeName;
+  label: string;
+  shortLabel: string;
+} {
+  if (kind === 'sequence') {
+    return { kind: 'sequence', rootType: 'Elsa.Sequence', label: 'Sequence', shortLabel: 'Sequence' };
+  }
+  if (kind === 'statemachine') {
+    return {
+      kind: 'statemachine',
+      rootType: 'Elsa.StateMachine',
+      label: 'State Machine',
+      shortLabel: 'State Machine',
+    };
+  }
+  return { kind: 'flowchart', rootType: 'Elsa.Flowchart', label: 'Flowchart', shortLabel: 'Flowchart' };
+}
+
+export function detectWorkflowKindFromModel(model?: { root?: unknown } | null): ElsaWorkflowKind {
+  const root = model?.root as Record<string, unknown> | null | undefined;
+  if (!root || typeof root !== 'object') return 'flowchart';
+  const rawType = readCaseField<string>(root, 'type');
+  if (rawType) {
+    const fromType = rootTypeToWorkflowKind(rawType);
+    if (fromType !== 'flowchart' || rawType.toLowerCase().includes('flowchart')) {
+      return fromType;
+    }
+  }
+  if (Array.isArray(readCaseField(root, 'states'))) return 'statemachine';
+  return 'flowchart';
+}
 
 const KNOWN_CONTAINER_TYPES = new Set([
   'Elsa.FlowNode',
@@ -1383,19 +1450,88 @@ function computeBoundingBox(
   return { maxRight, maxBottom };
 }
 
-export function createEmptyDraftState(definitionId?: string): WorkflowStudioDraftState {
-  const defId = definitionId && definitionId !== 'new' ? definitionId : createClientId('wf');
-  const startId = createClientId('act');
-  const rootId = 'flowchart';
-  const flowchartNodeId = `${defId}:${rootId}`;
+export function ensureDraftState(raw: Partial<WorkflowStudioDraftState>): WorkflowStudioDraftState {
+  const workflowKind: ElsaWorkflowKind =
+    raw.workflowKind ?? rootTypeToWorkflowKind(raw.rootType ?? (raw.rootId === 'sequence' ? 'Elsa.Sequence' : raw.rootId === 'statemachine' ? 'Elsa.StateMachine' : 'Elsa.Flowchart'));
+  const rootType = raw.rootType ?? workflowKindToRootType(workflowKind);
+  const defId = raw.definitionId || createClientId('wf');
+  const rootId =
+    raw.rootId ||
+    (workflowKind === 'sequence'
+      ? 'sequence'
+      : workflowKind === 'statemachine'
+        ? 'statemachine'
+        : 'flowchart');
+  const states = Array.isArray(raw.states) ? raw.states : [];
+  const transitions = Array.isArray(raw.transitions) ? raw.transitions : [];
+  const initialState =
+    raw.initialState ??
+    states.find((s) => s.isInitial)?.name ??
+    states[0]?.name ??
+    '';
 
   return {
+    definitionId: defId,
+    id: raw.id || createClientId('ver'),
+    version: Number(raw.version ?? 1),
+    toolVersion: raw.toolVersion || '3.0.0',
+    name: raw.name ?? 'Untitled Workflow',
+    description: raw.description ?? '',
+    workflowKind,
+    rootType,
+    isPublished: Boolean(raw.isPublished),
+    isReadonly: Boolean(raw.isReadonly),
+    usableAsActivity: Boolean(raw.usableAsActivity),
+    autoUpdateConsumingWorkflows: Boolean(raw.autoUpdateConsumingWorkflows),
+    activationStrategyType: raw.activationStrategyType || 'AllowAlwaysStrategy',
+    incidentStrategyType: raw.incidentStrategyType || 'ContinueWithIncidentsStrategy',
+    commitStrategyName: raw.commitStrategyName || '',
+    outcomes: Array.isArray(raw.outcomes) ? raw.outcomes : [],
+    labelIds: Array.isArray(raw.labelIds) ? raw.labelIds : [],
+    variables: Array.isArray(raw.variables) ? raw.variables : [],
+    inputs: Array.isArray(raw.inputs) ? raw.inputs : [],
+    outputs: Array.isArray(raw.outputs) ? raw.outputs : [],
+    rootId,
+    rootNodeId: raw.rootNodeId || `${defId}:${rootId}`,
+    rootName:
+      raw.rootName ||
+      (workflowKind === 'sequence'
+        ? 'Sequence1'
+        : workflowKind === 'statemachine'
+          ? 'StateMachine1'
+          : 'Flowchart1'),
+    rootCustomProperties: raw.rootCustomProperties ?? {
+      notFoundConnections: [],
+      canStartWorkflow: false,
+      runAsynchronously: false,
+    },
+    activities: Array.isArray(raw.activities) ? raw.activities : [],
+    connections: Array.isArray(raw.connections) ? raw.connections : [],
+    initialState,
+    states,
+    transitions,
+  };
+}
+
+export function createEmptyDraftState(
+  definitionId?: string,
+  options?: { workflowKind?: ElsaWorkflowKind; name?: string; description?: string },
+): WorkflowStudioDraftState {
+  const workflowKind: ElsaWorkflowKind = options?.workflowKind ?? 'flowchart';
+  const rootType = workflowKindToRootType(workflowKind);
+  const defId = definitionId && definitionId !== 'new' ? definitionId : createClientId('wf');
+  const workflowName = options?.name?.trim() || 'Untitled Workflow';
+  const workflowDescription = options?.description?.trim() || '';
+
+  const base = {
     definitionId: defId,
     id: createClientId('ver'),
     version: 1,
     toolVersion: '3.0.0',
-    name: 'Untitled Workflow',
-    description: '',
+    name: workflowName,
+    description: workflowDescription,
+    workflowKind,
+    rootType,
     isPublished: false,
     isReadonly: false,
     usableAsActivity: false,
@@ -1403,11 +1539,157 @@ export function createEmptyDraftState(definitionId?: string): WorkflowStudioDraf
     activationStrategyType: 'AllowAlwaysStrategy',
     incidentStrategyType: 'ContinueWithIncidentsStrategy',
     commitStrategyName: '',
-    outcomes: [],
-    labelIds: [],
-    variables: [],
-    inputs: [],
-    outputs: [],
+    outcomes: [] as string[],
+    labelIds: [] as string[],
+    variables: [] as VariableDefinition[],
+    inputs: [] as WorkflowStudioDraftState['inputs'],
+    outputs: [] as WorkflowStudioDraftState['outputs'],
+  };
+
+  if (workflowKind === 'sequence') {
+    const rootId = 'sequence';
+    const sequenceNodeId = `${defId}:${rootId}`;
+    const stepId = createClientId('act');
+    return {
+      ...base,
+      rootId,
+      rootNodeId: sequenceNodeId,
+      rootName: 'Sequence1',
+      rootCustomProperties: { canStartWorkflow: false, runAsynchronously: false },
+      activities: [
+        {
+          id: stepId,
+          nodeId: `${sequenceNodeId}:${stepId}`,
+          name: 'WriteLine1',
+          type: 'Elsa.WriteLine',
+          version: 1,
+          customProperties: { canStartWorkflow: true, runAsynchronously: false },
+          metadata: {
+            designer: {
+              position: { x: Math.round(SEQUENCE_SPINE_CENTER_X - SEQUENCE_STEP_WIDTH / 2), y: SEQUENCE_TOP_Y },
+              size: { width: SEQUENCE_STEP_WIDTH, height: LEAF_BASE_HEIGHT },
+            },
+            displayText: 'Log Message',
+          },
+          text: {
+            typeName: 'String',
+            expression: { type: 'Literal', value: `Starting ${workflowName}` },
+          },
+        },
+      ],
+      connections: [],
+      initialState: '',
+      states: [],
+      transitions: [],
+    };
+  }
+
+  if (workflowKind === 'statemachine') {
+    const rootId = 'statemachine';
+    const smNodeId = `${defId}:${rootId}`;
+    const submittedId = createClientId('state');
+    const completedId = createClientId('state');
+    const entryActId = createClientId('act');
+    const trigId = createClientId('act');
+    const trId = createClientId('tr');
+
+    return {
+      ...base,
+      rootId,
+      rootNodeId: smNodeId,
+      rootName: 'StateMachine1',
+      rootCustomProperties: { canStartWorkflow: true, runAsynchronously: false },
+      activities: [],
+      connections: [],
+      initialState: 'Submitted',
+      states: [
+        {
+          id: submittedId,
+          nodeId: `${smNodeId}:${submittedId}`,
+          name: 'Submitted',
+          type: 'Elsa.StateMachineState',
+          version: 1,
+          isInitial: true,
+          isFinal: false,
+          metadata: {
+            displayText: 'Submitted',
+            description: 'Initial workflow state',
+            designer: {
+              position: { x: 100, y: 180 },
+              size: { width: STATE_NODE_WIDTH, height: STATE_NODE_HEIGHT },
+            },
+          },
+          entry: {
+            id: entryActId,
+            nodeId: `${smNodeId}:${submittedId}:${entryActId}`,
+            name: 'WriteLine1',
+            type: 'Elsa.WriteLine',
+            version: 1,
+            customProperties: { canStartWorkflow: false, runAsynchronously: false },
+            metadata: { displayText: 'Log Submitted' },
+            text: {
+              typeName: 'String',
+              expression: { type: 'Literal', value: `${workflowName}: Entered Submitted` },
+            },
+          },
+          exit: null,
+        },
+        {
+          id: completedId,
+          nodeId: `${smNodeId}:${completedId}`,
+          name: 'Completed',
+          type: 'Elsa.StateMachineState',
+          version: 1,
+          isInitial: false,
+          isFinal: true,
+          metadata: {
+            displayText: 'Completed',
+            description: 'Terminal completion state',
+            designer: {
+              position: { x: 560, y: 180 },
+              size: { width: STATE_NODE_WIDTH, height: STATE_NODE_HEIGHT },
+            },
+          },
+          entry: null,
+          exit: null,
+        },
+      ],
+      transitions: [
+        {
+          id: trId,
+          name: 'CompleteTransition',
+          displayName: 'Complete',
+          from: 'Submitted',
+          to: 'Completed',
+          sourceState: 'Submitted',
+          targetState: 'Completed',
+          order: 0,
+          trigger: {
+            id: trigId,
+            nodeId: `${smNodeId}:${trId}:${trigId}`,
+            name: 'Event1',
+            type: 'Elsa.Event',
+            version: 1,
+            customProperties: { canStartWorkflow: false, runAsynchronously: false },
+            metadata: { displayText: 'Event' },
+            eventName: {
+              typeName: 'String',
+              expression: { type: 'Literal', value: 'Completed' },
+            },
+          },
+          condition: null,
+          action: null,
+        },
+      ],
+    };
+  }
+
+  const startId = createClientId('act');
+  const rootId = 'flowchart';
+  const flowchartNodeId = `${defId}:${rootId}`;
+
+  return {
+    ...base,
     rootId,
     rootNodeId: flowchartNodeId,
     rootName: 'Flowchart1',
@@ -1431,6 +1713,9 @@ export function createEmptyDraftState(definitionId?: string): WorkflowStudioDraf
       },
     ],
     connections: [],
+    initialState: '',
+    states: [],
+    transitions: [],
   };
 }
 
@@ -1482,31 +1767,413 @@ export function normalizeWorkflowDefinitionModel(rawInput: unknown): LinkedWorkf
   };
 }
 
+function normalizeOptionalActivity(raw: unknown): ElsaFlowchartActivity | null {
+  if (!isActivityLike(raw)) return null;
+  return normalizeRawActivity(raw as unknown as Record<string, unknown>);
+}
+
+function normalizeConditionExpression(raw: unknown): ElsaExpression | null {
+  if (raw === null || raw === undefined || raw === '') return null;
+  if (typeof raw === 'object' && !Array.isArray(raw)) {
+    const rec = raw as Record<string, unknown>;
+    if ('expression' in rec && typeof rec.expression === 'object' && rec.expression !== null) {
+      const expr = rec.expression as Record<string, unknown>;
+      return {
+        type: String(expr.type ?? expr.syntax ?? 'Literal'),
+        value: expr.value ?? '',
+      };
+    }
+    if ('type' in rec || 'syntax' in rec || 'value' in rec) {
+      return {
+        type: String(rec.type ?? rec.syntax ?? 'Literal'),
+        value: rec.value ?? rec.expression ?? '',
+      };
+    }
+  }
+  return {
+    type: 'Literal',
+    value: typeof raw === 'string' || typeof raw === 'boolean' || typeof raw === 'number' ? raw : String(raw),
+  };
+}
+
+export function computeStateMachinePositions(
+  states: ElsaStateMachineState[],
+  transitions: ElsaStateMachineTransition[],
+  initialStateName?: string,
+): Map<string, { x: number; y: number }> {
+  const positions = new Map<string, { x: number; y: number }>();
+  if (states.length === 0) return positions;
+
+  const stateByName = new Map(states.map((s) => [s.name, s]));
+  const adjacency = new Map<string, string[]>();
+  const incomingCount = new Map<string, number>();
+
+  for (const s of states) {
+    adjacency.set(s.id, []);
+    incomingCount.set(s.id, 0);
+  }
+
+  for (const tr of transitions) {
+    const from = stateByName.get(tr.from);
+    const to = stateByName.get(tr.to);
+    if (!from || !to || from.id === to.id) continue;
+    adjacency.get(from.id)?.push(to.id);
+    incomingCount.set(to.id, (incomingCount.get(to.id) ?? 0) + 1);
+  }
+
+  const rank = new Map<string, number>();
+  const queue: string[] = [];
+
+  const initial =
+    (initialStateName ? stateByName.get(initialStateName) : undefined) ??
+    states.find((s) => s.isInitial) ??
+    states.find((s) => (incomingCount.get(s.id) ?? 0) === 0) ??
+    states[0];
+
+  if (initial) {
+    rank.set(initial.id, 0);
+    queue.push(initial.id);
+  }
+
+  while (queue.length > 0) {
+    const cur = queue.shift();
+    if (!cur) continue;
+    const curRank = rank.get(cur) ?? 0;
+    for (const nextId of adjacency.get(cur) ?? []) {
+      if (!rank.has(nextId)) {
+        rank.set(nextId, curRank + 1);
+        queue.push(nextId);
+      }
+    }
+  }
+
+  let fallbackRank = Math.max(0, ...rank.values()) + (rank.size > 0 ? 1 : 0);
+  for (const s of states) {
+    if (!rank.has(s.id)) {
+      rank.set(s.id, fallbackRank);
+      fallbackRank += 1;
+    }
+  }
+
+  const columns = new Map<number, ElsaStateMachineState[]>();
+  for (const s of states) {
+    const r = rank.get(s.id) ?? 0;
+    const bucket = columns.get(r) ?? [];
+    bucket.push(s);
+    columns.set(r, bucket);
+  }
+
+  const sortedCols = [...columns.keys()].sort((a, b) => a - b);
+  let cursorX = 100;
+  for (const col of sortedCols) {
+    const bucket = columns.get(col) ?? [];
+    let cursorY = 120;
+    for (const st of bucket) {
+      positions.set(st.id, { x: Math.round(cursorX), y: Math.round(cursorY) });
+      cursorY += STATE_NODE_HEIGHT + 76;
+    }
+    cursorX += STATE_NODE_WIDTH + 150;
+  }
+
+  return positions;
+}
+
+function normalizeStateMachineData(
+  root: Record<string, unknown>,
+  fallbackDefId: string,
+): {
+  rootId: string;
+  rootNodeId: string;
+  rootName: string;
+  rootCustomProperties: ElsaActivityCustomProperties;
+  initialState: string;
+  states: ElsaStateMachineState[];
+  transitions: ElsaStateMachineTransition[];
+} {
+  const rootId = String(readCaseField(root, 'id') ?? 'statemachine');
+  const rootNodeId = String(readCaseField(root, 'nodeId') ?? `${fallbackDefId}:${rootId}`);
+  const rootName = String(readCaseField(root, 'name') ?? 'StateMachine1');
+  const rootCustomProperties = (readCaseField<ElsaActivityCustomProperties>(root, 'customProperties') ?? {
+    canStartWorkflow: true,
+    runAsynchronously: false,
+  }) as ElsaActivityCustomProperties;
+
+  const rawStates = (readCaseField<unknown[]>(root, 'states') ?? []) as Array<Record<string, unknown>>;
+  const nestedTransitions: Array<{ ownerName: string; raw: Record<string, unknown> }> = [];
+
+  const states: ElsaStateMachineState[] = rawStates
+    .filter((s) => typeof s === 'object' && s !== null)
+    .map((s, idx) => {
+      const id = String(readCaseField(s, 'id') ?? createClientId('state'));
+      const metadata = (readCaseField<ElsaStateMachineState['metadata']>(s, 'metadata') ??
+        {}) as NonNullable<ElsaStateMachineState['metadata']>;
+      const name = String(
+        readCaseField(s, 'name') ?? metadata?.displayText ?? `State${idx + 1}`,
+      );
+      const entry = normalizeOptionalActivity(
+        readCaseField(s, 'entry') ?? readCaseField(s, 'entryActivity') ?? readCaseField(s, 'body'),
+      );
+      const exit = normalizeOptionalActivity(
+        readCaseField(s, 'exit') ?? readCaseField(s, 'exitActivity'),
+      );
+      const localTransitions = readCaseField<unknown[]>(s, 'transitions');
+      if (Array.isArray(localTransitions)) {
+        for (const t of localTransitions) {
+          if (typeof t === 'object' && t !== null) {
+            nestedTransitions.push({ ownerName: name, raw: t as Record<string, unknown> });
+          }
+        }
+      }
+
+      return {
+        ...(s as unknown as ElsaStateMachineState),
+        id,
+        nodeId: String(readCaseField(s, 'nodeId') ?? `${rootNodeId}:${id}`),
+        name,
+        type: String(readCaseField(s, 'type') ?? 'Elsa.StateMachineState'),
+        version: Number(readCaseField(s, 'version') ?? 1),
+        isInitial: Boolean(readCaseField(s, 'isInitial') ?? readCaseField(s, 'initial')),
+        isFinal: Boolean(readCaseField(s, 'isFinal')),
+        entry,
+        exit,
+        customProperties: (readCaseField<ElsaActivityCustomProperties>(s, 'customProperties') ??
+          {}) as ElsaActivityCustomProperties,
+        metadata: {
+          ...metadata,
+          displayText: metadata?.displayText ?? name,
+        },
+      };
+    });
+
+  const stateById = new Map(states.map((s) => [s.id, s]));
+  const stateByName = new Map(states.map((s) => [s.name, s]));
+  const resolveStateName = (ref: unknown): string => {
+    const rawRef = typeof ref === 'string' ? ref : '';
+    if (!rawRef) return '';
+    return stateByName.get(rawRef)?.name ?? stateById.get(rawRef)?.name ?? rawRef;
+  };
+
+  const rootTransitionsRaw = (readCaseField<unknown[]>(root, 'transitions') ?? []) as Array<
+    Record<string, unknown>
+  >;
+  const combinedRawTransitions: Array<{ ownerName?: string; raw: Record<string, unknown> }> =
+    rootTransitionsRaw.length > 0
+      ? rootTransitionsRaw
+          .filter((t) => typeof t === 'object' && t !== null)
+          .map((raw) => ({ raw }))
+      : nestedTransitions;
+
+  const transitions: ElsaStateMachineTransition[] = combinedRawTransitions.map(({ ownerName, raw }, idx) => {
+    const id = String(readCaseField(raw, 'id') ?? createClientId('tr'));
+    const from = resolveStateName(
+      readCaseField(raw, 'from') ??
+        readCaseField(raw, 'fromState') ??
+        readCaseField(raw, 'sourceState') ??
+        readCaseField(raw, 'source') ??
+        ownerName ??
+        '',
+    );
+    const to = resolveStateName(
+      readCaseField(raw, 'to') ??
+        readCaseField(raw, 'toState') ??
+        readCaseField(raw, 'targetState') ??
+        readCaseField(raw, 'target') ??
+        readCaseField(raw, 'destination') ??
+        '',
+    );
+
+    let trigger = normalizeOptionalActivity(readCaseField(raw, 'trigger'));
+    if (!trigger) {
+      const eventStr = readCaseField<string>(raw, 'event');
+      if (typeof eventStr === 'string' && eventStr.trim()) {
+        const trigId = createClientId('act');
+        trigger = {
+          id: trigId,
+          nodeId: `${rootNodeId}:${id}:${trigId}`,
+          name: eventStr.replace(/[^a-zA-Z0-9_]/g, '') || 'EventTrigger',
+          type: 'Elsa.Event',
+          version: 1,
+          customProperties: { canStartWorkflow: false, runAsynchronously: false },
+          metadata: { displayText: eventStr.trim() },
+          eventName: {
+            typeName: 'String',
+            expression: { type: 'Literal', value: eventStr.trim() },
+          },
+        };
+      }
+    }
+
+    let action = normalizeOptionalActivity(readCaseField(raw, 'action'));
+    if (!action) {
+      const actionsArr = readCaseField<unknown[]>(raw, 'actions');
+      if (Array.isArray(actionsArr) && actionsArr.length === 1) {
+        action = normalizeOptionalActivity(actionsArr[0]);
+      } else if (Array.isArray(actionsArr) && actionsArr.length > 1) {
+        const seqId = createClientId('act');
+        action = {
+          id: seqId,
+          nodeId: `${rootNodeId}:${id}:${seqId}`,
+          name: 'TransitionActions',
+          type: 'Elsa.Sequence',
+          version: 1,
+          activities: actionsArr
+            .map((a) => normalizeOptionalActivity(a))
+            .filter((a): a is ElsaFlowchartActivity => a !== null),
+        };
+      }
+    }
+
+    const name = readCaseField<string | null>(raw, 'name') ?? null;
+    const displayName = readCaseField<string | null>(raw, 'displayName') ?? name ?? null;
+    const order = Number(readCaseField(raw, 'order') ?? idx);
+
+    return {
+      ...(raw as unknown as ElsaStateMachineTransition),
+      id,
+      name,
+      displayName,
+      from,
+      to,
+      sourceState: from,
+      targetState: to,
+      order,
+      trigger,
+      condition: normalizeConditionExpression(readCaseField(raw, 'condition')),
+      action,
+      metadata: (readCaseField<ElsaActivityMetadata>(raw, 'metadata') ?? {}) as ElsaActivityMetadata,
+    };
+  });
+
+  const explicitInitial = readCaseField<string>(root, 'initialState');
+  const resolvedInitial =
+    (explicitInitial && stateByName.has(explicitInitial) ? explicitInitial : undefined) ??
+    states.find((s) => s.isInitial)?.name ??
+    states[0]?.name ??
+    '';
+
+  const needsLayout =
+    states.length > 0 &&
+    states.every((s) => {
+      const pos = s.metadata?.designer?.position;
+      return !pos || (pos.x === 0 && pos.y === 0);
+    });
+  const autoPos = needsLayout
+    ? computeStateMachinePositions(states, transitions, resolvedInitial)
+    : null;
+
+  const positionedStates = states.map((s, idx) => {
+    const pos = s.metadata?.designer?.position;
+    const resolvedPos =
+      pos && (pos.x !== 0 || pos.y !== 0)
+        ? pos
+        : (autoPos?.get(s.id) ?? { x: 100 + idx * 360, y: 180 });
+    return {
+      ...s,
+      isInitial: resolvedInitial ? s.name === resolvedInitial : Boolean(s.isInitial),
+      metadata: {
+        ...s.metadata,
+        designer: {
+          ...s.metadata?.designer,
+          position: resolvedPos,
+          size: s.metadata?.designer?.size ?? { width: STATE_NODE_WIDTH, height: STATE_NODE_HEIGHT },
+        },
+      },
+    };
+  });
+
+  return {
+    rootId,
+    rootNodeId,
+    rootName,
+    rootCustomProperties,
+    initialState: resolvedInitial,
+    states: positionedStates,
+    transitions,
+  };
+}
+
 export function extractFlowchartRoot(model: LinkedWorkflowDefinitionModel): {
+  workflowKind: ElsaWorkflowKind;
+  rootType: ElsaRootTypeName;
   rootId: string;
   rootNodeId: string;
   rootName: string;
   rootCustomProperties: ElsaActivityCustomProperties;
   activities: ElsaFlowchartActivity[];
   connections: ElsaConnection[];
+  initialState: string;
+  states: ElsaStateMachineState[];
+  transitions: ElsaStateMachineTransition[];
 } {
   const normalized = normalizeWorkflowDefinitionModel(model);
-  const root = normalized.root as ElsaFlowchartRoot | null | undefined;
+  const root = normalized.root as (ElsaFlowchartActivity & Record<string, unknown>) | null | undefined;
   const fallbackDefId = normalized.definitionId || 'wf';
+  const workflowKind = detectWorkflowKindFromModel(normalized);
+  const rootType = workflowKindToRootType(workflowKind);
 
   if (!root) {
+    const defaultRootId =
+      workflowKind === 'sequence'
+        ? 'sequence'
+        : workflowKind === 'statemachine'
+          ? 'statemachine'
+          : 'flowchart';
     return {
-      rootId: 'flowchart',
-      rootNodeId: `${fallbackDefId}:flowchart`,
-      rootName: 'Flowchart1',
+      workflowKind,
+      rootType,
+      rootId: defaultRootId,
+      rootNodeId: `${fallbackDefId}:${defaultRootId}`,
+      rootName:
+        workflowKind === 'sequence'
+          ? 'Sequence1'
+          : workflowKind === 'statemachine'
+            ? 'StateMachine1'
+            : 'Flowchart1',
       rootCustomProperties: { notFoundConnections: [], canStartWorkflow: false, runAsynchronously: false },
+      activities: [],
+      connections: [],
+      initialState: '',
+      states: [],
+      transitions: [],
+    };
+  }
+
+  if (workflowKind === 'statemachine') {
+    const sm = normalizeStateMachineData(root, fallbackDefId);
+    return {
+      workflowKind: 'statemachine',
+      rootType: 'Elsa.StateMachine',
+      ...sm,
       activities: [],
       connections: [],
     };
   }
 
+  if (workflowKind === 'sequence') {
+    const acts = Array.isArray(root.activities) ? root.activities : [];
+    const rootId = root.id || 'sequence';
+    return {
+      workflowKind: 'sequence',
+      rootType: 'Elsa.Sequence',
+      rootId,
+      rootNodeId: root.nodeId || `${fallbackDefId}:${rootId}`,
+      rootName: root.name || 'Sequence1',
+      rootCustomProperties: root.customProperties ?? {
+        canStartWorkflow: false,
+        runAsynchronously: false,
+      },
+      activities: acts,
+      connections: [],
+      initialState: '',
+      states: [],
+      transitions: [],
+    };
+  }
+
   if (Array.isArray(root.activities)) {
     return {
+      workflowKind: 'flowchart',
+      rootType: 'Elsa.Flowchart',
       rootId: root.id || 'flowchart',
       rootNodeId: root.nodeId || `${fallbackDefId}:${root.id || 'flowchart'}`,
       rootName: root.name || 'Flowchart1',
@@ -1517,27 +2184,40 @@ export function extractFlowchartRoot(model: LinkedWorkflowDefinitionModel): {
       },
       activities: root.activities,
       connections: Array.isArray(root.connections) ? root.connections : [],
+      initialState: '',
+      states: [],
+      transitions: [],
     };
   }
 
   if (root.id && root.type) {
     return {
+      workflowKind: 'flowchart',
+      rootType: 'Elsa.Flowchart',
       rootId: 'flowchart',
       rootNodeId: `${fallbackDefId}:flowchart`,
       rootName: 'Flowchart1',
       rootCustomProperties: { notFoundConnections: [], canStartWorkflow: false, runAsynchronously: false },
       activities: [root],
       connections: [],
+      initialState: '',
+      states: [],
+      transitions: [],
     };
   }
 
   return {
+    workflowKind: 'flowchart',
+    rootType: 'Elsa.Flowchart',
     rootId: 'flowchart',
     rootNodeId: `${fallbackDefId}:flowchart`,
     rootName: 'Flowchart1',
     rootCustomProperties: { notFoundConnections: [], canStartWorkflow: false, runAsynchronously: false },
     activities: [],
     connections: [],
+    initialState: '',
+    states: [],
+    transitions: [],
   };
 }
 
@@ -1603,14 +2283,437 @@ function normalizeActivitiesTree(
   });
 }
 
+/** Arranges Sequence steps vertically along a centered spine, sizing nested containers first. */
+export function computeSequencePositions(
+  activities: ElsaFlowchartActivity[],
+  descriptorsMap?: Map<string, ActivityDescriptor>,
+): ElsaFlowchartActivity[] {
+  if (activities.length === 0) return [];
+  const laidOut = computeNestedAutoLayout(activities, [], descriptorsMap);
+  let cursorY = SEQUENCE_TOP_Y;
+
+  return laidOut.map((act) => {
+    const desc = descriptorsMap?.get(act.type);
+    const slots = extractEmbeddedSlots(act, desc);
+    const isGroup = isContainerActivity(act, desc) || slots.length > 0;
+    const stepW = isGroup
+      ? Math.max(MIN_GROUP_WIDTH, Number(act.metadata?.designer?.size?.width ?? MIN_GROUP_WIDTH))
+      : SEQUENCE_STEP_WIDTH;
+    const stepH = isGroup
+      ? Math.max(MIN_GROUP_HEIGHT, Number(act.metadata?.designer?.size?.height ?? MIN_GROUP_HEIGHT))
+      : LEAF_BASE_HEIGHT + 34;
+
+    const pos = {
+      x: Math.round(SEQUENCE_SPINE_CENTER_X - stepW / 2),
+      y: Math.round(cursorY),
+    };
+    cursorY += stepH + SEQUENCE_GAP_Y;
+
+    return {
+      ...act,
+      metadata: {
+        ...act.metadata,
+        designer: {
+          ...act.metadata?.designer,
+          position: pos,
+          size: { width: Math.round(stepW), height: Math.round(stepH) },
+        },
+      },
+    };
+  });
+}
+
+export function insertSequenceStep(
+  activities: ElsaFlowchartActivity[],
+  descriptor: ActivityDescriptor,
+  insertIndex: number,
+  rootNodeId: string,
+  descriptorsMap?: Map<string, ActivityDescriptor>,
+): { activities: ElsaFlowchartActivity[]; created: ElsaFlowchartActivity } {
+  const clampedIdx = Math.max(0, Math.min(insertIndex, activities.length));
+  const created = createActivityFromDescriptor(
+    descriptor,
+    rootNodeId,
+    { x: Math.round(SEQUENCE_SPINE_CENTER_X - SEQUENCE_STEP_WIDTH / 2), y: SEQUENCE_TOP_Y },
+    activities,
+  );
+  const nextList = [...activities.slice(0, clampedIdx), created, ...activities.slice(clampedIdx)];
+  return {
+    activities: computeSequencePositions(nextList, descriptorsMap),
+    created,
+  };
+}
+
+export function moveSequenceStep(
+  activities: ElsaFlowchartActivity[],
+  nodeId: string,
+  direction: 'up' | 'down',
+  descriptorsMap?: Map<string, ActivityDescriptor>,
+): ElsaFlowchartActivity[] {
+  const idx = activities.findIndex((a) => a.id === nodeId);
+  if (idx === -1) return activities;
+  const targetIdx = direction === 'up' ? idx - 1 : idx + 1;
+  if (targetIdx < 0 || targetIdx >= activities.length) return activities;
+
+  const next = [...activities];
+  const [moved] = next.splice(idx, 1);
+  next.splice(targetIdx, 0, moved);
+  return computeSequencePositions(next, descriptorsMap);
+}
+
+export function cloneSequenceStep(
+  activities: ElsaFlowchartActivity[],
+  nodeId: string,
+  rootNodeId: string,
+  descriptorsMap?: Map<string, ActivityDescriptor>,
+): { activities: ElsaFlowchartActivity[]; cloned: ElsaFlowchartActivity | null } {
+  const idx = activities.findIndex((a) => a.id === nodeId);
+  if (idx === -1) {
+    return cloneActivityInTree(activities, nodeId, rootNodeId, descriptorsMap);
+  }
+  const cloned = rekeyClonedActivity(
+    activities[idx],
+    rootNodeId,
+    activities,
+    { x: 0, y: 0 },
+    descriptorsMap,
+  );
+  const next = [...activities.slice(0, idx + 1), cloned, ...activities.slice(idx + 1)];
+  return {
+    activities: computeSequencePositions(next, descriptorsMap),
+    cloned,
+  };
+}
+
+export function deleteSequenceStep(
+  activities: ElsaFlowchartActivity[],
+  nodeId: string,
+  descriptorsMap?: Map<string, ActivityDescriptor>,
+): ElsaFlowchartActivity[] {
+  const res = deleteActivityInTree(activities, [], nodeId, descriptorsMap);
+  return computeSequencePositions(res.activities, descriptorsMap);
+}
+
+export function createStateMachineState(
+  existingStates: ElsaStateMachineState[],
+  rootNodeId: string,
+  position: { x: number; y: number },
+  options?: { isInitial?: boolean; isFinal?: boolean; name?: string },
+): ElsaStateMachineState {
+  const id = createClientId('state');
+  let suffix = existingStates.length + 1;
+  while (existingStates.some((s) => s.name === `State${suffix}`)) {
+    suffix += 1;
+  }
+  const name = options?.name?.trim() || `State${suffix}`;
+  const isInitial = options?.isInitial ?? existingStates.length === 0;
+  return {
+    id,
+    nodeId: `${rootNodeId}:${id}`,
+    name,
+    type: 'Elsa.StateMachineState',
+    version: 1,
+    isInitial,
+    isFinal: Boolean(options?.isFinal),
+    entry: null,
+    exit: null,
+    customProperties: { canStartWorkflow: isInitial, runAsynchronously: false },
+    metadata: {
+      displayText: name,
+      designer: {
+        position: { x: Math.round(position.x), y: Math.round(position.y) },
+        size: { width: STATE_NODE_WIDTH, height: STATE_NODE_HEIGHT },
+      },
+    },
+  };
+}
+
+export function cloneStateMachineState(
+  existingStates: ElsaStateMachineState[],
+  targetStateId: string,
+  rootNodeId: string,
+): ElsaStateMachineState | null {
+  const src = existingStates.find((s) => s.id === targetStateId);
+  if (!src) return null;
+  const newId = createClientId('state');
+  const newNodeId = `${rootNodeId}:${newId}`;
+  const baseName = (src.name || 'State').replace(/\d+$/, '') || 'State';
+  let suffix = 1;
+  while (existingStates.some((s) => s.name === `${baseName}${suffix}`)) {
+    suffix += 1;
+  }
+  const nextName = `${baseName}${suffix}`;
+  const pos = src.metadata?.designer?.position ?? { x: 140, y: 180 };
+
+  return {
+    ...JSON.parse(JSON.stringify(src)) as ElsaStateMachineState,
+    id: newId,
+    nodeId: newNodeId,
+    name: nextName,
+    isInitial: false,
+    entry: src.entry
+      ? rekeyClonedActivity(src.entry, newNodeId, [], { x: 0, y: 0 })
+      : null,
+    exit: src.exit
+      ? rekeyClonedActivity(src.exit, newNodeId, [], { x: 0, y: 0 })
+      : null,
+    metadata: {
+      ...src.metadata,
+      displayText: nextName,
+      designer: {
+        ...src.metadata?.designer,
+        position: { x: Math.round(pos.x + 56), y: Math.round(pos.y + 56) },
+      },
+    },
+  };
+}
+
+export function renameStateInDraft(
+  draft: WorkflowStudioDraftState,
+  stateId: string,
+  rawNextName: string,
+): WorkflowStudioDraftState {
+  const target = draft.states.find((s) => s.id === stateId);
+  if (!target) return draft;
+  const oldName = target.name;
+  const nextName = rawNextName.trim();
+  if (!nextName || nextName === oldName) return draft;
+  if (draft.states.some((s) => s.id !== stateId && s.name === nextName)) {
+    return draft;
+  }
+
+  return {
+    ...draft,
+    initialState: draft.initialState === oldName ? nextName : draft.initialState,
+    states: draft.states.map((s) =>
+      s.id === stateId
+        ? {
+            ...s,
+            name: nextName,
+            metadata: {
+              ...s.metadata,
+              displayText:
+                !s.metadata?.displayText || s.metadata.displayText === oldName
+                  ? nextName
+                  : s.metadata.displayText,
+            },
+          }
+        : s,
+    ),
+    transitions: draft.transitions.map((tr) => {
+      const nextFrom = tr.from === oldName ? nextName : tr.from;
+      const nextTo = tr.to === oldName ? nextName : tr.to;
+      return {
+        ...tr,
+        from: nextFrom,
+        to: nextTo,
+        sourceState: nextFrom,
+        targetState: nextTo,
+      };
+    }),
+  };
+}
+
+export function setInitialStateInDraft(
+  draft: WorkflowStudioDraftState,
+  stateId: string,
+): WorkflowStudioDraftState {
+  const target = draft.states.find((s) => s.id === stateId);
+  if (!target) return draft;
+  return {
+    ...draft,
+    initialState: target.name,
+    states: draft.states.map((s) => ({
+      ...s,
+      isInitial: s.id === stateId,
+      customProperties: {
+        ...s.customProperties,
+        canStartWorkflow: s.id === stateId,
+      },
+    })),
+  };
+}
+
+export function createStateTransition(
+  existingTransitions: ElsaStateMachineTransition[],
+  fromStateName: string,
+  toStateName: string,
+  rootNodeId: string,
+  withDefaultEventTrigger = true,
+): ElsaStateMachineTransition {
+  const id = createClientId('tr');
+  const siblingCount = existingTransitions.filter((t) => t.from === fromStateName).length;
+  let suffix = existingTransitions.length + 1;
+  while (existingTransitions.some((t) => t.name === `Transition${suffix}`)) {
+    suffix += 1;
+  }
+
+  const trigger: ElsaFlowchartActivity | null = withDefaultEventTrigger
+    ? (() => {
+        const trigId = createClientId('act');
+        const eventName = `On${toStateName.replace(/[^a-zA-Z0-9_]/g, '') || 'Event'}${suffix}`;
+        return {
+          id: trigId,
+          nodeId: `${rootNodeId}:${id}:${trigId}`,
+          name: `Event${suffix}`,
+          type: 'Elsa.Event',
+          version: 1,
+          customProperties: { canStartWorkflow: false, runAsynchronously: false },
+          metadata: { displayText: eventName },
+          eventName: {
+            typeName: 'String',
+            expression: { type: 'Literal', value: eventName },
+          },
+        };
+      })()
+    : null;
+
+  return {
+    id,
+    name: `Transition${suffix}`,
+    displayName: trigger ? `On ${toStateName}` : `Auto -> ${toStateName}`,
+    from: fromStateName,
+    to: toStateName,
+    sourceState: fromStateName,
+    targetState: toStateName,
+    order: siblingCount,
+    trigger,
+    condition: null,
+    action: null,
+    metadata: {},
+  };
+}
+
+export function reorderTransitionFromState(
+  transitions: ElsaStateMachineTransition[],
+  transitionId: string,
+  direction: 'up' | 'down',
+): ElsaStateMachineTransition[] {
+  const target = transitions.find((t) => t.id === transitionId);
+  if (!target) return transitions;
+
+  const siblingIndices: number[] = [];
+  transitions.forEach((t, idx) => {
+    if (t.from === target.from) siblingIndices.push(idx);
+  });
+
+  const posInSiblings = siblingIndices.findIndex((idx) => transitions[idx].id === transitionId);
+  if (posInSiblings === -1) return transitions;
+
+  const swapPosInSiblings = direction === 'up' ? posInSiblings - 1 : posInSiblings + 1;
+  if (swapPosInSiblings < 0 || swapPosInSiblings >= siblingIndices.length) return transitions;
+
+  const idxA = siblingIndices[posInSiblings];
+  const idxB = siblingIndices[swapPosInSiblings];
+  const next = [...transitions];
+  const temp = next[idxA];
+  next[idxA] = next[idxB];
+  next[idxB] = temp;
+
+  let orderCounter = 0;
+  return next.map((t) => {
+    if (t.from !== target.from) return t;
+    const updated = { ...t, order: orderCounter };
+    orderCounter += 1;
+    return updated;
+  });
+}
+
+export function syncStateNodesToDraft(
+  states: ElsaStateMachineState[],
+  nodes: ElsaStudioNode[],
+  rootNodeId: string,
+): ElsaStateMachineState[] {
+  const nodeMap = new Map(nodes.map((n) => [n.id, n]));
+  return states.map((st) => {
+    const node = nodeMap.get(st.id);
+    const pos = node?.position ?? st.metadata?.designer?.position ?? { x: 100, y: 180 };
+    return {
+      ...st,
+      nodeId: st.nodeId || `${rootNodeId}:${st.id}`,
+      metadata: {
+        ...st.metadata,
+        designer: {
+          ...st.metadata?.designer,
+          position: { x: Math.round(pos.x), y: Math.round(pos.y) },
+        },
+      },
+    };
+  });
+}
+
+function syncSingleActivityVariableRefs(
+  activity: ElsaFlowchartActivity | null | undefined,
+  variables: VariableDefinition[],
+  descriptorsMap?: Map<string, ActivityDescriptor>,
+): ElsaFlowchartActivity | null {
+  if (!activity) return null;
+  return syncActivitiesVariableRefs([activity], variables, descriptorsMap)[0] ?? null;
+}
+
+export function syncDraftVariableRefs(
+  draft: WorkflowStudioDraftState,
+  variables: VariableDefinition[],
+  descriptorsMap?: Map<string, ActivityDescriptor>,
+): WorkflowStudioDraftState {
+  return {
+    ...draft,
+    variables,
+    activities: syncActivitiesVariableRefs(draft.activities, variables, descriptorsMap),
+    states: draft.states.map((st) => ({
+      ...st,
+      entry: syncSingleActivityVariableRefs(st.entry, variables, descriptorsMap),
+      exit: syncSingleActivityVariableRefs(st.exit, variables, descriptorsMap),
+    })),
+    transitions: draft.transitions.map((tr) => ({
+      ...tr,
+      trigger: syncSingleActivityVariableRefs(tr.trigger, variables, descriptorsMap),
+      action: syncSingleActivityVariableRefs(tr.action, variables, descriptorsMap),
+    })),
+  };
+}
+
+export function collectAllWorkflowActivities(
+  draft: Pick<WorkflowStudioDraftState, 'activities' | 'states' | 'transitions'>,
+  descriptorsMap?: Map<string, ActivityDescriptor>,
+): ElsaFlowchartActivity[] {
+  const stateActs: ElsaFlowchartActivity[] = [];
+  for (const st of draft.states ?? []) {
+    if (st.entry) stateActs.push(st.entry);
+    if (st.exit) stateActs.push(st.exit);
+  }
+  for (const tr of draft.transitions ?? []) {
+    if (tr.trigger) stateActs.push(tr.trigger);
+    if (tr.action) stateActs.push(tr.action);
+  }
+  return flattenActivities([...(draft.activities ?? []), ...stateActs], descriptorsMap);
+}
+
 export function modelToDraftState(
   rawModel: LinkedWorkflowDefinitionModel,
   labelIds: string[] = [],
 ): WorkflowStudioDraftState {
   const model = normalizeWorkflowDefinitionModel(rawModel);
-  const { rootId, rootNodeId, rootName, rootCustomProperties, activities, connections } =
-    extractFlowchartRoot(model);
-  const normalizedActivities = normalizeActivitiesTree(activities, connections, false);
+  const {
+    workflowKind,
+    rootType,
+    rootId,
+    rootNodeId,
+    rootName,
+    rootCustomProperties,
+    activities,
+    connections,
+    initialState,
+    states,
+    transitions,
+  } = extractFlowchartRoot(model);
+
+  const normalizedActivities =
+    workflowKind === 'sequence'
+      ? computeSequencePositions(normalizeActivitiesTree(activities, [], false))
+      : workflowKind === 'flowchart'
+        ? normalizeActivitiesTree(activities, connections, false)
+        : [];
 
   const activationRaw = model.options?.activationStrategyType;
   const incidentRaw = model.options?.incidentStrategyType;
@@ -1622,6 +2725,8 @@ export function modelToDraftState(
     toolVersion: model.toolVersion || '3.0.0',
     name: model.name || 'Untitled Workflow',
     description: model.description || '',
+    workflowKind,
+    rootType,
     isPublished: Boolean(model.isPublished),
     isReadonly: Boolean(model.isReadonly),
     usableAsActivity: Boolean(model.usableAsActivity ?? model.options?.usableAsActivity),
@@ -1642,6 +2747,9 @@ export function modelToDraftState(
     rootCustomProperties,
     activities: normalizedActivities,
     connections: connections.map((c) => ({ ...c })),
+    initialState,
+    states,
+    transitions,
   };
 }
 
@@ -1689,25 +2797,136 @@ function resolveSiblingOverlaps(
   return posMap;
 }
 
+export interface DraftToReactFlowHandlers {
+  readOnly?: boolean;
+  collapsedGroupIds?: Set<string>;
+  onToggleCollapse?: (nodeId: string) => void;
+  onDeleteNode?: (nodeId: string) => void;
+  onCloneNode?: (nodeId: string) => void;
+  onDeleteEdge?: (edgeId: string) => void;
+  onResizeGroup?: (nodeId: string, size: { width: number; height: number }) => void;
+  onMoveSequenceStep?: (nodeId: string, direction: 'up' | 'down') => void;
+  onInsertSequenceAfter?: (insertIndex: number) => void;
+  onSetInitialState?: (stateId: string) => void;
+  onToggleFinalState?: (stateId: string) => void;
+  onCloneState?: (stateId: string) => void;
+  onDeleteState?: (stateId: string) => void;
+  onSelectTransition?: (transitionId: string) => void;
+  onDeleteTransition?: (transitionId: string) => void;
+  telemetryMap?: Map<string, NodeExecutionTelemetry>;
+}
+
 export function draftStateToReactFlow(
-  draft: WorkflowStudioDraftState,
+  rawDraft: WorkflowStudioDraftState,
   descriptorsMap: Map<string, ActivityDescriptor>,
-  handlers?: {
-    readOnly?: boolean;
-    collapsedGroupIds?: Set<string>;
-    onToggleCollapse?: (nodeId: string) => void;
-    onDeleteNode?: (nodeId: string) => void;
-    onCloneNode?: (nodeId: string) => void;
-    onDeleteEdge?: (edgeId: string) => void;
-    onResizeGroup?: (nodeId: string, size: { width: number; height: number }) => void;
-    telemetryMap?: Map<string, NodeExecutionTelemetry>;
-  },
+  handlers?: DraftToReactFlowHandlers,
 ): {
   nodes: ElsaStudioNode[];
-  edges: Edge<ElsaFlowEdgeData>[];
+  edges: ElsaStudioEdge[];
 } {
+  const draft = ensureDraftState(rawDraft);
   const nodes: ElsaStudioNode[] = [];
-  const edges: Edge<ElsaFlowEdgeData>[] = [];
+  const edges: ElsaStudioEdge[] = [];
+
+  if (draft.workflowKind === 'statemachine') {
+    const stateByName = new Map(draft.states.map((s) => [s.name, s]));
+    const outboundCounts = new Map<string, number>();
+    for (const tr of draft.transitions) {
+      outboundCounts.set(tr.from, (outboundCounts.get(tr.from) ?? 0) + 1);
+    }
+
+    draft.states.forEach((st, idx) => {
+      const pos = st.metadata?.designer?.position ?? { x: 100 + idx * 360, y: 180 };
+      const outboundCount = outboundCounts.get(st.name) ?? 0;
+      const isInitial = draft.initialState ? st.name === draft.initialState : Boolean(st.isInitial);
+      const isFinal = Boolean(st.isFinal);
+      const execution = handlers?.telemetryMap?.get(st.id);
+
+      const stateData: ElsaStateNodeData = {
+        state: st,
+        isInitial,
+        isFinal,
+        outboundCount,
+        execution,
+        readOnly: handlers?.readOnly,
+        onSetInitial: handlers?.onSetInitialState,
+        onToggleFinal: handlers?.onToggleFinalState,
+        onCloneState: handlers?.onCloneState,
+        onDeleteState: handlers?.onDeleteState,
+      };
+
+      nodes.push({
+        id: st.id,
+        type: 'elsaState',
+        position: pos,
+        zIndex: 10,
+        data: stateData,
+      });
+    });
+
+    const pairTotals = new Map<string, number>();
+    const perSourceTotals = new Map<string, number>();
+    for (const tr of draft.transitions) {
+      const pairKey = [tr.from, tr.to].sort().join('::');
+      pairTotals.set(pairKey, (pairTotals.get(pairKey) ?? 0) + 1);
+      perSourceTotals.set(tr.from, (perSourceTotals.get(tr.from) ?? 0) + 1);
+    }
+
+    const pairCursors = new Map<string, number>();
+    const perSourceCursors = new Map<string, number>();
+
+    draft.transitions.forEach((tr) => {
+      const fromState = stateByName.get(tr.from);
+      const toState = stateByName.get(tr.to);
+      if (!fromState || !toState) return;
+
+      const pairKey = [tr.from, tr.to].sort().join('::');
+      const parallelIndex = pairCursors.get(pairKey) ?? 0;
+      pairCursors.set(pairKey, parallelIndex + 1);
+      const parallelCount = pairTotals.get(pairKey) ?? 1;
+
+      const orderIndex = perSourceCursors.get(tr.from) ?? 0;
+      perSourceCursors.set(tr.from, orderIndex + 1);
+
+      const fromTel = handlers?.telemetryMap?.get(fromState.id);
+      const toTel = handlers?.telemetryMap?.get(toState.id);
+      const trigTel = tr.trigger?.id ? handlers?.telemetryMap?.get(tr.trigger.id) : undefined;
+      const actTel = tr.action?.id ? handlers?.telemetryMap?.get(tr.action.id) : undefined;
+      const isExecuted = Boolean(
+        (trigTel && trigTel.status === 'Completed') ||
+          (actTel && actTel.status === 'Completed') ||
+          (fromTel && fromTel.status === 'Completed' && toTel && toTel.status !== 'Pending'),
+      );
+
+      const edgeData: ElsaTransitionEdgeData = {
+        transition: tr,
+        orderIndex,
+        parallelIndex,
+        parallelCount,
+        readOnly: handlers?.readOnly,
+        isExecuted,
+        onSelectTransition: handlers?.onSelectTransition,
+        onDeleteTransition: handlers?.onDeleteTransition,
+      };
+
+      edges.push({
+        id: tr.id,
+        type: 'elsaTransition',
+        source: fromState.id,
+        sourceHandle: 'Out',
+        target: toState.id,
+        targetHandle: 'In',
+        zIndex: 6,
+        animated: Boolean(toTel?.status === 'Running'),
+        markerEnd: { type: MarkerType.ArrowClosed, width: 16, height: 16 },
+        data: edgeData,
+      });
+    });
+
+    return { nodes, edges };
+  }
+
+  const isSequenceMode = draft.workflowKind === 'sequence';
 
   const buildScope = (
     activities: ElsaFlowchartActivity[],
@@ -1716,6 +2935,7 @@ export function draftStateToReactFlow(
     depth: number,
   ): { width: number; height: number } => {
     const isNested = Boolean(parentId);
+    const isTopLevelSequence = isSequenceMode && !isNested;
     const padX = isNested ? GROUP_PAD_X : 60;
     const padTop = isNested ? GROUP_PAD_TOP : 40;
 
@@ -1730,10 +2950,10 @@ export function draftStateToReactFlow(
       width: number;
       height: number;
       childNodes: ElsaStudioNode[];
-      childEdges: Edge<ElsaFlowEdgeData>[];
+      childEdges: ElsaStudioEdge[];
     }
 
-    const prepared: PreparedNode[] = activities.map((activity, idx) => {
+    const prepared: PreparedNode[] = activities.map((activity) => {
       const descriptor = descriptorsMap.get(activity.type);
       const outboundPorts = resolveActivityOutboundPorts(activity, descriptor);
       const slots = extractEmbeddedSlots(activity, descriptor);
@@ -1741,6 +2961,7 @@ export function draftStateToReactFlow(
       const isCollapsed = Boolean(isGroup && handlers?.collapsedGroupIds?.has(activity.id));
 
       if (!isGroup) {
+        const leafWidth = isTopLevelSequence ? SEQUENCE_STEP_WIDTH : LEAF_WIDTH;
         const leafHeight = LEAF_BASE_HEIGHT + Math.max(0, outboundPorts.length - 1) * 24;
         return {
           activity,
@@ -1749,7 +2970,7 @@ export function draftStateToReactFlow(
           isGroup: false,
           isCollapsed: false,
           slots: [],
-          width: LEAF_WIDTH,
+          width: leafWidth,
           height: leafHeight,
           childNodes: [],
           childEdges: [],
@@ -1774,7 +2995,7 @@ export function draftStateToReactFlow(
       const storedW = Number(activity.metadata?.designer?.size?.width ?? 0);
       const storedH = Number(activity.metadata?.designer?.size?.height ?? 0);
       const localNodes: ElsaStudioNode[] = [];
-      const localEdges: Edge<ElsaFlowEdgeData>[] = [];
+      const localEdges: ElsaStudioEdge[] = [];
 
       // Collect inner children into local buffers by temporarily swapping nodes/edges
       const prevLenNodes = nodes.length;
@@ -1805,7 +3026,7 @@ export function draftStateToReactFlow(
           slotH: number;
           y: number;
           innerNodes: ElsaStudioNode[];
-          innerEdges: Edge<ElsaFlowEdgeData>[];
+          innerEdges: ElsaStudioEdge[];
         }> = [];
 
         for (const slot of slots) {
@@ -1880,7 +3101,6 @@ export function draftStateToReactFlow(
       const finalW = Math.max(requiredW, storedW >= MIN_GROUP_WIDTH ? storedW : 0);
       const finalH = Math.max(requiredH, storedH >= MIN_GROUP_HEIGHT ? storedH : 0);
 
-      void idx;
       return {
         activity,
         descriptor,
@@ -1895,28 +3115,39 @@ export function draftStateToReactFlow(
       };
     });
 
-    // 2. Resolve any sibling overlaps caused by expanded containers
-    const overlapInput = prepared.map((p, idx) => {
-      const pos = p.activity.metadata?.designer?.position ?? {
-        x: padX + idx * 300,
-        y: padTop,
-      };
-      return {
-        id: p.activity.id,
-        x: pos.x,
-        y: pos.y,
-        width: p.width,
-        height: p.height,
-      };
-    });
-
-    const resolvedPositions = resolveSiblingOverlaps(overlapInput, padX, padTop);
+    // 2. Compute vertical spine positions for top-level Sequence, or resolve overlaps for Flowchart
+    const resolvedPositions = new Map<string, { x: number; y: number }>();
+    if (isTopLevelSequence) {
+      let seqY = SEQUENCE_TOP_Y;
+      for (const p of prepared) {
+        const x = Math.round(SEQUENCE_SPINE_CENTER_X - p.width / 2);
+        resolvedPositions.set(p.activity.id, { x, y: Math.round(seqY) });
+        const stepVisualH = p.isGroup ? p.height : p.height + 34;
+        seqY += stepVisualH + SEQUENCE_GAP_Y;
+      }
+    } else {
+      const overlapInput = prepared.map((p, idx) => {
+        const pos = p.activity.metadata?.designer?.position ?? {
+          x: padX + idx * 300,
+          y: padTop,
+        };
+        return {
+          id: p.activity.id,
+          x: pos.x,
+          y: pos.y,
+          width: p.width,
+          height: p.height,
+        };
+      });
+      const nonOverlapping = resolveSiblingOverlaps(overlapInput, padX, padTop);
+      nonOverlapping.forEach((v, k) => resolvedPositions.set(k, v));
+    }
 
     // 3. Emit parent nodes BEFORE children so React Flow subflows link reliably
     let maxRight = padX;
     let maxBottom = padTop;
 
-    for (const p of prepared) {
+    prepared.forEach((p, idx) => {
       const pos = resolvedPositions.get(p.activity.id) ?? { x: padX, y: padTop };
       maxRight = Math.max(maxRight, pos.x + p.width);
       maxBottom = Math.max(maxBottom, pos.y + p.height);
@@ -1936,6 +3167,11 @@ export function draftStateToReactFlow(
           slotLabel: p.slots[0]?.slotLabel,
           childCount: totalChildren,
           collapsed: p.isCollapsed,
+          isSequenceStep: isTopLevelSequence,
+          stepIndex: isTopLevelSequence ? idx : undefined,
+          totalSteps: isTopLevelSequence ? prepared.length : undefined,
+          onMoveStep: isTopLevelSequence ? handlers?.onMoveSequenceStep : undefined,
+          onInsertAfter: isTopLevelSequence ? handlers?.onInsertSequenceAfter : undefined,
           onToggleCollapse: handlers?.onToggleCollapse,
           onDeleteNode: handlers?.onDeleteNode,
           onCloneNode: handlers?.onCloneNode,
@@ -1946,6 +3182,7 @@ export function draftStateToReactFlow(
           id: p.activity.id,
           type: 'labeledGroup',
           ...(parentId ? { parentId, extent: 'parent' as const } : {}),
+          draggable: !isTopLevelSequence,
           position: pos,
           width: p.width,
           height: p.height,
@@ -1955,6 +3192,30 @@ export function draftStateToReactFlow(
         });
         nodes.push(...p.childNodes);
         edges.push(...p.childEdges);
+      } else if (isTopLevelSequence) {
+        const seqData: ElsaSequenceStepNodeData = {
+          activity: p.activity,
+          descriptor: p.descriptor,
+          outboundPorts: p.outboundPorts,
+          variables: draft.variables,
+          execution,
+          readOnly: handlers?.readOnly,
+          stepIndex: idx,
+          totalSteps: prepared.length,
+          onMoveStep: handlers?.onMoveSequenceStep,
+          onInsertAfter: handlers?.onInsertSequenceAfter,
+          onDeleteNode: handlers?.onDeleteNode,
+          onCloneNode: handlers?.onCloneNode,
+        };
+
+        nodes.push({
+          id: p.activity.id,
+          type: 'elsaSequenceStep',
+          draggable: false,
+          position: pos,
+          zIndex: 10,
+          data: seqData,
+        });
       } else {
         const leafData: ElsaFlowNodeData = {
           activity: p.activity,
@@ -1976,39 +3237,73 @@ export function draftStateToReactFlow(
           data: leafData,
         });
       }
-    }
-
-    // 4. Emit connections for this scope
-    connections.forEach((conn, index) => {
-      const sourcePort = conn.source.port || 'Done';
-      const targetPort = conn.target.port || 'In';
-      const sourceTelemetry = handlers?.telemetryMap?.get(conn.source.activity);
-      const targetTelemetry = handlers?.telemetryMap?.get(conn.target.activity);
-      const isExecuted = Boolean(
-        sourceTelemetry &&
-          sourceTelemetry.status === 'Completed' &&
-          targetTelemetry &&
-          targetTelemetry.status !== 'Pending',
-      );
-
-      edges.push({
-        id: `edge:${conn.source.activity}:${sourcePort}->${conn.target.activity}:${targetPort}:${depth}:${index}`,
-        type: 'elsaConnection',
-        source: conn.source.activity,
-        sourceHandle: sourcePort,
-        target: conn.target.activity,
-        targetHandle: targetPort,
-        zIndex: depth * 2 + 5,
-        animated: Boolean(targetTelemetry?.status === 'Running'),
-        data: {
-          sourcePort,
-          targetPort,
-          readOnly: handlers?.readOnly,
-          isExecuted,
-          onDeleteEdge: handlers?.onDeleteEdge,
-        },
-      });
     });
+
+    // 4. Emit derived sequential edges (top-level Sequence) or explicit Flowchart connections
+    if (isTopLevelSequence) {
+      for (let i = 0; i < prepared.length - 1; i += 1) {
+        const sourceAct = prepared[i].activity;
+        const targetAct = prepared[i + 1].activity;
+        const sourceTelemetry = handlers?.telemetryMap?.get(sourceAct.id);
+        const targetTelemetry = handlers?.telemetryMap?.get(targetAct.id);
+        const isExecuted = Boolean(
+          sourceTelemetry &&
+            sourceTelemetry.status === 'Completed' &&
+            targetTelemetry &&
+            targetTelemetry.status !== 'Pending',
+        );
+
+        edges.push({
+          id: `seq-edge:${sourceAct.id}->${targetAct.id}:${i}`,
+          type: 'elsaConnection',
+          source: sourceAct.id,
+          sourceHandle: 'Next',
+          target: targetAct.id,
+          targetHandle: 'Prev',
+          zIndex: 5,
+          selectable: false,
+          animated: Boolean(targetTelemetry?.status === 'Running'),
+          markerEnd: { type: MarkerType.ArrowClosed, width: 15, height: 15 },
+          data: {
+            sourcePort: 'Done',
+            targetPort: 'In',
+            readOnly: true,
+            isExecuted,
+          },
+        });
+      }
+    } else {
+      connections.forEach((conn, index) => {
+        const sourcePort = conn.source.port || 'Done';
+        const targetPort = conn.target.port || 'In';
+        const sourceTelemetry = handlers?.telemetryMap?.get(conn.source.activity);
+        const targetTelemetry = handlers?.telemetryMap?.get(conn.target.activity);
+        const isExecuted = Boolean(
+          sourceTelemetry &&
+            sourceTelemetry.status === 'Completed' &&
+            targetTelemetry &&
+            targetTelemetry.status !== 'Pending',
+        );
+
+        edges.push({
+          id: `edge:${conn.source.activity}:${sourcePort}->${conn.target.activity}:${targetPort}:${depth}:${index}`,
+          type: 'elsaConnection',
+          source: conn.source.activity,
+          sourceHandle: sourcePort,
+          target: conn.target.activity,
+          targetHandle: targetPort,
+          zIndex: depth * 2 + 5,
+          animated: Boolean(targetTelemetry?.status === 'Running'),
+          data: {
+            sourcePort,
+            targetPort,
+            readOnly: handlers?.readOnly,
+            isExecuted,
+            onDeleteEdge: handlers?.onDeleteEdge,
+          },
+        });
+      });
+    }
 
     return {
       width: maxRight + GROUP_PAD_X,
@@ -2022,20 +3317,136 @@ export function draftStateToReactFlow(
 }
 
 export function buildSaveWorkflowRequest(
-  draft: WorkflowStudioDraftState,
+  rawDraft: WorkflowStudioDraftState,
   nodes: ElsaStudioNode[],
-  edges: Edge<ElsaFlowEdgeData>[],
+  edges: ElsaStudioEdge[],
   publish: boolean,
   targetVersionOverride?: { id?: string; version?: number },
 ): SaveWorkflowDefinitionRequest {
-  const rootFlowchartNodeId = draft.rootNodeId || `${draft.definitionId}:${draft.rootId || 'flowchart'}`;
+  const draft = ensureDraftState(rawDraft);
+
+  const buildModelEnvelope = (root: ElsaFlowchartActivity) => ({
+    publish,
+    model: {
+      id: targetVersionOverride?.id ?? draft.id,
+      definitionId: draft.definitionId,
+      name: draft.name.trim() || 'Untitled Workflow',
+      description: draft.description.trim() || null,
+      version: targetVersionOverride?.version ?? draft.version,
+      toolVersion: draft.toolVersion || '3.0.0',
+      variables: draft.variables,
+      inputs: draft.inputs,
+      outputs: draft.outputs,
+      outcomes: draft.outcomes,
+      usableAsActivity: draft.usableAsActivity,
+      options: {
+        activationStrategyType: draft.activationStrategyType || null,
+        incidentStrategyType: draft.incidentStrategyType || null,
+        commitStrategyName: draft.commitStrategyName || null,
+        usableAsActivity: draft.usableAsActivity,
+        autoUpdateConsumingWorkflows: draft.autoUpdateConsumingWorkflows,
+      },
+      root,
+    },
+  });
+
+  if (draft.workflowKind === 'statemachine') {
+    const rootSmNodeId =
+      draft.rootNodeId || `${draft.definitionId}:${draft.rootId || 'statemachine'}`;
+    const syncedStates = syncStateNodesToDraft(draft.states, nodes, rootSmNodeId).map((st) => ({
+      ...st,
+      entry: syncSingleActivityVariableRefs(st.entry, draft.variables),
+      exit: syncSingleActivityVariableRefs(st.exit, draft.variables),
+    }));
+    const validStateNames = new Set(syncedStates.map((s) => s.name));
+    const resolvedInitial =
+      (draft.initialState && validStateNames.has(draft.initialState) ? draft.initialState : undefined) ??
+      syncedStates.find((s) => s.isInitial)?.name ??
+      syncedStates[0]?.name ??
+      null;
+
+    const perSourceOrder = new Map<string, number>();
+    const serializedTransitions: ElsaStateMachineTransition[] = draft.transitions
+      .filter((tr) => validStateNames.has(tr.from) && validStateNames.has(tr.to))
+      .map((tr) => {
+        const order = perSourceOrder.get(tr.from) ?? 0;
+        perSourceOrder.set(tr.from, order + 1);
+        return {
+          ...tr,
+          from: tr.from,
+          to: tr.to,
+          sourceState: tr.from,
+          targetState: tr.to,
+          order,
+          trigger: syncSingleActivityVariableRefs(tr.trigger, draft.variables),
+          condition: tr.condition ?? null,
+          action: syncSingleActivityVariableRefs(tr.action, draft.variables),
+        };
+      });
+
+    const root: ElsaStateMachineRoot = {
+      id: draft.rootId || 'statemachine',
+      nodeId: rootSmNodeId,
+      name: draft.rootName || 'StateMachine1',
+      type: 'Elsa.StateMachine',
+      version: 1,
+      initialState: resolvedInitial,
+      customProperties: draft.rootCustomProperties ?? {
+        canStartWorkflow: true,
+        runAsynchronously: false,
+      },
+      metadata: {
+        displayText: draft.name.trim() || 'State Machine',
+      },
+      states: syncedStates.map((st) => ({
+        ...st,
+        isInitial: Boolean(resolvedInitial && st.name === resolvedInitial),
+      })),
+      transitions: serializedTransitions,
+    };
+
+    return buildModelEnvelope(root);
+  }
+
+  if (draft.workflowKind === 'sequence') {
+    const rootSeqNodeId =
+      draft.rootNodeId || `${draft.definitionId}:${draft.rootId || 'sequence'}`;
+    const syncedPositions = syncFlowNodesToTree(draft.activities, nodes, rootSeqNodeId);
+    const serializedActivities = syncActivitiesVariableRefs(syncedPositions, draft.variables);
+
+    const root: ElsaSequenceRoot = {
+      id: draft.rootId || 'sequence',
+      nodeId: rootSeqNodeId,
+      name: draft.rootName || 'Sequence1',
+      type: 'Elsa.Sequence',
+      version: 1,
+      customProperties: draft.rootCustomProperties ?? {
+        canStartWorkflow: false,
+        runAsynchronously: false,
+      },
+      metadata: {
+        displayText: draft.name.trim() || 'Sequence',
+      },
+      activities: serializedActivities,
+    };
+
+    return buildModelEnvelope(root);
+  }
+
+  const rootFlowchartNodeId =
+    draft.rootNodeId || `${draft.definitionId}:${draft.rootId || 'flowchart'}`;
   const syncedPositions = syncFlowNodesToTree(draft.activities, nodes, rootFlowchartNodeId);
   const serializedActivities = syncActivitiesVariableRefs(syncedPositions, draft.variables);
 
   // Root-level edges belong to Root.connections; nested edges live inside their container flowcharts
   const rootActivityIds = new Set(serializedActivities.map((a) => a.id));
   const serializedRootConnections: ElsaConnection[] = edges
-    .filter((edge) => rootActivityIds.has(edge.source) && rootActivityIds.has(edge.target))
+    .filter(
+      (edge): edge is Edge<ElsaFlowEdgeData> =>
+        edge.type !== 'elsaTransition' &&
+        rootActivityIds.has(edge.source) &&
+        rootActivityIds.has(edge.target),
+    )
     .map((edge) => ({
       source: {
         activity: edge.source,
@@ -2064,69 +3475,50 @@ export function buildSaveWorkflowRequest(
     connections: nodes.length > 0 ? serializedRootConnections : draft.connections,
   };
 
-  return {
-    publish,
-    model: {
-      id: targetVersionOverride?.id ?? draft.id,
-      definitionId: draft.definitionId,
-      name: draft.name.trim() || 'Untitled Workflow',
-      description: draft.description.trim() || null,
-      version: targetVersionOverride?.version ?? draft.version,
-      toolVersion: draft.toolVersion || '3.0.0',
-      variables: draft.variables,
-      inputs: draft.inputs,
-      outputs: draft.outputs,
-      outcomes: draft.outcomes,
-      usableAsActivity: draft.usableAsActivity,
-      options: {
-        activationStrategyType: draft.activationStrategyType || null,
-        incidentStrategyType: draft.incidentStrategyType || null,
-        commitStrategyName: draft.commitStrategyName || null,
-        usableAsActivity: draft.usableAsActivity,
-        autoUpdateConsumingWorkflows: draft.autoUpdateConsumingWorkflows,
-      },
-      root,
-    },
-  };
+  return buildModelEnvelope(root);
 }
 
 /**
  * Matches Elsa ActivityExecutionRecordSummary, ActivityExecutionRecord, and
- * WorkflowExecutionLogRecord entries back to each flowchart node ID (including nested nodes).
+ * WorkflowExecutionLogRecord entries back to each flowchart/sequence/state node ID.
  */
 export function buildNodeTelemetryMap(
   activities: ElsaFlowchartActivity[],
   summaries: ActivityExecutionRecordSummary[],
   executions: ActivityExecutionRecord[],
   journal: WorkflowExecutionLogRecord[],
+  states: ElsaStateMachineState[] = [],
+  transitions: ElsaStateMachineTransition[] = [],
 ): Map<string, NodeExecutionTelemetry> {
   const map = new Map<string, NodeExecutionTelemetry>();
   const allActivities = flattenActivities(activities);
 
-  const matchesActivity = (
-    act: ElsaFlowchartActivity,
-    recordActivityId?: string,
-    recordNodeId?: string,
-  ): boolean => {
-    if (recordActivityId && recordActivityId === act.id) return true;
-    if (recordNodeId && act.nodeId && recordNodeId === act.nodeId) return true;
-    if (recordNodeId && recordNodeId.endsWith(`:${act.id}`)) return true;
-    return false;
-  };
+  const buildTelemetryForTargets = (
+    ownerId: string,
+    ownerNodeId: string,
+    targets: Array<{ id: string; nodeId?: string; name?: string | null }>,
+  ) => {
+    const matchesTarget = (recordActivityId?: string, recordNodeId?: string, recordName?: string | null) =>
+      targets.some((t) => {
+        if (recordActivityId && recordActivityId === t.id) return true;
+        if (recordNodeId && t.nodeId && recordNodeId === t.nodeId) return true;
+        if (recordNodeId && recordNodeId.endsWith(`:${t.id}`)) return true;
+        if (recordName && t.name && recordName === t.name) return true;
+        return false;
+      });
 
-  for (const act of allActivities) {
     const actSummaries = summaries.filter((s) =>
-      matchesActivity(act, s.activityId, s.activityNodeId),
+      matchesTarget(s.activityId, s.activityNodeId, s.activityName),
     );
     const actRecords = executions
-      .filter((r) => matchesActivity(act, r.activityId, r.activityNodeId))
+      .filter((r) => matchesTarget(r.activityId, r.activityNodeId, r.activityName))
       .sort((a, b) => Date.parse(b.startedAt ?? '') - Date.parse(a.startedAt ?? ''));
     const actLogs = journal
-      .filter((l) => matchesActivity(act, l.activityId, l.activityNodeId))
+      .filter((l) => matchesTarget(l.activityId, l.activityNodeId, l.activityName))
       .sort((a, b) => Number(a.sequence ?? 0) - Number(b.sequence ?? 0));
 
     if (actSummaries.length === 0 && actRecords.length === 0 && actLogs.length === 0) {
-      continue;
+      return;
     }
 
     const latestRecord = actRecords[0];
@@ -2155,9 +3547,9 @@ export function buildNodeTelemetryMap(
       actRecords.some((r) => Boolean(r.hasBookmarks)) ||
       actSummaries.some((s) => Boolean(s.hasBookmarks));
 
-    map.set(act.id, {
-      activityId: act.id,
-      activityNodeId: act.nodeId,
+    map.set(ownerId, {
+      activityId: ownerId,
+      activityNodeId: ownerNodeId,
       status,
       executionCount: Math.max(actRecords.length, actSummaries.length, 1),
       faultCount,
@@ -2169,6 +3561,26 @@ export function buildNodeTelemetryMap(
       records: actRecords,
       logs: actLogs,
     });
+  };
+
+  for (const act of allActivities) {
+    buildTelemetryForTargets(act.id, act.nodeId, [{ id: act.id, nodeId: act.nodeId }]);
+  }
+
+  for (const st of states) {
+    const nestedTargets: Array<{ id: string; nodeId?: string; name?: string | null }> = [
+      { id: st.id, nodeId: st.nodeId, name: st.name },
+    ];
+    for (const sub of flattenActivities([st.entry, st.exit].filter((a): a is ElsaFlowchartActivity => Boolean(a)))) {
+      nestedTargets.push({ id: sub.id, nodeId: sub.nodeId });
+    }
+    buildTelemetryForTargets(st.id, st.nodeId, nestedTargets);
+  }
+
+  for (const tr of transitions) {
+    for (const sub of flattenActivities([tr.trigger, tr.action].filter((a): a is ElsaFlowchartActivity => Boolean(a)))) {
+      buildTelemetryForTargets(sub.id, sub.nodeId, [{ id: sub.id, nodeId: sub.nodeId }]);
+    }
   }
 
   return map;

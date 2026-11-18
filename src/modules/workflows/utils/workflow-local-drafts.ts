@@ -1,12 +1,16 @@
 import { del, get, keys, set } from 'idb-keyval';
 import type { WorkflowTenantScope } from '@/modules/workflows/hooks/use-workflow-module-state';
-import type { WorkflowStudioDraftState } from '@/modules/workflows/types/elsa.types';
+import type {
+  ElsaWorkflowKind,
+  WorkflowStudioDraftState,
+} from '@/modules/workflows/types/elsa.types';
 
 export interface WorkflowLocalDraftRecord {
   draftKey: string;
   workflowKey: string;
   definitionId: string;
   name: string;
+  workflowKind?: ElsaWorkflowKind;
   baseVersion: number;
   baseVersionId: string;
   baseUpdatedAt?: string | null;

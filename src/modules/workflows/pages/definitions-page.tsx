@@ -80,6 +80,7 @@ import {
   workflowDefinitionsListQueryOptions,
   workflowDefinitionVersionsQueryOptions,
 } from '@/modules/workflows/api/elsa-api';
+import { CreateWorkflowDialog } from '@/modules/workflows/components/create-workflow-dialog';
 import { WorkflowConfirmDialog } from '@/modules/workflows/components/workflow-confirm-dialog';
 import { WorkflowExecuteDialog } from '@/modules/workflows/components/workflow-execute-dialog';
 import {
@@ -88,12 +89,19 @@ import {
   useWorkflowModulePage,
 } from '@/modules/workflows/hooks/use-workflow-module-state';
 import type {
+  ElsaWorkflowKind,
   LinkedWorkflowDefinitionSummary,
   WorkflowDefinitionModel,
 } from '@/modules/workflows/types/elsa.types';
 import {
+  createEmptyDraftState,
+  detectWorkflowKindFromModel,
+  getWorkflowKindMeta,
+} from '@/modules/workflows/utils/flowchart-mapper';
+import {
   deleteWorkflowLocalDraft,
   listWorkflowLocalDrafts,
+  saveWorkflowLocalDraft,
   workflowLocalDraftsQueryKey,
   type WorkflowLocalDraftRecord,
 } from '@/modules/workflows/utils/workflow-local-drafts';
@@ -132,6 +140,8 @@ export default function WorkflowDefinitionsPage(props: WorkspacePageProps) {
     version: number;
   } | null>(null);
   const [runTarget, setRunTarget] = useState<{ definitionId: string; name: string } | null>(null);
+  const [createOpen, setCreateOpen] = useState(false);
+  const [creatingNew, setCreatingNew] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
   const [importJson, setImportJson] = useState('');
   const [importError, setImportError] = useState<string | null>(null);
@@ -284,12 +294,54 @@ export default function WorkflowDefinitionsPage(props: WorkspacePageProps) {
     (a) => a.isBrowsable !== false,
   ).length;
 
-  const openEditor = (workflowId: string, version?: number) => {
+  const openEditor = (workflowId: string, version?: number, kind?: ElsaWorkflowKind) => {
     void navigate({
       to: '/workflows/defindation/$workflowId/edit',
       params: { workflowId },
-      ...(version ? { search: { version: `v${version}` } } : {}),
+      ...(version || kind
+        ? {
+            search: {
+              ...(version ? { version: `v${version}` } : {}),
+              ...(kind ? { kind } : {}),
+            },
+          }
+        : {}),
     });
+  };
+
+  const handleCreateNewConfirm = async ({
+    name,
+    description,
+    workflowKind,
+  }: {
+    name: string;
+    description: string;
+    workflowKind: ElsaWorkflowKind;
+  }) => {
+    setCreatingNew(true);
+    try {
+      const draft = createEmptyDraftState('new', { workflowKind, name, description });
+      const record: WorkflowLocalDraftRecord = {
+        draftKey: 'new',
+        workflowKey: 'new',
+        definitionId: draft.definitionId,
+        name: draft.name,
+        workflowKind,
+        baseVersion: 1,
+        baseVersionId: '',
+        baseUpdatedAt: null,
+        acknowledgedServerVersionId: null,
+        savedAt: new Date().toISOString(),
+        nodeCount: workflowKind === 'statemachine' ? draft.states.length : draft.activities.length,
+        draft,
+      };
+      await saveWorkflowLocalDraft(scope, record);
+      await queryClient.invalidateQueries({ queryKey: workflowLocalDraftsQueryKey(scope) });
+      setCreateOpen(false);
+      openEditor('new', undefined, workflowKind);
+    } finally {
+      setCreatingNew(false);
+    }
   };
 
   const handleExport = async (row: LinkedWorkflowDefinitionSummary) => {
@@ -504,7 +556,7 @@ export default function WorkflowDefinitionsPage(props: WorkspacePageProps) {
       <PageHeader
         eyebrow={eyebrow}
         title={props.menu.title}
-        description="Author, version, publish, and execute Elsa workflows using the interactive React Flow studio."
+        description="Author, version, publish, and execute Elsa 3.9 Flowchart, Sequence, and State Machine workflows."
         meta={
           <Badge variant="outline" className="font-mono text-[11px] tabular">
             {totalCount} definitions
@@ -554,20 +606,31 @@ export default function WorkflowDefinitionsPage(props: WorkspacePageProps) {
                       const title =
                         record.name ||
                         (record.workflowKey === 'new' ? 'New Workflow' : record.workflowKey);
+                      const kindLabel = getWorkflowKindMeta(
+                        record.workflowKind ?? record.draft?.workflowKind ?? 'flowchart',
+                      ).shortLabel;
                       return (
                         <div key={record.draftKey} className="flex items-center gap-1 pr-1">
                           <DropdownMenuItem
                             className="min-w-0 flex-1 flex-col items-start gap-0.5"
                             onSelect={() => openEditor(record.workflowKey)}
                           >
-                            <span className="w-full truncate text-xs font-medium text-foreground">
-                              {title}
-                            </span>
+                            <div className="flex w-full items-center justify-between gap-1.5">
+                              <span className="truncate text-xs font-medium text-foreground">
+                                {title}
+                              </span>
+                              <Badge variant="outline" className="shrink-0 px-1 py-0 text-[9px]">
+                                {kindLabel}
+                              </Badge>
+                            </div>
                             <span className="w-full truncate font-mono text-[10px] text-muted-foreground">
                               {record.workflowKey === 'new'
                                 ? 'Unsaved new workflow'
                                 : `${record.workflowKey} · v${record.baseVersion}`}{' '}
-                              · {record.nodeCount} nodes
+                              · {record.nodeCount}{' '}
+                              {(record.workflowKind ?? record.draft?.workflowKind) === 'statemachine'
+                                ? 'states'
+                                : 'nodes'}
                             </span>
                           </DropdownMenuItem>
                           <Button
@@ -587,7 +650,7 @@ export default function WorkflowDefinitionsPage(props: WorkspacePageProps) {
                   </DropdownMenuContent>
                 </DropdownMenu>
               ) : null}
-              <Button size="sm" onClick={() => openEditor('new')}>
+              <Button size="sm" onClick={() => setCreateOpen(true)}>
                 <Plus className="size-3.5" />
                 New Workflow
               </Button>
@@ -660,10 +723,10 @@ export default function WorkflowDefinitionsPage(props: WorkspacePageProps) {
           }}
           emptyIcon="GitBranch"
           emptyTitle="No workflow definitions found"
-          emptyDescription="Create your first visual flowchart workflow or import an Elsa v3 JSON definition."
+          emptyDescription="Create a Flowchart, Sequence, or State Machine workflow, or import an Elsa v3 JSON definition."
           emptyAction={
             <Can I="create" a="Workflow">
-              <Button size="sm" onClick={() => openEditor('new')}>
+              <Button size="sm" onClick={() => setCreateOpen(true)}>
                 <Plus className="size-3.5" />
                 New Workflow
               </Button>
@@ -701,6 +764,14 @@ export default function WorkflowDefinitionsPage(props: WorkspacePageProps) {
                     label="Status"
                     value={
                       <StatusPill status={detailQuery.data.isPublished ? 'Active' : 'Draft'} />
+                    }
+                  />
+                  <InfoRow
+                    label="Workflow Type"
+                    value={
+                      <Badge variant="outline" className="font-mono text-[10px]">
+                        {getWorkflowKindMeta(detectWorkflowKindFromModel(detailQuery.data)).label}
+                      </Badge>
                     }
                   />
                   <InfoRow label="Latest Version" value={`v${detailQuery.data.version ?? 1}`} />
@@ -874,6 +945,15 @@ export default function WorkflowDefinitionsPage(props: WorkspacePageProps) {
           </SheetFooter>
         </SheetContent>
       </Sheet>
+
+      {/* Create New Workflow Modal (Type + Required Name) */}
+      <CreateWorkflowDialog
+        open={createOpen}
+        onOpenChange={setCreateOpen}
+        defaultKind="flowchart"
+        isSubmitting={creatingNew}
+        onConfirm={handleCreateNewConfirm}
+      />
 
       {/* Import JSON Dialog */}
       <Dialog open={importOpen} onOpenChange={setImportOpen}>

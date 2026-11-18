@@ -15,85 +15,16 @@ import {
 } from 'lucide-react';
 import { Badge } from '@/core/components/ui/badge';
 import { cn } from '@/core/utils/cn';
-import type { ActivityStatusKey, ElsaFlowNodeData } from '@/modules/workflows/types/elsa.types';
+import type { ElsaFlowNodeData } from '@/modules/workflows/types/elsa.types';
+import { formatDurationMs } from '@/modules/workflows/utils/flowchart-mapper';
 import {
-  formatDurationMs,
-  getActivityProp,
-  isVariableObject,
-  isWrappedInputValue,
-} from '@/modules/workflows/utils/flowchart-mapper';
+  EXEC_BADGE,
+  EXEC_RING,
+  KIND_ACCENT,
+  summarizeActivityInputs,
+} from '@/modules/workflows/utils/workflow-node-helpers';
 
 type ElsaActivityFlowNode = Node<ElsaFlowNodeData, 'elsaActivity'>;
-
-const KIND_ACCENT: Record<string, string> = {
-  Trigger: 'bg-success/15 text-success border-success/30',
-  Task: 'bg-primary/12 text-primary border-primary/25',
-  Job: 'bg-warning/15 text-warning border-warning/30',
-  Action: 'bg-muted text-muted-foreground border-border',
-};
-
-const EXEC_RING: Record<ActivityStatusKey, string> = {
-  Completed: 'border-success/75 ring-1 ring-success/25',
-  Running: 'border-primary ring-2 ring-primary/35 animate-pulse-ring',
-  Faulted: 'border-destructive ring-2 ring-destructive/30',
-  Canceled: 'border-warning/70 ring-1 ring-warning/20',
-  Pending: 'border-dashed border-border opacity-75',
-};
-
-const EXEC_BADGE: Record<ActivityStatusKey, 'success' | 'info' | 'destructive' | 'warning' | 'outline'> = {
-  Completed: 'success',
-  Running: 'info',
-  Faulted: 'destructive',
-  Canceled: 'warning',
-  Pending: 'outline',
-};
-
-function summarizeConfiguredInputs(data: ElsaFlowNodeData): Array<{ key: string; summary: string }> {
-  const inputs = data.descriptor?.inputs ?? [];
-  const items: Array<{ key: string; summary: string }> = [];
-
-  for (const input of inputs) {
-    if (!input.name || input.isBrowsable === false) continue;
-    const raw = getActivityProp(data.activity, input.name);
-    if (raw === undefined || raw === null || raw === '') continue;
-
-    if (isWrappedInputValue(raw)) {
-      const val = raw.expression?.value;
-      if (val === undefined || val === null || val === '') continue;
-      if (raw.expression?.type === 'Variable') {
-        const varLabel = isVariableObject(val) ? val.name || val.id || 'Variable' : String(val);
-        items.push({
-          key: input.displayName || input.name,
-          summary: `$${varLabel}`,
-        });
-      } else {
-        const prefix = raw.expression?.type === 'Input' ? 'in:' : '';
-        const formatted = typeof val === 'object' ? JSON.stringify(val) : String(val);
-        items.push({
-          key: input.displayName || input.name,
-          summary: `${prefix}${formatted}`,
-        });
-      }
-    } else if (isVariableObject(raw)) {
-      items.push({
-        key: input.displayName || input.name,
-        summary: `$${raw.name || raw.id || 'Variable'}`,
-      });
-    } else if (Array.isArray(raw)) {
-      items.push({
-        key: input.displayName || input.name,
-        summary: `${raw.length} item(s)`,
-      });
-    } else {
-      items.push({
-        key: input.displayName || input.name,
-        summary: String(raw),
-      });
-    }
-    if (items.length >= 2) break;
-  }
-  return items;
-}
 
 export const ElsaActivityNode = memo(function ElsaActivityNode({
   id,
@@ -107,7 +38,7 @@ export const ElsaActivityNode = memo(function ElsaActivityNode({
     activity.metadata?.displayText || descriptor?.displayName || descriptor?.name || activity.type;
   const isStart = Boolean(activity.customProperties?.canStartWorkflow || descriptor?.isStart);
   const isTerminal = Boolean(descriptor?.isTerminal || activity.type === 'Elsa.End' || activity.type === 'Elsa.Finish');
-  const previews = summarizeConfiguredInputs(data);
+  const previews = summarizeActivityInputs(activity, descriptor);
 
   const execStatus = execution?.status;
 

@@ -160,10 +160,57 @@ export interface ElsaConnection {
   vertices?: Array<{ x: number; y: number }>;
 }
 
+export type ElsaWorkflowKind = 'flowchart' | 'sequence' | 'statemachine';
+
+export type ElsaRootTypeName = 'Elsa.Flowchart' | 'Elsa.Sequence' | 'Elsa.StateMachine';
+
 export interface ElsaFlowchartRoot extends ElsaFlowchartActivity {
   type: 'Elsa.Flowchart';
   activities: ElsaFlowchartActivity[];
   connections: ElsaConnection[];
+}
+
+export interface ElsaSequenceRoot extends ElsaFlowchartActivity {
+  type: 'Elsa.Sequence';
+  activities: ElsaFlowchartActivity[];
+}
+
+export interface ElsaStateMachineState {
+  id: string;
+  nodeId: string;
+  name: string;
+  type: 'Elsa.StateMachineState' | string;
+  version?: number;
+  isInitial?: boolean;
+  isFinal?: boolean;
+  entry?: ElsaFlowchartActivity | null;
+  exit?: ElsaFlowchartActivity | null;
+  customProperties?: ElsaActivityCustomProperties;
+  metadata?: ElsaActivityMetadata;
+  [key: string]: unknown;
+}
+
+export interface ElsaStateMachineTransition {
+  id: string;
+  name?: string | null;
+  displayName?: string | null;
+  from: string;
+  to: string;
+  sourceState?: string;
+  targetState?: string;
+  order?: number;
+  trigger?: ElsaFlowchartActivity | null;
+  condition?: ElsaExpression | null;
+  action?: ElsaFlowchartActivity | null;
+  metadata?: ElsaActivityMetadata;
+  [key: string]: unknown;
+}
+
+export interface ElsaStateMachineRoot extends ElsaFlowchartActivity {
+  type: 'Elsa.StateMachine';
+  initialState?: string | null;
+  states: ElsaStateMachineState[];
+  transitions: ElsaStateMachineTransition[];
 }
 
 export interface ResolvedPortDefinition {
@@ -198,6 +245,13 @@ export interface ElsaFlowNodeData extends Record<string, unknown> {
   onCloneNode?: (nodeId: string) => void;
 }
 
+export interface ElsaSequenceStepNodeData extends ElsaFlowNodeData {
+  stepIndex: number;
+  totalSteps: number;
+  onMoveStep?: (nodeId: string, direction: 'up' | 'down') => void;
+  onInsertAfter?: (insertIndex: number) => void;
+}
+
 export interface ElsaGroupNodeData extends ElsaFlowNodeData {
   isSlot?: boolean;
   slotKey?: string;
@@ -205,8 +259,26 @@ export interface ElsaGroupNodeData extends ElsaFlowNodeData {
   ownerActivityId?: string;
   childCount: number;
   collapsed?: boolean;
+  isSequenceStep?: boolean;
+  stepIndex?: number;
+  totalSteps?: number;
+  onMoveStep?: (nodeId: string, direction: 'up' | 'down') => void;
+  onInsertAfter?: (insertIndex: number) => void;
   onToggleCollapse?: (nodeId: string) => void;
   onResizeGroup?: (nodeId: string, size: { width: number; height: number }) => void;
+}
+
+export interface ElsaStateNodeData extends Record<string, unknown> {
+  state: ElsaStateMachineState;
+  isInitial: boolean;
+  isFinal: boolean;
+  outboundCount: number;
+  execution?: NodeExecutionTelemetry;
+  readOnly?: boolean;
+  onSetInitial?: (stateId: string) => void;
+  onToggleFinal?: (stateId: string) => void;
+  onCloneState?: (stateId: string) => void;
+  onDeleteState?: (stateId: string) => void;
 }
 
 export interface ElsaFlowEdgeData extends Record<string, unknown> {
@@ -215,6 +287,17 @@ export interface ElsaFlowEdgeData extends Record<string, unknown> {
   readOnly?: boolean;
   isExecuted?: boolean;
   onDeleteEdge?: (edgeId: string) => void;
+}
+
+export interface ElsaTransitionEdgeData extends Record<string, unknown> {
+  transition: ElsaStateMachineTransition;
+  orderIndex: number;
+  parallelIndex: number;
+  parallelCount: number;
+  readOnly?: boolean;
+  isExecuted?: boolean;
+  onSelectTransition?: (transitionId: string) => void;
+  onDeleteTransition?: (transitionId: string) => void;
 }
 
 export interface ActivityOptionItem {
@@ -229,6 +312,8 @@ export interface WorkflowStudioDraftState {
   toolVersion: string;
   name: string;
   description: string;
+  workflowKind: ElsaWorkflowKind;
+  rootType: ElsaRootTypeName;
   isPublished: boolean;
   isReadonly: boolean;
   usableAsActivity: boolean;
@@ -247,6 +332,9 @@ export interface WorkflowStudioDraftState {
   rootCustomProperties: ElsaActivityCustomProperties;
   activities: ElsaFlowchartActivity[];
   connections: ElsaConnection[];
+  initialState: string;
+  states: ElsaStateMachineState[];
+  transitions: ElsaStateMachineTransition[];
 }
 
 export interface WorkflowExecuteResult {

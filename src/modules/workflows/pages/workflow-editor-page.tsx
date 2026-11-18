@@ -14,7 +14,6 @@ import {
   useNodesState,
   useReactFlow,
   type Connection,
-  type Edge,
 } from '@xyflow/react';
 import {
   AlertTriangle,
@@ -22,14 +21,17 @@ import {
   Check,
   CheckCircle2,
   ChevronDown,
+  CircleDot,
   CloudUpload,
   Code2,
   Download,
   FileEdit,
+  Flag,
   GitBranch,
   HardDrive,
   History,
   LayoutGrid,
+  ListOrdered,
   PanelLeft,
   PanelLeftClose,
   PanelLeftOpen,
@@ -37,6 +39,7 @@ import {
   PanelRightClose,
   PanelRightOpen,
   Play,
+  Plus,
   RefreshCw,
   Rocket,
   RotateCcw,
@@ -44,6 +47,7 @@ import {
   Trash2,
   Undo2,
   Upload,
+  X,
 } from 'lucide-react';
 import { useHotkeys } from 'react-hotkeys-hook';
 import { toast } from 'sonner';
@@ -97,9 +101,15 @@ import {
 } from '@/modules/workflows/api/elsa-api';
 import { ACTIVITY_DRAG_MIME, ActivityPalette } from '@/modules/workflows/components/activity-palette';
 import { ActivityPropertyForm } from '@/modules/workflows/components/activity-property-form';
+import { CreateWorkflowDialog } from '@/modules/workflows/components/create-workflow-dialog';
 import { ElsaActivityNode } from '@/modules/workflows/components/elsa-activity-node';
 import { ElsaConnectionEdge } from '@/modules/workflows/components/elsa-connection-edge';
+import { ElsaSequenceStepNode } from '@/modules/workflows/components/elsa-sequence-step-node';
+import { ElsaStateNode } from '@/modules/workflows/components/elsa-state-node';
+import { ElsaTransitionEdge } from '@/modules/workflows/components/elsa-transition-edge';
 import { LabeledGroupNode } from '@/modules/workflows/components/labeled-group-node';
+import { StatePropertyForm } from '@/modules/workflows/components/state-property-form';
+import { TransitionPropertyForm } from '@/modules/workflows/components/transition-property-form';
 import { WorkflowConfirmDialog } from '@/modules/workflows/components/workflow-confirm-dialog';
 import { WorkflowExecuteDialog } from '@/modules/workflows/components/workflow-execute-dialog';
 import { WorkflowSettingsPanel } from '@/modules/workflows/components/workflow-settings-panel';
@@ -114,8 +124,10 @@ import type {
   ActivityDescriptor,
   ElsaConnection,
   ElsaFlowchartActivity,
-  ElsaFlowEdgeData,
   ElsaGroupNodeData,
+  ElsaStateMachineState,
+  ElsaStateMachineTransition,
+  ElsaWorkflowKind,
   LinkedWorkflowDefinitionModel,
   WorkflowStudioDraftState,
 } from '@/modules/workflows/types/elsa.types';
@@ -124,17 +136,35 @@ import {
   addConnectionInTree,
   buildSaveWorkflowRequest,
   cloneActivityInTree,
+  cloneSequenceStep,
+  cloneStateMachineState,
+  collectAllWorkflowActivities,
   computeNestedAutoLayout,
+  computeSequencePositions,
+  computeStateMachinePositions,
+  createActivityFromDescriptor,
   createEmptyDraftState,
+  createStateMachineState,
+  createStateTransition,
   deleteActivityInTree,
   deleteEdgeInTree,
+  deleteSequenceStep,
   draftStateToReactFlow,
+  ensureDraftState,
   findActivityInTree,
-  flattenActivities,
+  getWorkflowKindMeta,
+  insertSequenceStep,
   modelToDraftState,
-  syncActivitiesVariableRefs,
+  moveSequenceStep,
+  renameStateInDraft,
+  reorderTransitionFromState,
+  rootTypeToWorkflowKind,
+  setInitialStateInDraft,
+  syncDraftVariableRefs,
   syncFlowNodesToTree,
+  syncStateNodesToDraft,
   updateActivityInTree,
+  type ElsaStudioEdge,
   type ElsaStudioNode,
 } from '@/modules/workflows/utils/flowchart-mapper';
 import {
@@ -150,8 +180,13 @@ import {
 const NODE_TYPES = {
   elsaActivity: ElsaActivityNode,
   labeledGroup: LabeledGroupNode,
+  elsaSequenceStep: ElsaSequenceStepNode,
+  elsaState: ElsaStateNode,
 };
-const EDGE_TYPES = { elsaConnection: ElsaConnectionEdge };
+const EDGE_TYPES = {
+  elsaConnection: ElsaConnectionEdge,
+  elsaTransition: ElsaTransitionEdge,
+};
 const EMPTY_DESCRIPTORS: ActivityDescriptor[] = [];
 const EMPTY_LOCAL_DRAFTS: WorkflowLocalDraftRecord[] = [];
 
@@ -259,18 +294,27 @@ function findDeepestGroupAtPosition(
 function WorkflowStudioCanvasInner({
   workflowId,
   requestedVersion,
+  requestedKind,
 }: {
   workflowId: string;
   requestedVersion: string | undefined;
+  requestedKind: string | undefined;
 }) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const scope = useWorkflowScope();
   const invalidate = useWorkflowInvalidate();
   const language = useShellConfigStore((state) => state.language);
-  const reactFlow = useReactFlow<ElsaStudioNode, Edge<ElsaFlowEdgeData>>();
+  const reactFlow = useReactFlow<ElsaStudioNode, ElsaStudioEdge>();
   const nodesInitialized = useNodesInitialized();
   const isNew = workflowId === 'new';
+  const parsedRequestedKind: ElsaWorkflowKind = rootTypeToWorkflowKind(
+    requestedKind === 'sequence'
+      ? 'Elsa.Sequence'
+      : requestedKind === 'statemachine'
+        ? 'Elsa.StateMachine'
+        : 'Elsa.Flowchart',
+  );
 
   // Persistent Desktop Studio Side Panel State
   const studioLeftPanelOpen = useWorkflowsStore((state) => state.studioLeftPanelOpen);
@@ -278,12 +322,18 @@ function WorkflowStudioCanvasInner({
   const toggleStudioLeftPanel = useWorkflowsStore((state) => state.toggleStudioLeftPanel);
   const toggleStudioRightPanel = useWorkflowsStore((state) => state.toggleStudioRightPanel);
 
-  const initialStub = useMemo(() => createEmptyDraftState(workflowId), [workflowId]);
+  const initialStub = useMemo(
+    () => createEmptyDraftState(workflowId, { workflowKind: isNew ? parsedRequestedKind : 'flowchart' }),
+    [workflowId, isNew, parsedRequestedKind],
+  );
   const [draft, setDraft] = useState<WorkflowStudioDraftState>(initialStub);
   const [baselineDraft, setBaselineDraft] = useState<WorkflowStudioDraftState>(initialStub);
   const [nodes, setNodes, onNodesChange] = useNodesState<ElsaStudioNode>([]);
-  const [edges, setEdges, onEdgesChange] = useEdgesState<Edge<ElsaFlowEdgeData>>([]);
+  const [edges, setEdges, onEdgesChange] = useEdgesState<ElsaStudioEdge>([]);
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
+  const [selectedTransitionId, setSelectedTransitionId] = useState<string | null>(null);
+  const [sequenceInsertIndex, setSequenceInsertIndex] = useState<number | null>(null);
+  const [newWorkflowPromptOpen, setNewWorkflowPromptOpen] = useState(false);
   const [collapsedGroupIds, setCollapsedGroupIds] = useState<Set<string>>(() => new Set());
   const [inspectorTab, setInspectorTab] = useState<'activity' | 'variables' | 'settings'>('activity');
   const [mobilePaletteOpen, setMobilePaletteOpen] = useState(false);
@@ -304,6 +354,8 @@ function WorkflowStudioCanvasInner({
 
   const selectedNodeIdRef = useRef<string | null>(null);
   selectedNodeIdRef.current = selectedNodeId;
+  const selectedTransitionIdRef = useRef<string | null>(null);
+  selectedTransitionIdRef.current = selectedTransitionId;
   const liveStateRef = useRef({
     draft,
     baselineDraft,
@@ -498,6 +550,9 @@ function WorkflowStudioCanvasInner({
     skipBlockerRef.current = false;
     leavingViaBlockerRef.current = false;
     setSelectedNodeId(null);
+    setSelectedTransitionId(null);
+    setSequenceInsertIndex(null);
+    setNewWorkflowPromptOpen(false);
     setCollapsedGroupIds(new Set());
     setServerConflict(null);
     setLocalDraftStatus('idle');
@@ -518,16 +573,26 @@ function WorkflowStudioCanvasInner({
     if (isNew) {
       if (hydratedContextKeyRef.current === contextKey) return;
       hydratedContextKeyRef.current = contextKey;
-      setBaselineDraft(initialStub);
       if (existingLocal) {
-        setDraft(existingLocal.draft);
-        setLocalDraftStatus('restored');
-        toast.info('Local draft restored', {
-          description: `Resumed unsaved new workflow "${existingLocal.name}".`,
-        });
+        const restored = ensureDraftState(existingLocal.draft);
+        setBaselineDraft(
+          createEmptyDraftState('new', { workflowKind: restored.workflowKind }),
+        );
+        setDraft(restored);
+        const ageMs = Date.now() - Date.parse(existingLocal.savedAt);
+        if (!Number.isFinite(ageMs) || ageMs > 5_000) {
+          setLocalDraftStatus('restored');
+          toast.info('Local draft restored', {
+            description: `Resumed unsaved new workflow "${existingLocal.name}".`,
+          });
+        } else {
+          setLocalDraftStatus('saved');
+        }
       } else {
+        setBaselineDraft(initialStub);
         setDraft(initialStub);
         setLocalDraftStatus('idle');
+        setNewWorkflowPromptOpen(true);
       }
       setIsHydrated(true);
       setFitViewTick((t) => t + 1);
@@ -577,7 +642,7 @@ function WorkflowStudioCanvasInner({
         }
 
         acknowledgedServerIdRef.current = existingLocal.acknowledgedServerVersionId ?? null;
-        setDraft(existingLocal.draft);
+        setDraft(ensureDraftState(existingLocal.draft));
         setLocalDraftStatus('restored');
         setIsHydrated(true);
         setFitViewTick((t) => t + 1);
@@ -620,11 +685,15 @@ function WorkflowStudioCanvasInner({
             workflowKey: workflowId,
             definitionId: live.draft.definitionId,
             name: live.draft.name,
+            workflowKind: live.draft.workflowKind,
             baseVersion: live.baselineDraft.version,
             baseVersionId: live.baselineDraft.id,
             baseUpdatedAt: null,
             savedAt: new Date().toISOString(),
-            nodeCount: flattenActivities(live.draft.activities, live.descriptorsMap).length,
+            nodeCount:
+              live.draft.workflowKind === 'statemachine'
+                ? live.draft.states.length
+                : collectAllWorkflowActivities(live.draft, live.descriptorsMap).length,
             draft: live.draft,
           },
           serverModel: activeDefinition,
@@ -670,12 +739,16 @@ function WorkflowStudioCanvasInner({
       workflowKey: isNew ? 'new' : workflowId,
       definitionId: draft.definitionId,
       name: draft.name.trim() || 'Untitled Workflow',
+      workflowKind: draft.workflowKind,
       baseVersion: isNew ? 1 : Number(activeDefinition?.version ?? baselineDraft.version ?? 1),
       baseVersionId: isNew ? '' : (activeDefinition?.id ?? baselineDraft.id ?? ''),
       baseUpdatedAt: activeDefinition?.createdAt ?? null,
       acknowledgedServerVersionId: ackServerId ?? acknowledgedServerIdRef.current ?? null,
       savedAt: new Date().toISOString(),
-      nodeCount: flattenActivities(draft.activities, descriptorsMap).length,
+      nodeCount:
+        draft.workflowKind === 'statemachine'
+          ? draft.states.length
+          : collectAllWorkflowActivities(draft, descriptorsMap).length,
       draft,
     }),
     [
@@ -763,6 +836,12 @@ function WorkflowStudioCanvasInner({
   const handleDeleteNode = useCallback(
     (nodeId: string) => {
       setDraft((prev) => {
+        if (prev.workflowKind === 'sequence') {
+          return {
+            ...prev,
+            activities: deleteSequenceStep(prev.activities, nodeId, descriptorsMap),
+          };
+        }
         const res = deleteActivityInTree(prev.activities, prev.connections, nodeId, descriptorsMap);
         return {
           ...prev,
@@ -778,33 +857,237 @@ function WorkflowStudioCanvasInner({
   const handleCloneNode = useCallback(
     (nodeId: string) => {
       if (draft.isReadonly) return;
-      const rootFcNodeId = draft.rootNodeId || `${draft.definitionId}:${draft.rootId || 'flowchart'}`;
-      let clonedId: string | null = null;
+      const rootNodeId = draft.rootNodeId || `${draft.definitionId}:${draft.rootId || 'flowchart'}`;
+      if (draft.workflowKind === 'statemachine') {
+        const clonedState = cloneStateMachineState(draft.states, nodeId, rootNodeId);
+        if (!clonedState) return;
+        setDraft((prev) => ({
+          ...prev,
+          states: [...prev.states, clonedState],
+        }));
+        setSelectedNodeId(clonedState.id);
+        setSelectedTransitionId(null);
+        setInspectorTab('activity');
+        toast.success('State cloned');
+        return;
+      }
+
+      const res =
+        draft.workflowKind === 'sequence'
+          ? cloneSequenceStep(draft.activities, nodeId, rootNodeId, descriptorsMap)
+          : cloneActivityInTree(draft.activities, nodeId, rootNodeId, descriptorsMap);
+      if (!res.cloned) return;
+      setDraft((prev) => ({
+        ...prev,
+        activities: res.activities,
+      }));
+      setSelectedNodeId(res.cloned.id);
+      setSelectedTransitionId(null);
+      setInspectorTab('activity');
+      toast.success('Activity cloned');
+    },
+    [
+      draft.isReadonly,
+      draft.workflowKind,
+      draft.rootNodeId,
+      draft.definitionId,
+      draft.rootId,
+      draft.states,
+      draft.activities,
+      descriptorsMap,
+    ],
+  );
+
+  const handleMoveSequenceStep = useCallback(
+    (nodeId: string, direction: 'up' | 'down') => {
+      if (draft.isReadonly) return;
+      setDraft((prev) => ({
+        ...prev,
+        activities: moveSequenceStep(prev.activities, nodeId, direction, descriptorsMap),
+      }));
+    },
+    [draft.isReadonly, descriptorsMap],
+  );
+
+  const handleInsertSequenceAfter = useCallback(
+    (insertIndex: number) => {
+      if (draft.isReadonly) return;
+      setSequenceInsertIndex(insertIndex);
+      if (!studioLeftPanelOpen) {
+        toggleStudioLeftPanel();
+      }
+      if (typeof window !== 'undefined' && window.innerWidth < 1024) {
+        setMobilePaletteOpen(true);
+      }
+      toast.info(`Pick an activity to insert at Step #${insertIndex + 1}`);
+    },
+    [draft.isReadonly, studioLeftPanelOpen, toggleStudioLeftPanel],
+  );
+
+  const handleAddState = useCallback(
+    (options?: { isInitial?: boolean; isFinal?: boolean }) => {
+      if (draft.isReadonly) return;
+      const rootSmNodeId = draft.rootNodeId || `${draft.definitionId}:${draft.rootId || 'statemachine'}`;
+      const offset = draft.states.length * 42;
+      const pos = reactFlow.screenToFlowPosition({
+        x: window.innerWidth * 0.45 + (offset % 140),
+        y: window.innerHeight * 0.4 + (offset % 140),
+      });
+      const created = createStateMachineState(draft.states, rootSmNodeId, pos, options);
       setDraft((prev) => {
-        const res = cloneActivityInTree(prev.activities, nodeId, rootFcNodeId, descriptorsMap);
-        if (!res.cloned) return prev;
-        clonedId = res.cloned.id;
+        const nextStates = created.isInitial
+          ? prev.states.map((s) => ({ ...s, isInitial: false }))
+          : prev.states;
         return {
           ...prev,
-          activities: res.activities,
+          initialState: created.isInitial ? created.name : prev.initialState || created.name,
+          states: [...nextStates, created],
         };
       });
-      if (clonedId) {
-        setSelectedNodeId(clonedId);
-        setInspectorTab('activity');
-        toast.success('Activity cloned');
-      }
+      setSelectedNodeId(created.id);
+      setSelectedTransitionId(null);
+      setInspectorTab('activity');
     },
-    [draft.isReadonly, draft.rootNodeId, draft.definitionId, draft.rootId, descriptorsMap],
+    [draft.isReadonly, draft.rootNodeId, draft.definitionId, draft.rootId, draft.states, reactFlow],
+  );
+
+  const handleSetInitialState = useCallback(
+    (stateId: string) => {
+      if (draft.isReadonly) return;
+      setDraft((prev) => setInitialStateInDraft(prev, stateId));
+    },
+    [draft.isReadonly],
+  );
+
+  const handleToggleFinalState = useCallback(
+    (stateId: string) => {
+      if (draft.isReadonly) return;
+      setDraft((prev) => ({
+        ...prev,
+        states: prev.states.map((s) =>
+          s.id === stateId ? { ...s, isFinal: !Boolean(s.isFinal) } : s,
+        ),
+      }));
+    },
+    [draft.isReadonly],
+  );
+
+  const handleDeleteState = useCallback(
+    (stateId: string) => {
+      if (draft.isReadonly) return;
+      setDraft((prev) => {
+        const target = prev.states.find((s) => s.id === stateId);
+        if (!target) return prev;
+        const remainingStates = prev.states.filter((s) => s.id !== stateId);
+        const remainingTransitions = prev.transitions.filter(
+          (t) => t.from !== target.name && t.to !== target.name,
+        );
+        const nextInitial =
+          prev.initialState === target.name ? (remainingStates[0]?.name ?? '') : prev.initialState;
+        return {
+          ...prev,
+          initialState: nextInitial,
+          states: remainingStates.map((s) => ({
+            ...s,
+            isInitial: Boolean(nextInitial && s.name === nextInitial),
+          })),
+          transitions: remainingTransitions,
+        };
+      });
+      setSelectedNodeId((prev) => (prev === stateId ? null : prev));
+    },
+    [draft.isReadonly],
+  );
+
+  const handleRenameState = useCallback(
+    (stateId: string, nextName: string) => {
+      if (draft.isReadonly) return;
+      setDraft((prev) => renameStateInDraft(prev, stateId, nextName));
+    },
+    [draft.isReadonly],
+  );
+
+  const handleUpdateState = useCallback(
+    (nextState: ElsaStateMachineState) => {
+      if (draft.isReadonly) return;
+      setDraft((prev) => ({
+        ...prev,
+        states: prev.states.map((s) => (s.id === nextState.id ? nextState : s)),
+      }));
+    },
+    [draft.isReadonly],
+  );
+
+  const handleSelectTransition = useCallback((transitionId: string) => {
+    setSelectedTransitionId(transitionId);
+    setSelectedNodeId(null);
+    setInspectorTab('activity');
+  }, []);
+
+  const handleDeleteTransition = useCallback(
+    (transitionId: string) => {
+      if (draft.isReadonly) return;
+      setDraft((prev) => ({
+        ...prev,
+        transitions: prev.transitions.filter((t) => t.id !== transitionId),
+      }));
+      setSelectedTransitionId((prev) => (prev === transitionId ? null : prev));
+    },
+    [draft.isReadonly],
+  );
+
+  const handleAddTransitionBetweenStates = useCallback(
+    (fromStateName: string, toStateName: string) => {
+      if (draft.isReadonly) return;
+      const rootSmNodeId = draft.rootNodeId || `${draft.definitionId}:${draft.rootId || 'statemachine'}`;
+      const created = createStateTransition(
+        draft.transitions,
+        fromStateName,
+        toStateName,
+        rootSmNodeId,
+        true,
+      );
+      setDraft((prev) => ({
+        ...prev,
+        transitions: [...prev.transitions, created],
+      }));
+      setSelectedTransitionId(created.id);
+      setSelectedNodeId(null);
+      setInspectorTab('activity');
+    },
+    [draft.isReadonly, draft.rootNodeId, draft.definitionId, draft.rootId, draft.transitions],
+  );
+
+  const handleUpdateTransition = useCallback(
+    (nextTransition: ElsaStateMachineTransition) => {
+      if (draft.isReadonly) return;
+      setDraft((prev) => ({
+        ...prev,
+        transitions: prev.transitions.map((t) => (t.id === nextTransition.id ? nextTransition : t)),
+      }));
+    },
+    [draft.isReadonly],
+  );
+
+  const handleReorderTransition = useCallback(
+    (transitionId: string, direction: 'up' | 'down') => {
+      if (draft.isReadonly) return;
+      setDraft((prev) => ({
+        ...prev,
+        transitions: reorderTransitionFromState(prev.transitions, transitionId, direction),
+      }));
+    },
+    [draft.isReadonly],
   );
 
   const handleDeleteEdge = useCallback(
     (edgeId: string) => {
       setEdges((prevEdges) => {
         const targetEdge = prevEdges.find((e) => e.id === edgeId);
-        if (targetEdge) {
-          const sourcePort = targetEdge.sourceHandle || targetEdge.data?.sourcePort || 'Done';
-          const targetPort = targetEdge.targetHandle || targetEdge.data?.targetPort || 'In';
+        if (targetEdge && targetEdge.type !== 'elsaTransition') {
+          const data = targetEdge.data as { sourcePort?: string; targetPort?: string } | undefined;
+          const sourcePort = targetEdge.sourceHandle || data?.sourcePort || 'Done';
+          const targetPort = targetEdge.targetHandle || data?.targetPort || 'In';
           setDraft((prev) => {
             const res = deleteEdgeInTree(
               prev.activities,
@@ -828,7 +1111,7 @@ function WorkflowStudioCanvasInner({
     [setEdges, descriptorsMap],
   );
 
-  // Sync draft + descriptors -> React Flow nodes & edges (NEVER triggered by selectedNodeId!)
+  // Sync draft + descriptors -> React Flow nodes & edges (NEVER triggered by selectedNodeId or selectedTransitionId!)
   useEffect(() => {
     if (!isHydrated) return;
     const { nodes: mappedNodes, edges: mappedEdges } = draftStateToReactFlow(
@@ -842,17 +1125,31 @@ function WorkflowStudioCanvasInner({
         onCloneNode: handleCloneNode,
         onDeleteEdge: handleDeleteEdge,
         onResizeGroup: handleResizeGroup,
+        onMoveSequenceStep: handleMoveSequenceStep,
+        onInsertSequenceAfter: handleInsertSequenceAfter,
+        onSetInitialState: handleSetInitialState,
+        onToggleFinalState: handleToggleFinalState,
+        onCloneState: handleCloneNode,
+        onDeleteState: handleDeleteState,
+        onSelectTransition: handleSelectTransition,
+        onDeleteTransition: handleDeleteTransition,
       },
     );
 
-    const activeSelId = selectedNodeIdRef.current;
+    const activeSelNodeId = selectedNodeIdRef.current;
+    const activeSelEdgeId = selectedTransitionIdRef.current;
     setNodes(
       mappedNodes.map((n) => ({
         ...n,
-        selected: activeSelId ? n.id === activeSelId : false,
+        selected: activeSelNodeId ? n.id === activeSelNodeId : false,
       })),
     );
-    setEdges(mappedEdges);
+    setEdges(
+      mappedEdges.map((e) => ({
+        ...e,
+        selected: activeSelEdgeId ? e.id === activeSelEdgeId : false,
+      })),
+    );
   }, [
     isHydrated,
     draft,
@@ -863,6 +1160,13 @@ function WorkflowStudioCanvasInner({
     handleCloneNode,
     handleDeleteEdge,
     handleResizeGroup,
+    handleMoveSequenceStep,
+    handleInsertSequenceAfter,
+    handleSetInitialState,
+    handleToggleFinalState,
+    handleDeleteState,
+    handleSelectTransition,
+    handleDeleteTransition,
     setNodes,
     setEdges,
   ]);
@@ -881,6 +1185,19 @@ function WorkflowStudioCanvasInner({
     });
   }, [selectedNodeId, setNodes]);
 
+  useEffect(() => {
+    setEdges((prev) => {
+      let changed = false;
+      const next = prev.map((e) => {
+        const nextSelected = selectedTransitionId ? e.id === selectedTransitionId : false;
+        if (Boolean(e.selected) === nextSelected) return e;
+        changed = true;
+        return { ...e, selected: nextSelected };
+      });
+      return changed ? next : prev;
+    });
+  }, [selectedTransitionId, setEdges]);
+
   // Strictly one-shot fitView per explicit fitViewTick increment
   useEffect(() => {
     if (!isHydrated || !nodesInitialized || nodes.length === 0) return;
@@ -893,10 +1210,16 @@ function WorkflowStudioCanvasInner({
   const syncPositionsToDraft = useCallback(
     (allNodes: ElsaStudioNode[]) => {
       setDraft((prev) => {
-        const rootFcNodeId = prev.rootNodeId || `${prev.definitionId}:${prev.rootId || 'flowchart'}`;
+        const rootNodeId = prev.rootNodeId || `${prev.definitionId}:${prev.rootId || 'flowchart'}`;
+        if (prev.workflowKind === 'statemachine') {
+          return {
+            ...prev,
+            states: syncStateNodesToDraft(prev.states, allNodes, rootNodeId),
+          };
+        }
         return {
           ...prev,
-          activities: syncFlowNodesToTree(prev.activities, allNodes, rootFcNodeId, descriptorsMap),
+          activities: syncFlowNodesToTree(prev.activities, allNodes, rootNodeId, descriptorsMap),
         };
       });
     },
@@ -906,6 +1229,17 @@ function WorkflowStudioCanvasInner({
   const handleConnect = useCallback(
     (connection: Connection) => {
       if (!connection.source || !connection.target || draft.isReadonly) return;
+
+      if (draft.workflowKind === 'sequence') return;
+
+      if (draft.workflowKind === 'statemachine') {
+        const fromState = draft.states.find((s) => s.id === connection.source);
+        const toState = draft.states.find((s) => s.id === connection.target);
+        if (!fromState || !toState) return;
+        handleAddTransitionBetweenStates(fromState.name, toState.name);
+        return;
+      }
+
       const sourcePort = connection.sourceHandle || 'Done';
       const targetPort = connection.targetHandle || 'In';
 
@@ -954,7 +1288,17 @@ function WorkflowStudioCanvasInner({
         ),
       );
     },
-    [draft.isReadonly, draft.activities, draft.connections, descriptorsMap, handleDeleteEdge, setEdges],
+    [
+      draft.isReadonly,
+      draft.workflowKind,
+      draft.states,
+      draft.activities,
+      draft.connections,
+      descriptorsMap,
+      handleAddTransitionBetweenStates,
+      handleDeleteEdge,
+      setEdges,
+    ],
   );
 
   const addActivityToCanvas = useCallback(
@@ -962,32 +1306,131 @@ function WorkflowStudioCanvasInner({
       descriptor: ActivityDescriptor,
       position: { x: number; y: number },
       targetContainer?: { containerActivityId: string; slotKey?: string; localPosition: { x: number; y: number } } | null,
+      sequenceIdx?: number,
     ) => {
       if (draft.isReadonly) return;
-      const rootFcNodeId = draft.rootNodeId || `${draft.definitionId}:${draft.rootId || 'flowchart'}`;
-      let createdId: string | null = null;
-      setDraft((prev) => {
-        const res = addActivityToTree(
-          prev.activities,
-          descriptor,
-          targetContainer ? targetContainer.localPosition : position,
-          rootFcNodeId,
-          targetContainer?.containerActivityId,
-          targetContainer?.slotKey,
-          descriptorsMap,
-        );
-        createdId = res.created.id;
-        return {
-          ...prev,
-          activities: res.activities,
-        };
-      });
-      if (createdId) {
-        setSelectedNodeId(createdId);
-        setInspectorTab('activity');
+      const rootNodeId = draft.rootNodeId || `${draft.definitionId}:${draft.rootId || 'flowchart'}`;
+
+      if (draft.workflowKind === 'statemachine') {
+        const selState = selectedNodeIdRef.current
+          ? draft.states.find((s) => s.id === selectedNodeIdRef.current)
+          : null;
+        if (selState) {
+          const newAct = createActivityFromDescriptor(
+            descriptor,
+            selState.nodeId,
+            { x: 0, y: 0 },
+            [],
+          );
+          const targetSlot = !selState.entry ? 'entry' : !selState.exit ? 'exit' : null;
+          if (targetSlot) {
+            setDraft((prev) => ({
+              ...prev,
+              states: prev.states.map((s) =>
+                s.id === selState.id ? { ...s, [targetSlot]: newAct } : s,
+              ),
+            }));
+            toast.success(`Attached as ${targetSlot.toUpperCase()} activity on "${selState.name}"`);
+            setInspectorTab('activity');
+            return;
+          }
+        }
+
+        const selTr = selectedTransitionIdRef.current
+          ? draft.transitions.find((t) => t.id === selectedTransitionIdRef.current)
+          : null;
+        if (selTr) {
+          const newAct = createActivityFromDescriptor(
+            descriptor,
+            `${rootNodeId}:${selTr.id}`,
+            { x: 0, y: 0 },
+            [],
+          );
+          const targetSlot =
+            descriptor.kind === 'Trigger' && !selTr.trigger
+              ? 'trigger'
+              : !selTr.action
+                ? 'action'
+                : !selTr.trigger
+                  ? 'trigger'
+                  : null;
+          if (targetSlot) {
+            setDraft((prev) => ({
+              ...prev,
+              transitions: prev.transitions.map((t) =>
+                t.id === selTr.id ? { ...t, [targetSlot]: newAct } : t,
+              ),
+            }));
+            toast.success(
+              `Attached as ${targetSlot.toUpperCase()} on transition "${selTr.displayName || selTr.name || selTr.to}"`,
+            );
+            setInspectorTab('activity');
+            return;
+          }
+        }
+
+        toast.info('Select an empty State or Transition slot', {
+          description:
+            'In State Machine mode, add State nodes from the top of the palette or select a State/Transition to configure its Entry, Exit, Trigger, or Action activity.',
+        });
+        return;
       }
+
+      if (draft.workflowKind === 'sequence') {
+        if (targetContainer) {
+          const res = addActivityToTree(
+            draft.activities,
+            descriptor,
+            targetContainer.localPosition,
+            rootNodeId,
+            targetContainer.containerActivityId,
+            targetContainer.slotKey,
+            descriptorsMap,
+          );
+          const laidOut = computeSequencePositions(res.activities, descriptorsMap);
+          setDraft((prev) => ({ ...prev, activities: laidOut }));
+          setSelectedNodeId(res.created.id);
+          setSelectedTransitionId(null);
+          setSequenceInsertIndex(null);
+          setInspectorTab('activity');
+          return;
+        }
+        const idx = sequenceIdx ?? draft.activities.length;
+        const res = insertSequenceStep(draft.activities, descriptor, idx, rootNodeId, descriptorsMap);
+        setDraft((prev) => ({ ...prev, activities: res.activities }));
+        setSelectedNodeId(res.created.id);
+        setSelectedTransitionId(null);
+        setSequenceInsertIndex(null);
+        setInspectorTab('activity');
+        return;
+      }
+
+      const res = addActivityToTree(
+        draft.activities,
+        descriptor,
+        targetContainer ? targetContainer.localPosition : position,
+        rootNodeId,
+        targetContainer?.containerActivityId,
+        targetContainer?.slotKey,
+        descriptorsMap,
+      );
+      setDraft((prev) => ({ ...prev, activities: res.activities }));
+      setSelectedNodeId(res.created.id);
+      setSelectedTransitionId(null);
+      setSequenceInsertIndex(null);
+      setInspectorTab('activity');
     },
-    [draft.isReadonly, draft.rootNodeId, draft.definitionId, draft.rootId, descriptorsMap],
+    [
+      draft.isReadonly,
+      draft.workflowKind,
+      draft.rootNodeId,
+      draft.definitionId,
+      draft.rootId,
+      draft.states,
+      draft.transitions,
+      draft.activities,
+      descriptorsMap,
+    ],
   );
 
   const handleAddFromPalette = useCallback(
@@ -1003,15 +1446,30 @@ function WorkflowStudioCanvasInner({
             }
           : null;
 
-      const offset = flattenActivities(draft.activities, descriptorsMap).length * 32;
+      const offset = collectAllWorkflowActivities(draft, descriptorsMap).length * 32;
       const center = reactFlow.screenToFlowPosition({
         x: window.innerWidth * 0.45 + (offset % 120),
         y: window.innerHeight * 0.4 + (offset % 120),
       });
-      addActivityToCanvas(descriptor, center, selectedGroupTarget);
+      addActivityToCanvas(
+        descriptor,
+        center,
+        selectedGroupTarget,
+        draft.workflowKind === 'sequence'
+          ? (sequenceInsertIndex ?? draft.activities.length)
+          : undefined,
+      );
       setMobilePaletteOpen(false);
     },
-    [addActivityToCanvas, draft.activities, descriptorsMap, nodes, reactFlow, selectedNodeId],
+    [
+      addActivityToCanvas,
+      draft,
+      descriptorsMap,
+      nodes,
+      reactFlow,
+      selectedNodeId,
+      sequenceInsertIndex,
+    ],
   );
 
   const handleDropOnCanvas = useCallback(
@@ -1026,16 +1484,58 @@ function WorkflowStudioCanvasInner({
         y: event.clientY,
       });
       const containerTarget = findDeepestGroupAtPosition(flowPos, nodes);
-      addActivityToCanvas(descriptor, flowPos, containerTarget);
+
+      let sequenceIdx: number | undefined;
+      if (draft.workflowKind === 'sequence' && !containerTarget) {
+        const topNodes = nodes
+          .filter((n) => !n.parentId)
+          .sort((a, b) => a.position.y - b.position.y);
+        const foundIdx = topNodes.findIndex((n) => {
+          const h = n.measured?.height ?? n.height ?? 120;
+          return flowPos.y < n.position.y + h / 2;
+        });
+        sequenceIdx = foundIdx === -1 ? topNodes.length : foundIdx;
+      }
+
+      addActivityToCanvas(descriptor, flowPos, containerTarget, sequenceIdx);
     },
-    [addActivityToCanvas, descriptorsMap, nodes, reactFlow],
+    [addActivityToCanvas, descriptorsMap, nodes, reactFlow, draft.workflowKind],
   );
 
   const handleAutoLayout = useCallback(() => {
-    setDraft((prev) => ({
-      ...prev,
-      activities: computeNestedAutoLayout(prev.activities, prev.connections, descriptorsMap),
-    }));
+    setDraft((prev) => {
+      if (prev.workflowKind === 'statemachine') {
+        const positions = computeStateMachinePositions(
+          prev.states,
+          prev.transitions,
+          prev.initialState,
+        );
+        return {
+          ...prev,
+          states: prev.states.map((st) => {
+            const pos = positions.get(st.id);
+            if (!pos) return st;
+            return {
+              ...st,
+              metadata: {
+                ...st.metadata,
+                designer: { ...st.metadata?.designer, position: pos },
+              },
+            };
+          }),
+        };
+      }
+      if (prev.workflowKind === 'sequence') {
+        return {
+          ...prev,
+          activities: computeSequencePositions(prev.activities, descriptorsMap),
+        };
+      }
+      return {
+        ...prev,
+        activities: computeNestedAutoLayout(prev.activities, prev.connections, descriptorsMap),
+      };
+    });
     setFitViewTick((t) => t + 1);
   }, [descriptorsMap]);
 
@@ -1225,9 +1725,12 @@ function WorkflowStudioCanvasInner({
       const parsed = JSON.parse(jsonEditorText) as LinkedWorkflowDefinitionModel;
       const nextDraft = modelToDraftState(parsed, draft.labelIds);
       setDraft(nextDraft);
+      setSelectedNodeId(null);
+      setSelectedTransitionId(null);
+      setSequenceInsertIndex(null);
       setFitViewTick((t) => t + 1);
       setJsonModalOpen(false);
-      toast.success('Flowchart updated from JSON');
+      toast.success(`${getWorkflowKindMeta(nextDraft.workflowKind).label} updated from JSON`);
     } catch {
       setJsonError('Invalid JSON payload.');
     }
@@ -1263,7 +1766,7 @@ function WorkflowStudioCanvasInner({
     await saveWorkflowLocalDraft(scope, updatedRecord);
     void queryClient.invalidateQueries({ queryKey: workflowLocalDraftsQueryKey(scope) });
     setBaselineDraft(serverConflict.serverDraft);
-    setDraft(serverConflict.localRecord.draft);
+    setDraft(ensureDraftState(serverConflict.localRecord.draft));
     setLocalDraftStatus('restored');
     setFitViewTick((t) => t + 1);
     setServerConflict(null);
@@ -1322,24 +1825,336 @@ function WorkflowStudioCanvasInner({
   };
 
   const allActivities = useMemo(
-    () => flattenActivities(draft.activities, descriptorsMap),
-    [draft.activities, descriptorsMap],
+    () => collectAllWorkflowActivities(draft, descriptorsMap),
+    [draft, descriptorsMap],
   );
 
   const selectedActivity = useMemo(
-    () => (selectedNodeId ? findActivityInTree(draft.activities, selectedNodeId, descriptorsMap) : null),
-    [draft.activities, selectedNodeId, descriptorsMap],
+    () =>
+      draft.workflowKind !== 'statemachine' && selectedNodeId
+        ? findActivityInTree(draft.activities, selectedNodeId, descriptorsMap)
+        : null,
+    [draft.workflowKind, draft.activities, selectedNodeId, descriptorsMap],
   );
+
+  const selectedState = useMemo(
+    () =>
+      draft.workflowKind === 'statemachine' && selectedNodeId
+        ? (draft.states.find((s) => s.id === selectedNodeId) ?? null)
+        : null,
+    [draft.workflowKind, draft.states, selectedNodeId],
+  );
+
+  const selectedTransition = useMemo(
+    () =>
+      draft.workflowKind === 'statemachine' && selectedTransitionId
+        ? (draft.transitions.find((t) => t.id === selectedTransitionId) ?? null)
+        : null,
+    [draft.workflowKind, draft.transitions, selectedTransitionId],
+  );
+
+  const selectedStateOutboundTransitions = useMemo(() => {
+    if (!selectedState) return [];
+    return draft.transitions.filter((t) => t.from === selectedState.name);
+  }, [draft.transitions, selectedState]);
+
+  const selectedTransitionSiblings = useMemo(() => {
+    if (!selectedTransition) return { index: 0, count: 1 };
+    const siblings = draft.transitions.filter((t) => t.from === selectedTransition.from);
+    const idx = siblings.findIndex((t) => t.id === selectedTransition.id);
+    return { index: Math.max(0, idx), count: Math.max(1, siblings.length) };
+  }, [draft.transitions, selectedTransition]);
 
   const handleVariablesChange = useCallback(
     (nextVariables: WorkflowStudioDraftState['variables']) => {
-      setDraft((prev) => ({
-        ...prev,
-        variables: nextVariables,
-        activities: syncActivitiesVariableRefs(prev.activities, nextVariables, descriptorsMap),
-      }));
+      setDraft((prev) => syncDraftVariableRefs(prev, nextVariables, descriptorsMap));
     },
     [descriptorsMap],
+  );
+
+  const handleDirectNewWorkflowConfirm = async ({
+    name,
+    description,
+    workflowKind,
+  }: {
+    name: string;
+    description: string;
+    workflowKind: ElsaWorkflowKind;
+  }) => {
+    const fresh = createEmptyDraftState('new', { workflowKind, name, description });
+    const base = createEmptyDraftState('new', { workflowKind });
+    setBaselineDraft(base);
+    setDraft(fresh);
+    setSelectedNodeId(null);
+    setSelectedTransitionId(null);
+    setSequenceInsertIndex(null);
+    setNewWorkflowPromptOpen(false);
+    setFitViewTick((t) => t + 1);
+    await saveWorkflowLocalDraft(scope, {
+      draftKey: 'new',
+      workflowKey: 'new',
+      definitionId: fresh.definitionId,
+      name: fresh.name,
+      workflowKind,
+      baseVersion: 1,
+      baseVersionId: '',
+      baseUpdatedAt: null,
+      acknowledgedServerVersionId: null,
+      savedAt: new Date().toISOString(),
+      nodeCount: workflowKind === 'statemachine' ? fresh.states.length : fresh.activities.length,
+      draft: fresh,
+    });
+    setLocalDraftStatus('saved');
+    void queryClient.invalidateQueries({ queryKey: workflowLocalDraftsQueryKey(scope) });
+  };
+
+  const kindMeta = getWorkflowKindMeta(draft.workflowKind ?? 'flowchart');
+  const KindIcon =
+    draft.workflowKind === 'sequence'
+      ? ListOrdered
+      : draft.workflowKind === 'statemachine'
+        ? CircleDot
+        : GitBranch;
+
+  const paletteHeaderSlot = useMemo(() => {
+    if (draft.workflowKind === 'statemachine') {
+      return (
+        <div className="space-y-2">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] font-semibold text-foreground">State Machine Nodes</span>
+            <Badge variant="outline" className="px-1.5 py-0 font-mono text-[9px] tabular">
+              {draft.states.length} states
+            </Badge>
+          </div>
+          <div className="grid grid-cols-2 gap-1.5">
+            <Button
+              type="button"
+              size="sm"
+              disabled={draft.isReadonly}
+              onClick={() => handleAddState()}
+              className="h-8 text-[11px]"
+            >
+              <Plus className="size-3.5" />
+              Add State
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              disabled={draft.isReadonly}
+              onClick={() => handleAddState({ isFinal: true })}
+              className="h-8 text-[11px]"
+            >
+              <Flag className="size-3.5 text-warning" />
+              Final State
+            </Button>
+          </div>
+          <p className="text-[10px] leading-snug text-muted-foreground">
+            {selectedState
+              ? `Clicking an activity below attaches to ${selectedState.name}'s Entry/Exit.`
+              : selectedTransition
+                ? 'Clicking an activity below attaches to the selected transition Trigger/Action.'
+                : 'Select a State or Transition to attach activities below, or drag handles between states.'}
+          </p>
+        </div>
+      );
+    }
+
+    if (draft.workflowKind === 'sequence') {
+      return (
+        <div className="space-y-1.5">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] font-semibold text-foreground">
+              {sequenceInsertIndex !== null
+                ? `Inserting at Step #${sequenceInsertIndex + 1}`
+                : `Append as Step #${draft.activities.length + 1}`}
+            </span>
+            {sequenceInsertIndex !== null ? (
+              <button
+                type="button"
+                onClick={() => setSequenceInsertIndex(null)}
+                className="inline-flex items-center gap-0.5 text-[10px] text-primary hover:underline"
+              >
+                <X className="size-3" />
+                Reset
+              </button>
+            ) : null}
+          </div>
+          <p className="text-[10px] leading-snug text-muted-foreground">
+            Click + or drag any activity onto the pipeline to insert in execution order.
+          </p>
+        </div>
+      );
+    }
+
+    return null;
+  }, [
+    draft.workflowKind,
+    draft.states.length,
+    draft.activities.length,
+    draft.isReadonly,
+    handleAddState,
+    selectedState,
+    selectedTransition,
+    sequenceInsertIndex,
+  ]);
+
+  const inspectorActivityTabTitle =
+    draft.workflowKind === 'statemachine'
+      ? selectedTransition
+        ? 'Transition'
+        : 'State'
+      : draft.workflowKind === 'sequence'
+        ? 'Step'
+        : 'Activity';
+
+  const renderInspectorTabs = (headerPaddingClass = '') => (
+    <Tabs
+      value={inspectorTab}
+      onValueChange={(v) => setInspectorTab(v as typeof inspectorTab)}
+      className={`flex h-full min-h-0 flex-1 flex-col overflow-hidden ${headerPaddingClass}`}
+    >
+      <div className="shrink-0 border-b border-border/70 px-3 pt-2.5 pb-2">
+        <TabsList className="grid w-full grid-cols-3">
+          <TabsTrigger value="activity" className="text-[11px]">
+            {inspectorActivityTabTitle}
+          </TabsTrigger>
+          <TabsTrigger value="variables" className="text-[11px]">
+            Variables ({draft.variables.length})
+          </TabsTrigger>
+          <TabsTrigger value="settings" className="text-[11px]">
+            Settings
+          </TabsTrigger>
+        </TabsList>
+      </div>
+
+      <TabsContent
+        value="activity"
+        className="mt-0 flex min-h-0 flex-1 flex-col overflow-hidden data-[state=inactive]:hidden"
+      >
+        {draft.workflowKind === 'statemachine' ? (
+          selectedTransition ? (
+            <TransitionPropertyForm
+              transition={selectedTransition}
+              rootNodeId={draft.rootNodeId}
+              allStates={draft.states}
+              siblingIndex={selectedTransitionSiblings.index}
+              siblingCount={selectedTransitionSiblings.count}
+              descriptors={descriptors}
+              descriptorsMap={descriptorsMap}
+              variables={draft.variables}
+              expressionDescriptors={expressionDescriptorsQuery.data?.items ?? []}
+              commitStrategies={actCommitStrategiesQuery.data?.items ?? []}
+              logPersistenceStrategies={logPersistenceQuery.data?.items ?? []}
+              readOnly={draft.isReadonly}
+              onUpdateTransition={handleUpdateTransition}
+              onReorderTransition={handleReorderTransition}
+              onDeleteTransition={handleDeleteTransition}
+              onSelectState={(stateId) => {
+                setSelectedNodeId(stateId);
+                setSelectedTransitionId(null);
+              }}
+            />
+          ) : selectedState ? (
+            <StatePropertyForm
+              state={selectedState}
+              isInitial={
+                draft.initialState
+                  ? selectedState.name === draft.initialState
+                  : Boolean(selectedState.isInitial)
+              }
+              allStates={draft.states}
+              outboundTransitions={selectedStateOutboundTransitions}
+              descriptors={descriptors}
+              descriptorsMap={descriptorsMap}
+              variables={draft.variables}
+              expressionDescriptors={expressionDescriptorsQuery.data?.items ?? []}
+              commitStrategies={actCommitStrategiesQuery.data?.items ?? []}
+              logPersistenceStrategies={logPersistenceQuery.data?.items ?? []}
+              readOnly={draft.isReadonly}
+              onRenameState={handleRenameState}
+              onUpdateState={handleUpdateState}
+              onSetInitial={handleSetInitialState}
+              onCloneState={handleCloneNode}
+              onDeleteState={handleDeleteState}
+              onAddTransition={handleAddTransitionBetweenStates}
+              onSelectTransition={handleSelectTransition}
+              onReorderTransition={handleReorderTransition}
+              onDeleteTransition={handleDeleteTransition}
+            />
+          ) : (
+            <div className="flex flex-1 flex-col items-center justify-center p-6 text-center">
+              <CircleDot className="mb-2 size-6 text-muted-foreground/70" />
+              <p className="text-xs font-medium text-foreground">No state or transition selected</p>
+              <p className="mt-1 text-[11px] text-muted-foreground">
+                Click a State node to configure its Entry/Exit activities, or click a Transition pill
+                to configure its Trigger, Guard Condition, and Action.
+              </p>
+            </div>
+          )
+        ) : selectedActivity ? (
+          <ActivityPropertyForm
+            activity={selectedActivity}
+            descriptor={descriptorsMap.get(selectedActivity.type)}
+            variables={draft.variables}
+            expressionDescriptors={expressionDescriptorsQuery.data?.items ?? []}
+            commitStrategies={actCommitStrategiesQuery.data?.items ?? []}
+            logPersistenceStrategies={logPersistenceQuery.data?.items ?? []}
+            readOnly={draft.isReadonly}
+            onChange={updateSelectedActivity}
+            onClone={() => handleCloneNode(selectedActivity.id)}
+          />
+        ) : (
+          <div className="flex flex-1 flex-col items-center justify-center p-6 text-center">
+            <p className="text-xs font-medium text-foreground">
+              {draft.workflowKind === 'sequence' ? 'No step selected' : 'No activity selected'}
+            </p>
+            <p className="mt-1 text-[11px] text-muted-foreground">
+              Click any node or container on the canvas to configure its properties, expression syntax,
+              and variable bindings.
+            </p>
+          </div>
+        )}
+      </TabsContent>
+
+      <TabsContent
+        value="variables"
+        className="mt-0 flex min-h-0 flex-1 flex-col overflow-hidden data-[state=inactive]:hidden"
+      >
+        <WorkflowVariablesPanel
+          variables={draft.variables}
+          activities={draft.activities}
+          allWorkflowActivities={allActivities}
+          variableTypes={variableTypesQuery.data?.items ?? []}
+          storageDrivers={storageDriversQuery.data?.items ?? []}
+          readOnly={draft.isReadonly}
+          onChange={handleVariablesChange}
+        />
+      </TabsContent>
+
+      <TabsContent
+        value="settings"
+        className="mt-0 flex min-h-0 flex-1 flex-col overflow-hidden data-[state=inactive]:hidden"
+      >
+        <WorkflowSettingsPanel
+          draft={draft}
+          activationStrategies={activationStrategiesQuery.data?.items ?? []}
+          incidentStrategies={incidentStrategiesQuery.data?.items ?? []}
+          commitStrategies={wfCommitStrategiesQuery.data?.items ?? []}
+          allLabels={labelsListQuery.data?.items ?? []}
+          versions={sortedVersions}
+          readOnly={draft.isReadonly}
+          onUpdateDraft={(patch) => setDraft((prev) => ({ ...prev, ...patch }))}
+          onSelectVersion={switchVersion}
+          onRevertVersion={(version) =>
+            revertMut.mutate({ definitionId: draft.definitionId, version })
+          }
+          onDeleteVersion={(version) => setDeleteVersionTarget(version)}
+          isReverting={revertMut.isPending}
+          isDeletingVersion={deleteVersionMut.isPending}
+        />
+      </TabsContent>
+    </Tabs>
   );
 
   const localDrafts = localDraftsQuery.data ?? EMPTY_LOCAL_DRAFTS;
@@ -1454,6 +2269,15 @@ function WorkflowStudioCanvasInner({
             onChange={(e) => setDraft((prev) => ({ ...prev, name: e.target.value }))}
             className="h-8 w-36 border-transparent bg-transparent px-2 text-sm font-semibold hover:border-border focus:border-ring sm:w-56"
           />
+
+          <Badge
+            variant="outline"
+            className="gap-1 bg-muted/40 px-2 py-0.5 text-[10px]"
+            title={`Root Type: ${kindMeta.rootType}`}
+          >
+            <KindIcon className="size-3 text-primary" />
+            {kindMeta.label}
+          </Badge>
 
           {/* Version Switcher */}
           {!isNew && sortedVersions.length > 0 ? (
@@ -1572,6 +2396,11 @@ function WorkflowStudioCanvasInner({
                               <span className="truncate text-xs font-medium text-foreground">
                                 {item.name}
                               </span>
+                              <Badge variant="outline" className="px-1 py-0 text-[9px]">
+                                {getWorkflowKindMeta(
+                                  item.workflowKind ?? item.draft?.workflowKind ?? 'flowchart',
+                                ).shortLabel}
+                              </Badge>
                               {isCurrent ? (
                                 <Badge variant="info" className="px-1 py-0 text-[9px]">
                                   Open
@@ -1580,7 +2409,10 @@ function WorkflowStudioCanvasInner({
                             </div>
                             <p className="truncate font-mono text-[10px] text-muted-foreground">
                               {item.workflowKey === 'new' ? 'New workflow' : item.workflowKey} ·{' '}
-                              {item.nodeCount} nodes
+                              {item.nodeCount}{' '}
+                              {(item.workflowKind ?? item.draft?.workflowKind) === 'statemachine'
+                                ? 'states'
+                                : 'nodes'}
                             </p>
                           </div>
                         </button>
@@ -1791,6 +2623,7 @@ function WorkflowStudioCanvasInner({
             descriptors={descriptors}
             isLoading={descriptorsQuery.isLoading}
             onAddActivity={handleAddFromPalette}
+            headerSlot={paletteHeaderSlot}
             className="hidden lg:flex"
           />
         ) : null}
@@ -1831,22 +2664,123 @@ function WorkflowStudioCanvasInner({
             </Button>
           ) : null}
 
-          <ReactFlow<ElsaStudioNode, Edge<ElsaFlowEdgeData>>
+          {/* Mode-specific top floating action bar for Sequence & State Machine */}
+          {draft.workflowKind === 'sequence' && !draft.isReadonly ? (
+            <div className="pointer-events-none absolute inset-x-0 top-3 z-10 flex justify-center px-3">
+              <div className="pointer-events-auto flex flex-wrap items-center gap-1.5 rounded-xl border border-border/80 bg-card/92 px-2.5 py-1.5 shadow-soft backdrop-blur">
+                <Badge variant="outline" className="font-mono text-[10px] tabular">
+                  {draft.activities.length} {draft.activities.length === 1 ? 'step' : 'steps'}
+                </Badge>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant={sequenceInsertIndex === 0 ? 'default' : 'outline'}
+                  className="h-7 px-2 text-[11px]"
+                  onClick={() => handleInsertSequenceAfter(0)}
+                >
+                  <Plus className="size-3" />
+                  Prepend Step
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant={
+                    sequenceInsertIndex === draft.activities.length ? 'default' : 'outline'
+                  }
+                  className="h-7 px-2 text-[11px]"
+                  onClick={() => handleInsertSequenceAfter(draft.activities.length)}
+                >
+                  <Plus className="size-3" />
+                  Append Step
+                </Button>
+                {sequenceInsertIndex !== null ? (
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="ghost"
+                    className="h-7 px-2 text-[11px] text-primary"
+                    onClick={() => setSequenceInsertIndex(null)}
+                  >
+                    Inserting #{sequenceInsertIndex + 1} <X className="ml-1 size-3" />
+                  </Button>
+                ) : null}
+              </div>
+            </div>
+          ) : draft.workflowKind === 'statemachine' && !draft.isReadonly ? (
+            <div className="pointer-events-none absolute inset-x-0 top-3 z-10 flex justify-center px-3">
+              <div className="pointer-events-auto flex flex-wrap items-center gap-1.5 rounded-xl border border-border/80 bg-card/92 px-2.5 py-1.5 shadow-soft backdrop-blur">
+                <Badge variant="outline" className="font-mono text-[10px] tabular">
+                  {draft.states.length} states · {draft.transitions.length} transitions
+                </Badge>
+                <Button
+                  type="button"
+                  size="sm"
+                  className="h-7 px-2.5 text-[11px]"
+                  onClick={() => handleAddState()}
+                >
+                  <Plus className="size-3" />
+                  Add State
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  className="h-7 px-2.5 text-[11px]"
+                  onClick={() => handleAddState({ isFinal: true })}
+                >
+                  <Flag className="size-3 text-warning" />
+                  Final State
+                </Button>
+              </div>
+            </div>
+          ) : null}
+
+          <ReactFlow<ElsaStudioNode, ElsaStudioEdge>
             nodes={nodes}
             edges={edges}
             nodeTypes={NODE_TYPES}
             edgeTypes={EDGE_TYPES}
             onNodesChange={onNodesChange}
             onEdgesChange={onEdgesChange}
+            nodesConnectable={!draft.isReadonly && draft.workflowKind !== 'sequence'}
             onNodeDragStop={(_e, _n, allNodes) => syncPositionsToDraft(allNodes)}
             onConnect={handleConnect}
+            onNodesDelete={(deletedNodes) => {
+              if (draft.isReadonly) return;
+              for (const n of deletedNodes) {
+                if (draft.workflowKind === 'statemachine') {
+                  handleDeleteState(n.id);
+                } else {
+                  handleDeleteNode(n.id);
+                }
+              }
+            }}
+            onEdgesDelete={(deletedEdges) => {
+              if (draft.isReadonly || draft.workflowKind === 'sequence') return;
+              for (const e of deletedEdges) {
+                if (e.type === 'elsaTransition') {
+                  handleDeleteTransition(e.id);
+                } else {
+                  handleDeleteEdge(e.id);
+                }
+              }
+            }}
             onNodeClick={(_event, node) => {
               const gData = node.type === 'labeledGroup' ? (node.data as ElsaGroupNodeData) : null;
               const targetId = gData?.isSlot && gData.ownerActivityId ? gData.ownerActivityId : node.id;
               setSelectedNodeId(targetId);
+              setSelectedTransitionId(null);
               setInspectorTab('activity');
             }}
-            onPaneClick={() => setSelectedNodeId(null)}
+            onEdgeClick={(_event, edge) => {
+              if (edge.type === 'elsaTransition') {
+                handleSelectTransition(edge.id);
+              }
+            }}
+            onPaneClick={() => {
+              setSelectedNodeId(null);
+              setSelectedTransitionId(null);
+            }}
             elevateNodesOnSelect={false}
             minZoom={0.15}
             maxZoom={2}
@@ -1859,97 +2793,18 @@ function WorkflowStudioCanvasInner({
           </ReactFlow>
 
           <div className="pointer-events-none absolute bottom-3 left-14 hidden rounded-lg border border-border/70 bg-card/85 px-2.5 py-1 text-[10px] text-muted-foreground backdrop-blur sm:block">
-            Drag activities onto canvas or inside containers · Ctrl+D clones selected ·{' '}
-            {allActivities.length} nodes · {edges.length} edges
+            {draft.workflowKind === 'statemachine'
+              ? `Drag from a state's right handle to create a transition · Click transition pills to configure triggers & guards · ${draft.states.length} states · ${draft.transitions.length} transitions`
+              : draft.workflowKind === 'sequence'
+                ? `Top-to-bottom sequential pipeline · Use ↑/↓ or + to reorder & insert steps · ${draft.activities.length} steps`
+                : `Drag activities onto canvas or inside containers · Ctrl+D clones selected · ${allActivities.length} nodes · ${edges.length} edges`}
           </div>
         </div>
 
         {/* Right: 3-Tab Studio Inspector (Desktop) */}
         {studioRightPanelOpen ? (
           <aside className="hidden h-full min-h-0 flex-col overflow-hidden border-l border-border bg-card lg:flex">
-            <Tabs
-              value={inspectorTab}
-              onValueChange={(v) => setInspectorTab(v as typeof inspectorTab)}
-              className="flex h-full min-h-0 flex-col overflow-hidden"
-            >
-              <div className="shrink-0 border-b border-border/70 px-3 pt-2.5 pb-2">
-                <TabsList className="grid w-full grid-cols-3">
-                  <TabsTrigger value="activity" className="text-[11px]">
-                    Activity
-                  </TabsTrigger>
-                  <TabsTrigger value="variables" className="text-[11px]">
-                    Variables ({draft.variables.length})
-                  </TabsTrigger>
-                  <TabsTrigger value="settings" className="text-[11px]">
-                    Settings
-                  </TabsTrigger>
-                </TabsList>
-              </div>
-
-              <TabsContent
-                value="activity"
-                className="mt-0 flex min-h-0 flex-1 flex-col overflow-hidden data-[state=inactive]:hidden"
-              >
-                {selectedActivity ? (
-                  <ActivityPropertyForm
-                    activity={selectedActivity}
-                    descriptor={descriptorsMap.get(selectedActivity.type)}
-                    variables={draft.variables}
-                    expressionDescriptors={expressionDescriptorsQuery.data?.items ?? []}
-                    commitStrategies={actCommitStrategiesQuery.data?.items ?? []}
-                    logPersistenceStrategies={logPersistenceQuery.data?.items ?? []}
-                    readOnly={draft.isReadonly}
-                    onChange={updateSelectedActivity}
-                    onClone={() => handleCloneNode(selectedActivity.id)}
-                  />
-                ) : (
-                  <div className="flex flex-1 flex-col items-center justify-center p-6 text-center">
-                    <p className="text-xs font-medium text-foreground">No activity selected</p>
-                    <p className="mt-1 text-[11px] text-muted-foreground">
-                      Click any node or container on the canvas to configure its properties,
-                      expression syntax, and variable bindings.
-                    </p>
-                  </div>
-                )}
-              </TabsContent>
-
-              <TabsContent
-                value="variables"
-                className="mt-0 flex min-h-0 flex-1 flex-col overflow-hidden data-[state=inactive]:hidden"
-              >
-                <WorkflowVariablesPanel
-                  variables={draft.variables}
-                  activities={draft.activities}
-                  variableTypes={variableTypesQuery.data?.items ?? []}
-                  storageDrivers={storageDriversQuery.data?.items ?? []}
-                  readOnly={draft.isReadonly}
-                  onChange={handleVariablesChange}
-                />
-              </TabsContent>
-
-              <TabsContent
-                value="settings"
-                className="mt-0 flex min-h-0 flex-1 flex-col overflow-hidden data-[state=inactive]:hidden"
-              >
-                <WorkflowSettingsPanel
-                  draft={draft}
-                  activationStrategies={activationStrategiesQuery.data?.items ?? []}
-                  incidentStrategies={incidentStrategiesQuery.data?.items ?? []}
-                  commitStrategies={wfCommitStrategiesQuery.data?.items ?? []}
-                  allLabels={labelsListQuery.data?.items ?? []}
-                  versions={sortedVersions}
-                  readOnly={draft.isReadonly}
-                  onUpdateDraft={(patch) => setDraft((prev) => ({ ...prev, ...patch }))}
-                  onSelectVersion={switchVersion}
-                  onRevertVersion={(version) =>
-                    revertMut.mutate({ definitionId: draft.definitionId, version })
-                  }
-                  onDeleteVersion={(version) => setDeleteVersionTarget(version)}
-                  isReverting={revertMut.isPending}
-                  isDeletingVersion={deleteVersionMut.isPending}
-                />
-              </TabsContent>
-            </Tabs>
+            {renderInspectorTabs()}
           </aside>
         ) : null}
       </div>
@@ -1964,6 +2819,7 @@ function WorkflowStudioCanvasInner({
             descriptors={descriptors}
             isLoading={descriptorsQuery.isLoading}
             onAddActivity={handleAddFromPalette}
+            headerSlot={paletteHeaderSlot}
             className="min-h-0 flex-1 border-r-0"
           />
         </SheetContent>
@@ -1975,82 +2831,7 @@ function WorkflowStudioCanvasInner({
           <SheetHeader className="sr-only">
             <SheetTitle>Studio Inspector</SheetTitle>
           </SheetHeader>
-          <Tabs
-            value={inspectorTab}
-            onValueChange={(v) => setInspectorTab(v as typeof inspectorTab)}
-            className="flex h-full min-h-0 flex-1 flex-col overflow-hidden pt-4"
-          >
-            <div className="shrink-0 border-b border-border/70 px-3 pb-2">
-              <TabsList className="grid w-full grid-cols-3">
-                <TabsTrigger value="activity" className="text-[11px]">
-                  Activity
-                </TabsTrigger>
-                <TabsTrigger value="variables" className="text-[11px]">
-                  Variables ({draft.variables.length})
-                </TabsTrigger>
-                <TabsTrigger value="settings" className="text-[11px]">
-                  Settings
-                </TabsTrigger>
-              </TabsList>
-            </div>
-            <TabsContent
-              value="activity"
-              className="mt-0 flex min-h-0 flex-1 flex-col overflow-hidden data-[state=inactive]:hidden"
-            >
-              {selectedActivity ? (
-                <ActivityPropertyForm
-                  activity={selectedActivity}
-                  descriptor={descriptorsMap.get(selectedActivity.type)}
-                  variables={draft.variables}
-                  expressionDescriptors={expressionDescriptorsQuery.data?.items ?? []}
-                  commitStrategies={actCommitStrategiesQuery.data?.items ?? []}
-                  logPersistenceStrategies={logPersistenceQuery.data?.items ?? []}
-                  readOnly={draft.isReadonly}
-                  onChange={updateSelectedActivity}
-                  onClone={() => handleCloneNode(selectedActivity.id)}
-                />
-              ) : (
-                <div className="p-6 text-center text-xs text-muted-foreground">
-                  Select a node on the canvas to configure it.
-                </div>
-              )}
-            </TabsContent>
-            <TabsContent
-              value="variables"
-              className="mt-0 flex min-h-0 flex-1 flex-col overflow-hidden data-[state=inactive]:hidden"
-            >
-              <WorkflowVariablesPanel
-                variables={draft.variables}
-                activities={draft.activities}
-                variableTypes={variableTypesQuery.data?.items ?? []}
-                storageDrivers={storageDriversQuery.data?.items ?? []}
-                readOnly={draft.isReadonly}
-                onChange={handleVariablesChange}
-              />
-            </TabsContent>
-            <TabsContent
-              value="settings"
-              className="mt-0 flex min-h-0 flex-1 flex-col overflow-hidden data-[state=inactive]:hidden"
-            >
-              <WorkflowSettingsPanel
-                draft={draft}
-                activationStrategies={activationStrategiesQuery.data?.items ?? []}
-                incidentStrategies={incidentStrategiesQuery.data?.items ?? []}
-                commitStrategies={wfCommitStrategiesQuery.data?.items ?? []}
-                allLabels={labelsListQuery.data?.items ?? []}
-                versions={sortedVersions}
-                readOnly={draft.isReadonly}
-                onUpdateDraft={(patch) => setDraft((prev) => ({ ...prev, ...patch }))}
-                onSelectVersion={switchVersion}
-                onRevertVersion={(version) =>
-                  revertMut.mutate({ definitionId: draft.definitionId, version })
-                }
-                onDeleteVersion={(version) => setDeleteVersionTarget(version)}
-                isReverting={revertMut.isPending}
-                isDeletingVersion={deleteVersionMut.isPending}
-              />
-            </TabsContent>
-          </Tabs>
+          {renderInspectorTabs('pt-4')}
         </SheetContent>
       </Sheet>
 
@@ -2153,8 +2934,10 @@ function WorkflowStudioCanvasInner({
                 </div>
                 <p className="truncate text-xs text-foreground">{serverConflict.serverDraft.name}</p>
                 <p className="text-[11px] text-muted-foreground tabular">
-                  {flattenActivities(serverConflict.serverDraft.activities, descriptorsMap).length}{' '}
-                  nodes · {serverConflict.serverDraft.isPublished ? 'Published' : 'Draft'}
+                  {serverConflict.serverDraft.workflowKind === 'statemachine'
+                    ? `${serverConflict.serverDraft.states.length} states`
+                    : `${collectAllWorkflowActivities(serverConflict.serverDraft, descriptorsMap).length} nodes`}{' '}
+                  · {serverConflict.serverDraft.isPublished ? 'Published' : 'Draft'}
                 </p>
               </div>
 
@@ -2187,13 +2970,31 @@ function WorkflowStudioCanvasInner({
         </DialogContent>
       </Dialog>
 
+      {/* Direct-URL Create New Workflow Modal */}
+      <CreateWorkflowDialog
+        open={newWorkflowPromptOpen}
+        defaultKind={parsedRequestedKind}
+        onOpenChange={(open) => {
+          setNewWorkflowPromptOpen(open);
+          if (!open && isNew && !isDirty && draft.name === 'Untitled Workflow') {
+            skipBlockerRef.current = true;
+            void navigate({
+              to: '/$moduleId/$menuId',
+              params: { moduleId: 'workflows', menuId: 'definitions' },
+              replace: true,
+            });
+          }
+        }}
+        onConfirm={handleDirectNewWorkflowConfirm}
+      />
+
       {/* JSON Schema Modal */}
       <Dialog open={jsonModalOpen} onOpenChange={setJsonModalOpen}>
         <DialogContent className="max-w-2xl">
           <DialogHeader>
             <DialogTitle>Elsa v3 Workflow Definition JSON</DialogTitle>
             <DialogDescription>
-              Inspect or paste an Elsa Flowchart model (supports nested FlowNode / Loop containers).
+              Inspect or paste an Elsa Flowchart, Sequence, or State Machine model.
             </DialogDescription>
           </DialogHeader>
           <Textarea
@@ -2261,7 +3062,11 @@ export default function WorkflowEditorPage({ routeParams, search }: WorkspacePag
 
   return (
     <ReactFlowProvider>
-      <WorkflowStudioCanvasInner workflowId={workflowId} requestedVersion={search.version} />
+      <WorkflowStudioCanvasInner
+        workflowId={workflowId}
+        requestedVersion={search.version}
+        requestedKind={search.kind}
+      />
     </ReactFlowProvider>
   );
 }

@@ -26,6 +26,7 @@ import { createClientId, flattenActivities } from '@/modules/workflows/utils/flo
 interface WorkflowVariablesPanelProps {
   variables: VariableDefinition[];
   activities: ElsaFlowchartActivity[];
+  allWorkflowActivities?: ElsaFlowchartActivity[];
   variableTypes: VariableTypeDescriptor[];
   storageDrivers: StorageDriverDescriptor[];
   readOnly?: boolean;
@@ -44,6 +45,7 @@ interface VariableFormState {
 export function WorkflowVariablesPanel({
   variables,
   activities,
+  allWorkflowActivities,
   variableTypes,
   storageDrivers,
   readOnly = false,
@@ -76,7 +78,10 @@ export function WorkflowVariablesPanel({
     return [...map.entries()];
   }, [variableTypes]);
 
-  const allActivities = useMemo(() => flattenActivities(activities), [activities]);
+  const allActivities = useMemo(
+    () => allWorkflowActivities ?? flattenActivities(activities),
+    [allWorkflowActivities, activities],
+  );
 
   const usageMap = useMemo(() => {
     const map = new Map<string, number>();

@@ -11,6 +11,10 @@ import { Textarea } from '@/core/components/ui/textarea';
 import { formatDate } from '@/core/utils/format';
 import { useShellConfigStore } from '@/core/store/use-shell-config-store';
 import { checkWorkflowNameUnique } from '@/modules/workflows/api/elsa-api';
+import {
+  getWorkflowKindMeta,
+  setInitialStateInDraft,
+} from '@/modules/workflows/utils/flowchart-mapper';
 import type {
   CommitStrategyDescriptor,
   IncidentStrategyDescriptor,
@@ -95,12 +99,49 @@ export function WorkflowSettingsPanel({
     setOutcomeInput('');
   };
 
+  const kindMeta = getWorkflowKindMeta(draft.workflowKind ?? 'flowchart');
+
   return (
     <ScrollArea className="min-h-0 flex-1">
       <div className="space-y-4 p-3">
         {/* General */}
         <div className="space-y-3 rounded-xl border border-border/80 bg-background/60 p-3">
-          <p className="text-xs font-semibold text-foreground">Definition Metadata</p>
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-xs font-semibold text-foreground">Definition Metadata</p>
+            <Badge variant="outline" className="font-mono text-[10px]">
+              {kindMeta.label} · {kindMeta.rootType}
+            </Badge>
+          </div>
+
+          {draft.workflowKind === 'statemachine' ? (
+            <div className="space-y-1.5">
+              <Label className="text-[11px]">Initial State</Label>
+              <Select
+                disabled={readOnly || draft.states.length === 0}
+                value={draft.initialState}
+                onChange={(e) => {
+                  const target = draft.states.find((s) => s.name === e.target.value);
+                  if (target) {
+                    const next = setInitialStateInDraft(draft, target.id);
+                    onUpdateDraft({
+                      initialState: next.initialState,
+                      states: next.states,
+                    });
+                  }
+                }}
+              >
+                {draft.states.length === 0 ? (
+                  <option value="">No states defined</option>
+                ) : (
+                  draft.states.map((st) => (
+                    <option key={st.id} value={st.name}>
+                      {st.metadata?.displayText || st.name} ({st.name})
+                    </option>
+                  ))
+                )}
+              </Select>
+            </div>
+          ) : null}
 
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">

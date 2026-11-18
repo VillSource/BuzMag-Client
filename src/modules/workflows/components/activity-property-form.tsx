@@ -50,6 +50,8 @@ interface ActivityPropertyFormProps {
   commitStrategies: CommitStrategyDescriptor[];
   logPersistenceStrategies: LogPersistenceStrategyDescriptor[];
   readOnly?: boolean;
+  embedded?: boolean;
+  hideLifecycleSwitches?: boolean;
   onChange: (nextActivity: ElsaFlowchartActivity) => void;
   onClone?: () => void;
 }
@@ -292,6 +294,8 @@ export function ActivityPropertyForm({
   commitStrategies,
   logPersistenceStrategies,
   readOnly = false,
+  embedded = false,
+  hideLifecycleSwitches = false,
   onChange,
   onClone,
 }: ActivityPropertyFormProps) {
@@ -342,13 +346,14 @@ export function ActivityPropertyForm({
     onChange(setActivityProp(activity, output.name, bound));
   };
 
-  return (
-    <ScrollArea className="min-h-0 flex-1">
-      <div className="space-y-4 p-3">
+  const content = (
+    <div className={embedded ? 'space-y-3' : 'space-y-4 p-3'}>
         {/* Identity */}
         <div className="space-y-2.5 rounded-xl border border-border/80 bg-background/60 p-3">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-semibold text-foreground">Node Identity</span>
+            <span className="text-xs font-semibold text-foreground">
+              {embedded ? 'Activity Properties' : 'Node Identity'}
+            </span>
             <div className="flex items-center gap-1.5">
               {!readOnly && onClone ? (
                 <Button
@@ -395,33 +400,37 @@ export function ActivityPropertyForm({
             />
           </div>
 
-          <div className="flex items-center justify-between pt-1">
-            <span className="text-[11px] text-muted-foreground">Can Start Workflow</span>
-            <Switch
-              disabled={readOnly}
-              checked={Boolean(activity.customProperties?.canStartWorkflow)}
-              onCheckedChange={(checked) =>
-                onChange({
-                  ...activity,
-                  customProperties: { ...activity.customProperties, canStartWorkflow: checked },
-                })
-              }
-            />
-          </div>
+          {!hideLifecycleSwitches ? (
+            <>
+              <div className="flex items-center justify-between pt-1">
+                <span className="text-[11px] text-muted-foreground">Can Start Workflow</span>
+                <Switch
+                  disabled={readOnly}
+                  checked={Boolean(activity.customProperties?.canStartWorkflow)}
+                  onCheckedChange={(checked) =>
+                    onChange({
+                      ...activity,
+                      customProperties: { ...activity.customProperties, canStartWorkflow: checked },
+                    })
+                  }
+                />
+              </div>
 
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] text-muted-foreground">Run Asynchronously</span>
-            <Switch
-              disabled={readOnly}
-              checked={Boolean(activity.customProperties?.runAsynchronously)}
-              onCheckedChange={(checked) =>
-                onChange({
-                  ...activity,
-                  customProperties: { ...activity.customProperties, runAsynchronously: checked },
-                })
-              }
-            />
-          </div>
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] text-muted-foreground">Run Asynchronously</span>
+                <Switch
+                  disabled={readOnly}
+                  checked={Boolean(activity.customProperties?.runAsynchronously)}
+                  onCheckedChange={(checked) =>
+                    onChange({
+                      ...activity,
+                      customProperties: { ...activity.customProperties, runAsynchronously: checked },
+                    })
+                  }
+                />
+              </div>
+            </>
+          ) : null}
         </div>
 
         {/* Inputs */}
@@ -691,7 +700,10 @@ export function ActivityPropertyForm({
             ) : null}
           </div>
         ) : null}
-      </div>
-    </ScrollArea>
+    </div>
   );
+
+  if (embedded) return content;
+
+  return <ScrollArea className="min-h-0 flex-1">{content}</ScrollArea>;
 }

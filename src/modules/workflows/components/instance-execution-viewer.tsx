@@ -47,6 +47,9 @@ import {
 } from '@/modules/workflows/api/elsa-api';
 import { ElsaActivityNode } from '@/modules/workflows/components/elsa-activity-node';
 import { ElsaConnectionEdge } from '@/modules/workflows/components/elsa-connection-edge';
+import { ElsaSequenceStepNode } from '@/modules/workflows/components/elsa-sequence-step-node';
+import { ElsaStateNode } from '@/modules/workflows/components/elsa-state-node';
+import { ElsaTransitionEdge } from '@/modules/workflows/components/elsa-transition-edge';
 import { LabeledGroupNode } from '@/modules/workflows/components/labeled-group-node';
 import {
   scopedWorkflowQueryOptions,
@@ -61,10 +64,20 @@ import {
   flattenActivities,
   formatDurationMs,
   modelToDraftState,
+  type ElsaStudioEdge,
+  type ElsaStudioNode,
 } from '@/modules/workflows/utils/flowchart-mapper';
 
-const NODE_TYPES = { elsaActivity: ElsaActivityNode, labeledGroup: LabeledGroupNode };
-const EDGE_TYPES = { elsaConnection: ElsaConnectionEdge };
+const NODE_TYPES = {
+  elsaActivity: ElsaActivityNode,
+  labeledGroup: LabeledGroupNode,
+  elsaSequenceStep: ElsaSequenceStepNode,
+  elsaState: ElsaStateNode,
+};
+const EDGE_TYPES = {
+  elsaConnection: ElsaConnectionEdge,
+  elsaTransition: ElsaTransitionEdge,
+};
 
 interface InstanceExecutionViewerProps {
   instanceId: string;
@@ -178,11 +191,13 @@ export function InstanceExecutionViewer({ instanceId, onClose }: InstanceExecuti
       summariesQuery.data?.items ?? [],
       executionsQuery.data?.items ?? [],
       journalQuery.data?.items ?? [],
+      draft.states,
+      draft.transitions,
     );
   }, [draft, summariesQuery.data, executionsQuery.data, journalQuery.data]);
 
   const flowGraph = useMemo(() => {
-    if (!draft) return { nodes: [], edges: [] };
+    if (!draft) return { nodes: [] as ElsaStudioNode[], edges: [] as ElsaStudioEdge[] };
     return draftStateToReactFlow(draft, descriptorsMap, {
       readOnly: true,
       telemetryMap,
@@ -203,15 +218,26 @@ export function InstanceExecutionViewer({ instanceId, onClose }: InstanceExecuti
     return telemetryMap.get(selectedActivityId) ?? null;
   }, [selectedActivityId, telemetryMap]);
 
-  const allActivities = useMemo(
-    () => (draft ? flattenActivities(draft.activities, descriptorsMap) : []),
-    [draft, descriptorsMap],
-  );
+  const selectableNodes = useMemo(() => {
+    if (!draft) return [] as Array<{ id: string; title: string; type: string }>;
+    if (draft.workflowKind === 'statemachine') {
+      return draft.states.map((st) => ({
+        id: st.id,
+        title: st.metadata?.displayText || st.name,
+        type: st.type,
+      }));
+    }
+    return flattenActivities(draft.activities, descriptorsMap).map((act) => ({
+      id: act.id,
+      title: act.name || act.metadata?.displayText || act.type.split('.').pop() || act.type,
+      type: act.type,
+    }));
+  }, [draft, descriptorsMap]);
 
-  const selectedActivity = useMemo(() => {
+  const selectedNodeInfo = useMemo(() => {
     const targetId = selectedActivityId ?? selectedTelemetry?.activityId;
-    return allActivities.find((a) => a.id === targetId) ?? null;
-  }, [allActivities, selectedActivityId, selectedTelemetry]);
+    return selectableNodes.find((n) => n.id === targetId) ?? null;
+  }, [selectableNodes, selectedActivityId, selectedTelemetry]);
 
   const totalDurationMs = computeDurationBetween(instance?.createdAt, instance?.finishedAt);
   const incidents = instance?.workflowState?.incidents ?? [];
@@ -322,7 +348,7 @@ export function InstanceExecutionViewer({ instanceId, onClose }: InstanceExecuti
         {/* Left: Read-Only React Flow Canvas with Live Node Status & Timing */}
         <div className="relative min-h-[380px] overflow-hidden rounded-xl border border-border/80 bg-card shadow-soft lg:min-h-[540px]">
           <ReactFlowProvider>
-            <ReactFlow
+            <ReactFlow<ElsaStudioNode, ElsaStudioEdge>
               nodes={flowGraph.nodes}
               edges={flowGraph.edges}
               nodeTypes={NODE_TYPES}
@@ -382,16 +408,16 @@ export function InstanceExecutionViewer({ instanceId, onClose }: InstanceExecuti
               <ScrollArea className="min-h-0 flex-1">
                 <div className="space-y-3 p-3">
                   {/* Quick Node Selector List (great for mobile & unreached nodes) */}
-                  {allActivities.length > 0 ? (
+                  {selectableNodes.length > 0 ? (
                     <div className="flex flex-wrap gap-1">
-                      {allActivities.map((act) => {
-                        const t = telemetryMap.get(act.id);
-                        const isSelected = (selectedActivity?.id ?? '') === act.id;
+                      {selectableNodes.map((nodeItem) => {
+                        const t = telemetryMap.get(nodeItem.id);
+                        const isSelected = (selectedNodeInfo?.id ?? '') === nodeItem.id;
                         return (
                           <button
-                            key={act.id}
+                            key={nodeItem.id}
                             type="button"
-                            onClick={() => setSelectedActivityId(act.id)}
+                            onClick={() => setSelectedActivityId(nodeItem.id)}
                             className={`inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[10px] font-medium transition-colors ${
                               isSelected
                                 ? 'border-primary bg-primary/12 text-primary'
@@ -405,25 +431,23 @@ export function InstanceExecutionViewer({ instanceId, onClose }: InstanceExecuti
                             ) : (
                               <Clock className="size-2.5" />
                             )}
-                            {act.name || act.metadata?.displayText || act.type.split('.').pop()}
+                            {nodeItem.title}
                           </button>
                         );
                       })}
                     </div>
                   ) : null}
 
-                  {selectedActivity ? (
+                  {selectedNodeInfo ? (
                     <div className="space-y-3">
                       <div className="rounded-xl border border-border/80 bg-background/60 p-3">
                         <div className="flex items-start justify-between gap-2">
                           <div>
                             <p className="text-xs font-semibold text-foreground">
-                              {selectedActivity.metadata?.displayText ||
-                                selectedActivity.name ||
-                                selectedActivity.type}
+                              {selectedNodeInfo.title}
                             </p>
                             <p className="font-mono text-[10px] text-muted-foreground">
-                              {selectedActivity.type} · id: {selectedActivity.id}
+                              {selectedNodeInfo.type} · id: {selectedNodeInfo.id}
                             </p>
                           </div>
                           <StatusPill status={selectedTelemetry?.status ?? 'Pending'} />

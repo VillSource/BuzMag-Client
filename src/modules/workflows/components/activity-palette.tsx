@@ -14,6 +14,7 @@ interface ActivityPaletteProps {
   descriptors: ActivityDescriptor[];
   isLoading?: boolean;
   onAddActivity: (descriptor: ActivityDescriptor) => void;
+  headerSlot?: React.ReactNode;
   className?: string;
 }
 
@@ -21,6 +22,7 @@ export function ActivityPalette({
   descriptors,
   isLoading = false,
   onAddActivity,
+  headerSlot,
   className,
 }: ActivityPaletteProps) {
   const [search, setSearch] = useState('');
@@ -96,6 +98,10 @@ export function ActivityPalette({
           <Switch checked={showSystem} onCheckedChange={setShowSystem} />
         </label>
       </div>
+
+      {headerSlot ? (
+        <div className="shrink-0 border-b border-border/80 bg-muted/25 p-2.5">{headerSlot}</div>
+      ) : null}
 
       <ScrollArea className="min-h-0 flex-1">
         <div className="space-y-1 p-2">

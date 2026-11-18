@@ -2,6 +2,8 @@ import { memo } from 'react';
 import { Handle, NodeResizer, Position, type Node, type NodeProps } from '@xyflow/react';
 import {
   AlertTriangle,
+  ArrowDown,
+  ArrowUp,
   CheckCircle2,
   ChevronDown,
   ChevronRight,
@@ -11,31 +13,17 @@ import {
   Layers,
   Loader2,
   Play,
+  Plus,
   Repeat,
   Trash2,
 } from 'lucide-react';
 import { Badge } from '@/core/components/ui/badge';
 import { cn } from '@/core/utils/cn';
-import type { ActivityStatusKey, ElsaGroupNodeData } from '@/modules/workflows/types/elsa.types';
+import type { ElsaGroupNodeData } from '@/modules/workflows/types/elsa.types';
 import { formatDurationMs } from '@/modules/workflows/utils/flowchart-mapper';
+import { EXEC_BADGE, EXEC_RING } from '@/modules/workflows/utils/workflow-node-helpers';
 
 type ElsaLabeledGroupFlowNode = Node<ElsaGroupNodeData, 'labeledGroup'>;
-
-const EXEC_RING: Record<ActivityStatusKey, string> = {
-  Completed: 'border-success/70 ring-1 ring-success/20',
-  Running: 'border-primary ring-2 ring-primary/35',
-  Faulted: 'border-destructive ring-2 ring-destructive/30',
-  Canceled: 'border-warning/70 ring-1 ring-warning/20',
-  Pending: 'border-dashed border-border opacity-85',
-};
-
-const EXEC_BADGE: Record<ActivityStatusKey, 'success' | 'info' | 'destructive' | 'warning' | 'outline'> = {
-  Completed: 'success',
-  Running: 'info',
-  Faulted: 'destructive',
-  Canceled: 'warning',
-  Pending: 'outline',
-};
 
 function ContainerKindIcon({ type }: { type: string }) {
   if (type === 'Elsa.For' || type === 'Elsa.ForEach' || type === 'Elsa.While' || type === 'Elsa.ParallelForEach') {
@@ -62,6 +50,11 @@ export const LabeledGroupNode = memo(function LabeledGroupNode({
     slotLabel,
     childCount,
     collapsed,
+    isSequenceStep,
+    stepIndex,
+    totalSteps,
+    onMoveStep,
+    onInsertAfter,
     onToggleCollapse,
     onDeleteNode,
     onCloneNode,
@@ -119,29 +112,56 @@ export const LabeledGroupNode = memo(function LabeledGroupNode({
         }}
       />
 
-      {/* Target Handle (Left, aligned to group header) */}
-      <Handle
-        id="In"
-        type="target"
-        position={Position.Left}
-        style={{ top: 22 }}
-        className="!size-3 !border-2 !border-card !bg-muted-foreground transition-colors group-hover:!bg-primary"
-      />
+      {isSequenceStep ? (
+        <>
+          <Handle
+            id="Prev"
+            type="target"
+            position={Position.Top}
+            className="!size-3 !border-2 !border-card !bg-muted-foreground transition-colors group-hover:!bg-primary"
+          />
+          <Handle
+            id="Next"
+            type="source"
+            position={Position.Bottom}
+            className="!size-3 !border-2 !border-card !bg-primary"
+          />
+        </>
+      ) : (
+        <>
+          {/* Target Handle (Left, aligned to group header) */}
+          <Handle
+            id="In"
+            type="target"
+            position={Position.Left}
+            style={{ top: 22 }}
+            className="!size-3 !border-2 !border-card !bg-muted-foreground transition-colors group-hover:!bg-primary"
+          />
 
-      {/* Single Outbound Flow Handle (Right, aligned symmetrically to header) */}
-      {outboundPorts.length === 1 ? (
-        <Handle
-          id={outboundPorts[0].name}
-          type="source"
-          position={Position.Right}
-          style={{ top: 22 }}
-          className="!size-3 !border-2 !border-card !bg-primary"
-        />
-      ) : null}
+          {/* Single Outbound Flow Handle (Right, aligned symmetrically to header) */}
+          {outboundPorts.length === 1 ? (
+            <Handle
+              id={outboundPorts[0].name}
+              type="source"
+              position={Position.Right}
+              style={{ top: 22 }}
+              className="!size-3 !border-2 !border-card !bg-primary"
+            />
+          ) : null}
+        </>
+      )}
 
       {/* Labeled Group Header */}
       <div className="flex h-11 shrink-0 items-center justify-between gap-2 rounded-t-xl border-b border-border/70 bg-muted/75 px-3">
         <div className="flex min-w-0 items-center gap-1.5">
+          {isSequenceStep && typeof stepIndex === 'number' ? (
+            <Badge
+              variant="default"
+              className="shrink-0 px-1.5 py-0 font-mono text-[10px] tabular"
+            >
+              #{stepIndex + 1}
+            </Badge>
+          ) : null}
           {onToggleCollapse ? (
             <button
               type="button"
@@ -192,6 +212,52 @@ export const LabeledGroupNode = memo(function LabeledGroupNode({
             </Badge>
           ) : null}
 
+          {!readOnly && isSequenceStep && typeof stepIndex === 'number' && onMoveStep ? (
+            <>
+              <button
+                type="button"
+                title="Move step up"
+                aria-label={`Move ${activity.name || displayTitle} up`}
+                disabled={stepIndex <= 0}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  onMoveStep(id, 'up');
+                }}
+                className="nodrag rounded p-1 text-muted-foreground transition-colors hover:bg-background/80 hover:text-foreground disabled:opacity-35"
+              >
+                <ArrowUp className="size-3.5" />
+              </button>
+              <button
+                type="button"
+                title="Move step down"
+                aria-label={`Move ${activity.name || displayTitle} down`}
+                disabled={typeof totalSteps === 'number' && stepIndex >= totalSteps - 1}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  onMoveStep(id, 'down');
+                }}
+                className="nodrag rounded p-1 text-muted-foreground transition-colors hover:bg-background/80 hover:text-foreground disabled:opacity-35"
+              >
+                <ArrowDown className="size-3.5" />
+              </button>
+            </>
+          ) : null}
+
+          {!readOnly && isSequenceStep && typeof stepIndex === 'number' && onInsertAfter ? (
+            <button
+              type="button"
+              title={`Insert step after #${stepIndex + 1}`}
+              aria-label={`Insert step after ${activity.name || displayTitle}`}
+              onClick={(event) => {
+                event.stopPropagation();
+                onInsertAfter(stepIndex + 1);
+              }}
+              className="nodrag rounded p-1 text-muted-foreground transition-colors hover:bg-primary/10 hover:text-primary"
+            >
+              <Plus className="size-3.5" />
+            </button>
+          ) : null}
+
           {!readOnly && onCloneNode ? (
             <button
               type="button"
@@ -223,7 +289,7 @@ export const LabeledGroupNode = memo(function LabeledGroupNode({
           ) : null}
 
           {/* Single Outbound Flow Port Badge on Header */}
-          {outboundPorts.length === 1 ? (
+          {!isSequenceStep && outboundPorts.length === 1 ? (
             <span className="rounded bg-card px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
               {outboundPorts[0].displayName}
             </span>
@@ -232,7 +298,7 @@ export const LabeledGroupNode = memo(function LabeledGroupNode({
       </div>
 
       {/* Multiple Outbound Flow Ports Strip if container exposes >1 Flow port */}
-      {outboundPorts.length > 1 ? (
+      {!isSequenceStep && outboundPorts.length > 1 ? (
         <div className="flex shrink-0 flex-col items-end gap-1 border-b border-border/50 bg-muted/30 px-3 py-1.5">
           {outboundPorts.map((port) => (
             <div key={port.name} className="relative flex h-5 items-center justify-end pr-1.5">
