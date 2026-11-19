@@ -275,26 +275,30 @@ export function InstanceExecutionViewer({ instanceId, onClose }: InstanceExecuti
   }
 
   return (
-    <div className="flex h-full min-h-[640px] flex-col gap-3">
+    <div className="flex h-full min-h-[640px] min-w-0 flex-col gap-3">
       {/* Instance Summary Bar */}
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border/80 bg-card p-3.5 shadow-soft">
-        <div className="min-w-0 space-y-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <h2 className="truncate text-base font-semibold text-foreground">
+        <div className="min-w-0 flex-1 space-y-1">
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
+            <h2 className="min-w-0 max-w-full break-words text-base font-semibold text-foreground">
               {instance.name || definitionModel?.name || instance.definitionId}
             </h2>
             <StatusPill status={instance.subStatus ?? instance.status ?? 'Running'} />
-            <Badge variant="outline" className="font-mono text-[10px] tabular">
+            <Badge variant="outline" className="shrink-0 font-mono text-[10px] tabular">
               v{instance.version ?? 1}
             </Badge>
             {instance.correlationId ? (
-              <Badge variant="info" className="font-mono text-[10px]">
+              <Badge
+                variant="info"
+                title={instance.correlationId}
+                className="max-w-full truncate font-mono text-[10px]"
+              >
                 corr: {instance.correlationId}
               </Badge>
             ) : null}
           </div>
           <div className="flex flex-wrap items-center gap-3 text-[11px] text-muted-foreground tabular">
-            <span className="font-mono">{instance.id}</span>
+            <span className="break-all font-mono">{instance.id}</span>
             <span>
               Started: {instance.createdAt ? `${formatDate(instance.createdAt, language)} ${formatTime(instance.createdAt, language)}` : '—'}
             </span>
@@ -348,9 +352,9 @@ export function InstanceExecutionViewer({ instanceId, onClose }: InstanceExecuti
       </div>
 
       {/* Main Split: Execution Graph + Telemetry Inspector */}
-      <div className="grid min-h-0 flex-1 grid-cols-1 gap-3 lg:grid-cols-[1.35fr_1fr]">
+      <div className="grid min-h-0 min-w-0 flex-1 grid-cols-1 gap-3 lg:grid-cols-[1.35fr_1fr]">
         {/* Left: Read-Only React Flow Canvas with Live Node Status & Timing */}
-        <div className="relative min-h-[380px] overflow-hidden rounded-xl border border-border/80 bg-card shadow-soft lg:min-h-[540px]">
+        <div className="relative min-h-[380px] min-w-0 overflow-hidden rounded-xl border border-border/80 bg-card shadow-soft lg:min-h-[540px]">
           <ReactFlowProvider>
             <ReactFlow<ElsaStudioNode, ElsaStudioEdge>
               nodes={flowGraph.nodes}
@@ -385,7 +389,7 @@ export function InstanceExecutionViewer({ instanceId, onClose }: InstanceExecuti
         </div>
 
         {/* Right: 4-Tab Execution Telemetry */}
-        <div className="flex min-h-[420px] flex-col overflow-hidden rounded-xl border border-border/80 bg-card shadow-soft">
+        <div className="flex min-h-[420px] min-w-0 flex-col overflow-hidden rounded-xl border border-border/80 bg-card shadow-soft">
           <Tabs
             value={activeTab}
             onValueChange={(v) => setActiveTab(v as typeof activeTab)}
@@ -409,8 +413,8 @@ export function InstanceExecutionViewer({ instanceId, onClose }: InstanceExecuti
             </div>
 
             <TabsContent value="node" className="mt-0 flex min-h-0 flex-1 flex-col overflow-hidden data-[state=inactive]:hidden">
-              <ScrollArea className="min-h-0 flex-1">
-                <div className="space-y-3 p-3">
+              <ScrollArea className="min-h-0 min-w-0 flex-1 [&>[data-radix-scroll-area-viewport]>div]:!block">
+                <div className="min-w-0 space-y-3 p-3">
                   {/* Quick Node Selector List (great for mobile & unreached nodes) */}
                   {selectableNodes.length > 0 ? (
                     <div className="flex flex-wrap gap-1">
@@ -422,20 +426,20 @@ export function InstanceExecutionViewer({ instanceId, onClose }: InstanceExecuti
                             key={nodeItem.id}
                             type="button"
                             onClick={() => setSelectedActivityId(nodeItem.id)}
-                            className={`inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[10px] font-medium transition-colors ${
+                            className={`inline-flex max-w-full items-center gap-1 rounded-md border px-2 py-1 text-[10px] font-medium transition-colors ${
                               isSelected
                                 ? 'border-primary bg-primary/12 text-primary'
                                 : 'border-border bg-background/70 text-muted-foreground hover:text-foreground'
                             }`}
                           >
                             {t?.status === 'Completed' ? (
-                              <CheckCircle2 className="size-2.5 text-success" />
+                              <CheckCircle2 className="size-2.5 shrink-0 text-success" />
                             ) : t?.status === 'Faulted' ? (
-                              <XCircle className="size-2.5 text-destructive" />
+                              <XCircle className="size-2.5 shrink-0 text-destructive" />
                             ) : (
-                              <Clock className="size-2.5" />
+                              <Clock className="size-2.5 shrink-0" />
                             )}
-                            {nodeItem.title}
+                            <span className="truncate">{nodeItem.title}</span>
                           </button>
                         );
                       })}
@@ -443,18 +447,20 @@ export function InstanceExecutionViewer({ instanceId, onClose }: InstanceExecuti
                   ) : null}
 
                   {selectedNodeInfo ? (
-                    <div className="space-y-3">
+                    <div className="min-w-0 space-y-3">
                       <div className="rounded-xl border border-border/80 bg-background/60 p-3">
                         <div className="flex items-start justify-between gap-2">
-                          <div>
-                            <p className="text-xs font-semibold text-foreground">
+                          <div className="min-w-0 flex-1">
+                            <p className="break-words text-xs font-semibold text-foreground">
                               {selectedNodeInfo.title}
                             </p>
-                            <p className="font-mono text-[10px] text-muted-foreground">
+                            <p className="break-all font-mono text-[10px] text-muted-foreground">
                               {selectedNodeInfo.type} · id: {selectedNodeInfo.id}
                             </p>
                           </div>
-                          <StatusPill status={selectedTelemetry?.status ?? 'Pending'} />
+                          <div className="shrink-0">
+                            <StatusPill status={selectedTelemetry?.status ?? 'Pending'} />
+                          </div>
                         </div>
 
                         <div className="mt-3 grid grid-cols-2 gap-2 text-[11px]">
@@ -476,12 +482,12 @@ export function InstanceExecutionViewer({ instanceId, onClose }: InstanceExecuti
                       </div>
 
                       {selectedTelemetry?.latestRecord?.exception ? (
-                        <div className="rounded-xl border border-destructive/40 bg-destructive/10 p-3 text-xs">
-                          <p className="font-semibold text-destructive">
+                        <div className="min-w-0 rounded-xl border border-destructive/40 bg-destructive/10 p-3 text-xs">
+                          <p className="break-words font-semibold text-destructive">
                             Exception: {selectedTelemetry.latestRecord.exception.message}
                           </p>
                           {selectedTelemetry.latestRecord.exception.stackTrace ? (
-                            <pre className="mt-2 max-h-36 overflow-auto whitespace-pre-wrap font-mono text-[10px] text-destructive/90">
+                            <pre className="mt-2 max-h-36 overflow-auto whitespace-pre-wrap break-words font-mono text-[10px] text-destructive/90">
                               {selectedTelemetry.latestRecord.exception.stackTrace}
                             </pre>
                           ) : null}
@@ -489,11 +495,11 @@ export function InstanceExecutionViewer({ instanceId, onClose }: InstanceExecuti
                       ) : null}
 
                       {selectedTelemetry?.latestRecord?.activityState ? (
-                        <div className="rounded-xl border border-border/80 bg-background/60 p-3">
+                        <div className="min-w-0 rounded-xl border border-border/80 bg-background/60 p-3">
                           <p className="mb-1.5 text-[11px] font-semibold text-foreground">
                             Evaluated Inputs / Activity State
                           </p>
-                          <pre className="max-h-44 overflow-auto rounded-lg bg-muted/50 p-2 font-mono text-[10px] text-foreground">
+                          <pre className="max-h-44 overflow-auto whitespace-pre-wrap break-words rounded-lg bg-muted/50 p-2 font-mono text-[10px] text-foreground">
                             {JSON.stringify(selectedTelemetry.latestRecord.activityState, null, 2)}
                           </pre>
                         </div>
@@ -501,18 +507,18 @@ export function InstanceExecutionViewer({ instanceId, onClose }: InstanceExecuti
 
                       {selectedTelemetry?.latestRecord?.outputs &&
                       Object.keys(selectedTelemetry.latestRecord.outputs).length > 0 ? (
-                        <div className="rounded-xl border border-border/80 bg-background/60 p-3">
+                        <div className="min-w-0 rounded-xl border border-border/80 bg-background/60 p-3">
                           <p className="mb-1.5 text-[11px] font-semibold text-foreground">
                             Activity Outputs
                           </p>
-                          <pre className="max-h-40 overflow-auto rounded-lg bg-muted/50 p-2 font-mono text-[10px] text-foreground">
+                          <pre className="max-h-40 overflow-auto whitespace-pre-wrap break-words rounded-lg bg-muted/50 p-2 font-mono text-[10px] text-foreground">
                             {JSON.stringify(selectedTelemetry.latestRecord.outputs, null, 2)}
                           </pre>
                         </div>
                       ) : null}
 
                       {selectedTelemetry && selectedTelemetry.logs.length > 0 ? (
-                        <div className="rounded-xl border border-border/80 bg-background/60 p-3">
+                        <div className="min-w-0 rounded-xl border border-border/80 bg-background/60 p-3">
                           <p className="mb-2 text-[11px] font-semibold text-foreground">
                             Node Journal Events ({selectedTelemetry.logs.length})
                           </p>
@@ -522,12 +528,12 @@ export function InstanceExecutionViewer({ instanceId, onClose }: InstanceExecuti
                                 key={log.id ?? String(log.sequence)}
                                 className="flex items-start justify-between gap-2 rounded-lg border border-border/50 px-2.5 py-1.5 text-[11px]"
                               >
-                                <div className="min-w-0">
-                                  <span className="font-medium text-foreground">
+                                <div className="min-w-0 flex-1">
+                                  <span className="break-words font-medium text-foreground">
                                     {log.eventName || 'Event'}
                                   </span>
                                   {log.message ? (
-                                    <p className="text-[10px] text-muted-foreground">{log.message}</p>
+                                    <p className="break-words text-[10px] text-muted-foreground">{log.message}</p>
                                   ) : null}
                                 </div>
                                 <span className="shrink-0 font-mono text-[10px] text-muted-foreground tabular">
@@ -549,8 +555,8 @@ export function InstanceExecutionViewer({ instanceId, onClose }: InstanceExecuti
             </TabsContent>
 
             <TabsContent value="journal" className="mt-0 flex min-h-0 flex-1 flex-col overflow-hidden data-[state=inactive]:hidden">
-              <ScrollArea className="min-h-0 flex-1">
-                <div className="space-y-2 p-3">
+              <ScrollArea className="min-h-0 min-w-0 flex-1 [&>[data-radix-scroll-area-viewport]>div]:!block">
+                <div className="min-w-0 space-y-2 p-3">
                   {journalItems.length === 0 ? (
                     <div className="py-10 text-center text-xs text-muted-foreground">
                       <History className="mx-auto mb-2 size-5" />
@@ -567,22 +573,22 @@ export function InstanceExecutionViewer({ instanceId, onClose }: InstanceExecuti
                             setActiveTab('node');
                           }
                         }}
-                        className="flex w-full items-start justify-between gap-2 rounded-xl border border-border/70 bg-background/60 p-2.5 text-left transition-colors hover:border-primary/50"
+                        className="flex w-full min-w-0 items-start justify-between gap-2 rounded-xl border border-border/70 bg-background/60 p-2.5 text-left transition-colors hover:border-primary/50"
                       >
-                        <div className="min-w-0">
-                          <div className="flex items-center gap-1.5">
-                            <Badge variant="outline" className="px-1.5 py-0 font-mono text-[9px] tabular">
+                        <div className="min-w-0 flex-1">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <Badge variant="outline" className="shrink-0 px-1.5 py-0 font-mono text-[9px] tabular">
                               #{String(entry.sequence ?? idx + 1)}
                             </Badge>
-                            <span className="truncate text-xs font-medium text-foreground">
+                            <span className="min-w-0 break-words text-xs font-medium text-foreground">
                               {entry.activityName || entry.activityType?.split('.').pop()}
                             </span>
-                            <Badge variant="info" className="px-1.5 py-0 text-[9px]">
+                            <Badge variant="info" className="shrink-0 px-1.5 py-0 text-[9px]">
                               {entry.eventName}
                             </Badge>
                           </div>
                           {entry.message ? (
-                            <p className="mt-1 text-[11px] text-muted-foreground">{entry.message}</p>
+                            <p className="mt-1 break-words text-[11px] text-muted-foreground">{entry.message}</p>
                           ) : null}
                         </div>
                         <span className="shrink-0 font-mono text-[10px] text-muted-foreground tabular">
@@ -596,12 +602,12 @@ export function InstanceExecutionViewer({ instanceId, onClose }: InstanceExecuti
             </TabsContent>
 
             <TabsContent value="variables" className="mt-0 flex min-h-0 flex-1 flex-col overflow-hidden data-[state=inactive]:hidden">
-              <ScrollArea className="min-h-0 flex-1">
-                <div className="space-y-3 p-3">
+              <ScrollArea className="min-h-0 min-w-0 flex-1 [&>[data-radix-scroll-area-viewport]>div]:!block">
+                <div className="min-w-0 space-y-3 p-3">
                   {hasWorkflowInputs ? (
-                    <div className="space-y-1.5 rounded-xl border border-border/80 bg-background/60 p-2.5">
+                    <div className="min-w-0 space-y-1.5 rounded-xl border border-border/80 bg-background/60 p-2.5">
                       <p className="text-[11px] font-semibold text-foreground">Workflow Inputs</p>
-                      <pre className="max-h-36 overflow-auto rounded bg-muted/50 px-2 py-1.5 font-mono text-[10px] text-foreground">
+                      <pre className="max-h-36 overflow-auto whitespace-pre-wrap break-words rounded bg-muted/50 px-2 py-1.5 font-mono text-[10px] text-foreground">
                         {JSON.stringify(workflowInputs, null, 2)}
                       </pre>
                     </div>
@@ -613,9 +619,9 @@ export function InstanceExecutionViewer({ instanceId, onClose }: InstanceExecuti
                   )}
 
                   {hasWorkflowOutputs ? (
-                    <div className="space-y-1.5 rounded-xl border border-success/40 bg-success/10 p-2.5">
+                    <div className="min-w-0 space-y-1.5 rounded-xl border border-success/40 bg-success/10 p-2.5">
                       <p className="text-[11px] font-semibold text-foreground">Workflow Outputs</p>
-                      <pre className="max-h-36 overflow-auto rounded bg-card/80 px-2 py-1.5 font-mono text-[10px] text-foreground">
+                      <pre className="max-h-36 overflow-auto whitespace-pre-wrap break-words rounded bg-card/80 px-2 py-1.5 font-mono text-[10px] text-foreground">
                         {JSON.stringify(workflowOutputs, null, 2)}
                       </pre>
                     </div>
@@ -630,17 +636,17 @@ export function InstanceExecutionViewer({ instanceId, onClose }: InstanceExecuti
                     resolvedVariables.map((v) => (
                       <div
                         key={v.id}
-                        className="space-y-2 rounded-xl border border-border/70 bg-background/60 p-2.5"
+                        className="min-w-0 space-y-2 rounded-xl border border-border/70 bg-background/60 p-2.5"
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <span className="font-mono text-xs font-semibold text-foreground">
+                          <span className="min-w-0 break-all font-mono text-xs font-semibold text-foreground">
                             {v.name}
                           </span>
                           <Can I="update" a="Workflow">
                             <Button
                               size="sm"
                               variant="ghost"
-                              className="h-6 px-2 text-[11px]"
+                              className="h-6 shrink-0 px-2 text-[11px]"
                               onClick={() => {
                                 setEditingVarId(v.id);
                                 setEditingVarValue(
@@ -660,7 +666,7 @@ export function InstanceExecutionViewer({ instanceId, onClose }: InstanceExecuti
                             <Input
                               value={editingVarValue}
                               onChange={(e) => setEditingVarValue(e.target.value)}
-                              className="h-7 font-mono text-xs"
+                              className="h-7 min-w-0 flex-1 font-mono text-xs"
                             />
                             <Button
                               size="sm"
@@ -676,7 +682,7 @@ export function InstanceExecutionViewer({ instanceId, onClose }: InstanceExecuti
                             </Button>
                           </div>
                         ) : (
-                          <pre className="overflow-x-auto rounded bg-muted/50 px-2 py-1 font-mono text-[11px] text-foreground">
+                          <pre className="max-h-48 overflow-auto whitespace-pre-wrap break-words rounded bg-muted/50 px-2 py-1 font-mono text-[11px] text-foreground">
                             {typeof v.value === 'string'
                               ? v.value
                               : JSON.stringify(v.value, null, 2)}
@@ -690,8 +696,8 @@ export function InstanceExecutionViewer({ instanceId, onClose }: InstanceExecuti
             </TabsContent>
 
             <TabsContent value="incidents" className="mt-0 flex min-h-0 flex-1 flex-col overflow-hidden data-[state=inactive]:hidden">
-              <ScrollArea className="min-h-0 flex-1">
-                <div className="space-y-3 p-3">
+              <ScrollArea className="min-h-0 min-w-0 flex-1 [&>[data-radix-scroll-area-viewport]>div]:!block">
+                <div className="min-w-0 space-y-3 p-3">
                   <div className="space-y-2">
                     <p className="text-xs font-semibold text-foreground">
                       Active Bookmarks ({bookmarks.length})
@@ -704,14 +710,14 @@ export function InstanceExecutionViewer({ instanceId, onClose }: InstanceExecuti
                           key={bm.id ?? bm.hash}
                           className="flex items-center justify-between gap-2 rounded-xl border border-warning/40 bg-warning/10 p-2.5"
                         >
-                          <div className="min-w-0">
+                          <div className="min-w-0 flex-1">
                             <div className="flex items-center gap-1.5">
-                              <BookmarkIcon className="size-3.5 text-warning" />
+                              <BookmarkIcon className="size-3.5 shrink-0 text-warning" />
                               <span className="truncate text-xs font-semibold text-foreground">
                                 {bm.name || 'Bookmark'}
                               </span>
                             </div>
-                            <p className="truncate font-mono text-[10px] text-muted-foreground">
+                            <p className="break-all font-mono text-[10px] text-muted-foreground">
                               activity: {bm.activityId} · {bm.hash}
                             </p>
                           </div>
@@ -719,6 +725,7 @@ export function InstanceExecutionViewer({ instanceId, onClose }: InstanceExecuti
                             <Button
                               size="sm"
                               variant="outline"
+                              className="shrink-0"
                               disabled={resumeBookmarkMut.isPending}
                               onClick={() =>
                                 resumeBookmarkMut.mutate({
@@ -746,17 +753,17 @@ export function InstanceExecutionViewer({ instanceId, onClose }: InstanceExecuti
                       incidents.map((inc, idx) => (
                         <div
                           key={`${inc.activityId ?? idx}-${inc.timestamp ?? idx}`}
-                          className="rounded-xl border border-destructive/40 bg-destructive/10 p-2.5 text-xs"
+                          className="min-w-0 rounded-xl border border-destructive/40 bg-destructive/10 p-2.5 text-xs"
                         >
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="font-semibold text-destructive">
+                          <div className="flex items-start justify-between gap-2">
+                            <span className="min-w-0 flex-1 break-all font-semibold text-destructive">
                               {inc.activityType?.split('.').pop()} · {inc.activityId}
                             </span>
-                            <span className="font-mono text-[10px] text-muted-foreground">
+                            <span className="shrink-0 font-mono text-[10px] text-muted-foreground">
                               {inc.timestamp ? formatTime(inc.timestamp, language) : '—'}
                             </span>
                           </div>
-                          <p className="mt-1 text-[11px] text-foreground">{inc.message}</p>
+                          <p className="mt-1 break-words text-[11px] text-foreground">{inc.message}</p>
                         </div>
                       ))
                     )}

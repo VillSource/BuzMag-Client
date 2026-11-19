@@ -1781,18 +1781,6 @@ function WorkflowStudioCanvasInner({
     saveMut.mutate(payload);
   };
 
-  const handleSaveLocalExplicit = async () => {
-    cancelPendingLocalAutoSave();
-    const record = buildLocalDraftRecord();
-    await saveWorkflowLocalDraft(scope, record);
-    queryClient.setQueryData(workflowLocalDraftEntryQueryKey(scope, record.draftKey), record);
-    setLocalDraftStatus('saved');
-    void queryClient.invalidateQueries({ queryKey: workflowLocalDraftsQueryKey(scope) });
-    toast.success('Local draft saved', {
-      description: `Saved "${draft.name || draft.definitionId}" to browser storage.`,
-    });
-  };
-
   const handleOpenJsonModal = () => {
     const req = buildSaveWorkflowRequest(draft, nodes, edges, draft.isPublished);
     setJsonEditorText(JSON.stringify(req.model, null, 2));

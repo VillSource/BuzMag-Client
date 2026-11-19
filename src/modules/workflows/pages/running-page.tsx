@@ -79,6 +79,13 @@ export default function WorkflowRunningPage(props: WorkspacePageProps) {
   const directInstanceId = routeParams?.instanceId;
   const inspectId = directInstanceId || search.inspectId || '';
 
+  const openInstanceDetail = (instanceId: string) => {
+    void navigate({
+      to: '/workflows/running/$instanceId',
+      params: { instanceId },
+    });
+  };
+
   const listQuery = useQuery(
     scopedWorkflowQueryOptions(
       scope,
@@ -124,7 +131,14 @@ export default function WorkflowRunningPage(props: WorkspacePageProps) {
     onSuccess: () => {
       toast.success('Workflow instance deleted');
       if (deleteTarget?.id === inspectId) {
-        updateSearch({ inspectId: undefined }, true);
+        if (directInstanceId) {
+          void navigate({
+            to: '/$moduleId/$menuId',
+            params: { moduleId: 'workflows', menuId: 'running' },
+          });
+        } else {
+          updateSearch({ inspectId: undefined }, true);
+        }
       }
       setDeleteTarget(null);
       void invalidate('/api/v1/elsa/workflow-instances');
@@ -245,7 +259,7 @@ export default function WorkflowRunningPage(props: WorkspacePageProps) {
                 size="icon-sm"
                 variant="ghost"
                 title="Inspect Node Execution"
-                onClick={() => updateSearch({ inspectId: id }, false)}
+                onClick={() => openInstanceDetail(id)}
               >
                 <Eye className="size-3.5" />
               </Button>
@@ -332,7 +346,7 @@ export default function WorkflowRunningPage(props: WorkspacePageProps) {
   // Full-page instance inspection route (/workflows/running/$instanceId)
   if (directInstanceId) {
     return (
-      <PageShell>
+      <PageShell className="min-w-0 lg:h-full lg:min-h-0">
         <PageHeader
           eyebrow={eyebrow}
           title="Workflow Instance Execution"
@@ -353,7 +367,9 @@ export default function WorkflowRunningPage(props: WorkspacePageProps) {
             </Button>
           }
         />
-        <InstanceExecutionViewer instanceId={directInstanceId} />
+        <div className="min-h-0 min-w-0 flex-1">
+          <InstanceExecutionViewer instanceId={directInstanceId} />
+        </div>
       </PageShell>
     );
   }
@@ -428,7 +444,7 @@ export default function WorkflowRunningPage(props: WorkspacePageProps) {
           floatingActions
           getRowId={(row) => row.id ?? ''}
           onRowClick={(row) => {
-            if (row.id) updateSearch({ inspectId: row.id }, false);
+            if (row.id) openInstanceDetail(row.id);
           }}
           search={{
             value: keyword,
