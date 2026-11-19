@@ -1,3 +1,4 @@
+import { getWorkflowActivityConfig } from '@/core/registries/workflow-activity-registry';
 import type { ActivityDescriptor, ActivityStatusKey, ElsaFlowchartActivity } from '@/modules/workflows/types/elsa.types';
 import {
   getActivityProp,
@@ -38,7 +39,17 @@ export function summarizeActivityInputs(
   limit = 2,
 ): Array<{ key: string; summary: string }> {
   const items: Array<{ key: string; summary: string }> = [];
-  const inputs = descriptor?.inputs ?? [];
+  const rawInputs = descriptor?.inputs ?? [];
+  const priorityKeys = getWorkflowActivityConfig(descriptor?.typeName || activity.type)?.previewInputKeys;
+  const inputs = priorityKeys?.length
+    ? [...rawInputs].sort((a, b) => {
+        const idxA = priorityKeys.indexOf(a.name ?? '');
+        const idxB = priorityKeys.indexOf(b.name ?? '');
+        const rankA = idxA === -1 ? Number.MAX_SAFE_INTEGER : idxA;
+        const rankB = idxB === -1 ? Number.MAX_SAFE_INTEGER : idxB;
+        return rankA - rankB;
+      })
+    : rawInputs;
 
   for (const input of inputs) {
     if (!input.name || input.isBrowsable === false) continue;

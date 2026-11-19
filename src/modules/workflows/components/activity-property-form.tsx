@@ -1,6 +1,6 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Copy, Plus, Trash2 } from 'lucide-react';
+import { ChevronDown, ChevronRight, Copy, Info, Lightbulb, Plus, Trash2 } from 'lucide-react';
 import { CodeEditorField } from '@/core/components/code-editor';
 import { Badge } from '@/core/components/ui/badge';
 import { Button } from '@/core/components/ui/button';
@@ -9,6 +9,11 @@ import { Label } from '@/core/components/ui/label';
 import { ScrollArea } from '@/core/components/ui/scroll-area';
 import { Select } from '@/core/components/ui/select';
 import { Switch } from '@/core/components/ui/switch';
+import {
+  getWorkflowActivityConfig,
+  type WorkflowActivityConfig,
+  type WorkflowActivityOutputConfig,
+} from '@/core/registries/workflow-activity-registry';
 import {
   activityPropertyOptionsQueryOptions,
   workflowDefinitionsListQueryOptions,
@@ -301,6 +306,176 @@ function ForkBranchesEditor({
   );
 }
 
+function ActivityDescriptorOverview({
+  descriptor,
+  config,
+}: {
+  descriptor?: ActivityDescriptor;
+  config?: WorkflowActivityConfig;
+}) {
+  const [showExample, setShowExample] = useState(false);
+
+  if (!descriptor && !config) return null;
+
+  const browsablePorts = (descriptor?.ports ?? []).filter((p) => p.isBrowsable !== false);
+  const summaryText = config?.summary || descriptor?.description;
+
+  if (!summaryText && !config?.notes?.length && !config?.example && browsablePorts.length === 0) {
+    return null;
+  }
+
+  return (
+    <div className="min-w-0 space-y-2 rounded-xl border border-primary/20 bg-primary/5 p-3">
+      <div className="flex flex-wrap items-center gap-1.5">
+        <Info className="size-3.5 shrink-0 text-primary" />
+        <span className="text-xs font-semibold text-foreground">
+          {descriptor?.displayName || descriptor?.name || 'Activity Details'}
+        </span>
+        {descriptor?.category ? (
+          <Badge variant="outline" className="px-1.5 py-0 text-[9px]">
+            {descriptor.category}
+          </Badge>
+        ) : null}
+        {config?.subGroup ? (
+          <Badge variant="outline" className="border-primary/30 bg-primary/10 px-1.5 py-0 text-[9px] text-primary">
+            {config.subGroup}
+          </Badge>
+        ) : null}
+        {descriptor?.kind ? (
+          <Badge variant="outline" className="px-1.5 py-0 text-[9px]">
+            {descriptor.kind}
+          </Badge>
+        ) : null}
+      </div>
+
+      {summaryText ? (
+        <p className="break-words text-[11px] leading-relaxed text-muted-foreground">
+          {summaryText}
+        </p>
+      ) : null}
+
+      {descriptor?.description && config?.summary && descriptor.description !== config.summary ? (
+        <p className="break-words text-[10px] leading-snug text-muted-foreground/85">
+          {descriptor.description}
+        </p>
+      ) : null}
+
+      {config?.notes && config.notes.length > 0 ? (
+        <ul className="space-y-1 border-t border-border/50 pt-2">
+          {config.notes.map((note, idx) => (
+            <li key={idx} className="flex items-start gap-1.5 text-[10px] leading-snug text-muted-foreground">
+              <span className="mt-1 size-1 shrink-0 rounded-full bg-primary/70" />
+              <span className="break-words">{note}</span>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+
+      {browsablePorts.length > 0 ? (
+        <div className="space-y-1 border-t border-border/50 pt-2">
+          <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+            Outbound Ports
+          </span>
+          <div className="space-y-1">
+            {browsablePorts.map((port) => {
+              const portName = port.name ?? '';
+              const portDesc = config?.ports?.[portName];
+              return (
+                <div key={portName} className="flex items-start gap-1.5 text-[10px]">
+                  <Badge variant="outline" className="shrink-0 px-1.5 py-0 font-mono text-[9px]">
+                    {port.displayName || portName}
+                  </Badge>
+                  <span className="break-words text-muted-foreground">
+                    {portDesc || port.type || 'Flow'}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      ) : null}
+
+      {config?.example ? (
+        <div className="border-t border-border/50 pt-1.5">
+          <button
+            type="button"
+            onClick={() => setShowExample((prev) => !prev)}
+            className="flex w-full items-center gap-1.5 text-left text-[11px] font-medium text-primary hover:underline"
+          >
+            <Lightbulb className="size-3 shrink-0" />
+            <span className="min-w-0 flex-1 truncate">Example: {config.example.title}</span>
+            {showExample ? <ChevronDown className="size-3 shrink-0" /> : <ChevronRight className="size-3 shrink-0" />}
+          </button>
+          {showExample ? (
+            <div className="mt-2 space-y-1.5 rounded-lg border border-border/70 bg-card/80 p-2 text-[10px]">
+              <p className="break-words text-muted-foreground">{config.example.description}</p>
+              {config.example.sampleInputs ? (
+                <div className="space-y-0.5 rounded bg-muted/50 p-1.5 font-mono">
+                  {Object.entries(config.example.sampleInputs).map(([k, v]) => (
+                    <div key={k} className="flex items-start justify-between gap-2">
+                      <span className="text-muted-foreground">{k}:</span>
+                      <span className="break-all text-right text-foreground">{v}</span>
+                    </div>
+                  ))}
+                </div>
+              ) : null}
+              {config.example.sampleOutput ? (
+                <p className="break-words font-mono text-[10px] text-success">
+                  → {config.example.sampleOutput}
+                </p>
+              ) : null}
+            </div>
+          ) : null}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+function OutputFieldReference({
+  outputConfig,
+}: {
+  outputConfig?: WorkflowActivityOutputConfig;
+}) {
+  const [expanded, setExpanded] = useState(false);
+
+  if (!outputConfig?.fieldsSummary?.length && !outputConfig?.usageNote) return null;
+
+  return (
+    <div className="space-y-1">
+      {outputConfig.usageNote ? (
+        <p className="break-words text-[10px] leading-snug text-muted-foreground">
+          {outputConfig.usageNote}
+        </p>
+      ) : null}
+      {outputConfig.fieldsSummary && outputConfig.fieldsSummary.length > 0 ? (
+        <div>
+          <button
+            type="button"
+            onClick={() => setExpanded((prev) => !prev)}
+            className="inline-flex items-center gap-1 text-[10px] font-medium text-primary hover:underline"
+          >
+            {expanded ? <ChevronDown className="size-2.5" /> : <ChevronRight className="size-2.5" />}
+            DTO fields ({outputConfig.fieldsSummary.length})
+          </button>
+          {expanded ? (
+            <div className="mt-1 flex flex-wrap gap-1 rounded-md border border-border/60 bg-muted/35 p-1.5">
+              {outputConfig.fieldsSummary.map((field) => (
+                <code
+                  key={field}
+                  className="rounded bg-card px-1 py-0.5 font-mono text-[9px] text-foreground"
+                >
+                  {field}
+                </code>
+              ))}
+            </div>
+          ) : null}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
 export function ActivityPropertyForm({
   activity,
   descriptor,
@@ -320,6 +495,11 @@ export function ActivityPropertyForm({
   const { data: jsTypeDefinitions } = useElsaJsTypeDefinitions(
     workflowDefinitionId,
     variables,
+  );
+
+  const activityConfig = useMemo(
+    () => getWorkflowActivityConfig(descriptor?.typeName || activity.type),
+    [descriptor?.typeName, activity.type],
   );
 
   const sortedInputs = useMemo(() => {
@@ -366,6 +546,8 @@ export function ActivityPropertyForm({
 
   const content = (
     <div className={embedded ? 'min-w-0 space-y-3' : 'min-w-0 space-y-4 p-3'}>
+        <ActivityDescriptorOverview descriptor={descriptor} config={activityConfig} />
+
         {/* Identity */}
         <div className="min-w-0 space-y-2.5 rounded-xl border border-border/80 bg-background/60 p-3">
           <div className="flex min-w-0 items-center justify-between gap-2">
@@ -507,13 +689,41 @@ export function ActivityPropertyForm({
               );
 
               const disabled = readOnly || Boolean(input.isReadOnly);
+              const fieldConfig = activityConfig?.inputs?.[propName];
+              const typeLabel = typeof input.typeName === 'string' ? input.typeName : '';
+              const hasDefault =
+                input.defaultValue !== undefined &&
+                input.defaultValue !== null &&
+                input.defaultValue !== '';
 
               return (
                 <div key={propName} className="min-w-0 space-y-1.5 border-t border-border/50 pt-2.5 first:border-0 first:pt-0">
                   <div className="flex min-w-0 items-center justify-between gap-2">
-                    <Label className="min-w-0 flex-1 break-words text-[11px] font-medium text-foreground">
-                      {input.displayName || propName}
-                    </Label>
+                    <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1">
+                      <Label className="min-w-0 break-words text-[11px] font-medium text-foreground">
+                        {fieldConfig?.label || input.displayName || propName}
+                        {fieldConfig?.required ? (
+                          <span className="ml-0.5 text-destructive" title="Required">
+                            *
+                          </span>
+                        ) : null}
+                      </Label>
+                      {typeLabel ? (
+                        <Badge variant="outline" className="px-1 py-0 font-mono text-[9px] text-muted-foreground">
+                          {typeLabel}
+                        </Badge>
+                      ) : null}
+                      {input.category ? (
+                        <Badge variant="outline" className="px-1 py-0 text-[9px] text-muted-foreground">
+                          {input.category}
+                        </Badge>
+                      ) : null}
+                      {hasDefault ? (
+                        <span className="rounded bg-muted px-1 py-0 font-mono text-[9px] text-muted-foreground">
+                          default: {String(input.defaultValue)}
+                        </span>
+                      ) : null}
+                    </div>
                     {input.isWrapped !== false ? (
                       <select
                         value={syntax}
@@ -694,9 +904,23 @@ export function ActivityPropertyForm({
                       }
                       readOnly={disabled}
                     />
+                  ) : syntax === 'Literal' && fieldConfig?.renderLiteralControl ? (
+                    fieldConfig.renderLiteralControl({
+                      value: strVal,
+                      disabled,
+                      placeholder: input.description || `Enter ${input.displayName || propName}`,
+                      onChange: (nextVal) => updateInputValue(input, syntax, nextVal),
+                    })
                   ) : (
                     <Input
                       type={input.isSensitive ? 'password' : 'text'}
+                      inputMode={
+                        typeLabel === 'Int32' || typeLabel === 'Int64'
+                          ? 'numeric'
+                          : typeLabel === 'Decimal' || typeLabel === 'Double' || typeLabel === 'Single'
+                            ? 'decimal'
+                            : undefined
+                      }
                       value={strVal}
                       disabled={disabled}
                       onChange={(e) => updateInputValue(input, syntax, e.target.value)}
@@ -709,6 +933,24 @@ export function ActivityPropertyForm({
                     <p className="break-words text-[10px] leading-snug text-muted-foreground">
                       {input.description}
                     </p>
+                  ) : null}
+                  {fieldConfig?.hint ? (
+                    <p className="break-words text-[10px] leading-snug text-primary/85">
+                      {fieldConfig.hint}
+                    </p>
+                  ) : null}
+                  {fieldConfig?.examples && fieldConfig.examples.length > 0 ? (
+                    <div className="flex flex-wrap items-center gap-1">
+                      <span className="text-[9px] text-muted-foreground">e.g.</span>
+                      {fieldConfig.examples.map((ex) => (
+                        <code
+                          key={ex}
+                          className="rounded bg-muted px-1 py-0 font-mono text-[9px] text-foreground"
+                        >
+                          {ex}
+                        </code>
+                      ))}
+                    </div>
                   ) : null}
                 </div>
               );
@@ -725,11 +967,20 @@ export function ActivityPropertyForm({
               .map((output) => {
                 const propName = output.name ?? '';
                 const bound = readBoundOutput(activity, output);
+                const outputConfig = activityConfig?.outputs?.[propName];
+                const outputTypeLabel = typeof output.typeName === 'string' ? output.typeName : '';
                 return (
-                  <div key={propName} className="min-w-0 space-y-1">
-                    <Label className="block break-words text-[11px] text-foreground">
-                      {output.displayName || propName}
-                    </Label>
+                  <div key={propName} className="min-w-0 space-y-1.5 border-t border-border/50 pt-2 first:border-0 first:pt-0">
+                    <div className="flex min-w-0 flex-wrap items-center gap-1">
+                      <Label className="block break-words text-[11px] font-medium text-foreground">
+                        {output.displayName || propName}
+                      </Label>
+                      {outputTypeLabel ? (
+                        <Badge variant="outline" className="px-1 py-0 font-mono text-[9px] text-muted-foreground">
+                          {outputTypeLabel}
+                        </Badge>
+                      ) : null}
+                    </div>
                     <Select
                       value={bound?.memoryReference?.id ?? ''}
                       disabled={readOnly}
@@ -742,6 +993,12 @@ export function ActivityPropertyForm({
                         </option>
                       ))}
                     </Select>
+                    {output.description ? (
+                      <p className="break-words text-[10px] leading-snug text-muted-foreground">
+                        {output.description}
+                      </p>
+                    ) : null}
+                    <OutputFieldReference outputConfig={outputConfig} />
                   </div>
                 );
               })}

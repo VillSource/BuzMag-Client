@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react';
-import { ChevronDown, ChevronRight, Plus, Search, Sparkles, Zap } from 'lucide-react';
+import { ChevronDown, ChevronRight, Info, Plus, Search, Sparkles, Zap } from 'lucide-react';
 import { Badge } from '@/core/components/ui/badge';
 import { Input } from '@/core/components/ui/input';
 import { ScrollArea } from '@/core/components/ui/scroll-area';
 import { Skeleton } from '@/core/components/ui/skeleton';
 import { Switch } from '@/core/components/ui/switch';
+import { getWorkflowActivityConfig } from '@/core/registries/workflow-activity-registry';
 import { cn } from '@/core/utils/cn';
 import type { ActivityDescriptor } from '@/modules/workflows/types/elsa.types';
 
@@ -28,6 +29,7 @@ export function ActivityPalette({
   const [search, setSearch] = useState('');
   const [showSystem, setShowSystem] = useState(false);
   const [collapsedCategories, setCollapsedCategories] = useState<Record<string, boolean>>({});
+  const [expandedDetailKey, setExpandedDetailKey] = useState<string | null>(null);
 
   const browsableCount = useMemo(
     () => descriptors.filter((d) => d.isBrowsable !== false).length,
@@ -142,11 +144,20 @@ export function ActivityPalette({
                   {!isCollapsed ? (
                     <div className="space-y-1 pl-1">
                       {items.map((descriptor) => {
+                        const itemKey = `${descriptor.typeName}:${descriptor.version ?? 1}`;
                         const title = descriptor.displayName || descriptor.name || descriptor.typeName;
                         const isTrigger = descriptor.kind === 'Trigger';
+                        const config = getWorkflowActivityConfig(descriptor.typeName);
+                        const browsableInputs = (descriptor.inputs ?? []).filter(
+                          (i) => i.isBrowsable !== false && i.uiHint !== 'embedded-activity',
+                        );
+                        const browsableOutputs = (descriptor.outputs ?? []).filter(
+                          (o) => o.isBrowsable !== false,
+                        );
+                        const isDetailOpen = expandedDetailKey === itemKey;
                         return (
                           <div
-                            key={`${descriptor.typeName}:${descriptor.version ?? 1}`}
+                            key={itemKey}
                             draggable
                             onDragStart={(event) => {
                               event.dataTransfer.setData(
@@ -155,41 +166,134 @@ export function ActivityPalette({
                               );
                               event.dataTransfer.effectAllowed = 'copy';
                             }}
-                            className="group flex items-start gap-2 rounded-lg border border-border/60 bg-background/60 p-2 transition-colors hover:border-primary/45 hover:bg-muted/40"
+                            className="group rounded-lg border border-border/60 bg-background/60 p-2 transition-colors hover:border-primary/45 hover:bg-muted/40"
                           >
-                            <div className="min-w-0 flex-1 space-y-0.5">
-                              <div className="flex min-w-0 items-center gap-1.5">
-                                {isTrigger ? (
-                                  <Zap className="size-3 shrink-0 text-success" />
-                                ) : null}
-                                <span className="min-w-0 truncate text-xs font-medium text-foreground">
-                                  {title}
-                                </span>
-                              </div>
-                              {descriptor.description ? (
-                                <p className="line-clamp-2 break-words text-[10px] leading-snug text-muted-foreground">
-                                  {descriptor.description}
-                                </p>
-                              ) : null}
-                              <div className="flex flex-wrap items-center gap-1 pt-0.5">
-                                <Badge variant="outline" className="px-1 py-0 text-[9px]">
-                                  {descriptor.kind ?? 'Action'}
-                                </Badge>
-                                {(descriptor.ports?.length ?? 0) > 0 ? (
-                                  <span className="text-[9px] text-muted-foreground tabular">
-                                    {descriptor.ports?.length} ports
+                            <div className="flex items-start gap-2">
+                              <div className="min-w-0 flex-1 space-y-0.5">
+                                <div className="flex min-w-0 items-center gap-1.5">
+                                  {isTrigger ? (
+                                    <Zap className="size-3 shrink-0 text-success" />
+                                  ) : null}
+                                  <span className="min-w-0 truncate text-xs font-medium text-foreground">
+                                    {title}
                                   </span>
+                                </div>
+                                {descriptor.description ? (
+                                  <p
+                                    className={cn(
+                                      'break-words text-[10px] leading-snug text-muted-foreground',
+                                      !isDetailOpen && 'line-clamp-2',
+                                    )}
+                                  >
+                                    {descriptor.description}
+                                  </p>
                                 ) : null}
+                                <div className="flex flex-wrap items-center gap-1 pt-0.5">
+                                  <Badge variant="outline" className="px-1 py-0 text-[9px]">
+                                    {descriptor.kind ?? 'Action'}
+                                  </Badge>
+                                  {config?.subGroup ? (
+                                    <Badge
+                                      variant="outline"
+                                      className="border-primary/30 bg-primary/10 px-1 py-0 text-[9px] text-primary"
+                                    >
+                                      {config.subGroup}
+                                    </Badge>
+                                  ) : null}
+                                  {browsableInputs.length > 0 ? (
+                                    <span className="text-[9px] text-muted-foreground tabular">
+                                      {browsableInputs.length} in
+                                    </span>
+                                  ) : null}
+                                  {browsableOutputs.length > 0 ? (
+                                    <span className="text-[9px] text-muted-foreground tabular">
+                                      {browsableOutputs.length} out
+                                    </span>
+                                  ) : null}
+                                  {(descriptor.ports?.length ?? 0) > 0 ? (
+                                    <span className="text-[9px] text-muted-foreground tabular">
+                                      {descriptor.ports?.length} ports
+                                    </span>
+                                  ) : null}
+                                </div>
+                              </div>
+                              <div className="flex shrink-0 items-center gap-1">
+                                <button
+                                  type="button"
+                                  title={isDetailOpen ? 'Hide details' : `Inspect ${title} details`}
+                                  aria-label={isDetailOpen ? 'Hide details' : `Inspect ${title} details`}
+                                  onClick={() =>
+                                    setExpandedDetailKey((prev) => (prev === itemKey ? null : itemKey))
+                                  }
+                                  className={cn(
+                                    'rounded-md border p-1 transition-colors',
+                                    isDetailOpen
+                                      ? 'border-primary/50 bg-primary/10 text-primary'
+                                      : 'border-border/70 bg-card text-muted-foreground hover:border-primary/50 hover:text-primary',
+                                  )}
+                                >
+                                  <Info className="size-3.5" />
+                                </button>
+                                <button
+                                  type="button"
+                                  title={`Add ${title} to canvas`}
+                                  onClick={() => onAddActivity(descriptor)}
+                                  className="rounded-md border border-border/70 bg-card p-1 text-muted-foreground transition-colors hover:border-primary hover:bg-primary/10 hover:text-primary"
+                                >
+                                  <Plus className="size-3.5" />
+                                </button>
                               </div>
                             </div>
-                            <button
-                              type="button"
-                              title={`Add ${title} to canvas`}
-                              onClick={() => onAddActivity(descriptor)}
-                              className="shrink-0 rounded-md border border-border/70 bg-card p-1 text-muted-foreground transition-colors hover:border-primary hover:bg-primary/10 hover:text-primary"
-                            >
-                              <Plus className="size-3.5" />
-                            </button>
+
+                            {isDetailOpen ? (
+                              <div className="mt-2 space-y-1.5 border-t border-border/60 pt-2 text-[10px]">
+                                {config?.summary ? (
+                                  <p className="break-words leading-snug text-foreground/90">
+                                    {config.summary}
+                                  </p>
+                                ) : null}
+                                {browsableInputs.length > 0 ? (
+                                  <div className="space-y-0.5">
+                                    <span className="font-semibold text-muted-foreground">Inputs:</span>
+                                    <div className="flex flex-wrap gap-1">
+                                      {browsableInputs.map((i) => (
+                                        <code
+                                          key={i.name}
+                                          className="rounded bg-muted px-1 py-0.5 font-mono text-[9px] text-foreground"
+                                        >
+                                          {i.name}: {typeof i.typeName === 'string' ? i.typeName : 'Any'}
+                                        </code>
+                                      ))}
+                                    </div>
+                                  </div>
+                                ) : null}
+                                {browsableOutputs.length > 0 ? (
+                                  <div className="space-y-0.5">
+                                    <span className="font-semibold text-muted-foreground">Outputs:</span>
+                                    <div className="flex flex-wrap gap-1">
+                                      {browsableOutputs.map((o) => (
+                                        <code
+                                          key={o.name}
+                                          className="rounded bg-muted px-1 py-0.5 font-mono text-[9px] text-foreground"
+                                        >
+                                          {o.name}: {typeof o.typeName === 'string' ? o.typeName : 'Any'}
+                                        </code>
+                                      ))}
+                                    </div>
+                                  </div>
+                                ) : null}
+                                {config?.example ? (
+                                  <div className="rounded bg-muted/50 p-1.5">
+                                    <span className="font-semibold text-primary">
+                                      Example: {config.example.title}
+                                    </span>
+                                    <p className="break-words text-muted-foreground">
+                                      {config.example.description}
+                                    </p>
+                                  </div>
+                                ) : null}
+                              </div>
+                            ) : null}
                           </div>
                         );
                       })}
