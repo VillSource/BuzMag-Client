@@ -4,9 +4,9 @@ export type OrgChartDirection = 'TB' | 'LR';
 
 export type OrgChartEdgeKind =
   | 'ou-hierarchy'
-  | 'ou-to-position'
   | 'position-primary'
-  | 'position-dotted';
+  | 'position-dotted'
+  | 'position-cross-ou';
 
 export interface AssignedEmployeePreview {
   employeeRefId: string;
@@ -60,8 +60,13 @@ export interface OuChartNodeData extends Record<string, unknown> {
   isOuCollapsed: boolean;
   isPositionsCollapsed: boolean;
   showPositions: boolean;
+  isContainerExpanded: boolean;
+  internalPositionCount: number;
   isHighlighted: boolean;
   isSelected: boolean;
+  isDimmed: boolean;
+  isChainHighlighted: boolean;
+  isFocusedRoot: boolean;
   direction: OrgChartDirection;
   canCreateOu: boolean;
   canUpdateOu: boolean;
@@ -75,6 +80,8 @@ export interface OuChartNodeData extends Record<string, unknown> {
   onInspectPosition: (positionRefId: string) => void;
   onToggleOuCollapse: (ouRefId: string) => void;
   onTogglePositionsCollapse: (ouRefId: string) => void;
+  onFocusOu: (ouRefId: string) => void;
+  onHoverNode: (nodeId: string | null) => void;
 }
 
 export interface PositionDottedLineTargetInfo {
@@ -83,6 +90,16 @@ export interface PositionDottedLineTargetInfo {
   title: string;
   isInChart: boolean;
   reason?: 'external' | 'hidden';
+}
+
+export interface PositionCrossOuManagerInfo {
+  refId: string;
+  code: string;
+  title: string;
+  orgUnitRefId: string | null;
+  orgUnitLabel: string | null;
+  managerNodeId: string | null;
+  isInChart: boolean;
 }
 
 export interface PositionChartNodeData extends Record<string, unknown> {
@@ -95,6 +112,7 @@ export interface PositionChartNodeData extends Record<string, unknown> {
   jobGradeCode: string;
   orgUnitRefId: string | null;
   orgUnitLabel: string | null;
+  containerOuRefId: string;
   legalEntityRefId: string;
   headcount: number;
   isLeadership: boolean;
@@ -104,6 +122,7 @@ export interface PositionChartNodeData extends Record<string, unknown> {
   isDottedInstance: boolean;
   hasDottedLine: boolean;
   dottedLineTarget: PositionDottedLineTargetInfo | null;
+  crossOuManager: PositionCrossOuManagerInfo | null;
   reportsToRefId: string | null;
   reportsToCode: string | null;
   twinNodeId: string | null;
@@ -114,6 +133,8 @@ export interface PositionChartNodeData extends Record<string, unknown> {
   isHighlighted: boolean;
   isSelected: boolean;
   isTwinSelected: boolean;
+  isDimmed: boolean;
+  isChainHighlighted: boolean;
   direction: OrgChartDirection;
   canCreatePosition: boolean;
   canUpdatePosition: boolean;
@@ -128,7 +149,9 @@ export interface PositionChartNodeData extends Record<string, unknown> {
   ) => void;
   onUnlinkDottedLine: (refId: string) => void;
   onJumpToTwin: (twinNodeId: string, positionRefId: string) => void;
+  onJumpToNode: (nodeId: string, positionRefId: string) => void;
   onToggleSubordinatesCollapse: (positionRefId: string) => void;
+  onHoverNode: (nodeId: string | null) => void;
 }
 
 export type OrgChartFlowNode =
@@ -139,6 +162,7 @@ export interface OrgChartEdgeData extends Record<string, unknown> {
   edgeKind: OrgChartEdgeKind;
   label?: string;
   isHighlighted?: boolean;
+  isDimmed?: boolean;
 }
 
 export type OrgChartFlowEdge = Edge<OrgChartEdgeData, 'orgEdge'>;

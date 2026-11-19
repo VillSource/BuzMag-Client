@@ -1,6 +1,7 @@
 import { Clock, User, Users } from 'lucide-react';
 import { Badge } from '@/core/components/ui/badge';
 import { cn } from '@/core/utils/cn';
+import { OrgChartText, SAFE_BREAK_CLASS } from '@/modules/organization/components/org-chart/org-chart-text';
 import type { EmployeeAssignmentPlaceholderData } from '@/modules/organization/types/org-chart.types';
 
 interface PositionEmployeePlaceholderProps {
@@ -35,13 +36,18 @@ export function PositionEmployeePlaceholder({
             {isPool ? <Users className="size-3" /> : <User className="size-3" />}
           </span>
           <div className="min-w-0">
-            <div className="truncate text-[11px] font-medium leading-tight text-foreground">
-              {hasAssignments
-                ? assignedEmployees.map((emp) => emp.fullName).join(', ')
-                : isPool
-                  ? `Employee pool (${headcount} seats)`
-                  : 'Assigned Employee'}
-            </div>
+            <OrgChartText
+              text={
+                hasAssignments
+                  ? assignedEmployees.map((emp) => emp.fullName).join(', ')
+                  : isPool
+                    ? `Employee pool (${headcount} seats)`
+                    : 'Assigned Employee'
+              }
+              lines={1}
+              tooltipThreshold={22}
+              className="text-[11px] font-medium leading-tight text-foreground"
+            />
             <div className="flex items-center gap-1 truncate text-[10px] leading-tight text-muted-foreground">
               <Clock className="size-2.5 shrink-0" />
               <span className="truncate">Employee API · Soon</span>
@@ -113,11 +119,13 @@ export function PositionEmployeePlaceholder({
           ? assignedEmployees.map((emp) => (
               <div
                 key={emp.employeeRefId}
-                className="flex items-center justify-between rounded-lg border border-border/70 bg-card px-2.5 py-2 text-xs"
+                className="flex min-w-0 items-center justify-between gap-2 rounded-lg border border-border/70 bg-card px-2.5 py-2 text-xs"
               >
-                <span className="font-medium text-foreground">{emp.fullName}</span>
+                <span className={cn('font-medium text-foreground', SAFE_BREAK_CLASS)}>
+                  {emp.fullName}
+                </span>
                 {emp.employeeCode ? (
-                  <span className="font-mono text-[11px] text-muted-foreground">
+                  <span className="shrink-0 font-mono text-[11px] text-muted-foreground">
                     {emp.employeeCode}
                   </span>
                 ) : null}

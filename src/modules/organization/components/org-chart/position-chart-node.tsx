@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { Badge } from '@/core/components/ui/badge';
 import { cn } from '@/core/utils/cn';
+import { OrgChartText } from '@/modules/organization/components/org-chart/org-chart-text';
 import { PositionEmployeePlaceholder } from '@/modules/organization/components/org-chart/position-employee-placeholder';
 import type { PositionChartNodeData } from '@/modules/organization/types/org-chart.types';
 
@@ -26,18 +27,25 @@ export const PositionChartNode = memo(function PositionChartNode({
   const targetPosition = isLR ? Position.Left : Position.Top;
   const sourcePosition = isLR ? Position.Right : Position.Bottom;
   const activeSelection = selected || data.isSelected || data.isTwinSelected;
+  const isDimmed = data.isDimmed && !activeSelection;
 
   if (data.isDottedInstance) {
+    const dottedNodeId = `pos:${data.refId}:dotted`;
     return (
       <div
+        onMouseEnter={() => data.onHoverNode(dottedNodeId)}
+        onMouseLeave={() => data.onHoverNode(null)}
         className={cn(
-          'group relative w-[18.5rem] rounded-xl border-2 border-dashed bg-card/95 text-card-foreground shadow-soft transition-all',
+          'group relative w-[17rem] rounded-xl border-2 border-dashed bg-card/95 text-card-foreground shadow-soft transition-all',
           activeSelection
             ? 'border-primary ring-2 ring-primary/30 shadow-float'
             : data.isHighlighted
               ? 'border-warning ring-2 ring-warning/40 shadow-float'
-              : 'border-primary/45 hover:border-primary/80',
+              : data.isChainHighlighted
+                ? 'border-primary/80 ring-1 ring-primary/25 shadow-float'
+                : 'border-primary/45 hover:border-primary/80',
           !data.isActive && 'opacity-75',
+          isDimmed && 'opacity-35',
         )}
       >
         <Handle
@@ -50,11 +58,14 @@ export const PositionChartNode = memo(function PositionChartNode({
 
         {/* Header Strip */}
         <div className="flex items-center justify-between gap-1.5 rounded-t-[10px] border-b border-dashed border-border/70 bg-primary/5 px-3 py-1.5">
-          <div className="flex min-w-0 items-center gap-1.5">
+          <div className="flex min-w-0 flex-1 items-center gap-1.5">
             <GitBranch className="size-3 shrink-0 text-primary" />
-            <span className="truncate font-mono text-[11px] font-semibold text-foreground">
-              {data.code}
-            </span>
+            <OrgChartText
+              text={data.code}
+              lines={1}
+              tooltipThreshold={14}
+              className="font-mono text-[11px] font-semibold text-foreground"
+            />
           </div>
           <div className="flex shrink-0 items-center gap-1">
             <Badge
@@ -71,13 +82,19 @@ export const PositionChartNode = memo(function PositionChartNode({
 
         {/* Body */}
         <div className="space-y-2 px-3 py-2">
-          <div>
-            <div className="truncate text-sm font-semibold leading-snug text-foreground" title={data.title}>
-              {data.title}
-            </div>
-            <div className="truncate text-[10px] text-muted-foreground">
-              Home OU: {data.orgUnitLabel ?? 'Unassigned'} · {data.jobCode} · {data.jobGradeCode}
-            </div>
+          <div className="min-w-0">
+            <OrgChartText
+              text={data.title}
+              lines={2}
+              tooltipThreshold={26}
+              className="text-sm font-semibold leading-snug text-foreground"
+            />
+            <OrgChartText
+              text={`Home OU: ${data.orgUnitLabel ?? 'Unassigned'} · ${data.jobCode} · ${data.jobGradeCode}`}
+              lines={1}
+              tooltipThreshold={28}
+              className="text-[10px] text-muted-foreground"
+            />
           </div>
 
           <PositionEmployeePlaceholder data={data.employeePlaceholder} variant="compact" />
@@ -117,16 +134,23 @@ export const PositionChartNode = memo(function PositionChartNode({
     );
   }
 
+  const primaryNodeId = `pos:${data.refId}:primary`;
+
   return (
     <div
+      onMouseEnter={() => data.onHoverNode(primaryNodeId)}
+      onMouseLeave={() => data.onHoverNode(null)}
       className={cn(
-        'group relative w-[19.5rem] rounded-xl border bg-card text-card-foreground shadow-soft transition-all',
+        'group relative w-[18rem] rounded-xl border bg-card text-card-foreground shadow-soft transition-all',
         activeSelection
           ? 'border-primary ring-2 ring-primary/30 shadow-float'
           : data.isHighlighted
             ? 'border-warning ring-2 ring-warning/40 shadow-float'
-            : 'border-border/90 hover:border-primary/55',
+            : data.isChainHighlighted
+              ? 'border-primary/75 ring-1 ring-primary/25 shadow-float'
+              : 'border-border/90 hover:border-primary/55',
         !data.isActive && 'opacity-75',
+        isDimmed && 'opacity-35',
       )}
     >
       <Handle
@@ -140,11 +164,14 @@ export const PositionChartNode = memo(function PositionChartNode({
 
       {/* Header Strip */}
       <div className="flex items-center justify-between gap-1.5 rounded-t-xl border-b border-border/70 bg-muted/30 px-3 py-1.5">
-        <div className="flex min-w-0 items-center gap-1.5">
+        <div className="flex min-w-0 flex-1 items-center gap-1.5">
           <UserCheck className="size-3.5 shrink-0 text-primary" />
-          <span className="truncate font-mono text-[11px] font-semibold text-foreground">
-            {data.code}
-          </span>
+          <OrgChartText
+            text={data.code}
+            lines={1}
+            tooltipThreshold={14}
+            className="font-mono text-[11px] font-semibold text-foreground"
+          />
           <Badge variant="default" className="shrink-0 px-1.5 py-0 text-[9px]">
             Primary
           </Badge>
@@ -204,37 +231,77 @@ export const PositionChartNode = memo(function PositionChartNode({
 
       {/* Body */}
       <div className="space-y-2 px-3 py-2">
-        <div>
-          <div className="truncate text-sm font-semibold leading-snug text-foreground" title={data.title}>
-            {data.title}
-          </div>
-          <div className="truncate text-[10px] text-muted-foreground">
-            {data.jobCode} · {data.jobGradeCode}
-            {data.intlTitle && data.intlTitle !== data.title ? ` · ${data.intlTitle}` : ''}
-          </div>
+        <div className="min-w-0">
+          <OrgChartText
+            text={data.title}
+            lines={2}
+            tooltipThreshold={26}
+            className="text-sm font-semibold leading-snug text-foreground"
+          />
+          <OrgChartText
+            text={`${data.jobCode} · ${data.jobGradeCode}${
+              data.intlTitle && data.intlTitle !== data.title ? ` · ${data.intlTitle}` : ''
+            }`}
+            lines={1}
+            tooltipThreshold={28}
+            className="text-[10px] text-muted-foreground"
+          />
         </div>
 
+        {/* Cross-OU Primary Manager Pill */}
+        {data.crossOuManager ? (
+          <div className="nodrag nopan min-w-0" onClick={(e) => e.stopPropagation()}>
+            <button
+              type="button"
+              onClick={() =>
+                data.crossOuManager?.managerNodeId
+                  ? data.onJumpToNode(data.crossOuManager.managerNodeId, data.crossOuManager.refId)
+                  : data.onInspect(data.crossOuManager!.refId)
+              }
+              className="inline-flex max-w-full min-w-0 items-center gap-1 rounded-md border border-border/80 bg-muted/40 px-2 py-0.5 text-[10px] font-medium text-foreground transition-colors hover:border-primary/60 hover:bg-primary/8"
+            >
+              <ArrowUpRight className="size-2.5 shrink-0 text-primary" />
+              <OrgChartText
+                text={`Reports to: ${data.crossOuManager.code} · ${
+                  data.crossOuManager.orgUnitLabel ?? data.crossOuManager.title
+                }`}
+                tooltipLabel={`Cross-OU Manager: ${data.crossOuManager.code} · ${data.crossOuManager.title}${
+                  data.crossOuManager.orgUnitLabel ? ` (${data.crossOuManager.orgUnitLabel})` : ''
+                }`}
+                lines={1}
+                tooltipThreshold={10}
+              />
+            </button>
+          </div>
+        ) : null}
+
+        {/* Dotted Line Chip */}
         {data.dottedLineTarget ? (
-          <div className="nodrag nopan" onClick={(e) => e.stopPropagation()}>
+          <div className="nodrag nopan min-w-0" onClick={(e) => e.stopPropagation()}>
             {data.dottedLineTarget.isInChart && data.twinNodeId ? (
               <button
                 type="button"
                 onClick={() => data.onJumpToTwin(data.twinNodeId ?? '', data.refId)}
-                className="inline-flex max-w-full items-center gap-1 rounded-md border border-dashed border-primary/50 bg-primary/5 px-2 py-0.5 text-[10px] font-medium text-primary transition-colors hover:bg-primary/12"
+                className="inline-flex max-w-full min-w-0 items-center gap-1 rounded-md border border-dashed border-primary/50 bg-primary/5 px-2 py-0.5 text-[10px] font-medium text-primary transition-colors hover:bg-primary/12"
               >
                 <GitBranch className="size-2.5 shrink-0" />
-                <span className="truncate">
-                  Dotted → {data.dottedLineTarget.code} · {data.dottedLineTarget.title}
-                </span>
+                <OrgChartText
+                  text={`Dotted → ${data.dottedLineTarget.code} · ${data.dottedLineTarget.title}`}
+                  lines={1}
+                  tooltipThreshold={16}
+                />
                 <ArrowUpRight className="size-2.5 shrink-0" />
               </button>
             ) : (
-              <span className="inline-flex max-w-full items-center gap-1 rounded-md border border-dashed border-border bg-muted/35 px-2 py-0.5 text-[10px] text-muted-foreground">
+              <span className="inline-flex max-w-full min-w-0 items-center gap-1 rounded-md border border-dashed border-border bg-muted/35 px-2 py-0.5 text-[10px] text-muted-foreground">
                 <GitBranch className="size-2.5 shrink-0" />
-                <span className="truncate">
-                  Dotted → {data.dottedLineTarget.code} (
-                  {data.dottedLineTarget.reason === 'external' ? 'external LE' : 'hidden'})
-                </span>
+                <OrgChartText
+                  text={`Dotted → ${data.dottedLineTarget.code} (${
+                    data.dottedLineTarget.reason === 'external' ? 'external LE' : 'hidden'
+                  })`}
+                  lines={1}
+                  tooltipThreshold={16}
+                />
               </span>
             )}
           </div>

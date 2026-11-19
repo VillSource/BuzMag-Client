@@ -2,6 +2,7 @@ import { memo } from 'react';
 import {
   BaseEdge,
   EdgeLabelRenderer,
+  getBezierPath,
   getSmoothStepPath,
   type Edge,
   type EdgeProps,
@@ -23,18 +24,29 @@ export const OrgChartEdge = memo(function OrgChartEdge({
   data,
   markerEnd,
 }: EdgeProps<OrgChartFlowEdgeType>) {
-  const [edgePath, labelX, labelY] = getSmoothStepPath({
-    sourceX,
-    sourceY,
-    sourcePosition,
-    targetX,
-    targetY,
-    targetPosition,
-    borderRadius: 12,
-  });
-
   const kind = data?.edgeKind ?? 'ou-hierarchy';
   const highlighted = Boolean(selected || data?.isHighlighted);
+  const dimmed = Boolean(data?.isDimmed && !highlighted);
+
+  const [edgePath, labelX, labelY] =
+    kind === 'position-cross-ou'
+      ? getBezierPath({
+          sourceX,
+          sourceY,
+          sourcePosition,
+          targetX,
+          targetY,
+          targetPosition,
+        })
+      : getSmoothStepPath({
+          sourceX,
+          sourceY,
+          sourcePosition,
+          targetX,
+          targetY,
+          targetPosition,
+          borderRadius: 12,
+        });
 
   let stroke = 'var(--border)';
   let strokeWidth = 1.75;
@@ -45,11 +57,6 @@ export const OrgChartEdge = memo(function OrgChartEdge({
       ? 'var(--primary)'
       : 'color-mix(in oklab, var(--foreground) 28%, transparent)';
     strokeWidth = highlighted ? 2.25 : 2;
-  } else if (kind === 'ou-to-position') {
-    stroke = highlighted
-      ? 'var(--primary)'
-      : 'color-mix(in oklab, var(--muted-foreground) 55%, transparent)';
-    strokeWidth = highlighted ? 2 : 1.5;
   } else if (kind === 'position-primary') {
     stroke = highlighted
       ? 'var(--primary)'
@@ -61,6 +68,10 @@ export const OrgChartEdge = memo(function OrgChartEdge({
       : 'color-mix(in oklab, var(--primary) 82%, transparent)';
     strokeWidth = highlighted ? 2.25 : 1.75;
     strokeDasharray = '6 4';
+  } else if (kind === 'position-cross-ou') {
+    stroke = 'var(--primary)';
+    strokeWidth = 2;
+    strokeDasharray = '4 4';
   }
 
   return (
@@ -73,24 +84,27 @@ export const OrgChartEdge = memo(function OrgChartEdge({
           stroke,
           strokeWidth,
           strokeDasharray,
+          opacity: dimmed ? 0.22 : 1,
+          transition: 'opacity 150ms ease, stroke 150ms ease',
         }}
       />
-      {kind === 'position-dotted' ? (
+      {kind === 'position-dotted' || kind === 'position-cross-ou' ? (
         <EdgeLabelRenderer>
           <div
             style={{
               position: 'absolute',
               transform: `translate(-50%, -50%) translate(${labelX}px,${labelY}px)`,
               pointerEvents: 'none',
+              opacity: dimmed ? 0.25 : 1,
             }}
             className={cn(
-              'rounded-full border border-dashed bg-card px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wide shadow-xs',
+              'rounded-full border border-dashed bg-card px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wide shadow-xs transition-opacity',
               highlighted
                 ? 'border-primary text-primary'
                 : 'border-primary/50 text-primary',
             )}
           >
-            {data?.label ?? 'Dotted'}
+            {data?.label ?? (kind === 'position-cross-ou' ? 'Cross-OU' : 'Dotted')}
           </div>
         </EdgeLabelRenderer>
       ) : null}

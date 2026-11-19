@@ -1,11 +1,14 @@
+import type { RefObject } from 'react';
 import {
   ArrowDownUp,
   ChevronRight,
   Crosshair,
   Eye,
   EyeOff,
+  FolderMinus,
   GitBranch,
   HelpCircle,
+  Layers,
   Maximize2,
   RefreshCw,
   Search,
@@ -30,6 +33,7 @@ interface OrgChartToolbarProps {
   onSelectFocusOu: (refId: string) => void;
   keyword: string;
   onKeywordChange: (value: string) => void;
+  searchInputRef?: RefObject<HTMLInputElement | null>;
   matchCount: number;
   activeMatchIndex: number;
   onNextMatch: () => void;
@@ -42,6 +46,8 @@ interface OrgChartToolbarProps {
   direction: OrgChartDirection;
   onChangeDirection: (direction: OrgChartDirection) => void;
   onExpandAll: () => void;
+  onExpandOneLevel: () => void;
+  onCollapseAllOus: () => void;
   onCollapseAllPositions: () => void;
   onFitView: () => void;
   onRefresh: () => void;
@@ -60,6 +66,7 @@ export function OrgChartToolbar({
   onSelectFocusOu,
   keyword,
   onKeywordChange,
+  searchInputRef,
   matchCount,
   activeMatchIndex,
   onNextMatch,
@@ -72,6 +79,8 @@ export function OrgChartToolbar({
   direction,
   onChangeDirection,
   onExpandAll,
+  onExpandOneLevel,
+  onCollapseAllOus,
   onCollapseAllPositions,
   onFitView,
   onRefresh,
@@ -84,13 +93,13 @@ export function OrgChartToolbar({
     <div className="flex flex-col gap-2.5 border-b border-border/70 bg-muted/20 px-3 py-2.5 sm:px-4">
       {/* Row 1: Scoping & Search */}
       <div className="flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:flex lg:flex-wrap lg:items-center">
-          <div className="w-full lg:w-52">
+        <div className="grid min-w-0 grid-cols-1 gap-2 sm:grid-cols-2 lg:flex lg:flex-wrap lg:items-center">
+          <div className="w-full min-w-0 lg:w-52">
             <Select
               aria-label="Legal Entity"
               value={activeLegalEntityId}
               onChange={(e) => onSelectLegalEntity(e.target.value)}
-              className="h-8 text-xs"
+              className="h-8 w-full truncate text-xs"
             >
               {legalEntities.length === 0 ? (
                 <option value="">No legal entities</option>
@@ -103,12 +112,12 @@ export function OrgChartToolbar({
             </Select>
           </div>
 
-          <div className="w-full lg:w-52">
+          <div className="w-full min-w-0 lg:w-52">
             <Select
               aria-label="Focus Organization Unit"
               value={focusOuRefId}
               onChange={(e) => onSelectFocusOu(e.target.value)}
-              className="h-8 text-xs"
+              className="h-8 w-full truncate text-xs"
             >
               <option value="">All Organization Units</option>
               {focusOuOptions.map((ou) => (
@@ -119,9 +128,10 @@ export function OrgChartToolbar({
             </Select>
           </div>
 
-          <div className="relative flex items-center sm:col-span-2 lg:w-64">
+          <div className="relative flex min-w-0 items-center sm:col-span-2 lg:w-64">
             <Search className="pointer-events-none absolute left-2.5 size-3.5 text-muted-foreground" />
             <Input
+              ref={searchInputRef}
               value={keyword}
               onChange={(e) => onKeywordChange(e.target.value)}
               placeholder="Search OU, position, code…"
@@ -145,7 +155,11 @@ export function OrgChartToolbar({
                   </Button>
                 ) : null}
               </div>
-            ) : null}
+            ) : (
+              <kbd className="pointer-events-none absolute right-2 hidden rounded border border-border bg-muted/50 px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground sm:inline-flex">
+                /
+              </kbd>
+            )}
           </div>
         </div>
 
@@ -171,16 +185,20 @@ export function OrgChartToolbar({
               <div className="font-semibold text-foreground">Organization Chart Legend</div>
               <div className="space-y-2 text-[11px] text-muted-foreground">
                 <div className="flex items-center justify-between gap-2">
+                  <span>OU Container Frame</span>
+                  <span className="h-3.5 w-10 rounded border border-border bg-muted/40" />
+                </div>
+                <div className="flex items-center justify-between gap-2">
                   <span>OU Parent → Child OU</span>
                   <span className="h-0.5 w-10 bg-foreground/35" />
                 </div>
                 <div className="flex items-center justify-between gap-2">
-                  <span>OU → Top-level Position</span>
-                  <span className="h-0.5 w-10 bg-muted-foreground/55" />
+                  <span>Primary Reporting (Inside OU)</span>
+                  <span className="h-0.5 w-10 bg-primary" />
                 </div>
                 <div className="flex items-center justify-between gap-2">
-                  <span>Primary Reporting Line</span>
-                  <span className="h-0.5 w-10 bg-primary" />
+                  <span>Cross-OU Reporting (Hover/Select)</span>
+                  <span className="w-10 border-t-2 border-dotted border-primary" />
                 </div>
                 <div className="flex items-center justify-between gap-2">
                   <span>Dotted-Line Secondary Twin</span>
@@ -197,10 +215,16 @@ export function OrgChartToolbar({
                 </Badge>
                 <span className="text-[11px] text-muted-foreground">Dotted twin node</span>
               </div>
+              <div className="border-t border-border/70 pt-2 text-[11px] text-muted-foreground">
+                <strong className="text-foreground">Shortcuts:</strong>{' '}
+                <kbd className="rounded border border-border bg-muted px-1 font-mono text-[10px]">/</kbd> Search ·{' '}
+                <kbd className="rounded border border-border bg-muted px-1 font-mono text-[10px]">F</kbd> Fit ·{' '}
+                <kbd className="rounded border border-border bg-muted px-1 font-mono text-[10px]">Esc</kbd> Clear · Double-click OU to Focus
+              </div>
               {canConnect ? (
                 <p className="border-t border-border/70 pt-2 text-[11px] leading-relaxed text-muted-foreground">
                   <strong className="text-foreground">Tip:</strong> Drag from a parent OU or manager
-                  position&apos;s solid/dashed bottom handle onto a target node&apos;s top handle to
+                  position&apos;s solid/dashed handle onto a target node&apos;s top/left handle to
                   move hierarchy or reporting lines.
                 </p>
               ) : null}
@@ -283,10 +307,32 @@ export function OrgChartToolbar({
             type="button"
             size="sm"
             variant="ghost"
+            onClick={onExpandOneLevel}
+            className="h-7 text-xs"
+            title="Reveal one additional OU hierarchy level"
+          >
+            <Layers className="size-3.5" />
+            <span>Expand +1 Level</span>
+          </Button>
+          <Button
+            type="button"
+            size="sm"
+            variant="ghost"
             onClick={onExpandAll}
             className="h-7 text-xs"
           >
             Expand All
+          </Button>
+          <Button
+            type="button"
+            size="sm"
+            variant="ghost"
+            onClick={onCollapseAllOus}
+            className="h-7 text-xs"
+            title="Collapse sub-OUs and positions into compact view"
+          >
+            <FolderMinus className="size-3.5" />
+            <span>Collapse OUs</span>
           </Button>
           {showPositions ? (
             <Button

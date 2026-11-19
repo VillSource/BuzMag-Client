@@ -7,20 +7,43 @@ import type { PositionVacancyResponse } from '@/core/api/generated/types/Positio
 import type {
   EmployeeAssignmentPlaceholderData,
   OrgChartDirection,
-  OrgChartEdgeKind,
   OuChartNodeData,
   OuContainedPositionPreview,
   PositionChartNodeData,
 } from '@/modules/organization/types/org-chart.types';
 
-export interface LogicalChartNode {
+export interface LogicalPositionNode {
   id: string;
-  nodeType: 'ouBlock' | 'positionNode';
-  edgeFromParentKind?: OrgChartEdgeKind;
+  containerOuRefId: string;
+  edgeFromParentKind?: 'position-primary' | 'position-dotted';
   edgeFromParentLabel?: string;
   edgeHighlighted?: boolean;
-  data: OuChartNodeData | PositionChartNodeData;
-  children: LogicalChartNode[];
+  data: PositionChartNodeData;
+  children: LogicalPositionNode[];
+}
+
+export interface LogicalOuNode {
+  id: string;
+  edgeFromParentKind?: 'ou-hierarchy';
+  edgeHighlighted?: boolean;
+  data: OuChartNodeData;
+  /** Position roots rendered physically INSIDE this OU container */
+  internalPositionRoots: LogicalPositionNode[];
+  /** Child OU containers rendered OUTSIDE this OU container */
+  childOus: LogicalOuNode[];
+}
+
+export interface CrossOuOverlayEdgeSpec {
+  id: string;
+  sourceNodeId: string;
+  targetNodeId: string;
+  label: string;
+}
+
+export interface OuBreadcrumbItem {
+  refId: string;
+  code: string;
+  name: string;
 }
 
 export interface OrgChartPermissions {
@@ -38,6 +61,7 @@ export interface OrgChartGraphCallbacks {
   onCreatePositionInOu: (ouRefId: string, legalEntityRefId: string | null) => void;
   onToggleOuCollapse: (ouRefId: string) => void;
   onTogglePositionsCollapse: (ouRefId: string) => void;
+  onFocusOu: (ouRefId: string) => void;
   onInspectPosition: (refId: string) => void;
   onEditPosition: (refId: string) => void;
   onMovePositionReporting: (refId: string) => void;
@@ -48,7 +72,9 @@ export interface OrgChartGraphCallbacks {
   ) => void;
   onUnlinkDottedLine: (refId: string) => void;
   onJumpToTwin: (twinNodeId: string, positionRefId: string) => void;
+  onJumpToNode: (nodeId: string, positionRefId: string) => void;
   onToggleSubordinatesCollapse: (positionRefId: string) => void;
+  onHoverNode: (nodeId: string | null) => void;
 }
 
 export interface BuildOrgChartForestInput {
@@ -71,12 +97,14 @@ export interface BuildOrgChartForestInput {
   selectedNodeId: string | null;
   selectedOuRefId: string | null;
   selectedPositionRefId: string | null;
+  hoveredNodeId: string | null;
   permissions: OrgChartPermissions;
   callbacks: OrgChartGraphCallbacks;
 }
 
 export interface BuildOrgChartForestResult {
-  roots: LogicalChartNode[];
+  roots: LogicalOuNode[];
+  crossOuOverlayEdges: CrossOuOverlayEdgeSpec[];
   matchedNodeIds: string[];
   totalVisibleOus: number;
   totalVisiblePositions: number;
@@ -127,6 +155,57 @@ export function findOuSubtree(
     }
   }
   return [...roots];
+}
+
+export function buildOuBreadcrumbPath(
+  roots: readonly OrganizationTreeNodeResponse[],
+  targetRefId: string,
+): OuBreadcrumbItem[] {
+  if (!targetRefId) return [];
+  const dfs = (
+    nodes: readonly OrganizationTreeNodeResponse[],
+    trail: OuBreadcrumbItem[],
+  ): OuBreadcrumbItem[] | null => {
+    for (const node of nodes) {
+      const nextTrail = [...trail, { refId: node.refId, code: node.code, name: node.name }];
+      if (node.refId === targetRefId) return nextTrail;
+      if (node.children.length > 0) {
+        const found = dfs(node.children, nextTrail);
+        if (found) return found;
+      }
+    }
+    return null;
+  };
+  return dfs(roots, []) ?? [];
+}
+
+export function computeInitialCollapseState(
+  treeRoots: readonly OrganizationTreeNodeResponse[],
+  positions: readonly PositionSummaryResponse[],
+): { collapsedOuIds: Set<string>; collapsedPositionBranchOuIds: Set<string> } {
+  const collapsedOuIds = new Set<string>();
+  const collapsedPositionBranchOuIds = new Set<string>();
+
+  if (positions.length <= 25) {
+    return { collapsedOuIds, collapsedPositionBranchOuIds };
+  }
+
+  const visit = (nodes: readonly OrganizationTreeNodeResponse[], depth: number) => {
+    for (const ou of nodes) {
+      if (depth >= 2 && ou.children.length > 0) {
+        collapsedOuIds.add(ou.refId);
+      }
+      if (depth >= 1) {
+        collapsedPositionBranchOuIds.add(ou.refId);
+      }
+      if (ou.children.length > 0) {
+        visit(ou.children, depth + 1);
+      }
+    }
+  };
+  visit(treeRoots, 0);
+
+  return { collapsedOuIds, collapsedPositionBranchOuIds };
 }
 
 export function collectPositionSubordinateIds(
@@ -204,6 +283,7 @@ export function buildOrgChartLogicalForest(
     selectedNodeId,
     selectedOuRefId,
     selectedPositionRefId,
+    hoveredNodeId,
     permissions,
     callbacks,
   } = input;
@@ -249,11 +329,14 @@ export function buildOrgChartLogicalForest(
   const primaryLogicalByPosId = new Map<
     string,
     {
-      logicalNode: LogicalChartNode;
+      logicalNode: LogicalPositionNode;
       pos: PositionSummaryResponse;
       data: PositionChartNodeData;
     }
   >();
+  const logicalOuById = new Map<string, LogicalOuNode>();
+  const ouParentMap = new Map<string, string | null>();
+  const posDirectChildrenNodeIds = new Map<string, string[]>();
 
   let totalVisibleOus = 0;
   let totalVisiblePositions = 0;
@@ -266,7 +349,7 @@ export function buildOrgChartLogicalForest(
     ou: OrganizationTreeNodeResponse,
     parentRefId: string | null,
     isRoot: boolean,
-  ): LogicalChartNode | null => {
+  ): LogicalOuNode | null => {
     if (visitedOuIds.has(ou.refId)) return null;
     visitedOuIds.add(ou.refId);
 
@@ -324,6 +407,174 @@ export function buildOrgChartLogicalForest(
     ]);
     const isSelected = selectedNodeId === id || selectedOuRefId === ou.refId;
 
+    ouParentMap.set(id, parentRefId ? ouNodeId(parentRefId) : null);
+
+    const internalPositionRoots: LogicalPositionNode[] = [];
+    let internalPositionCount = 0;
+
+    if (showPositions && !isPositionsCollapsed && containedPositions.length > 0) {
+      const ouPosIdSet = new Set(containedPositions.map((p) => p.refId));
+      const childrenByManager = new Map<string, PositionSummaryResponse[]>();
+      const rootPositions: PositionSummaryResponse[] = [];
+
+      for (const pos of containedPositions) {
+        if (
+          pos.reportsToRefId &&
+          ouPosIdSet.has(pos.reportsToRefId) &&
+          pos.reportsToRefId !== pos.refId
+        ) {
+          const list = childrenByManager.get(pos.reportsToRefId) ?? [];
+          list.push(pos);
+          childrenByManager.set(pos.reportsToRefId, list);
+        } else {
+          rootPositions.push(pos);
+        }
+      }
+
+      const visitedPos = new Set<string>();
+
+      const buildPrimaryPositionNode = (
+        pos: PositionSummaryResponse,
+        edgeKindFromParent?: 'position-primary',
+      ): LogicalPositionNode | null => {
+        if (visitedPos.has(pos.refId)) return null;
+        visitedPos.add(pos.refId);
+
+        const directChildren = childrenByManager.get(pos.refId) ?? [];
+        const isSubordinatesCollapsed = collapsedPositionIds.has(pos.refId);
+        const hiddenSubordinatesCount = isSubordinatesCollapsed
+          ? countPositionSubtree(pos.refId, childrenByManager)
+          : 0;
+
+        const posNodeId = primaryPositionNodeId(pos.refId);
+        const detail = positionDetailsMap.get(pos.refId);
+        const dotted = detail?.dottedLine ?? null;
+        const orgUnitLabel = pos.orgUnitRefId
+          ? (ouLabelMap.get(pos.orgUnitRefId) ?? pos.orgUnitRefId)
+          : null;
+
+        let crossOuManager: PositionChartNodeData['crossOuManager'] = null;
+        if (pos.reportsToRefId && !ouPosIdSet.has(pos.reportsToRefId)) {
+          const mgr = allPositionsMap.get(pos.reportsToRefId);
+          if (mgr) {
+            crossOuManager = {
+              refId: mgr.refId,
+              code: mgr.code,
+              title: mgr.title,
+              orgUnitRefId: mgr.orgUnitRefId,
+              orgUnitLabel: mgr.orgUnitRefId ? (ouLabelMap.get(mgr.orgUnitRefId) ?? null) : null,
+              managerNodeId: null,
+              isInChart: false,
+            };
+          }
+        }
+
+        const posHighlighted = matchesSearch(needle, [
+          pos.code,
+          pos.title,
+          pos.intlTitle,
+          pos.jobCode,
+          pos.jobGradeCode,
+          orgUnitLabel,
+        ]);
+
+        const posData: PositionChartNodeData = {
+          nodeKind: 'position',
+          refId: pos.refId,
+          code: pos.code,
+          title: pos.title,
+          intlTitle: pos.intlTitle,
+          jobCode: pos.jobCode,
+          jobGradeCode: pos.jobGradeCode,
+          orgUnitRefId: pos.orgUnitRefId,
+          orgUnitLabel,
+          containerOuRefId: ou.refId,
+          legalEntityRefId: pos.legalEntityRefId,
+          headcount: Number(pos.headcount) || 1,
+          isLeadership: pos.isLeadership,
+          isActive: pos.isActive,
+          directReportCount: Number(pos.directReportCount) || directChildren.length,
+          isPrimaryInstance: true,
+          isDottedInstance: false,
+          hasDottedLine: Boolean(dotted),
+          dottedLineTarget: dotted
+            ? {
+                refId: dotted.refId,
+                code: dotted.code,
+                title: dotted.title,
+                isInChart: false,
+              }
+            : null,
+          crossOuManager,
+          reportsToRefId: pos.reportsToRefId,
+          reportsToCode: pos.reportsToCode,
+          twinNodeId: null,
+          employeePlaceholder: buildEmployeePlaceholder(pos, vacancyMap.get(pos.refId)),
+          isSubordinatesCollapsed,
+          hasVisibleSubordinates: directChildren.length > 0,
+          hiddenSubordinatesCount,
+          isHighlighted: posHighlighted,
+          isSelected: selectedNodeId === posNodeId || selectedPositionRefId === pos.refId,
+          isTwinSelected: selectedPositionRefId === pos.refId,
+          isDimmed: false,
+          isChainHighlighted: false,
+          direction,
+          canCreatePosition: permissions.canCreatePosition,
+          canUpdatePosition: permissions.canUpdatePosition,
+          canConnect,
+          onInspect: callbacks.onInspectPosition,
+          onEdit: callbacks.onEditPosition,
+          onMoveReporting: callbacks.onMovePositionReporting,
+          onCreateDirectReport: callbacks.onCreateDirectReport,
+          onUnlinkDottedLine: callbacks.onUnlinkDottedLine,
+          onJumpToTwin: callbacks.onJumpToTwin,
+          onJumpToNode: callbacks.onJumpToNode,
+          onToggleSubordinatesCollapse: callbacks.onToggleSubordinatesCollapse,
+          onHoverNode: callbacks.onHoverNode,
+        };
+
+        const childLogicalNodes: LogicalPositionNode[] = [];
+        const childNodeIds: string[] = [];
+        if (!isSubordinatesCollapsed) {
+          for (const directChild of directChildren) {
+            const built = buildPrimaryPositionNode(directChild, 'position-primary');
+            if (built) {
+              childLogicalNodes.push(built);
+              childNodeIds.push(built.id);
+            }
+          }
+        }
+        posDirectChildrenNodeIds.set(posNodeId, childNodeIds);
+
+        const logicalNode: LogicalPositionNode = {
+          id: posNodeId,
+          containerOuRefId: ou.refId,
+          edgeFromParentKind: edgeKindFromParent,
+          edgeHighlighted: selectedPositionRefId === pos.refId,
+          data: posData,
+          children: childLogicalNodes,
+        };
+
+        primaryLogicalByPosId.set(pos.refId, { logicalNode, pos, data: posData });
+        totalVisiblePositions += 1;
+        internalPositionCount += 1;
+        return logicalNode;
+      };
+
+      for (const rootPos of rootPositions) {
+        const built = buildPrimaryPositionNode(rootPos);
+        if (built) internalPositionRoots.push(built);
+      }
+
+      // Defensive pass: if a cycle existed inside the OU's position graph, emit remaining positions as roots
+      for (const pos of containedPositions) {
+        if (!visitedPos.has(pos.refId)) {
+          const built = buildPrimaryPositionNode(pos);
+          if (built) internalPositionRoots.push(built);
+        }
+      }
+    }
+
     const ouData: OuChartNodeData = {
       nodeKind: 'ou',
       refId: ou.refId,
@@ -350,8 +601,13 @@ export function buildOrgChartLogicalForest(
       isOuCollapsed,
       isPositionsCollapsed,
       showPositions,
+      isContainerExpanded: showPositions && !isPositionsCollapsed && internalPositionCount > 0,
+      internalPositionCount,
       isHighlighted,
       isSelected,
+      isDimmed: false,
+      isChainHighlighted: false,
+      isFocusedRoot: Boolean(focusOuRefId) && ou.refId === focusOuRefId,
       direction,
       canCreateOu: permissions.canCreateOu,
       canUpdateOu: permissions.canUpdateOu,
@@ -365,169 +621,59 @@ export function buildOrgChartLogicalForest(
       onInspectPosition: callbacks.onInspectPosition,
       onToggleOuCollapse: callbacks.onToggleOuCollapse,
       onTogglePositionsCollapse: callbacks.onTogglePositionsCollapse,
+      onFocusOu: callbacks.onFocusOu,
+      onHoverNode: callbacks.onHoverNode,
     };
 
-    const children: LogicalChartNode[] = [];
     totalVisibleOus += 1;
 
-    // 1. Contained Positions Tree inside this OU
-    if (showPositions && !isPositionsCollapsed && containedPositions.length > 0) {
-      const ouPosIdSet = new Set(containedPositions.map((p) => p.refId));
-      const childrenByManager = new Map<string, PositionSummaryResponse[]>();
-      const rootPositions: PositionSummaryResponse[] = [];
-
-      for (const pos of containedPositions) {
-        if (pos.reportsToRefId && ouPosIdSet.has(pos.reportsToRefId) && pos.reportsToRefId !== pos.refId) {
-          const list = childrenByManager.get(pos.reportsToRefId) ?? [];
-          list.push(pos);
-          childrenByManager.set(pos.reportsToRefId, list);
-        } else {
-          rootPositions.push(pos);
-        }
-      }
-
-      const visitedPos = new Set<string>();
-
-      const buildPrimaryPositionNode = (
-        pos: PositionSummaryResponse,
-        edgeKindFromParent: OrgChartEdgeKind,
-      ): LogicalChartNode | null => {
-        if (visitedPos.has(pos.refId)) return null;
-        visitedPos.add(pos.refId);
-
-        const directChildren = childrenByManager.get(pos.refId) ?? [];
-        const isSubordinatesCollapsed = collapsedPositionIds.has(pos.refId);
-        const hiddenSubordinatesCount = isSubordinatesCollapsed
-          ? countPositionSubtree(pos.refId, childrenByManager)
-          : 0;
-
-        const posNodeId = primaryPositionNodeId(pos.refId);
-        const detail = positionDetailsMap.get(pos.refId);
-        const dotted = detail?.dottedLine ?? null;
-        const orgUnitLabel = pos.orgUnitRefId
-          ? (ouLabelMap.get(pos.orgUnitRefId) ?? pos.orgUnitRefId)
-          : null;
-
-        const posHighlighted = matchesSearch(needle, [
-          pos.code,
-          pos.title,
-          pos.intlTitle,
-          pos.jobCode,
-          pos.jobGradeCode,
-          orgUnitLabel,
-        ]);
-
-        const posData: PositionChartNodeData = {
-          nodeKind: 'position',
-          refId: pos.refId,
-          code: pos.code,
-          title: pos.title,
-          intlTitle: pos.intlTitle,
-          jobCode: pos.jobCode,
-          jobGradeCode: pos.jobGradeCode,
-          orgUnitRefId: pos.orgUnitRefId,
-          orgUnitLabel,
-          legalEntityRefId: pos.legalEntityRefId,
-          headcount: Number(pos.headcount) || 1,
-          isLeadership: pos.isLeadership,
-          isActive: pos.isActive,
-          directReportCount: Number(pos.directReportCount) || directChildren.length,
-          isPrimaryInstance: true,
-          isDottedInstance: false,
-          hasDottedLine: Boolean(dotted),
-          dottedLineTarget: dotted
-            ? {
-                refId: dotted.refId,
-                code: dotted.code,
-                title: dotted.title,
-                isInChart: false,
-              }
-            : null,
-          reportsToRefId: pos.reportsToRefId,
-          reportsToCode: pos.reportsToCode,
-          twinNodeId: null,
-          employeePlaceholder: buildEmployeePlaceholder(pos, vacancyMap.get(pos.refId)),
-          isSubordinatesCollapsed,
-          hasVisibleSubordinates: directChildren.length > 0,
-          hiddenSubordinatesCount,
-          isHighlighted: posHighlighted,
-          isSelected: selectedNodeId === posNodeId || selectedPositionRefId === pos.refId,
-          isTwinSelected: selectedPositionRefId === pos.refId,
-          direction,
-          canCreatePosition: permissions.canCreatePosition,
-          canUpdatePosition: permissions.canUpdatePosition,
-          canConnect,
-          onInspect: callbacks.onInspectPosition,
-          onEdit: callbacks.onEditPosition,
-          onMoveReporting: callbacks.onMovePositionReporting,
-          onCreateDirectReport: callbacks.onCreateDirectReport,
-          onUnlinkDottedLine: callbacks.onUnlinkDottedLine,
-          onJumpToTwin: callbacks.onJumpToTwin,
-          onToggleSubordinatesCollapse: callbacks.onToggleSubordinatesCollapse,
-        };
-
-        const childLogicalNodes: LogicalChartNode[] = [];
-        if (!isSubordinatesCollapsed) {
-          for (const directChild of directChildren) {
-            const built = buildPrimaryPositionNode(directChild, 'position-primary');
-            if (built) childLogicalNodes.push(built);
-          }
-        }
-
-        const logicalNode: LogicalChartNode = {
-          id: posNodeId,
-          nodeType: 'positionNode',
-          edgeFromParentKind: edgeKindFromParent,
-          edgeHighlighted: selectedPositionRefId === pos.refId,
-          data: posData,
-          children: childLogicalNodes,
-        };
-
-        primaryLogicalByPosId.set(pos.refId, { logicalNode, pos, data: posData });
-        totalVisiblePositions += 1;
-        return logicalNode;
-      };
-
-      for (const rootPos of rootPositions) {
-        const built = buildPrimaryPositionNode(rootPos, 'ou-to-position');
-        if (built) children.push(built);
-      }
-
-      // Defensive pass: if a cycle existed inside the OU's position graph, emit remaining positions as roots
-      for (const pos of containedPositions) {
-        if (!visitedPos.has(pos.refId)) {
-          const built = buildPrimaryPositionNode(pos, 'ou-to-position');
-          if (built) children.push(built);
-        }
-      }
-    }
-
-    // 2. Child OUs
+    const childOus: LogicalOuNode[] = [];
     if (!isOuCollapsed) {
       for (const childOu of visibleChildOus) {
         const builtOu = buildOuLogicalNode(childOu, ou.refId, false);
-        if (builtOu) children.push(builtOu);
+        if (builtOu) childOus.push(builtOu);
       }
     }
 
-    return {
+    const ouLogical: LogicalOuNode = {
       id,
-      nodeType: 'ouBlock',
       edgeFromParentKind: isRoot ? undefined : 'ou-hierarchy',
       edgeHighlighted: !isRoot && selectedOuRefId === ou.refId,
       data: ouData,
-      children,
+      internalPositionRoots,
+      childOus,
     };
+
+    logicalOuById.set(id, ouLogical);
+    return ouLogical;
   };
 
-  const roots: LogicalChartNode[] = [];
+  const roots: LogicalOuNode[] = [];
   for (const rootOu of filteredRoots) {
     const built = buildOuLogicalNode(rootOu, null, true);
     if (built) roots.push(built);
   }
 
-  // Pass 2: Attach Dotted-Line Secondary Position Nodes under their dotted-line manager's Primary node
+  // Pass 2: Attach Dotted-Line Secondary Position Nodes & Resolve Cross-OU Primary Manager Links
+  const candidateCrossOuEdges: CrossOuOverlayEdgeSpec[] = [];
+
   for (const entry of primaryLogicalByPosId.values()) {
+    // 2a. Cross-OU Primary Manager Resolution
+    if (entry.data.crossOuManager) {
+      const mgrEntry = primaryLogicalByPosId.get(entry.data.crossOuManager.refId);
+      if (mgrEntry) {
+        entry.data.crossOuManager.isInChart = true;
+        entry.data.crossOuManager.managerNodeId = mgrEntry.logicalNode.id;
+        candidateCrossOuEdges.push({
+          id: `edge:cross-ou:${mgrEntry.logicalNode.id}->${entry.logicalNode.id}`,
+          sourceNodeId: mgrEntry.logicalNode.id,
+          targetNodeId: entry.logicalNode.id,
+          label: 'Cross-OU',
+        });
+      }
+    }
+
+    // 2b. Dotted-Line Secondary Twin Attachment
     const detail = positionDetailsMap.get(entry.pos.refId);
     const dotted = detail?.dottedLine ?? null;
     if (!dotted) continue;
@@ -556,6 +702,8 @@ export function buildOrgChartLogicalForest(
     }
 
     const twinId = dottedPositionNodeId(entry.pos.refId);
+    const targetContainerOuRefId = targetManager.logicalNode.containerOuRefId;
+
     entry.data.dottedLineTarget = {
       refId: dotted.refId,
       code: dotted.code,
@@ -566,6 +714,8 @@ export function buildOrgChartLogicalForest(
 
     const dottedData: PositionChartNodeData = {
       ...entry.data,
+      containerOuRefId: targetContainerOuRefId,
+      crossOuManager: null,
       isPrimaryInstance: false,
       isDottedInstance: true,
       hasDottedLine: true,
@@ -578,9 +728,9 @@ export function buildOrgChartLogicalForest(
       isTwinSelected: selectedPositionRefId === entry.pos.refId,
     };
 
-    const dottedLogicalNode: LogicalChartNode = {
+    const dottedLogicalNode: LogicalPositionNode = {
       id: twinId,
-      nodeType: 'positionNode',
+      containerOuRefId: targetContainerOuRefId,
       edgeFromParentKind: 'position-dotted',
       edgeFromParentLabel: 'Dotted',
       edgeHighlighted: selectedPositionRefId === entry.pos.refId,
@@ -589,27 +739,161 @@ export function buildOrgChartLogicalForest(
     };
 
     targetManager.logicalNode.children.push(dottedLogicalNode);
+    const existingChildren = posDirectChildrenNodeIds.get(targetManager.logicalNode.id) ?? [];
+    existingChildren.push(twinId);
+    posDirectChildrenNodeIds.set(targetManager.logicalNode.id, existingChildren);
+
+    const hostOu = logicalOuById.get(ouNodeId(targetContainerOuRefId));
+    if (hostOu) {
+      hostOu.data.internalPositionCount += 1;
+      hostOu.data.isContainerExpanded =
+        hostOu.data.showPositions && !hostOu.data.isPositionsCollapsed && hostOu.data.internalPositionCount > 0;
+    }
+
     totalVisibleDottedTwins += 1;
   }
+
+  // Pass 3: Chain Highlighting & Dimming
+  const activeFocusNodeId = hoveredNodeId ?? selectedNodeId;
+  const highlightedNodeIds = new Set<string>();
+
+  if (activeFocusNodeId) {
+    if (activeFocusNodeId.startsWith('ou:')) {
+      const focusedOu = logicalOuById.get(activeFocusNodeId);
+      if (focusedOu) {
+        highlightedNodeIds.add(focusedOu.id);
+
+        // Ancestor OUs
+        let cursor = ouParentMap.get(focusedOu.id) ?? null;
+        while (cursor) {
+          highlightedNodeIds.add(cursor);
+          cursor = ouParentMap.get(cursor) ?? null;
+        }
+
+        // Direct child OUs
+        for (const childOu of focusedOu.childOus) {
+          highlightedNodeIds.add(childOu.id);
+        }
+
+        // All positions inside this OU container
+        const markInternalPositions = (posNodes: readonly LogicalPositionNode[]) => {
+          for (const p of posNodes) {
+            highlightedNodeIds.add(p.id);
+            markInternalPositions(p.children);
+          }
+        };
+        markInternalPositions(focusedOu.internalPositionRoots);
+      }
+    } else if (activeFocusNodeId.startsWith('pos:')) {
+      const rawPosRefId = activeFocusNodeId
+        .replace(/^pos:/, '')
+        .replace(/:(primary|dotted)$/, '');
+
+      const primaryEntry = primaryLogicalByPosId.get(rawPosRefId);
+      highlightedNodeIds.add(activeFocusNodeId);
+
+      if (primaryEntry) {
+        highlightedNodeIds.add(primaryEntry.logicalNode.id);
+        highlightedNodeIds.add(ouNodeId(primaryEntry.logicalNode.containerOuRefId));
+        if (primaryEntry.data.twinNodeId) {
+          highlightedNodeIds.add(primaryEntry.data.twinNodeId);
+        }
+
+        // Direct children (primary + dotted)
+        const directIds = posDirectChildrenNodeIds.get(primaryEntry.logicalNode.id) ?? [];
+        for (const childId of directIds) {
+          highlightedNodeIds.add(childId);
+        }
+
+        // Upward reporting chain (intra-OU and cross-OU)
+        const visitedChain = new Set<string>([rawPosRefId]);
+        let mgrId = primaryEntry.pos.reportsToRefId;
+        while (mgrId && !visitedChain.has(mgrId)) {
+          visitedChain.add(mgrId);
+          const mgrEntry = primaryLogicalByPosId.get(mgrId);
+          if (!mgrEntry) break;
+          highlightedNodeIds.add(mgrEntry.logicalNode.id);
+          highlightedNodeIds.add(ouNodeId(mgrEntry.logicalNode.containerOuRefId));
+          mgrId = mgrEntry.pos.reportsToRefId;
+        }
+
+        // Dotted manager if present
+        const dottedTargetId = primaryEntry.data.dottedLineTarget?.refId;
+        if (dottedTargetId) {
+          const dottedMgr = primaryLogicalByPosId.get(dottedTargetId);
+          if (dottedMgr) {
+            highlightedNodeIds.add(dottedMgr.logicalNode.id);
+            highlightedNodeIds.add(ouNodeId(dottedMgr.logicalNode.containerOuRefId));
+          }
+        }
+      }
+    }
+
+    // Apply dimming & chain highlight flags across the logical forest
+    const applyHighlightToPositions = (posNodes: LogicalPositionNode[]) => {
+      for (const p of posNodes) {
+        const inChain = highlightedNodeIds.has(p.id);
+        p.data.isChainHighlighted = inChain;
+        p.data.isDimmed = !inChain;
+        if (inChain) p.edgeHighlighted = true;
+        applyHighlightToPositions(p.children);
+      }
+    };
+
+    const applyHighlightToOus = (ouNodes: LogicalOuNode[]) => {
+      for (const ou of ouNodes) {
+        const inChain = highlightedNodeIds.has(ou.id);
+        ou.data.isChainHighlighted = inChain;
+        ou.data.isDimmed = !inChain;
+        if (inChain) ou.edgeHighlighted = true;
+        applyHighlightToPositions(ou.internalPositionRoots);
+        applyHighlightToOus(ou.childOus);
+      }
+    };
+
+    if (highlightedNodeIds.size > 0) {
+      applyHighlightToOus(roots);
+    }
+  }
+
+  // Only emit cross-OU overlay edges that connect to the active highlighted chain
+  const crossOuOverlayEdges =
+    highlightedNodeIds.size > 0
+      ? candidateCrossOuEdges.filter(
+          (edge) =>
+            highlightedNodeIds.has(edge.sourceNodeId) &&
+            highlightedNodeIds.has(edge.targetNodeId),
+        )
+      : [];
 
   // Collect matched node IDs in deterministic DFS order for search jumping
   const matchedNodeIds: string[] = [];
   if (needle) {
-    const collectMatches = (nodes: readonly LogicalChartNode[]) => {
-      for (const node of nodes) {
-        if (node.data.isHighlighted) {
-          matchedNodeIds.push(node.id);
+    const collectPositionMatches = (posNodes: readonly LogicalPositionNode[]) => {
+      for (const posNode of posNodes) {
+        if (posNode.data.isHighlighted) {
+          matchedNodeIds.push(posNode.id);
         }
-        if (node.children.length > 0) {
-          collectMatches(node.children);
+        if (posNode.children.length > 0) {
+          collectPositionMatches(posNode.children);
         }
       }
     };
-    collectMatches(roots);
+    const collectOuMatches = (ouNodes: readonly LogicalOuNode[]) => {
+      for (const ouNode of ouNodes) {
+        if (ouNode.data.isHighlighted) {
+          matchedNodeIds.push(ouNode.id);
+        }
+        collectPositionMatches(ouNode.internalPositionRoots);
+        collectOuMatches(ouNode.childOus);
+      }
+    };
+    collectOuMatches(roots);
   }
 
   return {
     roots,
+    crossOuOverlayEdges,
     matchedNodeIds,
     totalVisibleOus,
     totalVisiblePositions,

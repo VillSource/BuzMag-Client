@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import {
   ArrowUp,
   ChevronRight,
+  Crosshair,
   Crown,
   ExternalLink,
   FolderPlus,
@@ -40,6 +41,7 @@ import {
 } from '@/core/components/ui/sheet';
 import { Skeleton } from '@/core/components/ui/skeleton';
 import { cn } from '@/core/utils/cn';
+import { OrgChartText, SAFE_BREAK_CLASS } from '@/modules/organization/components/org-chart/org-chart-text';
 import { PositionEmployeePlaceholder } from '@/modules/organization/components/org-chart/position-employee-placeholder';
 import { emptyToNull, OrgCopyLinkButton } from '@/modules/organization/components/org-form-helpers';
 import { scopedQueryOptions, type OrgTenantScope } from '@/modules/organization/hooks/use-org-query';
@@ -58,6 +60,7 @@ interface OrgChartInspectSheetProps {
   onClose: () => void;
   onCopyDeepLink: () => void;
   onInspectOu: (refId: string) => void;
+  onFocusOu: (refId: string) => void;
   onInspectPosition: (refId: string) => void;
   onEditOu: (refId: string) => void;
   onMoveOu: (refId: string) => void;
@@ -91,6 +94,7 @@ export function OrgChartInspectSheet({
   onClose,
   onCopyDeepLink,
   onInspectOu,
+  onFocusOu,
   onInspectPosition,
   onEditOu,
   onMoveOu,
@@ -157,15 +161,17 @@ export function OrgChartInspectSheet({
     <Sheet open={Boolean(inspectId && inspectKind)} onOpenChange={(open) => !open && onClose()}>
       <SheetContent className="flex w-full flex-col gap-0 p-0 sm:max-w-lg">
         <SheetHeader className="border-b border-border/70 px-6 py-4">
-          <SheetTitle className="flex items-center gap-2">
+          <SheetTitle className="flex min-w-0 items-start gap-2">
             {isOu ? (
-              <Network className="size-4 text-primary" />
+              <Network className="mt-0.5 size-4 shrink-0 text-primary" />
             ) : (
-              <UserCheck className="size-4 text-primary" />
+              <UserCheck className="mt-0.5 size-4 shrink-0 text-primary" />
             )}
-            <span className="truncate">{title}</span>
+            <OrgChartText text={title} lines={2} tooltipThreshold={40} className="flex-1" />
           </SheetTitle>
-          <SheetDescription className="truncate">{subtitle}</SheetDescription>
+          <SheetDescription className={cn('line-clamp-2', SAFE_BREAK_CLASS)}>
+            {subtitle}
+          </SheetDescription>
         </SheetHeader>
 
         <ScrollArea className="flex-1 px-6 py-4">
@@ -180,6 +186,14 @@ export function OrgChartInspectSheet({
               <div className="space-y-5">
                 {/* Actions Bar */}
                 <div className="flex flex-wrap gap-1.5">
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => onFocusOu(ouDetail.refId)}
+                  >
+                    <Crosshair className="size-3.5" />
+                    Focus in Chart
+                  </Button>
                   <Can I="update" a="OrganizationUnit">
                     <Button size="sm" variant="outline" onClick={() => onEditOu(ouDetail.refId)}>
                       <Pencil className="size-3.5" />
@@ -257,7 +271,10 @@ export function OrgChartInspectSheet({
                         <button
                           type="button"
                           onClick={() => onInspectOu(ouDetail.parentRefId!)}
-                          className="font-medium text-primary hover:underline"
+                          className={cn(
+                            'text-left font-medium text-primary hover:underline',
+                            SAFE_BREAK_CLASS,
+                          )}
                         >
                           {ouDetail.parentCode ?? ''} · {ouDetail.parentName ?? ''}
                         </button>
@@ -284,7 +301,10 @@ export function OrgChartInspectSheet({
                         <button
                           type="button"
                           onClick={() => onInspectPosition(ouDetail.managerRefId!)}
-                          className="font-medium text-primary hover:underline"
+                          className={cn(
+                            'text-left font-medium text-primary hover:underline',
+                            SAFE_BREAK_CLASS,
+                          )}
                         >
                           {ouDetail.managerCode ?? ''} · {ouDetail.managerTitle ?? ''}
                         </button>
@@ -295,7 +315,10 @@ export function OrgChartInspectSheet({
                   />
                   <InfoRow label="Hierarchy Depth" value={String(ouDetail.depth)} />
                   {ouDetail.description ? (
-                    <InfoRow label="Description" value={ouDetail.description} />
+                    <InfoRow
+                      label="Description"
+                      value={<span className={SAFE_BREAK_CLASS}>{ouDetail.description}</span>}
+                    />
                   ) : null}
                 </div>
 
@@ -382,12 +405,12 @@ export function OrgChartInspectSheet({
                           key={node.ouRefId}
                           type="button"
                           onClick={() => onInspectOu(node.ouRefId)}
-                          className="flex w-full items-center justify-between rounded-lg border border-border/70 bg-card px-3 py-2 text-left text-xs transition-colors hover:bg-muted/35"
+                          className="flex w-full min-w-0 items-center justify-between gap-2 rounded-lg border border-border/70 bg-card px-3 py-2 text-left text-xs transition-colors hover:bg-muted/35"
                         >
-                          <span className="font-medium text-foreground">
+                          <span className={cn('font-medium text-foreground', SAFE_BREAK_CLASS)}>
                             {node.ouCode} · {node.ouName}
                           </span>
-                          <span className="text-muted-foreground">
+                          <span className="max-w-[40%] shrink-0 truncate text-muted-foreground">
                             {node.managerTitle ?? 'Vacant'}
                           </span>
                         </button>
@@ -481,7 +504,7 @@ export function OrgChartInspectSheet({
                     </Badge>
                   </div>
                   <div className="grid gap-2 sm:grid-cols-2">
-                    <div className="rounded-lg border border-border/70 bg-card p-2.5">
+                    <div className="min-w-0 rounded-lg border border-border/70 bg-card p-2.5">
                       <div className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
                         Primary Reports To
                       </div>
@@ -489,7 +512,10 @@ export function OrgChartInspectSheet({
                         <button
                           type="button"
                           onClick={() => onInspectPosition(posDetail.reportsTo!.refId)}
-                          className="mt-1 block truncate text-left text-xs font-medium text-primary hover:underline"
+                          className={cn(
+                            'mt-1 block w-full text-left text-xs font-medium text-primary hover:underline',
+                            SAFE_BREAK_CLASS,
+                          )}
                         >
                           {posDetail.reportsTo.code} · {posDetail.reportsTo.title}
                         </button>
@@ -498,7 +524,7 @@ export function OrgChartInspectSheet({
                       )}
                     </div>
 
-                    <div className="rounded-lg border border-dashed border-primary/45 bg-card p-2.5">
+                    <div className="min-w-0 rounded-lg border border-dashed border-primary/45 bg-card p-2.5">
                       <div className="flex items-center justify-between gap-1">
                         <span className="text-[10px] font-medium uppercase tracking-wide text-primary">
                           Dotted-Line Manager
@@ -520,7 +546,10 @@ export function OrgChartInspectSheet({
                         <button
                           type="button"
                           onClick={() => onInspectPosition(posDetail.dottedLine!.refId)}
-                          className="mt-1 block truncate text-left text-xs font-medium text-primary hover:underline"
+                          className={cn(
+                            'mt-1 block w-full text-left text-xs font-medium text-primary hover:underline',
+                            SAFE_BREAK_CLASS,
+                          )}
                         >
                           {posDetail.dottedLine.code} · {posDetail.dottedLine.title}
                         </button>
@@ -561,7 +590,10 @@ export function OrgChartInspectSheet({
                         <button
                           type="button"
                           onClick={() => onInspectOu(posDetail.orgUnitRefId!)}
-                          className="font-medium text-primary hover:underline"
+                          className={cn(
+                            'text-left font-medium text-primary hover:underline',
+                            SAFE_BREAK_CLASS,
+                          )}
                         >
                           {(() => {
                             const ou = ouSummaryMap.get(posDetail.orgUnitRefId);
@@ -597,7 +629,10 @@ export function OrgChartInspectSheet({
                     />
                   ) : null}
                   {posDetail.description ? (
-                    <InfoRow label="Description" value={posDetail.description} />
+                    <InfoRow
+                      label="Description"
+                      value={<span className={SAFE_BREAK_CLASS}>{posDetail.description}</span>}
+                    />
                   ) : null}
                 </div>
 
@@ -613,9 +648,9 @@ export function OrgChartInspectSheet({
                           key={sub.refId}
                           type="button"
                           onClick={() => onInspectPosition(sub.refId)}
-                          className="flex w-full items-center justify-between rounded-lg border border-border/70 bg-card px-3 py-2 text-left text-xs transition-colors hover:border-primary/50 hover:bg-muted/35"
+                          className="flex w-full min-w-0 items-center justify-between gap-2 rounded-lg border border-border/70 bg-card px-3 py-2 text-left text-xs transition-colors hover:border-primary/50 hover:bg-muted/35"
                         >
-                          <span className="truncate font-medium text-foreground">
+                          <span className={cn('font-medium text-foreground', SAFE_BREAK_CLASS)}>
                             <span className="font-mono">{sub.code}</span> · {sub.title}
                           </span>
                           <ChevronRight className="size-3.5 shrink-0 text-muted-foreground" />
@@ -646,16 +681,16 @@ export function OrgChartInspectSheet({
                               disabled={isCurrent}
                               onClick={() => onInspectPosition(node.refId)}
                               className={cn(
-                                'flex w-full items-center justify-between rounded-lg border px-3 py-2 text-left text-xs',
+                                'flex w-full min-w-0 items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left text-xs',
                                 isCurrent
                                   ? 'border-primary/50 bg-primary/5 font-semibold'
                                   : 'border-border/70 bg-card hover:bg-muted/35',
                               )}
                             >
-                              <span className="truncate">
+                              <span className={SAFE_BREAK_CLASS}>
                                 <span className="font-mono">{node.code}</span> · {node.title}
                               </span>
-                              <Badge variant="outline" className="text-[10px]">
+                              <Badge variant="outline" className="shrink-0 text-[10px]">
                                 {node.jobGradeCode}
                               </Badge>
                             </button>

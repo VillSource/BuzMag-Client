@@ -104,3 +104,11 @@ Immutable log of structural choices in BuzMag. Consult this before proposing alt
   - Isolate employee occupancy/seat rendering in `PositionEmployeePlaceholder` (consuming live `getPositionVacancyStatusQueryOptions` metrics plus `assignedEmployees[]` placeholder) until the HR Employee Assignment API is published.
 - **Consequences:** Dotted-line graphs remain strictly acyclic, existing position metadata is never clobbered on reporting-line moves, and future employee assignment integration drops cleanly into `PositionEmployeePlaceholder`.
 
+### ADR-016: Organization Chart Spatial OU Containers (React Flow Subflows), Cross-OU Overlays & Long-Text Resilience
+- **Context:** Rendering Position nodes as external siblings next to Child OUs obscured OU-to-Position containment, while long Thai/English names and wide flat teams stretched or broke card layouts.
+- **Decision:**
+  - Upgrade `org-chart-graph.ts` and `org-chart-layout.ts` to a deterministic **two-level spatial container layout** using React Flow v12 `parentId` subflows: each `ouBlock` renders as a container frame (`zIndex: 0`, explicit `style: { width, height }`) emitted strictly before its contained `positionNode` children (`zIndex: 20`, relative coordinates, internal edges at `zIndex: 10`). Child OUs connect externally (`zIndex: 5`).
+  - Pack 4+ flat sibling leaf positions inside an OU into a 2–3 column grid, keep cross-OU primary managers as clickable `Reports to` pills with hover/select animated overlay edges (`position-cross-ou`, `zIndex: 30`), and compute panning centers via `getInternalNode(id)?.internals.positionAbsolute`.
+  - Add drill-down focus breadcrumbs (`OrgChartBreadcrumbs`), chain highlighting/dimming, smart initial expansion (`<= 25` positions expanded; larger trees collapsed by depth), keyboard shortcuts (`/`, `F`, `Esc`), and `OrgChartText` (`line-clamp-2` / `truncate` + `break-words [overflow-wrap:anywhere]` + Radix `<Tooltip>`) paired with 2-line layout height budgets.
+- **Consequences:** Position containment is visually unambiguous, panning/FitView/MiniMap remain exact without 2-pass relayout jitter, and long unbroken codes or multilingual titles never break cards or the inspect sheet.
+

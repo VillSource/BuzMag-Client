@@ -37,6 +37,7 @@ import {
   type OuDialogControllerState,
   type PositionDialogControllerState,
 } from '@/modules/organization/components/org-chart/org-chart-dialogs';
+import { OrgChartBreadcrumbs } from '@/modules/organization/components/org-chart/org-chart-breadcrumbs';
 import { OrgChartEdge } from '@/modules/organization/components/org-chart/org-chart-edge';
 import { OrgChartInspectSheet } from '@/modules/organization/components/org-chart/org-chart-inspect-sheet';
 import { OrgChartToolbar } from '@/modules/organization/components/org-chart/org-chart-toolbar';
@@ -58,7 +59,9 @@ import type {
 } from '@/modules/organization/types/org-chart.types';
 import {
   buildOrgChartLogicalForest,
+  buildOuBreadcrumbPath,
   collectPositionSubordinateIds,
+  computeInitialCollapseState,
   flattenOuTree,
 } from '@/modules/organization/utils/org-chart-graph';
 import { layoutOrgChartForest } from '@/modules/organization/utils/org-chart-layout';
@@ -113,8 +116,12 @@ function OrgChartWorkspace({ module, menu, sectionId, search }: WorkspacePagePro
     setKeyword,
   } = useOrgModulePage({ module, menu, sectionId, search });
 
-  const { fitView, setCenter, getNode } = useReactFlow<OrgChartFlowNode, OrgChartFlowEdge>();
+  const { fitView, setCenter, getNode, getInternalNode } = useReactFlow<
+    OrgChartFlowNode,
+    OrgChartFlowEdge
+  >();
   const nodesInitialized = useNodesInitialized();
+  const searchInputRef = useRef<HTMLInputElement | null>(null);
 
   // Local canvas view state
   const [direction, setDirection] = useState<OrgChartDirection>('TB');
@@ -129,6 +136,7 @@ function OrgChartWorkspace({ module, menu, sectionId, search }: WorkspacePagePro
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
   const [selectedOuRefId, setSelectedOuRefId] = useState<string | null>(null);
   const [selectedPositionRefId, setSelectedPositionRefId] = useState<string | null>(null);
+  const [hoveredNodeId, setHoveredNodeId] = useState<string | null>(null);
   const [activeMatchIndex, setActiveMatchIndex] = useState(0);
 
   // Dialog states
@@ -414,16 +422,24 @@ function OrgChartWorkspace({ module, menu, sectionId, search }: WorkspacePagePro
 
   const panToNodeId = useCallback(
     (nodeId: string) => {
+      const internal = getInternalNode(nodeId);
       const node = getNode(nodeId);
       if (!node) return;
-      const offsetX = node.type === 'ouBlock' ? 160 : 140;
-      const offsetY = node.type === 'ouBlock' ? 110 : 90;
-      void setCenter(node.position.x + offsetX, node.position.y + offsetY, {
-        zoom: 1,
+      const absPos = internal?.internals.positionAbsolute ?? node.position;
+      const w =
+        internal?.measured.width ??
+        (typeof node.style?.width === 'number' ? node.style.width : undefined) ??
+        288;
+      const h =
+        internal?.measured.height ??
+        (typeof node.style?.height === 'number' ? node.style.height : undefined) ??
+        180;
+      void setCenter(absPos.x + w / 2, absPos.y + h / 2, {
+        zoom: Math.min(1, node.type === 'ouBlock' ? 0.85 : 1),
         duration: 300,
       });
     },
-    [getNode, setCenter],
+    [getInternalNode, getNode, setCenter],
   );
 
   const handleInspectOu = useCallback(
@@ -466,6 +482,94 @@ function OrgChartWorkspace({ module, menu, sectionId, search }: WorkspacePagePro
 
   const focusOuRefId = search.orgUnitRefId ?? '';
 
+  const handleFocusOu = useCallback(
+    (ouRefId: string) => {
+      applyFilterPatch({ orgUnitRefId: ouRefId || undefined });
+      if (ouRefId) {
+        setCollapsedOuIds((prev) => {
+          if (!prev.has(ouRefId)) return prev;
+          const next = new Set(prev);
+          next.delete(ouRefId);
+          return next;
+        });
+      }
+    },
+    [applyFilterPatch],
+  );
+
+  // Smart initial expansion per Legal Entity + Inactive filter
+  const initializedScopeKeyRef = useRef<string>('');
+  useEffect(() => {
+    if (!activeLegalEntityId || treeQuery.isLoading || positionsQuery.isLoading) return;
+    if (treeRoots.length === 0) return;
+    const scopeKey = `${activeLegalEntityId}:${String(showInactive)}`;
+    if (initializedScopeKeyRef.current === scopeKey) return;
+    initializedScopeKeyRef.current = scopeKey;
+    const initial = computeInitialCollapseState(treeRoots, positions);
+    setCollapsedOuIds(initial.collapsedOuIds);
+    setCollapsedPositionBranchOuIds(initial.collapsedPositionBranchOuIds);
+    setCollapsedPositionIds(new Set());
+  }, [activeLegalEntityId, showInactive, treeQuery.isLoading, positionsQuery.isLoading, treeRoots, positions]);
+
+  const handleExpandOneLevel = useCallback(() => {
+    if (collapsedOuIds.size > 0) {
+      let minDepth = Number.POSITIVE_INFINITY;
+      for (const refId of collapsedOuIds) {
+        const node = treeNodeMap.get(refId);
+        if (node) minDepth = Math.min(minDepth, Number(node.depth) || 0);
+      }
+      if (Number.isFinite(minDepth)) {
+        setCollapsedOuIds((prev) => {
+          const next = new Set(prev);
+          for (const refId of prev) {
+            const node = treeNodeMap.get(refId);
+            if (node && (Number(node.depth) || 0) <= minDepth) {
+              next.delete(refId);
+            }
+          }
+          return next;
+        });
+        return;
+      }
+    }
+
+    if (collapsedPositionBranchOuIds.size > 0) {
+      let minDepth = Number.POSITIVE_INFINITY;
+      for (const refId of collapsedPositionBranchOuIds) {
+        const node = treeNodeMap.get(refId);
+        if (node) minDepth = Math.min(minDepth, Number(node.depth) || 0);
+      }
+      if (Number.isFinite(minDepth)) {
+        setCollapsedPositionBranchOuIds((prev) => {
+          const next = new Set(prev);
+          for (const refId of prev) {
+            const node = treeNodeMap.get(refId);
+            if (node && (Number(node.depth) || 0) <= minDepth) {
+              next.delete(refId);
+            }
+          }
+          return next;
+        });
+      }
+    }
+  }, [collapsedOuIds, collapsedPositionBranchOuIds, treeNodeMap]);
+
+  const handleCollapseAllOus = useCallback(() => {
+    const collapsibleOus = new Set<string>();
+    for (const [refId, node] of treeNodeMap) {
+      if (node.children.length > 0) {
+        collapsibleOus.add(refId);
+      }
+    }
+    setCollapsedOuIds(collapsibleOus);
+    setCollapsedPositionBranchOuIds(new Set(Array.from(treeNodeMap.keys())));
+  }, [treeNodeMap]);
+
+  const breadcrumbItems = useMemo(
+    () => buildOuBreadcrumbPath(treeRoots, focusOuRefId),
+    [treeRoots, focusOuRefId],
+  );
+
   const graphCallbacks = useMemo(
     () => ({
       onInspectOu: handleInspectOu,
@@ -477,6 +581,7 @@ function OrgChartWorkspace({ module, menu, sectionId, search }: WorkspacePagePro
         openCreatePosition(ouRefId, legalEntityRefId ?? activeLegalEntityId),
       onToggleOuCollapse: handleToggleOuCollapse,
       onTogglePositionsCollapse: handleTogglePositionsCollapse,
+      onFocusOu: handleFocusOu,
       onInspectPosition: handleInspectPosition,
       onEditPosition: openEditPosition,
       onMovePositionReporting: openMoveReporting,
@@ -487,7 +592,9 @@ function OrgChartWorkspace({ module, menu, sectionId, search }: WorkspacePagePro
       ) => openCreatePosition(orgUnitRefId ?? '', legalEntityRefId, managerPosRefId),
       onUnlinkDottedLine: handleUnlinkDottedLine,
       onJumpToTwin: handleJumpToTwin,
+      onJumpToNode: handleJumpToTwin,
       onToggleSubordinatesCollapse: handleToggleSubordinatesCollapse,
+      onHoverNode: setHoveredNodeId,
     }),
     [
       handleInspectOu,
@@ -498,6 +605,7 @@ function OrgChartWorkspace({ module, menu, sectionId, search }: WorkspacePagePro
       activeLegalEntityId,
       handleToggleOuCollapse,
       handleTogglePositionsCollapse,
+      handleFocusOu,
       handleInspectPosition,
       openEditPosition,
       openMoveReporting,
@@ -529,6 +637,7 @@ function OrgChartWorkspace({ module, menu, sectionId, search }: WorkspacePagePro
         selectedNodeId,
         selectedOuRefId,
         selectedPositionRefId,
+        hoveredNodeId,
         permissions: {
           canCreateOu,
           canUpdateOu,
@@ -557,6 +666,7 @@ function OrgChartWorkspace({ module, menu, sectionId, search }: WorkspacePagePro
       selectedNodeId,
       selectedOuRefId,
       selectedPositionRefId,
+      hoveredNodeId,
       canCreateOu,
       canUpdateOu,
       canCreatePosition,
@@ -566,8 +676,14 @@ function OrgChartWorkspace({ module, menu, sectionId, search }: WorkspacePagePro
   );
 
   const { nodes: layoutNodes, edges: layoutEdges } = useMemo(
-    () => layoutOrgChartForest(forestResult.roots, direction, density),
-    [forestResult.roots, direction, density],
+    () =>
+      layoutOrgChartForest(
+        forestResult.roots,
+        forestResult.crossOuOverlayEdges,
+        direction,
+        density,
+      ),
+    [forestResult.roots, forestResult.crossOuOverlayEdges, direction, density],
   );
 
   const [nodes, setNodes, onNodesChange] = useNodesState<OrgChartFlowNode>([]);
@@ -596,6 +712,60 @@ function OrgChartWorkspace({ module, menu, sectionId, search }: WorkspacePagePro
   useEffect(() => {
     setActiveMatchIndex(0);
   }, [keyword, activeLegalEntityId, focusOuRefId]);
+
+  // Keyboard shortcuts: / (search), F (fitView), Esc (clear selection / exit focus)
+  const hasModalOpen =
+    ouDialog.open ||
+    posDialog.open ||
+    Boolean(moveOuTarget) ||
+    Boolean(moveReportingTarget) ||
+    Boolean(pendingConnection) ||
+    Boolean(deleteTarget) ||
+    Boolean(unlinkDottedTarget);
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (hasModalOpen || event.metaKey || event.ctrlKey || event.altKey) return;
+      const target = event.target as HTMLElement | null;
+      const tag = target?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target?.isContentEditable) {
+        if (event.key === 'Escape' && target === searchInputRef.current) {
+          searchInputRef.current?.blur();
+        }
+        return;
+      }
+
+      if (event.key === '/') {
+        event.preventDefault();
+        searchInputRef.current?.focus();
+        return;
+      }
+      if (event.key === 'f' || event.key === 'F') {
+        event.preventDefault();
+        void fitView({ padding: 0.1, minZoom: 0.18, maxZoom: 1, duration: 240 });
+        return;
+      }
+      if (event.key === 'Escape') {
+        if (selectedNodeId || selectedOuRefId || selectedPositionRefId) {
+          setSelectedNodeId(null);
+          setSelectedOuRefId(null);
+          setSelectedPositionRefId(null);
+        } else if (focusOuRefId) {
+          applyFilterPatch({ orgUnitRefId: undefined });
+        }
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [
+    hasModalOpen,
+    fitView,
+    selectedNodeId,
+    selectedOuRefId,
+    selectedPositionRefId,
+    focusOuRefId,
+    applyFilterPatch,
+  ]);
 
   const handleNextMatch = useCallback(() => {
     if (forestResult.matchedNodeIds.length === 0) return;
@@ -776,6 +946,7 @@ function OrgChartWorkspace({ module, menu, sectionId, search }: WorkspacePagePro
           onSelectFocusOu={(refId) => applyFilterPatch({ orgUnitRefId: refId || undefined })}
           keyword={keyword}
           onKeywordChange={setKeyword}
+          searchInputRef={searchInputRef}
           matchCount={forestResult.matchedNodeIds.length}
           activeMatchIndex={activeMatchIndex}
           onNextMatch={handleNextMatch}
@@ -793,6 +964,8 @@ function OrgChartWorkspace({ module, menu, sectionId, search }: WorkspacePagePro
             setCollapsedPositionIds(new Set());
             setShowPositions(true);
           }}
+          onExpandOneLevel={handleExpandOneLevel}
+          onCollapseAllOus={handleCollapseAllOus}
           onCollapseAllPositions={() => {
             setCollapsedPositionBranchOuIds(
               new Set(Array.from(treeNodeMap.keys())),
@@ -816,6 +989,8 @@ function OrgChartWorkspace({ module, menu, sectionId, search }: WorkspacePagePro
           }
           canConnect={canConnect}
         />
+
+        <OrgChartBreadcrumbs items={breadcrumbItems} onSelectFocusOu={handleFocusOu} />
 
         <div className="relative h-[62vh] min-h-[420px] w-full bg-background sm:h-[64vh] lg:h-[calc(100dvh-21.5rem)] lg:min-h-[480px]">
           {!activeLegalEntityId && !data.legalEntitiesQuery.isLoading ? (
@@ -962,6 +1137,7 @@ function OrgChartWorkspace({ module, menu, sectionId, search }: WorkspacePagePro
         onClose={() => updateSearch({ inspectId: undefined, kind: undefined }, true)}
         onCopyDeepLink={copyDeepLink}
         onInspectOu={handleInspectOu}
+        onFocusOu={handleFocusOu}
         onInspectPosition={handleInspectPosition}
         onEditOu={openEditOu}
         onMoveOu={openMoveOu}
