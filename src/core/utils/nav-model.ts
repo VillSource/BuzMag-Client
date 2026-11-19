@@ -1,10 +1,13 @@
 import type {
+  BadgeMap,
   MenuItemDefinition,
   MenuSectionDefinition,
   ModuleDefinition,
   SystemModulesResponse,
   WorkspaceModuleGroup,
 } from '@/core/api/contracts';
+
+export const MOBILE_DOCK_PRIMARY_COUNT = 3;
 
 export interface WorkspaceSearch {
   section?: string;
@@ -178,4 +181,54 @@ export function isMenuItemActive(
 
 export function isSameSearch(a: WorkspaceSearch, b: WorkspaceSearch): boolean {
   return SEARCH_KEYS.every((key) => (a[key] ?? '') === (b[key] ?? ''));
+}
+
+export function getModuleViewCount(module: ModuleDefinition): number {
+  return module.sections.reduce((total, section) => total + section.items.length, 0);
+}
+
+export function getModuleBadgeCount(module: ModuleDefinition, badges: BadgeMap): number {
+  return module.sections.reduce(
+    (total, section) =>
+      total +
+      section.items.reduce((sum, item) => sum + (item.badgeKey ? (badges[item.badgeKey] ?? 0) : 0), 0),
+    0,
+  );
+}
+
+export interface MobileDockResolution {
+  items: ModuleDefinition[];
+  hasActiveOutsideDock: boolean;
+}
+
+/** Resolves the 5-slot mobile dock (3 primary + 1 recent/overflow slot + All sheet trigger). */
+export function resolveMobileDockItems(input: {
+  primary: ModuleDefinition[];
+  pinned: ModuleDefinition[];
+  more: ModuleDefinition[];
+  latestModuleId: string | null;
+  currentId: string | null;
+}): MobileDockResolution {
+  const fixedPrimary = input.primary.slice(0, MOBILE_DOCK_PRIMARY_COUNT);
+  const overflowPool = [
+    ...input.pinned,
+    ...input.primary.slice(MOBILE_DOCK_PRIMARY_COUNT),
+    ...input.more,
+  ];
+  const latest =
+    overflowPool.find((entry) => entry.id === input.latestModuleId) ??
+    input.pinned[0] ??
+    input.primary[MOBILE_DOCK_PRIMARY_COUNT] ??
+    input.more[0] ??
+    null;
+
+  const items = (latest ? [...fixedPrimary, latest] : fixedPrimary).filter(
+    (entry, index, list) => list.findIndex((candidate) => candidate.id === entry.id) === index,
+  );
+
+  const hasActiveOutsideDock = Boolean(
+    input.currentId && !items.some((entry) => entry.id === input.currentId),
+  );
+
+  return { items, hasActiveOutsideDock };
 }

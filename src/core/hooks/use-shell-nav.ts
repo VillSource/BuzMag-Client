@@ -3,14 +3,15 @@ import { useNavigate } from '@tanstack/react-router';
 import type { MenuItemDefinition, MenuSectionDefinition, ModuleDefinition } from '@/core/api/contracts';
 import { useNavigationMemoryStore } from '@/core/store/use-navigation-memory-store';
 import { useShellConfigStore } from '@/core/store/use-shell-config-store';
+import { useAppAbility } from '@/core/utils/ability-context';
 import {
   buildWorkspaceHref,
   findMenuItem,
-  moduleGroup,
   parseMenuPath,
   parseWorkspacePath,
   type WorkspaceSearch,
 } from '@/core/utils/nav-model';
+import { isMobileDockOverflowModule, type AppAbility } from '@/core/utils/permissions';
 
 interface NavigateOptions {
   replace?: boolean;
@@ -34,12 +35,33 @@ function defaultTarget(module: ModuleDefinition): ResolvedTarget | null {
   };
 }
 
+export function recordModuleNavigationVisit(input: {
+  moduleId: string;
+  sectionId: string;
+  menuId: string;
+  fullPath: string;
+  ability: AppAbility;
+}): void {
+  const { modules, user } = useShellConfigStore.getState();
+  const nav = useNavigationMemoryStore.getState();
+  nav.setActiveModule(input.moduleId);
+  if (isMobileDockOverflowModule(modules, input.moduleId, input.ability, user)) {
+    nav.setLatestMobileModule(input.moduleId);
+  }
+  nav.rememberSelection(input.moduleId, {
+    selectedSectionId: input.sectionId,
+    selectedMenuId: input.menuId,
+    lastFullPath: input.fullPath,
+  });
+}
+
 /**
  * The only place the shell mutates navigation. View switches use replace:true so
  * the browser Back button never replays individual tab or menu clicks.
  */
 export function useShellNav() {
   const navigate = useNavigate();
+  const ability = useAppAbility();
 
   const goToMenu = useCallback(
     (moduleId: string, menuId: string, search: WorkspaceSearch, options?: NavigateOptions) => {
@@ -74,20 +96,17 @@ export function useShellNav() {
       const target = rememberedTarget ?? defaultTarget(liveModule);
       if (!target) return;
 
-      const nav = useNavigationMemoryStore.getState();
-      nav.setActiveModule(liveModule.id);
-      if (moduleGroup(modules, liveModule.id) !== 'primary') {
-        nav.setLatestMobileModule(liveModule.id);
-      }
-      nav.rememberSelection(liveModule.id, {
-        selectedSectionId: target.sectionId,
-        selectedMenuId: target.menuId,
-        lastFullPath: buildWorkspaceHref(liveModule.id, target.menuId, target.search),
+      recordModuleNavigationVisit({
+        moduleId: liveModule.id,
+        sectionId: target.sectionId,
+        menuId: target.menuId,
+        fullPath: buildWorkspaceHref(liveModule.id, target.menuId, target.search),
+        ability,
       });
 
       goToMenu(liveModule.id, target.menuId, target.search, options ?? { replace: true });
     },
-    [goToMenu],
+    [ability, goToMenu],
   );
 
   const openModuleById = useCallback(
@@ -105,19 +124,16 @@ export function useShellNav() {
       const parsed = parseMenuPath(item.path);
       if (!parsed) return;
       const search: WorkspaceSearch = { ...parsed.search, section: section.id };
-      const nav = useNavigationMemoryStore.getState();
-      nav.setActiveModule(module.id);
-      if (moduleGroup(useShellConfigStore.getState().modules, module.id) !== 'primary') {
-        nav.setLatestMobileModule(module.id);
-      }
-      nav.rememberSelection(module.id, {
-        selectedSectionId: section.id,
-        selectedMenuId: item.id,
-        lastFullPath: buildWorkspaceHref(module.id, item.id, search),
+      recordModuleNavigationVisit({
+        moduleId: module.id,
+        sectionId: section.id,
+        menuId: item.id,
+        fullPath: buildWorkspaceHref(module.id, item.id, search),
+        ability,
       });
       goToMenu(module.id, item.id, search, { replace: true });
     },
-    [goToMenu],
+    [ability, goToMenu],
   );
 
   const goToHref = useCallback(

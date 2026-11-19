@@ -7,10 +7,11 @@ import { EmptyState, PageShell } from '@/core/components/ui/page-kit';
 import { AccessGuard } from '@/core/components/guards/access-guard';
 import { resolveWorkspacePage } from '@/core/registries/page-registry';
 import { useActiveWorkspace } from '@/core/hooks/use-active-workspace';
-import { useShellNav } from '@/core/hooks/use-shell-nav';
+import { recordModuleNavigationVisit, useShellNav } from '@/core/hooks/use-shell-nav';
 import { useNavigationMemoryStore } from '@/core/store/use-navigation-memory-store';
 import { useShellConfigStore } from '@/core/store/use-shell-config-store';
-import { firstItemOfModule, flattenModules, moduleGroup } from '@/core/utils/nav-model';
+import { useAppAbility } from '@/core/utils/ability-context';
+import { firstItemOfModule, flattenModules } from '@/core/utils/nav-model';
 
 function PageSkeleton() {
   return (
@@ -66,6 +67,7 @@ export interface WorkspaceRouteProps {
 export function WorkspaceRoute({ pageKeyOverride, routeParams }: WorkspaceRouteProps = {}) {
   const { module, menu, section, search, moduleId, menuId, pathname, searchStr } = useActiveWorkspace();
   const modules = useShellConfigStore((state) => state.modules);
+  const ability = useAppAbility();
 
   const fallbackEntry = module ? firstItemOfModule(module) : null;
   const resolvedMenu = menu ?? (pageKeyOverride ? fallbackEntry?.item ?? null : null);
@@ -73,17 +75,14 @@ export function WorkspaceRoute({ pageKeyOverride, routeParams }: WorkspaceRouteP
 
   useEffect(() => {
     if (!module || !resolvedMenu || !resolvedSection) return;
-    const nav = useNavigationMemoryStore.getState();
-    nav.setActiveModule(module.id);
-    if (moduleGroup(useShellConfigStore.getState().modules, module.id) !== 'primary') {
-      nav.setLatestMobileModule(module.id);
-    }
-    nav.rememberSelection(module.id, {
-      selectedSectionId: resolvedSection.id,
-      selectedMenuId: resolvedMenu.id,
-      lastFullPath: pathname + (searchStr ?? ''),
+    recordModuleNavigationVisit({
+      moduleId: module.id,
+      sectionId: resolvedSection.id,
+      menuId: resolvedMenu.id,
+      fullPath: pathname + (searchStr ?? ''),
+      ability,
     });
-  }, [module, resolvedMenu, resolvedSection, pathname, searchStr]);
+  }, [ability, module, resolvedMenu, resolvedSection, pathname, searchStr]);
 
   useEffect(() => {
     if (pageKeyOverride === 'workflows:definition-editor') return;

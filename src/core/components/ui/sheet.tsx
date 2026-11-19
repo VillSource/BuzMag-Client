@@ -27,7 +27,7 @@ const sheetVariants = cva(
     variants: {
       side: {
         top: 'inset-x-0 top-0 border-b',
-        bottom: 'inset-x-0 bottom-0 max-h-[88dvh] rounded-t-2xl border-t',
+        bottom: 'inset-x-0 bottom-0 max-h-[88dvh] overflow-hidden rounded-t-2xl border-t',
         left: 'inset-y-0 left-0 h-full w-[88%] max-w-sm border-r',
         right: 'inset-y-0 right-0 h-full w-[92%] max-w-md border-l',
       },

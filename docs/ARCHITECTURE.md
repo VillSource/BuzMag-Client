@@ -14,8 +14,8 @@ Two experiences share one route tree and one state model:
 
 - **Desktop (≥ 1024px):** VS Code Mini Rail + YouTube-style sectioned secondary navigation +
   top breadcrumb/search bar.
-- **Mobile (< 1024px):** Material Design 3 floating dock + 2-line section selector +
-  horizontally scrollable section tabs + bottom sheet for all modules.
+- **Mobile (< 1024px):** 5-slot shadcn floating dock + 2-line section selector +
+  horizontally scrollable section tabs + searchable bottom sheet for all modules and widget tab.
 
 ---
 
@@ -25,11 +25,11 @@ Two experiences share one route tree and one state model:
 | :--- | :--- | :--- | :--- |
 | 0. Impersonation banner | Full-width amber bar | Compact amber bar | `core/components/shell/impersonation-banner.tsx` |
 | 1. App logo | Top of the rail, `h-14 w-16` | Top bar, right cluster | `shell-logo.tsx` |
-| 2. Primary navigation | Mini Rail (`w-16`): 5 primary, pinned, More popover, profile at bottom | MD3 dock: 4 primary + latest non-primary + All | `desktop/mini-rail.tsx`, `mobile/mobile-floating-dock.tsx` |
+| 2. Primary navigation | Mini Rail (`w-16`): 5 primary, pinned, More popover, profile at bottom | 5-slot shadcn dock: 3 primary + latest overflow + All | `desktop/mini-rail.tsx`, `mobile/mobile-floating-dock.tsx` |
 | 3. Secondary navigation | Sectioned sidebar (`w-60`, collapsible `Cmd/Ctrl+B`) + widget slot | Scrollable tabs for the active section | `desktop/secondary-sidebar.tsx`, `mobile/mobile-section-tabs.tsx` |
 | 4. Top bar | Breadcrumb · command search · theme · notifications | 2-line section selector · search · bell · logo · avatar | `desktop/top-bar.tsx`, `mobile/mobile-top-bar.tsx` |
 | 5. Profile | Bottom of the rail | Top bar | `profile-menu.tsx` |
-| 6. Module widget | Bottom of the sidebar | More drawer | `core/registries/module-widget-registry.tsx`, `mobile/mobile-more-sheet.tsx` |
+| 6. Module widget | Bottom of the sidebar | More sheet (`Widget` tab) | `core/registries/module-widget-registry.tsx`, `mobile/mobile-more-sheet.tsx` |
 | 7. Content | Route outlet, error boundary, deep-linked state | Same, with dock clearance | `core/components/shell/app-shell.tsx`, `routes/workspace-route.tsx` |
 
 The logo row and the top bar are both `h-14`; the rail content and the sidebar begin on the

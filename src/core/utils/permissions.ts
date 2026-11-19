@@ -4,8 +4,10 @@ import type {
   ModuleDefinition,
   PermissionRule,
   RequiredPermission,
+  SystemModulesResponse,
   UserProfile,
 } from '@/core/api/contracts';
+import { MOBILE_DOCK_PRIMARY_COUNT } from '@/core/utils/nav-model';
 
 export type AppAbility = MongoAbility<[string, string]>;
 
@@ -74,4 +76,19 @@ export function isItemVisible(
   profile: UserProfile | null,
 ): boolean {
   return isSubjectVisible(ability, profile, item);
+}
+
+/** True when `moduleId` sits outside the fixed primary mobile dock slots. */
+export function isMobileDockOverflowModule(
+  modules: SystemModulesResponse | null,
+  moduleId: string,
+  ability: AppAbility,
+  profile: UserProfile | null,
+): boolean {
+  if (!modules) return false;
+  const fixedPrimary = filterVisibleModules(modules.primary, ability, profile).slice(
+    0,
+    MOBILE_DOCK_PRIMARY_COUNT,
+  );
+  return !fixedPrimary.some((entry) => entry.id === moduleId);
 }
