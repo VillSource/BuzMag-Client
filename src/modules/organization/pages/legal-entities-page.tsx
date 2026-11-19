@@ -3,14 +3,11 @@ import { useNavigate } from '@tanstack/react-router';
 import { Can } from '@casl/react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { type ColumnDef } from '@tanstack/react-table';
-import { Building2, Landmark, Pencil, Plus, Power, Trash2, XCircle } from 'lucide-react';
-import { activateTaxBranchMutationOptions } from '@/core/api/generated/hooks/legalEntities/useActivateTaxBranch';
+import { Landmark, Pencil, Plus, Trash2 } from 'lucide-react';
 import { addTaxBranchMutationOptions } from '@/core/api/generated/hooks/legalEntities/useAddTaxBranch';
-import { closeTaxBranchMutationOptions } from '@/core/api/generated/hooks/legalEntities/useCloseTaxBranch';
 import { createLegalEntityMutationOptions } from '@/core/api/generated/hooks/legalEntities/useCreateLegalEntity';
 import { deleteLegalEntityMutationOptions } from '@/core/api/generated/hooks/legalEntities/useDeleteLegalEntity';
 import { getLegalEntityQueryOptions } from '@/core/api/generated/hooks/legalEntities/useGetLegalEntity';
-import { removeTaxBranchMutationOptions } from '@/core/api/generated/hooks/legalEntities/useRemoveTaxBranch';
 import { searchLegalEntitiesQueryOptions } from '@/core/api/generated/hooks/legalEntities/useSearchLegalEntities';
 import { updateLegalEntityMutationOptions } from '@/core/api/generated/hooks/legalEntities/useUpdateLegalEntity';
 import { updateLegalEntityProfileMutationOptions } from '@/core/api/generated/hooks/legalEntities/useUpdateLegalEntityProfile';
@@ -30,17 +27,9 @@ import {
   DialogTitle,
 } from '@/core/components/ui/dialog';
 import { Input } from '@/core/components/ui/input';
-import { InfoRow, PageHeader, PageShell, Panel, StatusPill } from '@/core/components/ui/page-kit';
-import { ScrollArea } from '@/core/components/ui/scroll-area';
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetFooter,
-  SheetHeader,
-  SheetTitle,
-} from '@/core/components/ui/sheet';
+import { PageHeader, PageShell, Panel } from '@/core/components/ui/page-kit';
 import type { WorkspacePageProps } from '@/core/registries/page-registry';
+import { LegalEntityInspectSheet } from '@/modules/organization/components/inspect';
 import {
   orgActionsColumn,
   orgCodeColumn,
@@ -68,7 +57,10 @@ import {
   orgCrudMessages,
   useOrgMutationHandlers,
 } from '@/modules/organization/hooks/use-org-mutation-handlers';
-import { scopedQueryOptions } from '@/modules/organization/hooks/use-org-query';
+import {
+  scopedQueryOptions,
+  type OrgTenantScope,
+} from '@/modules/organization/hooks/use-org-query';
 
 interface LegalEntityFormState {
   code: string;
@@ -136,9 +128,6 @@ const messages = {
   ...orgCrudMessages('Legal entity'),
   profile: { success: 'Company profile updated', failure: 'Failed to update profile' },
   addBranch: { success: 'Tax branch added', failure: 'Failed to add branch' },
-  activateBranch: { success: 'Branch activated', failure: 'Failed to activate branch' },
-  closeBranch: { success: 'Branch closed', failure: 'Failed to close branch' },
-  removeBranch: { success: 'Branch removed', failure: 'Failed to remove branch' },
 };
 
 function summaryToFormState(item: LegalEntitySummaryResponse): LegalEntityFormState {
@@ -214,11 +203,6 @@ export default function LegalEntitiesPage({ module, menu, sectionId, search }: W
       }),
     ),
   );
-
-  const detailQuery = useQuery({
-    ...scopedQueryOptions(scope, getLegalEntityQueryOptions({ path: { refId: inspectRefId } })),
-    enabled: Boolean(inspectRefId),
-  });
 
   const editDetailQuery = useQuery({
     ...scopedQueryOptions(
@@ -456,14 +440,13 @@ export default function LegalEntitiesPage({ module, menu, sectionId, search }: W
       </Panel>
 
       <LegalEntityInspectSheet
+        scope={scope}
         inspectRefId={inspectRefId}
-        detail={detailQuery.data}
         onClose={() => updateSearch({ inspectId: undefined }, true)}
         onCopyDeepLink={copyDeepLink}
         onCreateCostCenter={linkToCreateCostCenter}
         onOpenProfile={() => setProfileDialogOpen(true)}
         onOpenAddBranch={() => setBranchDialogOpen(true)}
-        mutationHandlers={mutationHandlers}
       />
 
       <OrgFormDialog
@@ -561,8 +544,8 @@ export default function LegalEntitiesPage({ module, menu, sectionId, search }: W
       <CompanyProfileDialog
         open={profileDialogOpen}
         onOpenChange={setProfileDialogOpen}
+        scope={scope}
         inspectRefId={inspectRefId}
-        detail={detailQuery.data}
         mutationHandlers={mutationHandlers}
       />
 
@@ -590,206 +573,32 @@ export default function LegalEntitiesPage({ module, menu, sectionId, search }: W
 }
 
 /* -------------------------------------------------------------------------- */
-/* Inspect Sheet & Sub-dialogs                                                 */
+/* Sub-dialogs                                                                 */
 /* -------------------------------------------------------------------------- */
 
 type MutationHandlersFn = ReturnType<typeof useOrgMutationHandlers>;
 
-function LegalEntityInspectSheet({
-  inspectRefId,
-  detail,
-  onClose,
-  onCopyDeepLink,
-  onCreateCostCenter,
-  onOpenProfile,
-  onOpenAddBranch,
-  mutationHandlers,
-}: {
-  inspectRefId: string;
-  detail: LegalEntityDetailResponse | undefined;
-  onClose: () => void;
-  onCopyDeepLink: () => void;
-  onCreateCostCenter: (refId: string) => void;
-  onOpenProfile: () => void;
-  onOpenAddBranch: () => void;
-  mutationHandlers: MutationHandlersFn;
-}) {
-  const activateBranchMutation = useMutation({
-    ...activateTaxBranchMutationOptions(),
-    ...mutationHandlers(messages.activateBranch),
-  });
-  const closeBranchMutation = useMutation({
-    ...closeTaxBranchMutationOptions(),
-    ...mutationHandlers(messages.closeBranch),
-  });
-  const removeBranchMutation = useMutation({
-    ...removeTaxBranchMutationOptions(),
-    ...mutationHandlers(messages.removeBranch),
-  });
-
-  return (
-    <Sheet open={Boolean(inspectRefId)} onOpenChange={(open) => !open && onClose()}>
-      <SheetContent className="flex w-full flex-col gap-0 p-0 sm:max-w-lg">
-        <SheetHeader className="border-b border-border/70 px-6 py-4">
-          <SheetTitle className="flex items-center gap-2">
-            <Building2 className="size-4 text-primary" />
-            {detail?.legalName ?? 'Legal Entity'}
-          </SheetTitle>
-          <SheetDescription>
-            {detail ? `${detail.code} · ${detail.intlName}` : 'Loading details…'}
-          </SheetDescription>
-        </SheetHeader>
-
-        <ScrollArea className="flex-1 px-6 py-4">
-          {detail ? (
-            <div className="space-y-6">
-              <div className="flex flex-wrap gap-2">
-                <Can I="create" a="CostCenter">
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => onCreateCostCenter(detail.refId)}
-                  >
-                    <Landmark className="size-3.5" />
-                    Create Cost Center
-                  </Button>
-                </Can>
-                <Can I="update" a={CASL_SUBJECT}>
-                  <Button size="sm" variant="outline" onClick={onOpenProfile}>
-                    Edit Profile
-                  </Button>
-                </Can>
-              </div>
-
-              <div className="space-y-2 rounded-lg border border-border/70 p-3">
-                <InfoRow label="Tax ID" value={detail.taxId} />
-                <InfoRow label="Reg. Number" value={detail.regNumber ?? '—'} />
-                <InfoRow
-                  label="Country / Currency"
-                  value={`${detail.countryCode} · ${detail.baseCurrency}`}
-                />
-                <InfoRow label="Time Zone" value={detail.timeZoneId ?? '—'} />
-                <InfoRow label="Trade Name" value={detail.profile.tradeName ?? '—'} />
-                <InfoRow label="Email" value={detail.profile.email ?? '—'} />
-              </div>
-
-              <div className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                    Tax Branches ({detail.branches.length})
-                  </h3>
-                  <Can I="update" a={CASL_SUBJECT}>
-                    <Button size="sm" variant="outline" onClick={onOpenAddBranch}>
-                      <Plus className="size-3" />
-                      Add Branch
-                    </Button>
-                  </Can>
-                </div>
-
-                {detail.branches.length === 0 ? (
-                  <p className="text-xs text-muted-foreground">No tax branches registered.</p>
-                ) : (
-                  <div className="space-y-2">
-                    {detail.branches.map((b) => (
-                      <div
-                        key={b.refId}
-                        className="flex items-center justify-between gap-2 rounded-lg border border-border/70 p-3"
-                      >
-                        <div className="min-w-0">
-                          <div className="flex items-center gap-1.5">
-                            <span className="font-mono text-xs font-semibold">{b.branchCode}</span>
-                            {b.isHeadOffice ? <Badge variant="secondary">HQ</Badge> : null}
-                            <StatusPill status={b.isActive ? 'Active' : 'Closed'} />
-                          </div>
-                          <p className="truncate text-xs font-medium text-foreground">{b.name}</p>
-                          <p className="truncate text-[11px] text-muted-foreground">
-                            {b.address?.rawAddress || b.intlName}
-                          </p>
-                        </div>
-                        <Can I="update" a={CASL_SUBJECT}>
-                          <div className="flex shrink-0 items-center gap-1">
-                            {b.isActive ? (
-                              <Button
-                                size="icon-sm"
-                                variant="ghost"
-                                title="Close branch"
-                                onClick={() =>
-                                  closeBranchMutation.mutate({
-                                    path: { legalEntityRefId: detail.refId, refId: b.refId },
-                                  })
-                                }
-                              >
-                                <XCircle className="size-3.5" />
-                              </Button>
-                            ) : (
-                              <Button
-                                size="icon-sm"
-                                variant="ghost"
-                                title="Activate branch"
-                                onClick={() =>
-                                  activateBranchMutation.mutate({
-                                    path: { legalEntityRefId: detail.refId, refId: b.refId },
-                                  })
-                                }
-                              >
-                                <Power className="size-3.5" />
-                              </Button>
-                            )}
-                            {!b.isHeadOffice ? (
-                              <Button
-                                size="icon-sm"
-                                variant="ghost"
-                                className="text-destructive"
-                                title="Remove branch"
-                                onClick={() =>
-                                  removeBranchMutation.mutate({
-                                    path: { legalEntityRefId: detail.refId, refId: b.refId },
-                                  })
-                                }
-                              >
-                                <Trash2 className="size-3.5" />
-                              </Button>
-                            ) : null}
-                          </div>
-                        </Can>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </div>
-          ) : null}
-        </ScrollArea>
-        {detail ? (
-          <SheetFooter className="border-t border-border/70 px-6 py-3">
-            <div className="flex w-full items-center gap-2">
-              <OrgCopyLinkButton variant="ghost" label="Link" onClick={onCopyDeepLink} />
-              <Button size="sm" variant="ghost" className="ml-auto" onClick={onClose}>
-                Close
-              </Button>
-            </div>
-          </SheetFooter>
-        ) : null}
-      </SheetContent>
-    </Sheet>
-  );
-}
-
 function CompanyProfileDialog({
   open,
   onOpenChange,
+  scope,
   inspectRefId,
-  detail,
   mutationHandlers,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  scope: OrgTenantScope;
   inspectRefId: string;
-  detail: LegalEntityDetailResponse | undefined;
   mutationHandlers: MutationHandlersFn;
 }) {
   const [form, setForm] = useState<ProfileFormState>(EMPTY_PROFILE_FORM);
   const [errors, setErrors] = useState<Record<string, string>>({});
+
+  const detailQuery = useQuery({
+    ...scopedQueryOptions(scope, getLegalEntityQueryOptions({ path: { refId: inspectRefId } })),
+    enabled: Boolean(open && inspectRefId),
+  });
+  const detail = detailQuery.data;
 
   const serverValues = useMemo<ProfileFormState | null>(() => {
     if (!inspectRefId || !detail || detail.refId !== inspectRefId) return null;

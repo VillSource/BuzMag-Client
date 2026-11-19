@@ -8,7 +8,6 @@ import {
   ChevronRight,
   GitBranch,
   Move,
-  Network,
   Pencil,
   Plus,
   Power,
@@ -25,7 +24,6 @@ import { deactivateOrganizationUnitMutationOptions } from '@/core/api/generated/
 import { deleteOrganizationUnitMutationOptions } from '@/core/api/generated/hooks/organizationUnits/useDeleteOrganizationUnit';
 import { getOrganizationTreeQueryOptions } from '@/core/api/generated/hooks/organizationUnits/useGetOrganizationTree';
 import { getOrganizationUnitQueryOptions } from '@/core/api/generated/hooks/organizationUnits/useGetOrganizationUnit';
-import { getOrganizationUnitLeadershipChainQueryOptions } from '@/core/api/generated/hooks/organizationUnits/useGetOrganizationUnitLeadershipChain';
 import { moveOrganizationUnitMutationOptions } from '@/core/api/generated/hooks/organizationUnits/useMoveOrganizationUnit';
 import { searchOrganizationUnitsQueryOptions } from '@/core/api/generated/hooks/organizationUnits/useSearchOrganizationUnits';
 import { updateOrganizationUnitMutationOptions } from '@/core/api/generated/hooks/organizationUnits/useUpdateOrganizationUnit';
@@ -33,9 +31,7 @@ import { getOrganizationUnitTypeLookupsQueryOptions } from '@/core/api/generated
 import { searchPositionsQueryOptions } from '@/core/api/generated/hooks/positions/useSearchPositions';
 import type { OrganizationTreeNodeResponse } from '@/core/api/generated/types/OrganizationTreeNodeResponse';
 import type { OrganizationUnitDetailResponse } from '@/core/api/generated/types/OrganizationUnitDetailResponse';
-import type { OrganizationUnitLeadershipChainResponse } from '@/core/api/generated/types/OrganizationUnitLeadershipChainResponse';
 import type { OrganizationUnitSummaryResponse } from '@/core/api/generated/types/OrganizationUnitSummaryResponse';
-import type { PositionSummaryResponse } from '@/core/api/generated/types/PositionSummaryResponse';
 import { createOrganizationUnitBodySchema } from '@/core/api/generated/zod/organizationUnits/createOrganizationUnitSchema';
 import { updateOrganizationUnitBodySchema } from '@/core/api/generated/zod/organizationUnits/updateOrganizationUnitSchema';
 import { Badge } from '@/core/components/ui/badge';
@@ -48,20 +44,12 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/core/components/ui/dialog';
-import { InfoRow, PageHeader, PageShell, Panel, StatusPill } from '@/core/components/ui/page-kit';
-import { ScrollArea } from '@/core/components/ui/scroll-area';
+import { PageHeader, PageShell, Panel, StatusPill } from '@/core/components/ui/page-kit';
 import { Select } from '@/core/components/ui/select';
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetFooter,
-  SheetHeader,
-  SheetTitle,
-} from '@/core/components/ui/sheet';
 import { Tabs, TabsList, TabsTrigger } from '@/core/components/ui/tabs';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/core/components/ui/tooltip';
 import type { WorkspacePageProps } from '@/core/registries/page-registry';
+import { OuInspectSheet } from '@/modules/organization/components/inspect';
 import {
   orgActionsColumn,
   orgCodeColumn,
@@ -205,8 +193,14 @@ export default function OrganizationUnitsPage({
   const legalEntityFilter = search.legalEntityRefId ?? '';
   const inspectRefId = search.inspectId ?? '';
 
-  const [deleteTarget, setDeleteTarget] = useState<OrganizationUnitSummaryResponse | null>(null);
-  const [moveTarget, setMoveTarget] = useState<OrganizationUnitSummaryResponse | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<Pick<
+    OrganizationUnitSummaryResponse,
+    'refId' | 'code' | 'name'
+  > | null>(null);
+  const [moveTarget, setMoveTarget] = useState<Pick<
+    OrganizationUnitSummaryResponse,
+    'refId' | 'name' | 'parentRefId'
+  > | null>(null);
   const [moveParentId, setMoveParentId] = useState('');
 
   const prefillLegalEntity = useCallback(
@@ -318,28 +312,12 @@ export default function OrganizationUnitsPage({
     [positionsQuery.data?.items],
   );
 
-  const detailQuery = useQuery({
-    ...scopedQueryOptions(
-      scope,
-      getOrganizationUnitQueryOptions({ path: { refId: inspectRefId } }),
-    ),
-    enabled: Boolean(inspectRefId),
-  });
-
   const editDetailQuery = useQuery({
     ...scopedQueryOptions(
       scope,
       getOrganizationUnitQueryOptions({ path: { refId: editingRefId ?? '' } }),
     ),
     enabled: Boolean(editingRefId && dialog.dialogOpen),
-  });
-
-  const leadershipQuery = useQuery({
-    ...scopedQueryOptions(
-      scope,
-      getOrganizationUnitLeadershipChainQueryOptions({ path: { refId: inspectRefId } }),
-    ),
-    enabled: Boolean(inspectRefId),
   });
 
   const serverEditValues = useMemo<OuFormState | null>(() => {
@@ -403,6 +381,10 @@ export default function OrganizationUnitsPage({
 
   const unitTypes = unitTypesQuery.data ?? [];
   const legalEntities = legalEntitiesQuery.data?.items ?? [];
+  const legalEntityMap = useMemo(
+    () => new Map(legalEntities.map((le) => [le.refId, le])),
+    [legalEntities],
+  );
 
   const blockedParentIds = useMemo(() => {
     const targetId = editingRefId ?? moveTarget?.refId;
@@ -707,19 +689,39 @@ export default function OrganizationUnitsPage({
       </Panel>
 
       <OuInspectSheet
+        scope={scope}
         inspectRefId={inspectRefId}
-        detail={detailQuery.data}
-        leadershipChain={leadershipQuery.data}
-        nonPoolPositions={nonPoolPositions}
-        onCreatePosition={linkToCreatePosition}
-        onAssignManager={(refId, managerRefId) =>
-          assignManagerMutation.mutate({
-            path: { refId },
-            body: { managerRefId, allowExternalManager: false },
-          })
-        }
         onClose={() => updateSearch({ inspectId: undefined }, true)}
         onCopyDeepLink={copyDeepLink}
+        legalEntityMap={legalEntityMap}
+        allPositions={positionsQuery.data?.items}
+        nonPoolManagerOptions={nonPoolPositions}
+        onInspectOu={(refId) => updateSearch({ inspectId: refId }, false)}
+        onInspectPosition={(refId) =>
+          void navigate({
+            to: '/$moduleId/$menuId',
+            params: { moduleId: 'organization', menuId: 'positions' },
+            search: { section: 'common', inspectId: refId },
+          })
+        }
+        actions={{
+          onEdit: (detail) => openEdit(detail.refId, detailToFormState(detail)),
+          onMove: (detail) => {
+            setMoveTarget(detail);
+            setMoveParentId(detail.parentRefId ?? '');
+          },
+          onToggleActive: (refId, currentlyActive) =>
+            currentlyActive
+              ? deactivateOu({ path: { refId } })
+              : activateOu({ path: { refId } }),
+          onCreatePosition: linkToCreatePosition,
+          onAssignManager: (refId, managerRefId) =>
+            assignManagerMutation.mutate({
+              path: { refId },
+              body: { managerRefId, allowExternalManager: false },
+            }),
+          onDelete: (detail) => setDeleteTarget(detail),
+        }}
       />
 
       <OrgFormDialog
@@ -1025,134 +1027,6 @@ function OrganizationTreeBranch({
   );
 }
 
-function OuInspectSheet({
-  inspectRefId,
-  detail,
-  leadershipChain,
-  nonPoolPositions,
-  onCreatePosition,
-  onAssignManager,
-  onClose,
-  onCopyDeepLink,
-}: {
-  inspectRefId: string;
-  detail: OrganizationUnitDetailResponse | undefined;
-  leadershipChain: OrganizationUnitLeadershipChainResponse | undefined;
-  nonPoolPositions: PositionSummaryResponse[];
-  onCreatePosition: (refId: string, legalEntityRefId?: string | null) => void;
-  onAssignManager: (refId: string, managerRefId: string | null) => void;
-  onClose: () => void;
-  onCopyDeepLink: () => void;
-}) {
-  return (
-    <Sheet open={Boolean(inspectRefId)} onOpenChange={(open) => !open && onClose()}>
-      <SheetContent className="flex w-full flex-col gap-0 p-0 sm:max-w-lg">
-        <SheetHeader className="border-b border-border/70 px-6 py-4">
-          <SheetTitle className="flex items-center gap-2">
-            <Network className="size-4 text-primary" />
-            {detail?.name ?? 'Organization Unit'}
-          </SheetTitle>
-          <SheetDescription>
-            {detail ? `${detail.code} · ${detail.intlName}` : 'Loading…'}
-          </SheetDescription>
-        </SheetHeader>
-
-        <ScrollArea className="flex-1 px-6 py-4">
-          {detail ? (
-            <div className="space-y-5">
-              <div className="flex flex-wrap gap-2">
-                <Can I="create" a="Position">
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => onCreatePosition(detail.refId, detail.legalEntityRefId)}
-                  >
-                    <UserPlus className="size-3.5" />
-                    Create Position in OU
-                  </Button>
-                </Can>
-              </div>
-
-              <div className="space-y-2 rounded-lg border border-border/70 p-3">
-                <InfoRow label="Unit Type" value={`${detail.type.code} · ${detail.type.name}`} />
-                <InfoRow
-                  label="Legal Entity Ref"
-                  value={detail.legalEntityRefId ?? 'Inherited / None'}
-                />
-                <InfoRow
-                  label="Default Cost Center Ref"
-                  value={detail.costCenterRefId ?? '—'}
-                />
-                <InfoRow
-                  label="Manager Position"
-                  value={
-                    detail.managerRefId
-                      ? `${detail.managerCode ?? ''} · ${detail.managerTitle ?? ''}`
-                      : 'Vacant'
-                  }
-                />
-                <InfoRow label="Hierarchy Depth" value={String(detail.depth)} />
-              </div>
-
-              <Can I="update" a={CASL_SUBJECT}>
-                <div className="space-y-2 rounded-lg border border-border/70 p-3">
-                  <p className="text-xs font-semibold text-foreground">
-                    Assign Manager Position (Non-Pool Only)
-                  </p>
-                  <Select
-                    value={detail.managerRefId ?? ''}
-                    onChange={(e) => onAssignManager(detail.refId, emptyToNull(e.target.value))}
-                  >
-                    <option value="">Vacant (No Manager)</option>
-                    {nonPoolPositions.map((pos) => (
-                      <option key={pos.refId} value={pos.refId}>
-                        {pos.code} · {pos.title}
-                      </option>
-                    ))}
-                  </Select>
-                </div>
-              </Can>
-
-              {leadershipChain ? (
-                <div className="space-y-2">
-                  <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                    Leadership Chain
-                  </h3>
-                  <div className="space-y-1.5">
-                    {(leadershipChain.chain ?? []).map((node) => (
-                      <div
-                        key={node.ouRefId}
-                        className="flex items-center justify-between rounded-md border border-border/60 px-3 py-2 text-xs"
-                      >
-                        <span className="font-medium">
-                          {node.ouCode} · {node.ouName}
-                        </span>
-                        <span className="text-muted-foreground">
-                          {node.managerTitle ?? 'Vacant'}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              ) : null}
-            </div>
-          ) : null}
-        </ScrollArea>
-        {detail ? (
-          <SheetFooter className="border-t border-border/70 px-6 py-3">
-            <div className="flex w-full items-center gap-2">
-              <OrgCopyLinkButton variant="ghost" label="Link" onClick={onCopyDeepLink} />
-              <Button size="sm" variant="ghost" className="ml-auto" onClick={onClose}>
-                Close
-              </Button>
-            </div>
-          </SheetFooter>
-        ) : null}
-      </SheetContent>
-    </Sheet>
-  );
-}
-
 function MoveOuDialog({
   target,
   parentId,
@@ -1162,7 +1036,7 @@ function MoveOuDialog({
   onClose,
   onConfirm,
 }: {
-  target: OrganizationUnitSummaryResponse | null;
+  target: Pick<OrganizationUnitSummaryResponse, 'refId' | 'name' | 'parentRefId'> | null;
   parentId: string;
   onParentChange: (value: string) => void;
   options: OrganizationUnitSummaryResponse[];

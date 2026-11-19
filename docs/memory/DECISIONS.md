@@ -120,3 +120,13 @@ Immutable log of structural choices in BuzMag. Consult this before proposing alt
   - Coordinate nested Base UI popups inside Radix `Dialog`/`Sheet` via `src/core/components/ui/floating-layer.ts` (`useModalPortalContainer` + `hasOpenFloatingPopup`).
 - **Consequences:** All existing `<Select>` call sites become searchable for larger lists with zero caller rewrites, while new code can also compose `@/core/components/ui/combobox` directly or pass `options` / `searchable` / `onValueChange` to `Select`.
 
+### ADR-018: Smart/Dumb Shared Record Inspect Sidebars (`src/modules/organization/components/inspect/`)
+- **Context:** Right-hand `Sheet` detail drawers for Organization Units, Positions, and Legal Entities were duplicated across `org-chart-inspect-sheet.tsx` and inline page components (`organization-units-page.tsx`, `positions-page.tsx`, `legal-entities-page.tsx`), causing divergent UX and repeated TanStack Query / layout code.
+- **Decision:** Extract a Smart/Dumb inspection layer under `src/modules/organization/components/inspect/`:
+  - **Dumb shell & primitives:** `OrgInspectSheet` (Radix `Sheet`, `ScrollArea`, `OrgChartText` title clamping, loading skeletons, error/retry, footer) and `org-inspect-primitives.tsx` (`InspectActionBar`, `InspectInfoCard`, `InspectSection`, `InspectEntityLink`, `InspectEmptyBox`).
+  - **Dumb views:** `OuInspectView`, `PositionInspectView`, and `LegalEntityInspectView` (pure presentational, CASL `<Can>`-gated optional actions, zero queries/router hooks).
+  - **Smart containers:** `OuInspectSheet`, `PositionInspectSheet`, and `LegalEntityInspectSheet` (own `scopedQueryOptions` queries and entity-scoped sub-mutations).
+  - `OrgChartInspectSheet` becomes a thin dual-mode dispatcher mounting `OuInspectSheet` and `PositionInspectSheet` with mutually exclusive `inspectRefId` to preserve close animations while keeping inactive queries disabled.
+- **Consequences:** Every Organization record type has one canonical inspect UI shared by both the Org Chart and directory pages, reducing duplication and ensuring feature parity (skeletons, safe word breaking, rich reporting chain, dotted-line visibility, and inline actions).
+
+

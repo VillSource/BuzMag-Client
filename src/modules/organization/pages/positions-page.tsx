@@ -1,8 +1,9 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
+import { useNavigate } from '@tanstack/react-router';
 import { Can } from '@casl/react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { type ColumnDef, type GroupingState } from '@tanstack/react-table';
-import { ArrowUp, ChevronRight, Plus, UserCheck } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { searchCostCentersQueryOptions } from '@/core/api/generated/hooks/costCenters/useSearchCostCenters';
 import { getJobGradeLookupsQueryOptions } from '@/core/api/generated/hooks/jobGrades/useGetJobGradeLookups';
 import { getJobLookupsQueryOptions } from '@/core/api/generated/hooks/jobs/useGetJobLookups';
@@ -13,32 +14,19 @@ import { createPositionMutationOptions } from '@/core/api/generated/hooks/positi
 import { deactivatePositionMutationOptions } from '@/core/api/generated/hooks/positions/useDeactivatePosition';
 import { deletePositionMutationOptions } from '@/core/api/generated/hooks/positions/useDeletePosition';
 import { getPositionQueryOptions } from '@/core/api/generated/hooks/positions/useGetPosition';
-import { getPositionReportingChainQueryOptions } from '@/core/api/generated/hooks/positions/useGetPositionReportingChain';
 import { getPositionSubtreeQueryOptions } from '@/core/api/generated/hooks/positions/useGetPositionSubtree';
 import { searchPositionsQueryOptions } from '@/core/api/generated/hooks/positions/useSearchPositions';
 import { updatePositionMutationOptions } from '@/core/api/generated/hooks/positions/useUpdatePosition';
 import type { PositionDetailResponse } from '@/core/api/generated/types/PositionDetailResponse';
-import type { GetPositionReportingChainStatus200 } from '@/core/api/generated/types/positions/GetPositionReportingChain';
 import type { PositionSummaryResponse } from '@/core/api/generated/types/PositionSummaryResponse';
 import { createPositionBodySchema } from '@/core/api/generated/zod/positions/createPositionSchema';
 import { updatePositionBodySchema } from '@/core/api/generated/zod/positions/updatePositionSchema';
-import { CodeEditorField } from '@/core/components/code-editor';
 import { Badge } from '@/core/components/ui/badge';
 import { Button } from '@/core/components/ui/button';
-import { InfoRow, PageHeader, PageShell, Panel, StatusPill } from '@/core/components/ui/page-kit';
-import { ScrollArea } from '@/core/components/ui/scroll-area';
+import { PageHeader, PageShell, Panel } from '@/core/components/ui/page-kit';
 import { Select } from '@/core/components/ui/select';
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetFooter,
-  SheetHeader,
-  SheetTitle,
-} from '@/core/components/ui/sheet';
-import { Skeleton } from '@/core/components/ui/skeleton';
 import type { WorkspacePageProps } from '@/core/registries/page-registry';
-import { cn } from '@/core/utils/cn';
+import { PositionInspectSheet } from '@/modules/organization/components/inspect';
 import {
   orgActionsColumn,
   orgCodeColumn,
@@ -148,6 +136,7 @@ function detailToFormState(detail: PositionDetailResponse): PositionFormState {
 }
 
 export default function PositionsPage({ module, menu, sectionId, search }: WorkspacePageProps) {
+  const navigate = useNavigate();
   const {
     scope,
     eyebrow,
@@ -169,7 +158,10 @@ export default function PositionsPage({ module, menu, sectionId, search }: Works
   const groupBy: 'none' | 'legalEntityName' | 'orgUnitRefId' =
     search.group === 'legalEntityName' || search.group === 'orgUnitRefId' ? search.group : 'none';
 
-  const [deleteTarget, setDeleteTarget] = useState<PositionSummaryResponse | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<Pick<
+    PositionSummaryResponse,
+    'refId' | 'code' | 'title'
+  > | null>(null);
   const linkPrefillRef = useRef<{ legalEntityRefId?: string; orgUnitRefId?: string } | null>(null);
 
   const jobsQuery = useQuery(
@@ -283,19 +275,6 @@ export default function PositionsPage({ module, menu, sectionId, search }: Works
       }),
     ),
     enabled: Boolean(form.legalEntityRefId && dialog.dialogOpen),
-  });
-
-  const detailQuery = useQuery({
-    ...scopedQueryOptions(scope, getPositionQueryOptions({ path: { refId: inspectRefId } })),
-    enabled: Boolean(inspectRefId),
-  });
-
-  const reportingChainQuery = useQuery({
-    ...scopedQueryOptions(
-      scope,
-      getPositionReportingChainQueryOptions({ path: { refId: inspectRefId } }),
-    ),
-    enabled: Boolean(inspectRefId),
   });
 
   const serverEditValues = useMemo<PositionFormState | null>(() => {
@@ -650,16 +629,28 @@ export default function PositionsPage({ module, menu, sectionId, search }: Works
       </Panel>
 
       <PositionInspectSheet
+        scope={scope}
         inspectRefId={inspectRefId}
-        detail={detailQuery.data}
-        orgUnitNameMap={orgUnitNameMap}
-        reportingChain={reportingChainQuery.data}
-        isChainLoading={reportingChainQuery.isLoading}
-        isChainError={reportingChainQuery.isError}
-        onRetryChain={() => void reportingChainQuery.refetch()}
-        onInspectNode={(refId) => updateSearch({ inspectId: refId }, false)}
         onClose={() => updateSearch({ inspectId: undefined }, true)}
         onCopyDeepLink={copyDeepLink}
+        ouNameMap={orgUnitNameMap}
+        onInspectOu={(refId) =>
+          void navigate({
+            to: '/$moduleId/$menuId',
+            params: { moduleId: 'organization', menuId: 'organization-units' },
+            search: { section: 'common', inspectId: refId },
+          })
+        }
+        onInspectPosition={(refId) => updateSearch({ inspectId: refId }, false)}
+        showJsonPayload
+        actions={{
+          onEdit: (detail) => openEdit(detail.refId, detailToFormState(detail)),
+          onToggleActive: (refId, currentlyActive) =>
+            currentlyActive
+              ? deactivatePosition({ path: { refId } })
+              : activatePosition({ path: { refId } }),
+          onDelete: (detail) => setDeleteTarget(detail),
+        }}
       />
 
       <OrgFormDialog
@@ -853,218 +844,5 @@ export default function PositionsPage({ module, menu, sectionId, search }: Works
         }}
       />
     </PageShell>
-  );
-}
-
-/* -------------------------------------------------------------------------- */
-/* Inspect Sheet                                                               */
-/* -------------------------------------------------------------------------- */
-
-function PositionInspectSheet({
-  inspectRefId,
-  detail,
-  orgUnitNameMap,
-  reportingChain,
-  isChainLoading,
-  isChainError,
-  onRetryChain,
-  onInspectNode,
-  onClose,
-  onCopyDeepLink,
-}: {
-  inspectRefId: string;
-  detail: PositionDetailResponse | undefined;
-  orgUnitNameMap: Map<string, string>;
-  reportingChain: GetPositionReportingChainStatus200 | undefined;
-  isChainLoading: boolean;
-  isChainError: boolean;
-  onRetryChain: () => void;
-  onInspectNode: (refId: string) => void;
-  onClose: () => void;
-  onCopyDeepLink: () => void;
-}) {
-  return (
-    <Sheet open={Boolean(inspectRefId)} onOpenChange={(open) => !open && onClose()}>
-      <SheetContent className="flex w-full flex-col gap-0 p-0 sm:max-w-lg">
-        <SheetHeader className="border-b border-border/70 px-6 py-4">
-          <SheetTitle className="flex items-center gap-2">
-            <UserCheck className="size-4 text-primary" />
-            {detail?.title ?? 'Position'}
-          </SheetTitle>
-          <SheetDescription>
-            {detail ? `${detail.code} · ${detail.intlTitle}` : 'Loading…'}
-          </SheetDescription>
-        </SheetHeader>
-        <ScrollArea className="flex-1 px-6 py-4">
-          {detail ? (
-            <div className="space-y-5">
-              <div className="space-y-2 rounded-lg border border-border/70 p-3">
-                <InfoRow label="Legal Entity" value={detail.legalEntityName} />
-                <InfoRow
-                  label="Organization Unit"
-                  value={
-                    detail.orgUnitRefId
-                      ? (orgUnitNameMap.get(detail.orgUnitRefId) ?? detail.orgUnitRefId)
-                      : '—'
-                  }
-                />
-                <InfoRow label="Job" value={`${detail.job.code} · ${detail.job.name}`} />
-                <InfoRow
-                  label="Job Grade"
-                  value={`${detail.jobGrade.code} · ${detail.jobGrade.name}`}
-                />
-                <InfoRow
-                  label="Reports To"
-                  value={
-                    detail.reportsTo
-                      ? `${detail.reportsTo.code} · ${detail.reportsTo.title}`
-                      : 'Top-level'
-                  }
-                />
-                <InfoRow label="Headcount" value={String(detail.headcount)} />
-              </div>
-
-              <div className="space-y-2.5">
-                <div className="flex items-center justify-between gap-2">
-                  <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                    Reporting Chain
-                  </h3>
-                  {!isChainLoading && !isChainError && reportingChain ? (
-                    <Badge
-                      variant="outline"
-                      className="text-[11px] font-normal normal-case tracking-normal tabular"
-                    >
-                      {reportingChain.length} {reportingChain.length === 1 ? 'level' : 'levels'}
-                    </Badge>
-                  ) : null}
-                </div>
-
-                {isChainLoading ? (
-                  <div className="space-y-2">
-                    <Skeleton className="h-20 w-full rounded-xl" />
-                    <Skeleton className="h-20 w-full rounded-xl" />
-                  </div>
-                ) : isChainError ? (
-                  <div className="flex items-center justify-between gap-3 rounded-xl border border-destructive/30 bg-destructive/5 p-3 text-xs">
-                    <span className="text-muted-foreground">Unable to load reporting chain.</span>
-                    <Button type="button" variant="outline" size="sm" onClick={onRetryChain}>
-                      Retry
-                    </Button>
-                  </div>
-                ) : (reportingChain ?? []).length === 0 ? (
-                  <div className="rounded-xl border border-dashed border-border/75 bg-muted/20 p-4 text-center text-xs text-muted-foreground">
-                    Top-level position — no upward reporting line configured.
-                  </div>
-                ) : (
-                  <div className="flex flex-col">
-                    {(reportingChain ?? []).map((node, index) => {
-                      const isCurrent = node.refId === detail.refId;
-                      const cardContent = (
-                        <div className="space-y-2">
-                          <div className="flex items-center justify-between gap-2">
-                            <div className="flex min-w-0 items-center gap-2">
-                              <span className="inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-muted px-1.5 text-[10px] font-semibold tabular text-muted-foreground">
-                                #{index + 1}
-                              </span>
-                              <span className="truncate font-mono text-xs font-semibold text-foreground">
-                                {node.code}
-                              </span>
-                              {isCurrent ? (
-                                <Badge variant="secondary" className="text-[10px]">
-                                  Current
-                                </Badge>
-                              ) : null}
-                            </div>
-                            <div className="flex shrink-0 items-center gap-1.5">
-                              <StatusPill status={node.isActive ? 'Active' : 'Inactive'} />
-                              {!isCurrent ? (
-                                <ChevronRight className="size-3.5 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
-                              ) : null}
-                            </div>
-                          </div>
-
-                          <div>
-                            <div className="text-sm font-medium text-foreground">{node.title}</div>
-                            {node.intlTitle && node.intlTitle !== node.title ? (
-                              <div className="text-xs text-muted-foreground">{node.intlTitle}</div>
-                            ) : null}
-                          </div>
-
-                          <div className="flex flex-wrap items-center gap-1.5">
-                            <Badge variant="outline" className="text-[11px] font-normal">
-                              {node.jobGradeCode} · Rank {String(node.jobGradeRankOrder)}
-                            </Badge>
-                            {node.isLeadership ? (
-                              <Badge variant="secondary" className="text-[11px]">
-                                Leadership
-                              </Badge>
-                            ) : null}
-                          </div>
-                        </div>
-                      );
-
-                      return (
-                        <div key={node.refId}>
-                          {index > 0 ? (
-                            <div className="flex justify-center py-0.5" aria-hidden="true">
-                              <div className="flex flex-col items-center text-muted-foreground/80">
-                                <span className="h-2 w-px bg-border" />
-                                <ArrowUp className="size-3" />
-                                <span className="h-2 w-px bg-border" />
-                              </div>
-                            </div>
-                          ) : null}
-                          {isCurrent ? (
-                            <div className="rounded-xl border border-primary/45 bg-primary/5 p-3 shadow-xs">
-                              {cardContent}
-                            </div>
-                          ) : (
-                            <button
-                              type="button"
-                              onClick={() => onInspectNode(node.refId)}
-                              className={cn(
-                                'group block w-full rounded-xl border border-border/75 bg-card p-3 text-left shadow-xs transition-colors',
-                                'hover:border-primary/50 hover:bg-muted/35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60',
-                              )}
-                            >
-                              {cardContent}
-                            </button>
-                          )}
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
-
-              <div className="space-y-2">
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                  JSON Payload
-                </h3>
-                <CodeEditorField
-                  value={JSON.stringify(detail, null, 2)}
-                  onChange={() => {}}
-                  language="json"
-                  label="Position JSON"
-                  modalTitle={`${detail.code} — Position JSON`}
-                  modalDescription="Read-only JSON representation of the inspected position."
-                  readOnly
-                />
-              </div>
-            </div>
-          ) : null}
-        </ScrollArea>
-        {detail ? (
-          <SheetFooter className="border-t border-border/70 px-6 py-3">
-            <div className="flex w-full items-center gap-2">
-              <OrgCopyLinkButton variant="ghost" label="Link" onClick={onCopyDeepLink} />
-              <Button size="sm" variant="ghost" className="ml-auto" onClick={onClose}>
-                Close
-              </Button>
-            </div>
-          </SheetFooter>
-        ) : null}
-      </SheetContent>
-    </Sheet>
   );
 }
