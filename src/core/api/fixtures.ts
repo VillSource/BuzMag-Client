@@ -455,12 +455,20 @@ const MODULE_BLUEPRINT: Record<string, LModule> = {
     code: 'organization',
     title: { en: 'Organization', th: 'โครงสร้างองค์กร' },
     icon: 'Building2',
-    defaultPath: '/organization/legal-entities',
+    defaultPath: '/organization/org-chart',
     sections: [
       {
         id: 'common',
         title: { en: 'Common', th: 'ทั่วไป' },
         items: [
+          {
+            id: 'org-chart',
+            title: { en: 'Organization Chart', th: 'ผังโครงสร้างองค์กร' },
+            path: '/organization/org-chart',
+            icon: 'GitBranch',
+            description:
+              'Interactive React Flow chart of organization units, position trees, dotted lines, and staffing.',
+          },
           {
             id: 'legal-entities',
             title: { en: 'Legal Entities', th: 'นิติบุคคล' },

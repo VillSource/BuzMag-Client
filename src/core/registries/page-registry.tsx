@@ -28,6 +28,7 @@ const PAGE_REGISTRY: Record<string, LazyWorkspacePage> = {
   'workflows:definition-editor': lazy(() => import('@/modules/workflows/pages/workflow-editor-page')),
   'workflows:running': lazy(() => import('@/modules/workflows/pages/running-page')),
   'workflows:labels': lazy(() => import('@/modules/workflows/pages/labels-page')),
+  'organization:org-chart': lazy(() => import('@/modules/organization/pages/org-chart-page')),
   'organization:legal-entities': lazy(() => import('@/modules/organization/pages/legal-entities-page')),
   'organization:cost-centers': lazy(() => import('@/modules/organization/pages/cost-centers-page')),
   'organization:jobs': lazy(() => import('@/modules/organization/pages/jobs-page')),
