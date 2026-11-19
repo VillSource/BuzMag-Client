@@ -2667,22 +2667,11 @@ function WorkflowStudioCanvasInner({
             <Button
               size="sm"
               variant="outline"
-              disabled={draft.isReadonly}
-              onClick={() => void handleSaveLocalExplicit()}
-              title="Save temporary local draft in browser"
-            >
-              <HardDrive className="size-3.5" />
-              <span className="hidden xl:inline">Save Local</span>
-            </Button>
-
-            <Button
-              size="sm"
-              variant="outline"
               disabled={saveMut.isPending || draft.isReadonly}
               onClick={() => handleSave(false)}
             >
               <Save className="size-3.5" />
-              {isViewingOldVersion ? 'Save as Newest' : 'Save Draft'}
+              {isViewingOldVersion ? 'Save as Newest' : 'Save'}
             </Button>
 
             <Button

@@ -7,7 +7,7 @@ import {
 import type { VariableDefinition } from '@/modules/workflows/types/elsa.types';
 
 export const ELSA_JS_HELPER_HINT =
-  'Helpers: variables.*, getVariable(), setVariable(), getInput(), getOutputFrom(), getLastResult()';
+  'ctrl+space to trigger code completion, or use the "Insert Snippet" command to insert a snippet of code.';
 
 export function useElsaJsTypeDefinitions(
   workflowDefinitionId?: string,
