@@ -2,6 +2,7 @@ import * as React from 'react';
 import * as SheetPrimitive from '@radix-ui/react-dialog';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { X } from 'lucide-react';
+import { hasOpenFloatingPopup } from '@/core/components/ui/floating-layer';
 import { cn } from '@/core/utils/cn';
 
 const Sheet = SheetPrimitive.Root;
@@ -44,10 +45,21 @@ interface SheetContentProps
 const SheetContent = React.forwardRef<
   React.ComponentRef<typeof SheetPrimitive.Content>,
   SheetContentProps
->(({ side = 'right', className, children, showCloseButton = true, ...props }, ref) => (
+>(({ side = 'right', className, children, showCloseButton = true, onEscapeKeyDown, ...props }, ref) => (
   <SheetPrimitive.Portal>
     <SheetOverlay />
-    <SheetPrimitive.Content ref={ref} className={cn(sheetVariants({ side }), className)} {...props}>
+    <SheetPrimitive.Content
+      ref={ref}
+      data-slot="sheet-content"
+      onEscapeKeyDown={(event) => {
+        onEscapeKeyDown?.(event);
+        if (!event.defaultPrevented && hasOpenFloatingPopup()) {
+          event.preventDefault();
+        }
+      }}
+      className={cn(sheetVariants({ side }), className)}
+      {...props}
+    >
       {children}
       {showCloseButton ? (
         <SheetPrimitive.Close

@@ -112,3 +112,11 @@ Immutable log of structural choices in BuzMag. Consult this before proposing alt
   - Add drill-down focus breadcrumbs (`OrgChartBreadcrumbs`), chain highlighting/dimming, smart initial expansion (`<= 25` positions expanded; larger trees collapsed by depth), keyboard shortcuts (`/`, `F`, `Esc`), and `OrgChartText` (`line-clamp-2` / `truncate` + `break-words [overflow-wrap:anywhere]` + Radix `<Tooltip>`) paired with 2-line layout height budgets.
 - **Consequences:** Position containment is visually unambiguous, panning/FitView/MiniMap remain exact without 2-pass relayout jitter, and long unbroken codes or multilingual titles never break cards or the inspect sheet.
 
+### ADR-017: Searchable Global `Select` via shadcn v4 `@base-ui/react` `Combobox` & `InputGroup`
+- **Context:** The global `Select` (`src/core/components/ui/select.tsx`) wrapped native `<select>`, preventing users from searching long dropdown lists (Legal Entities, Organization Units, Positions, Cost Centers, Workflow definitions/variables/options) across `DataGrid`, `organization`, and `workflows`.
+- **Decision:** Add shadcn v4 `@shadcn/input-group` (`src/core/components/ui/input-group.tsx`) and `@shadcn/combobox` (`src/core/components/ui/combobox.tsx`, backed by `@base-ui/react`), and upgrade `Select` in-place while preserving `<option>`/`<optgroup>` JSX children and `value`/`onChange` compatibility:
+  - Lists with `> 5` options (or `searchable={true}`) automatically render a searchable `Combobox` popup with auto-focused search input and `autoHighlight` keyboard selection.
+  - Compact lists (`<= 5` options, unless `searchable={true}`) render a matching `@base-ui/react/select` popover without a search bar.
+  - Coordinate nested Base UI popups inside Radix `Dialog`/`Sheet` via `src/core/components/ui/floating-layer.ts` (`useModalPortalContainer` + `hasOpenFloatingPopup`).
+- **Consequences:** All existing `<Select>` call sites become searchable for larger lists with zero caller rewrites, while new code can also compose `@/core/components/ui/combobox` directly or pass `options` / `searchable` / `onValueChange` to `Select`.
+

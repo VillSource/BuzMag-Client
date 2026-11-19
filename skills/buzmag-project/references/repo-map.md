@@ -72,7 +72,7 @@ Purpose: locate the exact file immediately without crawling folders.
 | `components/shell/mobile/{mobile-top-bar,mobile-section-tabs,mobile-floating-dock,mobile-more-sheet}.tsx` | Mobile header, scrollable tabs, MD3 floating dock, All-modules sheet + widget |
 | `components/shell/{impersonation-banner,shell-logo,module-icon,command-palette,notification-drawer,profile-menu,nav-context-menu,shortcuts-dialog,contract-view-page}.tsx` | Shared shell surfaces & contract fallback page |
 | `components/guards/{access-guard,error-boundaries}.tsx` | `AccessGuard`, `FeatureFlagGuard`, `Content/Widget/Command/NotificationBoundary` |
-| `components/ui/*` | shadcn/ui primitives + `page-kit.tsx` (`PageShell`, `PageHeader`, `Panel`, `MetricCard`, `StatusPill`, `InfoRow`, `EmptyState`) + `data-grid.tsx` (`DataGrid` via `@tanstack/react-table`) |
+| `components/ui/*` | shadcn/ui primitives (`combobox.tsx`, `input-group.tsx`, `select.tsx` auto-searchable via `@base-ui/react`, `floating-layer.ts` modal portal/Escape guard) + `page-kit.tsx` (`PageShell`, `PageHeader`, `Panel`, `MetricCard`, `StatusPill`, `InfoRow`, `EmptyState`) + `data-grid.tsx` (`DataGrid` via `@tanstack/react-table`) |
 | `components/code-editor/*` | Shareable Monaco code editor (`CodeEditor`, `CodeEditorField` inline code block, `CodeEditorModal` dialog with `.d.ts` IntelliSense) |
 | `hooks/` | `use-active-workspace.ts`, `use-shell-nav.ts`, `use-shell-shortcuts.ts`, `use-auto-draft-form.ts`, `use-shell-sse.ts`, `use-cross-tab-sync.tsx`, `use-theme-sync.ts` |
 | `registries/page-registry.tsx` | `moduleId:menuId` -> lazy page (`PAGE_REGISTRY`, fallback `ContractViewPage`) |
