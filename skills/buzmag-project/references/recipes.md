@@ -25,7 +25,7 @@ Load [Kubb & Data Skill](../../buzmag-kubb-data/SKILL.md) and [UI & Module Skill
 3. Initialize page state via `useOrgModulePage` (or module equivalent): coordinates `scope`, `eyebrow`, `copyDeepLink`, `updateSearch`, `applyFilterPatch`, RAM pagination, and 220ms debounced `keyword` <-> `?q=`.
 4. Fetch list & detail queries via `useQuery(scopedQueryOptions(scope, <kubb>QueryOptions(...)))` so query keys carry `{ tenantId, language, effectiveUserId }`.
 5. Define `useMutation({ ...<kubb>MutationOptions(), onSuccess: ... })` and invalidate via URL prefix (`invalidate('/api/v1/...')`).
-6. Render `PageShell` -> `PageHeader` (with `<Can>` Create button + copy link) -> `Panel` -> `DataGrid` / `OrgDataTable` (`onRowClick` opens drawer with `updateSearch({ inspectId }, false)`).
+6. Render `<WorkspaceTableShell meta={...} actions={...} summary={...}>` (slim 1-line utility bar, optional persisted collapsible `MetricCard` summary, no bulky `PageHeader`/`Panel`) wrapping `<DataGrid fillViewport />` directly from `@/core/components/ui/data-grid` (`floatingActions = true` by default; `onRowClick` opens drawer with `updateSearch({ inspectId }, false)`).
 7. Add `Sheet` for `inspectId` (close via `updateSearch({ inspectId: undefined }, true)`) and `Dialog` for Create/Edit using `useOrgAutoDraft`, `OrgDraftStatusBar`, and `validateWithZod(<kubbZodSchema>, payload, requiredKeys)`.
 8. Register lazy import in `src/core/registries/page-registry.tsx`.
 9. Update `docs/memory/MEMORY.md` and `references/repo-map.md`.
@@ -34,7 +34,7 @@ Load [Kubb & Data Skill](../../buzmag-kubb-data/SKILL.md) and [UI & Module Skill
 
 **Files:** `src/modules/<module>/pages/<page>.tsx`, `src/core/registries/page-registry.tsx`.
 
-1. Follow `src/modules/workflows/pages/definitions-page.tsx` using a domain scaffold or `PageShell`/`PageHeader`/`Panel`.
+1. For high-density tables follow `src/modules/workflows/pages/definitions-page.tsx` (`WorkspaceTableShell` + collapsible `summary` + `<DataGrid fillViewport />`); for mixed-card overviews use `PageShell`/`PageHeader`/`Panel`.
 2. Read state from `search`; update tabs/filters with `replace: true`, drawers with `replace: false`.
 3. Register `'moduleId:menuId': lazy(...)` in `PAGE_REGISTRY`.
 

@@ -10,6 +10,6 @@ Canonical skill: `skills/buzmag-ui-module/SKILL.md`.
 Also consult `skills/buzmag-project/references/recipes.md` and `docs/memory/MEMORY.md`.
 
 - Enforce module isolation (`src/modules/*` -> `@/core/*` only) and register pages in `page-registry.tsx`.
-- Use `page-kit.tsx`, `DataGrid`, `useOrgAutoDraft`, `validateWithZod`, semantic CSS tokens, and `<Can>`.
+- Use `WorkspaceTableShell` + `<DataGrid fillViewport />` for table pages (`PageShell`/`PageHeader`/`Panel` for overviews), `useOrgAutoDraft`, `validateWithZod`, semantic tokens, and `<Can>`.
 - Keep desktop (`hidden lg:flex`) and mobile (`lg:hidden`) twins functional.
 - Verify with `npm run typecheck`, `npm run build`, and `npm run skill:check`.
