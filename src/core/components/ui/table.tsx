@@ -1,12 +1,19 @@
 import * as React from 'react';
 import { cn } from '@/core/utils/cn';
 
-const Table = React.forwardRef<HTMLTableElement, React.HTMLAttributes<HTMLTableElement>>(
-  ({ className, ...props }, ref) => (
-    <div className="relative w-full overflow-x-auto">
+interface TableProps extends React.HTMLAttributes<HTMLTableElement> {
+  /** Omit the horizontal scroll wrapper so a parent container can own both X and Y scrolling (required for sticky headers). */
+  noWrapper?: boolean;
+}
+
+const Table = React.forwardRef<HTMLTableElement, TableProps>(
+  ({ className, noWrapper = false, ...props }, ref) => {
+    const tableEl = (
       <table ref={ref} className={cn('w-full caption-bottom text-sm', className)} {...props} />
-    </div>
-  ),
+    );
+    if (noWrapper) return tableEl;
+    return <div className="relative w-full overflow-x-auto">{tableEl}</div>;
+  },
 );
 Table.displayName = 'Table';
 

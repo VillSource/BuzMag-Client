@@ -5,7 +5,9 @@ import { Can } from '@casl/react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { type ColumnDef } from '@tanstack/react-table';
 import {
+  BarChart3,
   ChevronDown,
+  ChevronUp,
   Copy,
   Download,
   ExternalLink,
@@ -46,10 +48,8 @@ import {
 import {
   InfoRow,
   MetricCard,
-  PageHeader,
-  PageShell,
-  Panel,
   StatusPill,
+  WorkspaceTableShell,
 } from '@/core/components/ui/page-kit';
 import { ScrollArea } from '@/core/components/ui/scroll-area';
 import {
@@ -89,6 +89,7 @@ import {
   useWorkflowInvalidate,
   useWorkflowModulePage,
 } from '@/modules/workflows/hooks/use-workflow-module-state';
+import { useWorkflowsStore } from '@/modules/workflows/stores/use-workflows-store';
 import type {
   ElsaWorkflowKind,
   InputDefinition,
@@ -124,9 +125,11 @@ export default function WorkflowDefinitionsPage(props: WorkspacePageProps) {
   const invalidate = useWorkflowInvalidate();
   const language = useShellConfigStore((state) => state.language);
 
+  const showListStats = useWorkflowsStore((state) => state.showListStats);
+  const toggleListStats = useWorkflowsStore((state) => state.toggleListStats);
+
   const {
     scope,
-    eyebrow,
     copyDeepLink,
     updateSearch,
     applyFilterPatch,
@@ -586,188 +589,186 @@ export default function WorkflowDefinitionsPage(props: WorkspacePageProps) {
   );
 
   return (
-    <PageShell>
-      <PageHeader
-        eyebrow={eyebrow}
-        title={props.menu.title}
-        description="Author, version, publish, and execute Elsa 3.9 Flowchart, Sequence, and State Machine workflows."
-        meta={
-          <Badge variant="outline" className="font-mono text-[11px] tabular">
-            {totalCount} definitions
-          </Badge>
-        }
-        actions={
-          <>
-            <Button variant="outline" size="sm" onClick={copyDeepLink}>
-              <Copy className="size-3.5" />
-              Copy link
+    <WorkspaceTableShell
+      meta={
+        <Badge variant="outline" className="font-mono text-[11px] tabular">
+          {totalCount} definitions
+        </Badge>
+      }
+      actions={
+        <>
+          <Button variant="outline" size="sm" onClick={toggleListStats}>
+            <BarChart3 className="size-3.5" />
+            {showListStats ? 'Hide stats' : 'Show stats'}
+            {showListStats ? <ChevronUp className="size-3.5" /> : <ChevronDown className="size-3.5" />}
+          </Button>
+          <Button variant="outline" size="sm" onClick={copyDeepLink}>
+            <Copy className="size-3.5" />
+            Copy link
+          </Button>
+          <Can I="update" a="Workflow">
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={reloadMut.isPending}
+              onClick={() => reloadMut.mutate()}
+            >
+              <RefreshCw className="size-3.5" />
+              Reload
             </Button>
-            <Can I="update" a="Workflow">
-              <Button
-                variant="outline"
-                size="sm"
-                disabled={reloadMut.isPending}
-                onClick={() => reloadMut.mutate()}
-              >
-                <RefreshCw className="size-3.5" />
-                Reload
-              </Button>
-              <Button variant="outline" size="sm" onClick={() => setImportOpen(true)}>
-                <Upload className="size-3.5" />
-                Import JSON
-              </Button>
-            </Can>
-            <Can I="create" a="Workflow">
-              {localDrafts.length > 0 ? (
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      data-testid="definitions-local-drafts-trigger"
-                    >
-                      <HardDrive className="size-3.5 text-warning" />
-                      Local Drafts ({localDrafts.length})
-                      <ChevronDown className="size-3.5" />
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end" className="w-72">
-                    <DropdownMenuLabel className="text-xs">
-                      Saved Local Workflow Drafts
-                    </DropdownMenuLabel>
-                    <DropdownMenuSeparator />
-                    {localDrafts.map((record) => {
-                      const title =
-                        record.name ||
-                        (record.workflowKey === 'new' ? 'New Workflow' : record.workflowKey);
-                      const kindLabel = getWorkflowKindMeta(
-                        record.workflowKind ?? record.draft?.workflowKind ?? 'flowchart',
-                      ).shortLabel;
-                      return (
-                        <div key={record.draftKey} className="flex items-center gap-1 pr-1">
-                          <DropdownMenuItem
-                            className="min-w-0 flex-1 flex-col items-start gap-0.5"
-                            onSelect={() => openEditor(record.workflowKey)}
-                          >
-                            <div className="flex w-full items-center justify-between gap-1.5">
-                              <span className="truncate text-xs font-medium text-foreground">
-                                {title}
-                              </span>
-                              <Badge variant="outline" className="shrink-0 px-1 py-0 text-[9px]">
-                                {kindLabel}
-                              </Badge>
-                            </div>
-                            <span className="w-full truncate font-mono text-[10px] text-muted-foreground">
-                              {record.workflowKey === 'new'
-                                ? 'Unsaved new workflow'
-                                : `${record.workflowKey} · v${record.baseVersion}`}{' '}
-                              · {record.nodeCount}{' '}
-                              {(record.workflowKind ?? record.draft?.workflowKind) === 'statemachine'
-                                ? 'states'
-                                : 'nodes'}
+            <Button variant="outline" size="sm" onClick={() => setImportOpen(true)}>
+              <Upload className="size-3.5" />
+              Import JSON
+            </Button>
+          </Can>
+          <Can I="create" a="Workflow">
+            {localDrafts.length > 0 ? (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    data-testid="definitions-local-drafts-trigger"
+                  >
+                    <HardDrive className="size-3.5 text-warning" />
+                    Local Drafts ({localDrafts.length})
+                    <ChevronDown className="size-3.5" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-72">
+                  <DropdownMenuLabel className="text-xs">
+                    Saved Local Workflow Drafts
+                  </DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  {localDrafts.map((record) => {
+                    const title =
+                      record.name ||
+                      (record.workflowKey === 'new' ? 'New Workflow' : record.workflowKey);
+                    const kindLabel = getWorkflowKindMeta(
+                      record.workflowKind ?? record.draft?.workflowKind ?? 'flowchart',
+                    ).shortLabel;
+                    return (
+                      <div key={record.draftKey} className="flex items-center gap-1 pr-1">
+                        <DropdownMenuItem
+                          className="min-w-0 flex-1 flex-col items-start gap-0.5"
+                          onSelect={() => openEditor(record.workflowKey)}
+                        >
+                          <div className="flex w-full items-center justify-between gap-1.5">
+                            <span className="truncate text-xs font-medium text-foreground">
+                              {title}
                             </span>
-                          </DropdownMenuItem>
-                          <Button
-                            type="button"
-                            size="icon-sm"
-                            variant="ghost"
-                            className="size-6 shrink-0 text-muted-foreground hover:text-destructive"
-                            title="Discard local draft"
-                            aria-label={`Discard local draft ${title}`}
-                            onClick={() => void handleDiscardLocalDraft(record)}
-                          >
-                            <Trash2 className="size-3" />
-                          </Button>
-                        </div>
-                      );
-                    })}
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              ) : null}
-              <Button size="sm" onClick={() => setCreateOpen(true)}>
-                <Plus className="size-3.5" />
-                New Workflow
-              </Button>
-            </Can>
-          </>
+                            <Badge variant="outline" className="shrink-0 px-1 py-0 text-[9px]">
+                              {kindLabel}
+                            </Badge>
+                          </div>
+                          <span className="w-full truncate font-mono text-[10px] text-muted-foreground">
+                            {record.workflowKey === 'new'
+                              ? 'Unsaved new workflow'
+                              : `${record.workflowKey} · v${record.baseVersion}`}{' '}
+                            · {record.nodeCount}{' '}
+                            {(record.workflowKind ?? record.draft?.workflowKind) === 'statemachine'
+                              ? 'states'
+                              : 'nodes'}
+                          </span>
+                        </DropdownMenuItem>
+                        <Button
+                          type="button"
+                          size="icon-sm"
+                          variant="ghost"
+                          className="size-6 shrink-0 text-muted-foreground hover:text-destructive"
+                          title="Discard local draft"
+                          aria-label={`Discard local draft ${title}`}
+                          onClick={() => void handleDiscardLocalDraft(record)}
+                        >
+                          <Trash2 className="size-3" />
+                        </Button>
+                      </div>
+                    );
+                  })}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            ) : null}
+            <Button size="sm" onClick={() => setCreateOpen(true)}>
+              <Plus className="size-3.5" />
+              New Workflow
+            </Button>
+          </Can>
+        </>
+      }
+      summary={
+        showListStats ? (
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+            <MetricCard
+              label="Total Definitions"
+              value={String(totalCount)}
+              footnote="Latest versions"
+              icon="GitBranch"
+              tone="primary"
+            />
+            <MetricCard
+              label="Published (Page)"
+              value={String(publishedCount)}
+              footnote="Active & triggerable"
+              icon="Rocket"
+              tone="success"
+            />
+            <MetricCard
+              label="Drafts (Page)"
+              value={String(draftCount)}
+              footnote="Unpublished edits"
+              icon="Pencil"
+              tone="warning"
+            />
+            <MetricCard
+              label="Activity Catalog"
+              value={String(activityCount)}
+              footnote="Registered Elsa activities"
+              icon="Workflow"
+              tone="info"
+            />
+          </div>
+        ) : null
+      }
+    >
+      <DataGrid
+        fillViewport
+        data={items}
+        columns={columns}
+        isLoading={listQuery.isLoading}
+        isError={listQuery.isError}
+        error={listQuery.error}
+        onRetry={() => void listQuery.refetch()}
+        getRowId={(row) => row.definitionId ?? row.id ?? ''}
+        onRowClick={(row) => {
+          if (row.definitionId) updateSearch({ inspectId: row.definitionId }, false);
+        }}
+        search={{
+          value: keyword,
+          onChange: setKeyword,
+          filterLocally: false,
+          placeholder: 'Search workflow name or ID...',
+        }}
+        filters={filters}
+        pagination={{
+          pageNumber,
+          pageSize,
+          totalCount,
+          totalPages,
+          onPageChange: setPageNumber,
+          onPageSizeChange: setPageSize,
+        }}
+        emptyIcon="GitBranch"
+        emptyTitle="No workflow definitions found"
+        emptyDescription="Create a Flowchart, Sequence, or State Machine workflow, or import an Elsa v3 JSON definition."
+        emptyAction={
+          <Can I="create" a="Workflow">
+            <Button size="sm" onClick={() => setCreateOpen(true)}>
+              <Plus className="size-3.5" />
+              New Workflow
+            </Button>
+          </Can>
         }
       />
-
-      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
-        <MetricCard
-          label="Total Definitions"
-          value={String(totalCount)}
-          footnote="Latest versions"
-          icon="GitBranch"
-          tone="primary"
-        />
-        <MetricCard
-          label="Published (Page)"
-          value={String(publishedCount)}
-          footnote="Active & triggerable"
-          icon="Rocket"
-          tone="success"
-        />
-        <MetricCard
-          label="Drafts (Page)"
-          value={String(draftCount)}
-          footnote="Unpublished edits"
-          icon="Pencil"
-          tone="warning"
-        />
-        <MetricCard
-          label="Activity Catalog"
-          value={String(activityCount)}
-          footnote="Registered Elsa activities"
-          icon="Workflow"
-          tone="info"
-        />
-      </div>
-
-      <Panel
-        title="Workflow Definition Catalogue"
-        description="Click a row to inspect version history & consumers, or open directly in the React Flow Studio."
-      >
-        <DataGrid
-          data={items}
-          columns={columns}
-          isLoading={listQuery.isLoading}
-          isError={listQuery.isError}
-          error={listQuery.error}
-          onRetry={() => void listQuery.refetch()}
-          floatingActions
-          getRowId={(row) => row.definitionId ?? row.id ?? ''}
-          onRowClick={(row) => {
-            if (row.definitionId) updateSearch({ inspectId: row.definitionId }, false);
-          }}
-          search={{
-            value: keyword,
-            onChange: setKeyword,
-            filterLocally: false,
-            placeholder: 'Search workflow name or ID...',
-          }}
-          filters={filters}
-          pagination={{
-            pageNumber,
-            pageSize,
-            totalCount,
-            totalPages,
-            onPageChange: setPageNumber,
-            onPageSizeChange: setPageSize,
-          }}
-          emptyIcon="GitBranch"
-          emptyTitle="No workflow definitions found"
-          emptyDescription="Create a Flowchart, Sequence, or State Machine workflow, or import an Elsa v3 JSON definition."
-          emptyAction={
-            <Can I="create" a="Workflow">
-              <Button size="sm" onClick={() => setCreateOpen(true)}>
-                <Plus className="size-3.5" />
-                New Workflow
-              </Button>
-            </Can>
-          }
-        />
-      </Panel>
 
       {/* Definition Inspect Drawer (?inspectId=) */}
       <Sheet
@@ -1101,6 +1102,6 @@ export default function WorkflowDefinitionsPage(props: WorkspacePageProps) {
           }
         }}
       />
-    </PageShell>
+    </WorkspaceTableShell>
   );
 }

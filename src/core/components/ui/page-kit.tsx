@@ -19,6 +19,51 @@ export function PageShell({ children, className }: { children: ReactNode; classN
   );
 }
 
+interface WorkspaceTableShellProps {
+  /** Left side of the slim 1-line utility bar (e.g., record count & status pills). */
+  meta?: ReactNode;
+  /** Right side of the slim 1-line utility bar (e.g., actions, toggles, create button). */
+  actions?: ReactNode;
+  /** Optional collapsible summary strip rendered between the utility bar and workspace body. */
+  summary?: ReactNode;
+  children: ReactNode;
+  className?: string;
+}
+
+/**
+ * Full-bleed vertical workspace shell for high-density DataGrid & tree pages.
+ * Omits bulky PageHeader/Panel chrome in favor of a slim 1-line utility bar and a flex-1 viewport body.
+ */
+export function WorkspaceTableShell({
+  meta,
+  actions,
+  summary,
+  children,
+  className,
+}: WorkspaceTableShellProps) {
+  return (
+    <div
+      className={cn(
+        'flex min-h-full w-full flex-col pb-24 md:h-full md:min-h-0 md:overflow-hidden md:pb-0',
+        className,
+      )}
+    >
+      {meta || actions ? (
+        <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-border/70 bg-card/60 px-3 py-2 sm:px-4">
+          <div className="flex min-w-0 flex-wrap items-center gap-1.5">{meta}</div>
+          <div className="flex flex-wrap items-center gap-1.5">{actions}</div>
+        </div>
+      ) : null}
+      {summary ? (
+        <div className="shrink-0 border-b border-border/70 bg-muted/15 px-3 py-2.5 sm:px-4">
+          {summary}
+        </div>
+      ) : null}
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col bg-background">{children}</div>
+    </div>
+  );
+}
+
 interface PageHeaderProps {
   eyebrow?: string;
   title: string;

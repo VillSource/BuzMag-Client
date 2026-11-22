@@ -15,7 +15,7 @@ import { createOrganizationUnitTypeBodySchema } from '@/core/api/generated/zod/o
 import { updateOrganizationUnitTypeBodySchema } from '@/core/api/generated/zod/organizationUnitTypes/updateOrganizationUnitTypeSchema';
 import { Badge } from '@/core/components/ui/badge';
 import { Button } from '@/core/components/ui/button';
-import { PageHeader, PageShell, Panel } from '@/core/components/ui/page-kit';
+import { WorkspaceTableShell } from '@/core/components/ui/page-kit';
 import type { WorkspacePageProps } from '@/core/registries/page-registry';
 import {
   orgActionsColumn,
@@ -31,7 +31,7 @@ import {
   OrgTextareaField,
   OrgTextField,
 } from '@/modules/organization/components/org-crud-ui';
-import { clampGridPageSize, OrgDataTable } from '@/modules/organization/components/org-data-table';
+import { clampGridPageSize, DataGrid } from '@/core/components/ui/data-grid';
 import {
   emptyToNull,
   OrgCopyLinkButton,
@@ -84,8 +84,6 @@ function toFormState(item: OrganizationUnitTypeSummaryResponse): UnitTypeFormSta
 export default function UnitTypesPage({ module, menu, sectionId, search }: WorkspacePageProps) {
   const {
     scope,
-    eyebrow,
-    sectionTitle,
     copyDeepLink,
     updateSearch,
     applyFilterPatch,
@@ -235,52 +233,45 @@ export default function UnitTypesPage({ module, menu, sectionId, search }: Works
   );
 
   return (
-    <PageShell>
-      <PageHeader
-        eyebrow={eyebrow}
-        title={menu.title}
-        description="Define organization unit types and hierarchy levels used when creating organization units."
-        meta={
-          <OrgHeaderMeta
-            countLabel={`${String(listQuery.data?.totalCount ?? items.length)} types`}
-            sectionTitle={sectionTitle}
-            hasCreateDraft={draft.hasCreateDraft}
-          />
-        }
-        actions={
-          <>
-            <OrgCopyLinkButton onClick={copyDeepLink} />
-            <Can I="create" a={CASL_SUBJECT}>
-              <Button size="sm" onClick={dialog.openCreate}>
-                <Plus className="size-3.5" />
-                New Unit Type
-              </Button>
-            </Can>
-          </>
-        }
-      />
-
-      <Panel title="Organization Unit Types">
-        <OrgDataTable
-          data={items}
-          columns={columns}
-          search={{
-            value: keyword,
-            onChange: setKeyword,
-            placeholder: 'Search code or name…',
-          }}
-          filters={[tableFilter]}
-          isLoading={listQuery.isLoading}
-          isError={listQuery.isError}
-          error={listQuery.error as Error | null}
-          onRetry={() => void listQuery.refetch()}
-          emptyIcon="Layers"
-          emptyTitle="No unit types"
-          emptyDescription="Create your first organization unit type (e.g. Company, Division, Department)."
-          pagination={toGridPagination(listQuery.data)}
-          getRowId={(row) => row.refId}
+    <WorkspaceTableShell
+      meta={
+        <OrgHeaderMeta
+          countLabel={`${String(listQuery.data?.totalCount ?? items.length)} types`}
+          hasCreateDraft={draft.hasCreateDraft}
         />
-      </Panel>
+      }
+      actions={
+        <>
+          <OrgCopyLinkButton onClick={copyDeepLink} />
+          <Can I="create" a={CASL_SUBJECT}>
+            <Button size="sm" onClick={dialog.openCreate}>
+              <Plus className="size-3.5" />
+              New Unit Type
+            </Button>
+          </Can>
+        </>
+      }
+    >
+      <DataGrid
+        fillViewport
+        data={items}
+        columns={columns}
+        search={{
+          value: keyword,
+          onChange: setKeyword,
+          placeholder: 'Search code or name…',
+        }}
+        filters={[tableFilter]}
+        isLoading={listQuery.isLoading}
+        isError={listQuery.isError}
+        error={listQuery.error as Error | null}
+        onRetry={() => void listQuery.refetch()}
+        emptyIcon="Layers"
+        emptyTitle="No unit types"
+        emptyDescription="Create your first organization unit type (e.g. Company, Division, Department)."
+        pagination={toGridPagination(listQuery.data)}
+        getRowId={(row) => row.refId}
+      />
 
       <OrgFormDialog
         open={dialog.dialogOpen}
@@ -362,6 +353,6 @@ export default function UnitTypesPage({ module, menu, sectionId, search }: Works
           if (deleteTarget) deleteMutation.mutate({ path: { refId: deleteTarget.refId } });
         }}
       />
-    </PageShell>
+    </WorkspaceTableShell>
   );
 }

@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Can } from '@casl/react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { type ColumnDef } from '@tanstack/react-table';
-import { Copy, Pencil, Plus, Tags, Trash2 } from 'lucide-react';
+import { BarChart3, ChevronDown, ChevronUp, Copy, Pencil, Plus, Tags, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Badge } from '@/core/components/ui/badge';
 import { Button } from '@/core/components/ui/button';
@@ -17,7 +17,7 @@ import {
 } from '@/core/components/ui/dialog';
 import { Input } from '@/core/components/ui/input';
 import { Label } from '@/core/components/ui/label';
-import { MetricCard, PageHeader, PageShell, Panel } from '@/core/components/ui/page-kit';
+import { MetricCard, WorkspaceTableShell } from '@/core/components/ui/page-kit';
 import { Textarea } from '@/core/components/ui/textarea';
 import type { WorkspacePageProps } from '@/core/registries/page-registry';
 import {
@@ -32,13 +32,16 @@ import {
   useWorkflowInvalidate,
   useWorkflowModulePage,
 } from '@/modules/workflows/hooks/use-workflow-module-state';
+import { useWorkflowsStore } from '@/modules/workflows/stores/use-workflows-store';
 import type { WorkflowLabelModel } from '@/modules/workflows/types/elsa.types';
 
 const EMPTY_LABELS: WorkflowLabelModel[] = [];
 
 export default function WorkflowLabelsPage(props: WorkspacePageProps) {
   const invalidate = useWorkflowInvalidate();
-  const { scope, eyebrow, copyDeepLink, keyword, setKeyword } = useWorkflowModulePage({
+  const showListStats = useWorkflowsStore((state) => state.showListStats);
+  const toggleListStats = useWorkflowsStore((state) => state.toggleListStats);
+  const { scope, copyDeepLink, keyword, setKeyword } = useWorkflowModulePage({
     ...props,
     defaultPageSize: 15,
   });
@@ -174,70 +177,71 @@ export default function WorkflowLabelsPage(props: WorkspacePageProps) {
   );
 
   return (
-    <PageShell>
-      <PageHeader
-        eyebrow={eyebrow}
-        title={props.menu.title}
-        description="Manage the Elsa workflow label taxonomy used to organize definitions in the studio."
-        meta={
-          <Badge variant="outline" className="font-mono text-[11px] tabular">
-            {items.length} labels
-          </Badge>
-        }
-        actions={
-          <>
-            <Button variant="outline" size="sm" onClick={copyDeepLink}>
-              <Copy className="size-3.5" />
-              Copy link
+    <WorkspaceTableShell
+      meta={
+        <Badge variant="outline" className="font-mono text-[11px] tabular">
+          {items.length} labels
+        </Badge>
+      }
+      actions={
+        <>
+          <Button variant="outline" size="sm" onClick={toggleListStats}>
+            <BarChart3 className="size-3.5" />
+            {showListStats ? 'Hide stats' : 'Show stats'}
+            {showListStats ? <ChevronUp className="size-3.5" /> : <ChevronDown className="size-3.5" />}
+          </Button>
+          <Button variant="outline" size="sm" onClick={copyDeepLink}>
+            <Copy className="size-3.5" />
+            Copy link
+          </Button>
+          <Can I="create" a="Workflow">
+            <Button size="sm" onClick={openCreate}>
+              <Plus className="size-3.5" />
+              New Label
             </Button>
-            <Can I="create" a="Workflow">
-              <Button size="sm" onClick={openCreate}>
-                <Plus className="size-3.5" />
-                New Label
-              </Button>
-            </Can>
-          </>
-        }
+          </Can>
+        </>
+      }
+      summary={
+        showListStats ? (
+          <div className="grid grid-cols-2 gap-3 sm:gap-4">
+            <MetricCard
+              label="Total Labels"
+              value={String(items.length)}
+              footnote="Synced with Elsa /api/v1/elsa/labels"
+              icon="Tags"
+              tone="primary"
+            />
+            <MetricCard
+              label="Matching Filter"
+              value={String(filteredItems.length)}
+              footnote="Visible in table"
+              icon="Search"
+              tone="info"
+            />
+          </div>
+        ) : null
+      }
+    >
+      <DataGrid
+        fillViewport
+        data={filteredItems}
+        columns={columns}
+        isLoading={labelsQuery.isLoading}
+        isError={labelsQuery.isError}
+        error={labelsQuery.error}
+        onRetry={() => void labelsQuery.refetch()}
+        getRowId={(row) => row.id}
+        search={{
+          value: keyword,
+          onChange: setKeyword,
+          filterLocally: false,
+          placeholder: 'Filter labels...',
+        }}
+        emptyIcon="Tags"
+        emptyTitle="No workflow labels yet"
+        emptyDescription="Create labels to group approval, HR, and finance workflows."
       />
-
-      <div className="grid grid-cols-2 gap-3 sm:gap-4">
-        <MetricCard
-          label="Total Labels"
-          value={String(items.length)}
-          footnote="Synced with Elsa /api/v1/elsa/labels"
-          icon="Tags"
-          tone="primary"
-        />
-        <MetricCard
-          label="Matching Filter"
-          value={String(filteredItems.length)}
-          footnote="Visible in table"
-          icon="Search"
-          tone="info"
-        />
-      </div>
-
-      <Panel title="Label Catalogue" description="Assign these labels in the Workflow Studio Settings tab.">
-        <DataGrid
-          data={filteredItems}
-          columns={columns}
-          isLoading={labelsQuery.isLoading}
-          isError={labelsQuery.isError}
-          error={labelsQuery.error}
-          onRetry={() => void labelsQuery.refetch()}
-          floatingActions
-          getRowId={(row) => row.id}
-          search={{
-            value: keyword,
-            onChange: setKeyword,
-            filterLocally: false,
-            placeholder: 'Filter labels...',
-          }}
-          emptyIcon="Tags"
-          emptyTitle="No workflow labels yet"
-          emptyDescription="Create labels to group approval, HR, and finance workflows."
-        />
-      </Panel>
 
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
         <DialogContent className="max-w-md">
@@ -292,6 +296,6 @@ export default function WorkflowLabelsPage(props: WorkspacePageProps) {
           if (deleteTarget?.id) deleteMut.mutate(deleteTarget.id);
         }}
       />
-    </PageShell>
+    </WorkspaceTableShell>
   );
 }

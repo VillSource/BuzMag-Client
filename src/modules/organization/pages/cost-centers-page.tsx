@@ -23,7 +23,7 @@ import { createCostCenterBodySchema } from '@/core/api/generated/zod/costCenters
 import { updateCostCenterBodySchema } from '@/core/api/generated/zod/costCenters/updateCostCenterSchema';
 import { Badge } from '@/core/components/ui/badge';
 import { Button } from '@/core/components/ui/button';
-import { PageHeader, PageShell, Panel, StatusPill } from '@/core/components/ui/page-kit';
+import { StatusPill, WorkspaceTableShell } from '@/core/components/ui/page-kit';
 import { Select } from '@/core/components/ui/select';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/core/components/ui/tooltip';
 import type { WorkspacePageProps } from '@/core/registries/page-registry';
@@ -40,9 +40,9 @@ import {
 } from '@/modules/organization/components/org-crud-ui';
 import {
   clampGridPageSize,
-  OrgDataTable,
+  DataGrid,
   type DataGridFilter,
-} from '@/modules/organization/components/org-data-table';
+} from '@/core/components/ui/data-grid';
 import {
   collectDescendantIds,
   emptyToNull,
@@ -137,8 +137,6 @@ function detailToFormState(detail: CostCenterDetailResponse): CostCenterFormStat
 export default function CostCentersPage({ module, menu, sectionId, search }: WorkspacePageProps) {
   const {
     scope,
-    eyebrow,
-    sectionTitle,
     copyDeepLink,
     updateSearch,
     applyFilterPatch,
@@ -492,75 +490,68 @@ export default function CostCentersPage({ module, menu, sectionId, search }: Wor
   );
 
   return (
-    <PageShell>
-      <PageHeader
-        eyebrow={eyebrow}
-        title={menu.title}
-        description="Manage cost centers, posting controls, and grouping by legal entity or function type."
-        meta={
-          <OrgHeaderMeta
-            countLabel={`${String(listQuery.data?.totalCount ?? items.length)} cost centers`}
-            sectionTitle={sectionTitle}
-            hasCreateDraft={draft.hasCreateDraft}
-          />
-        }
-        actions={
-          <>
-            <OrgCopyLinkButton onClick={copyDeepLink} />
-            <Can I="create" a={CASL_SUBJECT}>
-              <Button size="sm" onClick={dialog.openCreate}>
-                <Plus className="size-3.5" />
-                New Cost Center
-              </Button>
-            </Can>
-          </>
-        }
-      />
-
-      <Panel title="Cost Centers">
-        <OrgDataTable
-          data={items}
-          columns={columns}
-          grouping={grouping}
-          search={{
-            value: keyword,
-            onChange: setKeyword,
-            placeholder: 'Search code or name…',
-          }}
-          filters={tableFilters}
-          toolbarEnd={
-            <Select
-              aria-label="Group cost centers"
-              value={groupBy}
-              onChange={(e) => {
-                const val = e.target.value;
-                updateSearch({ group: val === 'none' ? undefined : val }, true);
-              }}
-              className="h-8 w-full text-xs sm:w-40"
-            >
-              <option value="none">Group: None</option>
-              <option value="legalEntityName">Group: Legal Entity</option>
-              <option value="functionType">Group: Function Type</option>
-            </Select>
-          }
-          formatGroupValue={(colId, value) => {
-            if (colId === 'functionType' && typeof value === 'string') {
-              const ft = functionTypeMap.get(value);
-              return ft ? `${ft.financialStatementLine} · ${ft.displayName}` : value;
-            }
-            return String(value ?? 'Unassigned');
-          }}
-          isLoading={listQuery.isLoading}
-          isError={listQuery.isError}
-          error={listQuery.error as Error | null}
-          onRetry={() => void listQuery.refetch()}
-          emptyIcon="Landmark"
-          emptyTitle="No cost centers"
-          emptyDescription="Create a cost center or adjust your legal entity / function filters."
-          pagination={toGridPagination(listQuery.data)}
-          getRowId={(row) => row.refId}
+    <WorkspaceTableShell
+      meta={
+        <OrgHeaderMeta
+          countLabel={`${String(listQuery.data?.totalCount ?? items.length)} cost centers`}
+          hasCreateDraft={draft.hasCreateDraft}
         />
-      </Panel>
+      }
+      actions={
+        <>
+          <OrgCopyLinkButton onClick={copyDeepLink} />
+          <Can I="create" a={CASL_SUBJECT}>
+            <Button size="sm" onClick={dialog.openCreate}>
+              <Plus className="size-3.5" />
+              New Cost Center
+            </Button>
+          </Can>
+        </>
+      }
+    >
+      <DataGrid
+        fillViewport
+        data={items}
+        columns={columns}
+        grouping={grouping}
+        search={{
+          value: keyword,
+          onChange: setKeyword,
+          placeholder: 'Search code or name…',
+        }}
+        filters={tableFilters}
+        toolbarEnd={
+          <Select
+            aria-label="Group cost centers"
+            value={groupBy}
+            onChange={(e) => {
+              const val = e.target.value;
+              updateSearch({ group: val === 'none' ? undefined : val }, true);
+            }}
+            className="h-8 w-full text-xs sm:w-40"
+          >
+            <option value="none">Group: None</option>
+            <option value="legalEntityName">Group: Legal Entity</option>
+            <option value="functionType">Group: Function Type</option>
+          </Select>
+        }
+        formatGroupValue={(colId, value) => {
+          if (colId === 'functionType' && typeof value === 'string') {
+            const ft = functionTypeMap.get(value);
+            return ft ? `${ft.financialStatementLine} · ${ft.displayName}` : value;
+          }
+          return String(value ?? 'Unassigned');
+        }}
+        isLoading={listQuery.isLoading}
+        isError={listQuery.isError}
+        error={listQuery.error as Error | null}
+        onRetry={() => void listQuery.refetch()}
+        emptyIcon="Landmark"
+        emptyTitle="No cost centers"
+        emptyDescription="Create a cost center or adjust your legal entity / function filters."
+        pagination={toGridPagination(listQuery.data)}
+        getRowId={(row) => row.refId}
+      />
 
       <OrgFormDialog
         open={dialog.dialogOpen}
@@ -713,6 +704,6 @@ export default function CostCentersPage({ module, menu, sectionId, search }: Wor
           if (deleteTarget) deleteMutation.mutate({ path: { refId: deleteTarget.refId } });
         }}
       />
-    </PageShell>
+    </WorkspaceTableShell>
   );
 }

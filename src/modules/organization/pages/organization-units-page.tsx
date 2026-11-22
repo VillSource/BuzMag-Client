@@ -44,7 +44,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/core/components/ui/dialog';
-import { PageHeader, PageShell, Panel, StatusPill } from '@/core/components/ui/page-kit';
+import { StatusPill, WorkspaceTableShell } from '@/core/components/ui/page-kit';
 import { Select } from '@/core/components/ui/select';
 import { Tabs, TabsList, TabsTrigger } from '@/core/components/ui/tabs';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/core/components/ui/tooltip';
@@ -62,9 +62,9 @@ import {
 } from '@/modules/organization/components/org-crud-ui';
 import {
   clampGridPageSize,
-  OrgDataTable,
+  DataGrid,
   type DataGridFilter,
-} from '@/modules/organization/components/org-data-table';
+} from '@/core/components/ui/data-grid';
 import {
   collectDescendantIds,
   ConfirmActionDialog,
@@ -176,8 +176,6 @@ export default function OrganizationUnitsPage({
   const navigate = useNavigate();
   const {
     scope,
-    eyebrow,
-    sectionTitle,
     copyDeepLink,
     updateSearch,
     applyFilterPatch,
@@ -581,53 +579,71 @@ export default function OrganizationUnitsPage({
   );
 
   return (
-    <PageShell>
-      <PageHeader
-        eyebrow={eyebrow}
-        title={menu.title}
-        description="Manage organization hierarchy, inherited legal entities, same-entity cost centers, and non-pool managers."
-        meta={
-          <OrgHeaderMeta
-            countLabel={`${String(listQuery.data?.totalCount ?? items.length)} units`}
-            sectionTitle={sectionTitle}
-            hasCreateDraft={draft.hasCreateDraft}
-          />
-        }
-        actions={
-          <div className="flex flex-wrap items-center gap-2">
-            <OrgCopyLinkButton onClick={copyDeepLink} />
-            <Tabs
-              value={viewMode}
-              onValueChange={(v) => updateSearch({ tab: v === 'tree' ? 'tree' : undefined }, true)}
-            >
-              <TabsList className="h-8">
-                <TabsTrigger value="list" className="text-xs">
-                  Table
-                </TabsTrigger>
-                <TabsTrigger value="tree" className="text-xs">
-                  <GitBranch className="mr-1 size-3" />
-                  Tree
-                </TabsTrigger>
-              </TabsList>
-            </Tabs>
-            <Can I="create" a={CASL_SUBJECT}>
-              <Button size="sm" onClick={dialog.openCreate}>
-                <Plus className="size-3.5" />
-                New Organization Unit
-              </Button>
-            </Can>
-          </div>
-        }
-      />
-
-      <Panel
-        title={viewMode === 'list' ? 'Organization Units' : 'Organization Hierarchy Tree'}
-        actions={
-          viewMode === 'tree' ? (
+    <WorkspaceTableShell
+      meta={
+        <OrgHeaderMeta
+          countLabel={`${String(listQuery.data?.totalCount ?? items.length)} units`}
+          hasCreateDraft={draft.hasCreateDraft}
+        />
+      }
+      actions={
+        <div className="flex flex-wrap items-center gap-2">
+          <OrgCopyLinkButton onClick={copyDeepLink} />
+          <Tabs
+            value={viewMode}
+            onValueChange={(v) => updateSearch({ tab: v === 'tree' ? 'tree' : undefined }, true)}
+          >
+            <TabsList className="h-8">
+              <TabsTrigger value="list" className="text-xs">
+                Table
+              </TabsTrigger>
+              <TabsTrigger value="tree" className="text-xs">
+                <GitBranch className="mr-1 size-3" />
+                Tree
+              </TabsTrigger>
+            </TabsList>
+          </Tabs>
+          <Can I="create" a={CASL_SUBJECT}>
+            <Button size="sm" onClick={dialog.openCreate}>
+              <Plus className="size-3.5" />
+              New Organization Unit
+            </Button>
+          </Can>
+        </div>
+      }
+    >
+      {viewMode === 'list' ? (
+        <DataGrid
+          fillViewport
+          data={items}
+          columns={columns}
+          search={{
+            value: keyword,
+            onChange: setKeyword,
+            placeholder: 'Search code or name…',
+          }}
+          filters={tableFilters}
+          isLoading={listQuery.isLoading}
+          isError={listQuery.isError}
+          error={listQuery.error as Error | null}
+          onRetry={() => void listQuery.refetch()}
+          emptyIcon="Network"
+          emptyTitle="No organization units"
+          emptyDescription="Create organization units to structure departments and reporting lines."
+          onRowClick={(row) => updateSearch({ inspectId: row.refId }, false)}
+          pagination={toGridPagination(listQuery.data)}
+          getRowId={(row) => row.refId}
+        />
+      ) : (
+        <div className="flex min-h-0 flex-1 flex-col">
+          <div className="flex shrink-0 items-center justify-between gap-2 border-b border-border/60 bg-card/40 px-3 py-2 sm:px-4">
+            <span className="text-xs font-medium text-muted-foreground">
+              Organization Hierarchy Tree
+            </span>
             <Select
               value={legalEntityFilter}
               onChange={(e) => applyFilterPatch({ legalEntityRefId: e.target.value || undefined })}
-              className="h-8 w-full text-xs sm:w-44"
+              className="h-8 w-full text-xs sm:w-52"
             >
               <option value="">All legal entities</option>
               {legalEntities.map((le) => (
@@ -636,32 +652,8 @@ export default function OrganizationUnitsPage({
                 </option>
               ))}
             </Select>
-          ) : undefined
-        }
-      >
-        {viewMode === 'list' ? (
-          <OrgDataTable
-            data={items}
-            columns={columns}
-            search={{
-              value: keyword,
-              onChange: setKeyword,
-              placeholder: 'Search code or name…',
-            }}
-            filters={tableFilters}
-            isLoading={listQuery.isLoading}
-            isError={listQuery.isError}
-            error={listQuery.error as Error | null}
-            onRetry={() => void listQuery.refetch()}
-            emptyIcon="Network"
-            emptyTitle="No organization units"
-            emptyDescription="Create organization units to structure departments and reporting lines."
-            onRowClick={(row) => updateSearch({ inspectId: row.refId }, false)}
-            pagination={toGridPagination(listQuery.data)}
-            getRowId={(row) => row.refId}
-          />
-        ) : (
-          <div className="space-y-2">
+          </div>
+          <div className="min-h-0 flex-1 space-y-2 overflow-y-auto p-3 sm:p-4">
             {treeQuery.isLoading ? (
               <p className="text-xs text-muted-foreground">Loading organization tree…</p>
             ) : !treeLegalEntityId ? (
@@ -685,8 +677,8 @@ export default function OrganizationUnitsPage({
               ))
             )}
           </div>
-        )}
-      </Panel>
+        </div>
+      )}
 
       <OuInspectSheet
         scope={scope}
@@ -921,7 +913,7 @@ export default function OrganizationUnitsPage({
           if (deleteTarget) deleteMutation.mutate({ path: { refId: deleteTarget.refId } });
         }}
       />
-    </PageShell>
+    </WorkspaceTableShell>
   );
 }
 

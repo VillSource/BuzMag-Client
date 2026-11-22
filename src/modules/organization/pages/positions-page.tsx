@@ -23,7 +23,7 @@ import { createPositionBodySchema } from '@/core/api/generated/zod/positions/cre
 import { updatePositionBodySchema } from '@/core/api/generated/zod/positions/updatePositionSchema';
 import { Badge } from '@/core/components/ui/badge';
 import { Button } from '@/core/components/ui/button';
-import { PageHeader, PageShell, Panel } from '@/core/components/ui/page-kit';
+import { WorkspaceTableShell } from '@/core/components/ui/page-kit';
 import { Select } from '@/core/components/ui/select';
 import type { WorkspacePageProps } from '@/core/registries/page-registry';
 import { PositionInspectSheet } from '@/modules/organization/components/inspect';
@@ -40,9 +40,9 @@ import {
 } from '@/modules/organization/components/org-crud-ui';
 import {
   clampGridPageSize,
-  OrgDataTable,
+  DataGrid,
   type DataGridFilter,
-} from '@/modules/organization/components/org-data-table';
+} from '@/core/components/ui/data-grid';
 import {
   ConfirmActionDialog,
   emptyToNull,
@@ -139,8 +139,6 @@ export default function PositionsPage({ module, menu, sectionId, search }: Works
   const navigate = useNavigate();
   const {
     scope,
-    eyebrow,
-    sectionTitle,
     copyDeepLink,
     updateSearch,
     applyFilterPatch,
@@ -550,83 +548,76 @@ export default function PositionsPage({ module, menu, sectionId, search }: Works
   );
 
   return (
-    <PageShell>
-      <PageHeader
-        eyebrow={eyebrow}
-        title={menu.title}
-        description="Manage positions, headcount, and same-OU non-circular reporting lines."
-        meta={
-          <OrgHeaderMeta
-            countLabel={`${String(listQuery.data?.totalCount ?? items.length)} positions`}
-            sectionTitle={sectionTitle}
-            hasCreateDraft={draft.hasCreateDraft}
-          />
-        }
-        actions={
-          <>
-            <OrgCopyLinkButton onClick={copyDeepLink} />
-            <Can I="create" a={CASL_SUBJECT}>
-              <Button size="sm" onClick={dialog.openCreate}>
-                <Plus className="size-3.5" />
-                New Position
-              </Button>
-            </Can>
-          </>
-        }
-      />
-
-      <Panel title="Positions">
-        <OrgDataTable
-          data={items}
-          columns={columns}
-          grouping={grouping}
-          search={{
-            value: keyword,
-            onChange: setKeyword,
-            placeholder: 'Search code or title…',
-          }}
-          filters={tableFilters}
-          toolbarEnd={
-            <Select
-              aria-label="Group positions"
-              value={groupBy}
-              onChange={(e) => {
-                const val = e.target.value;
-                updateSearch({ group: val === 'none' ? undefined : val }, true);
-              }}
-              className="h-8 w-full text-xs sm:w-40"
-            >
-              <option value="none">Group: None</option>
-              <option value="legalEntityName">Group: Legal Entity</option>
-              <option value="orgUnitRefId">Group: Org Unit</option>
-            </Select>
-          }
-          formatGroupValue={(colId, value) => {
-            if (colId === 'orgUnitRefId') {
-              if (
-                typeof value === 'string' &&
-                value.length > 0 &&
-                value !== 'null' &&
-                value !== 'undefined'
-              ) {
-                return orgUnitNameMap.get(value) ?? value;
-              }
-              return 'Unassigned';
-            }
-            return String(value ?? 'Unassigned');
-          }}
-          isLoading={listQuery.isLoading}
-          isError={listQuery.isError}
-          error={listQuery.error as Error | null}
-          onRetry={() => void listQuery.refetch()}
-          emptyIcon="UserCheck"
-          emptyTitle="No positions"
-          emptyDescription="Create a position or adjust your legal entity / organization unit filters."
-          onRowClick={(row) => updateSearch({ inspectId: row.refId }, false)}
-          pagination={toGridPagination(listQuery.data)}
-          getRowId={(row) => row.refId}
+    <WorkspaceTableShell
+      meta={
+        <OrgHeaderMeta
+          countLabel={`${String(listQuery.data?.totalCount ?? items.length)} positions`}
+          hasCreateDraft={draft.hasCreateDraft}
         />
-      </Panel>
+      }
+      actions={
+        <>
+          <OrgCopyLinkButton onClick={copyDeepLink} />
+          <Can I="create" a={CASL_SUBJECT}>
+            <Button size="sm" onClick={dialog.openCreate}>
+              <Plus className="size-3.5" />
+              New Position
+            </Button>
+          </Can>
+        </>
+      }
+    >
+      <DataGrid
+        fillViewport
+        data={items}
+        columns={columns}
+        grouping={grouping}
+        search={{
+          value: keyword,
+          onChange: setKeyword,
+          placeholder: 'Search code or title…',
+        }}
+        filters={tableFilters}
+        toolbarEnd={
+          <Select
+            aria-label="Group positions"
+            value={groupBy}
+            onChange={(e) => {
+              const val = e.target.value;
+              updateSearch({ group: val === 'none' ? undefined : val }, true);
+            }}
+            className="h-8 w-full text-xs sm:w-40"
+          >
+            <option value="none">Group: None</option>
+            <option value="legalEntityName">Group: Legal Entity</option>
+            <option value="orgUnitRefId">Group: Org Unit</option>
+          </Select>
+        }
+        formatGroupValue={(colId, value) => {
+          if (colId === 'orgUnitRefId') {
+            if (
+              typeof value === 'string' &&
+              value.length > 0 &&
+              value !== 'null' &&
+              value !== 'undefined'
+            ) {
+              return orgUnitNameMap.get(value) ?? value;
+            }
+            return 'Unassigned';
+          }
+          return String(value ?? 'Unassigned');
+        }}
+        isLoading={listQuery.isLoading}
+        isError={listQuery.isError}
+        error={listQuery.error as Error | null}
+        onRetry={() => void listQuery.refetch()}
+        emptyIcon="UserCheck"
+        emptyTitle="No positions"
+        emptyDescription="Create a position or adjust your legal entity / organization unit filters."
+        onRowClick={(row) => updateSearch({ inspectId: row.refId }, false)}
+        pagination={toGridPagination(listQuery.data)}
+        getRowId={(row) => row.refId}
+      />
 
       <PositionInspectSheet
         scope={scope}
@@ -843,6 +834,6 @@ export default function PositionsPage({ module, menu, sectionId, search }: Works
           if (deleteTarget) deleteMutation.mutate({ path: { refId: deleteTarget.refId } });
         }}
       />
-    </PageShell>
+    </WorkspaceTableShell>
   );
 }

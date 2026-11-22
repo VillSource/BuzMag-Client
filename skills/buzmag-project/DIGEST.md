@@ -44,7 +44,7 @@ Seven zones in `src/core/components/shell/app-shell.tsx`: Impersonation banner, 
 
 | Module | Status | Backing |
 | :--- | :--- | :--- |
-| `organization` | 10 full CRUD/tree/grid pages | Kubb OpenAPI + `scopedQueryOptions` + `OrgDataTable` + `useOrgAutoDraft` |
+| `organization` | 11 full pages (`org-chart` + 10 CRUD pages) | Kubb OpenAPI + `scopedQueryOptions` + `WorkspaceTableShell` / core `DataGrid` + `useOrgAutoDraft` |
 | `dashboard`, `sales`, `accounting`, `inventory`, `hrm` | 5 reference pages + 4 widgets | Core contracts/fixtures + `PageShell` / `page-kit` |
 | `workflows` | 4 Kubb/Elsa pages (`definitions`, `definition-editor`, `running`, `labels`) + 1 contract (`assignment`) | Elsa OpenAPI (`elsa` tag) + `@xyflow/react` Studio + `scopedWorkflowQueryOptions` |
 | `procurement`, `analytics`, `reports`, `settings`, `admin` | Contract-driven | `ContractViewPage` |

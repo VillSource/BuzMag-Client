@@ -21,7 +21,7 @@ import { updatePositionDelegationBodySchema } from '@/core/api/generated/zod/pos
 import { Badge } from '@/core/components/ui/badge';
 import { Button } from '@/core/components/ui/button';
 import { Input } from '@/core/components/ui/input';
-import { PageHeader, PageShell, Panel, StatusPill } from '@/core/components/ui/page-kit';
+import { StatusPill, WorkspaceTableShell } from '@/core/components/ui/page-kit';
 import { Select } from '@/core/components/ui/select';
 import { Textarea } from '@/core/components/ui/textarea';
 import type { WorkspacePageProps } from '@/core/registries/page-registry';
@@ -33,9 +33,9 @@ import {
 } from '@/modules/organization/components/org-crud-ui';
 import {
   clampGridPageSize,
-  OrgDataTable,
+  DataGrid,
   type DataGridFilter,
-} from '@/modules/organization/components/org-data-table';
+} from '@/core/components/ui/data-grid';
 import {
   ConfirmActionDialog,
   emptyToNull,
@@ -117,8 +117,6 @@ export default function PositionDelegationsPage({
 }: WorkspacePageProps) {
   const {
     scope,
-    eyebrow,
-    sectionTitle,
     copyDeepLink,
     updateSearch,
     applyFilterPatch,
@@ -412,53 +410,46 @@ export default function PositionDelegationsPage({
   );
 
   return (
-    <PageShell>
-      <PageHeader
-        eyebrow={eyebrow}
-        title={menu.title}
-        description="Manage authority and approval delegations between positions with document scopes and validity windows."
-        meta={
-          <OrgHeaderMeta
-            countLabel={`${String(listQuery.data?.totalCount ?? items.length)} delegations`}
-            sectionTitle={sectionTitle}
-            hasCreateDraft={draft.hasCreateDraft}
-          />
-        }
-        actions={
-          <>
-            <OrgCopyLinkButton onClick={copyDeepLink} />
-            <Can I="create" a={CASL_SUBJECT}>
-              <Button size="sm" onClick={dialog.openCreate}>
-                <Plus className="size-3.5" />
-                New Delegation
-              </Button>
-            </Can>
-          </>
-        }
-      />
-
-      <Panel title="Position Delegations">
-        <OrgDataTable
-          data={items}
-          columns={columns}
-          search={{
-            value: keyword,
-            onChange: setKeyword,
-            filterLocally: true,
-            placeholder: 'Filter loaded delegations…',
-          }}
-          filters={tableFilters}
-          isLoading={listQuery.isLoading}
-          isError={listQuery.isError}
-          error={listQuery.error as Error | null}
-          onRetry={() => void listQuery.refetch()}
-          emptyIcon="ArrowLeftRight"
-          emptyTitle="No position delegations"
-          emptyDescription="Create a delegation rule to route approvals during absences or acting roles."
-          pagination={toGridPagination(listQuery.data)}
-          getRowId={(row) => row.refId}
+    <WorkspaceTableShell
+      meta={
+        <OrgHeaderMeta
+          countLabel={`${String(listQuery.data?.totalCount ?? items.length)} delegations`}
+          hasCreateDraft={draft.hasCreateDraft}
         />
-      </Panel>
+      }
+      actions={
+        <>
+          <OrgCopyLinkButton onClick={copyDeepLink} />
+          <Can I="create" a={CASL_SUBJECT}>
+            <Button size="sm" onClick={dialog.openCreate}>
+              <Plus className="size-3.5" />
+              New Delegation
+            </Button>
+          </Can>
+        </>
+      }
+    >
+      <DataGrid
+        fillViewport
+        data={items}
+        columns={columns}
+        search={{
+          value: keyword,
+          onChange: setKeyword,
+          filterLocally: true,
+          placeholder: 'Filter loaded delegations…',
+        }}
+        filters={tableFilters}
+        isLoading={listQuery.isLoading}
+        isError={listQuery.isError}
+        error={listQuery.error as Error | null}
+        onRetry={() => void listQuery.refetch()}
+        emptyIcon="ArrowLeftRight"
+        emptyTitle="No position delegations"
+        emptyDescription="Create a delegation rule to route approvals during absences or acting roles."
+        pagination={toGridPagination(listQuery.data)}
+        getRowId={(row) => row.refId}
+      />
 
       <OrgFormDialog
         open={dialog.dialogOpen}
@@ -604,6 +595,6 @@ export default function PositionDelegationsPage({
           if (deleteTarget) deleteMutation.mutate({ path: { refId: deleteTarget.refId } });
         }}
       />
-    </PageShell>
+    </WorkspaceTableShell>
   );
 }

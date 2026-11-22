@@ -3,8 +3,8 @@ import { toast } from 'sonner';
 import type { WorkspacePageProps } from '@/core/registries/page-registry';
 import {
   clampGridPageSize,
-  type OrgPaginationState,
-} from '@/modules/organization/components/org-data-table';
+  type DataGridPaginationState,
+} from '@/core/components/ui/data-grid';
 import { useOrgScope, useOrgSearchNav } from '@/modules/organization/hooks/use-org-query';
 import { useOrganizationStore } from '@/modules/organization/stores/use-organization-store';
 import { buildWorkspaceHref, type WorkspaceSearch } from '@/core/utils/nav-model';
@@ -149,7 +149,7 @@ export function useOrgModulePage({
             totalPages?: PagedCount;
           }
         | undefined,
-    ): OrgPaginationState => ({
+    ): DataGridPaginationState => ({
       pageNumber: Number(data?.pageNumber ?? pageNumber),
       pageSize: clampGridPageSize(Number(data?.pageSize ?? pageSize)),
       totalCount: Number(data?.totalCount ?? 0),

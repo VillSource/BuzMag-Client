@@ -138,4 +138,13 @@ Immutable log of structural choices in BuzMag. Consult this before proposing alt
   - **Smart/Dumb Chat (`src/modules/chat/`):** Separate `hooks/` + `containers/` (Smart wiring) from pure presentational `components/` (Dumb JSX) and normalize all untyped `unknown` Chat/Files/Presence responses in `adapters/`.
 - **Consequences:** Navigating across BuzMag keeps one persistent SignalR connection (updating `badge:chat` globally), Chat components stay small and testable, and all real-time/user/presence primitives are reusable across future modules.
 
+### ADR-020: Full-Viewport `WorkspaceTableShell` & Core `DataGrid` Unification (`fillViewport` + Sticky Headers)
+- **Context:** Domain table pages in `organization` and `workflows` previously stacked `PageShell`, `PageHeader` (eyebrow, title, description, meta, actions), and `Panel` (title, description) above the table, consuming significant vertical space, while `OrgDataTable` duplicated `DataGrid`'s `floatingActions = true` convention inside `src/modules/organization/`. Meanwhile `OrgChartPage` used a 2-row toolbar and `calc(100dvh - 21.5rem)` canvas height inside `PageShell`/`Panel`.
+- **Decision:**
+  - **Core `DataGrid` (`src/core/components/ui/data-grid.tsx` & `table.tsx`):** Default `floatingActions = true` globally on `DataGrid`, add `noWrapper` to `Table`, and add `fillViewport?: boolean` to `DataGrid` so desktop (`>= md`) pins the toolbar at top, pins pagination at bottom, and scrolls the table body vertically/horizontally in a single scroll container with a sticky `TableHeader` (`sticky top-0 z-20`).
+  - **Core `WorkspaceTableShell` (`src/core/components/ui/page-kit.tsx`):** Provide an edge-to-edge `flex-1` workspace shell with a slim 1-line utility bar (`meta` + `actions`) and optional collapsible `summary` strip (used by Workflows `MetricCard` rows via persisted `useWorkflowsStore.showListStats`).
+  - **Retire `OrgDataTable`:** Delete `src/modules/organization/components/org-data-table.tsx` so Organization, Workflows, and all future modules import core `DataGrid` directly.
+  - **Full-Page `OrgChartPage`:** Remove `PageShell`/`PageHeader`/`Panel` chrome and consolidate all scoping, display (`Display ▾`), hierarchy (`Tree ▾`), utility icons (`Fit`, `Refresh`, `Legend`, `Copy Link`), and creation (`+ New ▾`) actions into a single unified `OrgChartToolbar` row above the `flex-1` React Flow canvas.
+- **Consequences:** All CRUD and telemetry table pages maximize vertical workspace density with consistent sticky headers and floating row actions, and the Organization Chart maximizes graph workspace while keeping every control one click away.
+
 

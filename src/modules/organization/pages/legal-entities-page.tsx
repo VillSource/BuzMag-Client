@@ -27,7 +27,7 @@ import {
   DialogTitle,
 } from '@/core/components/ui/dialog';
 import { Input } from '@/core/components/ui/input';
-import { PageHeader, PageShell, Panel } from '@/core/components/ui/page-kit';
+import { WorkspaceTableShell } from '@/core/components/ui/page-kit';
 import type { WorkspacePageProps } from '@/core/registries/page-registry';
 import { LegalEntityInspectSheet } from '@/modules/organization/components/inspect';
 import {
@@ -39,9 +39,9 @@ import {
 } from '@/modules/organization/components/org-crud-ui';
 import {
   clampGridPageSize,
-  OrgDataTable,
+  DataGrid,
   type DataGridFilter,
-} from '@/modules/organization/components/org-data-table';
+} from '@/core/components/ui/data-grid';
 import {
   ConfirmActionDialog,
   emptyToNull,
@@ -163,8 +163,6 @@ export default function LegalEntitiesPage({ module, menu, sectionId, search }: W
   const navigate = useNavigate();
   const {
     scope,
-    eyebrow,
-    sectionTitle,
     copyDeepLink,
     updateSearch,
     applyFilterPatch,
@@ -388,56 +386,46 @@ export default function LegalEntitiesPage({ module, menu, sectionId, search }: W
   );
 
   return (
-    <PageShell>
-      <PageHeader
-        eyebrow={eyebrow}
-        title={menu.title}
-        description="Manage tenant legal entities, corporate profiles, and tax branches."
-        meta={
-          <OrgHeaderMeta
-            countLabel={`${String(listQuery.data?.totalCount ?? items.length)} entities`}
-            sectionTitle={sectionTitle}
-            hasCreateDraft={draft.hasCreateDraft}
-          />
-        }
-        actions={
-          <>
-            <OrgCopyLinkButton onClick={copyDeepLink} />
-            <Can I="create" a={CASL_SUBJECT}>
-              <Button size="sm" onClick={dialog.openCreate}>
-                <Plus className="size-3.5" />
-                New Legal Entity
-              </Button>
-            </Can>
-          </>
-        }
-      />
-
-      <Panel
-        title="Legal Entities"
-        description="Click a row to inspect profile and manage tax branches."
-      >
-        <OrgDataTable
-          data={items}
-          columns={columns}
-          search={{
-            value: keyword,
-            onChange: setKeyword,
-            placeholder: 'Search code, name, tax ID…',
-          }}
-          filters={tableFilters}
-          isLoading={listQuery.isLoading}
-          isError={listQuery.isError}
-          error={listQuery.error as Error | null}
-          onRetry={() => void listQuery.refetch()}
-          emptyIcon="Building2"
-          emptyTitle="No legal entities"
-          emptyDescription="Create your first legal entity to anchor cost centers, OUs, and positions."
-          onRowClick={(row) => updateSearch({ inspectId: row.refId }, false)}
-          pagination={toGridPagination(listQuery.data)}
-          getRowId={(row) => row.refId}
+    <WorkspaceTableShell
+      meta={
+        <OrgHeaderMeta
+          countLabel={`${String(listQuery.data?.totalCount ?? items.length)} entities`}
+          hasCreateDraft={draft.hasCreateDraft}
         />
-      </Panel>
+      }
+      actions={
+        <>
+          <OrgCopyLinkButton onClick={copyDeepLink} />
+          <Can I="create" a={CASL_SUBJECT}>
+            <Button size="sm" onClick={dialog.openCreate}>
+              <Plus className="size-3.5" />
+              New Legal Entity
+            </Button>
+          </Can>
+        </>
+      }
+    >
+      <DataGrid
+        fillViewport
+        data={items}
+        columns={columns}
+        search={{
+          value: keyword,
+          onChange: setKeyword,
+          placeholder: 'Search code, name, tax ID…',
+        }}
+        filters={tableFilters}
+        isLoading={listQuery.isLoading}
+        isError={listQuery.isError}
+        error={listQuery.error as Error | null}
+        onRetry={() => void listQuery.refetch()}
+        emptyIcon="Building2"
+        emptyTitle="No legal entities"
+        emptyDescription="Create your first legal entity to anchor cost centers, OUs, and positions."
+        onRowClick={(row) => updateSearch({ inspectId: row.refId }, false)}
+        pagination={toGridPagination(listQuery.data)}
+        getRowId={(row) => row.refId}
+      />
 
       <LegalEntityInspectSheet
         scope={scope}
@@ -568,7 +556,7 @@ export default function LegalEntitiesPage({ module, menu, sectionId, search }: W
           if (deleteTarget) deleteMutation.mutate({ path: { refId: deleteTarget.refId } });
         }}
       />
-    </PageShell>
+    </WorkspaceTableShell>
   );
 }
 

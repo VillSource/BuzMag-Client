@@ -16,7 +16,7 @@ import { createJobGradeBodySchema } from '@/core/api/generated/zod/jobGrades/cre
 import { updateJobGradeBodySchema } from '@/core/api/generated/zod/jobGrades/updateJobGradeSchema';
 import { Badge } from '@/core/components/ui/badge';
 import { Button } from '@/core/components/ui/button';
-import { PageHeader, PageShell, Panel } from '@/core/components/ui/page-kit';
+import { WorkspaceTableShell } from '@/core/components/ui/page-kit';
 import { Select } from '@/core/components/ui/select';
 import type { WorkspacePageProps } from '@/core/registries/page-registry';
 import {
@@ -33,7 +33,7 @@ import {
   OrgTextareaField,
   OrgTextField,
 } from '@/modules/organization/components/org-crud-ui';
-import { clampGridPageSize, OrgDataTable } from '@/modules/organization/components/org-data-table';
+import { clampGridPageSize, DataGrid } from '@/core/components/ui/data-grid';
 import {
   emptyToNull,
   FormField,
@@ -94,8 +94,6 @@ function toFormState(
 export default function JobGradesPage({ module, menu, sectionId, search }: WorkspacePageProps) {
   const {
     scope,
-    eyebrow,
-    sectionTitle,
     copyDeepLink,
     updateSearch,
     applyFilterPatch,
@@ -248,52 +246,45 @@ export default function JobGradesPage({ module, menu, sectionId, search }: Works
   );
 
   return (
-    <PageShell>
-      <PageHeader
-        eyebrow={eyebrow}
-        title={menu.title}
-        description="Define job grades and rank orders used as default levels on Jobs and Positions."
-        meta={
-          <OrgHeaderMeta
-            countLabel={`${String(listQuery.data?.totalCount ?? items.length)} grades`}
-            sectionTitle={sectionTitle}
-            hasCreateDraft={draft.hasCreateDraft}
-          />
-        }
-        actions={
-          <>
-            <OrgCopyLinkButton onClick={copyDeepLink} />
-            <Can I="create" a={CASL_SUBJECT}>
-              <Button size="sm" onClick={dialog.openCreate}>
-                <Plus className="size-3.5" />
-                New Job Grade
-              </Button>
-            </Can>
-          </>
-        }
-      />
-
-      <Panel title="Job Grades">
-        <OrgDataTable
-          data={items}
-          columns={columns}
-          search={{
-            value: keyword,
-            onChange: setKeyword,
-            placeholder: 'Search code or name…',
-          }}
-          filters={[tableFilter]}
-          isLoading={listQuery.isLoading}
-          isError={listQuery.isError}
-          error={listQuery.error as Error | null}
-          onRetry={() => void listQuery.refetch()}
-          emptyIcon="Award"
-          emptyTitle="No job grades"
-          emptyDescription="Create job grades (e.g. G1, M1, VP) to classify jobs and positions."
-          pagination={toGridPagination(listQuery.data)}
-          getRowId={(row) => row.refId}
+    <WorkspaceTableShell
+      meta={
+        <OrgHeaderMeta
+          countLabel={`${String(listQuery.data?.totalCount ?? items.length)} grades`}
+          hasCreateDraft={draft.hasCreateDraft}
         />
-      </Panel>
+      }
+      actions={
+        <>
+          <OrgCopyLinkButton onClick={copyDeepLink} />
+          <Can I="create" a={CASL_SUBJECT}>
+            <Button size="sm" onClick={dialog.openCreate}>
+              <Plus className="size-3.5" />
+              New Job Grade
+            </Button>
+          </Can>
+        </>
+      }
+    >
+      <DataGrid
+        fillViewport
+        data={items}
+        columns={columns}
+        search={{
+          value: keyword,
+          onChange: setKeyword,
+          placeholder: 'Search code or name…',
+        }}
+        filters={[tableFilter]}
+        isLoading={listQuery.isLoading}
+        isError={listQuery.isError}
+        error={listQuery.error as Error | null}
+        onRetry={() => void listQuery.refetch()}
+        emptyIcon="Award"
+        emptyTitle="No job grades"
+        emptyDescription="Create job grades (e.g. G1, M1, VP) to classify jobs and positions."
+        pagination={toGridPagination(listQuery.data)}
+        getRowId={(row) => row.refId}
+      />
 
       <OrgFormDialog
         open={dialog.dialogOpen}
@@ -384,6 +375,6 @@ export default function JobGradesPage({ module, menu, sectionId, search }: Works
           if (deleteTarget) deleteMutation.mutate({ path: { refId: deleteTarget.refId } });
         }}
       />
-    </PageShell>
+    </WorkspaceTableShell>
   );
 }

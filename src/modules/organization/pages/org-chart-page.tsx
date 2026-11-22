@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from '@tanstack/react-router';
-import { Can } from '@casl/react';
 import {
   Background,
   Controls,
@@ -13,18 +12,17 @@ import {
   useReactFlow,
   type Connection,
 } from '@xyflow/react';
-import { FolderPlus, Loader2, Lock, Plus, UserPlus } from 'lucide-react';
+import { Loader2, Lock, UserPlus } from 'lucide-react';
 import { toast } from 'sonner';
 import type { OrganizationUnitSummaryResponse } from '@/core/api/generated/types/OrganizationUnitSummaryResponse';
 import type { PositionSummaryResponse } from '@/core/api/generated/types/PositionSummaryResponse';
 import { Badge } from '@/core/components/ui/badge';
 import { Button } from '@/core/components/ui/button';
-import { EmptyState, PageHeader, PageShell, Panel } from '@/core/components/ui/page-kit';
+import { EmptyState } from '@/core/components/ui/page-kit';
 import { Skeleton } from '@/core/components/ui/skeleton';
 import type { WorkspacePageProps } from '@/core/registries/page-registry';
 import { useShellConfigStore } from '@/core/store/use-shell-config-store';
 import { useAppAbility } from '@/core/utils/ability-context';
-import { OrgHeaderMeta } from '@/modules/organization/components/org-crud-ui';
 import {
   CanvasConnectionConfirmDialog,
   INITIAL_OU_FORM,
@@ -46,7 +44,6 @@ import { PositionChartNode } from '@/modules/organization/components/org-chart/p
 import {
   collectDescendantIds,
   ConfirmActionDialog,
-  OrgCopyLinkButton,
 } from '@/modules/organization/components/org-form-helpers';
 import { useOrgChartData } from '@/modules/organization/hooks/use-org-chart-data';
 import { useOrgModulePage } from '@/modules/organization/hooks/use-org-module-state';
@@ -107,8 +104,6 @@ function OrgChartWorkspace({ module, menu, sectionId, search }: WorkspacePagePro
 
   const {
     scope,
-    eyebrow,
-    sectionTitle,
     copyDeepLink,
     updateSearch,
     applyFilterPatch,
@@ -892,108 +887,76 @@ function OrgChartWorkspace({ module, menu, sectionId, search }: WorkspacePagePro
   const hasCanvasError = treeQuery.isError || positionsQuery.isError;
 
   return (
-    <PageShell>
-      <PageHeader
-        eyebrow={eyebrow}
-        title={menu.title}
-        description="Visualize Organization Units, nested Position reporting trees, dotted-line twin nodes, and manage hierarchy changes interactively."
-        meta={
-          <OrgHeaderMeta
-            countLabel={`${forestResult.totalVisibleOus} OUs · ${forestResult.totalVisiblePositions} positions`}
-            sectionTitle={sectionTitle}
-          />
+    <div className="flex h-full min-h-[calc(100dvh-7rem)] w-full flex-col overflow-hidden bg-background pb-16 lg:min-h-0 lg:pb-0">
+      <OrgChartToolbar
+        legalEntities={legalEntities}
+        activeLegalEntityId={activeLegalEntityId}
+        onSelectLegalEntity={(refId) => {
+          setCollapsedOuIds(new Set());
+          setCollapsedPositionBranchOuIds(new Set());
+          setCollapsedPositionIds(new Set());
+          applyFilterPatch({ legalEntityRefId: refId || undefined, orgUnitRefId: undefined });
+        }}
+        focusOuOptions={legalEntityOus}
+        focusOuRefId={focusOuRefId}
+        onSelectFocusOu={(refId) => applyFilterPatch({ orgUnitRefId: refId || undefined })}
+        keyword={keyword}
+        onKeywordChange={setKeyword}
+        searchInputRef={searchInputRef}
+        matchCount={forestResult.matchedNodeIds.length}
+        activeMatchIndex={activeMatchIndex}
+        onNextMatch={handleNextMatch}
+        showPositions={showPositions}
+        onToggleShowPositions={() => setShowPositions((prev) => !prev)}
+        showDottedLines={showDottedLines}
+        onToggleShowDottedLines={() => setShowDottedLines((prev) => !prev)}
+        showInactive={showInactive}
+        onToggleShowInactive={() => setShowInactive((prev) => !prev)}
+        direction={direction}
+        onChangeDirection={setDirection}
+        onExpandAll={() => {
+          setCollapsedOuIds(new Set());
+          setCollapsedPositionBranchOuIds(new Set());
+          setCollapsedPositionIds(new Set());
+          setShowPositions(true);
+        }}
+        onExpandOneLevel={handleExpandOneLevel}
+        onCollapseAllOus={handleCollapseAllOus}
+        onCollapseAllPositions={() => {
+          setCollapsedPositionBranchOuIds(
+            new Set(Array.from(treeNodeMap.keys())),
+          );
+        }}
+        onFitView={() =>
+          void fitView({ padding: 0.1, minZoom: 0.18, maxZoom: 1, duration: 240 })
         }
-        actions={
-          <div className="flex flex-wrap items-center gap-2">
-            <OrgCopyLinkButton onClick={copyDeepLink} />
-            <Can I="create" a="OrganizationUnit">
-              <Button
-                size="sm"
-                variant="outline"
-                disabled={isImpersonating}
-                onClick={() => openCreateOu('', activeLegalEntityId)}
-              >
-                <FolderPlus className="size-3.5" />
-                <span>New OU</span>
-              </Button>
-            </Can>
-            <Can I="create" a="Position">
-              <Button
-                size="sm"
-                disabled={isImpersonating}
-                onClick={() => openCreatePosition('', activeLegalEntityId)}
-              >
-                <Plus className="size-3.5" />
-                <span>New Position</span>
-              </Button>
-            </Can>
-          </div>
+        onRefresh={refetchAll}
+        isRefreshing={treeQuery.isFetching || positionsQuery.isFetching}
+        unassignedPositionsCount={forestResult.unassignedPositionsCount}
+        onOpenPositionsDirectory={() =>
+          void navigate({
+            to: '/$moduleId/$menuId',
+            params: { moduleId: 'organization', menuId: 'positions' },
+            search: {
+              section: 'common',
+              legalEntityRefId: activeLegalEntityId || undefined,
+            },
+          })
         }
+        canConnect={canConnect}
+        allowCreateOu={ability.can('create', 'OrganizationUnit')}
+        allowCreatePosition={ability.can('create', 'Position')}
+        isImpersonating={isImpersonating}
+        onCreateOu={() => openCreateOu('', activeLegalEntityId)}
+        onCreatePosition={() => openCreatePosition('', activeLegalEntityId)}
+        onCopyDeepLink={copyDeepLink}
       />
 
-      <Panel bodyClassName="p-0">
-        <OrgChartToolbar
-          legalEntities={legalEntities}
-          activeLegalEntityId={activeLegalEntityId}
-          onSelectLegalEntity={(refId) => {
-            setCollapsedOuIds(new Set());
-            setCollapsedPositionBranchOuIds(new Set());
-            setCollapsedPositionIds(new Set());
-            applyFilterPatch({ legalEntityRefId: refId || undefined, orgUnitRefId: undefined });
-          }}
-          focusOuOptions={legalEntityOus}
-          focusOuRefId={focusOuRefId}
-          onSelectFocusOu={(refId) => applyFilterPatch({ orgUnitRefId: refId || undefined })}
-          keyword={keyword}
-          onKeywordChange={setKeyword}
-          searchInputRef={searchInputRef}
-          matchCount={forestResult.matchedNodeIds.length}
-          activeMatchIndex={activeMatchIndex}
-          onNextMatch={handleNextMatch}
-          showPositions={showPositions}
-          onToggleShowPositions={() => setShowPositions((prev) => !prev)}
-          showDottedLines={showDottedLines}
-          onToggleShowDottedLines={() => setShowDottedLines((prev) => !prev)}
-          showInactive={showInactive}
-          onToggleShowInactive={() => setShowInactive((prev) => !prev)}
-          direction={direction}
-          onChangeDirection={setDirection}
-          onExpandAll={() => {
-            setCollapsedOuIds(new Set());
-            setCollapsedPositionBranchOuIds(new Set());
-            setCollapsedPositionIds(new Set());
-            setShowPositions(true);
-          }}
-          onExpandOneLevel={handleExpandOneLevel}
-          onCollapseAllOus={handleCollapseAllOus}
-          onCollapseAllPositions={() => {
-            setCollapsedPositionBranchOuIds(
-              new Set(Array.from(treeNodeMap.keys())),
-            );
-          }}
-          onFitView={() =>
-            void fitView({ padding: 0.1, minZoom: 0.18, maxZoom: 1, duration: 240 })
-          }
-          onRefresh={refetchAll}
-          isRefreshing={treeQuery.isFetching || positionsQuery.isFetching}
-          unassignedPositionsCount={forestResult.unassignedPositionsCount}
-          onOpenPositionsDirectory={() =>
-            void navigate({
-              to: '/$moduleId/$menuId',
-              params: { moduleId: 'organization', menuId: 'positions' },
-              search: {
-                section: 'common',
-                legalEntityRefId: activeLegalEntityId || undefined,
-              },
-            })
-          }
-          canConnect={canConnect}
-        />
+      <OrgChartBreadcrumbs items={breadcrumbItems} onSelectFocusOu={handleFocusOu} />
 
-        <OrgChartBreadcrumbs items={breadcrumbItems} onSelectFocusOu={handleFocusOu} />
-
-        <div className="relative h-[62vh] min-h-[420px] w-full bg-background sm:h-[64vh] lg:h-[calc(100dvh-21.5rem)] lg:min-h-[480px]">
-          {!activeLegalEntityId && !data.legalEntitiesQuery.isLoading ? (
+      <div className="relative min-h-0 w-full flex-1 bg-background">
+        {!activeLegalEntityId && !data.legalEntitiesQuery.isLoading ? (
+          <div className="grid h-full place-items-center p-6">
             <EmptyState
               icon="Building2"
               title="No legal entity found"
@@ -1013,17 +976,19 @@ function OrgChartWorkspace({ module, menu, sectionId, search }: WorkspacePagePro
                 </Button>
               }
             />
-          ) : isLoadingCanvas ? (
-            <div className="grid h-full place-items-center p-6">
-              <div className="w-full max-w-md space-y-3">
-                <Skeleton className="mx-auto h-32 w-72 rounded-xl" />
-                <div className="grid grid-cols-2 gap-4">
-                  <Skeleton className="h-28 rounded-xl" />
-                  <Skeleton className="h-28 rounded-xl" />
-                </div>
+          </div>
+        ) : isLoadingCanvas ? (
+          <div className="grid h-full place-items-center p-6">
+            <div className="w-full max-w-md space-y-3">
+              <Skeleton className="mx-auto h-32 w-72 rounded-xl" />
+              <div className="grid grid-cols-2 gap-4">
+                <Skeleton className="h-28 rounded-xl" />
+                <Skeleton className="h-28 rounded-xl" />
               </div>
             </div>
-          ) : hasCanvasError ? (
+          </div>
+        ) : hasCanvasError ? (
+          <div className="grid h-full place-items-center p-6">
             <EmptyState
               icon="TriangleAlert"
               title="Unable to load organization chart"
@@ -1034,7 +999,9 @@ function OrgChartWorkspace({ module, menu, sectionId, search }: WorkspacePagePro
                 </Button>
               }
             />
-          ) : nodes.length === 0 ? (
+          </div>
+        ) : nodes.length === 0 ? (
+          <div className="grid h-full place-items-center p-6">
             <EmptyState
               icon="Network"
               title="No organization units in this legal entity"
@@ -1048,80 +1015,80 @@ function OrgChartWorkspace({ module, menu, sectionId, search }: WorkspacePagePro
                 ) : undefined
               }
             />
-          ) : (
-            <ReactFlow<OrgChartFlowNode, OrgChartFlowEdge>
-              nodes={nodes}
-              edges={edges}
-              onNodesChange={onNodesChange}
-              onEdgesChange={onEdgesChange}
-              nodeTypes={NODE_TYPES}
-              edgeTypes={EDGE_TYPES}
-              minZoom={0.18}
-              maxZoom={1.75}
-              nodesDraggable={false}
-              nodesConnectable={canConnect}
-              elementsSelectable
-              elevateNodesOnSelect={false}
-              onConnect={handleConnect}
-              onNodeClick={(_event, node) => {
-                setSelectedNodeId(node.id);
-                if (node.data.nodeKind === 'ou') {
-                  setSelectedOuRefId(node.data.refId);
-                  setSelectedPositionRefId(null);
-                  updateSearch({ inspectId: node.data.refId, kind: 'ou' }, false);
-                } else {
-                  setSelectedPositionRefId(node.data.refId);
-                  setSelectedOuRefId(null);
-                  updateSearch({ inspectId: node.data.refId, kind: 'position' }, false);
-                }
-              }}
-              onPaneClick={() => {
-                setSelectedNodeId(null);
-                setSelectedOuRefId(null);
+          </div>
+        ) : (
+          <ReactFlow<OrgChartFlowNode, OrgChartFlowEdge>
+            nodes={nodes}
+            edges={edges}
+            onNodesChange={onNodesChange}
+            onEdgesChange={onEdgesChange}
+            nodeTypes={NODE_TYPES}
+            edgeTypes={EDGE_TYPES}
+            minZoom={0.18}
+            maxZoom={1.75}
+            nodesDraggable={false}
+            nodesConnectable={canConnect}
+            elementsSelectable
+            elevateNodesOnSelect={false}
+            onConnect={handleConnect}
+            onNodeClick={(_event, node) => {
+              setSelectedNodeId(node.id);
+              if (node.data.nodeKind === 'ou') {
+                setSelectedOuRefId(node.data.refId);
                 setSelectedPositionRefId(null);
-              }}
-              proOptions={{ hideAttribution: true }}
-            >
-              <Background gap={20} size={1} />
-              <Controls showInteractive={false} />
-              <MiniMap className="hidden sm:block" pannable zoomable />
-            </ReactFlow>
-          )}
+                updateSearch({ inspectId: node.data.refId, kind: 'ou' }, false);
+              } else {
+                setSelectedPositionRefId(node.data.refId);
+                setSelectedOuRefId(null);
+                updateSearch({ inspectId: node.data.refId, kind: 'position' }, false);
+              }
+            }}
+            onPaneClick={() => {
+              setSelectedNodeId(null);
+              setSelectedOuRefId(null);
+              setSelectedPositionRefId(null);
+            }}
+            proOptions={{ hideAttribution: true }}
+          >
+            <Background gap={20} size={1} />
+            <Controls showInteractive={false} />
+            <MiniMap className="hidden sm:block" pannable zoomable />
+          </ReactFlow>
+        )}
 
-          {/* Floating Status Pill */}
-          {nodes.length > 0 ? (
-            <div className="pointer-events-none absolute left-3 top-3 flex flex-wrap items-center gap-1.5">
+        {/* Floating Status Pill */}
+        {nodes.length > 0 ? (
+          <div className="pointer-events-none absolute left-3 top-3 flex flex-wrap items-center gap-1.5">
+            <Badge
+              variant="outline"
+              className="bg-card/90 text-[10px] font-medium normal-case tracking-normal backdrop-blur-xs tabular"
+            >
+              {forestResult.totalVisibleOus} OUs · {forestResult.totalVisiblePositions} Positions
+              {forestResult.totalVisibleDottedTwins > 0
+                ? ` · ${forestResult.totalVisibleDottedTwins} Dotted Twins`
+                : ''}
+            </Badge>
+            {isHydratingDottedLines ? (
+              <Badge
+                variant="secondary"
+                className="bg-card/90 text-[10px] font-normal normal-case tracking-normal backdrop-blur-xs"
+              >
+                <Loader2 className="size-3 animate-spin" />
+                <span>Syncing dotted lines…</span>
+              </Badge>
+            ) : null}
+            {!canConnect ? (
               <Badge
                 variant="outline"
-                className="bg-card/90 text-[10px] font-medium normal-case tracking-normal backdrop-blur-xs tabular"
+                className="bg-card/90 text-[10px] font-normal normal-case tracking-normal backdrop-blur-xs"
               >
-                {forestResult.totalVisibleOus} OUs · {forestResult.totalVisiblePositions} Positions
-                {forestResult.totalVisibleDottedTwins > 0
-                  ? ` · ${forestResult.totalVisibleDottedTwins} Dotted Twins`
-                  : ''}
+                <Lock className="size-3" />
+                <span>Read-only</span>
               </Badge>
-              {isHydratingDottedLines ? (
-                <Badge
-                  variant="secondary"
-                  className="bg-card/90 text-[10px] font-normal normal-case tracking-normal backdrop-blur-xs"
-                >
-                  <Loader2 className="size-3 animate-spin" />
-                  <span>Syncing dotted lines…</span>
-                </Badge>
-              ) : null}
-              {!canConnect ? (
-                <Badge
-                  variant="outline"
-                  className="bg-card/90 text-[10px] font-normal normal-case tracking-normal backdrop-blur-xs"
-                >
-                  <Lock className="size-3" />
-                  <span>Read-only</span>
-                </Badge>
-              ) : null}
-            </div>
-          ) : null}
-        </div>
-      </Panel>
+            ) : null}
+          </div>
+        ) : null}
+      </div>
 
       {/* Dual-Mode Inspect Sheet */}
       <OrgChartInspectSheet
@@ -1304,6 +1271,6 @@ function OrgChartWorkspace({ module, menu, sectionId, search }: WorkspacePagePro
           }
         }}
       />
-    </PageShell>
+    </div>
   );
 }

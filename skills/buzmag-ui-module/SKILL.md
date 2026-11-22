@@ -18,30 +18,27 @@ Use this skill when building or modifying React 19 module pages, widgets, tables
 
 Use `@/core/components/ui/page-kit` primitives to preserve consistent spacing, typography, and `rem` density scaling:
 
+- **Overview / dashboard / mixed-card pages:** use `<PageShell>` + `<PageHeader>` + `<Panel>`.
+- **High-density CRUD / list table pages:** use `<WorkspaceTableShell>` (slim 1-line `meta` + `actions` utility bar, optional collapsible `summary`, edge-to-edge `flex-1` workspace) with `<DataGrid fillViewport />`:
+
 ```tsx
-<PageShell>
-  <PageHeader
-    eyebrow={eyebrow}
-    title={menu.title}
-    description="..."
-    meta={<Badge variant="outline">...</Badge>}
-    actions={
-      <>
-        <OrgCopyLinkButton onClick={copyDeepLink} />
-        <Can I="create" a="Subject">
-          <Button size="sm" onClick={openCreate}>New Item</Button>
-        </Can>
-      </>
-    }
-  />
-  <Panel title="..." description="...">
-    <OrgDataTable ... />
-  </Panel>
-</PageShell>
+<WorkspaceTableShell
+  meta={<OrgHeaderMeta countLabel={`${totalCount} items`} hasCreateDraft={draft.hasCreateDraft} />}
+  actions={
+    <>
+      <OrgCopyLinkButton onClick={copyDeepLink} />
+      <Can I="create" a="Subject">
+        <Button size="sm" onClick={openCreate}>New Item</Button>
+      </Can>
+    </>
+  }
+>
+  <DataGrid fillViewport ... />
+</WorkspaceTableShell>
 ```
 
-### `DataGrid` / `OrgDataTable` Conventions
-- Wrap `DataGrid` (`src/core/components/ui/data-grid.tsx`) via module wrappers like `OrgDataTable` (`floatingActions = true`).
+### `DataGrid` Conventions
+- Import `DataGrid` directly from `@/core/components/ui/data-grid` (`floatingActions = true` by default; `fillViewport` pins the toolbar and pagination bar and keeps `TableHeader` sticky on scroll).
 - Clamp page sizes with `clampGridPageSize` (max `100`, default `15`).
 - Keep pagination per-feature in module RAM Zustand stores (e.g., `useOrganizationStore`), and debounce search input (`220ms` in `useOrgModulePage`) into `?q=` using `replace: true` while resetting `pageNumber` to `1`.
 - Use `DataGridFilter[]` (`select` / `text`) with `applyFilterPatch` (`replace: true` + reset page to `1`).

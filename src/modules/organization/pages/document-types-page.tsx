@@ -5,9 +5,10 @@ import { FileText } from 'lucide-react';
 import { getDocumentTypesQueryOptions } from '@/core/api/generated/hooks/documentTypes/useGetDocumentTypes';
 import type { DocumentTypeResponse } from '@/core/api/generated/types/DocumentTypeResponse';
 import { Badge } from '@/core/components/ui/badge';
-import { PageHeader, PageShell, Panel } from '@/core/components/ui/page-kit';
+import { DataGrid, type DataGridFilter } from '@/core/components/ui/data-grid';
+import { WorkspaceTableShell } from '@/core/components/ui/page-kit';
 import type { WorkspacePageProps } from '@/core/registries/page-registry';
-import { OrgDataTable, type DataGridFilter } from '@/modules/organization/components/org-data-table';
+import { OrgHeaderMeta } from '@/modules/organization/components/org-crud-ui';
 import { OrgCopyLinkButton } from '@/modules/organization/components/org-form-helpers';
 import { useOrgModulePage } from '@/modules/organization/hooks/use-org-module-state';
 import { scopedQueryOptions } from '@/modules/organization/hooks/use-org-query';
@@ -17,8 +18,6 @@ const EMPTY_DOCS: DocumentTypeResponse[] = [];
 export default function DocumentTypesPage({ module, menu, sectionId, search }: WorkspacePageProps) {
   const {
     scope,
-    eyebrow,
-    sectionTitle,
     copyDeepLink,
     applyFilterPatch,
     keyword,
@@ -113,48 +112,30 @@ export default function DocumentTypesPage({ module, menu, sectionId, search }: W
   );
 
   return (
-    <PageShell>
-      <PageHeader
-        eyebrow={eyebrow}
-        title={menu.title}
-        description="Read-only reference catalog of document types available for delegation scopes and approval chains."
-        meta={
-          <>
-            <Badge variant="outline" className="normal-case tracking-normal">
-              {items.length} document types
-            </Badge>
-            <Badge variant="secondary" className="normal-case tracking-normal">
-              {sectionTitle}
-            </Badge>
-          </>
-        }
-        actions={<OrgCopyLinkButton onClick={copyDeepLink} />}
+    <WorkspaceTableShell
+      meta={<OrgHeaderMeta countLabel={`${String(items.length)} document types`} />}
+      actions={<OrgCopyLinkButton onClick={copyDeepLink} />}
+    >
+      <DataGrid
+        fillViewport
+        data={items}
+        columns={columns}
+        search={{
+          value: keyword,
+          onChange: setKeyword,
+          placeholder: 'Search code or name…',
+        }}
+        filters={tableFilters}
+        defaultPageSize={15}
+        isLoading={query.isLoading}
+        isError={query.isError}
+        error={query.error as Error | null}
+        onRetry={() => void query.refetch()}
+        emptyIcon="FileText"
+        emptyTitle="No document types found"
+        emptyDescription="No document types matched the current filter."
+        getRowId={(row) => row.code}
       />
-
-      <Panel
-        title="Document Type Catalog"
-        description="Display only — managed by platform configuration."
-      >
-        <OrgDataTable
-          data={items}
-          columns={columns}
-          search={{
-            value: keyword,
-            onChange: setKeyword,
-            placeholder: 'Search code or name…',
-          }}
-          filters={tableFilters}
-          defaultPageSize={15}
-          isLoading={query.isLoading}
-          isError={query.isError}
-          error={query.error as Error | null}
-          onRetry={() => void query.refetch()}
-          emptyIcon="FileText"
-          emptyTitle="No document types found"
-          emptyDescription="No document types matched the current filter."
-          getRowId={(row) => row.code}
-        />
-      </Panel>
-    </PageShell>
+    </WorkspaceTableShell>
   );
 }

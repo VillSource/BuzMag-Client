@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import type { DataGridFilter } from '@/modules/organization/components/org-data-table';
+import type { DataGridFilter } from '@/core/components/ui/data-grid';
 import type { WorkspaceSearch } from '@/core/utils/nav-model';
 
 export type OrgActiveFilter = 'all' | 'active' | 'inactive';

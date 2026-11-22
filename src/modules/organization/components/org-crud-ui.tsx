@@ -29,20 +29,22 @@ import type { OrgAutoDraftController } from '@/modules/organization/hooks/use-or
 
 interface OrgHeaderMetaProps {
   countLabel: string;
-  sectionTitle: string;
+  sectionTitle?: string;
   hasCreateDraft?: boolean;
 }
 
-/** Count / section / "Saved draft" badges shown in CRUD page headers. */
+/** Count / optional section / "Saved draft" badges shown in CRUD utility bars. */
 export function OrgHeaderMeta({ countLabel, sectionTitle, hasCreateDraft = false }: OrgHeaderMetaProps) {
   return (
     <>
       <Badge variant="outline" className="normal-case tracking-normal tabular">
         {countLabel}
       </Badge>
-      <Badge variant="secondary" className="normal-case tracking-normal">
-        {sectionTitle}
-      </Badge>
+      {sectionTitle ? (
+        <Badge variant="secondary" className="normal-case tracking-normal">
+          {sectionTitle}
+        </Badge>
+      ) : null}
       {hasCreateDraft ? (
         <Badge variant="info" className="normal-case tracking-normal">
           Saved draft

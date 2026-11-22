@@ -132,6 +132,9 @@ export interface DataGridProps<TData> {
   toolbarEnd?: ReactNode;
   enableColumnVisibility?: boolean;
   floatingActions?: boolean;
+  /** Fill available viewport height on md+ with pinned toolbar/pagination and sticky table header. */
+  fillViewport?: boolean;
+  className?: string;
   onRowClick?: (row: TData) => void;
   getRowId?: (row: TData, index: number) => string;
 }
@@ -360,7 +363,9 @@ export function DataGrid<TData>({
   filters = EMPTY_FILTERS,
   toolbarEnd,
   enableColumnVisibility = true,
-  floatingActions = false,
+  floatingActions = true,
+  fillViewport = false,
+  className,
   onRowClick,
   getRowId,
 }: DataGridProps<TData>) {
@@ -544,10 +549,20 @@ export function DataGrid<TData>({
     (isGrouped && groupedRows.length > 0);
 
   return (
-    <div className="space-y-3">
+    <div
+      className={cn(
+        fillViewport ? 'flex flex-col md:min-h-0 md:flex-1' : 'space-y-3',
+        className,
+      )}
+    >
       {/* Toolbar: Global Search + Filters + Grouping/Extras + Column Visibility */}
       {showToolbar ? (
-        <div className="flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
+        <div
+          className={cn(
+            'flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between',
+            fillViewport && 'shrink-0 border-b border-border/60 bg-card/40 px-3 py-2 sm:px-4',
+          )}
+        >
           <div className="grid w-full grid-cols-1 gap-2 sm:flex sm:flex-wrap sm:items-center">
             {searchEnabled ? (
               <div className="relative w-full sm:w-56">
@@ -667,23 +682,29 @@ export function DataGrid<TData>({
 
       {/* Body: Error / Loading / Empty / Table + Mobile Cards */}
       {isError ? (
-        <div className="flex flex-col items-center justify-center gap-3 rounded-xl border border-destructive/30 bg-destructive/5 px-6 py-10 text-center">
-          <AlertCircle className="size-8 text-destructive" />
-          <div className="space-y-1">
-            <p className="text-sm font-semibold text-foreground">Unable to load data</p>
-            <p className="max-w-md text-xs text-muted-foreground">
-              {error?.message ?? 'The data request failed.'}
-            </p>
+        <div
+          className={cn(
+            fillViewport ? 'flex min-h-0 flex-1 items-center justify-center p-4' : undefined,
+          )}
+        >
+          <div className="flex w-full max-w-md flex-col items-center justify-center gap-3 rounded-xl border border-destructive/30 bg-destructive/5 px-6 py-10 text-center">
+            <AlertCircle className="size-8 text-destructive" />
+            <div className="space-y-1">
+              <p className="text-sm font-semibold text-foreground">Unable to load data</p>
+              <p className="max-w-md text-xs text-muted-foreground">
+                {error?.message ?? 'The data request failed.'}
+              </p>
+            </div>
+            {onRetry ? (
+              <Button variant="outline" size="sm" onClick={onRetry}>
+                <RefreshCw className="size-3.5" />
+                Retry
+              </Button>
+            ) : null}
           </div>
-          {onRetry ? (
-            <Button variant="outline" size="sm" onClick={onRetry}>
-              <RefreshCw className="size-3.5" />
-              Retry
-            </Button>
-          ) : null}
         </div>
       ) : isLoading ? (
-        <div className="space-y-2.5">
+        <div className={cn('space-y-2.5', fillViewport && 'min-h-0 flex-1 overflow-y-auto p-3 sm:p-4')}>
           {Array.from({ length: 6 }).map((_, idx) => (
             <div
               key={idx}
@@ -697,26 +718,28 @@ export function DataGrid<TData>({
           ))}
         </div>
       ) : rows.length === 0 ? (
-        <EmptyState
-          icon={emptyIcon}
-          title={emptyTitle}
-          body={emptyDescription}
-          action={
-            hasActiveFilters ? (
-              <Button variant="outline" size="sm" onClick={handleResetFilters}>
-                <RotateCcw className="size-3.5" />
-                Reset filters
-              </Button>
-            ) : (
-              emptyAction
-            )
-          }
-        />
+        <div className={cn(fillViewport && 'flex min-h-0 flex-1 items-center justify-center p-4')}>
+          <EmptyState
+            icon={emptyIcon}
+            title={emptyTitle}
+            body={emptyDescription}
+            action={
+              hasActiveFilters ? (
+                <Button variant="outline" size="sm" onClick={handleResetFilters}>
+                  <RotateCcw className="size-3.5" />
+                  Reset filters
+                </Button>
+              ) : (
+                emptyAction
+              )
+            }
+          />
+        </div>
       ) : (
         <>
           {/* Mobile Sort Selector (< md) */}
           {sortableColumns.length > 0 ? (
-            <div className="flex items-center gap-2 md:hidden">
+            <div className={cn('flex items-center gap-2 md:hidden', fillViewport && 'px-3 pt-2.5')}>
               <Select
                 aria-label="Sort records"
                 value={activeSort ? `${activeSort.id}:${activeSort.desc ? 'desc' : 'asc'}` : ''}
@@ -748,7 +771,7 @@ export function DataGrid<TData>({
           ) : null}
 
           {/* Mobile Card List (< md) */}
-          <div className="space-y-2.5 md:hidden">
+          <div className={cn('space-y-2.5 md:hidden', fillViewport && 'px-3 py-2.5')}>
             {rows.map((row) => {
               if (row.getIsGrouped()) {
                 const meta = resolveGroupMeta(row);
@@ -793,17 +816,32 @@ export function DataGrid<TData>({
           </div>
 
           {/* Desktop Data Table (>= md) */}
-          <div className="hidden rounded-lg border border-border/70 md:block">
-            <Table className={isGrouped ? 'min-w-[700px] table-fixed' : undefined}>
-              {isGrouped ? (
-                <colgroup>
-                  {visibleLeafColumns.map((col) => {
-                    const width = getGroupedColumnWidth(col, floatingActions);
-                    return <col key={col.id} style={width ? { width } : undefined} />;
-                  })}
-                </colgroup>
-              ) : null}
-              <TableHeader>
+          <div
+            className={cn(
+              fillViewport
+                ? 'hidden md:flex md:min-h-0 md:flex-1 md:flex-col'
+                : 'hidden rounded-lg border border-border/70 md:block',
+            )}
+          >
+            <div className={cn(fillViewport && 'min-h-0 flex-1 overflow-auto')}>
+              <Table
+                noWrapper={fillViewport}
+                className={isGrouped ? 'min-w-[700px] table-fixed' : undefined}
+              >
+                {isGrouped ? (
+                  <colgroup>
+                    {visibleLeafColumns.map((col) => {
+                      const width = getGroupedColumnWidth(col, floatingActions);
+                      return <col key={col.id} style={width ? { width } : undefined} />;
+                    })}
+                  </colgroup>
+                ) : null}
+                <TableHeader
+                  className={cn(
+                    fillViewport &&
+                      'sticky top-0 z-20 bg-card/95 backdrop-blur-xs shadow-[inset_0_-1px_0_0_var(--border)]',
+                  )}
+                >
                 {table.getHeaderGroups().map((headerGroup) => (
                   <TableRow key={headerGroup.id} className="hover:bg-transparent">
                     {headerGroup.headers.map((header) => {
@@ -912,7 +950,7 @@ export function DataGrid<TData>({
                             <TableCell
                               key={cell.id}
                               className={cn(
-                                'sticky right-0 z-10 w-0 p-0 group-hover/row:z-20 group-focus-within/row:z-20',
+                                'sticky right-0 z-10 w-0 p-0 group-hover/row:z-[15] group-focus-within/row:z-[15]',
                                 isLastRow ? 'align-top' : 'align-bottom',
                               )}
                             >
@@ -949,14 +987,20 @@ export function DataGrid<TData>({
                   );
                 })}
               </TableBody>
-            </Table>
+              </Table>
+            </div>
           </div>
         </>
       )}
 
       {/* Pagination Bar: Page Size Selector (max 100) + Info + Adaptive Page Controls */}
       {!isLoading && !isError && totalCount > 0 ? (
-        <div className="flex flex-col gap-3 border-t border-border/60 pt-3 sm:flex-row sm:items-center sm:justify-between">
+        <div
+          className={cn(
+            'flex flex-col gap-3 border-t border-border/60 sm:flex-row sm:items-center sm:justify-between',
+            fillViewport ? 'shrink-0 bg-card/60 px-3 py-2 sm:px-4' : 'pt-3',
+          )}
+        >
           <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
             <span>Rows per page</span>
             <Select

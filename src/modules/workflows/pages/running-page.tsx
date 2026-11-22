@@ -6,6 +6,9 @@ import { type ColumnDef } from '@tanstack/react-table';
 import {
   AlertTriangle,
   ArrowLeft,
+  BarChart3,
+  ChevronDown,
+  ChevronUp,
   Copy,
   Eye,
   RefreshCw,
@@ -20,8 +23,8 @@ import {
   MetricCard,
   PageHeader,
   PageShell,
-  Panel,
   StatusPill,
+  WorkspaceTableShell,
 } from '@/core/components/ui/page-kit';
 import {
   Sheet,
@@ -46,6 +49,7 @@ import {
   useWorkflowInvalidate,
   useWorkflowModulePage,
 } from '@/modules/workflows/hooks/use-workflow-module-state';
+import { useWorkflowsStore } from '@/modules/workflows/stores/use-workflows-store';
 import type { WorkflowInstanceSummary } from '@/modules/workflows/types/elsa.types';
 import { computeDurationBetween, formatDurationMs } from '@/modules/workflows/utils/flowchart-mapper';
 
@@ -56,6 +60,8 @@ export default function WorkflowRunningPage(props: WorkspacePageProps) {
   const navigate = useNavigate();
   const invalidate = useWorkflowInvalidate();
   const language = useShellConfigStore((state) => state.language);
+  const showListStats = useWorkflowsStore((state) => state.showListStats);
+  const toggleListStats = useWorkflowsStore((state) => state.toggleListStats);
 
   const {
     scope,
@@ -375,97 +381,95 @@ export default function WorkflowRunningPage(props: WorkspacePageProps) {
   }
 
   return (
-    <PageShell>
-      <PageHeader
-        eyebrow={eyebrow}
-        title={props.menu.title}
-        description="Monitor running, suspended, faulted, and completed workflow instances down to each node's execution status and timing."
-        meta={
-          <Badge variant="outline" className="font-mono text-[11px] tabular">
-            {totalCount} instances
-          </Badge>
-        }
-        actions={
-          <>
-            <Button variant="outline" size="sm" onClick={copyDeepLink}>
-              <Copy className="size-3.5" />
-              Copy link
-            </Button>
-            <Button variant="outline" size="sm" onClick={() => void listQuery.refetch()}>
-              <RefreshCw className="size-3.5" />
-              Refresh
-            </Button>
-          </>
-        }
+    <WorkspaceTableShell
+      meta={
+        <Badge variant="outline" className="font-mono text-[11px] tabular">
+          {totalCount} instances
+        </Badge>
+      }
+      actions={
+        <>
+          <Button variant="outline" size="sm" onClick={toggleListStats}>
+            <BarChart3 className="size-3.5" />
+            {showListStats ? 'Hide stats' : 'Show stats'}
+            {showListStats ? <ChevronUp className="size-3.5" /> : <ChevronDown className="size-3.5" />}
+          </Button>
+          <Button variant="outline" size="sm" onClick={copyDeepLink}>
+            <Copy className="size-3.5" />
+            Copy link
+          </Button>
+          <Button variant="outline" size="sm" onClick={() => void listQuery.refetch()}>
+            <RefreshCw className="size-3.5" />
+            Refresh
+          </Button>
+        </>
+      }
+      summary={
+        showListStats ? (
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+            <MetricCard
+              label="Active / Running (Page)"
+              value={String(executingCount)}
+              footnote="In-flight instances"
+              icon="CirclePlay"
+              tone="primary"
+            />
+            <MetricCard
+              label="Suspended (Page)"
+              value={String(suspendedCount)}
+              footnote="Waiting on bookmarks"
+              icon="Bookmark"
+              tone="warning"
+            />
+            <MetricCard
+              label="Faulted / Incidents"
+              value={String(faultedCount)}
+              footnote="Requires attention"
+              icon="TriangleAlert"
+              tone="warning"
+            />
+            <MetricCard
+              label="Finished (Page)"
+              value={String(finishedCount)}
+              footnote="Completed runs"
+              icon="CheckCircle2"
+              tone="success"
+            />
+          </div>
+        ) : null
+      }
+    >
+      <DataGrid
+        fillViewport
+        data={items}
+        columns={columns}
+        isLoading={listQuery.isLoading}
+        isError={listQuery.isError}
+        error={listQuery.error}
+        onRetry={() => void listQuery.refetch()}
+        getRowId={(row) => row.id ?? ''}
+        onRowClick={(row) => {
+          if (row.id) openInstanceDetail(row.id);
+        }}
+        search={{
+          value: keyword,
+          onChange: setKeyword,
+          filterLocally: false,
+          placeholder: 'Search instance ID, name or correlation ID...',
+        }}
+        filters={filters}
+        pagination={{
+          pageNumber,
+          pageSize,
+          totalCount,
+          totalPages,
+          onPageChange: setPageNumber,
+          onPageSizeChange: setPageSize,
+        }}
+        emptyIcon="CirclePlay"
+        emptyTitle="No workflow instances found"
+        emptyDescription="Execute or dispatch a published workflow definition to monitor live runs here."
       />
-
-      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
-        <MetricCard
-          label="Active / Running (Page)"
-          value={String(executingCount)}
-          footnote="In-flight instances"
-          icon="CirclePlay"
-          tone="primary"
-        />
-        <MetricCard
-          label="Suspended (Page)"
-          value={String(suspendedCount)}
-          footnote="Waiting on bookmarks"
-          icon="Bookmark"
-          tone="warning"
-        />
-        <MetricCard
-          label="Faulted / Incidents"
-          value={String(faultedCount)}
-          footnote="Requires attention"
-          icon="TriangleAlert"
-          tone="warning"
-        />
-        <MetricCard
-          label="Finished (Page)"
-          value={String(finishedCount)}
-          footnote="Completed runs"
-          icon="CheckCircle2"
-          tone="success"
-        />
-      </div>
-
-      <Panel
-        title="Workflow Instances"
-        description="Click any instance row to inspect its React Flow execution graph, per-node status, timing, journal, and variables."
-      >
-        <DataGrid
-          data={items}
-          columns={columns}
-          isLoading={listQuery.isLoading}
-          isError={listQuery.isError}
-          error={listQuery.error}
-          onRetry={() => void listQuery.refetch()}
-          floatingActions
-          getRowId={(row) => row.id ?? ''}
-          onRowClick={(row) => {
-            if (row.id) openInstanceDetail(row.id);
-          }}
-          search={{
-            value: keyword,
-            onChange: setKeyword,
-            filterLocally: false,
-            placeholder: 'Search instance ID, name or correlation ID...',
-          }}
-          filters={filters}
-          pagination={{
-            pageNumber,
-            pageSize,
-            totalCount,
-            totalPages,
-            onPageChange: setPageNumber,
-            onPageSizeChange: setPageSize,
-          }}
-          emptyIcon="CirclePlay"
-          emptyTitle="No workflow instances found"
-          emptyDescription="Execute or dispatch a published workflow definition to monitor live runs here."
-        />
-      </Panel>
 
       {/* Instance Execution Graph & Node Telemetry Drawer (?inspectId=) */}
       <Sheet
@@ -504,6 +508,6 @@ export default function WorkflowRunningPage(props: WorkspacePageProps) {
           if (deleteTarget?.id) deleteMut.mutate(deleteTarget.id);
         }}
       />
-    </PageShell>
+    </WorkspaceTableShell>
   );
 }

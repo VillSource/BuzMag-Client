@@ -23,9 +23,10 @@ interface WorkflowsModuleState {
   searchByFeature: Record<string, WorkspaceSearch>;
   lastFullPath: string | null;
 
-  // Studio layout preferences (persisted)
+  // Studio & list layout preferences (persisted)
   studioLeftPanelOpen: boolean;
   studioRightPanelOpen: boolean;
+  showListStats: boolean;
 
   syncRouteState: (payload: SyncWorkflowRoutePayload) => void;
   setFeaturePagination: (
@@ -36,6 +37,7 @@ interface WorkflowsModuleState {
   ) => void;
   toggleStudioLeftPanel: () => void;
   toggleStudioRightPanel: () => void;
+  toggleListStats: () => void;
   setStudioLeftPanelOpen: (open: boolean) => void;
   setStudioRightPanelOpen: (open: boolean) => void;
   reset: () => void;
@@ -61,6 +63,7 @@ export const useWorkflowsStore = create<WorkflowsModuleState>()(
       ...INITIAL_RAM_STATE,
       studioLeftPanelOpen: true,
       studioRightPanelOpen: true,
+      showListStats: true,
 
       syncRouteState: (payload) => {
         const state = get();
@@ -111,6 +114,8 @@ export const useWorkflowsStore = create<WorkflowsModuleState>()(
         set((state) => ({ studioLeftPanelOpen: !state.studioLeftPanelOpen })),
       toggleStudioRightPanel: () =>
         set((state) => ({ studioRightPanelOpen: !state.studioRightPanelOpen })),
+      toggleListStats: () =>
+        set((state) => ({ showListStats: !state.showListStats })),
       setStudioLeftPanelOpen: (open) => set({ studioLeftPanelOpen: open }),
       setStudioRightPanelOpen: (open) => set({ studioRightPanelOpen: open }),
 
@@ -123,6 +128,7 @@ export const useWorkflowsStore = create<WorkflowsModuleState>()(
       partialize: (state) => ({
         studioLeftPanelOpen: state.studioLeftPanelOpen,
         studioRightPanelOpen: state.studioRightPanelOpen,
+        showListStats: state.showListStats,
       }),
     },
   ),
