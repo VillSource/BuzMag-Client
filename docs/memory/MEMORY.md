@@ -32,13 +32,14 @@ BuzMag uses **Progressive Disclosure** so agents never suffer context rot or was
 
 ---
 
-## 2. Module & Feature Maturity Matrix (12 Modules)
+## 2. Module & Feature Maturity Matrix (13 Modules)
 
 All modules are declared dynamically via `/api/system/modules` (dev default: `src/core/api/fixtures.ts`). Unregistered menus automatically fall back to `ContractViewPage`.
 
 | Group | Module | Registered Pages | Data & State Backing | Widget (`module-widget-registry.tsx`) |
 | :--- | :--- | :--- | :--- | :--- |
 | `primary` | `dashboard` | `overview` (`dashboard-page.tsx`); `tasks`, `briefing` use ContractView | Shell contracts/fixtures | — |
+| `primary` | `chat` | **1 full 3-pane realtime page:** `workspace` (`chat-workspace-page.tsx`, `hideSecondaryNav: true`, Channels + DMs, cursor-paged timeline, threads, reactions, pins, search, read receipts, typing indicators, 3-step `Files` upload/download, Smart/Dumb containers) | Global SignalR (`/api/v1/realtime/hub`) + Presence (`/api/v1/realtime/presence`) + Core Identity (`identity` tag) + Kubb `chat` & `files` tags + `useChatStore` + IndexedDB drafts (`useChatDraft`) | — |
 | `primary` | `sales` | `pipeline` (`pipeline-page.tsx`); `quotes`, `accounts`, `contacts` use ContractView | Shell contracts/fixtures | `sales-pipeline-velocity` |
 | `primary` | `accounting` | `invoices` (`invoices-page.tsx`, demo IndexedDB draft dialog); `receipts`, `bills`, `payments`, `journal`, `accounts` use ContractView | Shell contracts/fixtures | `accounting-period-status` |
 | `primary` | `inventory` | `stock` (`stock-page.tsx`); `transfers`, `locations`, `capacity` use ContractView | Shell contracts/fixtures | `warehouse-capacity` |

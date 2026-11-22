@@ -102,7 +102,7 @@ export function SecondarySidebar() {
   const { module, menuId } = useActiveWorkspace();
   const [collapsedSections, setCollapsedSections] = useState<Record<string, boolean>>({});
 
-  if (!module) return null;
+  if (!module || module.hideSecondaryNav) return null;
 
   const visible = filterVisibleItems(module, ability, user);
   const itemCount = visible.sections.reduce((total, section) => total + section.items.length, 0);

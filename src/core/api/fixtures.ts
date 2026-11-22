@@ -77,13 +77,38 @@ const MODULE_BLUEPRINT: Record<string, LModule> = {
       },
     ],
   },
+  chat: {
+    id: 'chat',
+    code: 'chat',
+    title: { en: 'Chat', th: 'แชท' },
+    icon: 'MessageSquare',
+    defaultPath: '/chat/workspace',
+    shortcut: 'alt+2',
+    hideSecondaryNav: true,
+    requiredPermission: { action: 'read', subject: 'Chat' },
+    sections: [
+      {
+        id: 'messaging',
+        title: { en: 'Messaging', th: 'ข้อความ' },
+        items: [
+          {
+            id: 'workspace',
+            title: { en: 'Chat', th: 'แชท' },
+            path: '/chat/workspace',
+            icon: 'MessageSquare',
+            badgeKey: 'badge:chat',
+          },
+        ],
+      },
+    ],
+  },
   sales: {
     id: 'sales',
     code: 'sales',
     title: { en: 'Sales & CRM', th: 'ขายและลูกค้าสัมพันธ์' },
     icon: 'Handshake',
     defaultPath: '/sales/pipeline?tab=open',
-    shortcut: 'alt+2',
+    shortcut: 'alt+3',
     widget: { registryKey: 'sales-pipeline-velocity' },
     sections: [
       {
@@ -131,7 +156,7 @@ const MODULE_BLUEPRINT: Record<string, LModule> = {
     title: { en: 'Accounting', th: 'บัญชี' },
     icon: 'Calculator',
     defaultPath: '/accounting/invoices?tab=due',
-    shortcut: 'alt+3',
+    shortcut: 'alt+4',
     widget: { registryKey: 'accounting-period-status' },
     sections: [
       {
@@ -199,7 +224,7 @@ const MODULE_BLUEPRINT: Record<string, LModule> = {
     title: { en: 'Inventory', th: 'สินค้าคงคลัง' },
     icon: 'Boxes',
     defaultPath: '/inventory/stock',
-    shortcut: 'alt+4',
+    shortcut: 'alt+5',
     widget: { registryKey: 'warehouse-capacity' },
     sections: [
       {
@@ -246,7 +271,7 @@ const MODULE_BLUEPRINT: Record<string, LModule> = {
     title: { en: 'People', th: 'บุคลากร' },
     icon: 'Users',
     defaultPath: '/hrm/employees',
-    shortcut: 'alt+5',
+    shortcut: 'alt+6',
     widget: { registryKey: 'hrm-pending-leaves' },
     sections: [
       {
@@ -307,7 +332,7 @@ const MODULE_BLUEPRINT: Record<string, LModule> = {
     title: { en: 'Procurement', th: 'จัดซื้อ' },
     icon: 'ShoppingCart',
     defaultPath: '/procurement/orders',
-    shortcut: 'alt+6',
+    shortcut: 'alt+7',
     sections: [
       {
         id: 'purchasing',
@@ -337,7 +362,7 @@ const MODULE_BLUEPRINT: Record<string, LModule> = {
     title: { en: 'Analytics', th: 'วิเคราะห์' },
     icon: 'BarChart3',
     defaultPath: '/analytics/revenue',
-    shortcut: 'alt+7',
+    shortcut: 'alt+8',
     sections: [
       {
         id: 'insights',
@@ -373,7 +398,7 @@ const MODULE_BLUEPRINT: Record<string, LModule> = {
     title: { en: 'Reports', th: 'รายงาน' },
     icon: 'FileText',
     defaultPath: '/reports/finance',
-    shortcut: 'alt+8',
+    shortcut: 'alt+9',
     sections: [
       {
         id: 'library',
@@ -634,7 +659,7 @@ const MODULE_BLUEPRINT: Record<string, LModule> = {
 };
 
 const MODULE_GROUPS: Record<keyof SystemModulesResponse, string[]> = {
-  primary: ['dashboard', 'sales', 'accounting', 'inventory', 'hrm'],
+  primary: ['dashboard', 'chat', 'sales', 'accounting', 'inventory', 'hrm'],
   pinned: ['organization', 'procurement', 'analytics', 'reports', 'workflows'],
   more: ['settings', 'admin'],
 };
@@ -673,6 +698,7 @@ function localizeModule(module: LModule, language: AppLanguage): ModuleDefinitio
     icon: module.icon,
     defaultPath: module.defaultPath,
     shortcut: module.shortcut,
+    hideSecondaryNav: module.hideSecondaryNav,
     requiredPermission: module.requiredPermission,
     featureFlag: module.featureFlag,
     widget: module.widget,
@@ -778,9 +804,14 @@ export const ROLE_PERMISSIONS: Record<DemoRole, PermissionRule[]> = {
     { action: 'approve', subject: 'Leave' },
     { action: 'export', subject: 'Report' },
     { action: 'execute', subject: 'Workflow' },
+    { action: 'create', subject: 'Chat' },
+    { action: 'update', subject: 'Chat' },
+    { action: 'delete', subject: 'Chat' },
   ],
   viewer: [
     { action: 'read', subject: 'Dashboard' },
+    { action: 'read', subject: 'Chat' },
+    { action: 'create', subject: 'Chat' },
     { action: 'read', subject: 'Invoice' },
     { action: 'read', subject: 'Stock' },
     { action: 'read', subject: 'Employee' },
@@ -871,6 +902,7 @@ export function buildMockProfile(input: ProfileBuildInput): UserProfile {
  * ------------------------------------------------------------------ */
 
 export const INITIAL_BADGES: Record<string, number> = {
+  'badge:chat': 3,
   'badge:invoices': 3,
   'badge:leave': 2,
   'badge:orders': 1,

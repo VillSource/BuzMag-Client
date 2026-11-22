@@ -16,7 +16,7 @@ export function MobileSectionTabs() {
   const user = useShellConfigStore((state) => state.user);
   const ability = useAppAbility();
 
-  if (!module || !section) return null;
+  if (!module || !section || module.hideSecondaryNav) return null;
 
   const filtered = filterVisibleItems(module, ability, user);
   const activeSection = filtered.sections.find((entry) => entry.id === section.id) ?? section;

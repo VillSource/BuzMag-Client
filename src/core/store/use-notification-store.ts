@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import type { BadgeMap, NotificationItem } from '@/core/api/contracts';
 import { INITIAL_BADGES } from '@/core/api/fixtures';
+import { useMockDomainApis } from '@/core/utils/env';
 
 interface NotificationState {
   items: NotificationItem[];
@@ -15,7 +16,10 @@ interface NotificationState {
 
 export const useNotificationStore = create<NotificationState>()((set) => ({
   items: [],
-  badges: { ...INITIAL_BADGES },
+  badges: {
+    ...INITIAL_BADGES,
+    'badge:chat': useMockDomainApis() ? (INITIAL_BADGES['badge:chat'] ?? 0) : 0,
+  },
   hydrated: false,
 
   hydrate: (items) => set({ items, hydrated: true }),

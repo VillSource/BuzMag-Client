@@ -129,4 +129,13 @@ Immutable log of structural choices in BuzMag. Consult this before proposing alt
   - `OrgChartInspectSheet` becomes a thin dual-mode dispatcher mounting `OuInspectSheet` and `PositionInspectSheet` with mutually exclusive `inspectRefId` to preserve close animations while keeping inactive queries disabled.
 - **Consequences:** Every Organization record type has one canonical inspect UI shared by both the Org Chart and directory pages, reducing duplication and ensuring feature parity (skeletons, safe word breaking, rich reporting chain, dotted-line visibility, and inline actions).
 
+### ADR-019: Global Realtime Activity (`/api/v1/realtime/hub`), Core Identity Directory & Smart/Dumb Chat Module
+- **Context:** BuzMag needed a first-class realtime Chat module (`primary` #2) sharing a single app-wide SignalR hub (`/api/v1/realtime/hub`), online presence snapshots (`/api/v1/realtime/presence`), Identity user resolution (`Identity` tag), and private file attachments (`Files` tag) without coupling modules or leaking multi-tenant caches.
+- **Decision:**
+  - **Core Global Realtime (`src/core/realtime/`):** Mount `useRealtimeActivity()` once in `ShellRuntime` to manage one `HubConnection` at `/api/v1/realtime/hub` (or an in-process mock event bus only when `useMockDomainApis()` is true: `VITE_USE_MOCK_API=true && VITE_AUTH_MODE=mock`), track reference-counted channel joins (`RealtimeHubManager`), batch presence queries (`usePresenceLookup` -> `GET /api/v1/realtime/presence`), and store connection + presence in RAM-only `useRealtimeStore`.
+  - **Core Identity Directory (`src/core/identity/`):** Seed active users via `searchUsers`/`listUsers` with on-demand `getUser` fallback (`useResolveUsers`, `useIdentityUserSearch`), and hydrate the shell user's real backend UUID/name/avatar from `GET /api/v1/identity/profile` (`getCurrentUserProfile`) + OIDC `sub` whenever OIDC is active.
+  - **Shell `hideSecondaryNav`:** Add `ModuleDefinition.hideSecondaryNav?: boolean` so Chat hides the shell's desktop `SecondarySidebar`, expand button, and `MobileSectionTabs` while preserving the user's persisted `isSidebarCollapsed` preference for other modules.
+  - **Smart/Dumb Chat (`src/modules/chat/`):** Separate `hooks/` + `containers/` (Smart wiring) from pure presentational `components/` (Dumb JSX) and normalize all untyped `unknown` Chat/Files/Presence responses in `adapters/`.
+- **Consequences:** Navigating across BuzMag keeps one persistent SignalR connection (updating `badge:chat` globally), Chat components stay small and testable, and all real-time/user/presence primitives are reusable across future modules.
+
 

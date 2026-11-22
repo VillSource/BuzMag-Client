@@ -45,7 +45,7 @@ export type Options<
   headers?: Record<string, string>;
 };
 
-type SuccessStatus = 200 | 201 | 202 | 203 | 204 | 206;
+type SuccessStatus = 200 | 201 | 202 | 203 | 204 | 206 | '200' | '201' | '202' | '203' | '204' | '206';
 
 type ExtractSuccessData<TResponses> = {
   [K in keyof TResponses]: K extends SuccessStatus ? TResponses[K] : never;

@@ -25,3 +25,11 @@ export const isOidcConfigured = (): boolean =>
   RUNTIME_CONFIG.authMode === 'oidc' &&
   RUNTIME_CONFIG.oidc.authority.length > 0 &&
   RUNTIME_CONFIG.oidc.clientId.length > 0;
+
+/**
+ * Domain APIs (Chat, Files, Realtime, Presence, Identity) connect to the real
+ * backend whenever OIDC is configured or `VITE_USE_MOCK_API=false`, while
+ * pure mock mode (`VITE_AUTH_MODE=mock` + `VITE_USE_MOCK_API=true`) stays offline-capable.
+ */
+export const useMockDomainApis = (): boolean =>
+  RUNTIME_CONFIG.useMockApi && !isOidcConfigured();

@@ -30,6 +30,9 @@ export interface WorkspaceSearch {
   jobGradeRefId?: string;
   module?: string;
   action?: string;
+  channelId?: string;
+  threadId?: string;
+  panel?: string;
 }
 
 const SEARCH_KEYS = [
@@ -53,6 +56,9 @@ const SEARCH_KEYS = [
   'jobGradeRefId',
   'module',
   'action',
+  'channelId',
+  'threadId',
+  'panel',
 ] as const;
 
 export function normalizeWorkspaceSearch(input: Record<string, unknown>): WorkspaceSearch {

@@ -108,6 +108,7 @@ export interface ModuleDefinition {
   icon: string;
   defaultPath: string;
   shortcut?: string;
+  hideSecondaryNav?: boolean;
   requiredPermission?: RequiredPermission;
   featureFlag?: string;
   widget?: ModuleWidgetDefinition;

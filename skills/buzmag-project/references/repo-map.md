@@ -62,11 +62,14 @@ Purpose: locate the exact file immediately without crawling folders.
 | `use-navigation-memory-store.ts` | active module, latest mobile module, sidebar collapse, `moduleMemoryMap`, recents | `isSidebarCollapsed` only (map is RAM-only) |
 | `use-notification-store.ts` | notifications, badges | RAM |
 | `use-ui-store.ts` | command palette, notification drawer, mobile More sheet, shortcuts modal | RAM |
+| `realtime/use-realtime-store.ts` | global SignalR `/api/v1/realtime/hub` connection state + `presenceByUserId` | RAM |
 
 ### Shell Components, UI Kit, Guards, Hooks, Registries & Utils
 
 | Path | Responsibility |
 | :--- | :--- |
+| `realtime/` | `realtime-contracts.ts` (confirmed `Chat*` events), `realtime-hub.ts` (singleton SignalR hub), `presence-adapter.ts`, `use-realtime-activity.ts` (`useRealtimeActivity`, `useRealtimeEvent`, `usePresenceLookup`) |
+| `identity/` | `identity.types.ts`, `identity-mock.ts`, `use-identity-directory.ts` (`useIdentityDirectoryQuery`, `useResolveUsers`, `useIdentityUserSearch`) |
 | `components/shell/app-shell.tsx` | 7-zone adaptive shell composition, skip link, fetch indicator, `ContentBoundary` |
 | `components/shell/desktop/{mini-rail,secondary-sidebar,top-bar}.tsx` | Desktop rail, collapsible sidebar + widget slot, breadcrumb + Cmd-K bar |
 | `components/shell/mobile/{mobile-top-bar,mobile-section-tabs,mobile-floating-dock,mobile-more-sheet}.tsx` | Mobile header, scrollable tabs, 5-slot shadcn floating dock, searchable All-modules + Widget sheet |
@@ -92,6 +95,7 @@ Purpose: locate the exact file immediately without crawling folders.
 | Module | Files | Registry Keys |
 | :--- | :--- | :--- |
 | `dashboard` | `pages/dashboard-page.tsx` | `dashboard:overview` |
+| `chat` | `types/chat.types.ts`, `adapters/chat-adapter.ts`, `api/{chat-service,chat-file-service,chat-mock-store}.ts`, `stores/use-chat-store.ts`, `utils/{chat-cache-helpers,chat-view-models}.ts`, `hooks/{use-chat-scope,use-chat-queries,use-chat-mutations,use-chat-realtime-bridge,use-chat-draft,use-chat-attachments}.ts`, `containers/{chat-workspace,chat-nav,chat-conversation,chat-thread,chat-info,chat-pins,chat-search,chat-dialogs,chat-attachment}-container.tsx`, `components/{chat-nav-view,chat-channel-row,chat-header-view,chat-message-list-view,chat-message-item-view,chat-composer-view,chat-attachment-chip,chat-reaction-bar,chat-read-receipts,chat-thread-panel-view,chat-info-panel-view,chat-pins-panel-view,chat-search-panel-view,chat-empty-state}.tsx`, `components/dialogs/{create-channel,discover-channels,user-picker,attachment-preview,confirm-chat}-dialog.tsx`, `pages/chat-workspace-page.tsx` | `chat:workspace` |
 | `sales` | `pages/pipeline-page.tsx`, `widgets/pipeline-velocity-widget.tsx` | `sales:pipeline` / `sales-pipeline-velocity` |
 | `accounting` | `pages/invoices-page.tsx`, `widgets/accounting-period-widget.tsx` | `accounting:invoices` / `accounting-period-status` |
 | `inventory` | `pages/stock-page.tsx`, `widgets/warehouse-capacity-widget.tsx` | `inventory:stock` / `warehouse-capacity` |

@@ -28,7 +28,7 @@ export function DesktopTopBar() {
   return (
     <header className="hidden h-14 shrink-0 items-center gap-3 border-b border-border bg-card/85 px-3 backdrop-blur lg:flex">
       <div className="flex min-w-0 items-center gap-1.5">
-        {isSidebarCollapsed ? (
+        {isSidebarCollapsed && !module?.hideSecondaryNav ? (
           <Tooltip>
             <TooltipTrigger asChild>
               <Button variant="ghost" size="icon-sm" onClick={toggleSidebar} aria-label={t('shell.expand')}>

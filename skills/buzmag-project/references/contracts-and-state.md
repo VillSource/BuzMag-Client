@@ -79,6 +79,9 @@ export interface WorkspaceSearch {
   jobGradeRefId?: string;
   module?: string;
   action?: string;
+  channelId?: string;
+  threadId?: string;
+  panel?: string;
 }
 ```
 
@@ -98,6 +101,8 @@ export interface WorkspaceSearch {
 | `useNavigationMemoryStore` | `activeModuleId`, `latestMobileModuleId`, `isSidebarCollapsed`, `moduleMemoryMap`, `recentModuleIds` | `isSidebarCollapsed` only; map is RAM-only |
 | `useNotificationStore` | notification list, unread counters, `badges` | RAM |
 | `useUiStore` | command palette, notification drawer, mobile More sheet, shortcuts dialog | RAM |
+| `useRealtimeStore` | global SignalR hub `connectionState`, `presenceByUserId` | RAM |
+| `useChatStore` | `typingByChannel`, `readReceiptsByChannel`, `editingMessageId`, `mobileView`, section/archived prefs | `buzmag.chat.prefs` (prefs only) |
 | `useOrganizationStore` | `activeScopeKey`, active section/feature, `featureBySection`, `searchByFeature`, `paginationByFeature` (`{ pageNumber, pageSize }`) | RAM |
 
 Never write auth tokens or tenant business data directly to `localStorage`.

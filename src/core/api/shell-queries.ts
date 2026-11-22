@@ -7,8 +7,9 @@ import type {
   TenantConfig,
   UserProfile,
 } from '@/core/api/contracts';
-import { httpClient } from '@/core/utils/http-client';
-import { RUNTIME_CONFIG } from '@/core/utils/env';
+import { getCurrentUserProfile } from '@/core/api/generated/clients/identity/getCurrentUserProfile';
+import { httpClient, readOidcUserSnapshot } from '@/core/utils/http-client';
+import { isOidcConfigured, RUNTIME_CONFIG } from '@/core/utils/env';
 import {
   mockFetchNotifications,
   mockFetchSystemModules,
@@ -39,12 +40,42 @@ export const shellQueryKeys = {
 
 async function loadProfile(ctx: ShellQueryContext): Promise<UserProfile> {
   if (RUNTIME_CONFIG.useMockApi) {
-    return mockFetchUserProfile({
+    const mock = await mockFetchUserProfile({
       tenantId: ctx.tenantId,
       language: ctx.language,
       role: ctx.role,
       impersonatedUserId: ctx.impersonatedUserId,
     });
+    if (isOidcConfigured() && !ctx.impersonatedUserId) {
+      const snap = readOidcUserSnapshot();
+      try {
+        const { data: realUser } = await getCurrentUserProfile();
+        if (realUser?.id) {
+          const fullName = [realUser.firstName, realUser.lastName]
+            .filter(Boolean)
+            .join(' ')
+            .trim();
+          return {
+            ...mock,
+            id: realUser.id,
+            name: fullName || realUser.userName || realUser.email || snap.name || mock.name,
+            email: realUser.email || snap.email || mock.email,
+            avatarUrl: realUser.imageUrl ?? mock.avatarUrl,
+          };
+        }
+      } catch {
+        // Fall through to OIDC claims
+      }
+      if (snap.subject) {
+        return {
+          ...mock,
+          id: snap.subject,
+          name: snap.name || snap.email || mock.name,
+          email: snap.email || mock.email,
+        };
+      }
+    }
+    return mock;
   }
   const { data } = await httpClient.get<UserProfile>('/api/user/profile');
   return data;

@@ -15,19 +15,41 @@ export const httpClient = axios.create({
   headers: { Accept: 'application/json' },
 });
 
-function readAccessToken(): string | null {
-  if (typeof window === 'undefined') return null;
+export interface OidcUserSnapshot {
+  accessToken: string | null;
+  subject: string | null;
+  name: string | null;
+  email: string | null;
+}
+
+export function readOidcUserSnapshot(): OidcUserSnapshot {
+  if (typeof window === 'undefined') {
+    return { accessToken: null, subject: null, name: null, email: null };
+  }
   const { authority, clientId } = RUNTIME_CONFIG.oidc;
-  if (!authority || !clientId) return null;
+  if (!authority || !clientId) {
+    return { accessToken: null, subject: null, name: null, email: null };
+  }
   try {
     const storageKey = 'oidc.user:' + authority + ':' + clientId;
     const raw = window.sessionStorage.getItem(storageKey);
-    if (!raw) return null;
+    if (!raw) {
+      return { accessToken: null, subject: null, name: null, email: null };
+    }
     const user = User.fromStorageString(raw);
-    return user?.access_token ?? null;
+    return {
+      accessToken: user?.access_token ?? null,
+      subject: user?.profile?.sub ?? null,
+      name: typeof user?.profile?.name === 'string' ? user.profile.name : null,
+      email: typeof user?.profile?.email === 'string' ? user.profile.email : null,
+    };
   } catch {
-    return null;
+    return { accessToken: null, subject: null, name: null, email: null };
   }
+}
+
+export function readAccessToken(): string | null {
+  return readOidcUserSnapshot().accessToken;
 }
 
 httpClient.interceptors.request.use((config) => {

@@ -20,6 +20,7 @@ type LazyWorkspacePage = LazyExoticComponent<WorkspacePage>;
  */
 const PAGE_REGISTRY: Record<string, LazyWorkspacePage> = {
   'dashboard:overview': lazy(() => import('@/modules/dashboard/pages/dashboard-page')),
+  'chat:workspace': lazy(() => import('@/modules/chat/pages/chat-workspace-page')),
   'sales:pipeline': lazy(() => import('@/modules/sales/pages/pipeline-page')),
   'accounting:invoices': lazy(() => import('@/modules/accounting/pages/invoices-page')),
   'inventory:stock': lazy(() => import('@/modules/inventory/pages/stock-page')),
