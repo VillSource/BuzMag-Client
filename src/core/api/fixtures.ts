@@ -496,26 +496,18 @@ const MODULE_BLUEPRINT: Record<string, LModule> = {
             description:
               'Interactive React Flow chart of organization units, position trees, dotted lines, and staffing.',
           },
+        ],
+      },
+      {
+        id: 'structure',
+        title: { en: "Structure", th: 'โครงสร้าง' },
+        items: [
           {
             id: 'legal-entities',
             title: { en: 'Legal Entities', th: 'นิติบุคคล' },
             path: '/organization/legal-entities',
             icon: 'Building2',
             description: 'Manage tenant legal entities, profiles, and tax branches.',
-          },
-          {
-            id: 'cost-centers',
-            title: { en: 'Cost Centers', th: 'ศูนย์ต้นทุน' },
-            path: '/organization/cost-centers',
-            icon: 'Landmark',
-            description: 'Manage cost centers grouped by legal entity and function type.',
-          },
-          {
-            id: 'jobs',
-            title: { en: 'Jobs', th: 'ตำแหน่งงาน' },
-            path: '/organization/jobs',
-            icon: 'Briefcase',
-            description: 'Manage tenant jobs linked to job families and default grades.',
           },
           {
             id: 'organization-units',
@@ -525,17 +517,17 @@ const MODULE_BLUEPRINT: Record<string, LModule> = {
             description: 'Manage organization hierarchy, managers, and default cost centers.',
           },
           {
-            id: 'positions',
-            title: { en: 'Positions', th: 'ตำแหน่ง' },
-            path: '/organization/positions',
-            icon: 'UserCheck',
-            description: 'Manage positions, reporting lines, and headcount.',
-          },
-        ],
+            id: 'cost-centers',
+            title: { en: 'Cost Centers', th: 'ศูนย์ต้นทุน' },
+            path: '/organization/cost-centers',
+            icon: 'Landmark',
+            description: 'Manage cost centers grouped by legal entity and function type.',
+          }
+        ]
       },
       {
-        id: 'delegations-rule',
-        title: { en: 'Delegations Rule', th: 'กฎการมอบอำนาจ' },
+        id: 'jobs-positions',
+        title: { en: 'Jobs & Positions', th: 'งาน & ตำแหน่ง' },
         items: [
           {
             id: 'position-delegations',
@@ -544,11 +536,25 @@ const MODULE_BLUEPRINT: Record<string, LModule> = {
             icon: 'ArrowLeftRight',
             description: 'Manage approval and authority delegations between positions.',
           },
+          {
+            id: 'jobs',
+            title: { en: 'Jobs', th: 'ตำแหน่งงาน' },
+            path: '/organization/jobs',
+            icon: 'Briefcase',
+            description: 'Manage tenant jobs linked to job families and default grades.',
+          },
+          {
+            id: 'positions',
+            title: { en: 'Positions', th: 'ตำแหน่ง' },
+            path: '/organization/positions',
+            icon: 'UserCheck',
+            description: 'Manage positions, reporting lines, and headcount.',
+          }
         ],
       },
       {
-        id: 'definition',
-        title: { en: 'Definition', th: 'การกำหนดค่า' },
+        id: 'configuration',
+        title: { en: 'Configuration', th: 'การกำหนดค่า' },
         items: [
           {
             id: 'unit-types',
