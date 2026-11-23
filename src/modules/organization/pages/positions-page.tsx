@@ -4,11 +4,6 @@ import { Can } from '@casl/react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { type ColumnDef, type GroupingState } from '@tanstack/react-table';
 import { Plus } from 'lucide-react';
-import { searchCostCentersQueryOptions } from '@/core/api/generated/hooks/costCenters/useSearchCostCenters';
-import { getJobGradeLookupsQueryOptions } from '@/core/api/generated/hooks/jobGrades/useGetJobGradeLookups';
-import { getJobLookupsQueryOptions } from '@/core/api/generated/hooks/jobs/useGetJobLookups';
-import { searchLegalEntitiesQueryOptions } from '@/core/api/generated/hooks/legalEntities/useSearchLegalEntities';
-import { searchOrganizationUnitsQueryOptions } from '@/core/api/generated/hooks/organizationUnits/useSearchOrganizationUnits';
 import { activatePositionMutationOptions } from '@/core/api/generated/hooks/positions/useActivatePosition';
 import { createPositionMutationOptions } from '@/core/api/generated/hooks/positions/useCreatePosition';
 import { deactivatePositionMutationOptions } from '@/core/api/generated/hooks/positions/useDeactivatePosition';
@@ -21,6 +16,18 @@ import type { PositionDetailResponse } from '@/core/api/generated/types/Position
 import type { PositionSummaryResponse } from '@/core/api/generated/types/PositionSummaryResponse';
 import { createPositionBodySchema } from '@/core/api/generated/zod/positions/createPositionSchema';
 import { updatePositionBodySchema } from '@/core/api/generated/zod/positions/updatePositionSchema';
+import {
+  CostCenterSelect,
+  JobGradeSelect,
+  JobSelect,
+  LegalEntitySelect,
+  LookupSelect,
+  OrgUnitSelect,
+  useJobGradeLookupOptions,
+  useJobLookupOptions,
+  useLegalEntityLookupOptions,
+  useOrgUnitLookupOptions,
+} from '@/core/components/lookups';
 import { Badge } from '@/core/components/ui/badge';
 import { Button } from '@/core/components/ui/button';
 import { WorkspaceTableShell } from '@/core/components/ui/page-kit';
@@ -162,9 +169,7 @@ export default function PositionsPage({ module, menu, sectionId, search }: Works
   > | null>(null);
   const linkPrefillRef = useRef<{ legalEntityRefId?: string; orgUnitRefId?: string } | null>(null);
 
-  const jobsQuery = useQuery(
-    scopedQueryOptions(scope, getJobLookupsQueryOptions({ query: { ActiveOnly: false } })),
-  );
+  const jobsQuery = useJobLookupOptions({ activeOnly: false });
 
   // Deep-link from Organization Units -> Create Position in same Legal Entity & OU
   const handleActionCreate = useCallback(
@@ -179,10 +184,10 @@ export default function PositionsPage({ module, menu, sectionId, search }: Works
         ...INITIAL_FORM,
         legalEntityRefId: search.legalEntityRefId ?? '',
         orgUnitRefId: search.orgUnitRefId ?? '',
-        jobRefId: jobsQuery.data?.[0]?.refId ?? '',
+        jobRefId: jobsQuery.items[0]?.refId ?? '',
       });
     },
-    [search.legalEntityRefId, search.orgUnitRefId, jobsQuery.data],
+    [search.legalEntityRefId, search.orgUnitRefId, jobsQuery.items],
   );
 
   const dialog = useOrgFormDialog({
@@ -239,41 +244,14 @@ export default function PositionsPage({ module, menu, sectionId, search }: Works
     enabled: Boolean(form.orgUnitRefId && dialog.dialogOpen),
   });
 
-  const legalEntitiesQuery = useQuery(
-    scopedQueryOptions(scope, searchLegalEntitiesQueryOptions({ query: { PageSize: 100 } })),
-  );
+  const legalEntitiesQuery = useLegalEntityLookupOptions();
 
-  const orgUnitsQuery = useQuery(
-    scopedQueryOptions(
-      scope,
-      searchOrganizationUnitsQueryOptions({
-        query: {
-          PageSize: 100,
-          LegalEntityRefId:
-            (dialog.dialogOpen ? form.legalEntityRefId : legalEntityFilter) || undefined,
-          RootOnly: false,
-          VacantManagerOnly: false,
-        },
-      }),
-    ),
-  );
-
-  const gradesQuery = useQuery(
-    scopedQueryOptions(scope, getJobGradeLookupsQueryOptions({ query: { activeOnly: false } })),
-  );
-
-  const costCentersQuery = useQuery({
-    ...scopedQueryOptions(
-      scope,
-      searchCostCentersQueryOptions({
-        query: {
-          PageSize: 100,
-          LegalEntityRefId: form.legalEntityRefId || undefined,
-        },
-      }),
-    ),
-    enabled: Boolean(form.legalEntityRefId && dialog.dialogOpen),
+  const orgUnitsQuery = useOrgUnitLookupOptions({
+    legalEntityRefId:
+      (dialog.dialogOpen ? form.legalEntityRefId : legalEntityFilter) || undefined,
   });
+
+  const gradesQuery = useJobGradeLookupOptions({ activeOnly: false });
 
   const serverEditValues = useMemo<PositionFormState | null>(() => {
     const detail = editDetailQuery.data;
@@ -365,7 +343,7 @@ export default function PositionsPage({ module, menu, sectionId, search }: Works
     });
   }, [form.orgUnitRefId, sameOuPositionsQuery.data?.items, blockedReportingIds]);
 
-  const orgUnits = orgUnitsQuery.data?.items ?? [];
+  const orgUnits = orgUnitsQuery.items;
   const orgUnitNameMap = useMemo(() => {
     const map = new Map<string, string>();
     for (const ou of orgUnits) {
@@ -379,8 +357,8 @@ export default function PositionsPage({ module, menu, sectionId, search }: Works
       openEdit(item.refId, {
         legalEntityRefId: item.legalEntityRefId,
         orgUnitRefId: item.orgUnitRefId ?? '',
-        jobRefId: jobsQuery.data?.find((j) => j.code === item.jobCode)?.refId ?? '',
-        jobGradeRefId: gradesQuery.data?.find((g) => g.code === item.jobGradeCode)?.refId ?? '',
+        jobRefId: jobsQuery.items.find((j) => j.code === item.jobCode)?.refId ?? '',
+        jobGradeRefId: gradesQuery.items.find((g) => g.code === item.jobGradeCode)?.refId ?? '',
         costCenterRefId: '',
         reportsToRefId: item.reportsToRefId ?? '',
         code: item.code,
@@ -392,7 +370,7 @@ export default function PositionsPage({ module, menu, sectionId, search }: Works
         description: '',
       });
     },
-    [openEdit, jobsQuery.data, gradesQuery.data],
+    [openEdit, jobsQuery.items, gradesQuery.items],
   );
 
   const handleSubmit = (event: React.FormEvent) => {
@@ -513,7 +491,7 @@ export default function PositionsPage({ module, menu, sectionId, search }: Works
     [activatePosition, deactivatePosition, handleOpenEdit, orgUnitNameMap],
   );
 
-  const legalEntities = legalEntitiesQuery.data?.items;
+  const legalEntities = legalEntitiesQuery.items;
 
   const tableFilters = useMemo<DataGridFilter[]>(
     () => [
@@ -657,46 +635,34 @@ export default function PositionsPage({ module, menu, sectionId, search }: Works
       >
         <div className="grid gap-3 sm:grid-cols-2">
           <FormField label="Legal Entity" required error={dialog.errors.legalEntityRefId}>
-            <Select
+            <LegalEntitySelect
               value={form.legalEntityRefId}
               disabled={isEditing}
-              onChange={(e) =>
+              onValueChange={(val) =>
                 dialog.setForm((f) => ({
                   ...f,
-                  legalEntityRefId: e.target.value,
+                  legalEntityRefId: val,
                   orgUnitRefId: '',
                   costCenterRefId: '',
                   reportsToRefId: '',
                 }))
               }
-            >
-              <option value="">Select legal entity…</option>
-              {(legalEntities ?? []).map((le) => (
-                <option key={le.refId} value={le.refId}>
-                  {le.code} · {le.legalName}
-                </option>
-              ))}
-            </Select>
+            />
           </FormField>
 
           <FormField label="Organization Unit" required error={dialog.errors.orgUnitRefId}>
-            <Select
+            <OrgUnitSelect
               value={form.orgUnitRefId}
-              onChange={(e) =>
+              legalEntityRefId={form.legalEntityRefId || undefined}
+              emptyLabel="Select OU…"
+              onValueChange={(val) =>
                 dialog.setForm((f) => ({
                   ...f,
-                  orgUnitRefId: e.target.value,
+                  orgUnitRefId: val,
                   reportsToRefId: '',
                 }))
               }
-            >
-              <option value="">Select OU…</option>
-              {orgUnits.map((ou) => (
-                <option key={ou.refId} value={ou.refId}>
-                  {ou.code} · {ou.name}
-                </option>
-              ))}
-            </Select>
+            />
           </FormField>
         </div>
 
@@ -739,27 +705,20 @@ export default function PositionsPage({ module, menu, sectionId, search }: Works
 
         <div className="grid gap-3 sm:grid-cols-2">
           <FormField label="Job" required error={dialog.errors.jobRefId}>
-            <Select value={form.jobRefId} onChange={(e) => setField('jobRefId', e.target.value)}>
-              <option value="">Select job…</option>
-              {(jobsQuery.data ?? []).map((j) => (
-                <option key={j.refId} value={j.refId}>
-                  {j.code} · {j.name}
-                </option>
-              ))}
-            </Select>
+            <JobSelect
+              value={form.jobRefId}
+              activeOnly={false}
+              emptyLabel="Select job…"
+              onValueChange={(val) => setField('jobRefId', val)}
+            />
           </FormField>
           <FormField label="Job Grade" required={isEditing} error={dialog.errors.jobGradeRefId}>
-            <Select
+            <JobGradeSelect
               value={form.jobGradeRefId}
-              onChange={(e) => setField('jobGradeRefId', e.target.value)}
-            >
-              <option value="">Use job default</option>
-              {(gradesQuery.data ?? []).map((g) => (
-                <option key={g.refId} value={g.refId}>
-                  {g.code} · {g.name}
-                </option>
-              ))}
-            </Select>
+              activeOnly={false}
+              emptyLabel="Use job default"
+              onValueChange={(val) => setField('jobGradeRefId', val)}
+            />
           </FormField>
         </div>
 
@@ -769,32 +728,27 @@ export default function PositionsPage({ module, menu, sectionId, search }: Works
             error={dialog.errors.reportsToRefId}
             hint="Only non-circular positions in the same OU."
           >
-            <Select
+            <LookupSelect
               value={form.reportsToRefId}
               disabled={!form.orgUnitRefId}
-              onChange={(e) => setField('reportsToRefId', e.target.value)}
-            >
-              <option value="">None (Top-level)</option>
-              {validReportsToOptions.map((pos) => (
-                <option key={pos.refId} value={pos.refId}>
-                  {pos.code} · {pos.title}
-                </option>
-              ))}
-            </Select>
+              isLoading={sameOuPositionsQuery.isLoading}
+              emptyLabel="None (Top-level)"
+              options={validReportsToOptions.map((pos) => ({
+                value: pos.refId,
+                label: `${pos.code} · ${pos.title}`,
+              }))}
+              onValueChange={(val) => setField('reportsToRefId', val)}
+            />
           </FormField>
           <FormField label="Cost Center" error={dialog.errors.costCenterRefId}>
-            <Select
+            <CostCenterSelect
               value={form.costCenterRefId}
+              legalEntityRefId={form.legalEntityRefId || undefined}
+              enabled={Boolean(form.legalEntityRefId && dialog.dialogOpen)}
               disabled={!form.legalEntityRefId}
-              onChange={(e) => setField('costCenterRefId', e.target.value)}
-            >
-              <option value="">Inherit from OU</option>
-              {(costCentersQuery.data?.items ?? []).map((cc) => (
-                <option key={cc.refId} value={cc.refId}>
-                  {cc.code} · {cc.name}
-                </option>
-              ))}
-            </Select>
+              emptyLabel="Inherit from OU"
+              onValueChange={(val) => setField('costCenterRefId', val)}
+            />
           </FormField>
         </div>
 

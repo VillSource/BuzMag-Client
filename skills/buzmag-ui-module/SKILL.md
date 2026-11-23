@@ -65,6 +65,6 @@ Use `useOrgAutoDraft` (`src/modules/organization/hooks/use-org-draft-form.ts`) w
 
 - **Design tokens (`src/index.css`):** Use semantic tokens (`bg-card`, `text-foreground`, `text-muted-foreground`, `border-border`, `bg-primary`, `--radius`) and `tabular` classes. Never hardcode tenant hex colors in JSX.
 - **Density scaling:** Root font size & `--radius` scale via `applyThemeAndDensityToDOM` (`comfortable` 16px, `normal` 14px, `compact` 12px). Use `rem`-based Tailwind classes so everything scales automatically.
-- **UI Primitives:** Check `src/core/components/ui/` first; when adding new shadcn/ui primitives or blocks, check the connected `shadcn` and `reui` MCP servers and adapt to semantic tokens.
+- **UI Primitives & Wrapper Rule:** Always use `shadcn/ui` primitives (`src/core/components/ui/*`). When custom behavior, data fetching, or domain styling is needed, **wrap** the primitive in a reusable wrapper (e.g., `src/core/components/lookups/` or a feature component) rather than editing `src/core/components/ui/*` directly so `shadcn/ui` stays cleanly updatable. When adding new shadcn/ui primitives or blocks, check the connected `shadcn` and `reui` MCP servers and adapt to semantic tokens.
 - **Access & boundaries:** Rely on `WorkspaceRoute`'s `AccessGuard` for page access; use `<Can>` from `@casl/react` for inline buttons. Never remove `ContentBoundary` / `WidgetBoundary`.
 - **Responsive check:** Verify both desktop (`1440x980`, `hidden lg:flex`) and mobile (`390x844`, `lg:hidden`) render with zero horizontal overflow or console errors.

@@ -3,8 +3,6 @@ import { Can } from '@casl/react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { type ColumnDef } from '@tanstack/react-table';
 import { Plus } from 'lucide-react';
-import { getJobFamilyLookupsQueryOptions } from '@/core/api/generated/hooks/jobFamilies/useGetJobFamilyLookups';
-import { getJobGradeLookupsQueryOptions } from '@/core/api/generated/hooks/jobGrades/useGetJobGradeLookups';
 import { activateJobMutationOptions } from '@/core/api/generated/hooks/jobs/useActivateJob';
 import { createJobMutationOptions } from '@/core/api/generated/hooks/jobs/useCreateJob';
 import { deactivateJobMutationOptions } from '@/core/api/generated/hooks/jobs/useDeactivateJob';
@@ -13,15 +11,18 @@ import { getJobQueryOptions } from '@/core/api/generated/hooks/jobs/useGetJob';
 import { searchJobsQueryOptions } from '@/core/api/generated/hooks/jobs/useSearchJobs';
 import { updateJobMutationOptions } from '@/core/api/generated/hooks/jobs/useUpdateJob';
 import type { JobDetailResponse } from '@/core/api/generated/types/JobDetailResponse';
-import type { JobFamilyLookupResponse } from '@/core/api/generated/types/JobFamilyLookupResponse';
-import type { JobGradeLookupResponse } from '@/core/api/generated/types/JobGradeLookupResponse';
 import type { JobSummaryResponse } from '@/core/api/generated/types/JobSummaryResponse';
 import { createJobBodySchema } from '@/core/api/generated/zod/jobs/createJobSchema';
 import { updateJobBodySchema } from '@/core/api/generated/zod/jobs/updateJobSchema';
+import {
+  JobFamilySelect,
+  JobGradeSelect,
+  useJobFamilyLookupOptions,
+  useJobGradeLookupOptions,
+} from '@/core/components/lookups';
 import { Badge } from '@/core/components/ui/badge';
 import { Button } from '@/core/components/ui/button';
 import { WorkspaceTableShell } from '@/core/components/ui/page-kit';
-import { Select } from '@/core/components/ui/select';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/core/components/ui/tooltip';
 import type { WorkspacePageProps } from '@/core/registries/page-registry';
 import {
@@ -78,8 +79,6 @@ const INITIAL_FORM: JobFormState = {
 };
 
 const EMPTY_JOBS: JobSummaryResponse[] = [];
-const EMPTY_FAMILIES: JobFamilyLookupResponse[] = [];
-const EMPTY_GRADES: JobGradeLookupResponse[] = [];
 
 const CASL_SUBJECT = 'Job';
 const API_PREFIX = '/api/v1/organizations/jobs';
@@ -150,13 +149,9 @@ export default function JobsPage({ module, menu, sectionId, search }: WorkspaceP
     ),
   );
 
-  const familiesQuery = useQuery(
-    scopedQueryOptions(scope, getJobFamilyLookupsQueryOptions({ query: { activeOnly: false } })),
-  );
+  const familiesQuery = useJobFamilyLookupOptions({ activeOnly: false });
 
-  const gradesQuery = useQuery(
-    scopedQueryOptions(scope, getJobGradeLookupsQueryOptions({ query: { activeOnly: false } })),
-  );
+  const gradesQuery = useJobGradeLookupOptions({ activeOnly: false });
 
   const editDetailQuery = useQuery({
     ...scopedQueryOptions(scope, getJobQueryOptions({ path: { refId: editingRefId ?? '' } })),
@@ -206,8 +201,8 @@ export default function JobsPage({ module, menu, sectionId, search }: WorkspaceP
     ...mutationHandlers(messages.deactivate),
   });
 
-  const families = familiesQuery.data ?? EMPTY_FAMILIES;
-  const grades = gradesQuery.data ?? EMPTY_GRADES;
+  const families = familiesQuery.items;
+  const grades = gradesQuery.items;
   const gradeMap = useMemo(() => new Map(grades.map((g) => [g.refId, g])), [grades]);
 
   const handleSubmit = (event: React.FormEvent) => {
@@ -395,30 +390,18 @@ export default function JobsPage({ module, menu, sectionId, search }: WorkspaceP
 
         <div className="grid gap-3 sm:grid-cols-2">
           <FormField label="Job Family" error={dialog.errors.familyRefId}>
-            <Select
+            <JobFamilySelect
               value={form.familyRefId}
-              onChange={(e) => setField('familyRefId', e.target.value)}
-            >
-              <option value="">None</option>
-              {families.map((fam) => (
-                <option key={fam.refId} value={fam.refId}>
-                  {fam.code} · {fam.name}
-                </option>
-              ))}
-            </Select>
+              emptyLabel="None"
+              onValueChange={(val) => setField('familyRefId', val)}
+            />
           </FormField>
           <FormField label="Default Job Grade" required error={dialog.errors.jobGradeRefId}>
-            <Select
+            <JobGradeSelect
               value={form.jobGradeRefId}
-              onChange={(e) => setField('jobGradeRefId', e.target.value)}
-            >
-              <option value="">Select grade…</option>
-              {grades.map((g) => (
-                <option key={g.refId} value={g.refId}>
-                  {g.code} · {g.name} (Rank {String(g.rankOrder)})
-                </option>
-              ))}
-            </Select>
+              emptyLabel="Select grade…"
+              onValueChange={(val) => setField('jobGradeRefId', val)}
+            />
           </FormField>
         </div>
 

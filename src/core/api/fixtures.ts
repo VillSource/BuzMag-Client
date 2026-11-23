@@ -283,13 +283,15 @@ const MODULE_BLUEPRINT: Record<string, LModule> = {
             title: { en: 'Directory', th: 'ทะเบียนพนักงาน' },
             path: '/hrm/employees',
             icon: 'UserCog',
+            description: 'Manage employee profiles, statuses, and identity account bindings.',
           },
           {
-            id: 'org-chart',
-            title: { en: 'Org Chart', th: 'ผังองค์กร' },
-            path: '/hrm/org-chart',
-            icon: 'FolderKanban',
-          },
+            id: 'employments',
+            title: { en: 'Employments', th: 'การจ้างงาน' },
+            path: '/hrm/employments',
+            icon: 'BriefcaseBusiness',
+            description: 'Manage employee position assignments and employment contracts.',
+          }
         ],
       },
       {
@@ -659,9 +661,9 @@ const MODULE_BLUEPRINT: Record<string, LModule> = {
 };
 
 const MODULE_GROUPS: Record<keyof SystemModulesResponse, string[]> = {
-  primary: ['dashboard', 'chat', 'sales', 'accounting', 'inventory', 'hrm'],
-  pinned: ['organization', 'procurement', 'analytics', 'reports', 'workflows'],
-  more: ['settings', 'admin'],
+  primary: ['chat', 'hrm',],
+  pinned: ['organization', 'workflows'],
+  more: ['settings', 'admin', 'dashboard', 'sales', 'accounting', 'inventory', 'procurement', 'analytics', 'reports',],
 };
 
 const localizeText = (text: LText, language: AppLanguage): string =>
@@ -815,6 +817,8 @@ export const ROLE_PERMISSIONS: Record<DemoRole, PermissionRule[]> = {
     { action: 'read', subject: 'Invoice' },
     { action: 'read', subject: 'Stock' },
     { action: 'read', subject: 'Employee' },
+    { action: 'read', subject: 'Employment' },
+    { action: 'read', subject: 'Contract' },
     { action: 'read', subject: 'Report' },
     { action: 'read', subject: 'PurchaseOrder' },
     { action: 'read', subject: 'Workflow' },

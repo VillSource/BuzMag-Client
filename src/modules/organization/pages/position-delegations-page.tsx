@@ -4,25 +4,28 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { type ColumnDef } from '@tanstack/react-table';
 import { Ban, Pencil, Plus, Trash2 } from 'lucide-react';
 import type { AppLanguage } from '@/core/api/contracts';
-import { getDocumentTypesQueryOptions } from '@/core/api/generated/hooks/documentTypes/useGetDocumentTypes';
-import { searchLegalEntitiesQueryOptions } from '@/core/api/generated/hooks/legalEntities/useSearchLegalEntities';
 import { createPositionDelegationMutationOptions } from '@/core/api/generated/hooks/positionDelegations/useCreatePositionDelegation';
 import { deletePositionDelegationMutationOptions } from '@/core/api/generated/hooks/positionDelegations/useDeletePositionDelegation';
-import { getDelegationTypesQueryOptions } from '@/core/api/generated/hooks/positionDelegations/useGetDelegationTypes';
 import { getPositionDelegationQueryOptions } from '@/core/api/generated/hooks/positionDelegations/useGetPositionDelegation';
 import { revokePositionDelegationMutationOptions } from '@/core/api/generated/hooks/positionDelegations/useRevokePositionDelegation';
 import { searchPositionDelegationsQueryOptions } from '@/core/api/generated/hooks/positionDelegations/useSearchPositionDelegations';
 import { updatePositionDelegationMutationOptions } from '@/core/api/generated/hooks/positionDelegations/useUpdatePositionDelegation';
-import { getPositionLookupsQueryOptions } from '@/core/api/generated/hooks/positions/useGetPositionLookups';
 import type { PositionDelegationDetailResponse } from '@/core/api/generated/types/PositionDelegationDetailResponse';
 import type { PositionDelegationSummaryResponse } from '@/core/api/generated/types/PositionDelegationSummaryResponse';
 import { createPositionDelegationBodySchema } from '@/core/api/generated/zod/positionDelegations/createPositionDelegationSchema';
 import { updatePositionDelegationBodySchema } from '@/core/api/generated/zod/positionDelegations/updatePositionDelegationSchema';
+import {
+  DelegationTypeSelect,
+  DocumentTypeSelect,
+  LegalEntitySelect,
+  PositionSelect,
+  useDelegationTypeLookupOptions,
+  useLegalEntityLookupOptions,
+} from '@/core/components/lookups';
 import { Badge } from '@/core/components/ui/badge';
 import { Button } from '@/core/components/ui/button';
 import { Input } from '@/core/components/ui/input';
 import { StatusPill, WorkspaceTableShell } from '@/core/components/ui/page-kit';
-import { Select } from '@/core/components/ui/select';
 import { Textarea } from '@/core/components/ui/textarea';
 import type { WorkspacePageProps } from '@/core/registries/page-registry';
 import { formatDate } from '@/core/utils/format';
@@ -168,13 +171,8 @@ export default function PositionDelegationsPage({
     ),
   );
 
-  const legalEntitiesQuery = useQuery(
-    scopedQueryOptions(scope, searchLegalEntitiesQueryOptions({ query: { PageSize: 100 } })),
-  );
-  const delegationTypesQuery = useQuery(
-    scopedQueryOptions(scope, getDelegationTypesQueryOptions()),
-  );
-  const documentTypesQuery = useQuery(scopedQueryOptions(scope, getDocumentTypesQueryOptions()));
+  const legalEntitiesQuery = useLegalEntityLookupOptions();
+  const delegationTypesQuery = useDelegationTypeLookupOptions();
   const editDetailQuery = useQuery({
     ...scopedQueryOptions(
       scope,
@@ -182,17 +180,6 @@ export default function PositionDelegationsPage({
     ),
     enabled: Boolean(editingRefId && dialog.dialogOpen),
   });
-  const positionsQuery = useQuery(
-    scopedQueryOptions(
-      scope,
-      getPositionLookupsQueryOptions({
-        query: {
-          LegalEntityRefId: form.legalEntityRefId || undefined,
-          ActiveOnly: true,
-        },
-      }),
-    ),
-  );
 
   const serverEditValues = useMemo<DelegationFormState | null>(() => {
     const detail = editDetailQuery.data;
@@ -233,9 +220,7 @@ export default function PositionDelegationsPage({
     ...mutationHandlers(messages.revoke, () => setRevokeTarget(null)),
   });
 
-  const delegationTypes = delegationTypesQuery.data ?? [];
-  const documentTypes = documentTypesQuery.data ?? [];
-  const positions = positionsQuery.data ?? [];
+  const delegationTypes = delegationTypesQuery.items;
 
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault();
@@ -380,7 +365,7 @@ export default function PositionDelegationsPage({
     [openEdit, scope.language],
   );
 
-  const legalEntities = legalEntitiesQuery.data?.items;
+  const legalEntities = legalEntitiesQuery.items;
 
   const tableFilters = useMemo<DataGridFilter[]>(
     () => [
@@ -465,55 +450,39 @@ export default function PositionDelegationsPage({
         {!isEditing ? (
           <>
             <FormField label="Legal Entity" required error={dialog.errors.legalEntityRefId}>
-              <Select
+              <LegalEntitySelect
                 value={form.legalEntityRefId}
-                onChange={(e) =>
+                onValueChange={(val) =>
                   dialog.setForm((f) => ({
                     ...f,
-                    legalEntityRefId: e.target.value,
+                    legalEntityRefId: val,
                     delegatorRefId: '',
                     delegateRefId: '',
                   }))
                 }
-              >
-                <option value="">Select legal entity…</option>
-                {(legalEntities ?? []).map((le) => (
-                  <option key={le.refId} value={le.refId}>
-                    {le.code} · {le.legalName}
-                  </option>
-                ))}
-              </Select>
+              />
             </FormField>
 
             <div className="grid gap-3 sm:grid-cols-2">
               <FormField label="Delegator Position" required error={dialog.errors.delegatorRefId}>
-                <Select
+                <PositionSelect
                   value={form.delegatorRefId}
-                  onChange={(e) => setField('delegatorRefId', e.target.value)}
-                >
-                  <option value="">Select delegator…</option>
-                  {positions.map((pos) => (
-                    <option key={pos.refId} value={pos.refId}>
-                      {pos.code} · {pos.title}
-                    </option>
-                  ))}
-                </Select>
+                  legalEntityRefId={form.legalEntityRefId || undefined}
+                  activeOnly
+                  emptyLabel="Select delegator…"
+                  onValueChange={(val) => setField('delegatorRefId', val)}
+                />
               </FormField>
 
               <FormField label="Delegate Position" required error={dialog.errors.delegateRefId}>
-                <Select
+                <PositionSelect
                   value={form.delegateRefId}
-                  onChange={(e) => setField('delegateRefId', e.target.value)}
-                >
-                  <option value="">Select delegate…</option>
-                  {positions
-                    .filter((pos) => pos.refId !== form.delegatorRefId)
-                    .map((pos) => (
-                      <option key={pos.refId} value={pos.refId}>
-                        {pos.code} · {pos.title}
-                      </option>
-                    ))}
-                </Select>
+                  legalEntityRefId={form.legalEntityRefId || undefined}
+                  activeOnly
+                  excludeIds={form.delegatorRefId ? [form.delegatorRefId] : undefined}
+                  emptyLabel="Select delegate…"
+                  onValueChange={(val) => setField('delegateRefId', val)}
+                />
               </FormField>
             </div>
           </>
@@ -521,25 +490,19 @@ export default function PositionDelegationsPage({
 
         <div className="grid gap-3 sm:grid-cols-2">
           <FormField label="Delegation Type" required error={dialog.errors.type}>
-            <Select value={form.type} onChange={(e) => setField('type', e.target.value)}>
-              <option value="">Select type…</option>
-              {delegationTypes.map((dt) => (
-                <option key={dt.key} value={dt.key}>
-                  {dt.displayName}
-                </option>
-              ))}
-            </Select>
+            <DelegationTypeSelect
+              value={form.type}
+              emptyLabel="Select type…"
+              onValueChange={(val) => setField('type', val)}
+            />
           </FormField>
 
           <FormField label="Document Scope" error={dialog.errors.docScope}>
-            <Select value={form.docScope} onChange={(e) => setField('docScope', e.target.value)}>
-              <option value="">All documents</option>
-              {documentTypes.map((doc) => (
-                <option key={doc.code} value={doc.code}>
-                  {doc.code} · {doc.name}
-                </option>
-              ))}
-            </Select>
+            <DocumentTypeSelect
+              value={form.docScope}
+              emptyLabel="All documents"
+              onValueChange={(val) => setField('docScope', val)}
+            />
           </FormField>
         </div>
 

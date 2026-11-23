@@ -43,7 +43,7 @@ All modules are declared dynamically via `/api/system/modules` (dev default: `sr
 | `primary` | `sales` | `pipeline` (`pipeline-page.tsx`); `quotes`, `accounts`, `contacts` use ContractView | Shell contracts/fixtures | `sales-pipeline-velocity` |
 | `primary` | `accounting` | `invoices` (`invoices-page.tsx`, demo IndexedDB draft dialog); `receipts`, `bills`, `payments`, `journal`, `accounts` use ContractView | Shell contracts/fixtures | `accounting-period-status` |
 | `primary` | `inventory` | `stock` (`stock-page.tsx`); `transfers`, `locations`, `capacity` use ContractView | Shell contracts/fixtures | `warehouse-capacity` |
-| `primary` | `hrm` | `employees` (`employees-page.tsx`); `org-chart`, `leave`, `attendance`, `payroll` use ContractView | Shell contracts/fixtures | `hrm-pending-leaves` |
+| `primary` | `hrm` | **2 pages:** `employees` (Directory CRUD, Identity bind, Sheet), `employments` (CRUD + drilldown w/ Contracts); `org-chart`, `leave`, `attendance`, `payroll` use ContractView | Kubb `employees`, `employments`, `contracts` + Core Lookups + `useHrmStore` | `hrm-pending-leaves` |
 | `pinned` | `organization` | **11 full pages:** `org-chart` (full-viewport `@xyflow/react` OU Containers + single-row grouped `OrgChartToolbar` + Position trees + dotted twins + focus breadcrumbs), `legal-entities`, `cost-centers`, `jobs`, `organization-units`, `positions`, `position-delegations`, `unit-types`, `job-grades`, `job-families`, `document-types` (10 CRUD pages via `WorkspaceTableShell` + `DataGrid fillViewport`) | Kubb OpenAPI (`scopedQueryOptions`) + Zod v4 + core `DataGrid` + `@xyflow/react` + `useOrganizationStore` (RAM) + `useOrgAutoDraft` | — |
 | `pinned` | `workflows` | **4 full pages:** `definitions` (`WorkspaceTableShell` + collapsible `MetricCard` stats + `DataGrid fillViewport` + `CreateWorkflowDialog`), `definition-editor` (`/workflows/defindation/$workflowId/edit`, Flowchart/Sequence/State Machine studios), `running` (`WorkspaceTableShell` + collapsible stats + `DataGrid fillViewport`; row/Eye pushes `/workflows/running/$instanceId`), `labels` (`WorkspaceTableShell` + collapsible stats + `DataGrid fillViewport`); `assignment` uses ContractView | Kubb/Elsa OpenAPI (`elsa` tag, `scopedWorkflowQueryOptions`) + `@xyflow/react` Studio + `useWorkflowsStore` (persisted panel & `showListStats`) + IndexedDB `workflow-local-drafts` | — |
 | `pinned` | `procurement` | ContractView (`orders`, `suppliers`) | Contract fallback | — |
@@ -60,7 +60,7 @@ All modules are declared dynamically via `/api/system/modules` (dev default: `sr
   - When `VITE_USE_MOCK_API !== 'false'` (default in dev), calls `mock-backend.ts` + localized `fixtures.ts` (`en` / `th`, 3 tenants, 3 roles, impersonation personas).
   - When `VITE_USE_MOCK_API=false`, calls live endpoints via `httpClient` (`Authorization`, `Accept-Language`, `X-Tenant-ID`, `X-Impersonate-User`, `X-Client`).
 - **Kubb API layer (`kubb.config.ts`):** Generates TypeScript types, Zod v4 schemas, Axios clients (`kubb-client.ts` -> `httpClient`), and TanStack Query v5 options from `openapi/v1.json` into `src/core/api/generated/`. Always wrap `*QueryOptions` with `scopedQueryOptions` for tenant/user cache isolation.
-- **Kubb OpenAPI Tags Present:** `audits`, `billing`, `catalog`, `chat`, `costCenters`, `documentTypes`, `elsa`, `files`, `health`, `humanResource`, `identity`, `jobFamilies`, `jobGrades`, `jobs`, `legalEntities`, `notifications`, `oidc`, `oidcApplications`, `organizationUnits`, `organizationUnitTypes`, `playGround`, `positionDelegations`, `positions`, `SSE`, `tenants`, `tickets`, `villsourceBuzMagApi`, `webhooks`.
+- **Kubb OpenAPI Tags Present:** `aiModelConfigs`, `assistants`, `audits`, `billing`, `catalog`, `chat`, `contracts`, `costCenters`, `documentTypes`, `elsa`, `employees`, `employments`, `files`, `health`, `humanResource`, `identity`, `jobFamilies`, `jobGrades`, `jobs`, `legalEntities`, `notifications`, `oidc`, `oidcApplications`, `organizationUnits`, `organizationUnitTypes`, `playGround`, `positionDelegations`, `positions`, `SSE`, `tenants`, `tickets`, `villsourceBuzMagApi`, `webhooks`.
 
 ---
 
@@ -74,12 +74,12 @@ All modules are declared dynamically via `/api/system/modules` (dev default: `sr
 
 ## 5. Self-Updating Memory Protocol (Human & AI)
 
-Whenever a feature, bugfix, refactor, or OpenAPI sync completes:
+Whenever a feature, refactor, or OpenAPI sync completes:
 
-1. **New module, page, widget, or registry change:** Update the matrix in this `MEMORY.md` and [Repo Map](../../skills/buzmag-project/references/repo-map.md).
-2. **Architectural or convention change:** Append an `ADR-NNN` entry to [Decisions](DECISIONS.md) (never silently overwrite old rationale).
-3. **Non-obvious bug, quirk, or reusable tip:** Append an `LRN-NNN` entry to [Learnings](LEARNINGS.md).
-4. **OpenAPI spec regenerated (`npm run api:generate`):** Note newly wired tags here and update [Kubb & Data Skill](../../skills/buzmag-kubb-data/SKILL.md) if conventions evolved.
-5. **Validate:** Run `npm run skill:check` so Markdown links, skill adapters, and token budgets stay green.
+1. **Module/route/registry change:** Update this matrix and [Repo Map](../../skills/buzmag-project/references/repo-map.md).
+2. **Architecture/convention change:** Append `ADR-NNN` to [Decisions](DECISIONS.md).
+3. **Bug/gotcha:** Append `LRN-NNN` to [Learnings](LEARNINGS.md).
+4. **OpenAPI sync (`npm run api:generate`):** Note tags here and update [Kubb & Data Skill](../../skills/buzmag-kubb-data/SKILL.md).
+5. **Validate:** Run `npm run skill:check`.
 
 - [Elsa 3.9 Schema](ELSA-SCHEMA.md) — Elsa JSON/API wire facts + `workflows/adapters/`.

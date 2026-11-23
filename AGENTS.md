@@ -20,7 +20,7 @@
 6. **Isolation:** `src/modules/*` imports `@/core/*` and own files only; compose via `core/registries/*`.
 7. **State:** Zustand owns shared state (persist preferences only; nav memory is RAM-only).
 8. **Access:** Filter nav and guard routes/actions with CASL (`AccessGuard`, `<Can>`) + flags; impersonation is read-only.
-9. **Design:** `shadcn/ui` + semantic tokens (`--primary`, `bg-card`) + `rem` density scaling; no raw tenant hex.
+9. **Design & shadcn/ui:** Use `shadcn/ui` (`src/core/components/ui/*`) + semantic tokens (`--primary`, `bg-card`) + `rem` density scaling; no raw tenant hex. Wrap UI primitives in core/module wrappers instead of editing `src/core/components/ui/*` directly so `shadcn` stays updatable.
 10. **Twins:** Keep desktop (`hidden lg:flex`) and mobile (`lg:hidden`) functional.
 11. **Resilience:** Keep error boundaries and tenant/user/route IndexedDB drafts (`useAutoDraftForm`/`useOrgAutoDraft`).
 12. **Strict TS:** No `any`, no TODO stubs; pass `typecheck`, `build`, and `skill:check`.

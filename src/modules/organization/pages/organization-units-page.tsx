@@ -15,8 +15,6 @@ import {
   UserPlus,
 } from 'lucide-react';
 import { toast } from 'sonner';
-import { searchCostCentersQueryOptions } from '@/core/api/generated/hooks/costCenters/useSearchCostCenters';
-import { searchLegalEntitiesQueryOptions } from '@/core/api/generated/hooks/legalEntities/useSearchLegalEntities';
 import { activateOrganizationUnitMutationOptions } from '@/core/api/generated/hooks/organizationUnits/useActivateOrganizationUnit';
 import { assignOrganizationUnitManagerPositionMutationOptions } from '@/core/api/generated/hooks/organizationUnits/useAssignOrganizationUnitManagerPosition';
 import { createOrganizationUnitMutationOptions } from '@/core/api/generated/hooks/organizationUnits/useCreateOrganizationUnit';
@@ -27,13 +25,21 @@ import { getOrganizationUnitQueryOptions } from '@/core/api/generated/hooks/orga
 import { moveOrganizationUnitMutationOptions } from '@/core/api/generated/hooks/organizationUnits/useMoveOrganizationUnit';
 import { searchOrganizationUnitsQueryOptions } from '@/core/api/generated/hooks/organizationUnits/useSearchOrganizationUnits';
 import { updateOrganizationUnitMutationOptions } from '@/core/api/generated/hooks/organizationUnits/useUpdateOrganizationUnit';
-import { getOrganizationUnitTypeLookupsQueryOptions } from '@/core/api/generated/hooks/organizationUnitTypes/useGetOrganizationUnitTypeLookups';
 import { searchPositionsQueryOptions } from '@/core/api/generated/hooks/positions/useSearchPositions';
 import type { OrganizationTreeNodeResponse } from '@/core/api/generated/types/OrganizationTreeNodeResponse';
 import type { OrganizationUnitDetailResponse } from '@/core/api/generated/types/OrganizationUnitDetailResponse';
 import type { OrganizationUnitSummaryResponse } from '@/core/api/generated/types/OrganizationUnitSummaryResponse';
 import { createOrganizationUnitBodySchema } from '@/core/api/generated/zod/organizationUnits/createOrganizationUnitSchema';
 import { updateOrganizationUnitBodySchema } from '@/core/api/generated/zod/organizationUnits/updateOrganizationUnitSchema';
+import {
+  CostCenterSelect,
+  LegalEntitySelect,
+  OrgUnitSelect,
+  OrgUnitTypeSelect,
+  PositionSelect,
+  useLegalEntityLookupOptions,
+  useOrgUnitLookupOptions,
+} from '@/core/components/lookups';
 import { Badge } from '@/core/components/ui/badge';
 import { Button } from '@/core/components/ui/button';
 import {
@@ -45,7 +51,6 @@ import {
   DialogTitle,
 } from '@/core/components/ui/dialog';
 import { StatusPill, WorkspaceTableShell } from '@/core/components/ui/page-kit';
-import { Select } from '@/core/components/ui/select';
 import { Tabs, TabsList, TabsTrigger } from '@/core/components/ui/tabs';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/core/components/ui/tooltip';
 import type { WorkspacePageProps } from '@/core/registries/page-registry';
@@ -237,28 +242,11 @@ export default function OrganizationUnitsPage({
   );
 
   // Full list for circular-parent validation & parent lookup (max PageSize 100)
-  const allOusQuery = useQuery(
-    scopedQueryOptions(
-      scope,
-      searchOrganizationUnitsQueryOptions({
-        query: { PageSize: 100, RootOnly: false, VacantManagerOnly: false },
-      }),
-    ),
-  );
-
-  const unitTypesQuery = useQuery(
-    scopedQueryOptions(
-      scope,
-      getOrganizationUnitTypeLookupsQueryOptions({ query: { activeOnly: false } }),
-    ),
-  );
-
-  const legalEntitiesQuery = useQuery(
-    scopedQueryOptions(scope, searchLegalEntitiesQueryOptions({ query: { PageSize: 100 } })),
-  );
+  const allOusQuery = useOrgUnitLookupOptions();
+  const legalEntitiesQuery = useLegalEntityLookupOptions();
 
   const treeLegalEntityId =
-    legalEntityFilter || legalEntitiesQuery.data?.items?.[0]?.refId || '';
+    legalEntityFilter || legalEntitiesQuery.items[0]?.refId || '';
 
   const treeQuery = useQuery({
     ...scopedQueryOptions(
@@ -270,7 +258,7 @@ export default function OrganizationUnitsPage({
     enabled: viewMode === 'tree' && Boolean(treeLegalEntityId),
   });
 
-  const allOus = allOusQuery.data?.items ?? EMPTY_OUS;
+  const allOus = allOusQuery.items;
   const inheritedLegalEntityRefId = useMemo(
     () => resolveAncestorLegalEntity(form.parentRefId, allOus),
     [form.parentRefId, allOus],
@@ -280,22 +268,7 @@ export default function OrganizationUnitsPage({
     ? inheritedLegalEntityRefId
     : form.legalEntityRefId;
 
-  // Cost centers filtered strictly to the same legal entity
-  const costCentersQuery = useQuery({
-    ...scopedQueryOptions(
-      scope,
-      searchCostCentersQueryOptions({
-        query: {
-          PageSize: 100,
-          LegalEntityRefId: effectiveLegalEntityRefId || undefined,
-          IsActive: true,
-        },
-      }),
-    ),
-    enabled: Boolean(effectiveLegalEntityRefId),
-  });
-
-  // All positions so we can filter out pool positions (headcount > 1)
+  // All positions so OuInspectSheet can resolve reporting/manager details
   const positionsQuery = useQuery(
     scopedQueryOptions(
       scope,
@@ -377,8 +350,7 @@ export default function OrganizationUnitsPage({
     ...mutationHandlers(messages.deactivate),
   });
 
-  const unitTypes = unitTypesQuery.data ?? [];
-  const legalEntities = legalEntitiesQuery.data?.items ?? [];
+  const legalEntities = legalEntitiesQuery.items;
   const legalEntityMap = useMemo(
     () => new Map(legalEntities.map((le) => [le.refId, le])),
     [legalEntities],
@@ -389,11 +361,6 @@ export default function OrganizationUnitsPage({
     if (!targetId) return new Set<string>();
     return collectDescendantIds(targetId, allOus);
   }, [editingRefId, moveTarget?.refId, allOus]);
-
-  const availableParentOptions = useMemo(
-    () => allOus.filter((ou) => !blockedParentIds.has(ou.refId)),
-    [allOus, blockedParentIds],
-  );
 
   const linkToCreatePosition = useCallback(
     (orgUnitRefId: string, legalEntityRefId?: string | null) => {
@@ -640,18 +607,13 @@ export default function OrganizationUnitsPage({
             <span className="text-xs font-medium text-muted-foreground">
               Organization Hierarchy Tree
             </span>
-            <Select
+            <LegalEntitySelect
+              aria-label="Filter tree by legal entity"
               value={legalEntityFilter}
-              onChange={(e) => applyFilterPatch({ legalEntityRefId: e.target.value || undefined })}
+              emptyLabel="All legal entities"
+              onValueChange={(val) => applyFilterPatch({ legalEntityRefId: val || undefined })}
               className="h-8 w-full text-xs sm:w-52"
-            >
-              <option value="">All legal entities</option>
-              {legalEntities.map((le) => (
-                <option key={le.refId} value={le.refId}>
-                  {le.code} · {le.legalName}
-                </option>
-              ))}
-            </Select>
+            />
           </div>
           <div className="min-h-0 flex-1 space-y-2 overflow-y-auto p-3 sm:p-4">
             {treeQuery.isLoading ? (
@@ -737,14 +699,11 @@ export default function OrganizationUnitsPage({
             placeholder="OU-ENG"
           />
           <FormField label="Unit Type" required error={dialog.errors.typeRefId}>
-            <Select value={form.typeRefId} onChange={(e) => setField('typeRefId', e.target.value)}>
-              <option value="">Select type…</option>
-              {unitTypes.map((ut) => (
-                <option key={ut.refId} value={ut.refId}>
-                  {ut.code} · {ut.name} (L{String(ut.level)})
-                </option>
-              ))}
-            </Select>
+            <OrgUnitTypeSelect
+              value={form.typeRefId}
+              emptyLabel="Select type…"
+              onValueChange={(val) => setField('typeRefId', val)}
+            />
           </FormField>
         </div>
 
@@ -768,10 +727,11 @@ export default function OrganizationUnitsPage({
         {!isEditing ? (
           <div className="grid gap-3 sm:grid-cols-2">
             <FormField label="Parent OU" error={dialog.errors.parentRefId}>
-              <Select
+              <OrgUnitSelect
                 value={form.parentRefId}
-                onChange={(e) => {
-                  const nextParentId = e.target.value;
+                excludeIds={blockedParentIds}
+                emptyLabel="None (Root)"
+                onValueChange={(nextParentId) => {
                   const inheritedLe = resolveAncestorLegalEntity(nextParentId, allOus);
                   dialog.setForm((f) => ({
                     ...f,
@@ -780,14 +740,7 @@ export default function OrganizationUnitsPage({
                     costCenterRefId: '',
                   }));
                 }}
-              >
-                <option value="">None (Root)</option>
-                {availableParentOptions.map((ou) => (
-                  <option key={ou.refId} value={ou.refId}>
-                    {ou.code} · {ou.name}
-                  </option>
-                ))}
-              </Select>
+              />
             </FormField>
 
             <FormField
@@ -799,24 +752,18 @@ export default function OrganizationUnitsPage({
                   : undefined
               }
             >
-              <Select
+              <LegalEntitySelect
                 value={effectiveLegalEntityRefId}
                 disabled={parentHasLegalEntity}
-                onChange={(e) =>
+                emptyLabel="None"
+                onValueChange={(val) =>
                   dialog.setForm((f) => ({
                     ...f,
-                    legalEntityRefId: e.target.value,
+                    legalEntityRefId: val,
                     costCenterRefId: '',
                   }))
                 }
-              >
-                <option value="">None</option>
-                {legalEntities.map((le) => (
-                  <option key={le.refId} value={le.refId}>
-                    {le.code} · {le.legalName}
-                  </option>
-                ))}
-              </Select>
+              />
             </FormField>
           </div>
         ) : null}
@@ -830,18 +777,15 @@ export default function OrganizationUnitsPage({
               : 'Select a legal entity to choose a default cost center.'
           }
         >
-          <Select
+          <CostCenterSelect
             value={form.costCenterRefId}
+            legalEntityRefId={effectiveLegalEntityRefId || undefined}
+            activeOnly
+            enabled={Boolean(effectiveLegalEntityRefId)}
             disabled={!effectiveLegalEntityRefId}
-            onChange={(e) => setField('costCenterRefId', e.target.value)}
-          >
-            <option value="">None</option>
-            {(costCentersQuery.data?.items ?? []).map((cc) => (
-              <option key={cc.refId} value={cc.refId}>
-                {cc.code} · {cc.name}
-              </option>
-            ))}
-          </Select>
+            emptyLabel="None"
+            onValueChange={(val) => setField('costCenterRefId', val)}
+          />
         </FormField>
 
         {!isEditing ? (
@@ -851,17 +795,13 @@ export default function OrganizationUnitsPage({
               error={dialog.errors.managerRefId}
               hint="Only single-incumbent (non-pool) positions are selectable."
             >
-              <Select
+              <PositionSelect
                 value={form.managerRefId}
-                onChange={(e) => setField('managerRefId', e.target.value)}
-              >
-                <option value="">Vacant</option>
-                {nonPoolPositions.map((pos) => (
-                  <option key={pos.refId} value={pos.refId}>
-                    {pos.code} · {pos.title}
-                  </option>
-                ))}
-              </Select>
+                activeOnly
+                nonPoolOnly
+                emptyLabel="Vacant"
+                onValueChange={(val) => setField('managerRefId', val)}
+              />
             </FormField>
 
             <OrgSwitchField
@@ -885,7 +825,7 @@ export default function OrganizationUnitsPage({
         target={moveTarget}
         parentId={moveParentId}
         onParentChange={setMoveParentId}
-        options={availableParentOptions}
+        blockedIds={blockedParentIds}
         isPending={moveMutation.isPending}
         onClose={() => setMoveTarget(null)}
         onConfirm={() => {
@@ -1023,7 +963,7 @@ function MoveOuDialog({
   target,
   parentId,
   onParentChange,
-  options,
+  blockedIds,
   isPending,
   onClose,
   onConfirm,
@@ -1031,7 +971,7 @@ function MoveOuDialog({
   target: Pick<OrganizationUnitSummaryResponse, 'refId' | 'name' | 'parentRefId'> | null;
   parentId: string;
   onParentChange: (value: string) => void;
-  options: OrganizationUnitSummaryResponse[];
+  blockedIds: ReadonlySet<string>;
   isPending: boolean;
   onClose: () => void;
   onConfirm: () => void;
@@ -1048,14 +988,12 @@ function MoveOuDialog({
         </DialogHeader>
         <div className="space-y-3">
           <FormField label="New Parent OU">
-            <Select value={parentId} onChange={(e) => onParentChange(e.target.value)}>
-              <option value="">Root (No Parent)</option>
-              {options.map((ou) => (
-                <option key={ou.refId} value={ou.refId}>
-                  {ou.code} · {ou.name}
-                </option>
-              ))}
-            </Select>
+            <OrgUnitSelect
+              value={parentId}
+              excludeIds={blockedIds}
+              emptyLabel="Root (No Parent)"
+              onValueChange={onParentChange}
+            />
           </FormField>
         </div>
         <DialogFooter>

@@ -147,4 +147,12 @@ Immutable log of structural choices in BuzMag. Consult this before proposing alt
   - **Full-Page `OrgChartPage`:** Remove `PageShell`/`PageHeader`/`Panel` chrome and consolidate all scoping, display (`Display ▾`), hierarchy (`Tree ▾`), utility icons (`Fit`, `Refresh`, `Legend`, `Copy Link`), and creation (`+ New ▾`) actions into a single unified `OrgChartToolbar` row above the `flex-1` React Flow canvas.
 - **Consequences:** All CRUD and telemetry table pages maximize vertical workspace density with consistent sticky headers and floating row actions, and the Organization Chart maximizes graph workspace while keeping every control one click away.
 
+### ADR-021: Core Backend Lookup Library (`src/core/components/lookups/`), shadcn/ui Wrapping Rule & HRM Employee/Employment/Contract Architecture
+- **Context:** Backend-fetching dropdown selectors were duplicated inline across `organization` and `workflows` modules, while `hrm` needed Employee Directory (`/hrm/employees` with Identity account binding), Employments (`/hrm/employments` with full-page drilldown and embedded Contracts), reusable Employee/Identity selectors, and API-ready HRM enum dropdowns without modifying `shadcn/ui` primitives directly.
+- **Decision:**
+  - **shadcn/ui Wrapping Rule:** Never edit `src/core/components/ui/*` primitives directly for custom behavior or domain styling; wrap them in reusable core/feature components so `shadcn/ui` updates stay conflict-free.
+  - **Core Scoping & Drafts:** Lift `useTenantScope` / `scopedQueryOptions` / `useScopedInvalidate` to `src/core/api/scoped-query.ts` and `useEntityAutoDraft` to `src/core/hooks/use-entity-auto-draft.ts`.
+  - **Core Backend Lookups (`src/core/components/lookups/`):** Provide `LookupSelect` (wrapping `Select`) and `AsyncSearchLookupSelect` (wrapping `Combobox`) plus 12 migrated Organization/Workflow lookups, `EmployeeLookupSelect` (`getEmployeeLookupsQueryOptions`), `UserAccountSelect` (`useIdentityUserSearch` + `useResolveUsers`), and 7 TanStack Query-backed SmartEnum adapters (`hrm-enum-lookups.tsx`, seeded with C# `SmartEnum<string>` keys/metadata for 1-line Phase 2 API swap).
+  - **HRM Pages:** Wire `employees-page.tsx` (`Employees` tag + Identity bind/unbind) and `employments-page.tsx` (`Employments` tag + inline `?inspectId` drilldown hosting embedded `Contracts` CRUD/Activate/Renew/Terminate/Map).
+- **Consequences:** Every backend lookup is centrally cached, tenant-isolated, and reusable across all modules; `shadcn/ui` primitives remain untouched and updatable.
 

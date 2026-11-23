@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { ChevronDown, ChevronRight, Copy, Info, Lightbulb, Plus, Trash2 } from 'lucide-react';
 import { CodeEditorField } from '@/core/components/code-editor';
+import { WorkflowDefinitionSelect } from '@/core/components/lookups';
 import { Badge } from '@/core/components/ui/badge';
 import { Button } from '@/core/components/ui/button';
 import { Input } from '@/core/components/ui/input';
@@ -14,10 +15,7 @@ import {
   type WorkflowActivityConfig,
   type WorkflowActivityOutputConfig,
 } from '@/core/registries/workflow-activity-registry';
-import {
-  activityPropertyOptionsQueryOptions,
-  workflowDefinitionsListQueryOptions,
-} from '@/modules/workflows/api/elsa-api';
+import { activityPropertyOptionsQueryOptions } from '@/modules/workflows/api/elsa-api';
 import {
   ELSA_JS_HELPER_HINT,
   useElsaJsTypeDefinitions,
@@ -156,24 +154,13 @@ function WorkflowDefinitionPickerField({
   disabled?: boolean;
   onChange: (nextValue: string) => void;
 }) {
-  const scope = useWorkflowScope();
-  const defsQuery = useQuery(
-    scopedWorkflowQueryOptions(
-      scope,
-      workflowDefinitionsListQueryOptions({ pageNumber: 1, pageSize: 100, versionOptions: 'Latest' }),
-    ),
-  );
-  const items = defsQuery.data?.items ?? [];
-
   return (
-    <Select value={value} disabled={disabled} onChange={(e) => onChange(e.target.value)}>
-      <option value="">Select workflow definition...</option>
-      {items.map((def) => (
-        <option key={def.definitionId ?? def.id} value={def.definitionId ?? ''}>
-          {def.name || def.definitionId} (v{def.version ?? 1})
-        </option>
-      ))}
-    </Select>
+    <WorkflowDefinitionSelect
+      value={value}
+      disabled={disabled}
+      emptyLabel="Select workflow definition..."
+      onValueChange={onChange}
+    />
   );
 }
 

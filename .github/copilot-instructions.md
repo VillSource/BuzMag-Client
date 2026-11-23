@@ -14,5 +14,5 @@ Do not crawl `node_modules/`, `dist/`, `shots/`, `openapi/v1.json`, or bulk-scan
 - Clean URLs: no tenant/locale in path; views replace, `inspectId` pushes.
 - Module isolation: `src/modules/*` imports only `@/core/*` and own files.
 - Guard routes/actions with CASL (`AccessGuard`, `<Can>`) + feature flags.
-- Use shadcn/ui primitives, semantic tokens, rem density scaling, and keep desktop/mobile twins functional.
+- Use shadcn/ui primitives (`src/core/components/ui/*`), semantic tokens, rem density scaling, and keep desktop/mobile twins functional. Always wrap shadcn/ui primitives for custom behavior instead of editing `src/core/components/ui/*` directly so UI updates stay safe.
 - Verify with `npm run typecheck`, `npm run build`, and `npm run skill:check`. Update `docs/memory/` when patterns or modules change.

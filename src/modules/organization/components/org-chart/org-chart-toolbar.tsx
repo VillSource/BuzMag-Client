@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import type { LegalEntitySummaryResponse } from '@/core/api/generated/types/LegalEntitySummaryResponse';
 import type { OrganizationUnitSummaryResponse } from '@/core/api/generated/types/OrganizationUnitSummaryResponse';
+import { LookupSelect } from '@/core/components/lookups';
 import { Badge } from '@/core/components/ui/badge';
 import { Button } from '@/core/components/ui/button';
 import {
@@ -33,7 +34,6 @@ import {
 } from '@/core/components/ui/dropdown-menu';
 import { Input } from '@/core/components/ui/input';
 import { Popover, PopoverContent, PopoverTrigger } from '@/core/components/ui/popover';
-import { Select } from '@/core/components/ui/select';
 import { cn } from '@/core/utils/cn';
 import type { OrgChartDirection } from '@/modules/organization/types/org-chart.types';
 
@@ -121,37 +121,32 @@ export function OrgChartToolbar({
       {/* Left Cluster: Scoping & Search */}
       <div className="grid min-w-0 grid-cols-1 gap-2 sm:grid-cols-2 lg:flex lg:flex-wrap lg:items-center">
         <div className="w-full min-w-0 lg:w-44 xl:w-48">
-          <Select
+          <LookupSelect
             aria-label="Legal Entity"
             value={activeLegalEntityId}
-            onChange={(e) => onSelectLegalEntity(e.target.value)}
+            allowEmpty={legalEntities.length === 0}
+            emptyLabel="No legal entities"
+            options={legalEntities.map((le) => ({
+              value: le.refId,
+              label: `${le.code} · ${le.legalName}`,
+            }))}
+            onValueChange={onSelectLegalEntity}
             className="h-8 w-full truncate text-xs"
-          >
-            {legalEntities.length === 0 ? (
-              <option value="">No legal entities</option>
-            ) : null}
-            {legalEntities.map((le) => (
-              <option key={le.refId} value={le.refId}>
-                {le.code} · {le.legalName}
-              </option>
-            ))}
-          </Select>
+          />
         </div>
 
         <div className="w-full min-w-0 lg:w-44 xl:w-48">
-          <Select
+          <LookupSelect
             aria-label="Focus Organization Unit"
             value={focusOuRefId}
-            onChange={(e) => onSelectFocusOu(e.target.value)}
+            emptyLabel="All Organization Units"
+            options={focusOuOptions.map((ou) => ({
+              value: ou.refId,
+              label: `${ou.code} · ${ou.name}`,
+            }))}
+            onValueChange={onSelectFocusOu}
             className="h-8 w-full truncate text-xs"
-          >
-            <option value="">All Organization Units</option>
-            {focusOuOptions.map((ou) => (
-              <option key={ou.refId} value={ou.refId}>
-                {ou.code} · {ou.name}
-              </option>
-            ))}
-          </Select>
+          />
         </div>
 
         <div className="relative flex min-w-0 items-center sm:col-span-2 lg:w-52 xl:w-56">

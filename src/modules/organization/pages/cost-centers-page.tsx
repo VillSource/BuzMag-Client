@@ -9,18 +9,23 @@ import { createCostCenterMutationOptions } from '@/core/api/generated/hooks/cost
 import { deactivateCostCenterMutationOptions } from '@/core/api/generated/hooks/costCenters/useDeactivateCostCenter';
 import { deleteCostCenterMutationOptions } from '@/core/api/generated/hooks/costCenters/useDeleteCostCenter';
 import { getCostCenterQueryOptions } from '@/core/api/generated/hooks/costCenters/useGetCostCenter';
-import { getCostCenterFunctionTypesQueryOptions } from '@/core/api/generated/hooks/costCenters/useGetCostCenterFunctionTypes';
 import { searchCostCentersQueryOptions } from '@/core/api/generated/hooks/costCenters/useSearchCostCenters';
 import { unblockCostCenterPostingMutationOptions } from '@/core/api/generated/hooks/costCenters/useUnblockCostCenterPosting';
 import { updateCostCenterMutationOptions } from '@/core/api/generated/hooks/costCenters/useUpdateCostCenter';
-import { searchLegalEntitiesQueryOptions } from '@/core/api/generated/hooks/legalEntities/useSearchLegalEntities';
-import { searchOrganizationUnitsQueryOptions } from '@/core/api/generated/hooks/organizationUnits/useSearchOrganizationUnits';
-import { getPositionLookupsQueryOptions } from '@/core/api/generated/hooks/positions/useGetPositionLookups';
 import type { CostCenterDetailResponse } from '@/core/api/generated/types/CostCenterDetailResponse';
-import type { CostCenterFunctionTypeResponse } from '@/core/api/generated/types/CostCenterFunctionTypeResponse';
 import type { CostCenterSummaryResponse } from '@/core/api/generated/types/CostCenterSummaryResponse';
 import { createCostCenterBodySchema } from '@/core/api/generated/zod/costCenters/createCostCenterSchema';
 import { updateCostCenterBodySchema } from '@/core/api/generated/zod/costCenters/updateCostCenterSchema';
+import {
+  CostCenterFunctionTypeSelect,
+  CostCenterSelect,
+  LegalEntitySelect,
+  OrgUnitSelect,
+  PositionSelect,
+  useCostCenterFunctionTypeLookupOptions,
+  useCostCenterLookupOptions,
+  useLegalEntityLookupOptions,
+} from '@/core/components/lookups';
 import { Badge } from '@/core/components/ui/badge';
 import { Button } from '@/core/components/ui/button';
 import { StatusPill, WorkspaceTableShell } from '@/core/components/ui/page-kit';
@@ -88,7 +93,6 @@ const INITIAL_FORM: CostCenterFormState = {
 };
 
 const EMPTY_ITEMS: CostCenterSummaryResponse[] = [];
-const EMPTY_FUNCTION_TYPES: CostCenterFunctionTypeResponse[] = [];
 const EMPTY_GROUPING: GroupingState = [];
 
 const CASL_SUBJECT = 'CostCenter';
@@ -156,9 +160,7 @@ export default function CostCentersPage({ module, menu, sectionId, search }: Wor
   const [deleteTarget, setDeleteTarget] = useState<CostCenterSummaryResponse | null>(null);
   const linkPrefillRef = useRef<{ legalEntityRefId: string } | null>(null);
 
-  const functionTypesQuery = useQuery(
-    scopedQueryOptions(scope, getCostCenterFunctionTypesQueryOptions()),
-  );
+  const functionTypesQuery = useCostCenterFunctionTypeLookupOptions();
 
   // Support deep link from Legal Entity -> Create Cost Center
   const handleActionCreate = useCallback(
@@ -169,10 +171,10 @@ export default function CostCentersPage({ module, menu, sectionId, search }: Wor
       setForm({
         ...INITIAL_FORM,
         legalEntityRefId: search.legalEntityRefId ?? '',
-        functionType: functionTypesQuery.data?.[0]?.key ?? '',
+        functionType: functionTypesQuery.items[0]?.key ?? '',
       });
     },
-    [search.legalEntityRefId, functionTypesQuery.data],
+    [search.legalEntityRefId, functionTypesQuery.items],
   );
 
   const dialog = useOrgFormDialog({
@@ -198,51 +200,15 @@ export default function CostCentersPage({ module, menu, sectionId, search }: Wor
     ),
   );
 
-  const legalEntitiesQuery = useQuery(
-    scopedQueryOptions(scope, searchLegalEntitiesQueryOptions({ query: { PageSize: 100 } })),
-  );
-
-  const orgUnitsQuery = useQuery(
-    scopedQueryOptions(
-      scope,
-      searchOrganizationUnitsQueryOptions({
-        query: {
-          PageSize: 100,
-          LegalEntityRefId: form.legalEntityRefId || undefined,
-          RootOnly: false,
-          VacantManagerOnly: false,
-        },
-      }),
-    ),
-  );
-
-  const positionsQuery = useQuery(
-    scopedQueryOptions(
-      scope,
-      getPositionLookupsQueryOptions({
-        query: {
-          LegalEntityRefId: form.legalEntityRefId || undefined,
-          ActiveOnly: true,
-        },
-      }),
-    ),
-  );
+  const legalEntitiesQuery = useLegalEntityLookupOptions();
 
   const editDetailQuery = useQuery({
     ...scopedQueryOptions(scope, getCostCenterQueryOptions({ path: { refId: editingRefId ?? '' } })),
     enabled: Boolean(editingRefId && dialog.dialogOpen),
   });
 
-  const parentCandidatesQuery = useQuery({
-    ...scopedQueryOptions(
-      scope,
-      searchCostCentersQueryOptions({
-        query: {
-          PageSize: 100,
-          LegalEntityRefId: form.legalEntityRefId || undefined,
-        },
-      }),
-    ),
+  const parentCandidatesQuery = useCostCenterLookupOptions({
+    legalEntityRefId: form.legalEntityRefId || undefined,
     enabled: Boolean(dialog.dialogOpen && form.legalEntityRefId),
   });
 
@@ -344,8 +310,8 @@ export default function CostCentersPage({ module, menu, sectionId, search }: Wor
   };
 
   const items = listQuery.data?.items ?? EMPTY_ITEMS;
-  const legalEntities = legalEntitiesQuery.data?.items ?? [];
-  const functionTypes = functionTypesQuery.data ?? EMPTY_FUNCTION_TYPES;
+  const legalEntities = legalEntitiesQuery.items;
+  const functionTypes = functionTypesQuery.items;
   const functionTypeMap = useMemo(
     () => new Map(functionTypes.map((ft) => [ft.key, ft])),
     [functionTypes],
@@ -355,15 +321,10 @@ export default function CostCentersPage({ module, menu, sectionId, search }: Wor
     [groupBy],
   );
 
-  const sameEntityCostCenters = useMemo(() => {
-    const candidates = parentCandidatesQuery.data?.items ?? EMPTY_ITEMS;
-    const blocked = editingRefId
-      ? collectDescendantIds(editingRefId, candidates)
-      : new Set<string>();
-    return candidates.filter(
-      (cc) => cc.legalEntityRefId === form.legalEntityRefId && !blocked.has(cc.refId),
-    );
-  }, [parentCandidatesQuery.data?.items, form.legalEntityRefId, editingRefId]);
+  const blockedParentIds = useMemo(() => {
+    const candidates = parentCandidatesQuery.items;
+    return editingRefId ? collectDescendantIds(editingRefId, candidates) : undefined;
+  }, [parentCandidatesQuery.items, editingRefId]);
 
   const { mutate: activateCostCenter } = activateMutation;
   const { mutate: deactivateCostCenter } = deactivateMutation;
@@ -565,26 +526,19 @@ export default function CostCentersPage({ module, menu, sectionId, search }: Wor
         isLoadingDetail={editDetailQuery.isLoading}
       >
         <FormField label="Legal Entity" required error={dialog.errors.legalEntityRefId}>
-          <Select
+          <LegalEntitySelect
             value={form.legalEntityRefId}
             disabled={isEditing}
-            onChange={(e) =>
+            onValueChange={(val) =>
               dialog.setForm((f) => ({
                 ...f,
-                legalEntityRefId: e.target.value,
+                legalEntityRefId: val,
                 parentRefId: '',
                 orgUnitRefId: '',
                 responsibleRefId: '',
               }))
             }
-          >
-            <option value="">Select legal entity…</option>
-            {legalEntities.map((le) => (
-              <option key={le.refId} value={le.refId}>
-                {le.code} · {le.legalName}
-              </option>
-            ))}
-          </Select>
+          />
         </FormField>
 
         <div className="grid gap-3 sm:grid-cols-2">
@@ -597,17 +551,10 @@ export default function CostCentersPage({ module, menu, sectionId, search }: Wor
             placeholder="CC-FIN-01"
           />
           <FormField label="Function Type" required error={dialog.errors.functionType}>
-            <Select
+            <CostCenterFunctionTypeSelect
               value={form.functionType}
-              onChange={(e) => setField('functionType', e.target.value)}
-            >
-              <option value="">Select function…</option>
-              {functionTypes.map((ft) => (
-                <option key={ft.key} value={ft.key}>
-                  {ft.displayName}
-                </option>
-              ))}
-            </Select>
+              onValueChange={(val) => setField('functionType', val)}
+            />
           </FormField>
         </div>
 
@@ -630,45 +577,34 @@ export default function CostCentersPage({ module, menu, sectionId, search }: Wor
 
         <div className="grid gap-3 sm:grid-cols-2">
           <FormField label="Parent Cost Center" error={dialog.errors.parentRefId}>
-            <Select
+            <CostCenterSelect
               value={form.parentRefId}
-              onChange={(e) => setField('parentRefId', e.target.value)}
-            >
-              <option value="">None (Root)</option>
-              {sameEntityCostCenters.map((cc) => (
-                <option key={cc.refId} value={cc.refId}>
-                  {cc.code} · {cc.name}
-                </option>
-              ))}
-            </Select>
+              legalEntityRefId={form.legalEntityRefId || undefined}
+              enabled={Boolean(dialog.dialogOpen && form.legalEntityRefId)}
+              disabled={!form.legalEntityRefId}
+              excludeIds={blockedParentIds}
+              emptyLabel="None (Root)"
+              onValueChange={(val) => setField('parentRefId', val)}
+            />
           </FormField>
           <FormField label="Organization Unit" error={dialog.errors.orgUnitRefId}>
-            <Select
+            <OrgUnitSelect
               value={form.orgUnitRefId}
-              onChange={(e) => setField('orgUnitRefId', e.target.value)}
-            >
-              <option value="">None</option>
-              {(orgUnitsQuery.data?.items ?? []).map((ou) => (
-                <option key={ou.refId} value={ou.refId}>
-                  {ou.code} · {ou.name}
-                </option>
-              ))}
-            </Select>
+              legalEntityRefId={form.legalEntityRefId || undefined}
+              emptyLabel="None"
+              onValueChange={(val) => setField('orgUnitRefId', val)}
+            />
           </FormField>
         </div>
 
         <FormField label="Responsible Position" error={dialog.errors.responsibleRefId}>
-          <Select
+          <PositionSelect
             value={form.responsibleRefId}
-            onChange={(e) => setField('responsibleRefId', e.target.value)}
-          >
-            <option value="">None</option>
-            {(positionsQuery.data ?? []).map((pos) => (
-              <option key={pos.refId} value={pos.refId}>
-                {pos.code} · {pos.title}
-              </option>
-            ))}
-          </Select>
+            legalEntityRefId={form.legalEntityRefId || undefined}
+            activeOnly
+            emptyLabel="None"
+            onValueChange={(val) => setField('responsibleRefId', val)}
+          />
         </FormField>
 
         <OrgTextareaField

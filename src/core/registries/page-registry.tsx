@@ -25,6 +25,7 @@ const PAGE_REGISTRY: Record<string, LazyWorkspacePage> = {
   'accounting:invoices': lazy(() => import('@/modules/accounting/pages/invoices-page')),
   'inventory:stock': lazy(() => import('@/modules/inventory/pages/stock-page')),
   'hrm:employees': lazy(() => import('@/modules/hrm/pages/employees-page')),
+  'hrm:employments': lazy(() => import('@/modules/hrm/pages/employments-page')),
   'workflows:definitions': lazy(() => import('@/modules/workflows/pages/definitions-page')),
   'workflows:definition-editor': lazy(() => import('@/modules/workflows/pages/workflow-editor-page')),
   'workflows:running': lazy(() => import('@/modules/workflows/pages/running-page')),

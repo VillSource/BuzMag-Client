@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { searchCostCentersQueryOptions } from '@/core/api/generated/hooks/costCenters/useSearchCostCenters';
 import { getOrganizationUnitQueryOptions } from '@/core/api/generated/hooks/organizationUnits/useGetOrganizationUnit';
 import { getPositionQueryOptions } from '@/core/api/generated/hooks/positions/useGetPosition';
 import { getPositionSubtreeQueryOptions } from '@/core/api/generated/hooks/positions/useGetPositionSubtree';
@@ -21,6 +20,7 @@ import { createOrganizationUnitBodySchema } from '@/core/api/generated/zod/organ
 import { updateOrganizationUnitBodySchema } from '@/core/api/generated/zod/organizationUnits/updateOrganizationUnitSchema';
 import { createPositionBodySchema } from '@/core/api/generated/zod/positions/createPositionSchema';
 import { updatePositionBodySchema } from '@/core/api/generated/zod/positions/updatePositionSchema';
+import { CostCenterSelect, LookupSelect } from '@/core/components/lookups';
 import { Button } from '@/core/components/ui/button';
 import {
   Dialog,
@@ -30,7 +30,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/core/components/ui/dialog';
-import { Select } from '@/core/components/ui/select';
 import {
   OrgFormDialog,
   OrgSwitchField,
@@ -232,20 +231,6 @@ export function OuChartFormDialog({
     ? inheritedLegalEntityRefId
     : form.legalEntityRefId;
 
-  const costCentersQuery = useQuery({
-    ...scopedQueryOptions(
-      scope,
-      searchCostCentersQueryOptions({
-        query: {
-          PageSize: 100,
-          LegalEntityRefId: effectiveLegalEntityRefId || undefined,
-          IsActive: true,
-        },
-      }),
-    ),
-    enabled: Boolean(effectiveLegalEntityRefId && state.open),
-  });
-
   const blockedParentIds = useMemo(() => {
     if (!state.editingRefId) return new Set<string>();
     return collectDescendantIds(state.editingRefId, allOus);
@@ -325,14 +310,15 @@ export function OuChartFormDialog({
           placeholder="OU-ENG"
         />
         <FormField label="Unit Type" required error={errors.typeRefId}>
-          <Select value={form.typeRefId} onChange={(e) => setField('typeRefId', e.target.value)}>
-            <option value="">Select type…</option>
-            {unitTypes.map((ut) => (
-              <option key={ut.refId} value={ut.refId}>
-                {ut.code} · {ut.name} (L{String(ut.level)})
-              </option>
-            ))}
-          </Select>
+          <LookupSelect
+            value={form.typeRefId}
+            emptyLabel="Select type…"
+            options={unitTypes.map((ut) => ({
+              value: ut.refId,
+              label: `${ut.code} · ${ut.name} (L${String(ut.level)})`,
+            }))}
+            onValueChange={(val) => setField('typeRefId', val)}
+          />
         </FormField>
       </div>
 
@@ -356,10 +342,14 @@ export function OuChartFormDialog({
       {!isEditing ? (
         <div className="grid gap-3 sm:grid-cols-2">
           <FormField label="Parent OU" error={errors.parentRefId}>
-            <Select
+            <LookupSelect
               value={form.parentRefId}
-              onChange={(e) => {
-                const nextParentId = e.target.value;
+              emptyLabel="None (Root)"
+              options={availableParentOptions.map((ou) => ({
+                value: ou.refId,
+                label: `${ou.code} · ${ou.name}`,
+              }))}
+              onValueChange={(nextParentId) => {
                 const inheritedLe = resolveAncestorLegalEntity(nextParentId, allOus);
                 setForm((f) => ({
                   ...f,
@@ -368,14 +358,7 @@ export function OuChartFormDialog({
                   costCenterRefId: '',
                 }));
               }}
-            >
-              <option value="">None (Root)</option>
-              {availableParentOptions.map((ou) => (
-                <option key={ou.refId} value={ou.refId}>
-                  {ou.code} · {ou.name}
-                </option>
-              ))}
-            </Select>
+            />
           </FormField>
 
           <FormField
@@ -387,24 +370,22 @@ export function OuChartFormDialog({
                 : undefined
             }
           >
-            <Select
+            <LookupSelect
               value={effectiveLegalEntityRefId}
               disabled={parentHasLegalEntity}
-              onChange={(e) =>
+              emptyLabel="None"
+              options={legalEntities.map((le) => ({
+                value: le.refId,
+                label: `${le.code} · ${le.legalName}`,
+              }))}
+              onValueChange={(val) =>
                 setForm((f) => ({
                   ...f,
-                  legalEntityRefId: e.target.value,
+                  legalEntityRefId: val,
                   costCenterRefId: '',
                 }))
               }
-            >
-              <option value="">None</option>
-              {legalEntities.map((le) => (
-                <option key={le.refId} value={le.refId}>
-                  {le.code} · {le.legalName}
-                </option>
-              ))}
-            </Select>
+            />
           </FormField>
         </div>
       ) : null}
@@ -418,18 +399,15 @@ export function OuChartFormDialog({
             : 'Select a legal entity to choose a default cost center.'
         }
       >
-        <Select
+        <CostCenterSelect
           value={form.costCenterRefId}
+          legalEntityRefId={effectiveLegalEntityRefId || undefined}
+          activeOnly
+          enabled={Boolean(effectiveLegalEntityRefId && state.open)}
           disabled={!effectiveLegalEntityRefId}
-          onChange={(e) => setField('costCenterRefId', e.target.value)}
-        >
-          <option value="">None</option>
-          {(costCentersQuery.data?.items ?? []).map((cc) => (
-            <option key={cc.refId} value={cc.refId}>
-              {cc.code} · {cc.name}
-            </option>
-          ))}
-        </Select>
+          emptyLabel="None"
+          onValueChange={(val) => setField('costCenterRefId', val)}
+        />
       </FormField>
 
       {!isEditing ? (
@@ -439,14 +417,15 @@ export function OuChartFormDialog({
             error={errors.managerRefId}
             hint="Only single-incumbent (non-pool) positions are selectable."
           >
-            <Select value={form.managerRefId} onChange={(e) => setField('managerRefId', e.target.value)}>
-              <option value="">Vacant</option>
-              {nonPoolPositions.map((pos) => (
-                <option key={pos.refId} value={pos.refId}>
-                  {pos.code} · {pos.title}
-                </option>
-              ))}
-            </Select>
+            <LookupSelect
+              value={form.managerRefId}
+              emptyLabel="Vacant"
+              options={nonPoolPositions.map((pos) => ({
+                value: pos.refId,
+                label: `${pos.code} · ${pos.title}`,
+              }))}
+              onValueChange={(val) => setField('managerRefId', val)}
+            />
           </FormField>
 
           <OrgSwitchField
@@ -515,14 +494,15 @@ export function MoveOuParentDialog({
         </DialogHeader>
         <div className="space-y-3">
           <FormField label="New Parent OU">
-            <Select value={parentId} onChange={(e) => setParentId(e.target.value)}>
-              <option value="">None (Promote to Root)</option>
-              {options.map((ou) => (
-                <option key={ou.refId} value={ou.refId}>
-                  {ou.code} · {ou.name}
-                </option>
-              ))}
-            </Select>
+            <LookupSelect
+              value={parentId}
+              emptyLabel="None (Promote to Root)"
+              options={options.map((ou) => ({
+                value: ou.refId,
+                label: `${ou.code} · ${ou.name}`,
+              }))}
+              onValueChange={setParentId}
+            />
           </FormField>
         </div>
         <DialogFooter>
@@ -717,19 +697,6 @@ export function PositionChartFormDialog({
     enabled: Boolean(state.editingRefId && state.open),
   });
 
-  const costCentersQuery = useQuery({
-    ...scopedQueryOptions(
-      scope,
-      searchCostCentersQueryOptions({
-        query: {
-          PageSize: 100,
-          LegalEntityRefId: form.legalEntityRefId || undefined,
-        },
-      }),
-    ),
-    enabled: Boolean(form.legalEntityRefId && state.open),
-  });
-
   const serverEditValues = useMemo<PositionChartFormState | null>(() => {
     const detail = editDetailQuery.data;
     if (!state.editingRefId || !detail || detail.refId !== state.editingRefId) return null;
@@ -893,47 +860,43 @@ export function PositionChartFormDialog({
     >
       <div className="grid gap-3 sm:grid-cols-2">
         <FormField label="Legal Entity" required error={errors.legalEntityRefId}>
-          <Select
+          <LookupSelect
             value={form.legalEntityRefId}
             disabled={isEditing}
-            onChange={(e) =>
+            emptyLabel="Select legal entity…"
+            options={legalEntities.map((le) => ({
+              value: le.refId,
+              label: `${le.code} · ${le.legalName}`,
+            }))}
+            onValueChange={(val) =>
               setForm((f) => ({
                 ...f,
-                legalEntityRefId: e.target.value,
+                legalEntityRefId: val,
                 orgUnitRefId: '',
                 costCenterRefId: '',
                 reportsToRefId: '',
                 dottedLineRefId: '',
               }))
             }
-          >
-            <option value="">Select legal entity…</option>
-            {legalEntities.map((le) => (
-              <option key={le.refId} value={le.refId}>
-                {le.code} · {le.legalName}
-              </option>
-            ))}
-          </Select>
+          />
         </FormField>
 
         <FormField label="Organization Unit" required error={errors.orgUnitRefId}>
-          <Select
+          <LookupSelect
             value={form.orgUnitRefId}
-            onChange={(e) =>
+            emptyLabel="Select OU…"
+            options={scopedOus.map((ou) => ({
+              value: ou.refId,
+              label: `${ou.code} · ${ou.name}`,
+            }))}
+            onValueChange={(val) =>
               setForm((f) => ({
                 ...f,
-                orgUnitRefId: e.target.value,
+                orgUnitRefId: val,
                 reportsToRefId: '',
               }))
             }
-          >
-            <option value="">Select OU…</option>
-            {scopedOus.map((ou) => (
-              <option key={ou.refId} value={ou.refId}>
-                {ou.code} · {ou.name}
-              </option>
-            ))}
-          </Select>
+          />
         </FormField>
       </div>
 
@@ -976,27 +939,26 @@ export function PositionChartFormDialog({
 
       <div className="grid gap-3 sm:grid-cols-2">
         <FormField label="Job" required error={errors.jobRefId}>
-          <Select value={form.jobRefId} onChange={(e) => setField('jobRefId', e.target.value)}>
-            <option value="">Select job…</option>
-            {jobs.map((j) => (
-              <option key={j.refId} value={j.refId}>
-                {j.code} · {j.name}
-              </option>
-            ))}
-          </Select>
+          <LookupSelect
+            value={form.jobRefId}
+            emptyLabel="Select job…"
+            options={jobs.map((j) => ({
+              value: j.refId,
+              label: `${j.code} · ${j.name}`,
+            }))}
+            onValueChange={(val) => setField('jobRefId', val)}
+          />
         </FormField>
         <FormField label="Job Grade" required={isEditing} error={errors.jobGradeRefId}>
-          <Select
+          <LookupSelect
             value={form.jobGradeRefId}
-            onChange={(e) => setField('jobGradeRefId', e.target.value)}
-          >
-            <option value="">Use job default</option>
-            {grades.map((g) => (
-              <option key={g.refId} value={g.refId}>
-                {g.code} · {g.name}
-              </option>
-            ))}
-          </Select>
+            emptyLabel="Use job default"
+            options={grades.map((g) => ({
+              value: g.refId,
+              label: `${g.code} · ${g.name}`,
+            }))}
+            onValueChange={(val) => setField('jobGradeRefId', val)}
+          />
         </FormField>
       </div>
 
@@ -1006,25 +968,22 @@ export function PositionChartFormDialog({
           error={errors.reportsToRefId}
           hint="Only non-circular positions in the same OU."
         >
-          <Select
+          <LookupSelect
             value={form.reportsToRefId}
             disabled={!form.orgUnitRefId}
-            onChange={(e) => {
-              const nextReportsTo = e.target.value;
+            emptyLabel="None (Top-level in OU)"
+            options={validReportsToOptions.map((pos) => ({
+              value: pos.refId,
+              label: `${pos.code} · ${pos.title}`,
+            }))}
+            onValueChange={(nextReportsTo) =>
               setForm((f) => ({
                 ...f,
                 reportsToRefId: nextReportsTo,
                 dottedLineRefId: f.dottedLineRefId === nextReportsTo ? '' : f.dottedLineRefId,
-              }));
-            }}
-          >
-            <option value="">None (Top-level in OU)</option>
-            {validReportsToOptions.map((pos) => (
-              <option key={pos.refId} value={pos.refId}>
-                {pos.code} · {pos.title}
-              </option>
-            ))}
-          </Select>
+              }))
+            }
+          />
         </FormField>
 
         <FormField
@@ -1032,33 +991,27 @@ export function PositionChartFormDialog({
           error={errors.dottedLineRefId}
           hint="Renders a secondary Dotted-Line twin node under this manager."
         >
-          <Select
+          <LookupSelect
             value={form.dottedLineRefId}
-            onChange={(e) => setField('dottedLineRefId', e.target.value)}
-          >
-            <option value="">None</option>
-            {validDottedLineOptions.map((pos) => (
-              <option key={pos.refId} value={pos.refId}>
-                {pos.code} · {pos.title}
-              </option>
-            ))}
-          </Select>
+            emptyLabel="None"
+            options={validDottedLineOptions.map((pos) => ({
+              value: pos.refId,
+              label: `${pos.code} · ${pos.title}`,
+            }))}
+            onValueChange={(val) => setField('dottedLineRefId', val)}
+          />
         </FormField>
       </div>
 
       <FormField label="Cost Center" error={errors.costCenterRefId}>
-        <Select
+        <CostCenterSelect
           value={form.costCenterRefId}
+          legalEntityRefId={form.legalEntityRefId || undefined}
+          enabled={Boolean(form.legalEntityRefId && state.open)}
           disabled={!form.legalEntityRefId}
-          onChange={(e) => setField('costCenterRefId', e.target.value)}
-        >
-          <option value="">Inherit from OU</option>
-          {(costCentersQuery.data?.items ?? []).map((cc) => (
-            <option key={cc.refId} value={cc.refId}>
-              {cc.code} · {cc.name}
-            </option>
-          ))}
-        </Select>
+          emptyLabel="Inherit from OU"
+          onValueChange={(val) => setField('costCenterRefId', val)}
+        />
       </FormField>
 
       <OrgTextareaField
@@ -1208,65 +1161,57 @@ export function MovePositionReportingDialog({
             required
             hint="Changing OU resets Primary Reports To because direct reporting stays within the same OU."
           >
-            <Select
+            <LookupSelect
               value={orgUnitRefId}
-              onChange={(e) => {
-                const nextOu = e.target.value;
+              emptyLabel="Select OU…"
+              options={scopedOus.map((ou) => ({
+                value: ou.refId,
+                label: `${ou.code} · ${ou.name}`,
+              }))}
+              onValueChange={(nextOu) => {
                 setOrgUnitRefId(nextOu);
                 const currentManager = allPositions.find((p) => p.refId === reportsToRefId);
                 if (currentManager && currentManager.orgUnitRefId !== nextOu) {
                   setReportsToRefId('');
                 }
               }}
-            >
-              <option value="">Select OU…</option>
-              {scopedOus.map((ou) => (
-                <option key={ou.refId} value={ou.refId}>
-                  {ou.code} · {ou.name}
-                </option>
-              ))}
-            </Select>
+            />
           </FormField>
 
           <FormField
             label="Primary Reports To (Same OU)"
             hint="Subordinates and circular targets are excluded."
           >
-            <Select
+            <LookupSelect
               value={reportsToRefId}
               disabled={!orgUnitRefId}
-              onChange={(e) => {
-                const nextPrimary = e.target.value;
+              emptyLabel="None (Top-level in OU)"
+              options={primaryManagerOptions.map((pos) => ({
+                value: pos.refId,
+                label: `${pos.code} · ${pos.title}`,
+              }))}
+              onValueChange={(nextPrimary) => {
                 setReportsToRefId(nextPrimary);
                 if (nextPrimary && nextPrimary === dottedLineRefId) {
                   setDottedLineRefId('');
                 }
               }}
-            >
-              <option value="">None (Top-level in OU)</option>
-              {primaryManagerOptions.map((pos) => (
-                <option key={pos.refId} value={pos.refId}>
-                  {pos.code} · {pos.title}
-                </option>
-              ))}
-            </Select>
+            />
           </FormField>
 
           <FormField
             label="Dotted-Line Manager"
             hint="Optional secondary reporting relationship (renders a twin node)."
           >
-            <Select
+            <LookupSelect
               value={dottedLineRefId}
-              onChange={(e) => setDottedLineRefId(e.target.value)}
-            >
-              <option value="">None</option>
-              {dottedManagerOptions.map((pos) => (
-                <option key={pos.refId} value={pos.refId}>
-                  {pos.code} · {pos.title}
-                </option>
-              ))}
-            </Select>
+              emptyLabel="None"
+              options={dottedManagerOptions.map((pos) => ({
+                value: pos.refId,
+                label: `${pos.code} · ${pos.title}`,
+              }))}
+              onValueChange={setDottedLineRefId}
+            />
           </FormField>
         </div>
 

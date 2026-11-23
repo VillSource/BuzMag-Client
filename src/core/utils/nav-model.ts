@@ -33,6 +33,13 @@ export interface WorkspaceSearch {
   channelId?: string;
   threadId?: string;
   panel?: string;
+  positionRefId?: string;
+  employeeRefId?: string;
+  employmentType?: string;
+  assignmentType?: string;
+  hasUserAccount?: string;
+  isPrimary?: string;
+  isActive?: string;
 }
 
 const SEARCH_KEYS = [
@@ -59,6 +66,13 @@ const SEARCH_KEYS = [
   'channelId',
   'threadId',
   'panel',
+  'positionRefId',
+  'employeeRefId',
+  'employmentType',
+  'assignmentType',
+  'hasUserAccount',
+  'isPrimary',
+  'isActive',
 ] as const;
 
 export function normalizeWorkspaceSearch(input: Record<string, unknown>): WorkspaceSearch {
