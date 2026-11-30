@@ -47,6 +47,81 @@ const EMPTY_OUS: OrganizationUnitSummaryResponse[] = [];
 const EMPTY_TREE: OrganizationTreeNodeResponse[] = [];
 const EMPTY_POSITIONS: PositionSummaryResponse[] = [];
 
+function toFallbackTreeNode(
+  ou: OrganizationUnitSummaryResponse,
+  children: OrganizationTreeNodeResponse[],
+): OrganizationTreeNodeResponse {
+  return {
+    refId: ou.refId,
+    code: ou.code,
+    name: ou.name,
+    intlName: ou.intlName,
+    typeRefId: ou.typeRefId,
+    typeCode: ou.typeCode,
+    typeName: ou.typeName,
+    typeLevel: ou.typeLevel,
+    depth: ou.depth,
+    hierarchyPath: ou.hierarchyPath,
+    isActive: ou.isActive,
+    costCenterRefId: null,
+    managerRefId: ou.managerRefId,
+    managerCode: ou.managerCode,
+    managerTitle: ou.managerTitle,
+    children,
+  };
+}
+
+function collectTreeRefIds(
+  nodes: readonly OrganizationTreeNodeResponse[],
+  target: Set<string>,
+): void {
+  for (const node of nodes) {
+    target.add(node.refId);
+    if (node.children.length > 0) {
+      collectTreeRefIds(node.children, target);
+    }
+  }
+}
+
+function buildFallbackOuRoots(
+  allOus: readonly OrganizationUnitSummaryResponse[],
+  existingRefIds: ReadonlySet<string>,
+  activeOnly: boolean,
+): OrganizationTreeNodeResponse[] {
+  const missing = allOus.filter(
+    (ou) => !existingRefIds.has(ou.refId) && (!activeOnly || ou.isActive),
+  );
+  if (missing.length === 0) return EMPTY_TREE;
+
+  const missingIds = new Set(missing.map((ou) => ou.refId));
+  const childrenByParent = new Map<string, OrganizationUnitSummaryResponse[]>();
+  const roots: OrganizationUnitSummaryResponse[] = [];
+
+  for (const ou of missing) {
+    if (ou.parentRefId && missingIds.has(ou.parentRefId) && ou.parentRefId !== ou.refId) {
+      const list = childrenByParent.get(ou.parentRefId) ?? [];
+      list.push(ou);
+      childrenByParent.set(ou.parentRefId, list);
+    } else {
+      roots.push(ou);
+    }
+  }
+
+  const visited = new Set<string>();
+  const buildNode = (ou: OrganizationUnitSummaryResponse): OrganizationTreeNodeResponse | null => {
+    if (visited.has(ou.refId)) return null;
+    visited.add(ou.refId);
+    const childNodes = (childrenByParent.get(ou.refId) ?? [])
+      .map(buildNode)
+      .filter((child): child is OrganizationTreeNodeResponse => child !== null);
+    return toFallbackTreeNode(ou, childNodes);
+  };
+
+  return roots
+    .map(buildNode)
+    .filter((node): node is OrganizationTreeNodeResponse => node !== null);
+}
+
 const ouMessages = {
   ...orgCrudMessages('Organization unit'),
   move: { success: 'Organization unit parent updated', failure: 'Failed to move organization unit' },
@@ -97,20 +172,26 @@ export function useOrgChartData({
       const exists = legalEntities.some((le) => le.refId === legalEntitySearchRefId);
       if (exists || legalEntitiesQuery.isLoading) return legalEntitySearchRefId;
     }
-    return legalEntities[0]?.refId ?? '';
+    return '';
   }, [legalEntitySearchRefId, legalEntities, legalEntitiesQuery.isLoading]);
 
-  const treeQuery = useQuery({
-    ...scopedQueryOptions(
-      scope,
-      getOrganizationTreeQueryOptions({
-        query: {
-          LegalEntityRefId: activeLegalEntityId,
-          ActiveOnly: !showInactive,
-        },
-      }),
+  const targetLegalEntityIds = useMemo(
+    () => (activeLegalEntityId ? [activeLegalEntityId] : legalEntities.map((le) => le.refId)),
+    [activeLegalEntityId, legalEntities],
+  );
+
+  const treeQueries = useQueries({
+    queries: targetLegalEntityIds.map((leId) =>
+      scopedQueryOptions(
+        scope,
+        getOrganizationTreeQueryOptions({
+          query: {
+            LegalEntityRefId: leId,
+            ActiveOnly: !showInactive,
+          },
+        }),
+      ),
     ),
-    enabled: Boolean(activeLegalEntityId),
   });
 
   const allOusQuery = useQuery(
@@ -122,8 +203,50 @@ export function useOrgChartData({
     ),
   );
 
-  const positionsQuery = useQuery({
-    ...scopedQueryOptions(
+  const allOus = allOusQuery.data?.items ?? EMPTY_OUS;
+
+  const treeSignature = treeQueries.map((q) => `${q.dataUpdatedAt}`).join('|');
+
+  const treeRoots = useMemo(() => {
+    const merged: OrganizationTreeNodeResponse[] = [];
+    const seen = new Set<string>();
+    for (const q of treeQueries) {
+      for (const root of q.data ?? []) {
+        if (seen.has(root.refId)) continue;
+        merged.push(root);
+        collectTreeRefIds([root], seen);
+      }
+    }
+    if (!activeLegalEntityId) {
+      const fallbackRoots = buildFallbackOuRoots(allOus, seen, !showInactive);
+      for (const root of fallbackRoots) {
+        merged.push(root);
+      }
+    }
+    return merged;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [treeSignature, activeLegalEntityId, allOus, showInactive]);
+
+  const isTreeLoading =
+    (!activeLegalEntityId && (legalEntitiesQuery.isLoading || allOusQuery.isLoading)) ||
+    treeQueries.some((q) => q.isLoading);
+  const isTreeFetching =
+    (!activeLegalEntityId && (legalEntitiesQuery.isFetching || allOusQuery.isFetching)) ||
+    treeQueries.some((q) => q.isFetching);
+  const isTreeError = treeQueries.some((q) => q.isError);
+
+  const treeQuery = useMemo(
+    () => ({
+      data: treeRoots,
+      isLoading: isTreeLoading,
+      isFetching: isTreeFetching,
+      isError: isTreeError,
+    }),
+    [treeRoots, isTreeLoading, isTreeFetching, isTreeError],
+  );
+
+  const positionsQuery = useQuery(
+    scopedQueryOptions(
       scope,
       searchPositionsQueryOptions({
         query: {
@@ -132,8 +255,7 @@ export function useOrgChartData({
         },
       }),
     ),
-    enabled: Boolean(activeLegalEntityId),
-  });
+  );
 
   const positions = positionsQuery.data?.items ?? EMPTY_POSITIONS;
 
@@ -162,29 +284,35 @@ export function useOrgChartData({
 
   const isHydratingDottedLines = positionDetailQueries.some((q) => q.isLoading);
 
-  const vacancyQuery = useQuery({
-    ...scopedQueryOptions(
-      scope,
-      getPositionVacancyStatusQueryOptions({
-        query: {
-          LegalEntityRefId: activeLegalEntityId,
-          ActiveOnly: !showInactive,
-        },
-      }),
+  const vacancyQueries = useQueries({
+    queries: targetLegalEntityIds.map((leId) =>
+      scopedQueryOptions(
+        scope,
+        getPositionVacancyStatusQueryOptions({
+          query: {
+            LegalEntityRefId: leId,
+            ActiveOnly: !showInactive,
+          },
+        }),
+      ),
     ),
-    enabled: Boolean(activeLegalEntityId),
   });
+
+  const vacancySignature = vacancyQueries.map((q) => `${q.dataUpdatedAt}`).join('|');
 
   const vacancyMap = useMemo(() => {
     const map = new Map<string, PositionVacancyResponse>();
-    for (const item of vacancyQuery.data ?? []) {
-      map.set(item.positionRefId, item);
+    for (const q of vacancyQueries) {
+      for (const item of q.data ?? []) {
+        map.set(item.positionRefId, item);
+      }
     }
     return map;
-  }, [vacancyQuery.data]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [vacancySignature]);
 
-  const costCentersQuery = useQuery({
-    ...scopedQueryOptions(
+  const costCentersQuery = useQuery(
+    scopedQueryOptions(
       scope,
       searchCostCentersQueryOptions({
         query: {
@@ -194,8 +322,7 @@ export function useOrgChartData({
         },
       }),
     ),
-    enabled: Boolean(activeLegalEntityId),
-  });
+  );
 
   const costCenterMap = useMemo(() => {
     const map = new Map<string, CostCenterSummaryResponse>();
@@ -247,7 +374,6 @@ export function useOrgChartData({
     enabled: loadPositionLookups,
   });
 
-  const allOus = allOusQuery.data?.items ?? EMPTY_OUS;
   const ouSummaryMap = useMemo(() => {
     const map = new Map<string, OrganizationUnitSummaryResponse>();
     for (const ou of allOus) {

@@ -124,8 +124,8 @@ export function OrgChartToolbar({
           <LookupSelect
             aria-label="Legal Entity"
             value={activeLegalEntityId}
-            allowEmpty={legalEntities.length === 0}
-            emptyLabel="No legal entities"
+            allowEmpty
+            emptyLabel="All Legal Entities"
             options={legalEntities.map((le) => ({
               value: le.refId,
               label: `${le.code} · ${le.legalName}`,

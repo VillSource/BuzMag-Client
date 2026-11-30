@@ -495,9 +495,9 @@ function OrgChartWorkspace({ module, menu, sectionId, search }: WorkspacePagePro
   // Smart initial expansion per Legal Entity + Inactive filter
   const initializedScopeKeyRef = useRef<string>('');
   useEffect(() => {
-    if (!activeLegalEntityId || treeQuery.isLoading || positionsQuery.isLoading) return;
+    if (treeQuery.isLoading || positionsQuery.isLoading) return;
     if (treeRoots.length === 0) return;
-    const scopeKey = `${activeLegalEntityId}:${String(showInactive)}`;
+    const scopeKey = `${activeLegalEntityId || 'all'}:${String(showInactive)}`;
     if (initializedScopeKeyRef.current === scopeKey) return;
     initializedScopeKeyRef.current = scopeKey;
     const initial = computeInitialCollapseState(treeRoots, positions);
@@ -882,8 +882,7 @@ function OrgChartWorkspace({ module, menu, sectionId, search }: WorkspacePagePro
     if (ok) setPendingConnection(null);
   };
 
-  const isLoadingCanvas =
-    Boolean(activeLegalEntityId) && (treeQuery.isLoading || positionsQuery.isLoading);
+  const isLoadingCanvas = treeQuery.isLoading || positionsQuery.isLoading;
   const hasCanvasError = treeQuery.isError || positionsQuery.isError;
 
   return (
@@ -955,7 +954,9 @@ function OrgChartWorkspace({ module, menu, sectionId, search }: WorkspacePagePro
       <OrgChartBreadcrumbs items={breadcrumbItems} onSelectFocusOu={handleFocusOu} />
 
       <div className="relative min-h-0 w-full flex-1 bg-background">
-        {!activeLegalEntityId && !data.legalEntitiesQuery.isLoading ? (
+        {legalEntities.length === 0 &&
+        !data.legalEntitiesQuery.isLoading &&
+        allOus.length === 0 ? (
           <div className="grid h-full place-items-center p-6">
             <EmptyState
               icon="Building2"
@@ -1004,7 +1005,11 @@ function OrgChartWorkspace({ module, menu, sectionId, search }: WorkspacePagePro
           <div className="grid h-full place-items-center p-6">
             <EmptyState
               icon="Network"
-              title="No organization units in this legal entity"
+              title={
+                activeLegalEntityId
+                  ? 'No organization units in this legal entity'
+                  : 'No organization units found'
+              }
               body="Create your root Organization Unit to start building the hierarchy and position tree."
               action={
                 canCreateOu ? (
