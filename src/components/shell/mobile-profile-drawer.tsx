@@ -28,6 +28,7 @@ export interface MobileProfileDrawerProps {
   onToggleTheme: () => void
   onOpenNotifications: () => void
   onNavigateToPath: (path: string) => void
+  onSignOut: () => void
 }
 
 export function MobileProfileDrawer({
@@ -40,6 +41,7 @@ export function MobileProfileDrawer({
   onToggleTheme,
   onOpenNotifications,
   onNavigateToPath,
+  onSignOut,
 }: MobileProfileDrawerProps) {
   const unreadBadge = formatBadgeCount(unreadNotificationsCount)
   const { markNavigatingAway } = useMobileBackGesture({
@@ -110,7 +112,11 @@ export function MobileProfileDrawer({
 
             <ProfileShortcutsCard
               onNavigate={handleNavigate}
-              onSignOut={() => onOpenChange(false)}
+              onSignOut={() => {
+                markNavigatingAway()
+                onOpenChange(false)
+                onSignOut()
+              }}
             />
 
             <p className="pt-1 text-center text-xs text-muted-foreground">

@@ -121,6 +121,7 @@ export function AppShellContainer({
           activeModuleId={shell.activeModule?.id}
           onSelectModule={shell.handleSelectModule}
           onBrandClick={shell.handleBrandClick}
+          onSignOut={shell.handleSignOut}
         />
       )}
 
@@ -149,6 +150,7 @@ export function AppShellContainer({
         onSelectModule={shell.handleSelectModule}
         onSelectMenu={shell.handleSelectMenu}
         onSelectSearchAction={shell.handleSelectSearchAction}
+        onSignOut={shell.handleSignOut}
       />
     </div>
   )

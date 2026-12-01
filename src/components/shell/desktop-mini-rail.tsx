@@ -35,6 +35,7 @@ export interface DesktopMiniRailProps {
   activeModuleId?: string
   onSelectModule: (module: ModuleConfig) => void
   onBrandClick: () => void
+  onSignOut: () => void
 }
 
 interface RailModuleButtonProps {
@@ -78,7 +79,13 @@ function RailModuleButton({
   )
 }
 
-function RailAccountMenu({ user }: { user: UserProfile }) {
+function RailAccountMenu({
+  user,
+  onSignOut,
+}: {
+  user: UserProfile
+  onSignOut: () => void
+}) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
@@ -117,7 +124,7 @@ function RailAccountMenu({ user }: { user: UserProfile }) {
           <span>{user.role}</span>
         </DropdownMenuItem>
         <DropdownMenuSeparator />
-        <DropdownMenuItem variant="destructive">
+        <DropdownMenuItem variant="destructive" onClick={onSignOut}>
           <LogOutIcon />
           <span>Sign out</span>
         </DropdownMenuItem>
@@ -134,6 +141,7 @@ export function DesktopMiniRail({
   activeModuleId,
   onSelectModule,
   onBrandClick,
+  onSignOut,
 }: DesktopMiniRailProps) {
   const [moreOpen, setMoreOpen] = React.useState(false)
 
@@ -220,7 +228,7 @@ export function DesktopMiniRail({
       </div>
 
       <div className="flex flex-col items-center gap-2">
-        <RailAccountMenu user={user} />
+        <RailAccountMenu user={user} onSignOut={onSignOut} />
       </div>
     </aside>
   )

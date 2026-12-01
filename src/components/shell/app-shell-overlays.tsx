@@ -36,6 +36,7 @@ export interface AppShellOverlaysProps {
   onSelectModule: (module: ModuleConfig) => void
   onSelectMenu: (module: ModuleConfig, menuId: string) => void
   onSelectSearchAction: (action: SearchActionItem) => void
+  onSignOut: () => void
 }
 
 export function AppShellOverlays({
@@ -59,6 +60,7 @@ export function AppShellOverlays({
   onSelectModule,
   onSelectMenu,
   onSelectSearchAction,
+  onSignOut,
 }: AppShellOverlaysProps) {
   return (
     <>
@@ -82,6 +84,7 @@ export function AppShellOverlays({
           onToggleTheme={onToggleTheme}
           onOpenNotifications={onOpenNotifications}
           onNavigateToPath={onNavigateOverlayPath}
+          onSignOut={onSignOut}
         />
       )}
 

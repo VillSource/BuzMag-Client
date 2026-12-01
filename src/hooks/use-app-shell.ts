@@ -1,6 +1,7 @@
 import * as React from "react"
 import { useIsFetching } from "@tanstack/react-query"
 import { useLocation, useRouterState } from "@tanstack/react-router"
+import type { ShellBootstrapData, UserProfile } from "@/adapters/types"
 import { useShellChrome } from "@/components/shell/shell-chrome-context"
 import { useTheme } from "@/components/theme-context"
 import {
@@ -20,12 +21,24 @@ import {
   computeShellLayoutFlags,
   resolveActiveModule,
 } from "@/lib/app-shell-helpers"
+import { useAuth } from "@/lib/auth/auth-context"
 import { findMenuLocation } from "@/lib/shell-utils"
+
+function resolveShellBootstrap(
+  data: ShellBootstrapData | undefined,
+  userProfile: UserProfile | null
+): ShellBootstrapData | undefined {
+  if (!data || !userProfile) {
+    return data
+  }
+  return { ...data, user: userProfile }
+}
 
 export function useAppShell() {
   const isMobile = useIsMobile()
   const location = useLocation()
   const { theme, toggleTheme } = useTheme()
+  const { userProfile, signOut } = useAuth()
   const [isMobileProfileOpen, setMobileProfileOpen] = React.useState(false)
   const chrome = useShellChrome()
 
@@ -33,7 +46,10 @@ export function useAppShell() {
   const notificationsQuery = useNotificationsQuery()
   const markAllReadMutation = useMarkAllNotificationsReadMutation()
 
-  const bootstrap = bootstrapQuery.data
+  const bootstrap = React.useMemo(
+    () => resolveShellBootstrap(bootstrapQuery.data, userProfile),
+    [bootstrapQuery.data, userProfile]
+  )
   const notifications = React.useMemo(
     () => notificationsQuery.data ?? [],
     [notificationsQuery.data]
@@ -120,6 +136,10 @@ export function useAppShell() {
     pageTransitionKey,
     ...actions,
     handleMarkAllRead: () => markAllReadMutation.mutate(),
+    handleSignOut: () => {
+      setMobileProfileOpen(false)
+      void signOut()
+    },
   }
 }
 

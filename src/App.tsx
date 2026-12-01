@@ -1,5 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { createRouter, RouterProvider } from "@tanstack/react-router"
+import { AuthGate } from "@/components/auth/auth-gate"
+import { AuthProvider } from "@/components/auth/auth-provider"
 import { WorkspaceLoadingView } from "@/components/shell/workspace-loading-view"
 import { ThemeProvider } from "@/components/theme-provider"
 import { TooltipProvider } from "@/components/ui/tooltip"
@@ -30,12 +32,27 @@ declare module "@tanstack/react-router" {
   }
 }
 
+function handleAuthCallbackNavigate(returnTo: string) {
+  router.history.replace(returnTo)
+}
+
+function handleSignedOut() {
+  queryClient.clear()
+}
+
 export function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
         <TooltipProvider>
-          <RouterProvider router={router} />
+          <AuthProvider
+            onCallbackNavigate={handleAuthCallbackNavigate}
+            onSignedOut={handleSignedOut}
+          >
+            <AuthGate>
+              <RouterProvider router={router} />
+            </AuthGate>
+          </AuthProvider>
         </TooltipProvider>
       </ThemeProvider>
     </QueryClientProvider>
