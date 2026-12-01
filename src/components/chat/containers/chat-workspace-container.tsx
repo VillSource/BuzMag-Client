@@ -1,11 +1,11 @@
 import * as React from "react"
-import { useNavigate } from "@tanstack/react-router"
-import type {
-  ChatAttachmentItem,
-  ChatConversation,
-  ChatMessageItem,
-} from "@/adapters/types"
+import { ChatChannelDetailsSheet } from "@/components/chat/chat-channel-details-sheet"
 import { ChatConversationList } from "@/components/chat/chat-conversation-list"
+import { ChatCreateChannelDialog } from "@/components/chat/chat-create-channel-dialog"
+import { ChatDiscoverChannelsDialog } from "@/components/chat/chat-discover-channels-dialog"
+import { ChatNewDmDialog } from "@/components/chat/chat-new-dm-dialog"
+import { ChatPinnedSheet } from "@/components/chat/chat-pinned-sheet"
+import { ChatSearchDialog } from "@/components/chat/chat-search-dialog"
 import { ChatThreadView } from "@/components/chat/chat-thread-view"
 import {
   ChatEmptyThreadState,
@@ -18,167 +18,185 @@ import {
   ResizablePanelGroup,
 } from "@/components/ui/resizable"
 import {
-  useChatConversationsQuery,
-  useChatMessagesQuery,
-  useMarkConversationReadMutation,
-  useSendMessageMutation,
-} from "@/hooks/use-chat-queries"
+  type ChatWorkspaceState,
+  useChatWorkspace,
+} from "@/hooks/use-chat-workspace"
 import { useIsMobile } from "@/hooks/use-mobile"
+import { resolveChannelMentionableUsers } from "@/lib/chat/chat-mentions"
 
-interface DesktopChatSplitViewProps {
-  conversations: ChatConversation[]
-  activeConversation?: ChatConversation
-  messages: ChatMessageItem[]
-  isLoadingMessages: boolean
-  isSending: boolean
-  onSelectConversation: (conversationId: string) => void
-  onSendMessage: (payload: {
-    text: string
-    attachments?: ChatAttachmentItem[]
-  }) => void
+function ChatWorkspaceOverlays({ ws }: { ws: ChatWorkspaceState }) {
+  const { dialogs, directory, activeConversation } = ws
+
+  return (
+    <>
+      <ChatCreateChannelDialog
+        open={dialogs.createOpen}
+        onOpenChange={dialogs.setCreateOpen}
+        onChannelCreated={(id) => ws.selectConversation(id)}
+      />
+
+      <ChatNewDmDialog
+        open={dialogs.dmOpen}
+        onOpenChange={dialogs.setDmOpen}
+        users={directory.users}
+        currentUserId={directory.currentUserId}
+        onDmReady={(id) => ws.selectConversation(id)}
+      />
+
+      <ChatDiscoverChannelsDialog
+        open={dialogs.discoverOpen}
+        onOpenChange={dialogs.setDiscoverOpen}
+        currentUserId={directory.currentUserId}
+        onJoinedChannel={(id) => ws.selectConversation(id)}
+      />
+
+      <ChatSearchDialog
+        open={dialogs.searchOpen}
+        onOpenChange={dialogs.setSearchOpen}
+        activeChannelId={activeConversation?.id}
+        conversations={ws.conversations}
+        getUserSummary={directory.getUserSummary}
+        onSelectResult={(channelId, messageId) =>
+          ws.selectConversation(channelId, messageId)
+        }
+      />
+
+      <ChatPinnedSheet
+        open={dialogs.pinnedOpen}
+        onOpenChange={dialogs.setPinnedOpen}
+        channelId={activeConversation?.id}
+        getUserSummary={directory.getUserSummary}
+        onJumpToMessage={(messageId) => {
+          if (activeConversation) {
+            ws.selectConversation(activeConversation.id, messageId)
+          }
+        }}
+      />
+
+      <ChatChannelDetailsSheet
+        open={dialogs.detailsOpen}
+        onOpenChange={dialogs.setDetailsOpen}
+        conversation={activeConversation}
+        allUsers={directory.users}
+        currentUserId={directory.currentUserId}
+        getUserSummary={directory.getUserSummary}
+        onLeftOrArchived={ws.handleBackToList}
+      />
+    </>
+  )
 }
 
-function DesktopChatSplitView({
-  conversations,
-  activeConversation,
-  messages,
-  isLoadingMessages,
-  isSending,
-  onSelectConversation,
-  onSendMessage,
-}: DesktopChatSplitViewProps) {
+function ActiveChatThreadPane({
+  ws,
+  showBackButton,
+}: {
+  ws: ChatWorkspaceState
+  showBackButton: boolean
+}) {
+  const members = ws.activeConversation?.raw.members
+  const mentionableUsers = React.useMemo(
+    () =>
+      members
+        ? resolveChannelMentionableUsers({
+            members,
+            currentUserId: ws.directory.currentUserId,
+            getUserSummary: ws.directory.getUserSummary,
+          })
+        : [],
+    [members, ws.directory.currentUserId, ws.directory.getUserSummary]
+  )
+
+  if (!ws.activeConversation) {
+    return <ChatEmptyThreadState />
+  }
+
   return (
-    <ResizablePanelGroup orientation="horizontal" className="min-h-0 flex-1">
-      <ResizablePanel defaultSize={300} minSize={240} maxSize={420}>
-        <ChatConversationList
-          conversations={conversations}
-          activeConversationId={activeConversation?.id}
-          onSelectConversation={onSelectConversation}
-        />
-      </ResizablePanel>
-
-      <ResizableHandle withHandle />
-
-      <ResizablePanel>
-        {activeConversation ? (
-          <div
-            key={activeConversation.id}
-            className="flex h-full min-h-0 flex-1 flex-col animate-in fade-in-0 duration-200"
-          >
-            <ChatThreadView
-              conversation={activeConversation}
-              messages={messages}
-              isLoadingMessages={isLoadingMessages}
-              isSending={isSending}
-              onSendMessage={onSendMessage}
-            />
-          </div>
-        ) : (
-          <ChatEmptyThreadState />
-        )}
-      </ResizablePanel>
-    </ResizablePanelGroup>
+    <ChatThreadView
+      key={ws.activeConversation.id}
+      conversation={ws.activeConversation}
+      messages={ws.thread.messages}
+      messagesById={ws.thread.messagesById}
+      replyParentsById={ws.thread.replyParentsById}
+      currentUserId={ws.directory.currentUserId}
+      highlightedMessageId={ws.highlightedMessageId}
+      typingLabel={ws.typingLabel}
+      hasMoreMessages={ws.thread.hasMore}
+      isLoadingOlder={ws.thread.isLoadingOlder}
+      isLoadingMessages={ws.thread.isLoading}
+      isSending={ws.isSending}
+      showBackButton={showBackButton}
+      mentionableUsers={mentionableUsers}
+      getUserSummary={ws.directory.getUserSummary}
+      onBack={ws.handleBackToList}
+      onLoadOlder={(targetId) => void ws.thread.loadOlderMessages(targetId)}
+      onTyping={ws.typing.notifyTyping}
+      onSendMessage={ws.sendChannelMessage}
+      onToggleReaction={ws.toggleReaction}
+      onEditMessage={ws.editMessage}
+      onDeleteMessage={ws.deleteMessage}
+      onTogglePin={ws.togglePin}
+      onOpenPinned={() => ws.dialogs.setPinnedOpen(true)}
+      onOpenSearch={() => ws.dialogs.setSearchOpen(true)}
+      onOpenDetails={() => ws.dialogs.setDetailsOpen(true)}
+      onRestoreChannel={ws.restoreChannel}
+    />
   )
 }
 
 export interface ChatWorkspaceContainerProps {
   conversationId?: string
+  highlightedMessageId?: string
 }
 
 export function ChatWorkspaceContainer({
   conversationId,
+  highlightedMessageId,
 }: ChatWorkspaceContainerProps) {
   const isMobile = useIsMobile()
-  const navigate = useNavigate()
+  const ws = useChatWorkspace({ conversationId, highlightedMessageId })
   useImmersiveMobileShell(isMobile && Boolean(conversationId))
 
-  const conversationsQuery = useChatConversationsQuery()
-  const conversations = React.useMemo(
-    () => conversationsQuery.data ?? [],
-    [conversationsQuery.data]
-  )
-  const activeConversation = React.useMemo(
-    () => conversations.find((conv) => conv.id === conversationId),
-    [conversations, conversationId]
-  )
-
-  const messagesQuery = useChatMessagesQuery(activeConversation?.id)
-  const sendMessageMutation = useSendMessageMutation()
-  const { mutate: markConversationRead } = useMarkConversationReadMutation()
-
-  const activeConversationId = activeConversation?.id
-  const activeUnreadCount = activeConversation?.unreadCount ?? 0
-
-  React.useEffect(() => {
-    if (activeConversationId && activeUnreadCount > 0) {
-      markConversationRead(activeConversationId)
-    }
-  }, [activeConversationId, activeUnreadCount, markConversationRead])
-
-  const handleSelectConversation = React.useCallback(
-    (nextId: string) => {
-      void navigate({
-        to: "/chat/$conversationId",
-        params: { conversationId: nextId },
-      })
-    },
-    [navigate]
-  )
-
-  const handleBackToList = React.useCallback(() => {
-    void navigate({ to: "/chat" })
-  }, [navigate])
-
-  const handleSendMessage = React.useCallback(
-    (payload: { text: string; attachments?: ChatAttachmentItem[] }) => {
-      if (!activeConversationId) {
-        return
-      }
-      sendMessageMutation.mutate({
-        conversationId: activeConversationId,
-        text: payload.text,
-        attachments: payload.attachments,
-      })
-    },
-    [activeConversationId, sendMessageMutation]
-  )
-
-  if (conversationsQuery.isLoading) {
+  if (ws.isLoadingChannels) {
     return <ChatWorkspaceSkeleton />
   }
 
-  const messages = messagesQuery.data ?? []
-
-  if (isMobile) {
-    return activeConversation ? (
-      <ChatThreadView
-        key={activeConversation.id}
-        conversation={activeConversation}
-        messages={messages}
-        isLoadingMessages={messagesQuery.isLoading}
-        isSending={sendMessageMutation.isPending}
-        showBackButton
-        onBack={handleBackToList}
-        onSendMessage={handleSendMessage}
-      />
-    ) : (
-      <ChatConversationList
-        conversations={conversations}
-        activeConversationId={conversationId}
-        onSelectConversation={handleSelectConversation}
-      />
-    )
-  }
+  const sidebar = (
+    <ChatConversationList
+      conversations={ws.conversations}
+      activeConversationId={conversationId}
+      typingChannelIds={ws.typingChannelIds}
+      onSelectConversation={(id) => ws.selectConversation(id)}
+      onOpenCreateChannel={() => ws.dialogs.setCreateOpen(true)}
+      onOpenNewDm={() => ws.dialogs.setDmOpen(true)}
+      onOpenDiscover={() => ws.dialogs.setDiscoverOpen(true)}
+      onOpenSearch={() => ws.dialogs.setSearchOpen(true)}
+    />
+  )
 
   return (
-    <DesktopChatSplitView
-      conversations={conversations}
-      activeConversation={activeConversation}
-      messages={messages}
-      isLoadingMessages={messagesQuery.isLoading}
-      isSending={sendMessageMutation.isPending}
-      onSelectConversation={handleSelectConversation}
-      onSendMessage={handleSendMessage}
-    />
+    <>
+      {isMobile ? (
+        ws.activeConversation ? (
+          <ActiveChatThreadPane ws={ws} showBackButton />
+        ) : (
+          sidebar
+        )
+      ) : (
+        <ResizablePanelGroup
+          orientation="horizontal"
+          className="min-h-0 flex-1"
+        >
+          <ResizablePanel defaultSize={310} minSize={250} maxSize={430}>
+            {sidebar}
+          </ResizablePanel>
+          <ResizableHandle withHandle />
+          <ResizablePanel>
+            <ActiveChatThreadPane ws={ws} showBackButton={false} />
+          </ResizablePanel>
+        </ResizablePanelGroup>
+      )}
+
+      <ChatWorkspaceOverlays ws={ws} />
+    </>
   )
 }

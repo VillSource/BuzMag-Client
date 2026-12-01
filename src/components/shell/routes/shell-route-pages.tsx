@@ -5,6 +5,7 @@ import {
   useNavigate,
   useParams,
 } from "@tanstack/react-router"
+import { AppRealtimeBridge } from "@/components/realtime/app-realtime-bridge"
 import { AppShellContainer } from "@/components/shell/containers/app-shell-container"
 import { useShellChrome } from "@/components/shell/shell-chrome-context"
 import { ShellChromeProvider } from "@/components/shell/shell-chrome-provider"
@@ -22,6 +23,7 @@ import { findMenuLocation, getModuleDefaultPath } from "@/lib/shell-utils"
 export function RootLayout() {
   return (
     <ShellChromeProvider>
+      <AppRealtimeBridge />
       <AppShellContainer>
         <Outlet />
       </AppShellContainer>

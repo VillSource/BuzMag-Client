@@ -1,9 +1,10 @@
 import * as React from "react"
 import { useIsFetching } from "@tanstack/react-query"
 import { useLocation, useRouterState } from "@tanstack/react-router"
-import type { ShellBootstrapData, UserProfile } from "@/adapters/types"
+import type { ModuleConfig, ShellBootstrapData, UserProfile } from "@/adapters/types"
 import { useShellChrome } from "@/components/shell/shell-chrome-context"
 import { useTheme } from "@/components/theme-context"
+import { useMyChannelsQuery } from "@/hooks/use-chat-queries"
 import {
   useNavigationLoading,
   useSplashState,
@@ -14,6 +15,7 @@ import {
   useMarkAllNotificationsReadMutation,
   useNotificationsQuery,
   useShellBootstrapQuery,
+  useUnreadNotificationsCountQuery,
 } from "@/hooks/use-shell-queries"
 import {
   computeMobileDockModules,
@@ -24,14 +26,34 @@ import {
 import { useAuth } from "@/lib/auth/auth-context"
 import { findMenuLocation } from "@/lib/shell-utils"
 
+function patchChatModuleBadge(
+  mod: ModuleConfig,
+  chatUnreadCount: number
+): ModuleConfig {
+  if (mod.id !== "chat") {
+    return mod
+  }
+  return {
+    ...mod,
+    badgeCount: chatUnreadCount > 0 ? chatUnreadCount : undefined,
+  }
+}
+
 function resolveShellBootstrap(
   data: ShellBootstrapData | undefined,
-  userProfile: UserProfile | null
+  userProfile: UserProfile | null,
+  chatUnreadCount: number
 ): ShellBootstrapData | undefined {
-  if (!data || !userProfile) {
-    return data
+  if (!data) {
+    return undefined
   }
-  return { ...data, user: userProfile }
+  return {
+    ...data,
+    user: userProfile ?? data.user,
+    modules: data.modules.map((mod) =>
+      patchChatModuleBadge(mod, chatUnreadCount)
+    ),
+  }
 }
 
 function resolvePageTransitionKey(
@@ -45,6 +67,50 @@ function resolvePageTransitionKey(
   return pathname
 }
 
+function useShellDataQueries(userProfile: UserProfile | null) {
+  const bootstrapQuery = useShellBootstrapQuery()
+  const notificationsQuery = useNotificationsQuery()
+  const unreadCountQuery = useUnreadNotificationsCountQuery()
+  const myChannelsQuery = useMyChannelsQuery()
+  const markAllReadMutation = useMarkAllNotificationsReadMutation()
+
+  const chatUnreadCount = React.useMemo(
+    () =>
+      (myChannelsQuery.data ?? []).reduce(
+        (sum, ch) => sum + ch.unreadCount,
+        0
+      ),
+    [myChannelsQuery.data]
+  )
+  const bootstrap = React.useMemo(
+    () =>
+      resolveShellBootstrap(
+        bootstrapQuery.data,
+        userProfile,
+        chatUnreadCount
+      ),
+    [bootstrapQuery.data, chatUnreadCount, userProfile]
+  )
+  const notifications = React.useMemo(
+    () => notificationsQuery.data ?? [],
+    [notificationsQuery.data]
+  )
+  const unreadNotificationsCount = React.useMemo(
+    () =>
+      unreadCountQuery.data ??
+      notifications.filter((item) => !item.read).length,
+    [notifications, unreadCountQuery.data]
+  )
+
+  return {
+    bootstrap,
+    isLoadingBootstrap: bootstrapQuery.isLoading,
+    notifications,
+    unreadNotificationsCount,
+    markAllReadMutation,
+  }
+}
+
 export function useAppShell() {
   const isMobile = useIsMobile()
   const location = useLocation()
@@ -52,23 +118,7 @@ export function useAppShell() {
   const { userProfile, signOut } = useAuth()
   const [isMobileProfileOpen, setMobileProfileOpen] = React.useState(false)
   const chrome = useShellChrome()
-
-  const bootstrapQuery = useShellBootstrapQuery()
-  const notificationsQuery = useNotificationsQuery()
-  const markAllReadMutation = useMarkAllNotificationsReadMutation()
-
-  const bootstrap = React.useMemo(
-    () => resolveShellBootstrap(bootstrapQuery.data, userProfile),
-    [bootstrapQuery.data, userProfile]
-  )
-  const notifications = React.useMemo(
-    () => notificationsQuery.data ?? [],
-    [notificationsQuery.data]
-  )
-  const unreadNotificationsCount = React.useMemo(
-    () => notifications.filter((item) => !item.read).length,
-    [notifications]
-  )
+  const data = useShellDataQueries(userProfile)
 
   const pathname = location.pathname
   const isNotificationsPage = pathname === "/notifications"
@@ -76,10 +126,10 @@ export function useAppShell() {
     select: (state) => state.isLoading || state.status === "pending",
   })
   const activeFetches = useIsFetching()
-  const splash = useSplashState(Boolean(bootstrap) && pathname !== "/")
+  const splash = useSplashState(Boolean(data.bootstrap) && pathname !== "/")
   const navLoading = useNavigationLoading(
     pathname,
-    Boolean(bootstrap) && (isRouterLoading || activeFetches > 0)
+    Boolean(data.bootstrap) && (isRouterLoading || activeFetches > 0)
   )
 
   const segments = React.useMemo(
@@ -87,30 +137,33 @@ export function useAppShell() {
     [pathname]
   )
   const activeModule = React.useMemo(
-    () => resolveActiveModule(bootstrap, isNotificationsPage, segments[0]),
-    [bootstrap, isNotificationsPage, segments]
+    () =>
+      resolveActiveModule(data.bootstrap, isNotificationsPage, segments[0]),
+    [data.bootstrap, isNotificationsPage, segments]
   )
   const { section: activeSection, menu: activeMenu } = React.useMemo(
     () => findMenuLocation(activeModule, segments[1]),
     [activeModule, segments]
   )
-
   const railModules = React.useMemo(
-    () => (bootstrap ? computeRailModules(bootstrap.modules, activeModule) : []),
-    [bootstrap, activeModule]
+    () =>
+      data.bootstrap
+        ? computeRailModules(data.bootstrap.modules, activeModule)
+        : [],
+    [data.bootstrap, activeModule]
   )
   const mobileDockModules = React.useMemo(
-    () => (bootstrap ? computeMobileDockModules(bootstrap.modules) : []),
-    [bootstrap]
+    () =>
+      data.bootstrap ? computeMobileDockModules(data.bootstrap.modules) : [],
+    [data.bootstrap]
   )
 
   const actions = useShellNavigation({
-    bootstrap,
+    bootstrap: data.bootstrap,
     activeModule,
     chrome,
     toggleTheme,
   })
-
   const layout = computeShellLayoutFlags({
     isMobile,
     isMobileImmersive: chrome.isMobileImmersive,
@@ -118,19 +171,17 @@ export function useAppShell() {
     isSecondaryNavCollapsed: chrome.isSecondaryNavCollapsed,
     activeModule,
     activeSection,
-    bootstrap,
+    bootstrap: data.bootstrap,
   })
-
-  const pageTransitionKey = resolvePageTransitionKey(isMobile, pathname, activeModule)
 
   return {
     isMobile,
     theme,
     toggleTheme,
-    bootstrap,
-    isLoadingBootstrap: bootstrapQuery.isLoading,
-    notifications,
-    unreadNotificationsCount,
+    bootstrap: data.bootstrap,
+    isLoadingBootstrap: data.isLoadingBootstrap,
+    notifications: data.notifications,
+    unreadNotificationsCount: data.unreadNotificationsCount,
     isNotificationsPage,
     splash,
     navLoading,
@@ -143,9 +194,13 @@ export function useAppShell() {
     setMobileProfileOpen,
     chrome,
     layout,
-    pageTransitionKey,
+    pageTransitionKey: resolvePageTransitionKey(
+      isMobile,
+      pathname,
+      activeModule
+    ),
     ...actions,
-    handleMarkAllRead: () => markAllReadMutation.mutate(),
+    handleMarkAllRead: () => data.markAllReadMutation.mutate(),
     handleSignOut: () => {
       setMobileProfileOpen(false)
       void signOut()

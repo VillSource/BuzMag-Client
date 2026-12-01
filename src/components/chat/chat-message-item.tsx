@@ -1,128 +1,196 @@
-import { FileTextIcon } from "lucide-react"
-import type { ChatAttachmentItem, ChatMessageItem } from "@/adapters/types"
+import * as React from "react"
+import { CheckCheckIcon } from "lucide-react"
+import { ChatMessageBubbleStack } from "@/components/chat/chat-message-bubble"
 import {
-  Attachment,
-  AttachmentContent,
-  AttachmentDescription,
-  AttachmentGroup,
-  AttachmentMedia,
-  AttachmentTitle,
-} from "@/components/ui/attachment"
-import { Avatar, AvatarFallback } from "@/components/ui/avatar"
-import {
-  Bubble,
-  BubbleContent,
-  BubbleGroup,
-  BubbleReactions,
-} from "@/components/ui/bubble"
-import {
-  Message,
-  MessageAvatar,
-  MessageContent,
-  MessageFooter,
-  MessageHeader,
-} from "@/components/ui/message"
+  ChatMessageHeaderRow,
+  MessageAuthorSlot,
+  MessageDesktopActionsSlot,
+  MessageReplyQuoteSlot,
+  SwipeReplyBackdrop,
+} from "@/components/chat/chat-message-parts"
+import { Message, MessageContent, MessageFooter } from "@/components/ui/message"
 import { MessageScrollerItem } from "@/components/ui/message-scroller"
+import { useMobileMessageGestures } from "@/hooks/use-mobile-message-gestures"
+import { groupMessageReactions } from "@/lib/chat/chat-formatters"
+import type {
+  ChatUserSummary,
+  NormalizedChatAttachment,
+  NormalizedChatMessage,
+} from "@/lib/chat/chat-types"
 
-function ChatMessageAttachments({
-  attachments,
-}: {
-  attachments?: ChatAttachmentItem[]
-}) {
-  if (!attachments || attachments.length === 0) {
-    return null
-  }
-
+function isMessageTombstoned(message: NormalizedChatMessage): boolean {
   return (
-    <AttachmentGroup className="flex-wrap overflow-visible">
-      {attachments.map((att) => (
-        <Attachment key={att.id} size="sm">
-          <AttachmentMedia>
-            <FileTextIcon />
-          </AttachmentMedia>
-          <AttachmentContent>
-            <AttachmentTitle>{att.title}</AttachmentTitle>
-            <AttachmentDescription>{att.description}</AttachmentDescription>
-          </AttachmentContent>
-        </Attachment>
-      ))}
-    </AttachmentGroup>
+    Boolean(message.deletedAtUtc) ||
+    (message.body === null && message.attachments.length === 0)
   )
 }
 
-function ChatMessageBubble({
-  message,
-  align,
-}: {
-  message: ChatMessageItem
-  align: "start" | "end"
-}) {
-  if (!message.text) {
+function resolveRowClass(isGrouped: boolean): string {
+  const spacing = isGrouped ? "mt-1" : "mt-3.5 first:mt-0"
+  return `${spacing} [content-visibility:visible]`
+}
+
+function resolveHighlightClass(isHighlighted?: boolean): string {
+  return isHighlighted
+    ? "relative overflow-x-clip rounded-xl bg-primary/10 p-1.5 ring-1 ring-primary/30 transition-colors"
+    : "relative overflow-x-clip"
+}
+
+function resolveSwipeStyle(
+  swipeOffsetX: number,
+  isSwiping: boolean
+): React.CSSProperties {
+  return {
+    transform: swipeOffsetX ? `translate3d(${swipeOffsetX}px, 0, 0)` : undefined,
+    transition: isSwiping
+      ? "none"
+      : "transform 200ms cubic-bezier(0.22, 1, 0.36, 1)",
+  }
+}
+
+function SeenIndicatorFooter({ show }: { show: boolean }) {
+  if (!show) {
     return null
   }
+  return (
+    <MessageFooter>
+      <span className="inline-flex items-center gap-1 text-[11px] text-muted-foreground">
+        <CheckCheckIcon className="size-3.5 text-primary" />
+        Seen
+      </span>
+    </MessageFooter>
+  )
+}
 
-  const reactions = message.reactions ?? []
-  const hasReactions = reactions.length > 0
+export interface ChatThreadMessageItemProps {
+  message: NormalizedChatMessage
+  parentMessage?: NormalizedChatMessage
+  parentAuthorName?: string
+  author: ChatUserSummary
+  currentUserId: string
+  isMobile?: boolean
+  isGroupedWithPrevious?: boolean
+  canModerate?: boolean
+  seenByCount?: number
+  isHighlighted?: boolean
+  isExternallyEditing?: boolean
+  onToggleReaction: (
+    messageId: string,
+    emoji: string,
+    alreadyReacted: boolean
+  ) => void
+  onReplyMessage: (message: NormalizedChatMessage) => void
+  onJumpToMessage: (messageId: string) => void
+  onOpenMobileMenu?: (message: NormalizedChatMessage) => void
+  onCancelExternalEdit?: () => void
+  onEditMessage: (messageId: string, body: string) => void
+  onDeleteMessage: (messageId: string) => void
+  onTogglePin: (message: NormalizedChatMessage) => void
+  onPreviewAttachment: (attachment: NormalizedChatAttachment) => void
+}
+
+export function ChatThreadMessageItem(props: ChatThreadMessageItemProps) {
+  const { message, author, currentUserId } = props
+  const [localEditing, setLocalEditing] = React.useState(false)
+  const isEditing = localEditing || Boolean(props.isExternallyEditing)
+  const isMe = message.authorUserId === currentUserId
+  const isDeleted = isMessageTombstoned(message)
+  const isGrouped = Boolean(props.isGroupedWithPrevious)
+  const canInteract = !isDeleted && !isEditing
+
+  const reactions = React.useMemo(
+    () => groupMessageReactions(message.reactions, currentUserId),
+    [currentUserId, message.reactions]
+  )
+
+  const gestures = useMobileMessageGestures({
+    enabled: Boolean(props.isMobile) && canInteract,
+    onLongPress: () => props.onOpenMobileMenu?.(message),
+    onSwipeReply: () => props.onReplyMessage(message),
+  })
+
+  const closeEdit = () => {
+    setLocalEditing(false)
+    props.onCancelExternalEdit?.()
+  }
 
   return (
-    <Bubble
-      align={align}
-      variant={message.isMe ? "default" : "muted"}
-      className={hasReactions ? "mb-3" : undefined}
+    <MessageScrollerItem
+      messageId={message.id}
+      className={resolveRowClass(isGrouped)}
     >
-      <BubbleContent>{message.text}</BubbleContent>
-      {hasReactions && (
-        <BubbleReactions align={message.isMe ? "start" : "end"}>
-          {reactions.map((reaction) => (
-            <span
-              key={reaction.emoji}
-              className="inline-flex items-center gap-1 px-1 text-xs"
-            >
-              <span>{reaction.emoji}</span>
-              <span>{reaction.count}</span>
-            </span>
-          ))}
-        </BubbleReactions>
-      )}
-    </Bubble>
-  )
-}
+      <div
+        id={`chat-msg-${message.id}`}
+        className={resolveHighlightClass(props.isHighlighted)}
+      >
+        <SwipeReplyBackdrop
+          swipeOffsetX={gestures.swipeOffsetX}
+          isReplyReady={gestures.isReplyReady}
+        />
 
-export function ChatThreadMessageItem({
-  message,
-  scrollAnchor,
-}: {
-  message: ChatMessageItem
-  scrollAnchor: boolean
-}) {
-  const align = message.isMe ? "end" : "start"
+        <div
+          {...gestures.touchHandlers}
+          style={resolveSwipeStyle(gestures.swipeOffsetX, gestures.isSwiping)}
+        >
+          <Message align={isMe ? "end" : "start"}>
+            <MessageAuthorSlot
+              author={author}
+              isMe={isMe}
+              isGrouped={isGrouped}
+            />
 
-  return (
-    <MessageScrollerItem scrollAnchor={scrollAnchor}>
-      <Message align={align}>
-        <MessageAvatar>
-          <Avatar size="default">
-            <AvatarFallback>{message.senderInitials}</AvatarFallback>
-          </Avatar>
-        </MessageAvatar>
+            <MessageContent className="gap-1.5">
+              <ChatMessageHeaderRow
+                message={message}
+                authorName={author.name}
+                isGrouped={isGrouped}
+                isDeleted={isDeleted}
+              />
 
-        <MessageContent>
-          <MessageHeader className="gap-2">
-            <span>{message.senderName}</span>
-            <span>·</span>
-            <span>{message.timestamp}</span>
-          </MessageHeader>
+              <ChatMessageBubbleStack
+                message={message}
+                isMe={isMe}
+                isDeleted={isDeleted}
+                isEditing={isEditing}
+                reactions={reactions}
+                replyQuoteSlot={
+                  <MessageReplyQuoteSlot
+                    message={message}
+                    parentMessage={props.parentMessage}
+                    parentAuthorName={props.parentAuthorName}
+                    isDeleted={isDeleted}
+                    isMe={isMe}
+                    onJumpToMessage={props.onJumpToMessage}
+                  />
+                }
+                actionsSlot={
+                  <MessageDesktopActionsSlot
+                    visible={!props.isMobile && canInteract}
+                    message={message}
+                    isMe={isMe}
+                    canModerate={Boolean(props.canModerate)}
+                    reactions={reactions}
+                    onToggleReaction={props.onToggleReaction}
+                    onReply={() => props.onReplyMessage(message)}
+                    onEdit={() => setLocalEditing(true)}
+                    onDelete={() => props.onDeleteMessage(message.id)}
+                    onTogglePin={() => props.onTogglePin(message)}
+                  />
+                }
+                onCancelEdit={closeEdit}
+                onSaveEdit={(nextBody) => {
+                  closeEdit()
+                  props.onEditMessage(message.id, nextBody)
+                }}
+                onToggleReaction={props.onToggleReaction}
+                onPreviewAttachment={props.onPreviewAttachment}
+              />
 
-          <BubbleGroup>
-            <ChatMessageBubble message={message} align={align} />
-            <ChatMessageAttachments attachments={message.attachments} />
-          </BubbleGroup>
-
-          {message.isMe && message.status && (
-            <MessageFooter>{message.status}</MessageFooter>
-          )}
-        </MessageContent>
-      </Message>
+              <SeenIndicatorFooter show={isMe && Boolean(props.seenByCount)} />
+            </MessageContent>
+          </Message>
+        </div>
+      </div>
     </MessageScrollerItem>
   )
 }

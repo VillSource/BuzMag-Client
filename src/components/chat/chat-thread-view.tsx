@@ -1,234 +1,264 @@
 import * as React from "react"
-import { ArrowLeftIcon, HashIcon, UsersIcon } from "lucide-react"
-import type {
-  ChatAttachmentItem,
-  ChatConversation,
-  ChatMessageItem,
-} from "@/adapters/types"
+import type { SendMessageAttachmentInput } from "@/api/generated/types/SendMessageAttachmentInput"
 import { ChatComposer } from "@/components/chat/chat-composer"
-import { ChatThreadMessageItem } from "@/components/chat/chat-message-item"
-import { Avatar, AvatarBadge, AvatarFallback } from "@/components/ui/avatar"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-import { Marker, MarkerContent } from "@/components/ui/marker"
-import { MessageGroup } from "@/components/ui/message"
-import {
-  MessageScroller,
-  MessageScrollerButton,
-  MessageScrollerContent,
-  MessageScrollerItem,
-  MessageScrollerProvider,
-  MessageScrollerViewport,
-  useMessageScroller,
-} from "@/components/ui/message-scroller"
+import { ChatMessagesViewport } from "@/components/chat/chat-messages-viewport"
+import { ChatThreadHeader } from "@/components/chat/chat-thread-header"
+import { ChatThreadOverlays } from "@/components/chat/chat-thread-overlays"
 import { Separator } from "@/components/ui/separator"
-import { Skeleton } from "@/components/ui/skeleton"
-import { Spinner } from "@/components/ui/spinner"
-
-type ThreadEntry =
-  | { kind: "marker"; id: string; label: string }
-  | { kind: "message"; id: string; message: ChatMessageItem }
-
-function groupMessagesByDate(messages: ChatMessageItem[]): ThreadEntry[] {
-  const entries: ThreadEntry[] = []
-  let lastDateGroup: string | null = null
-
-  for (const msg of messages) {
-    if (msg.dateGroup !== lastDateGroup) {
-      entries.push({
-        kind: "marker",
-        id: `marker-${msg.dateGroup}-${msg.id}`,
-        label: msg.dateGroup,
-      })
-      lastDateGroup = msg.dateGroup
-    }
-    entries.push({ kind: "message", id: msg.id, message: msg })
-  }
-  return entries
-}
-
-function AutoScrollOnNewMessage({ messageCount }: { messageCount: number }) {
-  const { scrollToEnd } = useMessageScroller()
-  const prevCountRef = React.useRef(messageCount)
-
-  React.useEffect(() => {
-    if (messageCount > prevCountRef.current) {
-      scrollToEnd({ behavior: "smooth" })
-    }
-    prevCountRef.current = messageCount
-  }, [messageCount, scrollToEnd])
-
-  return null
-}
-
-function ChatThreadHeader({
-  conversation,
-  showBackButton,
-  onBack,
-}: {
-  conversation: ChatConversation
-  showBackButton: boolean
-  onBack?: () => void
-}) {
-  return (
-    <header className="flex h-14 shrink-0 items-center justify-between gap-2 border-b px-3 md:px-4">
-      <div className="flex min-w-0 items-center gap-2.5">
-        {showBackButton && onBack && (
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            onClick={onBack}
-            aria-label="Back to conversations"
-          >
-            <ArrowLeftIcon />
-          </Button>
-        )}
-        <Avatar size="default">
-          <AvatarFallback>
-            {conversation.type === "channel" ? (
-              <HashIcon className="size-4" />
-            ) : (
-              conversation.initials
-            )}
-          </AvatarFallback>
-          {conversation.online && <AvatarBadge />}
-        </Avatar>
-        <div className="flex min-w-0 flex-col">
-          <span className="truncate text-sm font-semibold leading-tight">
-            {conversation.title}
-          </span>
-          <span className="truncate text-xs text-muted-foreground">
-            {conversation.subtitle}
-          </span>
-        </div>
-      </div>
-
-      <Badge variant="secondary" className="shrink-0">
-        <UsersIcon />
-        <span>{conversation.participants.length}</span>
-      </Badge>
-    </header>
-  )
-}
-
-function ChatMessagesSkeleton() {
-  return (
-    <div
-      role="status"
-      aria-live="polite"
-      className="flex h-full flex-col justify-between gap-4 p-4 animate-in fade-in-0 duration-200"
-    >
-      <div className="flex flex-col gap-4">
-        <div className="flex items-start gap-3">
-          <Skeleton className="size-8 rounded-full" />
-          <div className="flex flex-col gap-2">
-            <Skeleton className="h-3.5 w-28" />
-            <Skeleton className="h-12 w-64 rounded-xl" />
-          </div>
-        </div>
-        <div className="flex items-start justify-end gap-3">
-          <div className="flex flex-col items-end gap-2">
-            <Skeleton className="h-3.5 w-24" />
-            <Skeleton className="h-10 w-52 rounded-xl" />
-          </div>
-          <Skeleton className="size-8 rounded-full" />
-        </div>
-        <div className="flex items-start gap-3">
-          <Skeleton className="size-8 rounded-full" />
-          <div className="flex flex-col gap-2">
-            <Skeleton className="h-3.5 w-32" />
-            <Skeleton className="h-14 w-72 rounded-xl" />
-          </div>
-        </div>
-      </div>
-
-      <div className="flex items-center justify-center gap-2 pb-2 text-xs text-muted-foreground">
-        <Spinner className="size-3.5" />
-        <span>Loading messages...</span>
-      </div>
-    </div>
-  )
-}
+import { toPreviewableFileAsset } from "@/hooks/use-chat-attachments"
+import { useFilesDownloadMutation } from "@/hooks/use-files-queries"
+import { useIsMobile } from "@/hooks/use-mobile"
+import {
+  buildSeenCountMap,
+  useJumpToMessageState,
+} from "@/lib/chat/chat-thread-grouping"
+import type {
+  ChatUserSummary,
+  NormalizedChatAttachment,
+  NormalizedChatMessage,
+  ResolvedChatConversation,
+} from "@/lib/chat/chat-types"
+import type { NormalizedFileAsset } from "@/lib/files/file-api-parsers"
 
 export interface ChatThreadViewProps {
-  conversation: ChatConversation
-  messages: ChatMessageItem[]
+  conversation: ResolvedChatConversation
+  messages: NormalizedChatMessage[]
+  messagesById: Map<string, NormalizedChatMessage>
+  replyParentsById: Map<string, NormalizedChatMessage>
+  currentUserId: string
+  highlightedMessageId?: string
+  typingLabel: string | null
+  hasMoreMessages: boolean
+  isLoadingOlder: boolean
   isLoadingMessages?: boolean
   isSending?: boolean
   showBackButton?: boolean
+  mentionableUsers: ChatUserSummary[]
+  getUserSummary: (userId: string) => ChatUserSummary
   onBack?: () => void
+  onLoadOlder: (targetMessageId?: string) => void
+  onTyping: () => void
   onSendMessage: (payload: {
-    text: string
-    attachments?: ChatAttachmentItem[]
+    body: string | null
+    parentMessageId: string | null
+    attachments: SendMessageAttachmentInput[] | null
   }) => void
+  onToggleReaction: (
+    messageId: string,
+    emoji: string,
+    alreadyReacted: boolean
+  ) => void
+  onEditMessage: (messageId: string, body: string) => void
+  onDeleteMessage: (messageId: string) => void
+  onTogglePin: (message: NormalizedChatMessage) => void
+  onOpenPinned: () => void
+  onOpenSearch: () => void
+  onOpenDetails: () => void
+  onRestoreChannel?: () => void
 }
 
-export function ChatThreadView({
-  conversation,
-  messages,
-  isLoadingMessages = false,
-  isSending = false,
-  showBackButton = false,
-  onBack,
-  onSendMessage,
-}: ChatThreadViewProps) {
-  const groupedEntries = React.useMemo(
-    () => groupMessagesByDate(messages),
-    [messages]
+function useThreadLocalUiState(
+  channelId: string,
+  messagesById: Map<string, NormalizedChatMessage>,
+  replyParentsById: Map<string, NormalizedChatMessage>
+) {
+  const [previewFile, setPreviewFile] =
+    React.useState<NormalizedFileAsset | null>(null)
+  const [replyingTo, setReplyingTo] =
+    React.useState<NormalizedChatMessage | null>(null)
+  const [mobileMenuMessage, setMobileMenuMessage] =
+    React.useState<NormalizedChatMessage | null>(null)
+  const [editingMessageId, setEditingMessageId] = React.useState<string | null>(
+    null
+  )
+
+  const handleStartReply = React.useCallback(
+    (msg: NormalizedChatMessage) => {
+      setReplyingTo(
+        msg.parentMessageId
+          ? (replyParentsById.get(msg.parentMessageId) ??
+              messagesById.get(msg.parentMessageId) ??
+              msg)
+          : msg
+      )
+    },
+    [messagesById, replyParentsById]
+  )
+
+  const handlePreviewAttachment = React.useCallback(
+    (att: NormalizedChatAttachment) =>
+      setPreviewFile(toPreviewableFileAsset(att, channelId)),
+    [channelId]
+  )
+
+  const liveMobileMessage = mobileMenuMessage
+    ? (messagesById.get(mobileMenuMessage.id) ?? mobileMenuMessage)
+    : null
+
+  return {
+    previewFile,
+    setPreviewFile,
+    replyingTo,
+    setReplyingTo,
+    setMobileMenuMessage,
+    liveMobileMessage,
+    editingMessageId,
+    setEditingMessageId,
+    handleStartReply,
+    handlePreviewAttachment,
+  }
+}
+
+function resolveReplyParentId(
+  replyingTo: NormalizedChatMessage | null
+): string | null {
+  return replyingTo ? (replyingTo.parentMessageId ?? replyingTo.id) : null
+}
+
+function resolveComposerPlaceholder(
+  conversation: ResolvedChatConversation
+): string {
+  return conversation.isArchived
+    ? "This channel is archived"
+    : `Message ${conversation.title}...`
+}
+
+function ThreadComposerSection({
+  props,
+  replyingTo,
+  onClearReply,
+}: {
+  props: ChatThreadViewProps
+  replyingTo: NormalizedChatMessage | null
+  onClearReply: () => void
+}) {
+  const { conversation, getUserSummary } = props
+  return (
+    <ChatComposer
+      channelId={conversation.id}
+      placeholder={resolveComposerPlaceholder(conversation)}
+      disabled={conversation.isArchived}
+      isSending={props.isSending ?? false}
+      mentionableUsers={props.mentionableUsers}
+      replyingTo={
+        replyingTo
+          ? {
+              message: replyingTo,
+              authorName: getUserSummary(replyingTo.authorUserId).name,
+            }
+          : null
+      }
+      onCancelReply={onClearReply}
+      onTyping={props.onTyping}
+      onSendMessage={({ body, attachments }) => {
+        props.onSendMessage({
+          body,
+          parentMessageId: resolveReplyParentId(replyingTo),
+          attachments,
+        })
+        onClearReply()
+      }}
+    />
+  )
+}
+
+export function ChatThreadView(props: ChatThreadViewProps) {
+  const {
+    conversation,
+    currentUserId,
+    messagesById,
+    replyParentsById,
+    getUserSummary,
+  } = props
+  const isMobile = useIsMobile()
+  const fileDownloadMutation = useFilesDownloadMutation()
+  const jump = useJumpToMessageState({
+    urlMessageId: props.highlightedMessageId,
+    messagesById,
+    hasMoreMessages: props.hasMoreMessages,
+    isLoadingOlder: props.isLoadingOlder,
+    isLoadingMessages: props.isLoadingMessages ?? false,
+  })
+  const ui = useThreadLocalUiState(
+    conversation.id,
+    messagesById,
+    replyParentsById
+  )
+
+  const seenCountByMessageId = React.useMemo(
+    () => buildSeenCountMap(conversation.raw.members, currentUserId),
+    [conversation.raw.members, currentUserId]
   )
 
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col bg-background">
       <ChatThreadHeader
         conversation={conversation}
-        showBackButton={showBackButton}
-        onBack={onBack}
+        typingLabel={props.typingLabel}
+        showBackButton={props.showBackButton ?? false}
+        onBack={props.onBack}
+        onOpenPinned={props.onOpenPinned}
+        onOpenSearch={props.onOpenSearch}
+        onOpenDetails={props.onOpenDetails}
+        onRestoreChannel={props.onRestoreChannel}
       />
 
       <div className="min-h-0 flex-1">
-        {isLoadingMessages ? (
-          <ChatMessagesSkeleton />
-        ) : (
-          <MessageScrollerProvider
-            key={conversation.id}
-            autoScroll
-            defaultScrollPosition="end"
-          >
-            <AutoScrollOnNewMessage messageCount={messages.length} />
-            <MessageScroller className="animate-in fade-in-0 duration-200">
-              <MessageScrollerViewport>
-                <MessageScrollerContent className="p-4 pb-10">
-                  <MessageGroup className="gap-4">
-                    {groupedEntries.map((entry, idx) =>
-                      entry.kind === "marker" ? (
-                        <MessageScrollerItem key={entry.id}>
-                          <Marker variant="separator">
-                            <MarkerContent>{entry.label}</MarkerContent>
-                          </Marker>
-                        </MessageScrollerItem>
-                      ) : (
-                        <ChatThreadMessageItem
-                          key={entry.id}
-                          message={entry.message}
-                          scrollAnchor={idx === groupedEntries.length - 1}
-                        />
-                      )
-                    )}
-                  </MessageGroup>
-                </MessageScrollerContent>
-              </MessageScrollerViewport>
-              <MessageScrollerButton />
-            </MessageScroller>
-          </MessageScrollerProvider>
-        )}
+        <ChatMessagesViewport
+          conversation={conversation}
+          messages={props.messages}
+          messagesById={messagesById}
+          replyParentsById={replyParentsById}
+          currentUserId={currentUserId}
+          isMobile={isMobile}
+          highlightedMessageId={jump.activeTargetId}
+          targetNonce={jump.targetNonce}
+          editingMessageId={ui.editingMessageId}
+          hasMoreMessages={props.hasMoreMessages}
+          isLoadingOlder={props.isLoadingOlder}
+          isLoadingMessages={props.isLoadingMessages ?? false}
+          seenCountByMessageId={seenCountByMessageId}
+          getUserSummary={getUserSummary}
+          onLoadOlder={props.onLoadOlder}
+          onToggleReaction={props.onToggleReaction}
+          onReplyMessage={ui.handleStartReply}
+          onJumpToMessage={jump.jumpToMessage}
+          onOpenMobileMenu={ui.setMobileMenuMessage}
+          onCancelExternalEdit={() => ui.setEditingMessageId(null)}
+          onEditMessage={props.onEditMessage}
+          onDeleteMessage={props.onDeleteMessage}
+          onTogglePin={props.onTogglePin}
+          onPreviewAttachment={ui.handlePreviewAttachment}
+        />
       </div>
+
+      {props.typingLabel && (
+        <div className="animate-pulse px-4 py-1 text-xs font-medium text-muted-foreground">
+          {props.typingLabel}
+        </div>
+      )}
 
       <Separator />
 
-      <ChatComposer
-        conversationTitle={conversation.title}
-        isSending={isSending}
-        onSendMessage={onSendMessage}
+      <ThreadComposerSection
+        props={props}
+        replyingTo={ui.replyingTo}
+        onClearReply={() => ui.setReplyingTo(null)}
+      />
+
+      <ChatThreadOverlays
+        conversation={conversation}
+        currentUserId={currentUserId}
+        liveMobileMessage={ui.liveMobileMessage}
+        previewFile={ui.previewFile}
+        onCloseMobileMenu={() => ui.setMobileMenuMessage(null)}
+        onClosePreview={() => ui.setPreviewFile(null)}
+        onToggleReaction={props.onToggleReaction}
+        onReply={ui.handleStartReply}
+        onTogglePin={props.onTogglePin}
+        onStartEdit={(msg) => ui.setEditingMessageId(msg.id)}
+        onDelete={props.onDeleteMessage}
+        onDownloadFile={(file) => fileDownloadMutation.mutate(file)}
       />
     </div>
   )

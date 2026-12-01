@@ -39,7 +39,7 @@ export function DesktopNotificationDrawer({
 
   const handleSelect = React.useCallback(
     (notification: NotificationItem) => {
-      if (notification.moduleId) {
+      if (notification.link || notification.moduleId) {
         markNavigatingAway()
       }
       onSelectNotification(notification)

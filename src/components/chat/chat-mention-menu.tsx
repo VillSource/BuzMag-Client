@@ -1,0 +1,74 @@
+import { ChatPresenceAvatar } from "@/components/chat/chat-presence-avatar"
+import { resolveMentionHandle } from "@/lib/chat/chat-mentions"
+import type { ChatUserSummary } from "@/lib/chat/chat-types"
+
+export function ChatMentionSuggestionsMenu({
+  open,
+  query,
+  users,
+  selectedIndex,
+  onHoverIndex,
+  onSelectUser,
+}: {
+  open: boolean
+  query: string
+  users: ChatUserSummary[]
+  selectedIndex: number
+  onHoverIndex: (index: number) => void
+  onSelectUser: (user: ChatUserSummary) => void
+}) {
+  if (!open) {
+    return null
+  }
+
+  return (
+    <div
+      role="listbox"
+      aria-label="Mention channel member"
+      className="absolute inset-x-0 bottom-full z-30 mb-1.5 overflow-hidden rounded-xl border bg-popover text-popover-foreground shadow-md"
+    >
+      <div className="border-b px-2.5 py-1.5 text-[11px] font-medium text-muted-foreground">
+        Channel members
+      </div>
+
+      {users.length === 0 ? (
+        <div className="px-3 py-2.5 text-xs text-muted-foreground">
+          No channel members match &ldquo;@{query}&rdquo;
+        </div>
+      ) : (
+        <div className="max-h-52 overflow-y-auto p-1">
+          {users.slice(0, 20).map((user, idx) => {
+            const isSelected = idx === selectedIndex
+            return (
+              <button
+                key={user.id}
+                type="button"
+                role="option"
+                aria-selected={isSelected}
+                onMouseDown={(event) => event.preventDefault()}
+                onMouseEnter={() => onHoverIndex(idx)}
+                onClick={() => onSelectUser(user)}
+                className={`flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left text-xs transition-colors ${
+                  isSelected ? "bg-accent text-accent-foreground" : "hover:bg-accent/60"
+                }`}
+              >
+                <ChatPresenceAvatar
+                  initials={user.initials}
+                  avatarUrl={user.avatarUrl}
+                  online={user.online}
+                  size="sm"
+                />
+                <span className="min-w-0 flex-1 truncate font-medium">
+                  {user.name}
+                </span>
+                <span className="shrink-0 truncate text-muted-foreground">
+                  @{resolveMentionHandle(user)}
+                </span>
+              </button>
+            )
+          })}
+        </div>
+      )}
+    </div>
+  )
+}

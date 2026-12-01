@@ -97,6 +97,10 @@ export interface NotificationItem {
   description: string
   timestamp: string
   read: boolean
+  link?: string | null
+  source?: string
+  type?: string
+  createdAtUtc?: string
   moduleId?: string
   menuId?: string
   actorInitials?: string

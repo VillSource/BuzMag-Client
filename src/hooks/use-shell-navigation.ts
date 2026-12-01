@@ -1,5 +1,5 @@
 import * as React from "react"
-import { useNavigate } from "@tanstack/react-router"
+import { useNavigate, useRouter } from "@tanstack/react-router"
 import type {
   ModuleConfig,
   NotificationItem,
@@ -18,10 +18,17 @@ interface UseShellNavigationOptions {
   toggleTheme: () => void
 }
 
+function isSafeInternalLink(link: string | null | undefined): link is string {
+  return Boolean(link && link.startsWith("/") && !link.startsWith("//"))
+}
+
 function resolveNotificationPath(
   bootstrap: ShellBootstrapData | undefined,
   notification: NotificationItem
 ) {
+  if (isSafeInternalLink(notification.link)) {
+    return notification.link
+  }
   if (!bootstrap || !notification.moduleId) {
     return undefined
   }
@@ -36,6 +43,17 @@ function resolveNotificationPath(
     : getModuleDefaultPath(targetMod)
 }
 
+function pushOrReplaceHistory(
+  history: { push: (path: string) => void; replace: (path: string) => void },
+  targetPath: string
+) {
+  if (isShellOverlayHistoryEntry()) {
+    history.replace(targetPath)
+  } else {
+    history.push(targetPath)
+  }
+}
+
 export function useShellNavigation({
   bootstrap,
   activeModule,
@@ -43,6 +61,7 @@ export function useShellNavigation({
   toggleTheme,
 }: UseShellNavigationOptions) {
   const navigate = useNavigate()
+  const router = useRouter()
   const markReadMutation = useMarkNotificationReadMutation()
 
   const handleSelectModule = React.useCallback(
@@ -95,10 +114,10 @@ export function useShellNavigation({
       chrome.setDesktopNotificationsOpen(false)
       const targetPath = resolveNotificationPath(bootstrap, notification)
       if (targetPath) {
-        void navigate({ to: targetPath, replace: isShellOverlayHistoryEntry() })
+        pushOrReplaceHistory(router.history, targetPath)
       }
     },
-    [bootstrap, chrome, markReadMutation, navigate]
+    [bootstrap, chrome, markReadMutation, router]
   )
 
   const handleSelectSearchAction = React.useCallback(

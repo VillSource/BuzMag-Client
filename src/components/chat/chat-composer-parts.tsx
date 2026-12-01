@@ -1,0 +1,196 @@
+import * as React from "react"
+import { AtSignIcon, PaperclipIcon, SendHorizontalIcon, XIcon } from "lucide-react"
+import { ChatPresenceAvatar } from "@/components/chat/chat-presence-avatar"
+import { FileTypeIcon } from "@/components/files/file-type-visual"
+import {
+  Attachment,
+  AttachmentAction,
+  AttachmentActions,
+  AttachmentContent,
+  AttachmentDescription,
+  AttachmentGroup,
+  AttachmentMedia,
+  AttachmentTitle,
+} from "@/components/ui/attachment"
+import { InputGroupAddon, InputGroupButton } from "@/components/ui/input-group"
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover"
+import { Spinner } from "@/components/ui/spinner"
+import { resolveMentionHandle } from "@/lib/chat/chat-mentions"
+import type {
+  ChatUserSummary,
+  PendingChatAttachment,
+} from "@/lib/chat/chat-types"
+import {
+  formatFileSize,
+  resolveFileCategory,
+} from "@/lib/files/file-categories"
+
+function formatUploadStatusLabel(item: PendingChatAttachment): string {
+  if (item.status === "uploading") {
+    return `Uploading ${item.progress}%`
+  }
+  if (item.status === "error") {
+    return item.error ?? "Upload failed"
+  }
+  return formatFileSize(item.file.size)
+}
+
+export function PendingUploadsStrip({
+  items,
+  onRemove,
+}: {
+  items: PendingChatAttachment[]
+  onRemove: (localId: string) => void
+}) {
+  if (items.length === 0) {
+    return null
+  }
+  return (
+    <AttachmentGroup>
+      {items.map((item) => (
+        <Attachment key={item.localId} size="xs" state={item.status}>
+          <AttachmentMedia>
+            {item.status === "uploading" ? (
+              <Spinner className="size-3.5" />
+            ) : (
+              <FileTypeIcon
+                fileName={item.file.name}
+                category={resolveFileCategory(item.file.name, item.file.type)}
+                size="sm"
+              />
+            )}
+          </AttachmentMedia>
+          <AttachmentContent>
+            <AttachmentTitle>{item.file.name}</AttachmentTitle>
+            <AttachmentDescription>
+              {formatUploadStatusLabel(item)}
+            </AttachmentDescription>
+          </AttachmentContent>
+          <AttachmentActions>
+            <AttachmentAction
+              onClick={() => onRemove(item.localId)}
+              aria-label={`Remove ${item.file.name}`}
+            >
+              <XIcon />
+            </AttachmentAction>
+          </AttachmentActions>
+        </Attachment>
+      ))}
+    </AttachmentGroup>
+  )
+}
+
+export function MentionPickerButton({
+  disabled,
+  users,
+  onSelectUser,
+}: {
+  disabled: boolean
+  users: ChatUserSummary[]
+  onSelectUser: (user: ChatUserSummary) => void
+}) {
+  const [open, setOpen] = React.useState(false)
+  if (users.length === 0) {
+    return null
+  }
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger
+        render={
+          <InputGroupButton
+            size="icon-xs"
+            disabled={disabled}
+            aria-label="Mention teammate"
+          />
+        }
+      >
+        <AtSignIcon />
+      </PopoverTrigger>
+      <PopoverContent className="w-64 p-1.5" align="start">
+        <div className="px-2 pb-1 text-[11px] font-medium text-muted-foreground">
+          Channel members
+        </div>
+        <div className="max-h-48 overflow-y-auto">
+          {users.slice(0, 20).map((u) => (
+            <button
+              key={u.id}
+              type="button"
+              onClick={() => {
+                onSelectUser(u)
+                setOpen(false)
+              }}
+              className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-xs hover:bg-accent"
+            >
+              <ChatPresenceAvatar
+                initials={u.initials}
+                avatarUrl={u.avatarUrl}
+                online={u.online}
+                size="sm"
+              />
+              <span className="min-w-0 flex-1 truncate font-medium">
+                {u.name}
+              </span>
+              <span className="shrink-0 truncate text-muted-foreground">
+                @{resolveMentionHandle(u)}
+              </span>
+            </button>
+          ))}
+        </div>
+      </PopoverContent>
+    </Popover>
+  )
+}
+
+export function ComposerToolbarAddon({
+  disabled,
+  isBusy,
+  isSendDisabled,
+  sendLabel,
+  mentionableUsers,
+  onPickFiles,
+  onInsertMention,
+  onSubmit,
+}: {
+  disabled: boolean
+  isBusy: boolean
+  isSendDisabled: boolean
+  sendLabel: string
+  mentionableUsers: ChatUserSummary[]
+  onPickFiles: () => void
+  onInsertMention: (user: ChatUserSummary) => void
+  onSubmit: () => void
+}) {
+  return (
+    <InputGroupAddon align="block-end" className="justify-between">
+      <div className="flex items-center gap-1">
+        <InputGroupButton
+          size="icon-xs"
+          disabled={disabled}
+          onClick={onPickFiles}
+          aria-label="Attach files"
+        >
+          <PaperclipIcon />
+        </InputGroupButton>
+        <MentionPickerButton
+          disabled={disabled}
+          users={mentionableUsers}
+          onSelectUser={onInsertMention}
+        />
+      </div>
+
+      <InputGroupButton
+        variant="default"
+        size="xs"
+        disabled={isSendDisabled}
+        onClick={onSubmit}
+      >
+        {isBusy ? <Spinner /> : <SendHorizontalIcon />}
+        <span>{sendLabel}</span>
+      </InputGroupButton>
+    </InputGroupAddon>
+  )
+}

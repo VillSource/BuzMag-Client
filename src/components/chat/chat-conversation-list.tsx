@@ -1,7 +1,10 @@
 import * as React from "react"
-import { HashIcon, MessageSquareIcon, SearchIcon } from "lucide-react"
-import type { ChatConversation } from "@/adapters/types"
-import { Avatar, AvatarBadge, AvatarFallback } from "@/components/ui/avatar"
+import { HashIcon, LockIcon, MessageSquareIcon } from "lucide-react"
+import {
+  ChatConversationListHeader,
+  type ChatFilterTab,
+} from "@/components/chat/chat-conversation-list-header"
+import { ChatPresenceAvatar } from "@/components/chat/chat-presence-avatar"
 import { Badge } from "@/components/ui/badge"
 import {
   Empty,
@@ -10,11 +13,6 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@/components/ui/empty"
-import {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupInput,
-} from "@/components/ui/input-group"
 import {
   Item,
   ItemActions,
@@ -26,46 +24,66 @@ import {
 } from "@/components/ui/item"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { Separator } from "@/components/ui/separator"
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
-
-type ChatFilter = "all" | "unread" | "channels"
+import type { ResolvedChatConversation } from "@/lib/chat/chat-types"
 
 export interface ChatConversationListProps {
-  conversations: ChatConversation[]
+  conversations: ResolvedChatConversation[]
   activeConversationId?: string
+  typingChannelIds?: ReadonlySet<string>
   onSelectConversation: (conversationId: string) => void
+  onOpenCreateChannel: () => void
+  onOpenNewDm: () => void
+  onOpenDiscover: () => void
+  onOpenSearch: () => void
 }
 
-function filterConversations(
-  conversations: ChatConversation[],
-  filter: ChatFilter,
-  search: string
-) {
-  const query = search.trim().toLowerCase()
-  return conversations.filter((conv) => {
-    if (filter === "unread" && conv.unreadCount === 0) {
-      return false
-    }
-    if (filter === "channels" && conv.type !== "channel") {
-      return false
-    }
-    if (!query) {
-      return true
-    }
-    return (
-      conv.title.toLowerCase().includes(query) ||
-      conv.lastMessagePreview.toLowerCase().includes(query)
-    )
-  })
+function matchesFilter(
+  conv: ResolvedChatConversation,
+  filter: ChatFilterTab,
+  query: string
+): boolean {
+  if (filter === "unread" && conv.unreadCount === 0) {
+    return false
+  }
+  if (filter === "channels" && conv.kind !== "channel") {
+    return false
+  }
+  if (filter === "direct" && conv.kind !== "direct") {
+    return false
+  }
+  if (!query) {
+    return true
+  }
+  return (
+    conv.title.toLowerCase().includes(query) ||
+    conv.lastMessagePreview.toLowerCase().includes(query)
+  )
+}
+
+function ConversationAvatarIcon({
+  conversation,
+}: {
+  conversation: ResolvedChatConversation
+}) {
+  if (conversation.kind === "direct") {
+    return <>{conversation.initials}</>
+  }
+  return conversation.isPrivate ? (
+    <LockIcon className="size-3.5" />
+  ) : (
+    <HashIcon className="size-4" />
+  )
 }
 
 function ConversationRow({
   conversation,
   isActive,
+  isTyping,
   onSelect,
 }: {
-  conversation: ChatConversation
+  conversation: ResolvedChatConversation
   isActive: boolean
+  isTyping: boolean
   onSelect: (conversationId: string) => void
 }) {
   return (
@@ -81,24 +99,29 @@ function ConversationRow({
       }
     >
       <ItemMedia>
-        <Avatar size="default">
-          <AvatarFallback>
-            {conversation.type === "channel" ? (
-              <HashIcon className="size-4" />
-            ) : (
-              conversation.initials
-            )}
-          </AvatarFallback>
-          {conversation.online && <AvatarBadge />}
-        </Avatar>
+        <ChatPresenceAvatar
+          initials={conversation.initials}
+          online={conversation.online}
+        >
+          <ConversationAvatarIcon conversation={conversation} />
+        </ChatPresenceAvatar>
       </ItemMedia>
 
       <ItemContent>
         <ItemTitle className="w-full justify-between">
           <span className="truncate">{conversation.title}</span>
+          {conversation.isArchived && (
+            <Badge variant="outline" className="text-[10px]">
+              Archived
+            </Badge>
+          )}
         </ItemTitle>
-        <ItemDescription className="line-clamp-1">
-          {conversation.lastMessagePreview}
+        <ItemDescription
+          className={
+            isTyping ? "line-clamp-1 font-medium text-primary" : "line-clamp-1"
+          }
+        >
+          {isTyping ? "Typing..." : conversation.lastMessagePreview}
         </ItemDescription>
       </ItemContent>
 
@@ -114,66 +137,33 @@ function ConversationRow({
   )
 }
 
-export function ChatConversationList({
-  conversations,
-  activeConversationId,
-  onSelectConversation,
-}: ChatConversationListProps) {
+export function ChatConversationList(props: ChatConversationListProps) {
   const [search, setSearch] = React.useState("")
-  const [filter, setFilter] = React.useState<ChatFilter>("all")
+  const [filter, setFilter] = React.useState<ChatFilterTab>("all")
 
   const totalUnread = React.useMemo(
-    () => conversations.reduce((sum, conv) => sum + conv.unreadCount, 0),
-    [conversations]
+    () => props.conversations.reduce((sum, conv) => sum + conv.unreadCount, 0),
+    [props.conversations]
   )
 
-  const filteredConversations = React.useMemo(
-    () => filterConversations(conversations, filter, search),
-    [conversations, filter, search]
-  )
+  const filteredConversations = React.useMemo(() => {
+    const q = search.trim().toLowerCase()
+    return props.conversations.filter((conv) => matchesFilter(conv, filter, q))
+  }, [props.conversations, filter, search])
 
   return (
     <div className="flex h-full min-h-0 flex-col bg-background">
-      <div className="flex shrink-0 flex-col gap-3 p-3">
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <h2 className="text-base font-semibold">Messages</h2>
-            {totalUnread > 0 && (
-              <Badge variant="secondary">{totalUnread}</Badge>
-            )}
-          </div>
-          <Badge variant="outline">{conversations.length} threads</Badge>
-        </div>
-
-        <InputGroup>
-          <InputGroupAddon>
-            <SearchIcon />
-          </InputGroupAddon>
-          <InputGroupInput
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            placeholder="Search conversations..."
-            aria-label="Search conversations"
-          />
-        </InputGroup>
-
-        <Tabs
-          value={filter}
-          onValueChange={(value) => {
-            if (value === "unread" || value === "channels") {
-              setFilter(value)
-            } else {
-              setFilter("all")
-            }
-          }}
-        >
-          <TabsList className="w-full">
-            <TabsTrigger value="all">All</TabsTrigger>
-            <TabsTrigger value="unread">Unread</TabsTrigger>
-            <TabsTrigger value="channels">Channels</TabsTrigger>
-          </TabsList>
-        </Tabs>
-      </div>
+      <ChatConversationListHeader
+        totalUnread={totalUnread}
+        search={search}
+        filter={filter}
+        onSearchChange={setSearch}
+        onFilterChange={setFilter}
+        onOpenSearch={props.onOpenSearch}
+        onOpenDiscover={props.onOpenDiscover}
+        onOpenNewDm={props.onOpenNewDm}
+        onOpenCreateChannel={props.onOpenCreateChannel}
+      />
 
       <Separator />
 
@@ -187,7 +177,8 @@ export function ChatConversationList({
                 </EmptyMedia>
                 <EmptyTitle>No conversations</EmptyTitle>
                 <EmptyDescription>
-                  Try adjusting your search query or filter tab.
+                  Create a channel, start a direct message, or browse public
+                  channels.
                 </EmptyDescription>
               </EmptyHeader>
             </Empty>
@@ -197,8 +188,9 @@ export function ChatConversationList({
                 <ConversationRow
                   key={conv.id}
                   conversation={conv}
-                  isActive={conv.id === activeConversationId}
-                  onSelect={onSelectConversation}
+                  isActive={conv.id === props.activeConversationId}
+                  isTyping={Boolean(props.typingChannelIds?.has(conv.id))}
+                  onSelect={props.onSelectConversation}
                 />
               ))}
             </ItemGroup>
