@@ -1,49 +1,16 @@
-import * as React from "react"
 import { cn } from "cn"
 import { FileItemActionsMenu } from "@/components/files/file-item-actions-menu"
+import { FileThumbnail } from "@/components/files/file-thumbnail"
 import {
   FileStatusBadge,
   FileTypeIcon,
   FileVisibilityBadge,
 } from "@/components/files/file-type-visual"
 import type { FilesCollectionViewProps } from "@/components/files/files-list-view"
-import { AspectRatio } from "@/components/ui/aspect-ratio"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card"
-import type { NormalizedFileAsset } from "@/lib/files/file-api-parsers"
-import { formatFileSize, isImageFile } from "@/lib/files/file-categories"
+import { formatFileSize } from "@/lib/files/file-categories"
 import { formatFileDate } from "@/lib/files/file-view-helpers"
-
-function DriveGridPreview({ file }: { file: NormalizedFileAsset }) {
-  const [imageError, setImageError] = React.useState(false)
-  const canShowThumb =
-    !imageError &&
-    Boolean(file.publicUrl) &&
-    isImageFile(file.originalFileName, file.contentType)
-
-  return (
-    <AspectRatio
-      ratio={16 / 10}
-      className="flex items-center justify-center overflow-hidden rounded-lg bg-muted/50"
-    >
-      {canShowThumb && file.publicUrl ? (
-        <img
-          src={file.publicUrl}
-          alt={file.originalFileName}
-          loading="lazy"
-          onError={() => setImageError(true)}
-          className="h-full w-full object-cover transition-transform duration-200 group-hover/card:scale-[1.02]"
-        />
-      ) : (
-        <FileTypeIcon
-          fileName={file.originalFileName}
-          category={file.category}
-          size="lg"
-        />
-      )}
-    </AspectRatio>
-  )
-}
 
 export function FilesGridView({
   files,
@@ -107,7 +74,11 @@ export function FilesGridView({
             </CardHeader>
 
             <CardContent>
-              <DriveGridPreview file={file} />
+              <FileThumbnail
+                file={file}
+                variant="grid"
+                isTrashView={isTrashView}
+              />
             </CardContent>
 
             <CardFooter className="flex items-center justify-between gap-2 bg-transparent pt-0 text-xs text-muted-foreground">

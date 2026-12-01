@@ -4,6 +4,7 @@ import {
   FileDetailsProperties,
   FileDetailsQuickActions,
 } from "@/components/files/file-details-sections"
+import { FileThumbnail } from "@/components/files/file-thumbnail"
 import {
   FileStatusBadge,
   FileTypeIcon,
@@ -28,7 +29,7 @@ import {
 } from "@/components/ui/sheet"
 import { useFileMetadataDetailQuery } from "@/hooks/use-files-queries"
 import type { NormalizedFileAsset } from "@/lib/files/file-api-parsers"
-import { formatFileSize, isImageFile } from "@/lib/files/file-categories"
+import { formatFileSize } from "@/lib/files/file-categories"
 
 export interface FileDetailsSheetProps {
   isMobile: boolean
@@ -57,23 +58,14 @@ function FileDetailsScrollBody({
   isLoading: boolean
   props: FileDetailsSheetProps
 }) {
-  const showImageThumb = Boolean(
-    activeFile.publicUrl &&
-      isImageFile(activeFile.originalFileName, activeFile.contentType)
-  )
-
   return (
     <ScrollArea className="min-h-0 flex-1 overflow-hidden">
       <div className="flex flex-col gap-4 p-4 pb-6">
-        {showImageThumb && activeFile.publicUrl && (
-          <div className="overflow-hidden rounded-xl border bg-muted/40">
-            <img
-              src={activeFile.publicUrl}
-              alt={activeFile.originalFileName}
-              className="max-h-48 w-full object-contain"
-            />
-          </div>
-        )}
+        <FileThumbnail
+          file={activeFile}
+          variant="banner"
+          isTrashView={props.isTrashView}
+        />
 
         <div className="flex flex-wrap items-center gap-2">
           <FileVisibilityBadge visibility={activeFile.visibility} />
