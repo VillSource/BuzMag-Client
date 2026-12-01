@@ -2,10 +2,12 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { createRouter, RouterProvider } from "@tanstack/react-router"
 import { AuthGate } from "@/components/auth/auth-gate"
 import { AuthProvider } from "@/components/auth/auth-provider"
+import { RealtimeProvider } from "@/components/realtime/realtime-provider"
 import { WorkspaceLoadingView } from "@/components/shell/workspace-loading-view"
 import { ThemeProvider } from "@/components/theme-provider"
 import { Toaster } from "@/components/ui/toast"
 import { TooltipProvider } from "@/components/ui/tooltip"
+import { realtimeHubClient } from "@/lib/realtime"
 import { routeTree } from "@/routeTree.gen"
 
 const queryClient = new QueryClient({
@@ -38,6 +40,7 @@ function handleAuthCallbackNavigate(returnTo: string) {
 }
 
 function handleSignedOut() {
+  void realtimeHubClient.stop()
   queryClient.clear()
 }
 
@@ -52,7 +55,9 @@ export function App() {
               onSignedOut={handleSignedOut}
             >
               <AuthGate>
-                <RouterProvider router={router} />
+                <RealtimeProvider>
+                  <RouterProvider router={router} />
+                </RealtimeProvider>
               </AuthGate>
             </AuthProvider>
           </Toaster>

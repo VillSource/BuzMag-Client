@@ -3,7 +3,7 @@ import { getAccessToken, oidcConfig } from "@/lib/auth"
 
 export * from "@/api/generated/.kubb/client"
 
-const DEFAULT_API_BASE_URL = (
+export const API_BASE_URL = (
   import.meta.env.VITE_API_BASE_URL || oidcConfig.authority
 ).replace(/\/+$/, "")
 
@@ -13,7 +13,7 @@ async function resolveBearerToken(): Promise<string | undefined> {
 }
 
 export const client = createKubbClient({
-  baseURL: DEFAULT_API_BASE_URL,
+  baseURL: API_BASE_URL,
   auth: resolveBearerToken,
 })
 
