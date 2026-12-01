@@ -11,6 +11,7 @@ import type {
   TenantInfo,
   UserProfile,
 } from "@/adapters/types"
+import { BrandLogo } from "@/components/brand/brand-logo"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -206,13 +207,21 @@ export function MobileTopActionBar({
     <header className="flex h-14 shrink-0 items-center justify-between gap-2 border-b bg-background px-3">
       <div className="flex min-w-0 items-center gap-2.5">
         <Button
-          variant="default"
+          variant="ghost"
           size="icon"
-          className="rounded-full"
+          className="rounded-full p-0 hover:bg-transparent hover:opacity-85"
           onClick={onSelectModuleRoot}
           aria-label={tenant.name}
         >
-          <span className="text-xs font-semibold">{tenant.brandInitial}</span>
+          <BrandLogo
+            variant="icon"
+            surface="filled"
+            shape="circle"
+            size="sm"
+            tenantId={tenant.id}
+            alt={tenant.name}
+            className="size-full"
+          />
         </Button>
 
         {canShowSectionMenu ? (

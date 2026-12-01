@@ -1,3 +1,4 @@
+import { BrandLogo } from "@/components/brand/brand-logo"
 import { Progress } from "@/components/ui/progress"
 import { Spinner } from "@/components/ui/spinner"
 import { cn } from "@/lib/utils"
@@ -6,7 +7,7 @@ export interface AppSplashScreenProps {
   visible: boolean
   progress: number
   statusText: string
-  brandInitial?: string
+  tenantId?: string
   title?: string
   subtitle?: string
 }
@@ -15,7 +16,7 @@ export function AppSplashScreen({
   visible,
   progress,
   statusText,
-  brandInitial = "B",
+  tenantId,
   title = "BuzMag",
   subtitle = "Modular Workspace Shell",
 }: AppSplashScreenProps) {
@@ -31,11 +32,14 @@ export function AppSplashScreen({
     >
       <div className="flex w-full max-w-xs flex-col items-center gap-6 animate-in fade-in-0 zoom-in-95 duration-300">
         <div className="flex flex-col items-center gap-3">
-          <div className="flex size-14 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-sm">
-            <span className="text-xl font-semibold tracking-tight">
-              {brandInitial}
-            </span>
-          </div>
+          <BrandLogo
+            variant="icon"
+            surface="filled"
+            size="xl"
+            tenantId={tenantId}
+            alt={title}
+            className="rounded-2xl shadow-sm"
+          />
 
           <div className="flex flex-col items-center gap-1 text-center">
             <h1 className="text-lg font-semibold tracking-tight text-foreground">

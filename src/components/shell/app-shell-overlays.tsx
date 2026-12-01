@@ -104,7 +104,7 @@ export function AppShellOverlays({
           visible={splash.visible}
           progress={splash.progress}
           statusText={splash.statusText}
-          brandInitial={bootstrap.tenant.brandInitial}
+          tenantId={bootstrap.tenant.id}
           title={bootstrap.tenant.name}
           subtitle={`${bootstrap.tenant.authorizedModulesCount} authorized modules`}
         />

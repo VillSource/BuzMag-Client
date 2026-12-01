@@ -1,5 +1,6 @@
 import { XIcon } from "lucide-react"
 import type { TenantInfo, UserProfile } from "@/adapters/types"
+import { BrandLogo } from "@/components/brand/brand-logo"
 import {
   ProfilePreferencesCard,
   ProfileShortcutsCard,
@@ -84,9 +85,14 @@ export function MobileProfileDrawer({
           </Button>
 
           <div className="flex min-w-0 items-center gap-2">
-            <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground">
-              {tenant.brandInitial}
-            </span>
+            <BrandLogo
+              variant="icon"
+              surface="filled"
+              shape="circle"
+              size="xs"
+              tenantId={tenant.id}
+              alt={tenant.name}
+            />
             <span className="truncate text-sm font-semibold">
               {tenant.name}
             </span>

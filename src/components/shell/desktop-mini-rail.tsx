@@ -1,6 +1,7 @@
 import * as React from "react"
 import { LogOutIcon, MoreHorizontalIcon, UserIcon } from "lucide-react"
 import type { ModuleConfig, TenantInfo, UserProfile } from "@/adapters/types"
+import { BrandLogo } from "@/components/brand/brand-logo"
 import { AllModulesView } from "@/components/shell/all-modules-view"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
@@ -133,6 +134,42 @@ function RailAccountMenu({
   )
 }
 
+function RailBrandButton({
+  tenant,
+  onBrandClick,
+}: {
+  tenant: TenantInfo
+  onBrandClick: () => void
+}) {
+  return (
+    <div className="flex h-12 w-full shrink-0 items-center justify-center border-b">
+      <Tooltip>
+        <TooltipTrigger
+          render={
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={onBrandClick}
+              aria-label={tenant.name}
+              className="p-0 hover:bg-transparent hover:opacity-85"
+            />
+          }
+        >
+          <BrandLogo
+            variant="icon"
+            surface="filled"
+            size="sm"
+            tenantId={tenant.id}
+            alt={tenant.name}
+            className="size-full"
+          />
+        </TooltipTrigger>
+        <TooltipContent side="right">{tenant.name}</TooltipContent>
+      </Tooltip>
+    </div>
+  )
+}
+
 export function DesktopMiniRail({
   tenant,
   user,
@@ -159,25 +196,7 @@ export function DesktopMiniRail({
       className="flex h-full w-14 shrink-0 flex-col items-center justify-between bg-transparent pb-2.5"
     >
       <div className="flex w-full flex-col items-center">
-        <div className="flex h-12 w-full shrink-0 items-center justify-center border-b">
-          <Tooltip>
-            <TooltipTrigger
-              render={
-                <Button
-                  variant="default"
-                  size="icon"
-                  onClick={onBrandClick}
-                  aria-label={tenant.name}
-                />
-              }
-            >
-              <span className="text-sm font-semibold">
-                {tenant.brandInitial}
-              </span>
-            </TooltipTrigger>
-            <TooltipContent side="right">{tenant.name}</TooltipContent>
-          </Tooltip>
-        </div>
+        <RailBrandButton tenant={tenant} onBrandClick={onBrandClick} />
 
         <nav className="flex flex-col items-center gap-1.5 pt-2.5">
           {railModules.map((mod) => (
