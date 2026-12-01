@@ -1,7 +1,7 @@
 import * as React from "react"
 
 interface OverlayHistoryState {
-  __shellOverlayId?: string
+  shellOverlayId?: string
   [key: string]: unknown
 }
 
@@ -10,7 +10,7 @@ export function isShellOverlayHistoryEntry(): boolean {
     return false
   }
   const state = window.history.state as OverlayHistoryState | null
-  return Boolean(state && typeof state.__shellOverlayId === "string")
+  return Boolean(state && typeof state.shellOverlayId === "string")
 }
 
 export interface UseMobileBackGestureOptions {
@@ -59,7 +59,7 @@ export function useMobileBackGesture({
 
     const nextState: OverlayHistoryState = {
       ...prevState,
-      __shellOverlayId: overlayId,
+      shellOverlayId: overlayId,
     }
 
     if (isShellOverlayHistoryEntry()) {
@@ -72,7 +72,7 @@ export function useMobileBackGesture({
       const currentState = window.history.state as OverlayHistoryState | null
       if (
         overlayIdRef.current === overlayId &&
-        currentState?.__shellOverlayId !== overlayId
+        currentState?.shellOverlayId !== overlayId
       ) {
         closedByPopStateRef.current = true
         overlayIdRef.current = null
@@ -94,7 +94,7 @@ export function useMobileBackGesture({
 
       if (shouldPopSyntheticEntry) {
         const currentState = window.history.state as OverlayHistoryState | null
-        if (currentState?.__shellOverlayId === overlayId) {
+        if (currentState?.shellOverlayId === overlayId) {
           window.history.back()
         }
       }

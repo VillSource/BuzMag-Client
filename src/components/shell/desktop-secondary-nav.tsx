@@ -1,9 +1,6 @@
 import * as React from "react"
-import {
-  ChevronDownIcon,
-  PanelLeftCloseIcon,
-} from "lucide-react"
-import type { ModuleConfig } from "@/adapters/types"
+import { ChevronDownIcon, PanelLeftCloseIcon } from "lucide-react"
+import type { ModuleConfig, ModuleSection } from "@/adapters/types"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
@@ -22,6 +19,60 @@ export interface DesktopSecondaryNavProps {
   activeMenuId?: string
   onSelectMenu: (menuId: string) => void
   onCollapse: () => void
+}
+
+interface SecondaryNavSectionProps {
+  section: ModuleSection
+  isOpen: boolean
+  activeMenuId?: string
+  onOpenChange: (open: boolean) => void
+  onSelectMenu: (menuId: string) => void
+}
+
+function SecondaryNavSection({
+  section,
+  isOpen,
+  activeMenuId,
+  onOpenChange,
+  onSelectMenu,
+}: SecondaryNavSectionProps) {
+  return (
+    <Collapsible open={isOpen} onOpenChange={onOpenChange}>
+      <CollapsibleTrigger className="flex h-7 w-full items-center justify-between rounded-md px-2 text-xs font-medium tracking-wider text-muted-foreground uppercase transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
+        <span className="truncate">{section.label}</span>
+        <ChevronDownIcon
+          className={
+            isOpen
+              ? "size-3.5 transition-transform"
+              : "size-3.5 -rotate-90 transition-transform"
+          }
+        />
+      </CollapsibleTrigger>
+
+      <CollapsibleContent className="mt-1 flex flex-col gap-0.5">
+        {section.items.map((item) => {
+          const isActive = item.id === activeMenuId
+          const badgeText = formatBadgeCount(item.badgeCount)
+          return (
+            <Button
+              key={item.id}
+              variant={isActive ? "secondary" : "ghost"}
+              size="default"
+              onClick={() => onSelectMenu(item.id)}
+              aria-current={isActive ? "page" : undefined}
+              className="w-full justify-start"
+            >
+              <AppIcon name={item.icon} />
+              <span className="min-w-0 flex-1 truncate text-left">
+                {item.label}
+              </span>
+              {badgeText && <Badge variant="secondary">{badgeText}</Badge>}
+            </Button>
+          )
+        })}
+      </CollapsibleContent>
+    </Collapsible>
+  )
 }
 
 export function DesktopSecondaryNav({
@@ -73,51 +124,19 @@ export function DesktopSecondaryNav({
         <div className="flex flex-col gap-3 px-2 py-1">
           {module.sections.map((section) => {
             const sectionKey = `${module.id}:${section.id}`
-            const isOpen = openSections[sectionKey] ?? section.defaultOpen ?? true
+            const isOpen =
+              openSections[sectionKey] ?? section.defaultOpen ?? true
             return (
-              <Collapsible
+              <SecondaryNavSection
                 key={section.id}
-                open={isOpen}
+                section={section}
+                isOpen={isOpen}
+                activeMenuId={activeMenuId}
                 onOpenChange={(open) =>
                   setOpenSections((prev) => ({ ...prev, [sectionKey]: open }))
                 }
-              >
-                <CollapsibleTrigger className="flex h-7 w-full items-center justify-between rounded-md px-2 text-xs font-medium tracking-wider text-muted-foreground uppercase transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
-                  <span className="truncate">{section.label}</span>
-                  <ChevronDownIcon
-                    className={
-                      isOpen
-                        ? "size-3.5 transition-transform"
-                        : "size-3.5 -rotate-90 transition-transform"
-                    }
-                  />
-                </CollapsibleTrigger>
-
-                <CollapsibleContent className="mt-1 flex flex-col gap-0.5">
-                  {section.items.map((item) => {
-                    const isActive = item.id === activeMenuId
-                    const badgeText = formatBadgeCount(item.badgeCount)
-                    return (
-                      <Button
-                        key={item.id}
-                        variant={isActive ? "secondary" : "ghost"}
-                        size="default"
-                        onClick={() => onSelectMenu(item.id)}
-                        aria-current={isActive ? "page" : undefined}
-                        className="w-full justify-start"
-                      >
-                        <AppIcon name={item.icon} />
-                        <span className="min-w-0 flex-1 truncate text-left">
-                          {item.label}
-                        </span>
-                        {badgeText && (
-                          <Badge variant="secondary">{badgeText}</Badge>
-                        )}
-                      </Button>
-                    )
-                  })}
-                </CollapsibleContent>
-              </Collapsible>
+                onSelectMenu={onSelectMenu}
+              />
             )
           })}
         </div>

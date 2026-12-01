@@ -1,13 +1,13 @@
 import * as React from "react"
-import { CheckIcon, SearchIcon, XIcon } from "lucide-react"
+import { SearchIcon, XIcon } from "lucide-react"
 import type {
   ModuleCategory,
   ModuleConfig,
   TenantInfo,
 } from "@/adapters/types"
+import { ModuleGridCard } from "@/components/shell/module-grid-card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent } from "@/components/ui/card"
 import {
   Empty,
   EmptyDescription,
@@ -21,14 +21,38 @@ import {
 } from "@/components/ui/input-group"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { Separator } from "@/components/ui/separator"
-import { AppIcon } from "@/lib/icon-registry"
-import { formatBadgeCount, getModuleSummary } from "@/lib/shell-utils"
 
 const CATEGORY_META: Array<{ key: ModuleCategory; label: string }> = [
   { key: "workspace", label: "WORKSPACE" },
   { key: "pinned", label: "PINNED" },
   { key: "more", label: "MORE" },
 ]
+
+function filterModulesByQuery(modules: ModuleConfig[], query: string) {
+  const normalized = query.trim().toLowerCase()
+  if (!normalized) {
+    return modules
+  }
+  return modules.filter(
+    (mod) =>
+      mod.name.toLowerCase().includes(normalized) ||
+      mod.sections.some(
+        (section) =>
+          section.label.toLowerCase().includes(normalized) ||
+          section.items.some((item) =>
+            item.label.toLowerCase().includes(normalized)
+          )
+      )
+  )
+}
+
+function groupModulesByCategory(modules: ModuleConfig[]) {
+  return CATEGORY_META.map((cat) => ({
+    key: cat.key,
+    label: cat.label,
+    items: modules.filter((mod) => mod.category === cat.key),
+  })).filter((group) => group.items.length > 0)
+}
 
 export interface AllModulesViewProps {
   tenant: TenantInfo
@@ -39,6 +63,79 @@ export interface AllModulesViewProps {
   compact?: boolean
   isExpanded?: boolean
   onRequestExpand?: () => void
+}
+
+interface ModuleCategoryGroupProps {
+  label: string
+  items: ModuleConfig[]
+  showSeparator: boolean
+  activeModuleId?: string
+  onSelectModule: (module: ModuleConfig) => void
+}
+
+function ModuleCategoryGroup({
+  label,
+  items,
+  showSeparator,
+  activeModuleId,
+  onSelectModule,
+}: ModuleCategoryGroupProps) {
+  return (
+    <div className="flex flex-col gap-2.5">
+      {showSeparator && <Separator />}
+      <div className="flex items-center justify-between">
+        <span className="text-xs font-medium tracking-wider text-muted-foreground">
+          {label}
+        </span>
+        <Badge variant="outline">{items.length}</Badge>
+      </div>
+
+      <div className="grid grid-cols-2 gap-2.5">
+        {items.map((mod) => (
+          <ModuleGridCard
+            key={mod.id}
+            module={mod}
+            isActive={mod.id === activeModuleId}
+            onSelect={onSelectModule}
+          />
+        ))}
+      </div>
+    </div>
+  )
+}
+
+function AllModulesHeader({
+  tenant,
+  moduleCount,
+  onClose,
+}: {
+  tenant: TenantInfo
+  moduleCount: number
+  onClose?: () => void
+}) {
+  return (
+    <div className="flex shrink-0 items-start justify-between gap-2 px-4 pt-3 pb-3">
+      <div className="flex min-w-0 flex-col gap-1">
+        <div className="flex items-center gap-2">
+          <h2 className="text-base font-semibold leading-none">All modules</h2>
+          <Badge variant="secondary">{moduleCount}</Badge>
+        </div>
+        <p className="text-xs text-muted-foreground">
+          {tenant.name} · {tenant.authorizedModulesCount} authorized modules
+        </p>
+      </div>
+      {onClose && (
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          onClick={onClose}
+          aria-label="Close all modules"
+        >
+          <XIcon />
+        </Button>
+      )}
+    </div>
+  )
 }
 
 export function AllModulesView({
@@ -75,59 +172,18 @@ export function AllModulesView({
     [isExpanded, onRequestExpand]
   )
 
-  const normalizedQuery = query.trim().toLowerCase()
-
-  const filteredModules = React.useMemo(() => {
-    if (!normalizedQuery) {
-      return modules
-    }
-    return modules.filter(
-      (mod) =>
-        mod.name.toLowerCase().includes(normalizedQuery) ||
-        mod.sections.some(
-          (section) =>
-            section.label.toLowerCase().includes(normalizedQuery) ||
-            section.items.some((item) =>
-              item.label.toLowerCase().includes(normalizedQuery)
-            )
-        )
-    )
-  }, [modules, normalizedQuery])
-
   const grouped = React.useMemo(
-    () =>
-      CATEGORY_META.map((cat) => ({
-        ...cat,
-        items: filteredModules.filter((m) => m.category === cat.key),
-      })).filter((group) => group.items.length > 0),
-    [filteredModules]
+    () => groupModulesByCategory(filterModulesByQuery(modules, query)),
+    [modules, query]
   )
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="flex shrink-0 items-start justify-between gap-2 px-4 pt-3 pb-3">
-        <div className="flex min-w-0 flex-col gap-1">
-          <div className="flex items-center gap-2">
-            <h2 className="text-base font-semibold leading-none">
-              All modules
-            </h2>
-            <Badge variant="secondary">{modules.length}</Badge>
-          </div>
-          <p className="text-xs text-muted-foreground">
-            {tenant.name} · {tenant.authorizedModulesCount} authorized modules
-          </p>
-        </div>
-        {onClose && (
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            onClick={onClose}
-            aria-label="Close all modules"
-          >
-            <XIcon />
-          </Button>
-        )}
-      </div>
+      <AllModulesHeader
+        tenant={tenant}
+        moduleCount={modules.length}
+        onClose={onClose}
+      />
 
       <div className="shrink-0 px-4 pb-3">
         <InputGroup>
@@ -159,75 +215,14 @@ export function AllModulesView({
             </Empty>
           ) : (
             grouped.map((group, groupIndex) => (
-              <div key={group.key} className="flex flex-col gap-2.5">
-                {groupIndex > 0 && <Separator />}
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-medium tracking-wider text-muted-foreground">
-                    {group.label}
-                  </span>
-                  <Badge variant="outline">{group.items.length}</Badge>
-                </div>
-
-                <div className="grid grid-cols-2 gap-2.5">
-                  {group.items.map((mod) => {
-                    const isActive = mod.id === activeModuleId
-                    const badgeText = formatBadgeCount(mod.badgeCount)
-                    return (
-                      <button
-                        key={mod.id}
-                        type="button"
-                        onClick={() => onSelectModule(mod)}
-                        className="text-left outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-xl"
-                      >
-                        <Card
-                          size="sm"
-                          className={
-                            isActive
-                              ? "h-full ring-2 ring-primary bg-accent/50"
-                              : "h-full hover:bg-muted/50 transition-colors"
-                          }
-                        >
-                          <CardContent className="flex h-full flex-col gap-3">
-                            <div className="flex items-start justify-between gap-2">
-                              <Button
-                                render={<span />}
-                                nativeButton={false}
-                                variant={isActive ? "default" : "secondary"}
-                                size="icon"
-                                aria-hidden="true"
-                              >
-                                <AppIcon name={mod.icon} />
-                              </Button>
-
-                              <div className="flex items-center gap-1">
-                                {badgeText && (
-                                  <Badge variant="destructive">
-                                    {badgeText}
-                                  </Badge>
-                                )}
-                                {isActive && (
-                                  <Badge variant="secondary">
-                                    <CheckIcon />
-                                  </Badge>
-                                )}
-                              </div>
-                            </div>
-
-                            <div className="flex min-w-0 flex-col gap-0.5">
-                              <span className="truncate text-sm font-medium">
-                                {mod.name}
-                              </span>
-                              <span className="truncate text-xs text-muted-foreground">
-                                {getModuleSummary(mod)}
-                              </span>
-                            </div>
-                          </CardContent>
-                        </Card>
-                      </button>
-                    )
-                  })}
-                </div>
-              </div>
+              <ModuleCategoryGroup
+                key={group.key}
+                label={group.label}
+                items={group.items}
+                showSeparator={groupIndex > 0}
+                activeModuleId={activeModuleId}
+                onSelectModule={onSelectModule}
+              />
             ))
           )}
         </div>

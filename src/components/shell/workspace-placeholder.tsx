@@ -22,30 +22,64 @@ export interface WorkspacePlaceholderProps {
   pathname: string
 }
 
+function buildWorkspaceMeta(
+  moduleId: string,
+  section?: ModuleSection,
+  menu?: ModuleMenuItem
+) {
+  const parts = [`Module: ${moduleId}`]
+  if (section) {
+    parts.push(`Section: ${section.id}`)
+  }
+  if (menu) {
+    parts.push(`View: ${menu.id}`)
+  }
+  return parts.join(" · ")
+}
+
+function getWorkspaceDetails(
+  module: ModuleConfig,
+  section?: ModuleSection,
+  menu?: ModuleMenuItem
+) {
+  const fallbackDescription = menu
+    ? `Active workspace placeholder for ${module.name} / ${menu.label}.`
+    : `Active workspace placeholder for ${module.name}.`
+
+  return {
+    icon: menu?.icon ?? module.icon,
+    title: menu ? `${module.name} — ${menu.label}` : module.name,
+    description: menu?.description ?? fallbackDescription,
+    cardTitle: `${menu?.label ?? module.name} Workspace`,
+    cardDescription: buildWorkspaceMeta(module.id, section, menu),
+  }
+}
+
 export function WorkspacePlaceholder({
   module,
   section,
   menu,
   pathname,
 }: WorkspacePlaceholderProps) {
+  const details = getWorkspaceDetails(module, section, menu)
+
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4 md:p-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
           <div className="flex size-10 shrink-0 items-center justify-center rounded-lg border bg-muted">
-            <AppIcon name={menu?.icon ?? module.icon} className="size-5" />
+            <AppIcon name={details.icon} className="size-5" />
           </div>
           <div className="flex min-w-0 flex-col gap-0.5">
             <div className="flex flex-wrap items-center gap-2">
               <h1 className="text-lg font-semibold leading-tight">
-                {menu ? `${module.name} — ${menu.label}` : module.name}
+                {details.title}
               </h1>
               {section && <Badge variant="secondary">{section.label}</Badge>}
               <Badge variant="outline">{pathname}</Badge>
             </div>
             <p className="text-sm text-muted-foreground">
-              {menu?.description ??
-                `Active workspace placeholder for ${module.name}${menu ? ` / ${menu.label}` : ""}.`}
+              {details.description}
             </p>
           </div>
         </div>
@@ -81,12 +115,8 @@ export function WorkspacePlaceholder({
 
       <Card className="flex-1">
         <CardHeader>
-          <CardTitle>{menu?.label ?? module.name} Workspace</CardTitle>
-          <CardDescription>
-            Module: {module.id}
-            {section ? ` · Section: ${section.id}` : ""}
-            {menu ? ` · View: ${menu.id}` : ""}
-          </CardDescription>
+          <CardTitle>{details.cardTitle}</CardTitle>
+          <CardDescription>{details.cardDescription}</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-3">
           <div className="flex flex-wrap items-center gap-2">

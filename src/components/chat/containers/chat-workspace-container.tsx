@@ -1,24 +1,22 @@
 import * as React from "react"
 import { useNavigate } from "@tanstack/react-router"
-import { MessageSquareIcon } from "lucide-react"
-import type { ChatAttachmentItem } from "@/adapters/types"
+import type {
+  ChatAttachmentItem,
+  ChatConversation,
+  ChatMessageItem,
+} from "@/adapters/types"
 import { ChatConversationList } from "@/components/chat/chat-conversation-list"
 import { ChatThreadView } from "@/components/chat/chat-thread-view"
-import { useImmersiveMobileShell } from "@/components/shell/shell-chrome-context"
 import {
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from "@/components/ui/empty"
+  ChatEmptyThreadState,
+  ChatWorkspaceSkeleton,
+} from "@/components/chat/chat-workspace-states"
+import { useImmersiveMobileShell } from "@/components/shell/shell-chrome-context"
 import {
   ResizableHandle,
   ResizablePanel,
   ResizablePanelGroup,
 } from "@/components/ui/resizable"
-import { Skeleton } from "@/components/ui/skeleton"
-import { Spinner } from "@/components/ui/spinner"
 import {
   useChatConversationsQuery,
   useChatMessagesQuery,
@@ -26,6 +24,62 @@ import {
   useSendMessageMutation,
 } from "@/hooks/use-chat-queries"
 import { useIsMobile } from "@/hooks/use-mobile"
+
+interface DesktopChatSplitViewProps {
+  conversations: ChatConversation[]
+  activeConversation?: ChatConversation
+  messages: ChatMessageItem[]
+  isLoadingMessages: boolean
+  isSending: boolean
+  onSelectConversation: (conversationId: string) => void
+  onSendMessage: (payload: {
+    text: string
+    attachments?: ChatAttachmentItem[]
+  }) => void
+}
+
+function DesktopChatSplitView({
+  conversations,
+  activeConversation,
+  messages,
+  isLoadingMessages,
+  isSending,
+  onSelectConversation,
+  onSendMessage,
+}: DesktopChatSplitViewProps) {
+  return (
+    <ResizablePanelGroup orientation="horizontal" className="min-h-0 flex-1">
+      <ResizablePanel defaultSize={300} minSize={240} maxSize={420}>
+        <ChatConversationList
+          conversations={conversations}
+          activeConversationId={activeConversation?.id}
+          onSelectConversation={onSelectConversation}
+        />
+      </ResizablePanel>
+
+      <ResizableHandle withHandle />
+
+      <ResizablePanel>
+        {activeConversation ? (
+          <div
+            key={activeConversation.id}
+            className="flex h-full min-h-0 flex-1 flex-col animate-in fade-in-0 duration-200"
+          >
+            <ChatThreadView
+              conversation={activeConversation}
+              messages={messages}
+              isLoadingMessages={isLoadingMessages}
+              isSending={isSending}
+              onSendMessage={onSendMessage}
+            />
+          </div>
+        ) : (
+          <ChatEmptyThreadState />
+        )}
+      </ResizablePanel>
+    </ResizablePanelGroup>
+  )
+}
 
 export interface ChatWorkspaceContainerProps {
   conversationId?: string
@@ -36,21 +90,15 @@ export function ChatWorkspaceContainer({
 }: ChatWorkspaceContainerProps) {
   const isMobile = useIsMobile()
   const navigate = useNavigate()
-
-  const isMobileThreadOpen = isMobile && Boolean(conversationId)
-  useImmersiveMobileShell(isMobileThreadOpen)
+  useImmersiveMobileShell(isMobile && Boolean(conversationId))
 
   const conversationsQuery = useChatConversationsQuery()
   const conversations = React.useMemo(
     () => conversationsQuery.data ?? [],
     [conversationsQuery.data]
   )
-
   const activeConversation = React.useMemo(
-    () =>
-      conversationId
-        ? conversations.find((conv) => conv.id === conversationId)
-        : undefined,
+    () => conversations.find((conv) => conv.id === conversationId),
     [conversations, conversationId]
   )
 
@@ -83,63 +131,37 @@ export function ChatWorkspaceContainer({
 
   const handleSendMessage = React.useCallback(
     (payload: { text: string; attachments?: ChatAttachmentItem[] }) => {
-      if (!activeConversation) {
+      if (!activeConversationId) {
         return
       }
       sendMessageMutation.mutate({
-        conversationId: activeConversation.id,
+        conversationId: activeConversationId,
         text: payload.text,
         attachments: payload.attachments,
       })
     },
-    [activeConversation, sendMessageMutation]
+    [activeConversationId, sendMessageMutation]
   )
 
   if (conversationsQuery.isLoading) {
-    return (
-      <div
-        role="status"
-        aria-live="polite"
-        className="flex h-full min-h-0 flex-1 gap-4 p-4 animate-in fade-in-0 duration-200"
-      >
-        <div className="flex w-full flex-col gap-3 md:w-72 md:shrink-0">
-          <div className="flex items-center justify-between gap-2">
-            <Skeleton className="h-5 w-24" />
-            <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-              <Spinner className="size-3.5" />
-              <span>Loading chats...</span>
-            </div>
-          </div>
-          <Skeleton className="h-9 w-full" />
-          <Skeleton className="h-14 w-full" />
-          <Skeleton className="h-14 w-full" />
-          <Skeleton className="h-14 w-full" />
-        </div>
-        <div className="hidden flex-1 flex-col gap-3 md:flex">
-          <Skeleton className="h-12 w-full" />
-          <Skeleton className="flex-1 w-full" />
-        </div>
-      </div>
-    )
+    return <ChatWorkspaceSkeleton />
   }
 
-  if (isMobile) {
-    if (conversationId && activeConversation) {
-      return (
-        <ChatThreadView
-          key={activeConversation.id}
-          conversation={activeConversation}
-          messages={messagesQuery.data ?? []}
-          isLoadingMessages={messagesQuery.isLoading}
-          isSending={sendMessageMutation.isPending}
-          showBackButton
-          onBack={handleBackToList}
-          onSendMessage={handleSendMessage}
-        />
-      )
-    }
+  const messages = messagesQuery.data ?? []
 
-    return (
+  if (isMobile) {
+    return activeConversation ? (
+      <ChatThreadView
+        key={activeConversation.id}
+        conversation={activeConversation}
+        messages={messages}
+        isLoadingMessages={messagesQuery.isLoading}
+        isSending={sendMessageMutation.isPending}
+        showBackButton
+        onBack={handleBackToList}
+        onSendMessage={handleSendMessage}
+      />
+    ) : (
       <ChatConversationList
         conversations={conversations}
         activeConversationId={conversationId}
@@ -149,48 +171,14 @@ export function ChatWorkspaceContainer({
   }
 
   return (
-    <ResizablePanelGroup orientation="horizontal" className="min-h-0 flex-1">
-      <ResizablePanel defaultSize={300} minSize={240} maxSize={420}>
-        <ChatConversationList
-          conversations={conversations}
-          activeConversationId={activeConversation?.id}
-          onSelectConversation={handleSelectConversation}
-        />
-      </ResizablePanel>
-
-      <ResizableHandle withHandle />
-
-      <ResizablePanel>
-        {activeConversation ? (
-          <div
-            key={activeConversation.id}
-            className="flex h-full min-h-0 flex-1 flex-col animate-in fade-in-0 duration-200"
-          >
-            <ChatThreadView
-              conversation={activeConversation}
-              messages={messagesQuery.data ?? []}
-              isLoadingMessages={messagesQuery.isLoading}
-              isSending={sendMessageMutation.isPending}
-              onSendMessage={handleSendMessage}
-            />
-          </div>
-        ) : (
-          <div className="flex h-full items-center justify-center p-6">
-            <Empty>
-              <EmptyHeader>
-                <EmptyMedia variant="icon">
-                  <MessageSquareIcon />
-                </EmptyMedia>
-                <EmptyTitle>Select a conversation</EmptyTitle>
-                <EmptyDescription>
-                  Choose a thread from the list to view messages. Unread threads
-                  stay unread until you open them.
-                </EmptyDescription>
-              </EmptyHeader>
-            </Empty>
-          </div>
-        )}
-      </ResizablePanel>
-    </ResizablePanelGroup>
+    <DesktopChatSplitView
+      conversations={conversations}
+      activeConversation={activeConversation}
+      messages={messages}
+      isLoadingMessages={messagesQuery.isLoading}
+      isSending={sendMessageMutation.isPending}
+      onSelectConversation={handleSelectConversation}
+      onSendMessage={handleSendMessage}
+    />
   )
 }

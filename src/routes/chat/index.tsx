@@ -1,9 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router"
-
-function ChatIndexRoute() {
-  return null
-}
+import { ChatEmptyRoute } from "@/components/chat/routes/chat-route-pages"
 
 export const Route = createFileRoute("/chat/")({
-  component: ChatIndexRoute,
+  component: ChatEmptyRoute,
 })

@@ -1,21 +1,5 @@
-import { createFileRoute, Outlet, useMatch } from "@tanstack/react-router"
-import { ChatWorkspaceContainer } from "@/components/chat/containers/chat-workspace-container"
-
-function ChatRouteLayout() {
-  const threadMatch = useMatch({
-    from: "/chat/$conversationId",
-    shouldThrow: false,
-  })
-
-  return (
-    <>
-      <ChatWorkspaceContainer
-        conversationId={threadMatch?.params.conversationId}
-      />
-      <Outlet />
-    </>
-  )
-}
+import { createFileRoute } from "@tanstack/react-router"
+import { ChatRouteLayout } from "@/components/chat/routes/chat-route-pages"
 
 export const Route = createFileRoute("/chat")({
   component: ChatRouteLayout,

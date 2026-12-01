@@ -32,6 +32,97 @@ export interface NotificationListViewProps {
   onBack?: () => void
 }
 
+interface NotificationRowProps {
+  notification: NotificationItem
+  onSelect: (notification: NotificationItem) => void
+}
+
+function NotificationRow({ notification, onSelect }: NotificationRowProps) {
+  return (
+    <Item
+      variant={notification.read ? "outline" : "muted"}
+      size="sm"
+      render={
+        <button
+          type="button"
+          onClick={() => onSelect(notification)}
+          className="text-left hover:bg-accent/60"
+        />
+      }
+    >
+      <ItemMedia>
+        <Avatar size="sm">
+          <AvatarFallback>{notification.actorInitials ?? "SY"}</AvatarFallback>
+        </Avatar>
+      </ItemMedia>
+      <ItemContent>
+        <ItemTitle>
+          <span>{notification.title}</span>
+          {!notification.read && <Badge variant="default">New</Badge>}
+        </ItemTitle>
+        <ItemDescription>{notification.description}</ItemDescription>
+      </ItemContent>
+      <ItemActions className="self-start">
+        <span className="text-xs whitespace-nowrap text-muted-foreground">
+          {notification.timestamp}
+        </span>
+      </ItemActions>
+    </Item>
+  )
+}
+
+interface NotificationHeaderProps {
+  unreadCount: number
+  onMarkAllRead: () => void
+  onClose?: () => void
+  onBack?: () => void
+}
+
+function NotificationHeader({
+  unreadCount,
+  onMarkAllRead,
+  onClose,
+  onBack,
+}: NotificationHeaderProps) {
+  return (
+    <div className="flex shrink-0 items-center justify-between gap-2 px-4 py-3">
+      <div className="flex min-w-0 items-center gap-2">
+        {onBack && (
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            onClick={onBack}
+            aria-label="Back to workspace"
+          >
+            <ArrowLeftIcon />
+          </Button>
+        )}
+        <h2 className="text-base font-semibold">Notifications</h2>
+        {unreadCount > 0 && <Badge variant="destructive">{unreadCount}</Badge>}
+      </div>
+
+      <div className="flex items-center gap-1">
+        {unreadCount > 0 && (
+          <Button variant="ghost" size="sm" onClick={onMarkAllRead}>
+            <CheckCheckIcon />
+            <span>Mark all read</span>
+          </Button>
+        )}
+        {onClose && (
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            onClick={onClose}
+            aria-label="Close notifications"
+          >
+            <XIcon />
+          </Button>
+        )}
+      </div>
+    </div>
+  )
+}
+
 export function NotificationListView({
   notifications,
   onSelectNotification,
@@ -56,43 +147,12 @@ export function NotificationListView({
 
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col">
-      <div className="flex shrink-0 items-center justify-between gap-2 px-4 py-3">
-        <div className="flex min-w-0 items-center gap-2">
-          {onBack && (
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              onClick={onBack}
-              aria-label="Back to workspace"
-            >
-              <ArrowLeftIcon />
-            </Button>
-          )}
-          <h2 className="text-base font-semibold">Notifications</h2>
-          {unreadCount > 0 && (
-            <Badge variant="destructive">{unreadCount}</Badge>
-          )}
-        </div>
-
-        <div className="flex items-center gap-1">
-          {unreadCount > 0 && (
-            <Button variant="ghost" size="sm" onClick={onMarkAllRead}>
-              <CheckCheckIcon />
-              <span>Mark all read</span>
-            </Button>
-          )}
-          {onClose && (
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              onClick={onClose}
-              aria-label="Close notifications"
-            >
-              <XIcon />
-            </Button>
-          )}
-        </div>
-      </div>
+      <NotificationHeader
+        unreadCount={unreadCount}
+        onMarkAllRead={onMarkAllRead}
+        onClose={onClose}
+        onBack={onBack}
+      />
 
       <div className="shrink-0 px-4 pb-3">
         <Tabs
@@ -129,38 +189,11 @@ export function NotificationListView({
           ) : (
             <ItemGroup className="gap-2">
               {visibleItems.map((notification) => (
-                <Item
+                <NotificationRow
                   key={notification.id}
-                  variant={notification.read ? "outline" : "muted"}
-                  size="sm"
-                  render={
-                    <button
-                      type="button"
-                      onClick={() => onSelectNotification(notification)}
-                      className="text-left hover:bg-accent/60"
-                    />
-                  }
-                >
-                  <ItemMedia>
-                    <Avatar size="sm">
-                      <AvatarFallback>
-                        {notification.actorInitials ?? "SY"}
-                      </AvatarFallback>
-                    </Avatar>
-                  </ItemMedia>
-                  <ItemContent>
-                    <ItemTitle>
-                      <span>{notification.title}</span>
-                      {!notification.read && <Badge variant="default">New</Badge>}
-                    </ItemTitle>
-                    <ItemDescription>{notification.description}</ItemDescription>
-                  </ItemContent>
-                  <ItemActions className="self-start">
-                    <span className="text-xs whitespace-nowrap text-muted-foreground">
-                      {notification.timestamp}
-                    </span>
-                  </ItemActions>
-                </Item>
+                  notification={notification}
+                  onSelect={onSelectNotification}
+                />
               ))}
             </ItemGroup>
           )}

@@ -31,6 +31,43 @@ export interface MobileBottomDockProps {
   onSelectModule: (module: ModuleConfig) => void
 }
 
+interface MobileDockButtonProps {
+  module: ModuleConfig
+  isActive: boolean
+  onSelect: (module: ModuleConfig) => void
+}
+
+function MobileDockButton({
+  module,
+  isActive,
+  onSelect,
+}: MobileDockButtonProps) {
+  const badgeText = formatBadgeCount(module.badgeCount)
+  return (
+    <Button
+      variant={isActive ? "secondary" : "ghost"}
+      onClick={() => onSelect(module)}
+      aria-current={isActive ? "page" : undefined}
+      className="relative h-12 flex-col gap-0.5 px-2 py-1.5"
+    >
+      <span className="relative flex items-center justify-center">
+        <AppIcon name={module.icon} className="size-4" />
+        {badgeText && (
+          <Badge
+            variant="destructive"
+            className="pointer-events-none absolute -top-2 -right-3 h-4 min-w-4 px-1 text-[10px]"
+          >
+            {badgeText}
+          </Badge>
+        )}
+      </span>
+      <span className="max-w-full truncate text-[11px] leading-tight">
+        {module.name}
+      </span>
+    </Button>
+  )
+}
+
 export function MobileBottomDock({
   tenant,
   dockModules,
@@ -75,34 +112,14 @@ export function MobileBottomDock({
         className="mx-auto flex max-w-md items-center gap-1 rounded-2xl border bg-card p-1.5 shadow-sm"
       >
         <div className="grid flex-1 auto-cols-fr grid-flow-col gap-1">
-          {dockModules.map((mod) => {
-            const isActive = mod.id === activeModuleId
-            const badgeText = formatBadgeCount(mod.badgeCount)
-            return (
-              <Button
-                key={mod.id}
-                variant={isActive ? "secondary" : "ghost"}
-                onClick={() => onSelectModule(mod)}
-                aria-current={isActive ? "page" : undefined}
-                className="relative h-12 flex-col gap-0.5 px-2 py-1.5"
-              >
-                <span className="relative flex items-center justify-center">
-                  <AppIcon name={mod.icon} className="size-4" />
-                  {badgeText && (
-                    <Badge
-                      variant="destructive"
-                      className="pointer-events-none absolute -top-2 -right-3 h-4 min-w-4 px-1 text-[10px]"
-                    >
-                      {badgeText}
-                    </Badge>
-                  )}
-                </span>
-                <span className="max-w-full truncate text-[11px] leading-tight">
-                  {mod.name}
-                </span>
-              </Button>
-            )
-          })}
+          {dockModules.map((mod) => (
+            <MobileDockButton
+              key={mod.id}
+              module={mod}
+              isActive={mod.id === activeModuleId}
+              onSelect={onSelectModule}
+            />
+          ))}
         </div>
 
         <Separator orientation="vertical" className="mx-0.5 h-8 self-center" />

@@ -36,6 +36,84 @@ export interface ChatConversationListProps {
   onSelectConversation: (conversationId: string) => void
 }
 
+function filterConversations(
+  conversations: ChatConversation[],
+  filter: ChatFilter,
+  search: string
+) {
+  const query = search.trim().toLowerCase()
+  return conversations.filter((conv) => {
+    if (filter === "unread" && conv.unreadCount === 0) {
+      return false
+    }
+    if (filter === "channels" && conv.type !== "channel") {
+      return false
+    }
+    if (!query) {
+      return true
+    }
+    return (
+      conv.title.toLowerCase().includes(query) ||
+      conv.lastMessagePreview.toLowerCase().includes(query)
+    )
+  })
+}
+
+function ConversationRow({
+  conversation,
+  isActive,
+  onSelect,
+}: {
+  conversation: ChatConversation
+  isActive: boolean
+  onSelect: (conversationId: string) => void
+}) {
+  return (
+    <Item
+      variant={isActive ? "muted" : "default"}
+      size="sm"
+      render={
+        <button
+          type="button"
+          onClick={() => onSelect(conversation.id)}
+          className="text-left hover:bg-accent/60"
+        />
+      }
+    >
+      <ItemMedia>
+        <Avatar size="default">
+          <AvatarFallback>
+            {conversation.type === "channel" ? (
+              <HashIcon className="size-4" />
+            ) : (
+              conversation.initials
+            )}
+          </AvatarFallback>
+          {conversation.online && <AvatarBadge />}
+        </Avatar>
+      </ItemMedia>
+
+      <ItemContent>
+        <ItemTitle className="w-full justify-between">
+          <span className="truncate">{conversation.title}</span>
+        </ItemTitle>
+        <ItemDescription className="line-clamp-1">
+          {conversation.lastMessagePreview}
+        </ItemDescription>
+      </ItemContent>
+
+      <ItemActions className="flex-col items-end gap-1 self-start">
+        <span className="text-[11px] whitespace-nowrap text-muted-foreground">
+          {conversation.lastMessageAt}
+        </span>
+        {conversation.unreadCount > 0 && (
+          <Badge variant="default">{conversation.unreadCount}</Badge>
+        )}
+      </ItemActions>
+    </Item>
+  )
+}
+
 export function ChatConversationList({
   conversations,
   activeConversationId,
@@ -49,24 +127,10 @@ export function ChatConversationList({
     [conversations]
   )
 
-  const filteredConversations = React.useMemo(() => {
-    const q = search.trim().toLowerCase()
-    return conversations.filter((conv) => {
-      if (filter === "unread" && conv.unreadCount === 0) {
-        return false
-      }
-      if (filter === "channels" && conv.type !== "channel") {
-        return false
-      }
-      if (!q) {
-        return true
-      }
-      return (
-        conv.title.toLowerCase().includes(q) ||
-        conv.lastMessagePreview.toLowerCase().includes(q)
-      )
-    })
-  }, [conversations, filter, search])
+  const filteredConversations = React.useMemo(
+    () => filterConversations(conversations, filter, search),
+    [conversations, filter, search]
+  )
 
   return (
     <div className="flex h-full min-h-0 flex-col bg-sidebar">
@@ -129,54 +193,14 @@ export function ChatConversationList({
             </Empty>
           ) : (
             <ItemGroup className="gap-1">
-              {filteredConversations.map((conv) => {
-                const isActive = conv.id === activeConversationId
-                return (
-                  <Item
-                    key={conv.id}
-                    variant={isActive ? "muted" : "default"}
-                    size="sm"
-                    render={
-                      <button
-                        type="button"
-                        onClick={() => onSelectConversation(conv.id)}
-                        className="text-left hover:bg-accent/60"
-                      />
-                    }
-                  >
-                    <ItemMedia>
-                      <Avatar size="default">
-                        <AvatarFallback>
-                          {conv.type === "channel" ? (
-                            <HashIcon className="size-4" />
-                          ) : (
-                            conv.initials
-                          )}
-                        </AvatarFallback>
-                        {conv.online && <AvatarBadge />}
-                      </Avatar>
-                    </ItemMedia>
-
-                    <ItemContent>
-                      <ItemTitle className="w-full justify-between">
-                        <span className="truncate">{conv.title}</span>
-                      </ItemTitle>
-                      <ItemDescription className="line-clamp-1">
-                        {conv.lastMessagePreview}
-                      </ItemDescription>
-                    </ItemContent>
-
-                    <ItemActions className="flex-col items-end gap-1 self-start">
-                      <span className="text-[11px] whitespace-nowrap text-muted-foreground">
-                        {conv.lastMessageAt}
-                      </span>
-                      {conv.unreadCount > 0 && (
-                        <Badge variant="default">{conv.unreadCount}</Badge>
-                      )}
-                    </ItemActions>
-                  </Item>
-                )
-              })}
+              {filteredConversations.map((conv) => (
+                <ConversationRow
+                  key={conv.id}
+                  conversation={conv}
+                  isActive={conv.id === activeConversationId}
+                  onSelect={onSelectConversation}
+                />
+              ))}
             </ItemGroup>
           )}
         </div>

@@ -100,9 +100,9 @@ export async function loadHighlighter(language: string) {
 
       return {
         lines: tokens.map((line) =>
-          line.map((token, index) => (
+          line.map((token) => (
             <span
-              key={index}
+              key={`${token.offset}-${token.content}`}
               style={token.htmlStyle as React.CSSProperties}
               className="text-(--shiki-light) dark:text-(--shiki-dark)"
             >
@@ -118,7 +118,7 @@ export async function loadHighlighter(language: string) {
 
 // Returns one React node per line, or null for a language that is not listed.
 export async function highlightCode(code: string, language: string) {
-  const highlighter = await loadHighlighter(language)
+  const loadedHighlighter = await loadHighlighter(language)
 
-  return highlighter ? highlighter.highlight(code).lines : null
+  return loadedHighlighter ? loadedHighlighter.highlight(code).lines : null
 }

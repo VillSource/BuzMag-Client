@@ -22,11 +22,15 @@ export function MobileSectionTabs({
     section.items.length === 0 ||
     (!showWhenSingleItem && section.items.length <= 1)
 
+  const activeTabKey = currentMenuId
+    ? `${section.id}:${currentMenuId}`
+    : undefined
+
   React.useEffect(() => {
-    if (shouldHide || !currentMenuId) {
+    if (shouldHide || !activeTabKey) {
       return
     }
-    const activeTabEl = tabRefs.current.get(currentMenuId)
+    const activeTabEl = tabRefs.current.get(activeTabKey)
     if (!activeTabEl) {
       return
     }
@@ -38,7 +42,7 @@ export function MobileSectionTabs({
       })
     })
     return () => window.cancelAnimationFrame(frameId)
-  }, [currentMenuId, section.id, shouldHide])
+  }, [activeTabKey, shouldHide])
 
   if (shouldHide) {
     return null
@@ -54,22 +58,25 @@ export function MobileSectionTabs({
         onValueChange={(value) => onSelectMenu(String(value))}
       >
         <TabsList className="w-max flex-nowrap">
-          {section.items.map((item) => (
-            <TabsTrigger
-              key={item.id}
-              value={item.id}
-              ref={(node) => {
-                if (node) {
-                  tabRefs.current.set(item.id, node)
-                } else {
-                  tabRefs.current.delete(item.id)
-                }
-              }}
-              className="shrink-0 whitespace-nowrap px-3"
-            >
-              {item.label}
-            </TabsTrigger>
-          ))}
+          {section.items.map((item) => {
+            const tabKey = `${section.id}:${item.id}`
+            return (
+              <TabsTrigger
+                key={item.id}
+                value={item.id}
+                ref={(node) => {
+                  if (node) {
+                    tabRefs.current.set(tabKey, node)
+                  } else {
+                    tabRefs.current.delete(tabKey)
+                  }
+                }}
+                className="shrink-0 whitespace-nowrap px-3"
+              >
+                {item.label}
+              </TabsTrigger>
+            )
+          })}
         </TabsList>
       </Tabs>
     </div>
