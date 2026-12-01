@@ -1,0 +1,41 @@
+# Architecture & UX Decision Log (ADRs)
+
+> Persistent record of architectural, structural, and UX decisions for `BuzMag-Client`.
+> Keep entries concise. Update existing ADRs when decisions evolve rather than creating conflicting duplicates.
+
+---
+
+## ADR-001: Thin TanStack Router Files + Feature Slice Architecture
+- **Status**: Active
+- **Decision**: Keep `src/routes/**` strictly limited to `createFileRoute`, search/param validation, and loaders. Place route page views and containers under `src/components/<feature>/{routes,containers}`, presentational components under `src/components/<feature>/`, React Query/UI hooks in `src/hooks/use-*.ts`, and pure domain parsers/helpers in `src/lib/<feature>/`.
+- **Rationale**: Prevents bloated route files, keeps lazy route splitting clean, and guarantees compliance with `eslint/max-lines` (`<= 250`).
+
+## ADR-002: Strict Maintainability & Complexity Ceilings (`oxlint` + `sonarjs`)
+- **Status**: Active
+- **Decision**: Enforce hard limits in `.oxlintrc.json`:
+  - `<= 250` non-blank, non-comment lines per file
+  - `<= 100` lines per function
+  - Cyclomatic complexity `<= 10`, SonarJS cognitive complexity `<= 15`
+  - Nesting depth `<= 3`, max parameters `<= 4` (prefer an options/props object)
+- **Rationale**: Small, composable functions and subcomponents are easier to test, review, and reason about for both humans and AI agents with fewer context tokens.
+
+## ADR-003: Immutable Generated Code & `shadcn/ui` Primitive Boundary
+- **Status**: Active (Enforced by `.agents/hooks.json` `PreToolUse`)
+- **Decision**: Never manually edit, lint-fix, or split:
+  - TanStack Router's `src/routeTree.gen.ts` or `*.gen.ts(x)`
+  - Kubb-generated code under `src/api/generated/**` or `src/gen/**` (`kubb.config.ts` sets `output.clean: true`)
+  - `shadcn/ui` primitives under `src/components/ui/**`
+- **Rationale**: Codegen overwrites manual edits on regeneration, and editing vendored UI primitives makes upstream upgrades fragile. Wrap or compose UI primitives inside `src/components/<feature>/` and extend API behavior in `src/api/client.ts` or `src/lib/<feature>/*-parsers.ts`.
+
+## ADR-004: Mobile-First `Drawer` Over Modal Popups & Menus
+- **Status**: Active
+- **Decision**: On mobile viewports (`useIsMobile()` from `@/hooks/use-mobile`), ALWAYS render interactive overlays—popups, forms, additional/contextual menus, and detail/information panels—using `@/components/ui/drawer` (`swipeDirection="down"`, `showSwipeHandle`) instead of centered modal `Dialog`, side `Sheet`, or cramped popups/dropdowns. Brief destructive confirmations (`AlertDialog`) are the sole exception.
+  - **Form/Action Modal**: Desktop `Dialog` -> Mobile `Drawer` (reference: `src/components/chat/chat-responsive-modal.tsx`, `src/components/files/file-upload-dialog.tsx`).
+  - **Info/Detail Side Panel**: Desktop `Sheet` -> Mobile `Drawer` (reference: `src/components/chat/chat-responsive-panel.tsx`, `src/components/files/file-details-sheet.tsx`).
+  - **Mobile Extra Menu / Action Sheet**: Mobile bottom `Drawer` (reference: `src/components/chat/chat-mobile-message-drawer.tsx`, `src/components/shell/mobile-profile-drawer.tsx`).
+- **Rationale**: Bottom swipeable drawers provide native thumb reach, natural swipe-to-dismiss ergonomics, and better small-screen viewport handling than centered modals or tiny popovers.
+
+## ADR-005: SignalR Realtime Sync via Pure Query Cache Updaters
+- **Status**: Active
+- **Decision**: Manage SignalR hub lifecycle centrally in `src/lib/realtime/` and `src/components/realtime/realtime-provider.tsx`. Feature realtime hooks (e.g., `src/hooks/use-chat-realtime-sync.ts`) apply incoming payloads to TanStack Query caches through pure updater helpers in `src/lib/<feature>/*-cache-updaters.ts`.
+- **Rationale**: Keeps realtime hooks shallow, testable, and under complexity limits while avoiding redundant API refetches.

@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "api:fetch": "node scripts/fetch-openapi.mjs",
     "api:generate": "kubb generate",
-    "api:sync": "pnpm api:fetch && pnpm api:generate"
+    "api:sync": "pnpm api:fetch && pnpm api:generate && pnpm ai:map",
+    "ai:map": "node scripts/generate-ai-map.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
