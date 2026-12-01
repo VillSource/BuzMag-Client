@@ -4,6 +4,7 @@ import { AuthGate } from "@/components/auth/auth-gate"
 import { AuthProvider } from "@/components/auth/auth-provider"
 import { WorkspaceLoadingView } from "@/components/shell/workspace-loading-view"
 import { ThemeProvider } from "@/components/theme-provider"
+import { Toaster } from "@/components/ui/toast"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { routeTree } from "@/routeTree.gen"
 
@@ -45,14 +46,16 @@ export function App() {
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
         <TooltipProvider>
-          <AuthProvider
-            onCallbackNavigate={handleAuthCallbackNavigate}
-            onSignedOut={handleSignedOut}
-          >
-            <AuthGate>
-              <RouterProvider router={router} />
-            </AuthGate>
-          </AuthProvider>
+          <Toaster>
+            <AuthProvider
+              onCallbackNavigate={handleAuthCallbackNavigate}
+              onSignedOut={handleSignedOut}
+            >
+              <AuthGate>
+                <RouterProvider router={router} />
+              </AuthGate>
+            </AuthProvider>
+          </Toaster>
         </TooltipProvider>
       </ThemeProvider>
     </QueryClientProvider>

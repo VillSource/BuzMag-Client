@@ -11,11 +11,14 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ChatRouteRouteImport } from './routes/chat/route'
+import { Route as FilesRouteRouteImport } from './routes/files/route'
 import { Route as NotificationsRouteImport } from './routes/notifications'
 import { Route as ModuleIdIndexRouteImport } from './routes/$moduleId/index'
 import { Route as ModuleIdMenuIdRouteImport } from './routes/$moduleId/$menuId'
 import { Route as ChatIndexRouteImport } from './routes/chat/index'
 import { Route as ChatConversationIdRouteImport } from './routes/chat/$conversationId'
+import { Route as FilesIndexRouteImport } from './routes/files/index'
+import { Route as FilesViewRouteImport } from './routes/files/$view'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -25,6 +28,11 @@ const IndexRoute = IndexRouteImport.update({
 const ChatRouteRoute = ChatRouteRouteImport.update({
   id: '/chat',
   path: '/chat',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FilesRouteRoute = FilesRouteRouteImport.update({
+  id: '/files',
+  path: '/files',
   getParentRoute: () => rootRouteImport,
 } as any)
 const NotificationsRoute = NotificationsRouteImport.update({
@@ -52,66 +60,93 @@ const ChatConversationIdRoute = ChatConversationIdRouteImport.update({
   path: '/$conversationId',
   getParentRoute: () => ChatRouteRoute,
 } as any)
+const FilesIndexRoute = FilesIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => FilesRouteRoute,
+} as any)
+const FilesViewRoute = FilesViewRouteImport.update({
+  id: '/$view',
+  path: '/$view',
+  getParentRoute: () => FilesRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/chat': typeof ChatRouteRouteWithChildren
+  '/files': typeof FilesRouteRouteWithChildren
   '/notifications': typeof NotificationsRoute
   '/$moduleId/$menuId': typeof ModuleIdMenuIdRoute
   '/chat/$conversationId': typeof ChatConversationIdRoute
+  '/files/$view': typeof FilesViewRoute
   '/$moduleId/': typeof ModuleIdIndexRoute
   '/chat/': typeof ChatIndexRoute
+  '/files/': typeof FilesIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/notifications': typeof NotificationsRoute
   '/$moduleId/$menuId': typeof ModuleIdMenuIdRoute
   '/chat/$conversationId': typeof ChatConversationIdRoute
+  '/files/$view': typeof FilesViewRoute
   '/$moduleId': typeof ModuleIdIndexRoute
   '/chat': typeof ChatIndexRoute
+  '/files': typeof FilesIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/chat': typeof ChatRouteRouteWithChildren
+  '/files': typeof FilesRouteRouteWithChildren
   '/notifications': typeof NotificationsRoute
   '/$moduleId/$menuId': typeof ModuleIdMenuIdRoute
   '/chat/$conversationId': typeof ChatConversationIdRoute
+  '/files/$view': typeof FilesViewRoute
   '/$moduleId/': typeof ModuleIdIndexRoute
   '/chat/': typeof ChatIndexRoute
+  '/files/': typeof FilesIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/chat'
+    | '/files'
     | '/notifications'
     | '/$moduleId/$menuId'
     | '/chat/$conversationId'
+    | '/files/$view'
     | '/$moduleId/'
     | '/chat/'
+    | '/files/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/notifications'
     | '/$moduleId/$menuId'
     | '/chat/$conversationId'
+    | '/files/$view'
     | '/$moduleId'
     | '/chat'
+    | '/files'
   id:
     | '__root__'
     | '/'
     | '/chat'
+    | '/files'
     | '/notifications'
     | '/$moduleId/$menuId'
     | '/chat/$conversationId'
+    | '/files/$view'
     | '/$moduleId/'
     | '/chat/'
+    | '/files/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ChatRouteRoute: typeof ChatRouteRouteWithChildren
+  FilesRouteRoute: typeof FilesRouteRouteWithChildren
   NotificationsRoute: typeof NotificationsRoute
   ModuleIdMenuIdRoute: typeof ModuleIdMenuIdRoute
   ModuleIdIndexRoute: typeof ModuleIdIndexRoute
@@ -131,6 +166,13 @@ declare module '@tanstack/react-router' {
       path: '/chat'
       fullPath: '/chat'
       preLoaderRoute: typeof ChatRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/files': {
+      id: '/files'
+      path: '/files'
+      fullPath: '/files'
+      preLoaderRoute: typeof FilesRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/notifications': {
@@ -168,6 +210,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ChatConversationIdRouteImport
       parentRoute: typeof ChatRouteRoute
     }
+    '/files/': {
+      id: '/files/'
+      path: '/'
+      fullPath: '/files/'
+      preLoaderRoute: typeof FilesIndexRouteImport
+      parentRoute: typeof FilesRouteRoute
+    }
+    '/files/$view': {
+      id: '/files/$view'
+      path: '/$view'
+      fullPath: '/files/$view'
+      preLoaderRoute: typeof FilesViewRouteImport
+      parentRoute: typeof FilesRouteRoute
+    }
   }
 }
 
@@ -185,9 +241,24 @@ const ChatRouteRouteWithChildren = ChatRouteRoute._addFileChildren(
   ChatRouteRouteChildren,
 )
 
+interface FilesRouteRouteChildren {
+  FilesViewRoute: typeof FilesViewRoute
+  FilesIndexRoute: typeof FilesIndexRoute
+}
+
+const FilesRouteRouteChildren: FilesRouteRouteChildren = {
+  FilesViewRoute: FilesViewRoute,
+  FilesIndexRoute: FilesIndexRoute,
+}
+
+const FilesRouteRouteWithChildren = FilesRouteRoute._addFileChildren(
+  FilesRouteRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ChatRouteRoute: ChatRouteRouteWithChildren,
+  FilesRouteRoute: FilesRouteRouteWithChildren,
   NotificationsRoute: NotificationsRoute,
   ModuleIdMenuIdRoute: ModuleIdMenuIdRoute,
   ModuleIdIndexRoute: ModuleIdIndexRoute,

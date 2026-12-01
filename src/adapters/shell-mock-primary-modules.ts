@@ -20,6 +20,24 @@ export const PRIMARY_MOCK_MODULES: ModuleConfig[] = [
     ],
   },
   {
+    id: "files",
+    name: "Files",
+    icon: "folder",
+    category: "workspace",
+    showInMobileDock: true,
+    mobileDockOrder: 4,
+    fullWorkspace: true,
+    routePath: "/files",
+    sections: [
+      {
+        id: "resources",
+        label: "Resources",
+        defaultOpen: true,
+        items: [{ id: "MyFiles", label: "My Files", icon: "folder" }],
+      },
+    ],
+  },
+  {
     id: "people",
     name: "People",
     icon: "users",

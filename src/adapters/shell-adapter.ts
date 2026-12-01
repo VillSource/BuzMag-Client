@@ -68,6 +68,13 @@ export class MockShellAdapter implements IShellAdapter {
           icon: "message-square",
           targetPath: "/chat",
         },
+        {
+          id: "action-open-files",
+          label: "Open Files Drive",
+          group: "Quick Actions",
+          icon: "folder",
+          targetPath: "/files",
+        },
       ],
     }
   }

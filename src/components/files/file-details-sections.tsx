@@ -1,0 +1,187 @@
+import {
+  CopyIcon,
+  DownloadIcon,
+  EyeIcon,
+  GlobeIcon,
+  LockIcon,
+  RotateCcwIcon,
+  Trash2Icon,
+} from "lucide-react"
+import type { VisibilityKey } from "@/api/generated/types/Visibility"
+import { Button } from "@/components/ui/button"
+import { DrawerFooter } from "@/components/ui/drawer"
+import { SheetFooter } from "@/components/ui/sheet"
+import { Skeleton } from "@/components/ui/skeleton"
+import type { NormalizedFileAsset } from "@/lib/files/file-api-parsers"
+import { formatFileSize } from "@/lib/files/file-categories"
+import { formatFileDateTime } from "@/lib/files/file-view-helpers"
+
+function DetailPropertyRow({
+  label,
+  value,
+}: {
+  label: string
+  value: React.ReactNode
+}) {
+  return (
+    <div className="flex flex-col gap-0.5">
+      <span className="text-xs text-muted-foreground">{label}</span>
+      <div className="text-sm font-medium break-all">{value}</div>
+    </div>
+  )
+}
+
+export function FileDetailsProperties({
+  file,
+  isLoading,
+}: {
+  file: NormalizedFileAsset
+  isLoading: boolean
+}) {
+  if (isLoading) {
+    return (
+      <div className="flex flex-col gap-3">
+        <Skeleton className="h-9 w-full" />
+        <Skeleton className="h-9 w-full" />
+        <Skeleton className="h-9 w-full" />
+      </div>
+    )
+  }
+
+  return (
+    <div className="flex flex-col gap-3">
+      <DetailPropertyRow label="Resource (Owner Type)" value={file.ownerType} />
+      <DetailPropertyRow label="Owner ID" value={file.ownerId ?? "—"} />
+      <DetailPropertyRow label="Content Type" value={file.contentType} />
+      <DetailPropertyRow
+        label="Size"
+        value={`${formatFileSize(file.sizeBytes)} (${file.sizeBytes.toLocaleString()} bytes)`}
+      />
+      <DetailPropertyRow
+        label="Uploaded"
+        value={formatFileDateTime(file.createdAtUtc)}
+      />
+      {file.deletedOnUtc && (
+        <DetailPropertyRow
+          label="Deleted"
+          value={formatFileDateTime(file.deletedOnUtc)}
+        />
+      )}
+      {file.publicUrl && (
+        <DetailPropertyRow
+          label="Public URL"
+          value={
+            <span className="text-xs font-normal text-muted-foreground">
+              {file.publicUrl}
+            </span>
+          }
+        />
+      )}
+    </div>
+  )
+}
+
+export function FileDetailsQuickActions({
+  file,
+  onPreview,
+  onDownload,
+  onCopyPublicUrl,
+}: {
+  file: NormalizedFileAsset
+  onPreview: (file: NormalizedFileAsset) => void
+  onDownload: (file: NormalizedFileAsset) => void
+  onCopyPublicUrl: (file: NormalizedFileAsset) => void
+}) {
+  return (
+    <div className="flex flex-wrap gap-2">
+      <Button size="sm" variant="outline" onClick={() => onPreview(file)}>
+        <EyeIcon className="size-3.5" />
+        Preview
+      </Button>
+      <Button size="sm" variant="outline" onClick={() => onDownload(file)}>
+        <DownloadIcon className="size-3.5" />
+        Download
+      </Button>
+      {file.visibility === "Public" && file.publicUrl && (
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={() => onCopyPublicUrl(file)}
+        >
+          <CopyIcon className="size-3.5" />
+          Copy link
+        </Button>
+      )}
+    </div>
+  )
+}
+
+export function FileDetailsFooter({
+  file,
+  isTrashView,
+  canMutate,
+  isUpdatingVisibility,
+  variant = "sheet",
+  onToggleVisibility,
+  onRequestDelete,
+  onRestore,
+}: {
+  file: NormalizedFileAsset
+  isTrashView: boolean
+  canMutate: boolean
+  isUpdatingVisibility: boolean
+  variant?: "sheet" | "drawer"
+  onToggleVisibility: (
+    file: NormalizedFileAsset,
+    nextVisibility: VisibilityKey
+  ) => void
+  onRequestDelete: (file: NormalizedFileAsset) => void
+  onRestore: (file: NormalizedFileAsset) => void
+}) {
+  const nextVisibility: VisibilityKey =
+    file.visibility === "Public" ? "Private" : "Public"
+  const Footer = variant === "drawer" ? DrawerFooter : SheetFooter
+  const footerClass =
+    variant === "drawer"
+      ? "shrink-0 border-t bg-popover pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]"
+      : "shrink-0 border-t bg-popover"
+
+  if (isTrashView) {
+    return (
+      <Footer className={footerClass}>
+        <Button className="w-full" onClick={() => onRestore(file)}>
+          <RotateCcwIcon className="size-4" />
+          Restore file
+        </Button>
+      </Footer>
+    )
+  }
+
+  if (!canMutate) {
+    return null
+  }
+
+  return (
+    <Footer className={footerClass}>
+      <div className="flex w-full gap-2">
+        <Button
+          variant="outline"
+          className="flex-1"
+          disabled={isUpdatingVisibility}
+          onClick={() => onToggleVisibility(file, nextVisibility)}
+        >
+          {nextVisibility === "Public" ? (
+            <GlobeIcon className="size-4" />
+          ) : (
+            <LockIcon className="size-4" />
+          )}
+          Make {nextVisibility}
+        </Button>
+        <Button variant="destructive" onClick={() => onRequestDelete(file)}>
+          <Trash2Icon className="size-4" />
+          Trash
+        </Button>
+      </div>
+    </Footer>
+  )
+}

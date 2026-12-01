@@ -1,0 +1,175 @@
+export type FileCategoryKey = "Image" | "Document" | "Archive"
+
+export interface FileCategoryConfig {
+  key: FileCategoryKey
+  label: string
+  allowedExtensions: readonly string[]
+  maxBytes: number
+}
+
+export const FILE_CATEGORIES: Record<FileCategoryKey, FileCategoryConfig> = {
+  Image: {
+    key: "Image",
+    label: "Image",
+    allowedExtensions: [".jpg", ".jpeg", ".png", ".webp", ".gif", ".ico"],
+    maxBytes: 10_485_760,
+  },
+  Document: {
+    key: "Document",
+    label: "Document",
+    allowedExtensions: [".pdf", ".docx", ".xlsx", ".pptx", ".txt", ".csv"],
+    maxBytes: 26_214_400,
+  },
+  Archive: {
+    key: "Archive",
+    label: "Archive",
+    allowedExtensions: [".zip"],
+    maxBytes: 52_428_800,
+  },
+}
+
+export const FILE_CATEGORY_LIST: readonly FileCategoryConfig[] = [
+  FILE_CATEGORIES.Image,
+  FILE_CATEGORIES.Document,
+  FILE_CATEGORIES.Archive,
+]
+
+export const ALL_ALLOWED_EXTENSIONS: readonly string[] =
+  FILE_CATEGORY_LIST.flatMap((cat) => [...cat.allowedExtensions])
+
+export const FILE_INPUT_ACCEPT = ALL_ALLOWED_EXTENSIONS.join(",")
+
+const EXTENSION_MIME_MAP: Record<string, string> = {
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".png": "image/png",
+  ".webp": "image/webp",
+  ".gif": "image/gif",
+  ".ico": "image/x-icon",
+  ".pdf": "application/pdf",
+  ".docx":
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  ".xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  ".pptx":
+    "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+  ".txt": "text/plain",
+  ".csv": "text/csv",
+  ".zip": "application/zip",
+}
+
+export function getFileExtension(fileName: string): string {
+  const lastDot = fileName.lastIndexOf(".")
+  if (lastDot <= 0 || lastDot === fileName.length - 1) {
+    return ""
+  }
+  return fileName.slice(lastDot).toLowerCase()
+}
+
+export function resolveFileCategory(
+  fileName: string,
+  contentType?: string
+): FileCategoryKey | null {
+  const ext = getFileExtension(fileName)
+  if (ext) {
+    const matched = FILE_CATEGORY_LIST.find((cat) =>
+      cat.allowedExtensions.includes(ext)
+    )
+    if (matched) {
+      return matched.key
+    }
+  }
+  if (!contentType) {
+    return null
+  }
+  const normalized = contentType.toLowerCase()
+  if (normalized.startsWith("image/")) {
+    return "Image"
+  }
+  if (normalized.includes("zip")) {
+    return "Archive"
+  }
+  return null
+}
+
+export function inferContentType(file: File): string {
+  if (file.type && file.type.trim().length > 0) {
+    return file.type
+  }
+  const ext = getFileExtension(file.name)
+  return EXTENSION_MIME_MAP[ext] ?? "application/octet-stream"
+}
+
+export function formatFileSize(bytes: number): string {
+  if (!Number.isFinite(bytes) || bytes < 0) {
+    return "0 B"
+  }
+  if (bytes < 1024) {
+    return `${bytes} B`
+  }
+  const units = ["KB", "MB", "GB", "TB"]
+  let value = bytes / 1024
+  let unitIndex = 0
+  while (value >= 1024 && unitIndex < units.length - 1) {
+    value /= 1024
+    unitIndex += 1
+  }
+  const digits = value >= 100 ? 0 : value >= 10 ? 1 : 2
+  return `${value.toFixed(digits)} ${units[unitIndex]}`
+}
+
+export interface FileValidationResult {
+  valid: boolean
+  category: FileCategoryKey | null
+  error?: string
+}
+
+export function validateFileForUpload(file: File): FileValidationResult {
+  const ext = getFileExtension(file.name)
+  const category = resolveFileCategory(file.name)
+  if (!category) {
+    return {
+      valid: false,
+      category: null,
+      error: `Unsupported file type (${ext || "unknown"}). Allowed: ${ALL_ALLOWED_EXTENSIONS.join(", ")}`,
+    }
+  }
+
+  const config = FILE_CATEGORIES[category]
+  if (file.size <= 0) {
+    return {
+      valid: false,
+      category,
+      error: "File is empty and cannot be uploaded.",
+    }
+  }
+
+  if (file.size > config.maxBytes) {
+    return {
+      valid: false,
+      category,
+      error: `Exceeds ${formatFileSize(config.maxBytes)} limit for ${config.label} files.`,
+    }
+  }
+
+  return { valid: true, category }
+}
+
+export function isInlinePreviewable(
+  fileName: string,
+  contentType: string
+): boolean {
+  const normalized = contentType.toLowerCase()
+  const ext = getFileExtension(fileName)
+  if (normalized.startsWith("image/") || FILE_CATEGORIES.Image.allowedExtensions.includes(ext)) {
+    return true
+  }
+  return normalized === "application/pdf" || ext === ".pdf"
+}
+
+export function isImageFile(fileName: string, contentType: string): boolean {
+  const ext = getFileExtension(fileName)
+  return (
+    contentType.toLowerCase().startsWith("image/") ||
+    FILE_CATEGORIES.Image.allowedExtensions.includes(ext)
+  )
+}

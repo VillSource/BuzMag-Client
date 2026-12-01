@@ -34,6 +34,17 @@ function resolveShellBootstrap(
   return { ...data, user: userProfile }
 }
 
+function resolvePageTransitionKey(
+  isMobile: boolean,
+  pathname: string,
+  activeModule?: { id: string; fullWorkspace?: boolean; routePath?: string }
+) {
+  if (!isMobile && activeModule?.fullWorkspace) {
+    return activeModule.routePath ?? `/${activeModule.id}`
+  }
+  return pathname
+}
+
 export function useAppShell() {
   const isMobile = useIsMobile()
   const location = useLocation()
@@ -110,8 +121,7 @@ export function useAppShell() {
     bootstrap,
   })
 
-  const pageTransitionKey =
-    !isMobile && pathname.startsWith("/chat") ? "/chat" : pathname
+  const pageTransitionKey = resolvePageTransitionKey(isMobile, pathname, activeModule)
 
   return {
     isMobile,
