@@ -8,9 +8,15 @@ import {
   type NormalizedFileAsset,
 } from "@/lib/files/file-api-parsers"
 import { isImageFile } from "@/lib/files/file-categories"
+import {
+  downscaleThumbnailFromUrl,
+  getThumbnailMaxDimension,
+  type DownscaledThumbnailResult,
+} from "@/lib/files/thumbnail-downscaler"
 
 export const THUMBNAIL_URL_STALE_MS = 60_000
 const IMAGE_SETTLE_TIMEOUT_MS = 3_000
+const THUMBNAIL_QUEUE_CONCURRENCY = 3
 
 export interface ThumbnailQueueTask {
   key: string
@@ -23,40 +29,34 @@ interface InternalQueueEntry {
   run: (signal: AbortSignal) => Promise<void>
 }
 
-interface ActiveQueueEntry {
-  token: number
-  controller: AbortController
-}
-
 export interface ThumbnailLoadQueue {
   enqueue: (task: ThumbnailQueueTask) => () => void
 }
 
-export function createThumbnailLoadQueue(): ThumbnailLoadQueue {
+export function createThumbnailLoadQueue(
+  concurrency = THUMBNAIL_QUEUE_CONCURRENCY
+): ThumbnailLoadQueue {
   const pending: InternalQueueEntry[] = []
-  let active: ActiveQueueEntry | null = null
+  const active = new Map<number, AbortController>()
   let nextToken = 1
 
   const drain = () => {
-    if (active || pending.length === 0) {
-      return
-    }
-    const entry = pending.shift()
-    if (!entry) {
-      return
-    }
-    const controller = new AbortController()
-    active = { token: entry.token, controller }
+    while (active.size < concurrency && pending.length > 0) {
+      const entry = pending.shift()
+      if (!entry) {
+        return
+      }
+      const controller = new AbortController()
+      active.set(entry.token, controller)
 
-    void Promise.resolve()
-      .then(() => entry.run(controller.signal))
-      .catch(() => undefined)
-      .finally(() => {
-        if (active?.token === entry.token) {
-          active = null
-        }
-        drain()
-      })
+      void Promise.resolve()
+        .then(() => entry.run(controller.signal))
+        .catch(() => undefined)
+        .finally(() => {
+          active.delete(entry.token)
+          drain()
+        })
+    }
   }
 
   const enqueue = (task: ThumbnailQueueTask): (() => void) => {
@@ -71,9 +71,7 @@ export function createThumbnailLoadQueue(): ThumbnailLoadQueue {
         pending.splice(index, 1)
         return
       }
-      if (active?.token === token) {
-        active.controller.abort()
-      }
+      active.get(token)?.abort()
     }
   }
 
@@ -139,30 +137,55 @@ function waitForImageSettle(options: {
   })
 }
 
-export async function fetchAndWaitForPrivateThumbnail(options: {
+async function resolveRawThumbnailUrl(options: {
   queryClient: QueryClient
-  fileId: string
+  file: NormalizedFileAsset
   signal: AbortSignal
-  onResolved: (url: string) => void
+}): Promise<string | null> {
+  const { queryClient, file, signal } = options
+  if (file.publicUrl) {
+    return file.publicUrl
+  }
+  const cached = getFreshCachedInlineUrl(queryClient, file.id)
+  if (cached) {
+    return cached
+  }
+  const raw = await queryClient.fetchQuery({
+    ...getFileDownloadUrlQueryOptions(
+      { path: { id: file.id }, query: { inline: true } },
+      { signal }
+    ),
+    staleTime: THUMBNAIL_URL_STALE_MS,
+    retry: false,
+  })
+  return parseDownloadUrlResponse(raw)
+}
+
+export async function fetchAndWaitForThumbnail(options: {
+  queryClient: QueryClient
+  file: NormalizedFileAsset
+  variant: "grid" | "banner"
+  signal: AbortSignal
+  onResolved: (result: DownscaledThumbnailResult) => void
   onFailed: () => void
   registerSettle: (finish: (() => void) | null) => void
 }): Promise<void> {
-  const { queryClient, fileId, signal, onResolved, onFailed, registerSettle } =
-    options
+  const {
+    queryClient,
+    file,
+    variant,
+    signal,
+    onResolved,
+    onFailed,
+    registerSettle,
+  } = options
   if (signal.aborted) {
     return
   }
 
-  let raw: unknown
+  let sourceUrl: string | null = null
   try {
-    raw = await queryClient.fetchQuery({
-      ...getFileDownloadUrlQueryOptions(
-        { path: { id: fileId }, query: { inline: true } },
-        { signal }
-      ),
-      staleTime: THUMBNAIL_URL_STALE_MS,
-      retry: false,
-    })
+    sourceUrl = await resolveRawThumbnailUrl({ queryClient, file, signal })
   } catch {
     if (!signal.aborted) {
       onFailed()
@@ -173,16 +196,27 @@ export async function fetchAndWaitForPrivateThumbnail(options: {
   if (signal.aborted) {
     return
   }
-
-  const url = parseDownloadUrlResponse(raw)
-  if (!url) {
+  if (!sourceUrl) {
     onFailed()
+    return
+  }
+
+  const result = await downscaleThumbnailFromUrl({
+    fileId: file.id,
+    sourceUrl,
+    maxDimension: getThumbnailMaxDimension(variant),
+    contentType: file.contentType,
+    fileName: file.originalFileName,
+    signal,
+  })
+
+  if (signal.aborted) {
     return
   }
 
   await waitForImageSettle({
     signal,
     registerSettle,
-    onReady: () => onResolved(url),
+    onReady: () => onResolved(result),
   })
 }

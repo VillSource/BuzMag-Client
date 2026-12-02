@@ -36,7 +36,7 @@
 - **Root utilities**: app-shell-helpers, highlighter, icon-registry, shell-utils, utils
 - **`src/lib/auth/`** (7): auth-context, index, oidc-config, oidc-helpers, oidc-session-events, oidc-session-runner, use-oidc-session
 - **`src/lib/chat/`** (10): chat-api-parsers, chat-cache-updaters, chat-channel-cache-updaters, chat-channel-parsers, chat-formatters, chat-mentions, chat-message-parsers, chat-thread-grouping, chat-thread-merge, chat-types
-- **`src/lib/files/`** (5): file-api-parsers, file-categories, file-upload-transport, file-view-helpers, thumbnail-load-queue
+- **`src/lib/files/`** (6): file-api-parsers, file-categories, file-upload-transport, file-view-helpers, thumbnail-downscaler, thumbnail-load-queue
 - **`src/lib/notifications/`** (1): notification-api-parsers
 - **`src/lib/realtime/`** (10): app-hub-events, index, presence-store, realtime-config, realtime-context, realtime-hub-client, realtime-store, realtime-types, use-app-hub, use-typing-indicator
 

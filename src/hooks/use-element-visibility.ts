@@ -16,7 +16,7 @@ function getSharedObserver(): IntersectionObserver | null {
           visibilityListeners.get(entry.target)?.(entry.isIntersecting)
         }
       },
-      { threshold: 0.01 }
+      { rootMargin: "400px 0px", threshold: 0.01 }
     )
   }
   return sharedObserver

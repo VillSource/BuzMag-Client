@@ -2,20 +2,25 @@ import * as React from "react"
 import { useQueryClient, type QueryClient } from "@tanstack/react-query"
 import type { NormalizedFileAsset } from "@/lib/files/file-api-parsers"
 import {
+  getCachedDownscaledThumbnail,
+  getThumbnailMaxDimension,
+} from "@/lib/files/thumbnail-downscaler"
+import {
   canDisplayFileThumbnail,
-  fetchAndWaitForPrivateThumbnail,
-  getFreshCachedInlineUrl,
+  fetchAndWaitForThumbnail,
   privateThumbnailQueue,
 } from "@/lib/files/thumbnail-load-queue"
 
 interface FileThumbnailEntry {
   url: string | null
+  isDownscaled: boolean
   imageLoaded: boolean
   failed: boolean
 }
 
 export interface UseFileThumbnailOptions {
   file: NormalizedFileAsset
+  variant?: "grid" | "banner"
   isVisible: boolean
   hasBeenVisible: boolean
   isTrashView?: boolean
@@ -30,125 +35,116 @@ export interface UseFileThumbnailResult {
   handleImageError: () => void
 }
 
+const DEFAULT_THUMBNAIL_ENTRY: FileThumbnailEntry = {
+  url: null,
+  isDownscaled: false,
+  imageLoaded: false,
+  failed: false,
+}
+
 function updateThumbnailEntry(
   prev: Record<string, FileThumbnailEntry>,
   fileId: string,
   patch: Partial<FileThumbnailEntry>
 ): Record<string, FileThumbnailEntry> {
-  const current = prev[fileId]
+  const current = prev[fileId] ?? DEFAULT_THUMBNAIL_ENTRY
   return {
     ...prev,
-    [fileId]: {
-      url: patch.url !== undefined ? patch.url : (current?.url ?? null),
-      imageLoaded: patch.imageLoaded ?? current?.imageLoaded ?? false,
-      failed: patch.failed ?? current?.failed ?? false,
-    },
+    [fileId]: { ...current, ...patch },
   }
-}
-
-function resolveCachedPrivateUrl(options: {
-  queryClient: QueryClient
-  fileId: string
-  needsPrivateUrl: boolean
-  hasShown: boolean
-  entry?: FileThumbnailEntry
-}): string | null {
-  const { queryClient, fileId, needsPrivateUrl, hasShown, entry } = options
-  if (!needsPrivateUrl || !hasShown || entry?.url || entry?.failed) {
-    return null
-  }
-  return getFreshCachedInlineUrl(queryClient, fileId)
-}
-
-function resolveThumbnailSrc(options: {
-  eligible: boolean
-  failed: boolean
-  publicUrl: string | null
-  hasShown: boolean
-  privateUrl: string | null
-}): string | null {
-  const { eligible, failed, publicUrl, hasShown, privateUrl } = options
-  if (!eligible || failed) {
-    return null
-  }
-  if (publicUrl) {
-    return hasShown ? publicUrl : null
-  }
-  return privateUrl
 }
 
 function resolveThumbnailState(options: {
   eligible: boolean
-  publicUrl: string | null
   isVisible: boolean
-  hasShown: boolean
   entry?: FileThumbnailEntry
-  cachedPrivateUrl: string | null
+  cachedDownscaledUrl: string | null
 }) {
-  const { eligible, publicUrl, isVisible, hasShown, entry, cachedPrivateUrl } =
-    options
-  const failed = Boolean(entry?.failed)
-  const imageLoaded = Boolean(entry?.imageLoaded)
-  const src = resolveThumbnailSrc({
+  const {
     eligible,
-    failed,
-    publicUrl,
-    hasShown,
-    privateUrl: entry?.url ?? cachedPrivateUrl,
-  })
-  const waitingForImage = isVisible || Boolean(src)
-  const isLoading = eligible && !failed && !imageLoaded && waitingForImage
+    isVisible,
+    entry = DEFAULT_THUMBNAIL_ENTRY,
+    cachedDownscaledUrl,
+  } = options
+  if (!eligible || entry.failed) {
+    return {
+      src: null,
+      imageLoaded: false,
+      isLoading: false,
+      hasError: entry.failed,
+    }
+  }
 
-  return { src, imageLoaded, isLoading, hasError: failed }
+  const canKeepMounted = isVisible || entry.isDownscaled || Boolean(cachedDownscaledUrl)
+  const src = canKeepMounted ? (entry.url ?? cachedDownscaledUrl) : null
+  if (!src) {
+    return { src: null, imageLoaded: false, isLoading: isVisible, hasError: false }
+  }
+
+  return {
+    src,
+    imageLoaded: entry.imageLoaded,
+    isLoading: !entry.imageLoaded,
+    hasError: false,
+  }
 }
 
-function usePrivateThumbnailQueue(options: {
+function useThumbnailLoadQueue(options: {
   queryClient: QueryClient
-  fileId: string
-  needsPrivateUrl: boolean
+  file: NormalizedFileAsset
+  variant: "grid" | "banner"
+  eligible: boolean
   isVisible: boolean
+  cachedDownscaledUrl: string | null
   setEntries: React.Dispatch<
     React.SetStateAction<Record<string, FileThumbnailEntry>>
   >
 }) {
-  const { queryClient, fileId, needsPrivateUrl, isVisible, setEntries } =
-    options
+  const {
+    queryClient,
+    file,
+    variant,
+    eligible,
+    isVisible,
+    cachedDownscaledUrl,
+    setEntries,
+  } = options
   const settleRef = React.useRef<(() => void) | null>(null)
   const settledFilesRef = React.useRef<Record<string, boolean>>({})
 
   React.useEffect(() => {
-    if (!needsPrivateUrl || !isVisible) {
+    if (!eligible || !isVisible || cachedDownscaledUrl) {
       return
     }
-    if (
-      settledFilesRef.current[fileId] ||
-      getFreshCachedInlineUrl(queryClient, fileId)
-    ) {
+    if (settledFilesRef.current[file.id]) {
       return
     }
 
     return privateThumbnailQueue.enqueue({
-      key: fileId,
+      key: `${file.id}:${variant}`,
       run: (signal) =>
-        fetchAndWaitForPrivateThumbnail({
+        fetchAndWaitForThumbnail({
           queryClient,
-          fileId,
+          file,
+          variant,
           signal,
-          onResolved: (url) => {
-            settledFilesRef.current[fileId] = true
+          onResolved: (result) => {
+            settledFilesRef.current[file.id] = true
             setEntries((prev) =>
-              updateThumbnailEntry(prev, fileId, {
-                url,
+              updateThumbnailEntry(prev, file.id, {
+                url: result.src,
+                isDownscaled: result.isDownscaled,
                 imageLoaded: false,
                 failed: false,
               })
             )
           },
           onFailed: () => {
-            settledFilesRef.current[fileId] = true
+            settledFilesRef.current[file.id] = true
             setEntries((prev) =>
-              updateThumbnailEntry(prev, fileId, {
+              updateThumbnailEntry(prev, file.id, {
                 url: null,
+                isDownscaled: false,
                 imageLoaded: false,
                 failed: true,
               })
@@ -159,7 +155,7 @@ function usePrivateThumbnailQueue(options: {
           },
         }),
     })
-  }, [fileId, isVisible, needsPrivateUrl, queryClient, setEntries])
+  }, [cachedDownscaledUrl, eligible, file, isVisible, queryClient, setEntries, variant])
 
   const notifySettled = React.useCallback(() => {
     settleRef.current?.()
@@ -175,8 +171,8 @@ function usePrivateThumbnailQueue(options: {
 
 export function useFileThumbnail({
   file,
+  variant = "grid",
   isVisible,
-  hasBeenVisible,
   isTrashView = false,
 }: UseFileThumbnailOptions): UseFileThumbnailResult {
   const queryClient = useQueryClient()
@@ -185,8 +181,6 @@ export function useFileThumbnail({
   >({})
 
   const eligible = canDisplayFileThumbnail(file, isTrashView)
-  const needsPrivateUrl = eligible && !file.publicUrl
-  const hasShown = isVisible || hasBeenVisible
   const entry = entries[file.id]
   const prevPublicUrlRef = React.useRef(file.publicUrl)
 
@@ -204,11 +198,20 @@ export function useFileThumbnail({
     prevPublicUrlRef.current = file.publicUrl
   }, [file.id, file.publicUrl])
 
-  const { notifySettled, markFailedAndSettle } = usePrivateThumbnailQueue({
+  const cachedDownscaledUrl = eligible
+    ? getCachedDownscaledThumbnail({
+        fileId: file.id,
+        maxDimension: getThumbnailMaxDimension(variant),
+      })
+    : null
+
+  const { notifySettled, markFailedAndSettle } = useThumbnailLoadQueue({
     queryClient,
-    fileId: file.id,
-    needsPrivateUrl,
+    file,
+    variant,
+    eligible,
     isVisible,
+    cachedDownscaledUrl,
     setEntries,
   })
 
@@ -231,21 +234,11 @@ export function useFileThumbnail({
     markFailedAndSettle(file.id)
   }, [file.id, markFailedAndSettle])
 
-  const cachedPrivateUrl = resolveCachedPrivateUrl({
-    queryClient,
-    fileId: file.id,
-    needsPrivateUrl,
-    hasShown,
-    entry,
-  })
-
   const viewState = resolveThumbnailState({
     eligible,
-    publicUrl: file.publicUrl,
     isVisible,
-    hasShown,
     entry,
-    cachedPrivateUrl,
+    cachedDownscaledUrl,
   })
 
   return {

@@ -107,10 +107,10 @@ export function AppShellContainer({
 
   return (
     <div className="relative flex h-dvh w-full overflow-hidden bg-background text-foreground md:bg-muted/70 md:dark:bg-sidebar">
-      <RouteLoadingBar
+      {/* <RouteLoadingBar
         visible={shell.navLoading.barVisible && !shell.splash.visible}
         progress={shell.navLoading.progress}
-      />
+      /> */}
 
       {!shell.isMobile && (
         <DesktopMiniRail

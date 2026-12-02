@@ -82,7 +82,13 @@ function LazyGridThumbnail({
 }) {
   const { ref, isVisible, hasBeenVisible } =
     useElementVisibility<HTMLDivElement>()
-  const thumb = useFileThumbnail({ file, isVisible, hasBeenVisible, isTrashView })
+  const thumb = useFileThumbnail({
+    file,
+    variant: "grid",
+    isVisible,
+    hasBeenVisible,
+    isTrashView,
+  })
   const fallbackIcon = (
     <FileTypeIcon
       fileName={file.originalFileName}
@@ -114,7 +120,7 @@ function LazyGridThumbnail({
                 onLoad={thumb.handleImageLoad}
                 onError={thumb.handleImageError}
                 className={cn(
-                  "h-full w-full object-cover transition-all duration-300 group-hover/card:scale-[1.02]",
+                  "h-full w-full object-cover transition-opacity duration-200",
                   thumb.imageLoaded ? "opacity-100" : "opacity-0"
                 )}
               />
@@ -137,7 +143,13 @@ function LazyBannerThumbnail({
 }) {
   const { ref, isVisible, hasBeenVisible } =
     useElementVisibility<HTMLDivElement>()
-  const thumb = useFileThumbnail({ file, isVisible, hasBeenVisible, isTrashView })
+  const thumb = useFileThumbnail({
+    file,
+    variant: "banner",
+    isVisible,
+    hasBeenVisible,
+    isTrashView,
+  })
 
   return (
     <div
