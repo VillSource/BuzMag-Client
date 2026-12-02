@@ -188,6 +188,21 @@ export function useFileThumbnail({
   const needsPrivateUrl = eligible && !file.publicUrl
   const hasShown = isVisible || hasBeenVisible
   const entry = entries[file.id]
+  const prevPublicUrlRef = React.useRef(file.publicUrl)
+
+  React.useEffect(() => {
+    if (file.publicUrl && file.publicUrl !== prevPublicUrlRef.current) {
+      setEntries((prev) =>
+        prev[file.id]?.failed
+          ? updateThumbnailEntry(prev, file.id, {
+              failed: false,
+              imageLoaded: false,
+            })
+          : prev
+      )
+    }
+    prevPublicUrlRef.current = file.publicUrl
+  }, [file.id, file.publicUrl])
 
   const { notifySettled, markFailedAndSettle } = usePrivateThumbnailQueue({
     queryClient,

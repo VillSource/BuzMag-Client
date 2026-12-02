@@ -39,8 +39,20 @@ const repliesKey = (parentId: string) =>
 function mapRawMessageList(
   old: unknown,
   transform: (items: NormalizedChatMessage[]) => NormalizedChatMessage[]
-): NormalizedChatMessage[] | undefined {
-  return old === undefined ? undefined : transform(parseMessagesList(old))
+): unknown {
+  if (old === undefined) {
+    return undefined
+  }
+  const nextItems = transform(parseMessagesList(old))
+  if (old && typeof old === "object" && !Array.isArray(old)) {
+    const obj = old as Record<string, unknown>
+    for (const key of ["items", "messages", "data", "results"]) {
+      if (Array.isArray(obj[key])) {
+        return { ...obj, [key]: nextItems }
+      }
+    }
+  }
+  return nextItems
 }
 
 function upsertMessageItem(

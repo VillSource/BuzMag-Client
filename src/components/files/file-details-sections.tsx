@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button"
 import { DrawerFooter } from "@/components/ui/drawer"
 import { SheetFooter } from "@/components/ui/sheet"
 import { Skeleton } from "@/components/ui/skeleton"
+import { Spinner } from "@/components/ui/spinner"
 import type { NormalizedFileAsset } from "@/lib/files/file-api-parsers"
 import { formatFileSize } from "@/lib/files/file-categories"
 import { formatFileDateTime } from "@/lib/files/file-view-helpers"
@@ -83,11 +84,13 @@ export function FileDetailsProperties({
 
 export function FileDetailsQuickActions({
   file,
+  isDownloading = false,
   onPreview,
   onDownload,
   onCopyPublicUrl,
 }: {
   file: NormalizedFileAsset
+  isDownloading?: boolean
   onPreview: (file: NormalizedFileAsset) => void
   onDownload: (file: NormalizedFileAsset) => void
   onCopyPublicUrl: (file: NormalizedFileAsset) => void
@@ -98,8 +101,17 @@ export function FileDetailsQuickActions({
         <EyeIcon className="size-3.5" />
         Preview
       </Button>
-      <Button size="sm" variant="outline" onClick={() => onDownload(file)}>
-        <DownloadIcon className="size-3.5" />
+      <Button
+        size="sm"
+        variant="outline"
+        disabled={isDownloading}
+        onClick={() => onDownload(file)}
+      >
+        {isDownloading ? (
+          <Spinner className="size-3.5" />
+        ) : (
+          <DownloadIcon className="size-3.5" />
+        )}
         Download
       </Button>
       {file.visibility === "Public" && file.publicUrl && (
@@ -116,11 +128,40 @@ export function FileDetailsQuickActions({
   )
 }
 
+function VisibilityToggleButton({
+  nextVisibility,
+  isUpdating,
+  onClick,
+}: {
+  nextVisibility: VisibilityKey
+  isUpdating: boolean
+  onClick: () => void
+}) {
+  return (
+    <Button
+      variant="outline"
+      className="flex-1"
+      disabled={isUpdating}
+      onClick={onClick}
+    >
+      {isUpdating ? (
+        <Spinner className="size-4" />
+      ) : nextVisibility === "Public" ? (
+        <GlobeIcon className="size-4" />
+      ) : (
+        <LockIcon className="size-4" />
+      )}
+      Make {nextVisibility}
+    </Button>
+  )
+}
+
 export function FileDetailsFooter({
   file,
   isTrashView,
   canMutate,
   isUpdatingVisibility,
+  isRestoring = false,
   variant = "sheet",
   onToggleVisibility,
   onRequestDelete,
@@ -130,6 +171,7 @@ export function FileDetailsFooter({
   isTrashView: boolean
   canMutate: boolean
   isUpdatingVisibility: boolean
+  isRestoring?: boolean
   variant?: "sheet" | "drawer"
   onToggleVisibility: (
     file: NormalizedFileAsset,
@@ -149,8 +191,16 @@ export function FileDetailsFooter({
   if (isTrashView) {
     return (
       <Footer className={footerClass}>
-        <Button className="w-full" onClick={() => onRestore(file)}>
-          <RotateCcwIcon className="size-4" />
+        <Button
+          className="w-full"
+          disabled={isRestoring}
+          onClick={() => onRestore(file)}
+        >
+          {isRestoring ? (
+            <Spinner className="size-4" />
+          ) : (
+            <RotateCcwIcon className="size-4" />
+          )}
           Restore file
         </Button>
       </Footer>
@@ -164,19 +214,11 @@ export function FileDetailsFooter({
   return (
     <Footer className={footerClass}>
       <div className="flex w-full gap-2">
-        <Button
-          variant="outline"
-          className="flex-1"
-          disabled={isUpdatingVisibility}
+        <VisibilityToggleButton
+          nextVisibility={nextVisibility}
+          isUpdating={isUpdatingVisibility}
           onClick={() => onToggleVisibility(file, nextVisibility)}
-        >
-          {nextVisibility === "Public" ? (
-            <GlobeIcon className="size-4" />
-          ) : (
-            <LockIcon className="size-4" />
-          )}
-          Make {nextVisibility}
-        </Button>
+        />
         <Button variant="destructive" onClick={() => onRequestDelete(file)}>
           <Trash2Icon className="size-4" />
           Trash

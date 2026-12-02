@@ -47,11 +47,13 @@ export function ChatResponsiveModal({
         swipeDirection="down"
         showSwipeHandle
       >
-        <DrawerContent>
-          <DrawerHeader>
-            <DrawerTitle>{title}</DrawerTitle>
+        <DrawerContent className="max-h-[90dvh]">
+          <DrawerHeader className="min-w-0 text-left group-data-[swipe-axis=y]/drawer-popup:text-left">
+            <DrawerTitle className="truncate">{title}</DrawerTitle>
             {description && (
-              <DrawerDescription>{description}</DrawerDescription>
+              <DrawerDescription className="truncate">
+                {description}
+              </DrawerDescription>
             )}
           </DrawerHeader>
           <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4">
@@ -65,13 +67,24 @@ export function ChatResponsiveModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className={cn(desktopMaxWidthClass)}>
-        <DialogHeader>
-          <DialogTitle>{title}</DialogTitle>
-          {description && <DialogDescription>{description}</DialogDescription>}
+      <DialogContent
+        className={cn(
+          "flex max-h-[90dvh] flex-col overflow-hidden",
+          desktopMaxWidthClass
+        )}
+      >
+        <DialogHeader className="min-w-0 shrink-0">
+          <DialogTitle className="truncate pr-6">{title}</DialogTitle>
+          {description && (
+            <DialogDescription className="truncate">
+              {description}
+            </DialogDescription>
+          )}
         </DialogHeader>
-        {children}
-        {footer && <DialogFooter>{footer}</DialogFooter>}
+        <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto">
+          {children}
+        </div>
+        {footer && <DialogFooter className="shrink-0">{footer}</DialogFooter>}
       </DialogContent>
     </Dialog>
   )

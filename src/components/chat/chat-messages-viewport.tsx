@@ -2,6 +2,7 @@ import * as React from "react"
 import { ChatThreadMessageItem } from "@/components/chat/chat-message-item"
 import {
   AutoScrollAndTargetTracker,
+  ChatMessagesErrorState,
   ChatMessagesSkeleton,
   EmptyChannelMessagesState,
   JumpingToMessageBanner,
@@ -62,8 +63,14 @@ function ViewportEntryRow({
       author={viewportProps.getUserSummary(entry.message.authorUserId)}
       currentUserId={viewportProps.currentUserId}
       isMobile={viewportProps.isMobile}
+      isArchived={viewportProps.conversation.isArchived}
       isGroupedWithPrevious={entry.isGrouped}
       canModerate={viewportProps.conversation.isCurrentUserAdmin}
+      isPinning={viewportProps.isPinning}
+      isSavingEdit={
+        viewportProps.isEditingMessage &&
+        entry.message.id === viewportProps.editingMessageId
+      }
       seenByCount={
         viewportProps.seenCountByMessageId.get(entry.message.id) ?? 0
       }
@@ -73,6 +80,7 @@ function ViewportEntryRow({
       onReplyMessage={viewportProps.onReplyMessage}
       onJumpToMessage={viewportProps.onJumpToMessage}
       onOpenMobileMenu={viewportProps.onOpenMobileMenu}
+      onStartEdit={viewportProps.onStartEdit}
       onCancelExternalEdit={viewportProps.onCancelExternalEdit}
       onEditMessage={viewportProps.onEditMessage}
       onDeleteMessage={viewportProps.onDeleteMessage}
@@ -94,9 +102,14 @@ export interface ChatMessagesViewportProps {
   editingMessageId: string | null
   hasMoreMessages: boolean
   isLoadingOlder: boolean
+  olderLoadError?: boolean
   isLoadingMessages: boolean
+  isError?: boolean
+  isPinning?: boolean
+  isEditingMessage?: boolean
   seenCountByMessageId: Map<string, number>
   getUserSummary: (userId: string) => ChatUserSummary
+  onRetry?: () => void
   onLoadOlder: (targetMessageId?: string) => void
   onToggleReaction: (
     messageId: string,
@@ -106,52 +119,64 @@ export interface ChatMessagesViewportProps {
   onReplyMessage: (message: NormalizedChatMessage) => void
   onJumpToMessage: (messageId: string) => void
   onOpenMobileMenu: (message: NormalizedChatMessage) => void
+  onStartEdit: (message: NormalizedChatMessage) => void
   onCancelExternalEdit: () => void
-  onEditMessage: (messageId: string, body: string) => void
+  onEditMessage: (messageId: string, body: string) => Promise<boolean> | boolean | void
   onDeleteMessage: (messageId: string) => void
   onTogglePin: (message: NormalizedChatMessage) => void
   onPreviewAttachment: (attachment: NormalizedChatAttachment) => void
 }
 
+function resolveEmptyOrErrorView(
+  props: ChatMessagesViewportProps
+): React.ReactNode | null {
+  if (props.isLoadingMessages) {
+    return <ChatMessagesSkeleton />
+  }
+  if (props.isError && props.messages.length === 0) {
+    return <ChatMessagesErrorState onRetry={props.onRetry} />
+  }
+  if (props.messages.length === 0) {
+    return <EmptyChannelMessagesState title={props.conversation.title} />
+  }
+  return null
+}
+
+function isPullingDownToOlder(
+  startY: number | null,
+  currentY: number | undefined
+): boolean {
+  return startY !== null && currentY !== undefined && currentY - startY > 12
+}
+
 export function ChatMessagesViewport(props: ChatMessagesViewportProps) {
+  const touchStartYRef = React.useRef<number | null>(null)
   const groupedEntries = React.useMemo(
     () => groupMessagesByDateAndBurst(props.messages),
     [props.messages]
   )
-
-  const isTargetPresent = React.useMemo(
-    () =>
-      Boolean(
-        props.highlightedMessageId &&
-          props.messagesById.has(props.highlightedMessageId)
-      ),
-    [props.highlightedMessageId, props.messagesById]
+  const isTargetPresent = Boolean(
+    props.highlightedMessageId && props.messagesById.has(props.highlightedMessageId)
   )
-
-  useAutoLoadOlderForTarget({
+  const isJumpExhausted = useAutoLoadOlderForTarget({
     targetMessageId: props.highlightedMessageId,
     isTargetPresent,
     hasMoreMessages: props.hasMoreMessages,
     isLoadingOlder: props.isLoadingOlder,
     isLoadingMessages: props.isLoadingMessages,
+    olderLoadError: props.olderLoadError,
     onLoadOlder: props.onLoadOlder,
   })
-
   const hasTarget = Boolean(props.highlightedMessageId)
-  const isJumpingToUnloadedTarget = Boolean(
-    hasTarget && !isTargetPresent && (props.hasMoreMessages || props.isLoadingOlder)
-  )
-  const firstMessageId = props.messages[0]?.id
-  const latestMessageId = props.messages[props.messages.length - 1]?.id
+  const isJumpingToUnloadedTarget =
+    hasTarget && !isTargetPresent && !isJumpExhausted &&
+    (props.hasMoreMessages || props.isLoadingOlder)
+  const latestMessage = props.messages[props.messages.length - 1]
   const { onLoadOlder } = props
-  const handleLoadOlderForScroll = React.useCallback(
-    () => onLoadOlder(),
-    [onLoadOlder]
-  )
-
+  const handleLoadOlderForScroll = React.useCallback(() => onLoadOlder(), [onLoadOlder])
   const history = useChatInfiniteHistory({
     channelId: props.conversation.id,
-    firstMessageId,
+    firstMessageId: props.messages[0]?.id,
     hasMoreMessages: props.hasMoreMessages,
     isLoadingOlder: props.isLoadingOlder,
     isLoadingMessages: props.isLoadingMessages,
@@ -159,11 +184,9 @@ export function ChatMessagesViewport(props: ChatMessagesViewportProps) {
     onLoadOlder: handleLoadOlderForScroll,
   })
 
-  if (props.isLoadingMessages) {
-    return <ChatMessagesSkeleton />
-  }
-  if (props.messages.length === 0) {
-    return <EmptyChannelMessagesState title={props.conversation.title} />
+  const fallbackView = resolveEmptyOrErrorView(props)
+  if (fallbackView) {
+    return fallbackView
   }
 
   return (
@@ -173,7 +196,9 @@ export function ChatMessagesViewport(props: ChatMessagesViewportProps) {
       defaultScrollPosition="end"
     >
       <AutoScrollAndTargetTracker
-        latestMessageId={latestMessageId}
+        latestMessageId={latestMessage?.id}
+        latestMessageAuthorId={latestMessage?.authorUserId}
+        currentUserId={props.currentUserId}
         targetMessageId={props.highlightedMessageId}
         targetNonce={props.targetNonce}
         isTargetPresent={isTargetPresent}
@@ -190,7 +215,17 @@ export function ChatMessagesViewport(props: ChatMessagesViewportProps) {
               history.handleUserScrollIntent()
             }
           }}
-          onTouchMove={history.handleUserScrollIntent}
+          onTouchStart={(e) => {
+            touchStartYRef.current = e.touches[0]?.clientY ?? null
+          }}
+          onTouchMove={(e) => {
+            if (isPullingDownToOlder(touchStartYRef.current, e.touches[0]?.clientY)) {
+              history.handleUserScrollIntent()
+            }
+          }}
+          onTouchEnd={() => {
+            touchStartYRef.current = null
+          }}
         >
           <MessageScrollerContent className="justify-end gap-0 p-4 pb-4">
             <OlderMessagesTopSentinel
@@ -198,13 +233,8 @@ export function ChatMessagesViewport(props: ChatMessagesViewportProps) {
               isLoadingOlder={props.isLoadingOlder}
               onLoadOlder={history.triggerLoadOlder}
             />
-
             {groupedEntries.map((entry) => (
-              <ViewportEntryRow
-                key={entry.id}
-                entry={entry}
-                viewportProps={props}
-              />
+              <ViewportEntryRow key={entry.id} entry={entry} viewportProps={props} />
             ))}
           </MessageScrollerContent>
         </MessageScrollerViewport>

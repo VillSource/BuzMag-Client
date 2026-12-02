@@ -33,6 +33,23 @@ function FilesWorkspaceOverlays({
     state.inspectedFile && state.canMutateFile(state.inspectedFile)
   )
 
+  const handleNavigatePreview = (direction: "prev" | "next") => {
+    if (!state.previewFile || state.visibleFiles.length < 2) {
+      return
+    }
+    const idx = state.visibleFiles.findIndex(
+      (f) => f.id === state.previewFile?.id
+    )
+    if (idx < 0) {
+      return
+    }
+    const nextIdx =
+      direction === "next"
+        ? (idx + 1) % state.visibleFiles.length
+        : (idx - 1 + state.visibleFiles.length) % state.visibleFiles.length
+    state.setPreviewFile(state.visibleFiles[nextIdx])
+  }
+
   return (
     <>
       <FileUploadDialog
@@ -46,13 +63,19 @@ function FilesWorkspaceOverlays({
       />
 
       <FilePreviewDialog
+        isMobile={isMobile}
         file={state.previewFile}
+        isDownloading={
+          Boolean(state.previewFile) &&
+          state.downloadingFileId === state.previewFile?.id
+        }
         onOpenChange={(open) => {
           if (!open) {
             state.setPreviewFile(null)
           }
         }}
         onDownload={state.handleDownload}
+        onNavigate={handleNavigatePreview}
       />
 
       <FileDetailsSheet
@@ -60,13 +83,29 @@ function FilesWorkspaceOverlays({
         file={state.inspectedFile}
         isTrashView={isTrashView}
         canMutate={canMutateInspected}
-        isUpdatingVisibility={state.isUpdatingVisibility}
+        isUpdatingVisibility={
+          Boolean(state.inspectedFile) &&
+          state.updatingVisibilityFileId === state.inspectedFile?.id
+        }
+        isDownloading={
+          Boolean(state.inspectedFile) &&
+          state.downloadingFileId === state.inspectedFile?.id
+        }
+        isRestoring={
+          Boolean(state.inspectedFile) &&
+          state.restoringFileId === state.inspectedFile?.id
+        }
         onOpenChange={(open) => {
           if (!open) {
             state.setInspectedFile(null)
           }
         }}
-        onPreview={state.setPreviewFile}
+        onPreview={(file) => {
+          if (isMobile) {
+            state.setInspectedFile(null)
+          }
+          state.setPreviewFile(file)
+        }}
         onDownload={state.handleDownload}
         onCopyPublicUrl={(file) => void state.handleCopyPublicUrl(file)}
         onToggleVisibility={state.handleToggleVisibility}
@@ -91,12 +130,14 @@ function FilesWorkspaceOverlays({
 function buildDrivePane(state: FilesWorkspaceState, isMobile: boolean) {
   return (
     <FilesDrivePane
+      key={state.activeView.viewId}
       isMobile={isMobile}
       activeView={state.activeView}
       files={state.visibleFiles}
       pagedMeta={state.activeQuery.data}
       isLoading={state.activeQuery.isLoading}
       isFetching={state.activeQuery.isFetching}
+      isPlaceholderData={state.activeQuery.isPlaceholderData}
       error={state.activeQuery.error}
       search={state.search}
       category={state.category}
@@ -105,6 +146,9 @@ function buildDrivePane(state: FilesWorkspaceState, isMobile: boolean) {
       viewMode={state.viewMode}
       hasActiveFilters={state.hasActiveFilters}
       selectedFileId={state.selectedFileId}
+      downloadingFileId={state.downloadingFileId}
+      restoringFileId={state.restoringFileId}
+      updatingVisibilityFileId={state.updatingVisibilityFileId}
       canMutateFile={state.canMutateFile}
       onBack={isMobile ? state.handleBackToResources : undefined}
       onSearchChange={state.setSearch}

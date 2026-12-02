@@ -2,23 +2,16 @@ import * as React from "react"
 import { PlusIcon, UploadCloudIcon } from "lucide-react"
 import { cn } from "cn"
 import type { VisibilityKey } from "@/api/generated/types/Visibility"
-import { FilesGridView } from "@/components/files/files-grid-view"
-import { FilesListView } from "@/components/files/files-list-view"
-import { FilesMobileCardList } from "@/components/files/files-mobile-card-list"
+import { DriveBodyContent } from "@/components/files/files-drive-body"
 import { FilesMobileHeader } from "@/components/files/files-mobile-header"
 import { FilesToolbar } from "@/components/files/files-toolbar"
-import {
-  FilesContentSkeleton,
-  FilesEmptyState,
-  FilesErrorState,
-  FilesPaginationBar,
-} from "@/components/files/files-workspace-states"
+import { FilesPaginationBar } from "@/components/files/files-workspace-states"
 import { Button } from "@/components/ui/button"
 import { ScrollArea } from "@/components/ui/scroll-area"
-import {
-  formatApiErrorMessage,
-  type NormalizedFileAsset,
-  type PagedFilesResult,
+import { toast } from "@/components/ui/toast"
+import type {
+  NormalizedFileAsset,
+  PagedFilesResult,
 } from "@/lib/files/file-api-parsers"
 import type {
   FilesCategoryFilter,
@@ -35,6 +28,7 @@ export interface FilesDrivePaneProps {
   pagedMeta?: PagedFilesResult
   isLoading: boolean
   isFetching: boolean
+  isPlaceholderData?: boolean
   error: unknown
   search: string
   category: FilesCategoryFilter
@@ -43,6 +37,9 @@ export interface FilesDrivePaneProps {
   viewMode: FilesViewMode
   hasActiveFilters: boolean
   selectedFileId?: string
+  downloadingFileId?: string | null
+  restoringFileId?: string | null
+  updatingVisibilityFileId?: string | null
   canMutateFile: (file: NormalizedFileAsset) => boolean
   onBack?: () => void
   onSearchChange: (value: string) => void
@@ -67,104 +64,72 @@ export interface FilesDrivePaneProps {
   onRestore: (file: NormalizedFileAsset) => void
 }
 
-function DriveBodyContent({ props }: { props: FilesDrivePaneProps }) {
-  const isTrashView = props.activeView.kind === "trash"
-  const showOwnerTypeColumn = props.activeView.kind !== "resource"
-
-  if (props.isLoading) {
-    return <FilesContentSkeleton viewMode={props.viewMode} />
-  }
-
-  if (props.error) {
-    return (
-      <FilesErrorState
-        message={formatApiErrorMessage(
-          props.error,
-          "Unable to fetch files from the server."
-        )}
-        onRetry={props.onRefresh}
-      />
+function useResetScrollOnChange(
+  containerRef: React.RefObject<HTMLDivElement | null>,
+  resetKey: string
+) {
+  React.useEffect(() => {
+    if (!resetKey) {
+      return
+    }
+    const viewport = containerRef.current?.querySelector<HTMLElement>(
+      "[data-slot='scroll-area-viewport']"
     )
-  }
-
-  if (props.files.length === 0) {
-    return (
-      <FilesEmptyState
-        activeView={props.activeView}
-        hasActiveFilters={props.hasActiveFilters}
-        onClearFilters={props.onClearFilters}
-        onOpenUpload={() => props.onOpenUpload()}
-      />
-    )
-  }
-
-  const sharedProps = {
-    files: props.files,
-    selectedFileId: props.selectedFileId,
-    showOwnerTypeColumn,
-    isTrashView,
-    canMutateFile: props.canMutateFile,
-    onSelectFile: props.onSelectFile,
-    onPreview: props.onPreview,
-    onDownload: props.onDownload,
-    onInspect: props.onInspect,
-    onCopyPublicUrl: props.onCopyPublicUrl,
-    onToggleVisibility: props.onToggleVisibility,
-    onRequestDelete: props.onRequestDelete,
-    onRestore: props.onRestore,
-  }
-
-  if (props.viewMode === "grid") {
-    return <FilesGridView {...sharedProps} />
-  }
-
-  return props.isMobile ? (
-    <FilesMobileCardList {...sharedProps} />
-  ) : (
-    <FilesListView {...sharedProps} />
-  )
+    if (viewport) {
+      viewport.scrollTop = 0
+    }
+  }, [containerRef, resetKey])
 }
 
 function MobileDrivePane(props: FilesDrivePaneProps) {
+  const scrollContainerRef = React.useRef<HTMLDivElement>(null)
+  const resetKey = `${props.activeView.viewId}:${props.pagedMeta?.page ?? 1}:${props.viewMode}:${props.search}:${props.category}:${props.visibility}:${props.sort}`
+  useResetScrollOnChange(scrollContainerRef, resetKey)
+
   return (
     <div className="relative flex h-full min-h-0 flex-1 flex-col bg-muted/15">
-      <ScrollArea className="min-h-0 flex-1">
-        <div
-          className={cn(
-            "flex flex-col p-3",
-            props.activeView.canUpload ? "pb-24" : "pb-6"
-          )}
-        >
-          <FilesMobileHeader
-            activeView={props.activeView}
-            visibleCount={props.files.length}
-            search={props.search}
-            category={props.category}
-            visibility={props.visibility}
-            sort={props.sort}
-            viewMode={props.viewMode}
-            isFetching={props.isFetching}
-            onBack={() => props.onBack?.()}
-            onSearchChange={props.onSearchChange}
-            onCategoryChange={props.onCategoryChange}
-            onVisibilityChange={props.onVisibilityChange}
-            onSortChange={props.onSortChange}
-            onViewModeChange={props.onViewModeChange}
-            onRefresh={props.onRefresh}
-          />
+      <div className="shrink-0 border-b bg-background px-3 pt-3 pb-1">
+        <FilesMobileHeader
+          activeView={props.activeView}
+          visibleCount={props.files.length}
+          search={props.search}
+          category={props.category}
+          visibility={props.visibility}
+          sort={props.sort}
+          viewMode={props.viewMode}
+          isFetching={props.isFetching}
+          onBack={() => props.onBack?.()}
+          onSearchChange={props.onSearchChange}
+          onCategoryChange={props.onCategoryChange}
+          onVisibilityChange={props.onVisibilityChange}
+          onSortChange={props.onSortChange}
+          onViewModeChange={props.onViewModeChange}
+          onRefresh={props.onRefresh}
+        />
+      </div>
 
-          <DriveBodyContent props={props} />
+      <div ref={scrollContainerRef} className="flex min-h-0 flex-1 flex-col">
+        <ScrollArea className="min-h-0 flex-1">
+          <div
+            className={cn(
+              "flex flex-col p-3",
+              props.activeView.canUpload ? "pb-24" : "pb-6"
+            )}
+          >
+            <DriveBodyContent props={props} />
 
-          {props.pagedMeta && (
-            <div className="mt-3">
-              <FilesPaginationBar
-                {...props.pagedMeta}
-                onPageChange={props.onPageChange}
-              />
-            </div>
-          )}
-        </div>
-      </ScrollArea>
+            {props.pagedMeta && (
+              <div className="mt-3">
+                <FilesPaginationBar
+                  {...props.pagedMeta}
+                  isFetching={props.isFetching}
+                  onPageChange={props.onPageChange}
+                />
+              </div>
+            )}
+          </div>
+        </ScrollArea>
+      </div>
 
       {props.activeView.canUpload && (
         <Button
@@ -194,6 +159,9 @@ function DriveDropOverlay({ title }: { title: string }) {
 
 export function FilesDrivePane(props: FilesDrivePaneProps) {
   const [isDraggingOver, setIsDraggingOver] = React.useState(false)
+  const scrollContainerRef = React.useRef<HTMLDivElement>(null)
+  const resetKey = `${props.activeView.viewId}:${props.pagedMeta?.page ?? 1}:${props.viewMode}:${props.search}:${props.category}:${props.visibility}:${props.sort}`
+  useResetScrollOnChange(scrollContainerRef, resetKey)
 
   if (props.isMobile) {
     return <MobileDrivePane {...props} />
@@ -205,8 +173,11 @@ export function FilesDrivePane(props: FilesDrivePaneProps) {
     <div
       className="relative flex h-full min-h-0 flex-1 flex-col bg-muted/15"
       onDragOver={(event) => {
-        if (canDropUpload && event.dataTransfer.types.includes("Files")) {
-          event.preventDefault()
+        if (!event.dataTransfer.types.includes("Files")) {
+          return
+        }
+        event.preventDefault()
+        if (canDropUpload) {
           setIsDraggingOver(true)
         }
       }}
@@ -216,11 +187,18 @@ export function FilesDrivePane(props: FilesDrivePaneProps) {
         }
       }}
       onDrop={(event) => {
-        if (!canDropUpload) {
-          return
-        }
         event.preventDefault()
         setIsDraggingOver(false)
+        if (!canDropUpload) {
+          if (event.dataTransfer.files.length > 0) {
+            toast.add({
+              type: "info",
+              title: "Uploads not allowed in this view",
+              description: "Switch to an uploadable folder to upload files.",
+            })
+          }
+          return
+        }
         const dropped = Array.from(event.dataTransfer.files)
         if (dropped.length > 0) {
           props.onOpenUpload(dropped)
@@ -247,15 +225,18 @@ export function FilesDrivePane(props: FilesDrivePaneProps) {
         onOpenUpload={() => props.onOpenUpload()}
       />
 
-      <ScrollArea className="min-h-0 flex-1">
-        <div className="p-4">
-          <DriveBodyContent props={props} />
-        </div>
-      </ScrollArea>
+      <div ref={scrollContainerRef} className="flex min-h-0 flex-1 flex-col">
+        <ScrollArea className="min-h-0 flex-1">
+          <div className="p-4">
+            <DriveBodyContent props={props} />
+          </div>
+        </ScrollArea>
+      </div>
 
       {props.pagedMeta && (
         <FilesPaginationBar
           {...props.pagedMeta}
+          isFetching={props.isFetching}
           onPageChange={props.onPageChange}
         />
       )}

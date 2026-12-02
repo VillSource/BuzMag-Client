@@ -37,6 +37,8 @@ export interface FileDetailsSheetProps {
   isTrashView: boolean
   canMutate: boolean
   isUpdatingVisibility: boolean
+  isDownloading?: boolean
+  isRestoring?: boolean
   onOpenChange: (open: boolean) => void
   onPreview: (file: NormalizedFileAsset) => void
   onDownload: (file: NormalizedFileAsset) => void
@@ -51,11 +53,11 @@ export interface FileDetailsSheetProps {
 
 function FileDetailsScrollBody({
   activeFile,
-  isLoading,
+  isTrash,
   props,
 }: {
   activeFile: NormalizedFileAsset
-  isLoading: boolean
+  isTrash: boolean
   props: FileDetailsSheetProps
 }) {
   return (
@@ -64,7 +66,7 @@ function FileDetailsScrollBody({
         <FileThumbnail
           file={activeFile}
           variant="banner"
-          isTrashView={props.isTrashView}
+          isTrashView={isTrash}
         />
 
         <div className="flex flex-wrap items-center gap-2">
@@ -73,9 +75,10 @@ function FileDetailsScrollBody({
           <Badge variant="outline">{activeFile.ownerType}</Badge>
         </div>
 
-        {!props.isTrashView && (
+        {!isTrash && (
           <FileDetailsQuickActions
             file={activeFile}
+            isDownloading={props.isDownloading}
             onPreview={props.onPreview}
             onDownload={props.onDownload}
             onCopyPublicUrl={props.onCopyPublicUrl}
@@ -84,7 +87,7 @@ function FileDetailsScrollBody({
 
         <Separator />
 
-        <FileDetailsProperties file={activeFile} isLoading={isLoading} />
+        <FileDetailsProperties file={activeFile} isLoading={false} />
       </div>
     </ScrollArea>
   )
@@ -101,6 +104,7 @@ function FileDetailsBody({
 }) {
   const detailQuery = useFileMetadataDetailQuery(file.id)
   const activeFile = detailQuery.data ?? file
+  const isTrash = props.isTrashView || Boolean(activeFile.deletedOnUtc)
   const subtitle = `${activeFile.category ?? "File"} · ${formatFileSize(activeFile.sizeBytes)}`
 
   return (
@@ -141,15 +145,16 @@ function FileDetailsBody({
 
       <FileDetailsScrollBody
         activeFile={activeFile}
-        isLoading={detailQuery.isLoading}
+        isTrash={isTrash}
         props={props}
       />
 
       <FileDetailsFooter
         file={activeFile}
-        isTrashView={props.isTrashView}
+        isTrashView={isTrash}
         canMutate={props.canMutate}
         isUpdatingVisibility={props.isUpdatingVisibility}
+        isRestoring={props.isRestoring}
         variant={variant}
         onToggleVisibility={props.onToggleVisibility}
         onRequestDelete={props.onRequestDelete}

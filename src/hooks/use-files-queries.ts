@@ -1,4 +1,9 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query"
 import { fileOwnerTypeAdapter } from "@/adapters"
 import { finalizeFileUpload } from "@/api/generated/clients/files/finalizeFileUpload"
 import { getFileDownloadUrl } from "@/api/generated/clients/files/getFileDownloadUrl"
@@ -37,6 +42,7 @@ import {
   validateFileForUpload,
 } from "@/lib/files/file-categories"
 import {
+  patchFileItemsInRaw,
   triggerBrowserDownload,
   uploadBlobToPresignedUrl,
 } from "@/lib/files/file-upload-transport"
@@ -53,16 +59,19 @@ export function useFileOwnerTypesQuery() {
   })
 }
 
-export function useMyFilesPagedQuery(options: {
+interface PagedQueryOptions {
   page: number
   pageSize: number
   enabled?: boolean
-}) {
+}
+
+export function useMyFilesPagedQuery(options: PagedQueryOptions) {
   return useListMyFiles<PagedFilesResult>(
     { query: { page: options.page, pageSize: options.pageSize } },
     {
       query: {
         enabled: options.enabled ?? true,
+        placeholderData: keepPreviousData,
         select: (raw) =>
           parsePagedFilesResponse(raw, options.page, options.pageSize),
       },
@@ -70,16 +79,13 @@ export function useMyFilesPagedQuery(options: {
   )
 }
 
-export function useSharedFilesPagedQuery(options: {
-  page: number
-  pageSize: number
-  enabled?: boolean
-}) {
+export function useSharedFilesPagedQuery(options: PagedQueryOptions) {
   return useListSharedFiles<PagedFilesResult>(
     { query: { page: options.page, pageSize: options.pageSize } },
     {
       query: {
         enabled: options.enabled ?? true,
+        placeholderData: keepPreviousData,
         select: (raw) =>
           parsePagedFilesResponse(raw, options.page, options.pageSize),
       },
@@ -87,16 +93,13 @@ export function useSharedFilesPagedQuery(options: {
   )
 }
 
-export function useTrashedFilesPagedQuery(options: {
-  page: number
-  pageSize: number
-  enabled?: boolean
-}) {
+export function useTrashedFilesPagedQuery(options: PagedQueryOptions) {
   return useListTrashedFiles<PagedFilesResult>(
     { query: { pageNumber: options.page, pageSize: options.pageSize } },
     {
       query: {
         enabled: options.enabled ?? true,
+        placeholderData: keepPreviousData,
         select: (raw) =>
           parsePagedFilesResponse(raw, options.page, options.pageSize),
       },
@@ -107,24 +110,13 @@ export function useTrashedFilesPagedQuery(options: {
 export function useFileMetadataDetailQuery(fileId: string | undefined) {
   return useGetFileMetadata<NormalizedFileAsset | null>(
     { path: { id: fileId ?? "" } },
-    {
-      query: {
-        enabled: Boolean(fileId),
-        select: (raw) => normalizeFileAsset(raw),
-      },
-    }
+    { query: { enabled: Boolean(fileId), select: (raw) => normalizeFileAsset(raw) } }
   )
 }
 
-export function useFileInlinePreviewUrlQuery(options: {
-  fileId: string | undefined
-  enabled: boolean
-}) {
+export function useFileInlinePreviewUrlQuery(options: { fileId: string | undefined; enabled: boolean }) {
   return useGetFileDownloadUrl<string | null>(
-    {
-      path: { id: options.fileId ?? "" },
-      query: { inline: true },
-    },
+    { path: { id: options.fileId ?? "" }, query: { inline: true } },
     {
       query: {
         enabled: options.enabled && Boolean(options.fileId),
@@ -141,11 +133,27 @@ function invalidateFileLists(queryClient: ReturnType<typeof useQueryClient>) {
   void queryClient.invalidateQueries({ queryKey: listTrashedFilesQueryKey() })
 }
 
+function removeFileFromPagedCaches(
+  queryClient: ReturnType<typeof useQueryClient>,
+  fileId: string
+) {
+  for (const queryKey of [
+    listMyFilesQueryKey(),
+    listSharedFilesQueryKey(),
+    listTrashedFilesQueryKey(),
+  ]) {
+    queryClient.setQueriesData({ queryKey }, (old) =>
+      patchFileItemsInRaw(old, fileId)
+    )
+  }
+}
+
 export interface UploadFileInput {
   file: File
   ownerType: string
   ownerId: string | null
   visibility: VisibilityKey
+  signal?: AbortSignal
   onStageChange?: (stage: "requesting" | "uploading" | "finalizing") => void
   onProgress?: (percent: number) => void
 }
@@ -183,6 +191,7 @@ export function useUploadFilePipelineMutation() {
         file: input.file,
         contentType,
         headers,
+        signal: input.signal,
         onProgress: input.onProgress,
       })
 
@@ -204,11 +213,11 @@ export function useFilesVisibilityMutation() {
   const queryClient = useQueryClient()
   return useChangeFileVisibility({
     mutation: {
-      onSuccess: (_data, variables) => {
+      onSuccess: (data, variables) => {
+        const key = getFileMetadataQueryKey({ path: variables.path })
+        queryClient.setQueryData(key, data)
         invalidateFileLists(queryClient)
-        void queryClient.invalidateQueries({
-          queryKey: getFileMetadataQueryKey({ path: variables.path }),
-        })
+        void queryClient.invalidateQueries({ queryKey: key })
       },
     },
   })
@@ -218,7 +227,8 @@ export function useFilesDeleteMutation() {
   const queryClient = useQueryClient()
   return useDeleteFile({
     mutation: {
-      onSuccess: () => {
+      onSuccess: (_data, variables) => {
+        removeFileFromPagedCaches(queryClient, variables.path.id)
         invalidateFileLists(queryClient)
       },
     },
@@ -229,7 +239,8 @@ export function useFilesRestoreMutation() {
   const queryClient = useQueryClient()
   return useRestoreFile({
     mutation: {
-      onSuccess: () => {
+      onSuccess: (_data, variables) => {
+        removeFileFromPagedCaches(queryClient, variables.path.id)
         invalidateFileLists(queryClient)
       },
     },

@@ -50,6 +50,19 @@ function restoreScrollAnchor(
   }
 }
 
+function shouldTriggerTopPrefetch(options: {
+  armed: boolean
+  hasTarget: boolean
+  prevTop: number | null
+  currentTop: number
+}): boolean {
+  const { armed, hasTarget, prevTop, currentTop } = options
+  if (!armed || hasTarget || currentTop > TOP_PREFETCH_THRESHOLD_PX) {
+    return false
+  }
+  return prevTop === null || currentTop < prevTop
+}
+
 export interface UseChatInfiniteHistoryOptions {
   channelId: string
   firstMessageId: string | undefined
@@ -88,12 +101,7 @@ export function useChatInfiniteHistory(options: UseChatInfiniteHistoryOptions) {
 
   const triggerLoadOlder = React.useCallback(() => {
     const viewport = viewportRef.current
-    if (
-      !viewport ||
-      !hasMoreMessages ||
-      isLoadingOlder ||
-      isLoadingMessages
-    ) {
+    if (!viewport || !hasMoreMessages || isLoadingOlder || isLoadingMessages) {
       return
     }
     pendingAnchorRef.current = captureTopVisibleAnchor(viewport)
@@ -104,7 +112,6 @@ export function useChatInfiniteHistory(options: UseChatInfiniteHistoryOptions) {
     const viewport = viewportRef.current
     const prevFirstId = prevFirstIdRef.current
     prevFirstIdRef.current = firstMessageId
-
     if (
       !viewport ||
       prevChannelIdRef.current !== channelId ||
@@ -114,7 +121,6 @@ export function useChatInfiniteHistory(options: UseChatInfiniteHistoryOptions) {
     ) {
       return
     }
-
     const anchor = pendingAnchorRef.current
     pendingAnchorRef.current = null
     if (anchor) {
@@ -122,6 +128,14 @@ export function useChatInfiniteHistory(options: UseChatInfiniteHistoryOptions) {
       lastScrollTopRef.current = viewport.scrollTop
     }
   }, [channelId, firstMessageId])
+
+  const prevIsLoadingOlderRef = React.useRef(isLoadingOlder)
+  React.useEffect(() => {
+    if (prevIsLoadingOlderRef.current && !isLoadingOlder) {
+      pendingAnchorRef.current = null
+    }
+    prevIsLoadingOlderRef.current = isLoadingOlder
+  }, [isLoadingOlder])
 
   const handleViewportScroll = React.useCallback(() => {
     const viewport = viewportRef.current
@@ -131,24 +145,17 @@ export function useChatInfiniteHistory(options: UseChatInfiniteHistoryOptions) {
     const currentTop = viewport.scrollTop
     const prevTop = lastScrollTopRef.current
     lastScrollTopRef.current = currentTop
-
     if (isLoadingOlder) {
       pendingAnchorRef.current = captureTopVisibleAnchor(viewport)
       return
     }
-
-    if (currentTop > TOP_PREFETCH_THRESHOLD_PX) {
-      armedRef.current = true
-      return
-    }
-
-    const isScrollingUp = prevTop === null || currentTop < prevTop
     if (
-      armedRef.current &&
-      !hasTarget &&
-      isScrollingUp &&
-      currentTop <= TOP_PREFETCH_THRESHOLD_PX
+      currentTop > TOP_PREFETCH_THRESHOLD_PX ||
+      (prevTop !== null && currentTop < prevTop)
     ) {
+      armedRef.current = true
+    }
+    if (shouldTriggerTopPrefetch({ armed: armedRef.current, hasTarget, prevTop, currentTop })) {
       triggerLoadOlder()
     }
   }, [hasTarget, isLoadingOlder, triggerLoadOlder])
@@ -156,11 +163,7 @@ export function useChatInfiniteHistory(options: UseChatInfiniteHistoryOptions) {
   const handleUserScrollIntent = React.useCallback(() => {
     armedRef.current = true
     const viewport = viewportRef.current
-    if (
-      viewport &&
-      !hasTarget &&
-      viewport.scrollTop <= TOP_PREFETCH_THRESHOLD_PX
-    ) {
+    if (viewport && !hasTarget && viewport.scrollTop <= TOP_PREFETCH_THRESHOLD_PX) {
       triggerLoadOlder()
     }
   }, [hasTarget, triggerLoadOlder])

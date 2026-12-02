@@ -3,10 +3,10 @@ import type { SendMessageAttachmentInput } from "@/api/generated/types/SendMessa
 import { ChatComposer } from "@/components/chat/chat-composer"
 import { ChatMessagesViewport } from "@/components/chat/chat-messages-viewport"
 import { ChatThreadHeader } from "@/components/chat/chat-thread-header"
+import { useThreadLocalUiState } from "@/components/chat/chat-thread-local-state"
 import { ChatThreadOverlays } from "@/components/chat/chat-thread-overlays"
 import { Separator } from "@/components/ui/separator"
-import { toPreviewableFileAsset } from "@/hooks/use-chat-attachments"
-import { useFilesDownloadMutation } from "@/hooks/use-files-queries"
+import { useDownloadChatAttachmentMutation } from "@/hooks/use-chat-attachments"
 import { useIsMobile } from "@/hooks/use-mobile"
 import {
   buildSeenCountMap,
@@ -14,11 +14,9 @@ import {
 } from "@/lib/chat/chat-thread-grouping"
 import type {
   ChatUserSummary,
-  NormalizedChatAttachment,
   NormalizedChatMessage,
   ResolvedChatConversation,
 } from "@/lib/chat/chat-types"
-import type { NormalizedFileAsset } from "@/lib/files/file-api-parsers"
 
 export interface ChatThreadViewProps {
   conversation: ResolvedChatConversation
@@ -27,86 +25,46 @@ export interface ChatThreadViewProps {
   replyParentsById: Map<string, NormalizedChatMessage>
   currentUserId: string
   highlightedMessageId?: string
+  urlJumpNonce?: number
   typingLabel: string | null
   hasMoreMessages: boolean
   isLoadingOlder: boolean
+  olderLoadError?: boolean
   isLoadingMessages?: boolean
+  isMessagesError?: boolean
   isSending?: boolean
+  isEditingMessage?: boolean
+  isDeletingMessage?: boolean
+  isRestoring?: boolean
+  isPinning?: boolean
   showBackButton?: boolean
   mentionableUsers: ChatUserSummary[]
   getUserSummary: (userId: string) => ChatUserSummary
   onBack?: () => void
+  onRetryMessages?: () => void
+  onClearUrlMessageId?: () => void
   onLoadOlder: (targetMessageId?: string) => void
   onTyping: () => void
   onSendMessage: (payload: {
     body: string | null
     parentMessageId: string | null
     attachments: SendMessageAttachmentInput[] | null
-  }) => void
+  }) => Promise<boolean> | boolean | void
   onToggleReaction: (
     messageId: string,
     emoji: string,
     alreadyReacted: boolean
   ) => void
-  onEditMessage: (messageId: string, body: string) => void
-  onDeleteMessage: (messageId: string) => void
+  onEditMessage: (
+    messageId: string,
+    body: string
+  ) => Promise<boolean> | boolean | void
+  onDeleteMessage: (messageId: string) => Promise<boolean> | boolean | void
   onTogglePin: (message: NormalizedChatMessage) => void
   onOpenPinned: () => void
   onOpenSearch: () => void
   onOpenDetails: () => void
   onRestoreChannel?: () => void
-}
-
-function useThreadLocalUiState(
-  channelId: string,
-  messagesById: Map<string, NormalizedChatMessage>,
-  replyParentsById: Map<string, NormalizedChatMessage>
-) {
-  const [previewFile, setPreviewFile] =
-    React.useState<NormalizedFileAsset | null>(null)
-  const [replyingTo, setReplyingTo] =
-    React.useState<NormalizedChatMessage | null>(null)
-  const [mobileMenuMessage, setMobileMenuMessage] =
-    React.useState<NormalizedChatMessage | null>(null)
-  const [editingMessageId, setEditingMessageId] = React.useState<string | null>(
-    null
-  )
-
-  const handleStartReply = React.useCallback(
-    (msg: NormalizedChatMessage) => {
-      setReplyingTo(
-        msg.parentMessageId
-          ? (replyParentsById.get(msg.parentMessageId) ??
-              messagesById.get(msg.parentMessageId) ??
-              msg)
-          : msg
-      )
-    },
-    [messagesById, replyParentsById]
-  )
-
-  const handlePreviewAttachment = React.useCallback(
-    (att: NormalizedChatAttachment) =>
-      setPreviewFile(toPreviewableFileAsset(att, channelId)),
-    [channelId]
-  )
-
-  const liveMobileMessage = mobileMenuMessage
-    ? (messagesById.get(mobileMenuMessage.id) ?? mobileMenuMessage)
-    : null
-
-  return {
-    previewFile,
-    setPreviewFile,
-    replyingTo,
-    setReplyingTo,
-    setMobileMenuMessage,
-    liveMobileMessage,
-    editingMessageId,
-    setEditingMessageId,
-    handleStartReply,
-    handlePreviewAttachment,
-  }
 }
 
 function resolveReplyParentId(
@@ -150,45 +108,49 @@ function ThreadComposerSection({
       }
       onCancelReply={onClearReply}
       onTyping={props.onTyping}
-      onSendMessage={({ body, attachments }) => {
-        props.onSendMessage({
+      onSendMessage={async ({ body, attachments }) => {
+        const ok = await props.onSendMessage({
           body,
           parentMessageId: resolveReplyParentId(replyingTo),
           attachments,
         })
-        onClearReply()
+        if (ok !== false) {
+          onClearReply()
+        }
+        return ok !== false
       }}
     />
   )
 }
 
 export function ChatThreadView(props: ChatThreadViewProps) {
-  const {
-    conversation,
-    currentUserId,
-    messagesById,
-    replyParentsById,
-    getUserSummary,
-  } = props
+  const { conversation, currentUserId, messagesById, replyParentsById } = props
   const isMobile = useIsMobile()
-  const fileDownloadMutation = useFilesDownloadMutation()
+  const attachmentDownloadMutation = useDownloadChatAttachmentMutation()
   const jump = useJumpToMessageState({
     urlMessageId: props.highlightedMessageId,
+    urlJumpNonce: props.urlJumpNonce,
     messagesById,
     hasMoreMessages: props.hasMoreMessages,
     isLoadingOlder: props.isLoadingOlder,
     isLoadingMessages: props.isLoadingMessages ?? false,
+    onClearUrlMessageId: props.onClearUrlMessageId,
   })
-  const ui = useThreadLocalUiState(
-    conversation.id,
-    messagesById,
-    replyParentsById
-  )
-
+  const ui = useThreadLocalUiState(conversation.id, messagesById, replyParentsById)
   const seenCountByMessageId = React.useMemo(
     () => buildSeenCountMap(conversation.raw.members, currentUserId),
     [conversation.raw.members, currentUserId]
   )
+  const handleConfirmDelete = async (id: string) => {
+    if ((await props.onDeleteMessage(id)) !== false) {
+      ui.setPendingDeleteId(null)
+    }
+  }
+  const handleDownloadPreview = () => {
+    if (ui.previewAttachment && !attachmentDownloadMutation.isPending) {
+      attachmentDownloadMutation.mutate(ui.previewAttachment)
+    }
+  }
 
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col bg-background">
@@ -196,13 +158,13 @@ export function ChatThreadView(props: ChatThreadViewProps) {
         conversation={conversation}
         typingLabel={props.typingLabel}
         showBackButton={props.showBackButton ?? false}
+        isRestoring={props.isRestoring}
         onBack={props.onBack}
         onOpenPinned={props.onOpenPinned}
         onOpenSearch={props.onOpenSearch}
         onOpenDetails={props.onOpenDetails}
         onRestoreChannel={props.onRestoreChannel}
       />
-
       <div className="min-h-0 flex-1">
         <ChatMessagesViewport
           conversation={conversation}
@@ -216,49 +178,48 @@ export function ChatThreadView(props: ChatThreadViewProps) {
           editingMessageId={ui.editingMessageId}
           hasMoreMessages={props.hasMoreMessages}
           isLoadingOlder={props.isLoadingOlder}
+          olderLoadError={props.olderLoadError}
           isLoadingMessages={props.isLoadingMessages ?? false}
+          isError={props.isMessagesError}
+          isPinning={props.isPinning}
+          isEditingMessage={props.isEditingMessage}
           seenCountByMessageId={seenCountByMessageId}
-          getUserSummary={getUserSummary}
+          getUserSummary={props.getUserSummary}
+          onRetry={props.onRetryMessages}
           onLoadOlder={props.onLoadOlder}
           onToggleReaction={props.onToggleReaction}
           onReplyMessage={ui.handleStartReply}
           onJumpToMessage={jump.jumpToMessage}
           onOpenMobileMenu={ui.setMobileMenuMessage}
+          onStartEdit={(msg) => ui.setEditingMessageId(msg.id)}
           onCancelExternalEdit={() => ui.setEditingMessageId(null)}
           onEditMessage={props.onEditMessage}
-          onDeleteMessage={props.onDeleteMessage}
+          onDeleteMessage={(id) => ui.setPendingDeleteId(id)}
           onTogglePin={props.onTogglePin}
-          onPreviewAttachment={ui.handlePreviewAttachment}
+          onPreviewAttachment={ui.setPreviewAttachment}
         />
       </div>
-
-      {props.typingLabel && (
-        <div className="animate-pulse px-4 py-1 text-xs font-medium text-muted-foreground">
-          {props.typingLabel}
-        </div>
-      )}
-
       <Separator />
-
-      <ThreadComposerSection
-        props={props}
-        replyingTo={ui.replyingTo}
-        onClearReply={() => ui.setReplyingTo(null)}
-      />
-
+      <ThreadComposerSection props={props} replyingTo={ui.replyingTo} onClearReply={() => ui.setReplyingTo(null)} />
       <ChatThreadOverlays
         conversation={conversation}
         currentUserId={currentUserId}
         liveMobileMessage={ui.liveMobileMessage}
         previewFile={ui.previewFile}
+        pendingDeleteId={ui.pendingDeleteId}
+        isPinning={props.isPinning}
+        isDeletingMessage={props.isDeletingMessage}
+        isDownloadingPreview={attachmentDownloadMutation.isPending}
         onCloseMobileMenu={() => ui.setMobileMenuMessage(null)}
-        onClosePreview={() => ui.setPreviewFile(null)}
+        onClosePreview={() => ui.setPreviewAttachment(null)}
+        onCloseDeleteConfirm={() => ui.setPendingDeleteId(null)}
         onToggleReaction={props.onToggleReaction}
         onReply={ui.handleStartReply}
         onTogglePin={props.onTogglePin}
         onStartEdit={(msg) => ui.setEditingMessageId(msg.id)}
-        onDelete={props.onDeleteMessage}
-        onDownloadFile={(file) => fileDownloadMutation.mutate(file)}
+        onRequestDelete={(id) => ui.setPendingDeleteId(id)}
+        onConfirmDelete={handleConfirmDelete}
+        onDownloadFile={handleDownloadPreview}
       />
     </div>
   )

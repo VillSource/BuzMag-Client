@@ -36,6 +36,61 @@ function detectTouchAxis(
   return "none"
 }
 
+function processTouchMoveSession(options: {
+  session: GestureSession
+  dx: number
+  dy: number
+  clearTimer: () => void
+  onSwipeStart: () => void
+  onSwipeDelta: (clamped: number) => void
+}) {
+  const { session, dx, dy, clearTimer, onSwipeStart, onSwipeDelta } = options
+  if (Math.abs(dx) > MOVE_CANCEL_PX || Math.abs(dy) > MOVE_CANCEL_PX) {
+    clearTimer()
+  }
+  if (session.longPressed) {
+    return
+  }
+  if (session.axis === "none") {
+    session.axis = detectTouchAxis(dx, dy)
+    if (session.axis === "horizontal") {
+      onSwipeStart()
+    }
+  }
+  if (session.axis === "horizontal") {
+    onSwipeDelta(clampSwipeDelta(dx))
+  }
+}
+
+function useLongPressTimer(enabled: boolean, onReset: () => void) {
+  const timerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  const clearTimer = React.useCallback(() => {
+    if (timerRef.current !== null) {
+      clearTimeout(timerRef.current)
+      timerRef.current = null
+    }
+  }, [])
+
+  const scheduleTimer = React.useCallback(
+    (callback: () => void, delayMs: number) => {
+      clearTimer()
+      timerRef.current = setTimeout(callback, delayMs)
+    },
+    [clearTimer]
+  )
+
+  React.useEffect(() => {
+    if (!enabled) {
+      clearTimer()
+      onReset()
+    }
+    return clearTimer
+  }, [clearTimer, enabled, onReset])
+
+  return { clearTimer, scheduleTimer }
+}
+
 export interface UseMobileMessageGesturesOptions {
   enabled: boolean
   onLongPress: () => void
@@ -49,42 +104,35 @@ export function useMobileMessageGestures({
 }: UseMobileMessageGesturesOptions) {
   const [swipeOffsetX, setSwipeOffsetX] = React.useState(0)
   const [isSwiping, setIsSwiping] = React.useState(false)
-  const timerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null)
   const sessionRef = React.useRef<GestureSession | null>(null)
   const offsetRef = React.useRef(0)
+  const suppressClickUntilRef = React.useRef(0)
 
-  const clearTimer = React.useCallback(() => {
-    if (timerRef.current !== null) {
-      clearTimeout(timerRef.current)
-      timerRef.current = null
-    }
+  const resetSession = React.useCallback(() => {
+    sessionRef.current = null
+    offsetRef.current = 0
   }, [])
 
-  React.useEffect(() => clearTimer, [clearTimer])
+  const { clearTimer, scheduleTimer } = useLongPressTimer(enabled, resetSession)
 
   const handleTouchStart = React.useCallback(
     (event: React.TouchEvent) => {
       if (!enabled || event.touches.length !== 1) {
         return
       }
-      const touch = event.touches[0]
-      sessionRef.current = {
-        startX: touch.clientX,
-        startY: touch.clientY,
-        axis: "none",
-        longPressed: false,
-      }
+      const { clientX, clientY } = event.touches[0]
+      sessionRef.current = { startX: clientX, startY: clientY, axis: "none", longPressed: false }
       offsetRef.current = 0
-      clearTimer()
-      timerRef.current = setTimeout(() => {
+      scheduleTimer(() => {
         if (sessionRef.current?.axis === "none") {
           sessionRef.current.longPressed = true
+          suppressClickUntilRef.current = Date.now() + 500
           navigator.vibrate?.(15)
           onLongPress()
         }
       }, LONG_PRESS_MS)
     },
-    [clearTimer, enabled, onLongPress]
+    [enabled, onLongPress, scheduleTimer]
   )
 
   const handleTouchMove = React.useCallback(
@@ -93,25 +141,17 @@ export function useMobileMessageGestures({
       if (!enabled || !session || event.touches.length !== 1) {
         return
       }
-      const dx = event.touches[0].clientX - session.startX
-      const dy = event.touches[0].clientY - session.startY
-      if (Math.abs(dx) > MOVE_CANCEL_PX || Math.abs(dy) > MOVE_CANCEL_PX) {
-        clearTimer()
-      }
-      if (session.longPressed) {
-        return
-      }
-      if (session.axis === "none") {
-        session.axis = detectTouchAxis(dx, dy)
-        if (session.axis === "horizontal") {
-          setIsSwiping(true)
-        }
-      }
-      if (session.axis === "horizontal") {
-        const clamped = clampSwipeDelta(dx)
-        offsetRef.current = clamped
-        setSwipeOffsetX(clamped)
-      }
+      processTouchMoveSession({
+        session,
+        dx: event.touches[0].clientX - session.startX,
+        dy: event.touches[0].clientY - session.startY,
+        clearTimer,
+        onSwipeStart: () => setIsSwiping(true),
+        onSwipeDelta: (clamped) => {
+          offsetRef.current = clamped
+          setSwipeOffsetX(clamped)
+        },
+      })
     },
     [clearTimer, enabled]
   )
@@ -119,30 +159,41 @@ export function useMobileMessageGestures({
   const finishGesture = React.useCallback(
     (allowTrigger: boolean) => {
       clearTimer()
-      const wasHorizontal = sessionRef.current?.axis === "horizontal"
-      const reachedThreshold = Math.abs(offsetRef.current) >= SWIPE_TRIGGER_PX
-      sessionRef.current = null
-      offsetRef.current = 0
+      const session = sessionRef.current
+      const reached = Math.abs(offsetRef.current) >= SWIPE_TRIGGER_PX
+      resetSession()
       setIsSwiping(false)
       setSwipeOffsetX(0)
-      if (allowTrigger && wasHorizontal && reachedThreshold) {
+      if (session?.axis === "horizontal" || session?.longPressed) {
+        suppressClickUntilRef.current = Date.now() + 400
+      }
+      if (allowTrigger && session?.axis === "horizontal" && reached) {
         navigator.vibrate?.(12)
         onSwipeReply()
       }
     },
-    [clearTimer, onSwipeReply]
+    [clearTimer, onSwipeReply, resetSession]
   )
 
+  const handleClickCapture = React.useCallback((e: React.MouseEvent) => {
+    if (Date.now() < suppressClickUntilRef.current) {
+      e.preventDefault()
+      e.stopPropagation()
+    }
+  }, [])
+
+  const effectiveOffset = enabled ? swipeOffsetX : 0
   return {
-    swipeOffsetX,
-    isSwiping,
-    isReplyReady: Math.abs(swipeOffsetX) >= SWIPE_TRIGGER_PX,
+    swipeOffsetX: effectiveOffset,
+    isSwiping: enabled && isSwiping,
+    isReplyReady: Math.abs(effectiveOffset) >= SWIPE_TRIGGER_PX,
     touchHandlers: enabled
       ? {
           onTouchStart: handleTouchStart,
           onTouchMove: handleTouchMove,
           onTouchEnd: () => finishGesture(true),
           onTouchCancel: () => finishGesture(false),
+          onClickCapture: handleClickCapture,
           onContextMenu: (e: React.MouseEvent) => e.preventDefault(),
         }
       : undefined,

@@ -139,33 +139,38 @@ function LazyBannerThumbnail({
     useElementVisibility<HTMLDivElement>()
   const thumb = useFileThumbnail({ file, isVisible, hasBeenVisible, isTrashView })
 
-  if (thumb.hasError) {
-    return null
-  }
-
   return (
     <div
       ref={ref}
       className={cn(
-        "relative overflow-hidden rounded-xl border bg-muted/40",
-        !thumb.imageLoaded && "h-44",
+        "relative flex h-44 items-center justify-center overflow-hidden rounded-xl border bg-muted/40",
         className
       )}
     >
-      {!thumb.imageLoaded && (
-        <Skeleton className="absolute inset-0 size-full rounded-none" />
-      )}
-      {thumb.src && (
-        <ThumbnailImg
-          src={thumb.src}
-          alt={file.originalFileName}
-          onLoad={thumb.handleImageLoad}
-          onError={thumb.handleImageError}
-          className={cn(
-            "max-h-48 w-full object-contain transition-opacity duration-200",
-            thumb.imageLoaded ? "opacity-100" : "opacity-0"
-          )}
+      {thumb.hasError ? (
+        <FileTypeIcon
+          fileName={file.originalFileName}
+          category={file.category}
+          size="lg"
         />
+      ) : (
+        <>
+          {!thumb.imageLoaded && (
+            <Skeleton className="absolute inset-0 size-full rounded-none" />
+          )}
+          {thumb.src && (
+            <ThumbnailImg
+              src={thumb.src}
+              alt={file.originalFileName}
+              onLoad={thumb.handleImageLoad}
+              onError={thumb.handleImageError}
+              className={cn(
+                "h-full w-full object-contain transition-opacity duration-200",
+                thumb.imageLoaded ? "opacity-100" : "opacity-0"
+              )}
+            />
+          )}
+        </>
       )}
     </div>
   )

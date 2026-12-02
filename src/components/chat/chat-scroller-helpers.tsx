@@ -1,5 +1,11 @@
 import * as React from "react"
-import { HistoryIcon, MessageSquareIcon } from "lucide-react"
+import {
+  AlertCircleIcon,
+  HistoryIcon,
+  MessageSquareIcon,
+  RefreshCwIcon,
+} from "lucide-react"
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import {
   Empty,
@@ -60,6 +66,30 @@ export function EmptyChannelMessagesState({ title }: { title: string }) {
   )
 }
 
+export function ChatMessagesErrorState({ onRetry }: { onRetry?: () => void }) {
+  return (
+    <div className="flex h-full items-center justify-center p-6">
+      <div className="w-full max-w-md">
+        <Alert variant="destructive">
+          <AlertCircleIcon className="size-4" />
+          <AlertTitle>Unable to load messages</AlertTitle>
+          <AlertDescription className="mt-2 flex flex-col gap-3">
+            <span>Could not fetch conversation history right now.</span>
+            {onRetry && (
+              <div>
+                <Button size="sm" variant="outline" onClick={onRetry}>
+                  <RefreshCwIcon className="size-3.5" />
+                  Retry
+                </Button>
+              </div>
+            )}
+          </AlertDescription>
+        </Alert>
+      </div>
+    </div>
+  )
+}
+
 export function OlderMessagesTopSentinel({
   hasMore,
   isLoadingOlder,
@@ -102,7 +132,7 @@ export function JumpingToMessageBanner({ visible }: { visible: boolean }) {
     <div className="pointer-events-none absolute inset-x-0 top-3 z-20 flex justify-center">
       <div className="inline-flex items-center gap-2 rounded-full border border-border bg-background/95 px-3 py-1.5 text-xs font-medium text-foreground shadow-sm backdrop-blur-xs">
         <Spinner className="size-3.5 text-primary" />
-        <span>Loading replied message...</span>
+        <span>Loading message...</span>
       </div>
     </div>
   )
@@ -110,11 +140,15 @@ export function JumpingToMessageBanner({ visible }: { visible: boolean }) {
 
 export function AutoScrollAndTargetTracker({
   latestMessageId,
+  latestMessageAuthorId,
+  currentUserId,
   targetMessageId,
   targetNonce = 0,
   isTargetPresent,
 }: {
   latestMessageId: string | undefined
+  latestMessageAuthorId?: string
+  currentUserId?: string
   targetMessageId: string | undefined
   targetNonce?: number
   isTargetPresent: boolean
@@ -166,10 +200,18 @@ export function AutoScrollAndTargetTracker({
   React.useEffect(() => {
     const isInitialMount = prevLatestRef.current === latestMessageId
     prevLatestRef.current = latestMessageId
-    if (!isInitialMount && latestMessageId && !targetMessageId) {
+    const isOwnMessage =
+      Boolean(currentUserId) && latestMessageAuthorId === currentUserId
+    if (!isInitialMount && latestMessageId && isOwnMessage && !targetMessageId) {
       scrollToEnd({ behavior: "smooth" })
     }
-  }, [latestMessageId, scrollToEnd, targetMessageId])
+  }, [
+    currentUserId,
+    latestMessageAuthorId,
+    latestMessageId,
+    scrollToEnd,
+    targetMessageId,
+  ])
 
   return null
 }

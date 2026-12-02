@@ -26,10 +26,17 @@ import {
   QUICK_REACTION_EMOJIS,
 } from "@/lib/chat/chat-types"
 
-function QuickEmojiPopover({ onPick }: { onPick: (emoji: string) => void }) {
-  const [open, setOpen] = React.useState(false)
+function QuickEmojiPopover({
+  open,
+  onOpenChange,
+  onPick,
+}: {
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  onPick: (emoji: string) => void
+}) {
   return (
-    <Popover open={open} onOpenChange={setOpen}>
+    <Popover open={open} onOpenChange={onOpenChange}>
       <PopoverTrigger
         render={
           <Button variant="ghost" size="icon-xs" aria-label="Add reaction" />
@@ -43,11 +50,12 @@ function QuickEmojiPopover({ onPick }: { onPick: (emoji: string) => void }) {
             <button
               key={emoji}
               type="button"
+              aria-label={`React with ${emoji}`}
               onClick={() => {
                 onPick(emoji)
-                setOpen(false)
+                onOpenChange(false)
               }}
-              className="rounded-md px-1.5 py-1 text-base transition-transform hover:scale-110 hover:bg-accent"
+              className="rounded-md px-1.5 py-1 text-base transition-transform hover:scale-110 hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               {emoji}
             </button>
@@ -63,6 +71,7 @@ export interface ChatMessageActionsProps {
   isMe: boolean
   canModerate: boolean
   allowReply?: boolean
+  isPinning?: boolean
   onReact: (emoji: string) => void
   onReply?: () => void
   onEdit: () => void
@@ -70,23 +79,90 @@ export interface ChatMessageActionsProps {
   onTogglePin: () => void
 }
 
+function MessageActionsDropdown({
+  message,
+  isMe,
+  canDelete,
+  isPinning,
+  open,
+  onOpenChange,
+  onTogglePin,
+  onEdit,
+  onDelete,
+}: {
+  message: NormalizedChatMessage
+  isMe: boolean
+  canDelete: boolean
+  isPinning: boolean
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  onTogglePin: () => void
+  onEdit: () => void
+  onDelete: () => void
+}) {
+  return (
+    <DropdownMenu open={open} onOpenChange={onOpenChange}>
+      <DropdownMenuTrigger
+        render={
+          <Button variant="ghost" size="icon-xs" aria-label="Message actions" />
+        }
+      >
+        <MoreHorizontalIcon className="size-3.5" />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align={isMe ? "end" : "start"}>
+        <DropdownMenuItem disabled={isPinning} onClick={onTogglePin}>
+          {message.isPinned ? <PinOffIcon /> : <PinIcon />}
+          <span>{message.isPinned ? "Unpin message" : "Pin message"}</span>
+        </DropdownMenuItem>
+        {isMe && (
+          <DropdownMenuItem onClick={onEdit}>
+            <PencilIcon />
+            <span>Edit message</span>
+          </DropdownMenuItem>
+        )}
+        {canDelete && (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem variant="destructive" onClick={onDelete}>
+              <Trash2Icon />
+              <span>Delete message</span>
+            </DropdownMenuItem>
+          </>
+        )}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
+}
+
 export function ChatMessageActions({
   message,
   isMe,
   canModerate,
   allowReply = true,
+  isPinning = false,
   onReact,
   onReply,
   onEdit,
   onDelete,
   onTogglePin,
 }: ChatMessageActionsProps) {
-  const canDelete = isMe || canModerate
+  const [emojiOpen, setEmojiOpen] = React.useState(false)
+  const [menuOpen, setMenuOpen] = React.useState(false)
+  const keepVisible = emojiOpen || menuOpen
 
   return (
-    <div className="hidden shrink-0 items-center gap-0.5 rounded-lg border bg-background/95 p-0.5 opacity-0 shadow-xs transition-opacity group-focus-within/message:opacity-100 group-hover/message:opacity-100 md:flex">
-      <QuickEmojiPopover onPick={onReact} />
-
+    <div
+      className={`hidden shrink-0 items-center gap-0.5 rounded-lg border bg-background/95 p-0.5 shadow-xs transition-opacity md:flex ${
+        keepVisible
+          ? "opacity-100"
+          : "opacity-0 group-focus-within/message:opacity-100 group-hover/message:opacity-100"
+      }`}
+    >
+      <QuickEmojiPopover
+        open={emojiOpen}
+        onOpenChange={setEmojiOpen}
+        onPick={onReact}
+      />
       {allowReply && onReply && (
         <Button
           variant="ghost"
@@ -97,43 +173,17 @@ export function ChatMessageActions({
           <MessageSquareReplyIcon className="size-3.5" />
         </Button>
       )}
-
-      <DropdownMenu>
-        <DropdownMenuTrigger
-          render={
-            <Button
-              variant="ghost"
-              size="icon-xs"
-              aria-label="Message actions"
-            />
-          }
-        >
-          <MoreHorizontalIcon className="size-3.5" />
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align={isMe ? "end" : "start"}>
-          <DropdownMenuItem onClick={onTogglePin}>
-            {message.isPinned ? <PinOffIcon /> : <PinIcon />}
-            <span>{message.isPinned ? "Unpin message" : "Pin message"}</span>
-          </DropdownMenuItem>
-
-          {isMe && (
-            <DropdownMenuItem onClick={onEdit}>
-              <PencilIcon />
-              <span>Edit message</span>
-            </DropdownMenuItem>
-          )}
-
-          {canDelete && (
-            <>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem variant="destructive" onClick={onDelete}>
-                <Trash2Icon />
-                <span>Delete message</span>
-              </DropdownMenuItem>
-            </>
-          )}
-        </DropdownMenuContent>
-      </DropdownMenu>
+      <MessageActionsDropdown
+        message={message}
+        isMe={isMe}
+        canDelete={isMe || canModerate}
+        isPinning={isPinning}
+        open={menuOpen}
+        onOpenChange={setMenuOpen}
+        onTogglePin={onTogglePin}
+        onEdit={onEdit}
+        onDelete={onDelete}
+      />
     </div>
   )
 }

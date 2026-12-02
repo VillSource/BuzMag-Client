@@ -1,3 +1,4 @@
+import * as React from "react"
 import { ChatPresenceAvatar } from "@/components/chat/chat-presence-avatar"
 import { resolveMentionHandle } from "@/lib/chat/chat-mentions"
 import type { ChatUserSummary } from "@/lib/chat/chat-types"
@@ -17,6 +18,14 @@ export function ChatMentionSuggestionsMenu({
   onHoverIndex: (index: number) => void
   onSelectUser: (user: ChatUserSummary) => void
 }) {
+  const activeOptionRef = React.useRef<HTMLButtonElement | null>(null)
+
+  React.useEffect(() => {
+    if (open && selectedIndex >= 0) {
+      activeOptionRef.current?.scrollIntoView({ block: "nearest" })
+    }
+  }, [open, selectedIndex])
+
   if (!open) {
     return null
   }
@@ -42,6 +51,7 @@ export function ChatMentionSuggestionsMenu({
             return (
               <button
                 key={user.id}
+                ref={isSelected ? activeOptionRef : undefined}
                 type="button"
                 role="option"
                 aria-selected={isSelected}

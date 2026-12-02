@@ -1,27 +1,25 @@
 import * as React from "react"
-import { HashIcon, LockIcon, MessageSquareIcon } from "lucide-react"
+import {
+  AlertCircleIcon,
+  MessageSquareIcon,
+  RefreshCwIcon,
+} from "lucide-react"
 import {
   ChatConversationListHeader,
   type ChatFilterTab,
 } from "@/components/chat/chat-conversation-list-header"
-import { ChatPresenceAvatar } from "@/components/chat/chat-presence-avatar"
-import { Badge } from "@/components/ui/badge"
+import { ConversationRow } from "@/components/chat/chat-conversation-row"
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
+import { Button } from "@/components/ui/button"
 import {
   Empty,
+  EmptyContent,
   EmptyDescription,
   EmptyHeader,
   EmptyMedia,
   EmptyTitle,
 } from "@/components/ui/empty"
-import {
-  Item,
-  ItemActions,
-  ItemContent,
-  ItemDescription,
-  ItemGroup,
-  ItemMedia,
-  ItemTitle,
-} from "@/components/ui/item"
+import { ItemGroup } from "@/components/ui/item"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { Separator } from "@/components/ui/separator"
 import type { ResolvedChatConversation } from "@/lib/chat/chat-types"
@@ -30,6 +28,8 @@ export interface ChatConversationListProps {
   conversations: ResolvedChatConversation[]
   activeConversationId?: string
   typingChannelIds?: ReadonlySet<string>
+  isError?: boolean
+  onRetry?: () => void
   onSelectConversation: (conversationId: string) => void
   onOpenCreateChannel: () => void
   onOpenNewDm: () => void
@@ -60,80 +60,96 @@ function matchesFilter(
   )
 }
 
-function ConversationAvatarIcon({
-  conversation,
-}: {
-  conversation: ResolvedChatConversation
-}) {
-  if (conversation.kind === "direct") {
-    return <>{conversation.initials}</>
+function resolveEmptyCopy(hasSearch: boolean, filter: ChatFilterTab) {
+  if (hasSearch) {
+    return {
+      title: "No matching conversations",
+      description: "Try a different keyword or clear the filter.",
+    }
   }
-  return conversation.isPrivate ? (
-    <LockIcon className="size-3.5" />
-  ) : (
-    <HashIcon className="size-4" />
-  )
+  if (filter === "unread") {
+    return {
+      title: "All caught up",
+      description: "You have no unread messages right now.",
+    }
+  }
+  return {
+    title: "No conversations",
+    description:
+      "Create a channel, start a direct message, or browse public channels.",
+  }
 }
 
-function ConversationRow({
-  conversation,
-  isActive,
-  isTyping,
-  onSelect,
+function ConversationListBody({
+  props,
+  filteredConversations,
+  search,
+  filter,
+  onClearFilter,
 }: {
-  conversation: ResolvedChatConversation
-  isActive: boolean
-  isTyping: boolean
-  onSelect: (conversationId: string) => void
+  props: ChatConversationListProps
+  filteredConversations: ResolvedChatConversation[]
+  search: string
+  filter: ChatFilterTab
+  onClearFilter: () => void
 }) {
-  return (
-    <Item
-      variant={isActive ? "muted" : "default"}
-      size="sm"
-      render={
-        <button
-          type="button"
-          onClick={() => onSelect(conversation.id)}
-          className="text-left hover:bg-accent/60"
-        />
-      }
-    >
-      <ItemMedia>
-        <ChatPresenceAvatar
-          initials={conversation.initials}
-          online={conversation.online}
-        >
-          <ConversationAvatarIcon conversation={conversation} />
-        </ChatPresenceAvatar>
-      </ItemMedia>
+  if (props.isError && props.conversations.length === 0) {
+    return (
+      <div className="p-2">
+        <Alert variant="destructive">
+          <AlertCircleIcon className="size-4" />
+          <AlertTitle>Unable to load conversations</AlertTitle>
+          <AlertDescription className="mt-2 flex flex-col gap-2">
+            <span>Please check your connection and try again.</span>
+            {props.onRetry && (
+              <div>
+                <Button size="xs" variant="outline" onClick={props.onRetry}>
+                  <RefreshCwIcon className="size-3.5" />
+                  Retry
+                </Button>
+              </div>
+            )}
+          </AlertDescription>
+        </Alert>
+      </div>
+    )
+  }
 
-      <ItemContent>
-        <ItemTitle className="w-full justify-between">
-          <span className="truncate">{conversation.title}</span>
-          {conversation.isArchived && (
-            <Badge variant="outline" className="text-[10px]">
-              Archived
-            </Badge>
-          )}
-        </ItemTitle>
-        <ItemDescription
-          className={
-            isTyping ? "line-clamp-1 font-medium text-primary" : "line-clamp-1"
-          }
-        >
-          {isTyping ? "Typing..." : conversation.lastMessagePreview}
-        </ItemDescription>
-      </ItemContent>
-
-      <ItemActions className="flex-col items-end gap-1 self-start">
-        <span className="text-[11px] whitespace-nowrap text-muted-foreground">
-          {conversation.lastMessageAt}
-        </span>
-        {conversation.unreadCount > 0 && (
-          <Badge variant="default">{conversation.unreadCount}</Badge>
+  if (filteredConversations.length === 0) {
+    const hasSearch = search.trim().length > 0
+    const copy = resolveEmptyCopy(hasSearch, filter)
+    return (
+      <Empty>
+        <EmptyHeader>
+          <EmptyMedia variant="icon">
+            <MessageSquareIcon />
+          </EmptyMedia>
+          <EmptyTitle>{copy.title}</EmptyTitle>
+          <EmptyDescription>{copy.description}</EmptyDescription>
+        </EmptyHeader>
+        {(hasSearch || filter !== "all") && (
+          <EmptyContent>
+            <Button size="xs" variant="outline" onClick={onClearFilter}>
+              Clear filter
+            </Button>
+          </EmptyContent>
         )}
-      </ItemActions>
-    </Item>
+      </Empty>
+    )
+  }
+
+  return (
+    <ItemGroup className="gap-1">
+      {filteredConversations.map((conv) => (
+        <ConversationRow
+          key={conv.id}
+          conversation={conv}
+          isActive={conv.id === props.activeConversationId}
+          isTyping={Boolean(props.typingChannelIds?.has(conv.id))}
+          onSelect={props.onSelectConversation}
+        />
+      ))}
+    </ItemGroup>
   )
 }
 
@@ -169,32 +185,16 @@ export function ChatConversationList(props: ChatConversationListProps) {
 
       <ScrollArea className="min-h-0 flex-1">
         <div className="p-2">
-          {filteredConversations.length === 0 ? (
-            <Empty>
-              <EmptyHeader>
-                <EmptyMedia variant="icon">
-                  <MessageSquareIcon />
-                </EmptyMedia>
-                <EmptyTitle>No conversations</EmptyTitle>
-                <EmptyDescription>
-                  Create a channel, start a direct message, or browse public
-                  channels.
-                </EmptyDescription>
-              </EmptyHeader>
-            </Empty>
-          ) : (
-            <ItemGroup className="gap-1">
-              {filteredConversations.map((conv) => (
-                <ConversationRow
-                  key={conv.id}
-                  conversation={conv}
-                  isActive={conv.id === props.activeConversationId}
-                  isTyping={Boolean(props.typingChannelIds?.has(conv.id))}
-                  onSelect={props.onSelectConversation}
-                />
-              ))}
-            </ItemGroup>
-          )}
+          <ConversationListBody
+            props={props}
+            filteredConversations={filteredConversations}
+            search={search}
+            filter={filter}
+            onClearFilter={() => {
+              setSearch("")
+              setFilter("all")
+            }}
+          />
         </div>
       </ScrollArea>
     </div>

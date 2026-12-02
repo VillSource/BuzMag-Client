@@ -53,6 +53,20 @@ export function formatChannelActivityTime(isoUtc: string | null): string {
   return format(date, "MMM d")
 }
 
+export function formatMessageDateTime(isoUtc: string): string {
+  const date = safeParseDate(isoUtc)
+  if (!date) {
+    return ""
+  }
+  if (isToday(date)) {
+    return format(date, "HH:mm")
+  }
+  if (isYesterday(date)) {
+    return `Yesterday ${format(date, "HH:mm")}`
+  }
+  return format(date, "MMM d, HH:mm")
+}
+
 export function formatMessageDateGroup(isoUtc: string): string {
   const date = safeParseDate(isoUtc)
   if (!date) {

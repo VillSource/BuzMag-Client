@@ -1,4 +1,5 @@
-import { DownloadIcon, EyeIcon } from "lucide-react"
+import * as React from "react"
+import { DownloadIcon, EyeIcon, RefreshCwIcon } from "lucide-react"
 import { FileTypeIcon } from "@/components/files/file-type-visual"
 import {
   Attachment,
@@ -10,6 +11,8 @@ import {
   AttachmentMedia,
   AttachmentTitle,
 } from "@/components/ui/attachment"
+import { Skeleton } from "@/components/ui/skeleton"
+import { Spinner } from "@/components/ui/spinner"
 import {
   useChatAttachmentInlineUrl,
   useDownloadChatAttachmentMutation,
@@ -24,45 +27,80 @@ import {
 
 function ImageAttachmentTile({
   attachment,
+  isDownloading,
   onPreview,
   onDownload,
 }: {
   attachment: NormalizedChatAttachment
+  isDownloading: boolean
   onPreview: (att: NormalizedChatAttachment) => void
   onDownload: (att: NormalizedChatAttachment) => void
 }) {
-  const { url } = useChatAttachmentInlineUrl(attachment, true)
+  const { url, isLoading } = useChatAttachmentInlineUrl(attachment, true)
+  const [loaded, setLoaded] = React.useState(false)
+  const [failed, setFailed] = React.useState(false)
+  const [retryKey, setRetryKey] = React.useState(0)
 
   return (
-    <div className="group relative max-w-60 overflow-hidden rounded-xl border bg-muted/30">
-      <button
-        type="button"
-        onClick={() => onPreview(attachment)}
-        className="block w-full text-left"
-      >
-        {url ? (
-          <img
-            src={url}
-            alt={attachment.originalFileName}
-            className="max-h-44 w-full object-cover transition-transform group-hover:scale-[1.02]"
-          />
-        ) : (
-          <div className="flex h-32 w-48 items-center justify-center text-xs text-muted-foreground">
-            {attachment.originalFileName}
+    <div className="group relative w-60 max-w-full overflow-hidden rounded-xl border bg-muted/30">
+      <div className="relative h-40 w-full bg-muted/40">
+        {failed ? (
+          <div className="flex h-full flex-col items-center justify-center gap-1.5 px-3 text-center text-xs text-muted-foreground">
+            <span className="truncate max-w-full">Image failed to load</span>
+            <button
+              type="button"
+              onClick={() => {
+                setFailed(false)
+                setLoaded(false)
+                setRetryKey((k) => k + 1)
+              }}
+              className="inline-flex items-center gap-1 rounded-md border bg-background px-2 py-1 text-[11px] text-foreground hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <RefreshCwIcon className="size-3" />
+              Retry
+            </button>
           </div>
+        ) : (
+          <button
+            type="button"
+            aria-label={`Preview ${attachment.originalFileName}`}
+            onClick={() => onPreview(attachment)}
+            className="relative block h-full w-full text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+          >
+            {(isLoading || !loaded || !url) && (
+              <Skeleton className="absolute inset-0 size-full rounded-none" />
+            )}
+            {url && (
+              <img
+                key={`${url}-${retryKey}`}
+                src={url}
+                alt={attachment.originalFileName}
+                onLoad={() => setLoaded(true)}
+                onError={() => setFailed(true)}
+                className={`h-full w-full object-cover transition-all duration-200 group-hover:scale-[1.02] ${
+                  loaded ? "opacity-100" : "opacity-0"
+                }`}
+              />
+            )}
+          </button>
         )}
-      </button>
+      </div>
       <div className="flex items-center justify-between gap-2 bg-background/90 px-2.5 py-1.5 text-xs backdrop-blur-xs">
-        <span className="truncate font-medium">
+        <span className="min-w-0 truncate font-medium">
           {attachment.originalFileName}
         </span>
         <button
           type="button"
+          disabled={isDownloading}
           onClick={() => onDownload(attachment)}
-          className="shrink-0 rounded p-1 text-muted-foreground hover:bg-accent hover:text-foreground"
+          className="shrink-0 rounded p-1 text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
           aria-label={`Download ${attachment.originalFileName}`}
         >
-          <DownloadIcon className="size-3.5" />
+          {isDownloading ? (
+            <Spinner className="size-3.5" />
+          ) : (
+            <DownloadIcon className="size-3.5" />
+          )}
         </button>
       </div>
     </div>
@@ -71,10 +109,12 @@ function ImageAttachmentTile({
 
 function FileAttachmentChip({
   attachment,
+  isDownloading,
   onPreview,
   onDownload,
 }: {
   attachment: NormalizedChatAttachment
+  isDownloading: boolean
   onPreview: (att: NormalizedChatAttachment) => void
   onDownload: (att: NormalizedChatAttachment) => void
 }) {
@@ -88,7 +128,7 @@ function FileAttachmentChip({
   )
 
   return (
-    <Attachment size="sm">
+    <Attachment size="sm" className="max-w-full">
       <AttachmentMedia>
         <FileTypeIcon
           fileName={attachment.originalFileName}
@@ -96,7 +136,7 @@ function FileAttachmentChip({
           size="sm"
         />
       </AttachmentMedia>
-      <AttachmentContent>
+      <AttachmentContent className="min-w-0">
         <AttachmentTitle>{attachment.originalFileName}</AttachmentTitle>
         <AttachmentDescription>
           {formatFileSize(attachment.sizeBytes)}
@@ -112,10 +152,11 @@ function FileAttachmentChip({
           </AttachmentAction>
         )}
         <AttachmentAction
+          disabled={isDownloading}
           onClick={() => onDownload(attachment)}
           aria-label={`Download ${attachment.originalFileName}`}
         >
-          <DownloadIcon />
+          {isDownloading ? <Spinner className="size-3.5" /> : <DownloadIcon />}
         </AttachmentAction>
       </AttachmentActions>
     </Attachment>
@@ -130,27 +171,41 @@ export function ChatMessageAttachments({
   onPreviewAttachment: (attachment: NormalizedChatAttachment) => void
 }) {
   const downloadMutation = useDownloadChatAttachmentMutation()
+  const [downloadingId, setDownloadingId] = React.useState<string | null>(null)
 
   if (attachments.length === 0) {
     return null
   }
 
+  const handleDownload = (item: NormalizedChatAttachment) => {
+    if (downloadingId === item.id) {
+      return
+    }
+    setDownloadingId(item.id)
+    downloadMutation.mutate(item, {
+      onSettled: () =>
+        setDownloadingId((cur) => (cur === item.id ? null : cur)),
+    })
+  }
+
   return (
-    <AttachmentGroup className="flex-wrap overflow-visible">
+    <AttachmentGroup className="max-w-full flex-wrap overflow-visible">
       {attachments.map((att) =>
         isImageFile(att.originalFileName, att.contentType) ? (
           <ImageAttachmentTile
             key={att.id}
             attachment={att}
+            isDownloading={downloadingId === att.id}
             onPreview={onPreviewAttachment}
-            onDownload={(item) => downloadMutation.mutate(item)}
+            onDownload={handleDownload}
           />
         ) : (
           <FileAttachmentChip
             key={att.id}
             attachment={att}
+            isDownloading={downloadingId === att.id}
             onPreview={onPreviewAttachment}
-            onDownload={(item) => downloadMutation.mutate(item)}
+            onDownload={handleDownload}
           />
         )
       )}

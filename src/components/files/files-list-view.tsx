@@ -20,7 +20,11 @@ import { formatFileDate } from "@/lib/files/file-view-helpers"
 
 export interface FilesCollectionViewProps {
   files: NormalizedFileAsset[]
+  isMobile?: boolean
   selectedFileId?: string
+  downloadingFileId?: string | null
+  restoringFileId?: string | null
+  updatingVisibilityFileId?: string | null
   showOwnerTypeColumn: boolean
   isTrashView: boolean
   canMutateFile: (file: NormalizedFileAsset) => boolean
@@ -45,7 +49,12 @@ interface FileListRowProps {
   canMutate: boolean
   actions: Omit<
     FilesCollectionViewProps,
-    "files" | "selectedFileId" | "showOwnerTypeColumn" | "isTrashView" | "canMutateFile"
+    | "files"
+    | "isMobile"
+    | "selectedFileId"
+    | "showOwnerTypeColumn"
+    | "isTrashView"
+    | "canMutateFile"
   >
 }
 
@@ -63,6 +72,8 @@ function FileListRow({
 
   return (
     <TableRow
+      tabIndex={0}
+      aria-selected={isSelected}
       data-state={isSelected ? "selected" : undefined}
       onClick={() => actions.onSelectFile(file)}
       onDoubleClick={() => {
@@ -70,7 +81,24 @@ function FileListRow({
           actions.onPreview(file)
         }
       }}
-      className="cursor-pointer"
+      onKeyDown={(event) => {
+        if (event.target !== event.currentTarget) {
+          return
+        }
+        if (event.key === "Enter") {
+          event.preventDefault()
+          actions.onSelectFile(file)
+          if (isTrashView) {
+            actions.onInspect(file)
+          } else {
+            actions.onPreview(file)
+          }
+        } else if (event.key === " ") {
+          event.preventDefault()
+          actions.onSelectFile(file)
+        }
+      }}
+      className="cursor-pointer focus-visible:bg-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
     >
       <TableCell className="max-w-0 pl-4">
         <div className="flex min-w-0 items-center gap-3">
@@ -118,6 +146,9 @@ function FileListRow({
           file={file}
           isTrashView={isTrashView}
           canMutate={canMutate}
+          isDownloading={actions.downloadingFileId === file.id}
+          isRestoring={actions.restoringFileId === file.id}
+          isUpdatingVisibility={actions.updatingVisibilityFileId === file.id}
           onPreview={actions.onPreview}
           onDownload={actions.onDownload}
           onInspect={actions.onInspect}

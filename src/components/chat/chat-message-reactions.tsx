@@ -22,8 +22,10 @@ function ReactionPillButtons({
         <button
           key={r.emoji}
           type="button"
+          aria-pressed={r.reactedByMe}
+          aria-label={`${r.emoji} reaction, ${r.count}`}
           onClick={() => onToggleReaction(messageId, r.emoji, r.reactedByMe)}
-          className={`inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-xs transition-colors hover:bg-accent ${
+          className={`inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-xs transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
             r.reactedByMe ? "bg-primary/15 font-semibold text-primary" : ""
           }`}
         >
@@ -52,7 +54,7 @@ export function MessageReactionPills({
   return (
     <BubbleReactions
       align={isMe ? "end" : "start"}
-      className="translate-y-[65%] whitespace-nowrap"
+      className="max-w-full translate-y-[65%] flex-wrap"
     >
       <ReactionPillButtons
         messageId={messageId}

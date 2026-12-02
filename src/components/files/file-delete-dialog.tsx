@@ -27,7 +27,14 @@ export function FileDeleteDialog({
   onConfirmDelete,
 }: FileDeleteDialogProps) {
   return (
-    <AlertDialog open={Boolean(file)} onOpenChange={onOpenChange}>
+    <AlertDialog
+      open={Boolean(file)}
+      onOpenChange={(nextOpen) => {
+        if (!isPending) {
+          onOpenChange(nextOpen)
+        }
+      }}
+    >
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogMedia>
@@ -37,7 +44,7 @@ export function FileDeleteDialog({
           <AlertDialogDescription>
             {file ? (
               <>
-                <span className="font-medium text-foreground">
+                <span className="font-medium break-all text-foreground">
                   {file.originalFileName}
                 </span>{" "}
                 will be soft-deleted and moved to Trash. It can be restored

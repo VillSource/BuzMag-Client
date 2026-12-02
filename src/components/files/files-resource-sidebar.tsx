@@ -16,7 +16,6 @@ import {
   ItemMedia,
   ItemTitle,
 } from "@/components/ui/item"
-import { Progress } from "@/components/ui/progress"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { Separator } from "@/components/ui/separator"
 import { formatFileSize } from "@/lib/files/file-categories"
@@ -78,25 +77,18 @@ function SidebarNavItem({
 }
 
 function StorageSummaryFooter({ summary }: { summary: StorageSummary }) {
-  const referenceQuotaBytes = 500 * 1024 * 1024
-  const percent = Math.min(
-    100,
-    Math.round((summary.totalBytes / referenceQuotaBytes) * 100)
-  )
-
   return (
     <div className="shrink-0 border-t bg-muted/20 p-3">
       <div className="flex items-center justify-between text-xs font-medium">
         <span className="inline-flex items-center gap-1.5 text-muted-foreground">
           <CloudIcon className="size-3.5" />
-          My files loaded
+          Loaded page size
         </span>
         <span className="tabular-nums">
           {formatFileSize(summary.totalBytes)}
         </span>
       </div>
-      <Progress value={percent} className="mt-2" />
-      <div className="mt-2 flex flex-wrap gap-1.5 text-[11px] text-muted-foreground">
+      <div className="mt-1.5 flex flex-wrap gap-1.5 text-[11px] text-muted-foreground">
         <span>{summary.countsByCategory.Image} images</span>
         <span>·</span>
         <span>{summary.countsByCategory.Document} docs</span>

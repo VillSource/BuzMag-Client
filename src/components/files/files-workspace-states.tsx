@@ -95,9 +95,11 @@ export function FilesContentSkeleton({
 
 export function FilesErrorState({
   message,
+  isRetrying = false,
   onRetry,
 }: {
   message: string
+  isRetrying?: boolean
   onRetry: () => void
 }) {
   return (
@@ -109,8 +111,17 @@ export function FilesErrorState({
           <AlertDescription className="mt-2 flex flex-col gap-3">
             <span>{message}</span>
             <div>
-              <Button size="sm" variant="outline" onClick={onRetry}>
-                <RefreshCwIcon className="size-3.5" />
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={isRetrying}
+                onClick={onRetry}
+              >
+                <RefreshCwIcon
+                  className={
+                    isRetrying ? "size-3.5 animate-spin" : "size-3.5"
+                  }
+                />
                 Try again
               </Button>
             </div>
@@ -194,6 +205,7 @@ export function FilesPaginationBar({
   totalCount,
   hasPrevious,
   hasNext,
+  isFetching = false,
   onPageChange,
 }: {
   page: number
@@ -201,6 +213,7 @@ export function FilesPaginationBar({
   totalCount: number
   hasPrevious: boolean
   hasNext: boolean
+  isFetching?: boolean
   onPageChange: (nextPage: number) => void
 }) {
   if (totalPages <= 1 && !hasPrevious && !hasNext) {
@@ -218,7 +231,7 @@ export function FilesPaginationBar({
         <Button
           size="sm"
           variant="outline"
-          disabled={!hasPrevious}
+          disabled={!hasPrevious || isFetching}
           onClick={() => onPageChange(Math.max(1, page - 1))}
         >
           <ChevronLeftIcon className="size-3.5" />
@@ -227,7 +240,7 @@ export function FilesPaginationBar({
         <Button
           size="sm"
           variant="outline"
-          disabled={!hasNext}
+          disabled={!hasNext || isFetching}
           onClick={() => onPageChange(page + 1)}
         >
           Next

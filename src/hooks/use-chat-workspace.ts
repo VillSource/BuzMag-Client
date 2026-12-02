@@ -1,15 +1,7 @@
 import * as React from "react"
 import { useNavigate, useRouter } from "@tanstack/react-router"
-import type { SendMessageAttachmentInput } from "@/api/generated/types/SendMessageAttachmentInput"
-import {
-  useDeleteChatMessageMutation,
-  useEditChatMessageMutation,
-  useMarkChatChannelReadMutation,
-  useRestoreChatChannelMutation,
-  useSendChatMessageMutation,
-  useTogglePinMessageMutation,
-  useToggleReactionMutation,
-} from "@/hooks/use-chat-mutations"
+import { useMarkChatChannelReadMutation } from "@/hooks/use-chat-mutations"
+import { useActiveChannelActions } from "@/hooks/use-chat-workspace-actions"
 import {
   useChannelDetailQuery,
   useChannelMessagesThread,
@@ -22,7 +14,6 @@ import {
 } from "@/lib/chat/chat-formatters"
 import type {
   NormalizedChatChannel,
-  NormalizedChatMessage,
   ResolvedChatConversation,
 } from "@/lib/chat/chat-types"
 import {
@@ -89,10 +80,19 @@ function useAutoMarkChannelRead(
     const key = `${activeChannelId}:${latestMessageId}`
     if ((hasUnread || isDifferentCursor) && lastMarkedRef.current !== key) {
       lastMarkedRef.current = key
-      markRead({
-        path: { id: activeChannelId },
-        body: { messageId: latestMessageId },
-      })
+      markRead(
+        {
+          path: { id: activeChannelId },
+          body: { messageId: latestMessageId },
+        },
+        {
+          onError: () => {
+            if (lastMarkedRef.current === key) {
+              lastMarkedRef.current = null
+            }
+          },
+        }
+      )
     }
   }, [
     activeChannelId,
@@ -145,52 +145,14 @@ function useResolvedChatConversations(conversationId: string | undefined) {
 
   return {
     isLoadingChannels: channelsQuery.isLoading,
+    isChannelsError: channelsQuery.isError,
+    refetchChannels: channelsQuery.refetch,
+    isLoadingDetail: Boolean(conversationId) && detailQuery.isLoading,
+    isDetailError: Boolean(conversationId) && detailQuery.isError,
+    refetchDetail: detailQuery.refetch,
     directory,
     conversations,
     activeConversation,
-  }
-}
-
-function useActiveChannelActions(activeChannelId: string | undefined) {
-  const sendMutation = useSendChatMessageMutation()
-  const editMutation = useEditChatMessageMutation(activeChannelId)
-  const deleteMutation = useDeleteChatMessageMutation(activeChannelId)
-  const restoreMutation = useRestoreChatChannelMutation()
-  const { pinMut, unpinMut } = useTogglePinMessageMutation(activeChannelId)
-  const { toggleReaction } = useToggleReactionMutation(activeChannelId)
-
-  return {
-    isSending: sendMutation.isPending,
-    sendChannelMessage: (payload: {
-      body: string | null
-      parentMessageId: string | null
-      attachments: SendMessageAttachmentInput[] | null
-    }) => {
-      if (!activeChannelId) {
-        return
-      }
-      sendMutation.mutate({
-        path: { id: activeChannelId },
-        body: {
-          body: payload.body,
-          parentMessageId: payload.parentMessageId,
-          attachments: payload.attachments,
-        },
-      })
-    },
-    toggleReaction,
-    editMessage: (id: string, body: string) =>
-      editMutation.mutate({ path: { id }, body: { body } }),
-    deleteMessage: (id: string) => deleteMutation.mutate({ path: { id } }),
-    togglePin: (msg: NormalizedChatMessage) =>
-      msg.isPinned
-        ? unpinMut.mutate({ path: { id: msg.id } })
-        : pinMut.mutate({ path: { id: msg.id } }),
-    restoreChannel: () => {
-      if (activeChannelId) {
-        restoreMutation.mutate({ path: { id: activeChannelId } })
-      }
-    },
   }
 }
 
@@ -203,6 +165,7 @@ export function useChatWorkspace(options: {
   const router = useRouter()
   const dialogs = useChatDialogsState()
   const resolved = useResolvedChatConversations(conversationId)
+  const [urlJumpNonce, setUrlJumpNonce] = React.useState(0)
 
   const activeChannelId = resolved.activeConversation?.id
   useChannelRealtimeRoom(activeChannelId)
@@ -238,6 +201,7 @@ export function useChatWorkspace(options: {
   const selectConversation = React.useCallback(
     (nextId: string, targetMessageId?: string) => {
       if (targetMessageId) {
+        setUrlJumpNonce((n) => n + 1)
         router.history.push(`/chat/${nextId}?messageId=${targetMessageId}`)
         return
       }
@@ -249,9 +213,18 @@ export function useChatWorkspace(options: {
     [navigate, router]
   )
 
+  const clearUrlMessageId = React.useCallback(() => {
+    if (!activeChannelId || !highlightedMessageId) {
+      return
+    }
+    router.history.replace(`/chat/${activeChannelId}`)
+  }, [activeChannelId, highlightedMessageId, router])
+
   return {
     ...resolved,
     highlightedMessageId,
+    urlJumpNonce,
+    clearUrlMessageId,
     thread,
     typing,
     typingChannelIds,

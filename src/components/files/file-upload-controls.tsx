@@ -76,14 +76,23 @@ export function UploadDropzone({
         disabled={disabled}
         onClick={() => fileInputRef.current?.click()}
         onDragOver={(event) => {
+          if (disabled || !event.dataTransfer.types.includes("Files")) {
+            return
+          }
           event.preventDefault()
           setIsDragOver(true)
         }}
-        onDragLeave={() => setIsDragOver(false)}
+        onDragLeave={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+            setIsDragOver(false)
+          }
+        }}
         onDrop={(event) => {
           event.preventDefault()
           setIsDragOver(false)
-          onFilesAdded(event.dataTransfer.files)
+          if (!disabled && event.dataTransfer.files.length > 0) {
+            onFilesAdded(event.dataTransfer.files)
+          }
         }}
         className={cn(
           "flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed p-5 text-center transition-colors",

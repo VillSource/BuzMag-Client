@@ -6,6 +6,7 @@ import {
 } from "@/components/chat/chat-message-reactions"
 import { Bubble, BubbleContent, BubbleGroup } from "@/components/ui/bubble"
 import { Button } from "@/components/ui/button"
+import { Spinner } from "@/components/ui/spinner"
 import { Textarea } from "@/components/ui/textarea"
 import type {
   GroupedChatReaction,
@@ -57,42 +58,69 @@ function MentionHighlightedBody({ body }: { body: string }) {
 
 export function InlineMessageEditor({
   initialBody,
+  isSaving = false,
   onSave,
   onCancel,
 }: {
   initialBody: string
+  isSaving?: boolean
   onSave: (body: string) => void
   onCancel: () => void
 }) {
   const [text, setText] = React.useState(initialBody)
+  const textareaRef = React.useRef<HTMLTextAreaElement>(null)
+
+  React.useEffect(() => {
+    const raf = window.requestAnimationFrame(() => {
+      const el = textareaRef.current
+      if (el) {
+        el.focus()
+        const len = el.value.length
+        el.setSelectionRange(len, len)
+      }
+    })
+    return () => window.cancelAnimationFrame(raf)
+  }, [])
+
+  const handleSave = () => {
+    const trimmed = text.trim()
+    if (!trimmed || isSaving) {
+      return
+    }
+    if (trimmed === initialBody.trim()) {
+      onCancel()
+      return
+    }
+    onSave(trimmed)
+  }
 
   return (
     <div className="flex w-full max-w-lg flex-col gap-2 rounded-xl border bg-card p-2.5">
       <Textarea
+        ref={textareaRef}
         value={text}
+        disabled={isSaving}
         onChange={(e) => setText(e.target.value)}
         rows={2}
-        autoFocus
         onKeyDown={(e) => {
+          if (e.nativeEvent.isComposing || e.keyCode === 229) {
+            return
+          }
           if (e.key === "Escape") {
+            e.preventDefault()
             onCancel()
           } else if (e.key === "Enter" && !e.shiftKey) {
             e.preventDefault()
-            if (text.trim()) {
-              onSave(text.trim())
-            }
+            handleSave()
           }
         }}
       />
       <div className="flex items-center justify-end gap-1.5">
-        <Button size="xs" variant="ghost" onClick={onCancel}>
+        <Button size="xs" variant="ghost" disabled={isSaving} onClick={onCancel}>
           Cancel
         </Button>
-        <Button
-          size="xs"
-          disabled={!text.trim()}
-          onClick={() => onSave(text.trim())}
-        >
+        <Button size="xs" disabled={!text.trim() || isSaving} onClick={handleSave}>
+          {isSaving && <Spinner className="size-3" />}
           Save
         </Button>
       </div>
@@ -142,6 +170,7 @@ export function ChatMessageBubbleStack(props: {
   isMe: boolean
   isDeleted: boolean
   isEditing: boolean
+  isSavingEdit?: boolean
   reactions: GroupedChatReaction[]
   replyQuoteSlot?: React.ReactNode
   actionsSlot?: React.ReactNode
@@ -177,6 +206,7 @@ export function ChatMessageBubbleStack(props: {
       <BubbleGroup className={groupAlignClass}>
         <InlineMessageEditor
           initialBody={message.body ?? ""}
+          isSaving={props.isSavingEdit}
           onCancel={props.onCancelEdit}
           onSave={props.onSaveEdit}
         />
@@ -185,28 +215,41 @@ export function ChatMessageBubbleStack(props: {
   }
 
   const rowDir = isMe ? "flex-row-reverse" : "flex-row"
+  const hasBody = Boolean(message.body)
 
   return (
     <BubbleGroup className={groupAlignClass}>
       {props.replyQuoteSlot}
 
-      <div className={`flex w-full min-w-0 items-center gap-1.5 ${rowDir}`}>
-        <TextMessageBubble
-          message={message}
-          isMe={isMe}
-          reactions={reactions}
-          onToggleReaction={props.onToggleReaction}
-        />
-        {props.actionsSlot}
-      </div>
+      {hasBody ? (
+        <>
+          <div className={`flex w-full min-w-0 items-center gap-1.5 ${rowDir}`}>
+            <TextMessageBubble
+              message={message}
+              isMe={isMe}
+              reactions={reactions}
+              onToggleReaction={props.onToggleReaction}
+            />
+            {props.actionsSlot}
+          </div>
 
-      <ChatMessageAttachments
-        attachments={message.attachments}
-        onPreviewAttachment={props.onPreviewAttachment}
-      />
+          <ChatMessageAttachments
+            attachments={message.attachments}
+            onPreviewAttachment={props.onPreviewAttachment}
+          />
+        </>
+      ) : (
+        <div className={`flex w-full min-w-0 items-center gap-1.5 ${rowDir}`}>
+          <ChatMessageAttachments
+            attachments={message.attachments}
+            onPreviewAttachment={props.onPreviewAttachment}
+          />
+          {props.actionsSlot}
+        </div>
+      )}
 
       <StandaloneReactionPills
-        hasBody={Boolean(message.body)}
+        hasBody={hasBody}
         messageId={message.id}
         reactions={reactions}
         onToggleReaction={props.onToggleReaction}

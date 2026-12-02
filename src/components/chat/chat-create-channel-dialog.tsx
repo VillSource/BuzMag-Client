@@ -7,6 +7,7 @@ import { Spinner } from "@/components/ui/spinner"
 import { Switch } from "@/components/ui/switch"
 import { Textarea } from "@/components/ui/textarea"
 import { useCreateChatChannelMutation } from "@/hooks/use-chat-mutations"
+import { useIsMobile } from "@/hooks/use-mobile"
 
 export interface ChatCreateChannelDialogProps {
   open: boolean
@@ -14,19 +15,105 @@ export interface ChatCreateChannelDialogProps {
   onChannelCreated: (channelId: string) => void
 }
 
+function CreateChannelFormFields({
+  nameInputRef,
+  name,
+  description,
+  isPrivate,
+  onNameChange,
+  onDescriptionChange,
+  onPrivateChange,
+  onSubmit,
+}: {
+  nameInputRef: React.RefObject<HTMLInputElement | null>
+  name: string
+  description: string
+  isPrivate: boolean
+  onNameChange: (val: string) => void
+  onDescriptionChange: (val: string) => void
+  onPrivateChange: (val: boolean) => void
+  onSubmit: (event: React.FormEvent) => void
+}) {
+  return (
+    <form
+      id="chat-create-channel-form"
+      onSubmit={onSubmit}
+      className="flex flex-col gap-4"
+    >
+      <div className="flex flex-col gap-2">
+        <Label htmlFor="chat-channel-name">Channel name</Label>
+        <Input
+          ref={nameInputRef}
+          id="chat-channel-name"
+          value={name}
+          onChange={(e) => onNameChange(e.target.value)}
+          placeholder="e.g. product-launch"
+          maxLength={80}
+          required
+        />
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <Label htmlFor="chat-channel-desc">Description (optional)</Label>
+        <Textarea
+          id="chat-channel-desc"
+          value={description}
+          onChange={(e) => onDescriptionChange(e.target.value)}
+          placeholder="What is this channel about?"
+          rows={2}
+          maxLength={300}
+        />
+      </div>
+
+      <div className="flex items-center justify-between gap-3 rounded-lg border p-3">
+        <div className="flex flex-col gap-0.5">
+          <span className="text-sm font-medium">Private channel</span>
+          <span className="text-xs text-muted-foreground">
+            Only invited members can view and join this channel.
+          </span>
+        </div>
+        <Switch
+          checked={isPrivate}
+          onCheckedChange={onPrivateChange}
+          aria-label="Private channel"
+        />
+      </div>
+    </form>
+  )
+}
+
 export function ChatCreateChannelDialog({
   open,
   onOpenChange,
   onChannelCreated,
 }: ChatCreateChannelDialogProps) {
+  const isMobile = useIsMobile()
   const [name, setName] = React.useState("")
   const [description, setDescription] = React.useState("")
   const [isPrivate, setIsPrivate] = React.useState(false)
+  const nameInputRef = React.useRef<HTMLInputElement>(null)
 
-  const createMutation = useCreateChatChannelMutation((channelId) => {
+  const resetForm = React.useCallback(() => {
     setName("")
     setDescription("")
     setIsPrivate(false)
+  }, [])
+
+  React.useEffect(() => {
+    if (open && !isMobile) {
+      window.requestAnimationFrame(() => nameInputRef.current?.focus())
+    }
+  }, [isMobile, open])
+
+  const handleOpenChange = (nextOpen: boolean) => {
+    if (!nextOpen) {
+      resetForm()
+    }
+    onOpenChange(nextOpen)
+  }
+
+  const createMutation = useCreateChatChannelMutation((channelId) => {
+    resetForm()
     onOpenChange(false)
     onChannelCreated(channelId)
   })
@@ -34,7 +121,7 @@ export function ChatCreateChannelDialog({
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault()
     const trimmedName = name.trim()
-    if (!trimmedName) {
+    if (!trimmedName || createMutation.isPending) {
       return
     }
     createMutation.mutate({
@@ -49,7 +136,7 @@ export function ChatCreateChannelDialog({
   return (
     <ChatResponsiveModal
       open={open}
-      onOpenChange={onOpenChange}
+      onOpenChange={handleOpenChange}
       title="Create Channel"
       description="Channels organize team discussions around topics or projects."
       footer={
@@ -57,7 +144,7 @@ export function ChatCreateChannelDialog({
           <Button
             type="button"
             variant="outline"
-            onClick={() => onOpenChange(false)}
+            onClick={() => handleOpenChange(false)}
           >
             Cancel
           </Button>
@@ -72,49 +159,16 @@ export function ChatCreateChannelDialog({
         </>
       }
     >
-      <form
-        id="chat-create-channel-form"
+      <CreateChannelFormFields
+        nameInputRef={nameInputRef}
+        name={name}
+        description={description}
+        isPrivate={isPrivate}
+        onNameChange={setName}
+        onDescriptionChange={setDescription}
+        onPrivateChange={setIsPrivate}
         onSubmit={handleSubmit}
-        className="flex flex-col gap-4"
-      >
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="chat-channel-name">Channel name</Label>
-          <Input
-            id="chat-channel-name"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder="e.g. product-launch"
-            maxLength={80}
-            required
-          />
-        </div>
-
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="chat-channel-desc">Description (optional)</Label>
-          <Textarea
-            id="chat-channel-desc"
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            placeholder="What is this channel about?"
-            rows={2}
-            maxLength={300}
-          />
-        </div>
-
-        <div className="flex items-center justify-between gap-3 rounded-lg border p-3">
-          <div className="flex flex-col gap-0.5">
-            <span className="text-sm font-medium">Private channel</span>
-            <span className="text-xs text-muted-foreground">
-              Only invited members can view and join this channel.
-            </span>
-          </div>
-          <Switch
-            checked={isPrivate}
-            onCheckedChange={setIsPrivate}
-            aria-label="Private channel"
-          />
-        </div>
-      </form>
+      />
     </ChatResponsiveModal>
   )
 }

@@ -115,7 +115,9 @@ export function FileUploadQueueItem({
 
       {isBusy && <Progress value={entry.progress} />}
 
-      {entry.error && <p className="text-xs text-destructive">{entry.error}</p>}
+      {entry.error && (
+        <p className="text-xs break-words text-destructive">{entry.error}</p>
+      )}
     </div>
   )
 }

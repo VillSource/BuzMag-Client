@@ -1,0 +1,92 @@
+import { HashIcon, LockIcon } from "lucide-react"
+import { ChatPresenceAvatar } from "@/components/chat/chat-presence-avatar"
+import { Badge } from "@/components/ui/badge"
+import {
+  Item,
+  ItemActions,
+  ItemContent,
+  ItemDescription,
+  ItemMedia,
+  ItemTitle,
+} from "@/components/ui/item"
+import type { ResolvedChatConversation } from "@/lib/chat/chat-types"
+
+function ConversationAvatarIcon({
+  conversation,
+}: {
+  conversation: ResolvedChatConversation
+}) {
+  if (conversation.kind === "direct") {
+    return <>{conversation.initials}</>
+  }
+  return conversation.isPrivate ? (
+    <LockIcon className="size-3.5" />
+  ) : (
+    <HashIcon className="size-4" />
+  )
+}
+
+export function ConversationRow({
+  conversation,
+  isActive,
+  isTyping,
+  onSelect,
+}: {
+  conversation: ResolvedChatConversation
+  isActive: boolean
+  isTyping: boolean
+  onSelect: (conversationId: string) => void
+}) {
+  return (
+    <Item
+      variant={isActive ? "muted" : "default"}
+      size="sm"
+      className="flex-nowrap"
+      render={
+        <button
+          type="button"
+          onClick={() => onSelect(conversation.id)}
+          className="w-full text-left hover:bg-accent/60"
+        />
+      }
+    >
+      <ItemMedia>
+        <ChatPresenceAvatar
+          initials={conversation.initials}
+          online={conversation.online}
+        >
+          <ConversationAvatarIcon conversation={conversation} />
+        </ChatPresenceAvatar>
+      </ItemMedia>
+
+      <ItemContent className="min-w-0">
+        <ItemTitle className="w-full min-w-0 justify-between">
+          <span className="min-w-0 flex-1 truncate">{conversation.title}</span>
+          {conversation.isArchived && (
+            <Badge variant="outline" className="shrink-0 text-[10px]">
+              Archived
+            </Badge>
+          )}
+        </ItemTitle>
+        <ItemDescription
+          className={
+            isTyping
+              ? "line-clamp-1 break-words font-medium text-primary"
+              : "line-clamp-1 break-words"
+          }
+        >
+          {isTyping ? "Typing..." : conversation.lastMessagePreview}
+        </ItemDescription>
+      </ItemContent>
+
+      <ItemActions className="shrink-0 flex-col items-end gap-1 self-start">
+        <span className="text-[11px] whitespace-nowrap text-muted-foreground">
+          {conversation.lastMessageAt}
+        </span>
+        {conversation.unreadCount > 0 && (
+          <Badge variant="default">{conversation.unreadCount}</Badge>
+        )}
+      </ItemActions>
+    </Item>
+  )
+}

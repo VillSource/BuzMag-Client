@@ -27,7 +27,55 @@ export function markOlderDeleted(
   if (msg.id !== targetId) {
     return msg
   }
-  return { ...msg, body: null, deletedAtUtc: deletedAt, attachments: [] }
+  return {
+    ...msg,
+    body: null,
+    deletedAtUtc: deletedAt,
+    attachments: [],
+    isPinned: false,
+  }
+}
+
+export function patchOlderMessageReactions(
+  msg: NormalizedChatMessage,
+  payload: {
+    messageId: string
+    userId: string
+    emoji: string
+    kind: "added" | "removed"
+  }
+): NormalizedChatMessage {
+  if (msg.id !== payload.messageId) {
+    return msg
+  }
+  if (payload.kind === "removed") {
+    return {
+      ...msg,
+      reactions: msg.reactions.filter(
+        (r) => !(r.userId === payload.userId && r.emoji === payload.emoji)
+      ),
+    }
+  }
+  if (
+    msg.reactions.some(
+      (r) => r.userId === payload.userId && r.emoji === payload.emoji
+    )
+  ) {
+    return msg
+  }
+  return {
+    ...msg,
+    reactions: [
+      ...msg.reactions,
+      {
+        id: `${payload.messageId}-${payload.userId}-${payload.emoji}`,
+        messageId: payload.messageId,
+        userId: payload.userId,
+        emoji: payload.emoji,
+        createdAtUtc: new Date().toISOString(),
+      },
+    ],
+  }
 }
 
 export function collectReplyParentIds(

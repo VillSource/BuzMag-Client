@@ -1,5 +1,5 @@
 import * as React from "react"
-import { ArchiveIcon, ArchiveRestoreIcon, LogOutIcon } from "lucide-react"
+import { ChannelLifecycleActions } from "@/components/chat/chat-channel-lifecycle-actions"
 import { ChatChannelMembersSection } from "@/components/chat/chat-channel-members-section"
 import { ChatResponsivePanel } from "@/components/chat/chat-responsive-panel"
 import { Button } from "@/components/ui/button"
@@ -10,12 +10,7 @@ import { Separator } from "@/components/ui/separator"
 import { Spinner } from "@/components/ui/spinner"
 import { Switch } from "@/components/ui/switch"
 import { Textarea } from "@/components/ui/textarea"
-import {
-  useArchiveChatChannelMutation,
-  useRemoveChatMemberMutation,
-  useRestoreChatChannelMutation,
-  useUpdateChatChannelMutation,
-} from "@/hooks/use-chat-mutations"
+import { useUpdateChatChannelMutation } from "@/hooks/use-chat-mutations"
 import type {
   ChatUserSummary,
   ResolvedChatConversation,
@@ -26,16 +21,23 @@ function ChannelSettingsEditor({
 }: {
   conversation: ResolvedChatConversation
 }) {
-  const [name, setName] = React.useState(conversation.raw.name ?? "")
-  const [description, setDescription] = React.useState(
-    conversation.raw.description ?? ""
-  )
-  const [isPrivate, setIsPrivate] = React.useState(conversation.isPrivate)
+  const initialName = conversation.raw.name ?? ""
+  const initialDescription = conversation.raw.description ?? ""
+  const initialPrivate = conversation.isPrivate
+
+  const [name, setName] = React.useState(initialName)
+  const [description, setDescription] = React.useState(initialDescription)
+  const [isPrivate, setIsPrivate] = React.useState(initialPrivate)
   const updateMutation = useUpdateChatChannelMutation()
+
+  const isDirty =
+    name.trim() !== initialName.trim() ||
+    description.trim() !== initialDescription.trim() ||
+    isPrivate !== initialPrivate
 
   const handleSave = (event: React.FormEvent) => {
     event.preventDefault()
-    if (!name.trim()) {
+    if (!name.trim() || !isDirty || updateMutation.isPending) {
       return
     }
     updateMutation.mutate({
@@ -60,6 +62,7 @@ function ChannelSettingsEditor({
           id="edit-channel-name"
           value={name}
           onChange={(e) => setName(e.target.value)}
+          maxLength={80}
           required
         />
       </div>
@@ -70,87 +73,32 @@ function ChannelSettingsEditor({
           id="edit-channel-desc"
           value={description}
           onChange={(e) => setDescription(e.target.value)}
+          maxLength={300}
           rows={2}
         />
       </div>
 
       <div className="flex items-center justify-between rounded-lg border p-2.5">
-        <span className="text-sm">Private channel</span>
-        <Switch checked={isPrivate} onCheckedChange={setIsPrivate} />
+        <Label htmlFor="edit-channel-private" className="cursor-pointer text-sm">
+          Private channel
+        </Label>
+        <Switch
+          id="edit-channel-private"
+          checked={isPrivate}
+          onCheckedChange={setIsPrivate}
+          aria-label="Private channel"
+        />
       </div>
 
       <Button
         type="submit"
         size="sm"
-        disabled={!name.trim() || updateMutation.isPending}
+        disabled={!name.trim() || !isDirty || updateMutation.isPending}
       >
         {updateMutation.isPending && <Spinner className="size-3.5" />}
         Save changes
       </Button>
     </form>
-  )
-}
-
-function ChannelLifecycleActions({
-  conversation,
-  currentUserId,
-  canAdmin,
-  onDone,
-}: {
-  conversation: ResolvedChatConversation
-  currentUserId: string
-  canAdmin: boolean
-  onDone: () => void
-}) {
-  const archiveMutation = useArchiveChatChannelMutation(onDone)
-  const restoreMutation = useRestoreChatChannelMutation()
-  const leaveMutation = useRemoveChatMemberMutation(onDone)
-
-  return (
-    <div className="flex flex-col gap-2">
-      {currentUserId && (
-        <Button
-          variant="outline"
-          size="sm"
-          disabled={leaveMutation.isPending}
-          onClick={() =>
-            leaveMutation.mutate({
-              path: { id: conversation.id, userId: currentUserId },
-            })
-          }
-        >
-          <LogOutIcon className="size-4" />
-          Leave channel
-        </Button>
-      )}
-
-      {canAdmin &&
-        (conversation.isArchived ? (
-          <Button
-            variant="secondary"
-            size="sm"
-            disabled={restoreMutation.isPending}
-            onClick={() =>
-              restoreMutation.mutate({ path: { id: conversation.id } })
-            }
-          >
-            <ArchiveRestoreIcon className="size-4" />
-            Restore channel
-          </Button>
-        ) : (
-          <Button
-            variant="destructive"
-            size="sm"
-            disabled={archiveMutation.isPending}
-            onClick={() =>
-              archiveMutation.mutate({ path: { id: conversation.id } })
-            }
-          >
-            <ArchiveIcon className="size-4" />
-            Archive channel
-          </Button>
-        ))}
-    </div>
   )
 }
 
@@ -175,6 +123,7 @@ export function ChatChannelDetailsSheet(props: ChatChannelDetailsSheetProps) {
 
   const isDirect = conversation.kind === "direct"
   const canAdmin = conversation.isCurrentUserAdmin && !isDirect
+  const editorKey = `${conversation.id}:${conversation.raw.name ?? ""}:${conversation.raw.description ?? ""}:${String(conversation.isPrivate)}:${String(props.open)}`
 
   return (
     <ChatResponsivePanel
@@ -188,7 +137,7 @@ export function ChatChannelDetailsSheet(props: ChatChannelDetailsSheetProps) {
           {canAdmin && (
             <>
               <ChannelSettingsEditor
-                key={conversation.id}
+                key={editorKey}
                 conversation={conversation}
               />
               <Separator />
@@ -202,6 +151,8 @@ export function ChatChannelDetailsSheet(props: ChatChannelDetailsSheetProps) {
             currentUserId={props.currentUserId}
             canManageMembers={canAdmin}
             isDirect={isDirect}
+            isArchived={conversation.isArchived}
+            open={props.open}
             getUserSummary={props.getUserSummary}
           />
 

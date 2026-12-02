@@ -1,97 +1,47 @@
 import * as React from "react"
-import { MessageSquareIcon, SearchIcon } from "lucide-react"
+import { SearchIcon } from "lucide-react"
 import { ChatResponsiveModal } from "@/components/chat/chat-responsive-modal"
-import { Badge } from "@/components/ui/badge"
+import { SearchResultsBody } from "@/components/chat/chat-search-results"
 import { Input } from "@/components/ui/input"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { Spinner } from "@/components/ui/spinner"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { useSearchChatMessagesQuery } from "@/hooks/use-chat-queries"
-import {
-  formatChannelActivityTime,
-  formatMessageTimestamp,
-} from "@/lib/chat/chat-formatters"
+import { useIsMobile } from "@/hooks/use-mobile"
 import type {
   ChatUserSummary,
   NormalizedChatMessage,
   ResolvedChatConversation,
 } from "@/lib/chat/chat-types"
 
-function SearchResultsBody({
-  hasEnoughQuery,
-  isLoading,
-  results,
-  channelMap,
-  getUserSummary,
-  onPick,
-}: {
-  hasEnoughQuery: boolean
-  isLoading: boolean
+function handleSearchInputKeyDown(options: {
+  event: React.KeyboardEvent<HTMLInputElement>
   results: NormalizedChatMessage[]
-  channelMap: Map<string, string>
-  getUserSummary: (userId: string) => ChatUserSummary
+  selectedIndex: number
+  setSelectedIndex: React.Dispatch<React.SetStateAction<number>>
   onPick: (channelId: string, messageId: string) => void
 }) {
-  if (!hasEnoughQuery) {
-    return (
-      <p className="py-12 text-center text-xs text-muted-foreground">
-        Enter keywords to search message history.
-      </p>
-    )
+  const { event, results, selectedIndex, setSelectedIndex, onPick } = options
+  if (
+    event.nativeEvent.isComposing ||
+    event.keyCode === 229 ||
+    results.length === 0
+  ) {
+    return
   }
-  if (isLoading) {
-    return (
-      <div className="flex items-center justify-center gap-2 py-12 text-xs text-muted-foreground">
-        <Spinner className="size-4" />
-        <span>Searching...</span>
-      </div>
-    )
+  if (event.key === "ArrowDown") {
+    event.preventDefault()
+    setSelectedIndex((i) => (i + 1) % results.length)
+  } else if (event.key === "ArrowUp") {
+    event.preventDefault()
+    setSelectedIndex((i) => (i - 1 + results.length) % results.length)
+  } else if (event.key === "Enter") {
+    event.preventDefault()
+    const target = results[selectedIndex]
+    if (target) {
+      onPick(target.channelId, target.id)
+    }
   }
-  if (results.length === 0) {
-    return (
-      <div className="flex flex-col items-center justify-center gap-1.5 py-12 text-center text-muted-foreground">
-        <MessageSquareIcon className="size-7 opacity-50" />
-        <p className="text-sm font-medium text-foreground">
-          No matching messages
-        </p>
-      </div>
-    )
-  }
-
-  return (
-    <>
-      {results.map((msg) => {
-        const author = getUserSummary(msg.authorUserId)
-        const chTitle = channelMap.get(msg.channelId) ?? "Conversation"
-        return (
-          <button
-            key={msg.id}
-            type="button"
-            onClick={() => onPick(msg.channelId, msg.id)}
-            className="flex flex-col gap-1 rounded-lg border p-2.5 text-left transition-colors hover:bg-accent/60"
-          >
-            <div className="flex items-center justify-between gap-2 text-xs">
-              <div className="flex min-w-0 items-center gap-1.5">
-                <span className="truncate font-semibold text-foreground">
-                  {author.name}
-                </span>
-                <Badge variant="outline" className="max-w-36 truncate">
-                  {chTitle}
-                </Badge>
-              </div>
-              <span className="shrink-0 text-muted-foreground">
-                {formatChannelActivityTime(msg.createdAtUtc)}{" "}
-                {formatMessageTimestamp(msg.createdAtUtc)}
-              </span>
-            </div>
-            <p className="line-clamp-2 text-sm text-muted-foreground">
-              {msg.body || "Shared an attachment"}
-            </p>
-          </button>
-        )
-      })}
-    </>
-  )
 }
 
 export interface ChatSearchDialogProps {
@@ -103,36 +53,61 @@ export interface ChatSearchDialogProps {
   onSelectResult: (channelId: string, messageId: string) => void
 }
 
-export function ChatSearchDialog({
-  open,
-  onOpenChange,
-  activeChannelId,
-  conversations,
-  getUserSummary,
-  onSelectResult,
-}: ChatSearchDialogProps) {
+export function ChatSearchDialog(props: ChatSearchDialogProps) {
+  const { open, onOpenChange, activeChannelId, conversations } = props
+  const isMobile = useIsMobile()
   const [query, setQuery] = React.useState("")
+  const [debouncedQuery, setDebouncedQuery] = React.useState("")
   const [scope, setScope] = React.useState<"all" | "current">("all")
+  const [selectedIndex, setSelectedIndex] = React.useState(0)
+  const inputRef = React.useRef<HTMLInputElement>(null)
   const effectiveScope = activeChannelId ? scope : "all"
 
+  React.useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setDebouncedQuery(query)
+      setSelectedIndex(0)
+    }, 250)
+    return () => window.clearTimeout(timer)
+  }, [query])
+
+  React.useEffect(() => {
+    if (open && !isMobile) {
+      window.requestAnimationFrame(() => inputRef.current?.focus())
+    }
+  }, [isMobile, open])
+
+  const handleOpenChange = (nextOpen: boolean) => {
+    if (!nextOpen) {
+      setQuery("")
+      setDebouncedQuery("")
+      setSelectedIndex(0)
+    }
+    onOpenChange(nextOpen)
+  }
+
   const searchQuery = useSearchChatMessagesQuery({
-    query,
+    query: debouncedQuery,
     channelId: effectiveScope === "current" ? activeChannelId : undefined,
     enabled: open,
   })
+  const results = searchQuery.data ?? []
+  const channelMap = React.useMemo(
+    () => new Map(conversations.map((c) => [c.id, c.title])),
+    [conversations]
+  )
+  const handlePick = (channelId: string, messageId: string) => {
+    handleOpenChange(false)
+    props.onSelectResult(channelId, messageId)
+  }
 
-  const channelMap = React.useMemo(() => {
-    const map = new Map<string, string>()
-    for (const c of conversations) {
-      map.set(c.id, c.title)
-    }
-    return map
-  }, [conversations])
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) =>
+    handleSearchInputKeyDown({ event, results, selectedIndex, setSelectedIndex, onPick: handlePick })
 
   return (
     <ChatResponsiveModal
       open={open}
-      onOpenChange={onOpenChange}
+      onOpenChange={handleOpenChange}
       title="Search Messages"
       description="Find messages across conversations you belong to."
       desktopMaxWidthClass="sm:max-w-lg"
@@ -141,20 +116,19 @@ export function ChatSearchDialog({
         <div className="relative">
           <SearchIcon className="pointer-events-none absolute top-2.5 left-2.5 size-4 text-muted-foreground" />
           <Input
+            ref={inputRef}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
+            onKeyDown={handleKeyDown}
             placeholder="Type at least 2 characters to search..."
-            className="pl-8"
+            className="pr-8 pl-8"
           />
+          {searchQuery.isFetching && !searchQuery.isLoading && (
+            <Spinner className="pointer-events-none absolute top-2.5 right-2.5 size-4 text-muted-foreground" />
+          )}
         </div>
-
         {activeChannelId && (
-          <Tabs
-            value={effectiveScope}
-            onValueChange={(v) =>
-              setScope(v === "current" ? "current" : "all")
-            }
-          >
+          <Tabs value={effectiveScope} onValueChange={(v) => setScope(v === "current" ? "current" : "all")}>
             <TabsList>
               <TabsTrigger value="all">All conversations</TabsTrigger>
               <TabsTrigger value="current">Current conversation</TabsTrigger>
@@ -162,19 +136,18 @@ export function ChatSearchDialog({
           </Tabs>
         )}
       </div>
-
       <ScrollArea className="h-64 rounded-lg border">
         <div className="flex flex-col gap-1.5 p-2.5">
           <SearchResultsBody
-            hasEnoughQuery={query.trim().length >= 2}
+            trimmedQuery={query.trim()}
             isLoading={searchQuery.isLoading}
-            results={searchQuery.data ?? []}
+            isError={searchQuery.isError}
+            results={results}
+            selectedIndex={selectedIndex}
             channelMap={channelMap}
-            getUserSummary={getUserSummary}
-            onPick={(channelId, messageId) => {
-              onOpenChange(false)
-              onSelectResult(channelId, messageId)
-            }}
+            getUserSummary={props.getUserSummary}
+            onRetry={() => void searchQuery.refetch()}
+            onPick={handlePick}
           />
         </div>
       </ScrollArea>

@@ -7,6 +7,11 @@ import {
   useSharedFilesPagedQuery,
   useTrashedFilesPagedQuery,
 } from "@/hooks/use-files-queries"
+import {
+  useFilesDialogState,
+  useFilesFilterState,
+  useFilesWorkspaceSyncEffects,
+} from "@/hooks/use-files-workspace-state"
 import { useAuth } from "@/lib/auth/auth-context"
 import type { NormalizedFileAsset } from "@/lib/files/file-api-parsers"
 import {
@@ -14,10 +19,6 @@ import {
   computeStorageSummary,
   filterAndSortFiles,
   resolveActiveFilesView,
-  type FilesCategoryFilter,
-  type FilesSortKey,
-  type FilesViewMode,
-  type FilesVisibilityFilter,
   type ResolvedFilesView,
 } from "@/lib/files/file-view-helpers"
 
@@ -63,96 +64,6 @@ function useActiveFilesData(activeView: ResolvedFilesView, page: number) {
   return { activeQuery, storageSummary }
 }
 
-function useFilesFilterState(viewId: string, canFilterVisibility: boolean) {
-  const [pageByView, setPageByView] = React.useState<Record<string, number>>({})
-  const [search, setSearch] = React.useState("")
-  const [category, setCategory] = React.useState<FilesCategoryFilter>("all")
-  const [visibility, setVisibility] =
-    React.useState<FilesVisibilityFilter>("all")
-  const [sort, setSort] = React.useState<FilesSortKey>("newest")
-  const [viewMode, setViewMode] = React.useState<FilesViewMode>("list")
-
-  const page = pageByView[viewId] ?? 1
-  const setPage = React.useCallback(
-    (nextPage: number) => {
-      setPageByView((prev) => ({ ...prev, [viewId]: nextPage }))
-    },
-    [viewId]
-  )
-
-  const handleClearFilters = React.useCallback(() => {
-    setSearch("")
-    setCategory("all")
-    setVisibility("all")
-  }, [])
-
-  const effectiveVisibility = canFilterVisibility ? visibility : "all"
-  const hasActiveFilters =
-    search.trim().length > 0 ||
-    category !== "all" ||
-    effectiveVisibility !== "all"
-
-  return {
-    page,
-    setPage,
-    search,
-    setSearch,
-    category,
-    setCategory,
-    visibility: effectiveVisibility,
-    setVisibility,
-    sort,
-    setSort,
-    viewMode,
-    setViewMode,
-    hasActiveFilters,
-    handleClearFilters,
-  }
-}
-
-function useFilesDialogState() {
-  const [selectedFileId, setSelectedFileId] = React.useState<string>()
-  const [inspectedFile, setInspectedFile] =
-    React.useState<NormalizedFileAsset | null>(null)
-  const [previewFile, setPreviewFile] =
-    React.useState<NormalizedFileAsset | null>(null)
-  const [deleteTarget, setDeleteTarget] =
-    React.useState<NormalizedFileAsset | null>(null)
-  const [uploadDialogOpen, setUploadDialogOpen] = React.useState(false)
-  const [droppedFiles, setDroppedFiles] = React.useState<File[]>([])
-
-  const handleFileRemoved = React.useCallback((fileId: string) => {
-    setDeleteTarget((prev) => (prev?.id === fileId ? null : prev))
-    setInspectedFile((prev) => (prev?.id === fileId ? null : prev))
-    setPreviewFile((prev) => (prev?.id === fileId ? null : prev))
-  }, [])
-
-  const handleFileUpdated = React.useCallback(
-    (updated: NormalizedFileAsset) => {
-      setInspectedFile((prev) => (prev?.id === updated.id ? updated : prev))
-      setPreviewFile((prev) => (prev?.id === updated.id ? updated : prev))
-    },
-    []
-  )
-
-  return {
-    selectedFileId,
-    setSelectedFileId,
-    inspectedFile,
-    setInspectedFile,
-    previewFile,
-    setPreviewFile,
-    deleteTarget,
-    setDeleteTarget,
-    uploadDialogOpen,
-    setUploadDialogOpen,
-    droppedFiles,
-    setDroppedFiles,
-    handleFileRemoved,
-    handleFileUpdated,
-  }
-}
-
 export function useFilesWorkspace(viewParam?: string) {
   const navigate = useNavigate()
   const { user, userProfile } = useAuth()
@@ -186,6 +97,15 @@ export function useFilesWorkspace(viewParam?: string) {
     onFileUpdated: dialogs.handleFileUpdated,
   })
 
+  useFilesWorkspaceSyncEffects({
+    viewId: activeView.viewId,
+    page: filters.page,
+    totalPages: activeQuery.data?.totalPages,
+    setPage: filters.setPage,
+    clearFilters: filters.handleClearFilters,
+    resetOverlays: dialogs.resetOverlays,
+  })
+
   const rawItems = React.useMemo(
     () => activeQuery.data?.items ?? [],
     [activeQuery.data]
@@ -201,7 +121,6 @@ export function useFilesWorkspace(viewParam?: string) {
       }),
     [rawItems, filters.search, filters.category, filters.visibility, filters.sort, activeView]
   )
-
   const canMutateFile = React.useCallback(
     (file: NormalizedFileAsset) =>
       canMutateFileAsset({
@@ -212,7 +131,6 @@ export function useFilesWorkspace(viewParam?: string) {
       }),
     [resources, activeView, currentUserId]
   )
-
   const handleSelectView = React.useCallback(
     (nextViewId: string) => {
       dialogs.setSelectedFileId(undefined)
@@ -220,11 +138,6 @@ export function useFilesWorkspace(viewParam?: string) {
     },
     [dialogs, navigate]
   )
-
-  const handleBackToResources = React.useCallback(() => {
-    void navigate({ to: "/files" })
-  }, [navigate])
-
   const handleOpenUpload = React.useCallback(
     (filesToQueue?: File[]) => {
       if (!activeView.canUpload) {
@@ -236,9 +149,6 @@ export function useFilesWorkspace(viewParam?: string) {
     [activeView.canUpload, dialogs]
   )
 
-  const defaultUploadOwnerType =
-    uploadableResources[0]?.ownerType ?? "MyFiles"
-
   return {
     currentUserId,
     ownerTypesLoading: ownerTypesQuery.isLoading,
@@ -248,10 +158,10 @@ export function useFilesWorkspace(viewParam?: string) {
     activeQuery,
     visibleFiles,
     storageSummary,
-    defaultUploadOwnerType,
+    defaultUploadOwnerType: uploadableResources[0]?.ownerType ?? "MyFiles",
     canMutateFile,
     handleSelectView,
-    handleBackToResources,
+    handleBackToResources: () => void navigate({ to: "/files" }),
     handleOpenUpload,
     ...filters,
     ...dialogs,

@@ -130,6 +130,7 @@ function MobileHeaderTopRow(props: FilesMobileHeaderProps) {
         <Button
           size="icon-xs"
           variant="ghost"
+          disabled={props.isFetching}
           onClick={props.onRefresh}
           aria-label="Refresh files"
         >

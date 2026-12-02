@@ -69,8 +69,11 @@ export interface ChatThreadMessageItemProps {
   author: ChatUserSummary
   currentUserId: string
   isMobile?: boolean
+  isArchived?: boolean
   isGroupedWithPrevious?: boolean
   canModerate?: boolean
+  isPinning?: boolean
+  isSavingEdit?: boolean
   seenByCount?: number
   isHighlighted?: boolean
   isExternallyEditing?: boolean
@@ -82,8 +85,9 @@ export interface ChatThreadMessageItemProps {
   onReplyMessage: (message: NormalizedChatMessage) => void
   onJumpToMessage: (messageId: string) => void
   onOpenMobileMenu?: (message: NormalizedChatMessage) => void
+  onStartEdit?: (message: NormalizedChatMessage) => void
   onCancelExternalEdit?: () => void
-  onEditMessage: (messageId: string, body: string) => void
+  onEditMessage: (messageId: string, body: string) => Promise<boolean> | boolean | void
   onDeleteMessage: (messageId: string) => void
   onTogglePin: (message: NormalizedChatMessage) => void
   onPreviewAttachment: (attachment: NormalizedChatAttachment) => void
@@ -91,12 +95,11 @@ export interface ChatThreadMessageItemProps {
 
 export function ChatThreadMessageItem(props: ChatThreadMessageItemProps) {
   const { message, author, currentUserId } = props
-  const [localEditing, setLocalEditing] = React.useState(false)
-  const isEditing = localEditing || Boolean(props.isExternallyEditing)
+  const isEditing = Boolean(props.isExternallyEditing)
   const isMe = message.authorUserId === currentUserId
   const isDeleted = isMessageTombstoned(message)
   const isGrouped = Boolean(props.isGroupedWithPrevious)
-  const canInteract = !isDeleted && !isEditing
+  const canInteract = !isDeleted && !isEditing && !props.isArchived
 
   const reactions = React.useMemo(
     () => groupMessageReactions(message.reactions, currentUserId),
@@ -108,37 +111,33 @@ export function ChatThreadMessageItem(props: ChatThreadMessageItemProps) {
     onLongPress: () => props.onOpenMobileMenu?.(message),
     onSwipeReply: () => props.onReplyMessage(message),
   })
-
-  const closeEdit = () => {
-    setLocalEditing(false)
-    props.onCancelExternalEdit?.()
+  const handleSaveEdit = async (nextBody: string) => {
+    const ok = await props.onEditMessage(message.id, nextBody)
+    if (ok !== false) {
+      props.onCancelExternalEdit?.()
+    }
+  }
+  const handleToggleReaction = (
+    messageId: string,
+    emoji: string,
+    alreadyReacted: boolean
+  ) => {
+    if (!props.isArchived) {
+      props.onToggleReaction(messageId, emoji, alreadyReacted)
+    }
   }
 
   return (
-    <MessageScrollerItem
-      messageId={message.id}
-      className={resolveRowClass(isGrouped)}
-    >
-      <div
-        id={`chat-msg-${message.id}`}
-        className={resolveHighlightClass(props.isHighlighted)}
-      >
-        <SwipeReplyBackdrop
-          swipeOffsetX={gestures.swipeOffsetX}
-          isReplyReady={gestures.isReplyReady}
-        />
-
+    <MessageScrollerItem messageId={message.id} className={resolveRowClass(isGrouped)}>
+      <div id={`chat-msg-${message.id}`} className={resolveHighlightClass(props.isHighlighted)}>
+        <SwipeReplyBackdrop swipeOffsetX={gestures.swipeOffsetX} isReplyReady={gestures.isReplyReady} />
         <div
           {...gestures.touchHandlers}
+          className={props.isMobile ? "touch-pan-y" : undefined}
           style={resolveSwipeStyle(gestures.swipeOffsetX, gestures.isSwiping)}
         >
           <Message align={isMe ? "end" : "start"}>
-            <MessageAuthorSlot
-              author={author}
-              isMe={isMe}
-              isGrouped={isGrouped}
-            />
-
+            <MessageAuthorSlot author={author} isMe={isMe} isGrouped={isGrouped} />
             <MessageContent className="gap-1.5">
               <ChatMessageHeaderRow
                 message={message}
@@ -146,12 +145,12 @@ export function ChatThreadMessageItem(props: ChatThreadMessageItemProps) {
                 isGrouped={isGrouped}
                 isDeleted={isDeleted}
               />
-
               <ChatMessageBubbleStack
                 message={message}
                 isMe={isMe}
                 isDeleted={isDeleted}
                 isEditing={isEditing}
+                isSavingEdit={props.isSavingEdit}
                 reactions={reactions}
                 replyQuoteSlot={
                   <MessageReplyQuoteSlot
@@ -169,23 +168,20 @@ export function ChatThreadMessageItem(props: ChatThreadMessageItemProps) {
                     message={message}
                     isMe={isMe}
                     canModerate={Boolean(props.canModerate)}
+                    isPinning={props.isPinning}
                     reactions={reactions}
                     onToggleReaction={props.onToggleReaction}
                     onReply={() => props.onReplyMessage(message)}
-                    onEdit={() => setLocalEditing(true)}
+                    onEdit={() => props.onStartEdit?.(message)}
                     onDelete={() => props.onDeleteMessage(message.id)}
                     onTogglePin={() => props.onTogglePin(message)}
                   />
                 }
-                onCancelEdit={closeEdit}
-                onSaveEdit={(nextBody) => {
-                  closeEdit()
-                  props.onEditMessage(message.id, nextBody)
-                }}
-                onToggleReaction={props.onToggleReaction}
+                onCancelEdit={() => props.onCancelExternalEdit?.()}
+                onSaveEdit={handleSaveEdit}
+                onToggleReaction={handleToggleReaction}
                 onPreviewAttachment={props.onPreviewAttachment}
               />
-
               <SeenIndicatorFooter show={isMe && Boolean(props.seenByCount)} />
             </MessageContent>
           </Message>

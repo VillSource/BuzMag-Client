@@ -1,6 +1,14 @@
 import * as React from "react"
-import { CompassIcon, HashIcon, SearchIcon, UsersIcon } from "lucide-react"
+import {
+  AlertCircleIcon,
+  CompassIcon,
+  HashIcon,
+  RefreshCwIcon,
+  SearchIcon,
+  UsersIcon,
+} from "lucide-react"
 import { ChatResponsiveModal } from "@/components/chat/chat-responsive-modal"
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -8,6 +16,134 @@ import { ScrollArea } from "@/components/ui/scroll-area"
 import { Spinner } from "@/components/ui/spinner"
 import { useAddChatMembersMutation } from "@/hooks/use-chat-mutations"
 import { useDiscoverChannelsQuery } from "@/hooks/use-chat-queries"
+import { useIsMobile } from "@/hooks/use-mobile"
+
+import type { NormalizedChatChannel } from "@/lib/chat/chat-types"
+
+function DiscoverChannelRow({
+  ch,
+  canJoin,
+  isJoining,
+  isRowJoining,
+  onJoin,
+}: {
+  ch: NormalizedChatChannel
+  canJoin: boolean
+  isJoining: boolean
+  isRowJoining: boolean
+  onJoin: () => void
+}) {
+  return (
+    <div className="flex items-center justify-between gap-3 rounded-lg border p-3">
+      <div className="flex min-w-0 flex-col gap-0.5">
+        <div className="flex items-center gap-1.5">
+          <HashIcon className="size-4 shrink-0 text-muted-foreground" />
+          <span className="truncate text-sm font-medium">
+            {ch.name || "Untitled"}
+          </span>
+          {ch.memberCount > 0 && (
+            <Badge variant="outline" className="shrink-0 gap-1 text-[10px]">
+              <UsersIcon className="size-3" />
+              {ch.memberCount}
+            </Badge>
+          )}
+        </div>
+        {ch.description && (
+          <p className="line-clamp-1 text-xs text-muted-foreground">
+            {ch.description}
+          </p>
+        )}
+      </div>
+      <Button
+        size="xs"
+        className="shrink-0"
+        disabled={!canJoin || isJoining}
+        onClick={onJoin}
+      >
+        {isRowJoining && <Spinner className="size-3" />}
+        Join
+      </Button>
+    </div>
+  )
+}
+
+function DiscoverChannelsList({
+  channels,
+  isLoading,
+  isError,
+  hasSearch,
+  canJoin,
+  isJoining,
+  joiningId,
+  onRetry,
+  onJoin,
+}: {
+  channels: NormalizedChatChannel[]
+  isLoading: boolean
+  isError: boolean
+  hasSearch: boolean
+  canJoin: boolean
+  isJoining: boolean
+  joiningId: string | null
+  onRetry: () => void
+  onJoin: (channelId: string) => void
+}) {
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center gap-2 py-12 text-xs text-muted-foreground">
+        <Spinner className="size-4" />
+        <span>Loading channels...</span>
+      </div>
+    )
+  }
+  if (isError) {
+    return (
+      <Alert variant="destructive">
+        <AlertCircleIcon className="size-4" />
+        <AlertTitle>Unable to load channels</AlertTitle>
+        <AlertDescription className="mt-2 flex flex-col gap-2">
+          <span>Could not fetch public channels right now.</span>
+          <div>
+            <Button size="xs" variant="outline" onClick={onRetry}>
+              <RefreshCwIcon className="size-3.5" />
+              Retry
+            </Button>
+          </div>
+        </AlertDescription>
+      </Alert>
+    )
+  }
+  if (channels.length === 0) {
+    return (
+      <div className="flex flex-col items-center justify-center gap-2 py-12 text-center text-muted-foreground">
+        <CompassIcon className="size-8 opacity-50" />
+        <p className="text-sm font-medium text-foreground">
+          {hasSearch ? "No matching public channels" : "No new public channels"}
+        </p>
+        <p className="text-xs">
+          {hasSearch
+            ? "Try a different keyword or clear the search filter."
+            : "You have already joined all available public channels."}
+        </p>
+      </div>
+    )
+  }
+
+  return (
+    <>
+      {channels.map((ch) => (
+        <DiscoverChannelRow
+          key={ch.id}
+          ch={ch}
+          canJoin={canJoin}
+          isJoining={isJoining}
+          isRowJoining={joiningId === ch.id}
+          onJoin={() => onJoin(ch.id)}
+        />
+      ))}
+    </>
+  )
+}
 
 export interface ChatDiscoverChannelsDialogProps {
   open: boolean
@@ -22,32 +158,61 @@ export function ChatDiscoverChannelsDialog({
   currentUserId,
   onJoinedChannel,
 }: ChatDiscoverChannelsDialogProps) {
+  const isMobile = useIsMobile()
   const [search, setSearch] = React.useState("")
-  const discoverQuery = useDiscoverChannelsQuery(search, open)
+  const [debouncedSearch, setDebouncedSearch] = React.useState("")
+  const [joiningId, setJoiningId] = React.useState<string | null>(null)
+  const searchInputRef = React.useRef<HTMLInputElement>(null)
 
-  const joinMutation = useAddChatMembersMutation((channelId) => {
-    onOpenChange(false)
-    onJoinedChannel(channelId)
-  })
+  React.useEffect(() => {
+    const timer = window.setTimeout(() => setDebouncedSearch(search), 250)
+    return () => window.clearTimeout(timer)
+  }, [search])
+
+  React.useEffect(() => {
+    if (open && !isMobile) {
+      window.requestAnimationFrame(() => searchInputRef.current?.focus())
+    }
+  }, [isMobile, open])
+
+  const handleOpenChange = (nextOpen: boolean) => {
+    if (!nextOpen) {
+      setSearch("")
+      setDebouncedSearch("")
+    }
+    onOpenChange(nextOpen)
+  }
+
+  const discoverQuery = useDiscoverChannelsQuery(debouncedSearch, open)
+
+  const joinMutation = useAddChatMembersMutation(
+    (channelId) => {
+      handleOpenChange(false)
+      onJoinedChannel(channelId)
+    },
+    { errorTitle: "Could not join channel", successTitle: "Joined channel" }
+  )
 
   const channels = discoverQuery.data ?? []
 
   const handleJoin = (channelId: string) => {
-    if (!currentUserId) {
-      onOpenChange(false)
-      onJoinedChannel(channelId)
+    if (!currentUserId || joinMutation.isPending) {
       return
     }
-    joinMutation.mutate({
-      path: { id: channelId },
-      body: { userIds: [currentUserId] },
-    })
+    setJoiningId(channelId)
+    joinMutation.mutate(
+      {
+        path: { id: channelId },
+        body: { userIds: [currentUserId] },
+      },
+      { onSettled: () => setJoiningId(null) }
+    )
   }
 
   return (
     <ChatResponsiveModal
       open={open}
-      onOpenChange={onOpenChange}
+      onOpenChange={handleOpenChange}
       title="Browse Public Channels"
       description="Discover and join open channels across your workspace."
       desktopMaxWidthClass="sm:max-w-lg"
@@ -55,66 +220,30 @@ export function ChatDiscoverChannelsDialog({
       <div className="relative">
         <SearchIcon className="pointer-events-none absolute top-2.5 left-2.5 size-4 text-muted-foreground" />
         <Input
+          ref={searchInputRef}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Filter public channels..."
-          className="pl-8"
+          className="pr-8 pl-8"
         />
+        {discoverQuery.isFetching && !discoverQuery.isLoading && (
+          <Spinner className="pointer-events-none absolute top-2.5 right-2.5 size-4 text-muted-foreground" />
+        )}
       </div>
 
       <ScrollArea className="h-64 rounded-lg border">
         <div className="flex flex-col gap-2 p-3">
-          {discoverQuery.isLoading ? (
-            <div className="flex items-center justify-center gap-2 py-12 text-xs text-muted-foreground">
-              <Spinner className="size-4" />
-              <span>Loading channels...</span>
-            </div>
-          ) : channels.length === 0 ? (
-            <div className="flex flex-col items-center justify-center gap-2 py-12 text-center text-muted-foreground">
-              <CompassIcon className="size-8 opacity-50" />
-              <p className="text-sm font-medium text-foreground">
-                No new public channels
-              </p>
-              <p className="text-xs">
-                You have already joined all matching public channels.
-              </p>
-            </div>
-          ) : (
-            channels.map((ch) => (
-              <div
-                key={ch.id}
-                className="flex items-center justify-between gap-3 rounded-lg border p-3"
-              >
-                <div className="flex min-w-0 flex-col gap-0.5">
-                  <div className="flex items-center gap-1.5">
-                    <HashIcon className="size-4 shrink-0 text-muted-foreground" />
-                    <span className="truncate text-sm font-medium">
-                      {ch.name || "Untitled"}
-                    </span>
-                    {ch.memberCount > 0 && (
-                      <Badge variant="outline" className="gap-1 text-[10px]">
-                        <UsersIcon className="size-3" />
-                        {ch.memberCount}
-                      </Badge>
-                    )}
-                  </div>
-                  {ch.description && (
-                    <p className="line-clamp-1 text-xs text-muted-foreground">
-                      {ch.description}
-                    </p>
-                  )}
-                </div>
-
-                <Button
-                  size="xs"
-                  disabled={joinMutation.isPending}
-                  onClick={() => handleJoin(ch.id)}
-                >
-                  Join
-                </Button>
-              </div>
-            ))
-          )}
+          <DiscoverChannelsList
+            channels={channels}
+            isLoading={discoverQuery.isLoading}
+            isError={discoverQuery.isError}
+            hasSearch={Boolean(debouncedSearch.trim())}
+            canJoin={Boolean(currentUserId)}
+            isJoining={joinMutation.isPending}
+            joiningId={joiningId}
+            onRetry={() => void discoverQuery.refetch()}
+            onJoin={handleJoin}
+          />
         </div>
       </ScrollArea>
     </ChatResponsiveModal>

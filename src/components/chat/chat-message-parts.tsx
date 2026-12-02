@@ -42,13 +42,17 @@ export function ChatMessageHeaderRow({
   }
 
   return (
-    <MessageHeader className="gap-1.5">
-      <span>{authorName}</span>
-      <span>·</span>
-      <span>{formatMessageTimestamp(message.createdAtUtc)}</span>
-      {showEdited && <span className="italic">(edited)</span>}
+    <MessageHeader className="min-w-0 gap-1.5">
+      <span className="min-w-0 truncate">{authorName}</span>
+      <span className="shrink-0">·</span>
+      <span className="shrink-0 whitespace-nowrap">
+        {formatMessageTimestamp(message.createdAtUtc)}
+      </span>
+      {showEdited && (
+        <span className="shrink-0 whitespace-nowrap italic">(edited)</span>
+      )}
       {showPinned && (
-        <span className="inline-flex items-center gap-0.5 text-primary">
+        <span className="inline-flex shrink-0 items-center gap-0.5 whitespace-nowrap text-primary">
           <PinIcon className="size-3" />
           Pinned
         </span>
@@ -139,6 +143,7 @@ export function MessageDesktopActionsSlot({
   message,
   isMe,
   canModerate,
+  isPinning,
   reactions,
   onToggleReaction,
   onReply,
@@ -150,6 +155,7 @@ export function MessageDesktopActionsSlot({
   message: NormalizedChatMessage
   isMe: boolean
   canModerate: boolean
+  isPinning?: boolean
   reactions: GroupedChatReaction[]
   onToggleReaction: (
     messageId: string,
@@ -169,6 +175,7 @@ export function MessageDesktopActionsSlot({
       message={message}
       isMe={isMe}
       canModerate={canModerate}
+      isPinning={isPinning}
       allowReply
       onReact={(emoji) => {
         const match = reactions.find((r) => r.emoji === emoji)

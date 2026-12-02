@@ -1,6 +1,6 @@
+import * as React from "react"
 import { DownloadIcon, ExternalLinkIcon } from "lucide-react"
-import { FileTypeIcon } from "@/components/files/file-type-visual"
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
+import { FilePreviewViewport } from "@/components/files/file-preview-viewport"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -10,121 +10,84 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
+import {
+  Drawer,
+  DrawerContent,
+  DrawerDescription,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerTitle,
+} from "@/components/ui/drawer"
 import { Spinner } from "@/components/ui/spinner"
 import { useFileInlinePreviewUrlQuery } from "@/hooks/use-files-queries"
-import {
-  formatApiErrorMessage,
-  type NormalizedFileAsset,
-} from "@/lib/files/file-api-parsers"
+import type { NormalizedFileAsset } from "@/lib/files/file-api-parsers"
 import {
   formatFileSize,
-  isImageFile,
   isInlinePreviewable,
 } from "@/lib/files/file-categories"
 
 export interface FilePreviewDialogProps {
+  isMobile?: boolean
   file: NormalizedFileAsset | null
+  isDownloading?: boolean
   onOpenChange: (open: boolean) => void
   onDownload: (file: NormalizedFileAsset) => void
+  onNavigate?: (direction: "prev" | "next") => void
 }
 
-function PreviewViewport({
+function PreviewActionButtons({
   file,
   previewUrl,
-  isLoading,
-  error,
+  variant,
+  isDownloading,
   onDownload,
 }: {
   file: NormalizedFileAsset
   previewUrl: string | null
-  isLoading: boolean
-  error: unknown
+  variant: "dialog" | "drawer"
+  isDownloading?: boolean
   onDownload: (file: NormalizedFileAsset) => void
 }) {
-  const canPreview = isInlinePreviewable(
-    file.originalFileName,
-    file.contentType
-  )
-  const isImage = isImageFile(file.originalFileName, file.contentType)
-
-  if (!canPreview) {
-    return (
-      <div className="flex min-h-60 flex-col items-center justify-center gap-3 rounded-xl border bg-muted/30 p-6 text-center">
-        <FileTypeIcon
-          fileName={file.originalFileName}
-          category={file.category}
-          size="lg"
-        />
-        <div>
-          <p className="text-sm font-medium">
-            Browser preview is not available for this file type
-          </p>
-          <p className="mt-1 text-xs text-muted-foreground">
-            Download the file to view it locally ({file.contentType}).
-          </p>
-        </div>
-        <Button size="sm" onClick={() => onDownload(file)}>
-          <DownloadIcon className="size-4" />
-          Download file
-        </Button>
-      </div>
-    )
-  }
-
-  if (isLoading) {
-    return (
-      <div className="flex min-h-72 flex-col items-center justify-center gap-2 rounded-xl border bg-muted/20">
-        <Spinner className="size-6" />
-        <span className="text-xs text-muted-foreground">
-          Preparing preview...
-        </span>
-      </div>
-    )
-  }
-
-  if (error || !previewUrl) {
-    return (
-      <Alert variant="destructive">
-        <AlertTitle>Preview unavailable</AlertTitle>
-        <AlertDescription>
-          {formatApiErrorMessage(
-            error,
-            "Unable to fetch an inline preview URL for this file."
-          )}
-        </AlertDescription>
-      </Alert>
-    )
-  }
-
-  if (isImage) {
-    return (
-      <div className="flex max-h-[65vh] items-center justify-center overflow-hidden rounded-xl border bg-muted/30 p-2">
-        <img
-          src={previewUrl}
-          alt={file.originalFileName}
-          className="max-h-[62vh] max-w-full rounded-lg object-contain"
-        />
-      </div>
-    )
-  }
-
+  const flexClass = variant === "drawer" ? "flex-1" : undefined
   return (
-    <div className="h-[65vh] overflow-hidden rounded-xl border bg-muted/20">
-      <iframe
-        src={previewUrl}
-        title={file.originalFileName}
-        sandbox="allow-same-origin"
-        className="h-full w-full border-0"
-      />
-    </div>
+    <>
+      {previewUrl && (
+        <Button
+          variant="outline"
+          className={flexClass}
+          render={
+            <a href={previewUrl} target="_blank" rel="noopener noreferrer" />
+          }
+        >
+          <ExternalLinkIcon className="size-4" />
+          Open in new tab
+        </Button>
+      )}
+      <Button
+        disabled={isDownloading}
+        onClick={() => onDownload(file)}
+        className={flexClass}
+      >
+        {isDownloading ? (
+          <Spinner className="size-4" />
+        ) : (
+          <DownloadIcon className="size-4" />
+        )}
+        Download
+      </Button>
+    </>
   )
 }
 
-function FilePreviewDialogBody({
+function FilePreviewBody({
   file,
+  variant,
+  isDownloading,
   onDownload,
 }: {
   file: NormalizedFileAsset
+  variant: "dialog" | "drawer"
+  isDownloading?: boolean
   onDownload: (file: NormalizedFileAsset) => void
 }) {
   const canPreview = isInlinePreviewable(
@@ -137,58 +100,119 @@ function FilePreviewDialogBody({
     enabled: needsPresignedUrl,
   })
   const previewUrl = file.publicUrl ?? urlQuery.data ?? null
+  const subtitle = `${file.ownerType} · ${formatFileSize(file.sizeBytes)} · ${file.visibility}`
+  const actions = (
+    <PreviewActionButtons
+      file={file}
+      previewUrl={previewUrl}
+      variant={variant}
+      isDownloading={isDownloading}
+      onDownload={onDownload}
+    />
+  )
 
   return (
     <>
-      <DialogHeader>
-        <DialogTitle className="truncate pr-8">
-          {file.originalFileName}
-        </DialogTitle>
-        <DialogDescription>
-          {file.ownerType} · {formatFileSize(file.sizeBytes)} ·{" "}
-          {file.visibility}
-        </DialogDescription>
-      </DialogHeader>
+      {variant === "drawer" ? (
+        <DrawerHeader className="min-w-0 border-b pb-3 text-left group-data-[swipe-axis=y]/drawer-popup:text-left">
+          <DrawerTitle className="truncate">{file.originalFileName}</DrawerTitle>
+          <DrawerDescription>{subtitle}</DrawerDescription>
+        </DrawerHeader>
+      ) : (
+        <DialogHeader className="min-w-0">
+          <DialogTitle className="truncate pr-8">
+            {file.originalFileName}
+          </DialogTitle>
+          <DialogDescription>{subtitle}</DialogDescription>
+        </DialogHeader>
+      )}
 
-      <PreviewViewport
-        file={file}
-        previewUrl={previewUrl}
-        isLoading={needsPresignedUrl && urlQuery.isLoading}
-        error={needsPresignedUrl ? urlQuery.error : null}
-        onDownload={onDownload}
-      />
+      <div
+        className={
+          variant === "drawer"
+            ? "min-h-0 flex-1 overflow-y-auto p-4"
+            : "min-w-0"
+        }
+      >
+        <FilePreviewViewport
+          file={file}
+          previewUrl={previewUrl}
+          isLoading={needsPresignedUrl && urlQuery.isLoading}
+          isDownloading={isDownloading}
+          error={needsPresignedUrl ? urlQuery.error : null}
+          onRetry={() => void urlQuery.refetch()}
+          onDownload={onDownload}
+        />
+      </div>
 
-      <DialogFooter>
-        {previewUrl && (
-          <Button
-            variant="outline"
-            render={
-              <a href={previewUrl} target="_blank" rel="noopener noreferrer" />
-            }
-          >
-            <ExternalLinkIcon className="size-4" />
-            Open in new tab
-          </Button>
-        )}
-        <Button onClick={() => onDownload(file)}>
-          <DownloadIcon className="size-4" />
-          Download
-        </Button>
-      </DialogFooter>
+      {variant === "drawer" ? (
+        <DrawerFooter className="shrink-0 flex-row gap-2 border-t bg-popover pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
+          {actions}
+        </DrawerFooter>
+      ) : (
+        <DialogFooter>{actions}</DialogFooter>
+      )}
     </>
   )
 }
 
 export function FilePreviewDialog({
+  isMobile = false,
   file,
+  isDownloading,
   onOpenChange,
   onDownload,
+  onNavigate,
 }: FilePreviewDialogProps) {
+  React.useEffect(() => {
+    if (!file || !onNavigate) {
+      return
+    }
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "ArrowLeft") {
+        event.preventDefault()
+        onNavigate("prev")
+      } else if (event.key === "ArrowRight") {
+        event.preventDefault()
+        onNavigate("next")
+      }
+    }
+    window.addEventListener("keydown", handleKeyDown)
+    return () => window.removeEventListener("keydown", handleKeyDown)
+  }, [file, onNavigate])
+
+  if (isMobile) {
+    return (
+      <Drawer
+        open={Boolean(file)}
+        onOpenChange={onOpenChange}
+        swipeDirection="down"
+        showSwipeHandle
+      >
+        <DrawerContent className="h-[85dvh] [--drawer-content-height:85dvh] data-[swipe-axis=y]:[--drawer-content-max-height:90dvh]">
+          {file ? (
+            <FilePreviewBody
+              file={file}
+              variant="drawer"
+              isDownloading={isDownloading}
+              onDownload={onDownload}
+            />
+          ) : null}
+        </DrawerContent>
+      </Drawer>
+    )
+  }
+
   return (
     <Dialog open={Boolean(file)} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-3xl">
         {file ? (
-          <FilePreviewDialogBody file={file} onDownload={onDownload} />
+          <FilePreviewBody
+            file={file}
+            variant="dialog"
+            isDownloading={isDownloading}
+            onDownload={onDownload}
+          />
         ) : null}
       </DialogContent>
     </Dialog>

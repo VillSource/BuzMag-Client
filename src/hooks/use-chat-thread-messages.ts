@@ -3,6 +3,8 @@ import { useQueries } from "@tanstack/react-query"
 import { listChannelMessages } from "@/api/generated/clients/chat/listChannelMessages"
 import { useListChannelMessages } from "@/api/generated/hooks/chat/useListChannelMessages"
 import { listMessageRepliesQueryOptions } from "@/api/generated/hooks/chat/useListMessageReplies"
+import { toast } from "@/components/ui/toast"
+import { formatApiErrorMessage } from "@/lib/files/file-api-parsers"
 import {
   collectScannedPagesForTarget,
   type OlderReplyDiscoveryResult,
@@ -65,33 +67,57 @@ function useThreadRepliesAndParents(options: {
   const { channelId, baseMessages, discovery, targetMessageId } = options
   const liveReplies = useChannelLiveReplies(channelId)
   const parentIds = React.useMemo(
-    () =>
-      collectReplyParentIds(baseMessages, discovery.replyParents, liveReplies),
+    () => collectReplyParentIds(baseMessages, discovery.replyParents, liveReplies),
     [baseMessages, discovery.replyParents, liveReplies]
   )
   const fetchedReplies = useInlineRepliesForParents(parentIds)
 
   return React.useMemo(() => {
     const allReplies = mergeDeduplicatedMessages([liveReplies, fetchedReplies])
-    const visibleReplies = filterVisibleReplies(
-      allReplies,
-      baseMessages,
-      targetMessageId
-    )
+    const visibleReplies = filterVisibleReplies(allReplies, baseMessages, targetMessageId)
     const messages = mergeDeduplicatedMessages([baseMessages, visibleReplies])
     const messagesById = indexMessagesById(messages)
-    const replyParentsById = mergeReplyParentsIndex(
-      discovery.scannedById,
-      messagesById
-    )
+    const replyParentsById = mergeReplyParentsIndex(discovery.scannedById, messagesById)
     return { messages, messagesById, replyParentsById }
-  }, [
-    baseMessages,
-    discovery.scannedById,
-    fetchedReplies,
-    liveReplies,
-    targetMessageId,
-  ])
+  }, [baseMessages, discovery.scannedById, fetchedReplies, liveReplies, targetMessageId])
+}
+
+async function fetchOlderChannelPage(options: {
+  channelId: string
+  beforeId: string
+  signal: AbortSignal
+  isStale: () => boolean
+  setOlderState: React.Dispatch<React.SetStateAction<ScopedOlderState>>
+  onError: () => void
+}) {
+  const { channelId, beforeId, signal, isStale, setOlderState, onError } = options
+  try {
+    const raw = await listChannelMessages({
+      path: { id: channelId },
+      query: { before: beforeId, pageSize: CHAT_MESSAGES_PAGE_SIZE },
+      signal,
+      throwOnError: true,
+    }).unwrap()
+    if (isStale()) {
+      return
+    }
+    const page = parseMessagesPage(raw, CHAT_MESSAGES_PAGE_SIZE)
+    setOlderState((prev) => ({
+      channelId,
+      items: mergeDeduplicatedMessages([page.items, prev.channelId === channelId ? prev.items : []]),
+      hasOlder: page.hasMore && page.items.length > 0,
+    }))
+  } catch (err) {
+    if (isStale()) {
+      return
+    }
+    onError()
+    toast.add({
+      type: "error",
+      title: "Could not load older messages",
+      description: formatApiErrorMessage(err, "Please try again."),
+    })
+  }
 }
 
 function useLoadOlderMessagesAction(options: {
@@ -101,12 +127,22 @@ function useLoadOlderMessagesAction(options: {
   setOlderState: React.Dispatch<React.SetStateAction<ScopedOlderState>>
 }) {
   const { channelId, oldestTopLevelId, discovery, setOlderState } = options
-  const [isLoadingOlder, setIsLoadingOlder] = React.useState(false)
-  const loadingOlderRef = React.useRef(false)
+  const [loadingChannelId, setLoadingChannelId] = React.useState<string | null>(null)
+  const [errorChannelId, setErrorChannelId] = React.useState<string | null>(null)
+  const abortRef = React.useRef<AbortController | null>(null)
+  const activeChannelRef = React.useRef(channelId)
+
+  React.useEffect(() => {
+    activeChannelRef.current = channelId
+    return () => {
+      abortRef.current?.abort()
+      abortRef.current = null
+    }
+  }, [channelId])
 
   const loadOlderMessages = React.useCallback(
     async (jumpTargetId?: string) => {
-      if (!channelId || !oldestTopLevelId || loadingOlderRef.current) {
+      if (!channelId || !oldestTopLevelId || loadingChannelId === channelId) {
         return
       }
       const promoted = jumpTargetId
@@ -115,43 +151,37 @@ function useLoadOlderMessagesAction(options: {
       if (promoted) {
         setOlderState((prev) => ({
           channelId,
-          items: mergeDeduplicatedMessages([
-            promoted.items,
-            prev.channelId === channelId ? prev.items : [],
-          ]),
+          items: mergeDeduplicatedMessages([promoted.items, prev.channelId === channelId ? prev.items : []]),
           hasOlder: resolvePromotedHasOlder(prev, channelId, promoted),
         }))
         return
       }
-      loadingOlderRef.current = true
-      setIsLoadingOlder(true)
-      try {
-        const raw = await listChannelMessages({
-          path: { id: channelId },
-          query: {
-            before: oldestTopLevelId,
-            pageSize: CHAT_MESSAGES_PAGE_SIZE,
-          },
-          throwOnError: true,
-        }).unwrap()
-        const page = parseMessagesPage(raw, CHAT_MESSAGES_PAGE_SIZE)
-        setOlderState((prev) => ({
-          channelId,
-          items: mergeDeduplicatedMessages([
-            page.items,
-            prev.channelId === channelId ? prev.items : [],
-          ]),
-          hasOlder: page.hasMore && page.items.length > 0,
-        }))
-      } finally {
-        loadingOlderRef.current = false
-        setIsLoadingOlder(false)
+      abortRef.current?.abort()
+      const controller = new AbortController()
+      abortRef.current = controller
+      setLoadingChannelId(channelId)
+      setErrorChannelId((cur) => (cur === channelId ? null : cur))
+      await fetchOlderChannelPage({
+        channelId,
+        beforeId: oldestTopLevelId,
+        signal: controller.signal,
+        isStale: () => controller.signal.aborted || activeChannelRef.current !== channelId,
+        setOlderState,
+        onError: () => setErrorChannelId(channelId),
+      })
+      if (abortRef.current === controller) {
+        abortRef.current = null
       }
+      setLoadingChannelId((cur) => (cur === channelId ? null : cur))
     },
-    [channelId, discovery.scannedPages, oldestTopLevelId, setOlderState]
+    [channelId, discovery.scannedPages, loadingChannelId, oldestTopLevelId, setOlderState]
   )
 
-  return { isLoadingOlder, loadOlderMessages }
+  return {
+    isLoadingOlder: Boolean(channelId && loadingChannelId === channelId),
+    olderLoadError: Boolean(channelId && errorChannelId === channelId),
+    loadOlderMessages,
+  }
 }
 
 function useScopedOlderMessages(channelId: string | undefined) {
@@ -214,12 +244,13 @@ export function useChannelMessagesThread(
       discovery,
       targetMessageId,
     })
-  const { isLoadingOlder, loadOlderMessages } = useLoadOlderMessagesAction({
-    channelId,
-    oldestTopLevelId: findOldestTopLevelId(baseMessages),
-    discovery,
-    setOlderState,
-  })
+  const { isLoadingOlder, olderLoadError, loadOlderMessages } =
+    useLoadOlderMessagesAction({
+      channelId,
+      oldestTopLevelId: findOldestTopLevelId(baseMessages),
+      discovery,
+      setOlderState,
+    })
 
   return {
     messages,
@@ -230,6 +261,7 @@ export function useChannelMessagesThread(
     refetch: latestQuery.refetch,
     hasMore: hasOlderOverride ?? latestHasMore,
     isLoadingOlder,
+    olderLoadError,
     loadOlderMessages,
   }
 }

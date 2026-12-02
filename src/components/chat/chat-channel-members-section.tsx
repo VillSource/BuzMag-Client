@@ -1,14 +1,21 @@
 import * as React from "react"
-import { UserMinusIcon, UserPlusIcon } from "lucide-react"
+import { UserMinusIcon } from "lucide-react"
+import { ChannelMemberInviteBox } from "@/components/chat/chat-channel-invite-box"
 import { ChatPresenceAvatar } from "@/components/chat/chat-presence-avatar"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
 import { Spinner } from "@/components/ui/spinner"
-import {
-  useAddChatMembersMutation,
-  useRemoveChatMemberMutation,
-} from "@/hooks/use-chat-mutations"
+import { useRemoveChatMemberMutation } from "@/hooks/use-chat-mutations"
 import type {
   ChatUserSummary,
   NormalizedChannelMember,
@@ -39,13 +46,16 @@ function ChannelMemberRow({
           online={user.online}
         />
         <div className="flex min-w-0 flex-col">
-          <div className="flex items-center gap-1.5">
-            <span className="truncate text-sm font-medium">
+          <div className="flex min-w-0 items-center gap-1.5">
+            <span className="min-w-0 truncate text-sm font-medium">
               {user.name}
               {isSelf ? " (You)" : ""}
             </span>
             {member.role === "admin" && (
-              <Badge variant="secondary" className="text-[10px]">
+              <Badge
+                variant="secondary"
+                className="shrink-0 whitespace-nowrap text-[10px]"
+              >
                 Admin
               </Badge>
             )}
@@ -63,92 +73,65 @@ function ChannelMemberRow({
           disabled={isRemoving}
           onClick={onRemove}
           aria-label={`Remove ${user.name}`}
+          className="shrink-0"
         >
-          <UserMinusIcon className="size-3.5 text-destructive" />
+          {isRemoving ? (
+            <Spinner className="size-3.5" />
+          ) : (
+            <UserMinusIcon className="size-3.5 text-destructive" />
+          )}
         </Button>
       )}
     </div>
   )
 }
 
-function ChannelMemberInviteBox({
-  channelId,
-  memberIds,
-  allUsers,
+function RemoveMemberConfirmDialog({
+  target,
+  isPending,
+  onClose,
+  onConfirm,
 }: {
-  channelId: string
-  memberIds: ReadonlySet<string>
-  allUsers: ChatUserSummary[]
+  target: { userId: string; name: string } | null
+  isPending: boolean
+  onClose: () => void
+  onConfirm: (userId: string) => void
 }) {
-  const [inviteQuery, setInviteQuery] = React.useState("")
-  const addMutation = useAddChatMembersMutation(() => {
-    setInviteQuery("")
-  })
-
-  const invitableUsers = React.useMemo(() => {
-    const q = inviteQuery.trim().toLowerCase()
-    if (!q) {
-      return []
-    }
-    return allUsers
-      .filter((u) => !memberIds.has(u.id))
-      .filter(
-        (u) =>
-          u.name.toLowerCase().includes(q) ||
-          (u.email?.toLowerCase().includes(q) ?? false)
-      )
-      .slice(0, 6)
-  }, [allUsers, inviteQuery, memberIds])
-
-  const handleInviteUserId = (userId: string) => {
-    const trimmed = userId.trim()
-    if (trimmed) {
-      addMutation.mutate({
-        path: { id: channelId },
-        body: { userIds: [trimmed] },
-      })
-    }
-  }
-
   return (
-    <div className="flex flex-col gap-1.5">
-      <div className="flex items-center gap-1.5">
-        <Input
-          value={inviteQuery}
-          onChange={(e) => setInviteQuery(e.target.value)}
-          placeholder="Search name or paste User ID to invite..."
-        />
-        <Button
-          size="sm"
-          variant="outline"
-          disabled={!inviteQuery.trim() || addMutation.isPending}
-          onClick={() => handleInviteUserId(inviteQuery)}
-        >
-          {addMutation.isPending ? (
-            <Spinner className="size-3.5" />
-          ) : (
-            <UserPlusIcon className="size-3.5" />
-          )}
-          Invite
-        </Button>
-      </div>
-
-      {invitableUsers.length > 0 && (
-        <div className="flex flex-col gap-1 rounded-lg border bg-muted/30 p-1.5">
-          {invitableUsers.map((u) => (
-            <button
-              key={u.id}
-              type="button"
-              onClick={() => handleInviteUserId(u.id)}
-              className="flex items-center justify-between gap-2 rounded-md px-2 py-1.5 text-left text-xs hover:bg-accent"
-            >
-              <span className="truncate font-medium">{u.name}</span>
-              <span className="text-primary">+ Add</span>
-            </button>
-          ))}
-        </div>
-      )}
-    </div>
+    <AlertDialog
+      open={Boolean(target)}
+      onOpenChange={(nextOpen) => {
+        if (!nextOpen && !isPending) {
+          onClose()
+        }
+      }}
+    >
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>Remove member?</AlertDialogTitle>
+          <AlertDialogDescription>
+            Remove{" "}
+            <span className="font-medium text-foreground">{target?.name}</span>{" "}
+            from this channel? They can be re-invited later.
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel disabled={isPending}>Cancel</AlertDialogCancel>
+          <AlertDialogAction
+            variant="destructive"
+            disabled={isPending || !target}
+            onClick={() => {
+              if (target) {
+                onConfirm(target.userId)
+              }
+            }}
+          >
+            {isPending && <Spinner className="size-3.5" />}
+            Remove
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
   )
 }
 
@@ -159,6 +142,8 @@ export interface ChatChannelMembersSectionProps {
   currentUserId: string
   canManageMembers: boolean
   isDirect: boolean
+  isArchived?: boolean
+  open?: boolean
   getUserSummary: (
     userId: string,
     fallbackName?: string | null
@@ -168,7 +153,17 @@ export interface ChatChannelMembersSectionProps {
 export function ChatChannelMembersSection(
   props: ChatChannelMembersSectionProps
 ) {
-  const removeMutation = useRemoveChatMemberMutation()
+  const [confirmRemove, setConfirmRemove] = React.useState<{
+    userId: string
+    name: string
+  } | null>(null)
+  const [removingUserId, setRemovingUserId] = React.useState<string | null>(
+    null
+  )
+  const removeMutation = useRemoveChatMemberMutation(
+    () => setConfirmRemove(null),
+    { successTitle: "Member removed" }
+  )
   const memberIds = React.useMemo(
     () => new Set(props.members.map((m) => m.userId)),
     [props.members]
@@ -180,8 +175,9 @@ export function ChatChannelMembersSection(
         Members ({props.members.length})
       </h3>
 
-      {!props.isDirect && (
+      {!props.isDirect && props.canManageMembers && !props.isArchived && (
         <ChannelMemberInviteBox
+          key={`${props.channelId}:${String(props.open)}`}
           channelId={props.channelId}
           memberIds={memberIds}
           allUsers={props.allUsers}
@@ -191,23 +187,43 @@ export function ChatChannelMembersSection(
       <div className="flex flex-col gap-1.5">
         {props.members.map((member) => {
           const isSelf = member.userId === props.currentUserId
+          const summary = props.getUserSummary(
+            member.userId,
+            member.displayName
+          )
           return (
             <ChannelMemberRow
               key={member.userId}
               member={member}
-              user={props.getUserSummary(member.userId, member.displayName)}
+              user={summary}
               isSelf={isSelf}
-              showRemove={props.canManageMembers && !isSelf && !props.isDirect}
-              isRemoving={removeMutation.isPending}
+              showRemove={
+                props.canManageMembers &&
+                !isSelf &&
+                !props.isDirect &&
+                !props.isArchived
+              }
+              isRemoving={removingUserId === member.userId}
               onRemove={() =>
-                removeMutation.mutate({
-                  path: { id: props.channelId, userId: member.userId },
-                })
+                setConfirmRemove({ userId: member.userId, name: summary.name })
               }
             />
           )
         })}
       </div>
+
+      <RemoveMemberConfirmDialog
+        target={confirmRemove}
+        isPending={removeMutation.isPending}
+        onClose={() => setConfirmRemove(null)}
+        onConfirm={(userId) => {
+          setRemovingUserId(userId)
+          removeMutation.mutate(
+            { path: { id: props.channelId, userId } },
+            { onSettled: () => setRemovingUserId(null) }
+          )
+        }}
+      />
     </div>
   )
 }

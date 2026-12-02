@@ -19,7 +19,10 @@ import {
   inferContentType,
   validateFileForUpload,
 } from "@/lib/files/file-categories"
-import { uploadBlobToPresignedUrl } from "@/lib/files/file-upload-transport"
+import {
+  isAbortError,
+  uploadBlobToPresignedUrl,
+} from "@/lib/files/file-upload-transport"
 
 export {
   CHAT_CHANNEL_OWNER_TYPE,
@@ -51,18 +54,16 @@ async function resolveUploadedAttachmentUrl(
   return `/api/v1/files/${fileId}/download-url`
 }
 
-function toUploadedAttachmentInput(options: {
-  fileId: string
-  url: string
-  fallbackContentType: string
-  file: File
+function buildUploadedInput(
+  fileId: string,
+  url: string,
+  file: File,
   asset: NormalizedFileAsset | null
-}): SendMessageAttachmentInput {
-  const { fileId, url, fallbackContentType, file, asset } = options
+): SendMessageAttachmentInput {
   return {
     fileAssetId: fileId,
     url,
-    contentType: asset?.contentType ?? fallbackContentType,
+    contentType: asset?.contentType ?? inferContentType(file),
     fileName: asset?.originalFileName ?? file.name,
     sizeBytes: asset?.sizeBytes ?? file.size,
   }
@@ -71,14 +72,14 @@ function toUploadedAttachmentInput(options: {
 async function uploadSingleChatFile(options: {
   channelId: string
   file: File
+  signal: AbortSignal
   onProgress: (progress: number) => void
-}): Promise<{ input: SendMessageAttachmentInput; asset: NormalizedFileAsset | null }> {
-  const { channelId, file, onProgress } = options
+}) {
+  const { channelId, file, signal, onProgress } = options
   const check = validateFileForUpload(file)
   if (!check.valid || !check.category) {
     throw new Error(check.error ?? "Unsupported file.")
   }
-
   const contentType = inferContentType(file)
   const rawMint = await requestFileUploadUrl({
     body: {
@@ -90,35 +91,15 @@ async function uploadSingleChatFile(options: {
       visibility: "Private",
       category: check.category,
     },
+    signal,
     throwOnError: true,
   }).unwrap()
-
   const { fileId, uploadUrl, headers } = parseUploadUrlResponse(rawMint)
-  await uploadBlobToPresignedUrl({
-    uploadUrl,
-    file,
-    contentType,
-    headers,
-    onProgress,
-  })
-
-  const rawFinal = await finalizeFileUpload({
-    path: { id: fileId },
-    throwOnError: true,
-  }).unwrap()
+  await uploadBlobToPresignedUrl({ uploadUrl, file, contentType, headers, signal, onProgress })
+  const rawFinal = await finalizeFileUpload({ path: { id: fileId }, signal, throwOnError: true }).unwrap()
   const asset = normalizeFileAsset(rawFinal)
   const url = await resolveUploadedAttachmentUrl(fileId, asset?.publicUrl ?? null)
-
-  return {
-    asset,
-    input: toUploadedAttachmentInput({
-      fileId,
-      url,
-      fallbackContentType: contentType,
-      file,
-      asset,
-    }),
-  }
+  return { asset, input: buildUploadedInput(fileId, url, file, asset) }
 }
 
 function patchQueueItem(
@@ -129,12 +110,77 @@ function patchQueueItem(
   return item.localId === localId ? { ...item, ...patch } : item
 }
 
+function launchChatAttachmentUpload(options: {
+  channelId: string
+  entry: PendingChatAttachment
+  controllersRef: React.RefObject<Map<string, AbortController>>
+  queryClient: ReturnType<typeof useQueryClient>
+  updateItem: (
+    targetChannelId: string,
+    localId: string,
+    patch: Partial<PendingChatAttachment>
+  ) => void
+}) {
+  const { channelId, entry, controllersRef, queryClient, updateItem } = options
+  const controller = new AbortController()
+  controllersRef.current.set(entry.localId, controller)
+  void uploadSingleChatFile({
+    channelId,
+    file: entry.file,
+    signal: controller.signal,
+    onProgress: (progress) =>
+      updateItem(channelId, entry.localId, { progress }),
+  })
+    .then(({ input, asset }) => {
+      controllersRef.current.delete(entry.localId)
+      if (controller.signal.aborted) {
+        return
+      }
+      updateItem(channelId, entry.localId, {
+        status: "done",
+        progress: 100,
+        uploadedInput: input,
+        asset: asset ?? undefined,
+        error: undefined,
+      })
+      void queryClient.invalidateQueries({ queryKey: listMyFilesQueryKey() })
+    })
+    .catch((err: unknown) => {
+      controllersRef.current.delete(entry.localId)
+      if (isAbortError(err) || controller.signal.aborted) {
+        return
+      }
+      const error = formatApiErrorMessage(err, "Upload failed.")
+      updateItem(channelId, entry.localId, { status: "error", error })
+      toast.add({
+        type: "error",
+        title: `Failed to upload ${entry.file.name}`,
+        description: error,
+      })
+    })
+}
+
 export function useChatComposerAttachments(channelId: string) {
   const queryClient = useQueryClient()
   const [scopedQueue, setScopedQueue] = React.useState<{
     channelId: string
     items: PendingChatAttachment[]
   }>({ channelId, items: [] })
+  const controllersRef = React.useRef<Map<string, AbortController>>(new Map())
+
+  const abortAllUploads = React.useCallback(() => {
+    for (const controller of controllersRef.current.values()) {
+      controller.abort()
+    }
+    controllersRef.current.clear()
+  }, [])
+
+  React.useEffect(() => {
+    if (!channelId) {
+      return abortAllUploads
+    }
+    return abortAllUploads
+  }, [abortAllUploads, channelId])
 
   const items = React.useMemo(
     () => (scopedQueue.channelId === channelId ? scopedQueue.items : []),
@@ -172,30 +218,13 @@ export function useChatComposerAttachments(channelId: string) {
       }))
 
       for (const entry of entries) {
-        void uploadSingleChatFile({
+        launchChatAttachmentUpload({
           channelId,
-          file: entry.file,
-          onProgress: (progress) => updateItem(channelId, entry.localId, { progress }),
+          entry,
+          controllersRef,
+          queryClient,
+          updateItem,
         })
-          .then(({ input, asset }) => {
-            updateItem(channelId, entry.localId, {
-              status: "done",
-              progress: 100,
-              uploadedInput: input,
-              asset: asset ?? undefined,
-              error: undefined,
-            })
-            void queryClient.invalidateQueries({ queryKey: listMyFilesQueryKey() })
-          })
-          .catch((err: unknown) => {
-            const error = formatApiErrorMessage(err, "Upload failed.")
-            updateItem(channelId, entry.localId, { status: "error", error })
-            toast.add({
-              type: "error",
-              title: `Failed to upload ${entry.file.name}`,
-              description: error,
-            })
-          })
       }
     },
     [channelId, queryClient, updateItem]
@@ -203,6 +232,8 @@ export function useChatComposerAttachments(channelId: string) {
 
   const removeAttachment = React.useCallback(
     (localId: string) => {
+      controllersRef.current.get(localId)?.abort()
+      controllersRef.current.delete(localId)
       setScopedQueue((prev) =>
         prev.channelId !== channelId
           ? prev
@@ -213,8 +244,9 @@ export function useChatComposerAttachments(channelId: string) {
   )
 
   const clearAttachments = React.useCallback(() => {
+    abortAllUploads()
     setScopedQueue({ channelId, items: [] })
-  }, [channelId])
+  }, [abortAllUploads, channelId])
 
   const readyAttachments = React.useMemo(
     () =>

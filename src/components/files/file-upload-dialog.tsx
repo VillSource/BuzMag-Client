@@ -60,27 +60,27 @@ function UploadFooter({
   isUploading,
   readyCount,
   onClose,
-  onUpload,
+  onCancelUpload,
 }: {
   variant: "dialog" | "drawer"
   isUploading: boolean
   readyCount: number
   onClose: () => void
-  onUpload: () => void
+  onCancelUpload: () => void
 }) {
   const buttons = (
     <>
       <Button
+        type="button"
         variant="outline"
-        disabled={isUploading}
-        onClick={onClose}
+        onClick={isUploading ? onCancelUpload : onClose}
         className={variant === "drawer" ? "flex-1" : undefined}
       >
-        Cancel
+        {isUploading ? "Cancel upload" : "Cancel"}
       </Button>
       <Button
+        type="submit"
         disabled={isUploading || readyCount === 0}
-        onClick={onUpload}
         className={variant === "drawer" ? "flex-1" : undefined}
       >
         {isUploading && <Spinner className="size-3.5" />}
@@ -133,7 +133,7 @@ function FileUploadBody({
   }, [onBusyChange, upload.isUploading])
 
   const content = (
-    <div className="flex flex-col gap-4">
+    <div className="flex min-w-0 flex-col gap-4">
       <UploadVisibilitySwitch
         visibility={upload.visibility}
         disabled={upload.isUploading}
@@ -149,8 +149,8 @@ function FileUploadBody({
         <div
           className={
             variant === "drawer"
-              ? "flex flex-col gap-2"
-              : "flex max-h-52 flex-col gap-2 overflow-y-auto pr-1"
+              ? "flex min-w-0 flex-col gap-2"
+              : "flex max-h-52 min-w-0 flex-col gap-2 overflow-y-auto pr-1"
           }
         >
           {upload.queue.map((entry) => (
@@ -167,7 +167,17 @@ function FileUploadBody({
   )
 
   return (
-    <>
+    <form
+      className={
+        variant === "drawer"
+          ? "flex min-h-0 flex-1 flex-col"
+          : "flex min-w-0 flex-col gap-4"
+      }
+      onSubmit={(event) => {
+        event.preventDefault()
+        void upload.handleUploadAll()
+      }}
+    >
       <UploadHeader variant={variant} />
 
       {variant === "drawer" ? (
@@ -183,9 +193,9 @@ function FileUploadBody({
         isUploading={upload.isUploading}
         readyCount={upload.readyCount}
         onClose={onClose}
-        onUpload={() => void upload.handleUploadAll()}
+        onCancelUpload={upload.handleCancelUpload}
       />
-    </>
+    </form>
   )
 }
 
@@ -227,7 +237,9 @@ export function FileUploadDialog(props: FileUploadDialogProps) {
 
   return (
     <Dialog open={props.open} onOpenChange={handleOpenChange}>
-      <DialogContent className="sm:max-w-xl">{body}</DialogContent>
+      <DialogContent showCloseButton={!isBusy} className="sm:max-w-xl">
+        {body}
+      </DialogContent>
     </Dialog>
   )
 }

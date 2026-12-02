@@ -11,6 +11,7 @@ import {
 import { ChatPresenceAvatar } from "@/components/chat/chat-presence-avatar"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { Spinner } from "@/components/ui/spinner"
 import {
   Tooltip,
   TooltipContent,
@@ -41,12 +42,14 @@ function HeaderConversationAvatar({
 
 function HeaderActionsCluster({
   conversation,
+  isRestoring,
   onOpenPinned,
   onOpenSearch,
   onOpenDetails,
   onRestoreChannel,
 }: {
   conversation: ResolvedChatConversation
+  isRestoring?: boolean
   onOpenPinned: () => void
   onOpenSearch: () => void
   onOpenDetails: () => void
@@ -55,8 +58,17 @@ function HeaderActionsCluster({
   return (
     <div className="flex shrink-0 items-center gap-1">
       {conversation.isArchived && onRestoreChannel && (
-        <Button variant="outline" size="xs" onClick={onRestoreChannel}>
-          <ArchiveRestoreIcon className="size-3.5" />
+        <Button
+          variant="outline"
+          size="xs"
+          disabled={isRestoring}
+          onClick={onRestoreChannel}
+        >
+          {isRestoring ? (
+            <Spinner className="size-3.5" />
+          ) : (
+            <ArchiveRestoreIcon className="size-3.5" />
+          )}
           <span>Restore</span>
         </Button>
       )}
@@ -116,6 +128,7 @@ export interface ChatThreadHeaderProps {
   conversation: ResolvedChatConversation
   typingLabel: string | null
   showBackButton: boolean
+  isRestoring?: boolean
   onBack?: () => void
   onOpenPinned: () => void
   onOpenSearch: () => void
@@ -167,6 +180,7 @@ export function ChatThreadHeader(props: ChatThreadHeaderProps) {
 
       <HeaderActionsCluster
         conversation={conversation}
+        isRestoring={props.isRestoring}
         onOpenPinned={props.onOpenPinned}
         onOpenSearch={props.onOpenSearch}
         onOpenDetails={props.onOpenDetails}

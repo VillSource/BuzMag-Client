@@ -1,3 +1,4 @@
+import * as React from "react"
 import { useQueryClient } from "@tanstack/react-query"
 import { addReaction } from "@/api/generated/clients/chat/addReaction"
 import { deleteMessage } from "@/api/generated/clients/chat/deleteMessage"
@@ -154,6 +155,8 @@ export function useToggleReactionMutation(
   parentMessageId?: string | null
 ) {
   const queryClient = useQueryClient()
+  const inFlightRef = React.useRef<Set<string>>(new Set())
+
   const addMut = useAddReaction({
     mutation: {
       mutationFn: ({ path, body }) =>
@@ -167,6 +170,7 @@ export function useToggleReactionMutation(
           )
         }
       },
+      onError: (err) => showChatMutationError("Could not add reaction", err),
     },
   })
   const removeMut = useRemoveReaction({
@@ -182,6 +186,8 @@ export function useToggleReactionMutation(
           )
         }
       },
+      onError: (err) =>
+        showChatMutationError("Could not remove reaction", err),
     },
   })
 
@@ -191,10 +197,24 @@ export function useToggleReactionMutation(
       emoji: string,
       alreadyReacted: boolean
     ) => {
+      const key = `${messageId}:${emoji}`
+      if (inFlightRef.current.has(key)) {
+        return
+      }
+      inFlightRef.current.add(key)
+      const clear = () => {
+        inFlightRef.current.delete(key)
+      }
       if (alreadyReacted) {
-        removeMut.mutate({ path: { id: messageId, emoji } })
+        removeMut.mutate(
+          { path: { id: messageId, emoji } },
+          { onSettled: clear }
+        )
       } else {
-        addMut.mutate({ path: { id: messageId }, body: { emoji } })
+        addMut.mutate(
+          { path: { id: messageId }, body: { emoji } },
+          { onSettled: clear }
+        )
       }
     },
   }

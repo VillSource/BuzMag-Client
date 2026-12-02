@@ -1,4 +1,5 @@
 import * as React from "react"
+import { toast } from "@/components/ui/toast"
 import {
   formatMessageDateGroup,
   isConsecutiveSameAuthor,
@@ -50,22 +51,46 @@ function resolveJumpClearDelayMs(options: {
 
 export function useJumpToMessageState(options: {
   urlMessageId: string | undefined
+  urlJumpNonce?: number
   messagesById: Map<string, NormalizedChatMessage>
   hasMoreMessages: boolean
   isLoadingOlder: boolean
   isLoadingMessages: boolean
+  onClearUrlMessageId?: () => void
 }) {
   const {
     urlMessageId,
+    urlJumpNonce = 0,
     messagesById,
     hasMoreMessages,
     isLoadingOlder,
     isLoadingMessages,
+    onClearUrlMessageId,
   } = options
   const [jumpTarget, setJumpTarget] = React.useState<{
     messageId: string
     nonce: number
-  } | null>(null)
+  } | null>(() => (urlMessageId ? { messageId: urlMessageId, nonce: 1 } : null))
+
+  const lastUrlKeyRef = React.useRef<string | null>(
+    urlMessageId ? `${urlMessageId}:${urlJumpNonce}` : null
+  )
+
+  React.useEffect(() => {
+    if (!urlMessageId) {
+      lastUrlKeyRef.current = null
+      return
+    }
+    const key = `${urlMessageId}:${urlJumpNonce}`
+    if (lastUrlKeyRef.current === key) {
+      return
+    }
+    lastUrlKeyRef.current = key
+    setJumpTarget((prev) => ({
+      messageId: urlMessageId,
+      nonce: (prev?.nonce ?? 0) + 1,
+    }))
+  }, [urlJumpNonce, urlMessageId])
 
   const isJumpTargetLoaded = Boolean(
     jumpTarget && messagesById.has(jumpTarget.messageId)
@@ -83,6 +108,7 @@ export function useJumpToMessageState(options: {
     })
     const timer = window.setTimeout(() => {
       setJumpTarget(null)
+      onClearUrlMessageId?.()
     }, delayMs)
     return () => {
       window.clearTimeout(timer)
@@ -93,6 +119,7 @@ export function useJumpToMessageState(options: {
     isLoadingMessages,
     isLoadingOlder,
     jumpTarget,
+    onClearUrlMessageId,
   ])
 
   const jumpToMessage = React.useCallback((messageId: string) => {
@@ -100,7 +127,7 @@ export function useJumpToMessageState(options: {
   }, [])
 
   return {
-    activeTargetId: jumpTarget?.messageId ?? urlMessageId,
+    activeTargetId: jumpTarget?.messageId,
     targetNonce: jumpTarget?.nonce ?? 0,
     jumpToMessage,
   }
@@ -150,35 +177,51 @@ export function useAutoLoadOlderForTarget(options: {
   hasMoreMessages: boolean
   isLoadingOlder: boolean
   isLoadingMessages: boolean
+  olderLoadError?: boolean
   onLoadOlder: (targetMessageId?: string) => void
-}) {
+}): boolean {
   const {
     targetMessageId,
     isTargetPresent,
     hasMoreMessages,
     isLoadingOlder,
     isLoadingMessages,
+    olderLoadError = false,
     onLoadOlder,
   } = options
   const attemptsRef = React.useRef<{ id: string; count: number }>({
     id: "",
     count: 0,
   })
+  const notifiedRef = React.useRef<string | null>(null)
+  const [exhaustedId, setExhaustedId] = React.useState<string | null>(null)
 
   React.useEffect(() => {
     if (
       !targetMessageId ||
       isTargetPresent ||
       isLoadingMessages ||
-      isLoadingOlder ||
-      !hasMoreMessages
+      isLoadingOlder
     ) {
       return
     }
     if (attemptsRef.current.id !== targetMessageId) {
       attemptsRef.current = { id: targetMessageId, count: 0 }
     }
-    if (attemptsRef.current.count >= MAX_AUTO_HISTORY_FETCHES) {
+    const isStopped =
+      !hasMoreMessages ||
+      olderLoadError ||
+      attemptsRef.current.count >= MAX_AUTO_HISTORY_FETCHES
+    if (isStopped) {
+      if (notifiedRef.current !== targetMessageId) {
+        notifiedRef.current = targetMessageId
+        toast.add({
+          type: "info",
+          title: "Message not found in recent history",
+          description: "Could not locate that message in loaded history.",
+        })
+        queueMicrotask(() => setExhaustedId(targetMessageId))
+      }
       return
     }
     attemptsRef.current.count += 1
@@ -188,7 +231,13 @@ export function useAutoLoadOlderForTarget(options: {
     isLoadingMessages,
     isLoadingOlder,
     isTargetPresent,
+    olderLoadError,
     onLoadOlder,
     targetMessageId,
   ])
+
+  return Boolean(
+    targetMessageId &&
+      (exhaustedId === targetMessageId || !hasMoreMessages || olderLoadError)
+  )
 }

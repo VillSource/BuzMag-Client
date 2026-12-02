@@ -9,6 +9,35 @@ import {
 } from "@/hooks/use-files-queries"
 import { formatApiErrorMessage } from "@/lib/files/file-api-parsers"
 import { validateFileForUpload } from "@/lib/files/file-categories"
+import {
+  isAbortError,
+  runWithConcurrency,
+} from "@/lib/files/file-upload-transport"
+
+const MAX_CONCURRENT_UPLOADS = 3
+
+function getFileSignature(file: File): string {
+  return `${file.name}:${file.size}:${file.lastModified}`
+}
+
+function deduplicateIncomingFiles(
+  existing: UploadQueueEntry[],
+  incoming: File[]
+): { unique: File[]; skipped: number } {
+  const seen = new Set(existing.map((item) => getFileSignature(item.file)))
+  const unique: File[] = []
+  let skipped = 0
+  for (const file of incoming) {
+    const sig = getFileSignature(file)
+    if (seen.has(sig)) {
+      skipped += 1
+    } else {
+      seen.add(sig)
+      unique.push(file)
+    }
+  }
+  return { unique, skipped }
+}
 
 function buildQueueEntries(files: File[]): UploadQueueEntry[] {
   return files.map((file, idx) => {
@@ -54,23 +83,40 @@ async function runSingleUpload(options: {
   ownerType: string
   ownerId: string | null
   visibility: VisibilityKey
+  signal: AbortSignal
   mutateAsync: (input: UploadFileInput) => Promise<unknown>
   updateEntry: (id: string, patch: Partial<UploadQueueEntry>) => void
 }): Promise<boolean> {
-  const { entry, ownerType, ownerId, visibility, mutateAsync, updateEntry } =
-    options
+  const {
+    entry,
+    ownerType,
+    ownerId,
+    visibility,
+    signal,
+    mutateAsync,
+    updateEntry,
+  } = options
+  if (signal.aborted) {
+    return false
+  }
+  updateEntry(entry.id, { progress: 0, error: undefined })
   try {
     await mutateAsync({
       file: entry.file,
       ownerType,
       ownerId,
       visibility,
+      signal,
       onStageChange: (stage) => updateEntry(entry.id, { status: stage }),
       onProgress: (progress) => updateEntry(entry.id, { progress }),
     })
     updateEntry(entry.id, { status: "done", progress: 100, error: undefined })
     return true
   } catch (error) {
+    if (isAbortError(error) || signal.aborted) {
+      updateEntry(entry.id, { status: "ready", progress: 0, error: undefined })
+      return false
+    }
     updateEntry(entry.id, {
       status: "error",
       error: formatApiErrorMessage(error, "Upload failed."),
@@ -88,38 +134,33 @@ export interface UseFileUploadQueueOptions {
   onUploadComplete?: (ownerType: string) => void
 }
 
-export function useFileUploadQueue({
-  resources,
-  defaultOwnerType,
-  ownerId,
-  initialFiles,
-  onAllUploaded,
-  onUploadComplete,
-}: UseFileUploadQueueOptions) {
-  const { mutateAsync } = useUploadFilePipelineMutation()
-  const [ownerType, setOwnerType] = React.useState(defaultOwnerType)
-  const [visibility, setVisibility] = React.useState<VisibilityKey>(() =>
-    resolveDefaultVisibility(resources, defaultOwnerType)
-  )
+function useQueueItemsState(initialFiles?: File[]) {
   const [queue, setQueue] = React.useState<UploadQueueEntry[]>(() =>
     initialFiles && initialFiles.length > 0
       ? buildQueueEntries(initialFiles)
       : []
   )
-  const [isUploading, setIsUploading] = React.useState(false)
-
-  const handleOwnerTypeChange = React.useCallback(
-    (nextOwner: string) => {
-      setOwnerType(nextOwner)
-      setVisibility(resolveDefaultVisibility(resources, nextOwner))
-    },
-    [resources]
-  )
 
   const appendFiles = React.useCallback((fileList: FileList | File[]) => {
     const incoming = Array.from(fileList)
-    if (incoming.length > 0) {
-      setQueue((prev) => [...prev, ...buildQueueEntries(incoming)])
+    if (incoming.length === 0) {
+      return
+    }
+    let skippedCount = 0
+    setQueue((prev) => {
+      const { unique, skipped } = deduplicateIncomingFiles(prev, incoming)
+      skippedCount = skipped
+      return unique.length > 0 ? [...prev, ...buildQueueEntries(unique)] : prev
+    })
+    if (skippedCount > 0) {
+      toast.add({
+        type: "info",
+        title:
+          skippedCount === 1
+            ? "Skipped duplicate file"
+            : `Skipped ${skippedCount} duplicate files`,
+        description: "Already in the upload queue.",
+      })
     }
   }, [])
 
@@ -136,25 +177,66 @@ export function useFileUploadQueue({
     []
   )
 
+  return { queue, appendFiles, removeEntry, updateEntry }
+}
+
+export function useFileUploadQueue({
+  resources,
+  defaultOwnerType,
+  ownerId,
+  initialFiles,
+  onAllUploaded,
+  onUploadComplete,
+}: UseFileUploadQueueOptions) {
+  const { mutateAsync } = useUploadFilePipelineMutation()
+  const [ownerType, setOwnerType] = React.useState(defaultOwnerType)
+  const [visibility, setVisibility] = React.useState<VisibilityKey>(() =>
+    resolveDefaultVisibility(resources, defaultOwnerType)
+  )
+  const { queue, appendFiles, removeEntry, updateEntry } =
+    useQueueItemsState(initialFiles)
+  const [isUploading, setIsUploading] = React.useState(false)
+  const abortControllerRef = React.useRef<AbortController | null>(null)
+
+  React.useEffect(() => () => abortControllerRef.current?.abort(), [])
+
+  const handleOwnerTypeChange = React.useCallback(
+    (nextOwner: string) => {
+      setOwnerType(nextOwner)
+      setVisibility(resolveDefaultVisibility(resources, nextOwner))
+    },
+    [resources]
+  )
+
+  const handleCancelUpload = React.useCallback(() => {
+    abortControllerRef.current?.abort()
+  }, [])
+
   const handleUploadAll = React.useCallback(async () => {
     const readyItems = queue.filter(isEntryUploadable)
-    if (readyItems.length === 0) {
+    if (readyItems.length === 0 || isUploading) {
       return
     }
+    const controller = new AbortController()
+    abortControllerRef.current = controller
+    const hasInvalidItems = queue.some((item) => item.status === "invalid")
 
     setIsUploading(true)
-    const results = await Promise.all(
-      readyItems.map((entry) =>
+    const results = await runWithConcurrency(
+      readyItems,
+      MAX_CONCURRENT_UPLOADS,
+      (entry) =>
         runSingleUpload({
           entry,
           ownerType,
           ownerId,
           visibility,
+          signal: controller.signal,
           mutateAsync,
           updateEntry,
         })
-      )
     )
+    abortControllerRef.current = null
     setIsUploading(false)
 
     const uploadedCount = results.filter(Boolean).length
@@ -162,19 +244,10 @@ export function useFileUploadQueue({
       notifyUploadSuccess(uploadedCount, ownerType, visibility)
       onUploadComplete?.(ownerType)
     }
-    if (uploadedCount === readyItems.length) {
+    if (!controller.signal.aborted && uploadedCount === readyItems.length && !hasInvalidItems) {
       onAllUploaded()
     }
-  }, [
-    mutateAsync,
-    onAllUploaded,
-    onUploadComplete,
-    ownerId,
-    ownerType,
-    queue,
-    updateEntry,
-    visibility,
-  ])
+  }, [isUploading, mutateAsync, onAllUploaded, onUploadComplete, ownerId, ownerType, queue, updateEntry, visibility])
 
   return {
     ownerType,
@@ -186,6 +259,7 @@ export function useFileUploadQueue({
     handleOwnerTypeChange,
     appendFiles,
     removeEntry,
+    handleCancelUpload,
     handleUploadAll,
   }
 }

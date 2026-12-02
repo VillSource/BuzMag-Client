@@ -3,7 +3,18 @@ export interface PresignedPutUploadOptions {
   file: File
   contentType: string
   headers?: Record<string, string>
+  signal?: AbortSignal
   onProgress?: (percent: number) => void
+}
+
+function createAbortError(): Error {
+  const error = new Error("File upload was aborted.")
+  error.name = "AbortError"
+  return error
+}
+
+export function isAbortError(error: unknown): boolean {
+  return error instanceof Error && error.name === "AbortError"
 }
 
 export function uploadBlobToPresignedUrl({
@@ -11,10 +22,21 @@ export function uploadBlobToPresignedUrl({
   file,
   contentType,
   headers,
+  signal,
   onProgress,
 }: PresignedPutUploadOptions): Promise<void> {
+  if (signal?.aborted) {
+    return Promise.reject(createAbortError())
+  }
+
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest()
+    const onAbortSignal = () => xhr.abort()
+    const cleanup = () => {
+      signal?.removeEventListener("abort", onAbortSignal)
+    }
+
+    signal?.addEventListener("abort", onAbortSignal, { once: true })
     xhr.open("PUT", uploadUrl, true)
 
     const mergedHeaders: Record<string, string> = {
@@ -34,6 +56,7 @@ export function uploadBlobToPresignedUrl({
     })
 
     xhr.addEventListener("load", () => {
+      cleanup()
       if (xhr.status >= 200 && xhr.status < 300) {
         onProgress?.(100)
         resolve()
@@ -45,11 +68,13 @@ export function uploadBlobToPresignedUrl({
     })
 
     xhr.addEventListener("error", () => {
+      cleanup()
       reject(new Error("Network error while uploading file to storage."))
     })
 
     xhr.addEventListener("abort", () => {
-      reject(new Error("File upload was aborted."))
+      cleanup()
+      reject(createAbortError())
     })
 
     xhr.send(file)
@@ -65,4 +90,44 @@ export function triggerBrowserDownload(url: string, fileName: string): void {
   document.body.append(anchor)
   anchor.click()
   anchor.remove()
+}
+
+export async function runWithConcurrency<T, R>(
+  items: T[],
+  limit: number,
+  worker: (item: T) => Promise<R>
+): Promise<R[]> {
+  const results: R[] = []
+  let nextIndex = 0
+  const runNext = async (): Promise<void> => {
+    if (nextIndex >= items.length) {
+      return
+    }
+    const current = nextIndex
+    nextIndex += 1
+    results[current] = await worker(items[current])
+    return runNext()
+  }
+  const count = Math.min(limit, items.length)
+  await Promise.all(Array.from({ length: count }, () => runNext()))
+  return results
+}
+
+export function patchFileItemsInRaw(raw: unknown, fileId: string): unknown {
+  if (Array.isArray(raw)) {
+    return raw.filter((item) => (item as { id?: string })?.id !== fileId)
+  }
+  if (!raw || typeof raw !== "object") {
+    return raw
+  }
+  const obj = raw as Record<string, unknown>
+  for (const key of ["items", "data", "results"]) {
+    if (Array.isArray(obj[key])) {
+      const next = obj[key].filter(
+        (item) => (item as { id?: string })?.id !== fileId
+      )
+      return { ...obj, [key]: next }
+    }
+  }
+  return raw
 }

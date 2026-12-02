@@ -45,36 +45,63 @@ export interface UseFilesActionsOptions {
   onFileUpdated: (updated: NormalizedFileAsset) => void
 }
 
-export function useFilesActions({
-  onFileRemoved,
-  onFileUpdated,
-}: UseFilesActionsOptions) {
+function usePerFileActionHandlers(options: UseFilesActionsOptions) {
+  const { onFileUpdated } = options
   const visibilityMutation = useFilesVisibilityMutation()
   const deleteMutation = useFilesDeleteMutation()
   const restoreMutation = useFilesRestoreMutation()
   const downloadMutation = useFilesDownloadMutation()
 
-  const handleDownload = React.useCallback(
-    (file: NormalizedFileAsset) => {
-      downloadMutation.mutate(file, {
-        onError: (err) => showErrorToast("Download failed", err, "Unable to download."),
+  const [pending, setPending] = React.useState<{
+    download: string | null
+    restore: string | null
+    visibility: string | null
+    delete: string | null
+  }>({ download: null, restore: null, visibility: null, delete: null })
+
+  const setPendingField = React.useCallback(
+    (key: "download" | "restore" | "visibility" | "delete", id: string | null, matchId?: string) => {
+      setPending((prev) => {
+        if (matchId && prev[key] !== matchId) {
+          return prev
+        }
+        return { ...prev, [key]: id }
       })
     },
-    [downloadMutation]
+    []
   )
 
-  const handleCopyPublicUrl = React.useCallback(
-    (file: NormalizedFileAsset) => copyPublicFileLink(file),
-    []
+  const handleDownload = React.useCallback(
+    (file: NormalizedFileAsset) => {
+      if (pending.download === file.id) {
+        return
+      }
+      setPendingField("download", file.id)
+      downloadMutation.mutate(file, {
+        onSettled: () => setPendingField("download", null, file.id),
+        onError: (err) =>
+          showErrorToast("Download failed", err, "Unable to download."),
+      })
+    },
+    [downloadMutation, pending.download, setPendingField]
   )
 
   const handleToggleVisibility = React.useCallback(
     (file: NormalizedFileAsset, nextVisibility: VisibilityKey) => {
+      if (pending.visibility === file.id) {
+        return
+      }
+      setPendingField("visibility", file.id)
       visibilityMutation.mutate(
         { path: { id: file.id }, body: { visibility: nextVisibility } },
         {
+          onSettled: () => setPendingField("visibility", null, file.id),
           onSuccess: (dto) => {
-            onFileUpdated({ ...file, visibility: dto.visibility, publicUrl: dto.publicUrl })
+            onFileUpdated({
+              ...file,
+              visibility: dto.visibility,
+              publicUrl: dto.publicUrl,
+            })
             showSuccessToast(`File is now ${nextVisibility}`, file.originalFileName)
           },
           onError: (err) =>
@@ -82,47 +109,88 @@ export function useFilesActions({
         }
       )
     },
-    [onFileUpdated, visibilityMutation]
+    [onFileUpdated, pending.visibility, setPendingField, visibilityMutation]
+  )
+
+  return {
+    pending,
+    setPendingField,
+    deleteMutation,
+    restoreMutation,
+    isUpdatingVisibility: visibilityMutation.isPending,
+    isDeleting: deleteMutation.isPending,
+    isRestoring: restoreMutation.isPending,
+    isDownloading: downloadMutation.isPending,
+    handleDownload,
+    handleToggleVisibility,
+  }
+}
+
+export function useFilesActions(options: UseFilesActionsOptions) {
+  const { onFileRemoved } = options
+  const core = usePerFileActionHandlers(options)
+
+  const handleCopyPublicUrl = React.useCallback(
+    (file: NormalizedFileAsset) => copyPublicFileLink(file),
+    []
   )
 
   const handleConfirmDelete = React.useCallback(
     (file: NormalizedFileAsset) => {
-      deleteMutation.mutate(
+      if (core.pending.delete === file.id) {
+        return
+      }
+      core.setPendingField("delete", file.id)
+      core.deleteMutation.mutate(
         { path: { id: file.id } },
         {
+          onSettled: () => core.setPendingField("delete", null, file.id),
           onSuccess: () => {
             onFileRemoved(file.id)
             showSuccessToast("Moved to Trash", file.originalFileName)
           },
-          onError: (err) => showErrorToast("Delete failed", err, "Could not delete file."),
+          onError: (err) =>
+            showErrorToast("Delete failed", err, "Could not delete file."),
         }
       )
     },
-    [deleteMutation, onFileRemoved]
+    [core, onFileRemoved]
   )
 
   const handleRestore = React.useCallback(
     (file: NormalizedFileAsset) => {
-      restoreMutation.mutate(
+      if (core.pending.restore === file.id) {
+        return
+      }
+      core.setPendingField("restore", file.id)
+      core.restoreMutation.mutate(
         { path: { id: file.id } },
         {
+          onSettled: () => core.setPendingField("restore", null, file.id),
           onSuccess: () => {
             onFileRemoved(file.id)
             showSuccessToast("File restored", file.originalFileName)
           },
-          onError: (err) => showErrorToast("Restore failed", err, "Could not restore file."),
+          onError: (err) =>
+            showErrorToast("Restore failed", err, "Could not restore file."),
         }
       )
     },
-    [onFileRemoved, restoreMutation]
+    [core, onFileRemoved]
   )
 
   return {
-    isUpdatingVisibility: visibilityMutation.isPending,
-    isDeleting: deleteMutation.isPending,
-    handleDownload,
+    isUpdatingVisibility: core.isUpdatingVisibility,
+    isDeleting: core.isDeleting,
+    isRestoring: core.isRestoring,
+    isDownloading: core.isDownloading,
+    downloadingFileId: core.pending.download,
+    restoringFileId: core.pending.restore,
+    updatingVisibilityFileId: core.pending.visibility,
+    deletingFileId: core.pending.delete,
+    handleDownload: core.handleDownload,
     handleCopyPublicUrl,
-    handleToggleVisibility,
+    handleToggleVisibility: core.handleToggleVisibility,
     handleConfirmDelete,
     handleRestore,
   }

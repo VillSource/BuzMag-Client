@@ -1,3 +1,4 @@
+import * as React from "react"
 import {
   CopyIcon,
   DownloadIcon,
@@ -10,6 +11,7 @@ import {
   Trash2Icon,
 } from "lucide-react"
 import type { VisibilityKey } from "@/api/generated/types/Visibility"
+import { MobileFileActionsDrawer } from "@/components/files/file-mobile-actions-drawer"
 import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
@@ -18,12 +20,16 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import { useIsMobile } from "@/hooks/use-mobile"
 import type { NormalizedFileAsset } from "@/lib/files/file-api-parsers"
 
 export interface FileItemActionsMenuProps {
   file: NormalizedFileAsset
   isTrashView: boolean
   canMutate: boolean
+  isDownloading?: boolean
+  isRestoring?: boolean
+  isUpdatingVisibility?: boolean
   onPreview: (file: NormalizedFileAsset) => void
   onDownload: (file: NormalizedFileAsset) => void
   onInspect: (file: NormalizedFileAsset) => void
@@ -36,20 +42,109 @@ export interface FileItemActionsMenuProps {
   onRestore: (file: NormalizedFileAsset) => void
 }
 
-export function FileItemActionsMenu({
-  file,
-  isTrashView,
-  canMutate,
-  onPreview,
-  onDownload,
-  onInspect,
-  onCopyPublicUrl,
-  onToggleVisibility,
-  onRequestDelete,
-  onRestore,
-}: FileItemActionsMenuProps) {
+function DesktopFileMenuItems({
+  props,
+  nextVisibility,
+}: {
+  props: FileItemActionsMenuProps
+  nextVisibility: VisibilityKey
+}) {
+  const { file } = props
+  if (props.isTrashView) {
+    return (
+      <>
+        <DropdownMenuItem onClick={() => props.onInspect(file)}>
+          <InfoIcon />
+          File details
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem
+          disabled={props.isRestoring}
+          onClick={() => props.onRestore(file)}
+        >
+          <RotateCcwIcon />
+          Restore file
+        </DropdownMenuItem>
+      </>
+    )
+  }
+
+  return (
+    <>
+      <DropdownMenuItem onClick={() => props.onPreview(file)}>
+        <EyeIcon />
+        Preview
+      </DropdownMenuItem>
+      <DropdownMenuItem
+        disabled={props.isDownloading}
+        onClick={() => props.onDownload(file)}
+      >
+        <DownloadIcon />
+        Download
+      </DropdownMenuItem>
+      <DropdownMenuItem onClick={() => props.onInspect(file)}>
+        <InfoIcon />
+        Details
+      </DropdownMenuItem>
+      {file.visibility === "Public" && file.publicUrl && (
+        <DropdownMenuItem onClick={() => props.onCopyPublicUrl(file)}>
+          <CopyIcon />
+          Copy public link
+        </DropdownMenuItem>
+      )}
+      {props.canMutate && (
+        <>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem
+            disabled={props.isUpdatingVisibility}
+            onClick={() => props.onToggleVisibility(file, nextVisibility)}
+          >
+            {nextVisibility === "Public" ? <GlobeIcon /> : <LockIcon />}
+            Make {nextVisibility}
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            variant="destructive"
+            onClick={() => props.onRequestDelete(file)}
+          >
+            <Trash2Icon />
+            Move to Trash
+          </DropdownMenuItem>
+        </>
+      )}
+    </>
+  )
+}
+
+export function FileItemActionsMenu(props: FileItemActionsMenuProps) {
+  const isMobile = useIsMobile()
+  const [drawerOpen, setDrawerOpen] = React.useState(false)
+  const { file } = props
   const nextVisibility: VisibilityKey =
     file.visibility === "Public" ? "Private" : "Public"
+
+  if (isMobile) {
+    return (
+      <>
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          aria-label={`Actions for ${file.originalFileName}`}
+          onClick={(event) => {
+            event.stopPropagation()
+            setDrawerOpen(true)
+          }}
+        >
+          <MoreVerticalIcon className="size-4" />
+        </Button>
+        <MobileFileActionsDrawer
+          props={props}
+          nextVisibility={nextVisibility}
+          open={drawerOpen}
+          onOpenChange={setDrawerOpen}
+        />
+      </>
+    )
+  }
 
   return (
     <DropdownMenu>
@@ -71,60 +166,7 @@ export function FileItemActionsMenu({
         className="w-48"
         onClick={(event) => event.stopPropagation()}
       >
-        {isTrashView ? (
-          <>
-            <DropdownMenuItem onClick={() => onInspect(file)}>
-              <InfoIcon />
-              File details
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={() => onRestore(file)}>
-              <RotateCcwIcon />
-              Restore file
-            </DropdownMenuItem>
-          </>
-        ) : (
-          <>
-            <DropdownMenuItem onClick={() => onPreview(file)}>
-              <EyeIcon />
-              Preview
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => onDownload(file)}>
-              <DownloadIcon />
-              Download
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => onInspect(file)}>
-              <InfoIcon />
-              Details
-            </DropdownMenuItem>
-
-            {file.visibility === "Public" && file.publicUrl && (
-              <DropdownMenuItem onClick={() => onCopyPublicUrl(file)}>
-                <CopyIcon />
-                Copy public link
-              </DropdownMenuItem>
-            )}
-
-            {canMutate && (
-              <>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem
-                  onClick={() => onToggleVisibility(file, nextVisibility)}
-                >
-                  {nextVisibility === "Public" ? <GlobeIcon /> : <LockIcon />}
-                  Make {nextVisibility}
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  variant="destructive"
-                  onClick={() => onRequestDelete(file)}
-                >
-                  <Trash2Icon />
-                  Move to Trash
-                </DropdownMenuItem>
-              </>
-            )}
-          </>
-        )}
+        <DesktopFileMenuItems props={props} nextVisibility={nextVisibility} />
       </DropdownMenuContent>
     </DropdownMenu>
   )

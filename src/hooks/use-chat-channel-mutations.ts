@@ -58,10 +58,16 @@ export function useCreateChatChannelMutation(
       onSuccess: (raw) => {
         const id = extractChannelId(raw)
         invalidateChannelsCache(queryClient, id ?? undefined)
-        toast.add({ type: "success", title: "Channel created" })
-        if (id) {
-          onCreated?.(id)
+        if (!id) {
+          toast.add({
+            type: "error",
+            title: "Channel created but could not be opened",
+            description: "Refresh the channel list to see your new channel.",
+          })
+          return
         }
+        toast.add({ type: "success", title: "Channel created" })
+        onCreated?.(id)
       },
       onError: (err) => showChatMutationError("Could not create channel", err),
     },
@@ -79,9 +85,15 @@ export function useFindOrCreateDmChannelMutation(
       onSuccess: (raw) => {
         const id = extractChannelId(raw)
         invalidateChannelsCache(queryClient, id ?? undefined)
-        if (id) {
-          onReady?.(id)
+        if (!id) {
+          toast.add({
+            type: "error",
+            title: "Could not open direct message",
+            description: "The server did not return a conversation ID.",
+          })
+          return
         }
+        onReady?.(id)
       },
       onError: (err) =>
         showChatMutationError("Could not start direct message", err),
@@ -136,7 +148,8 @@ export function useRestoreChatChannelMutation() {
 }
 
 export function useAddChatMembersMutation(
-  onJoinedOrAdded?: (channelId: string) => void
+  onJoinedOrAdded?: (channelId: string) => void,
+  messages?: { errorTitle?: string; successTitle?: string }
 ) {
   const queryClient = useQueryClient()
   return useAddChannelMembers({
@@ -145,14 +158,24 @@ export function useAddChatMembersMutation(
         addChannelMembers({ path, body, throwOnError: true }).unwrap(),
       onSuccess: (_data, vars) => {
         invalidateChannelsCache(queryClient, vars.path.id)
+        if (messages?.successTitle) {
+          toast.add({ type: "success", title: messages.successTitle })
+        }
         onJoinedOrAdded?.(vars.path.id)
       },
-      onError: (err) => showChatMutationError("Could not add members", err),
+      onError: (err) =>
+        showChatMutationError(
+          messages?.errorTitle ?? "Could not add members",
+          err
+        ),
     },
   })
 }
 
-export function useRemoveChatMemberMutation(onRemoved?: () => void) {
+export function useRemoveChatMemberMutation(
+  onRemoved?: () => void,
+  messages?: { errorTitle?: string; successTitle?: string }
+) {
   const queryClient = useQueryClient()
   return useRemoveChannelMember({
     mutation: {
@@ -160,9 +183,16 @@ export function useRemoveChatMemberMutation(onRemoved?: () => void) {
         removeChannelMember({ path, throwOnError: true }).unwrap(),
       onSuccess: (_data, vars) => {
         invalidateChannelsCache(queryClient, vars.path.id)
+        if (messages?.successTitle) {
+          toast.add({ type: "success", title: messages.successTitle })
+        }
         onRemoved?.()
       },
-      onError: (err) => showChatMutationError("Could not remove member", err),
+      onError: (err) =>
+        showChatMutationError(
+          messages?.errorTitle ?? "Could not remove member",
+          err
+        ),
     },
   })
 }

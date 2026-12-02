@@ -164,6 +164,7 @@ function FilesToolbarHeader(props: FilesToolbarProps) {
               <Button
                 size="icon-sm"
                 variant="ghost"
+                disabled={props.isFetching}
                 onClick={props.onRefresh}
                 aria-label="Refresh files"
               />

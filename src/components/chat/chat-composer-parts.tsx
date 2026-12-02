@@ -12,6 +12,12 @@ import {
   AttachmentMedia,
   AttachmentTitle,
 } from "@/components/ui/attachment"
+import {
+  Drawer,
+  DrawerContent,
+  DrawerHeader,
+  DrawerTitle,
+} from "@/components/ui/drawer"
 import { InputGroupAddon, InputGroupButton } from "@/components/ui/input-group"
 import {
   Popover,
@@ -19,6 +25,7 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover"
 import { Spinner } from "@/components/ui/spinner"
+import { useIsMobile } from "@/hooks/use-mobile"
 import { resolveMentionHandle } from "@/lib/chat/chat-mentions"
 import type {
   ChatUserSummary,
@@ -84,6 +91,38 @@ export function PendingUploadsStrip({
   )
 }
 
+function MentionPickerList({
+  users,
+  onPick,
+}: {
+  users: ChatUserSummary[]
+  onPick: (user: ChatUserSummary) => void
+}) {
+  return (
+    <>
+      {users.map((u) => (
+        <button
+          key={u.id}
+          type="button"
+          onClick={() => onPick(u)}
+          className="flex w-full items-center gap-2 rounded-md px-2 py-2 text-left text-xs hover:bg-accent"
+        >
+          <ChatPresenceAvatar
+            initials={u.initials}
+            avatarUrl={u.avatarUrl}
+            online={u.online}
+            size="sm"
+          />
+          <span className="min-w-0 flex-1 truncate font-medium">{u.name}</span>
+          <span className="shrink-0 truncate text-muted-foreground">
+            @{resolveMentionHandle(u)}
+          </span>
+        </button>
+      ))}
+    </>
+  )
+}
+
 export function MentionPickerButton({
   disabled,
   users,
@@ -93,10 +132,46 @@ export function MentionPickerButton({
   users: ChatUserSummary[]
   onSelectUser: (user: ChatUserSummary) => void
 }) {
+  const isMobile = useIsMobile()
   const [open, setOpen] = React.useState(false)
   if (users.length === 0) {
     return null
   }
+  const handlePick = (u: ChatUserSummary) => {
+    onSelectUser(u)
+    setOpen(false)
+  }
+
+  if (isMobile) {
+    return (
+      <>
+        <InputGroupButton
+          size="icon-xs"
+          disabled={disabled}
+          onClick={() => setOpen(true)}
+          aria-label="Mention teammate"
+        >
+          <AtSignIcon />
+        </InputGroupButton>
+        <Drawer
+          open={open}
+          onOpenChange={setOpen}
+          swipeDirection="down"
+          showSwipeHandle
+        >
+          <DrawerContent className="max-h-[70dvh]">
+            <DrawerHeader className="border-b pb-3 text-left group-data-[swipe-axis=y]/drawer-popup:text-left">
+              <DrawerTitle>Mention channel member</DrawerTitle>
+            </DrawerHeader>
+            <div className="min-h-0 flex-1 overflow-y-auto p-2 pb-[max(1rem,env(safe-area-inset-bottom))]">
+              <MentionPickerList users={users} onPick={handlePick} />
+            </div>
+          </DrawerContent>
+        </Drawer>
+      </>
+    )
+  }
+
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger
@@ -115,30 +190,7 @@ export function MentionPickerButton({
           Channel members
         </div>
         <div className="max-h-48 overflow-y-auto">
-          {users.slice(0, 20).map((u) => (
-            <button
-              key={u.id}
-              type="button"
-              onClick={() => {
-                onSelectUser(u)
-                setOpen(false)
-              }}
-              className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-xs hover:bg-accent"
-            >
-              <ChatPresenceAvatar
-                initials={u.initials}
-                avatarUrl={u.avatarUrl}
-                online={u.online}
-                size="sm"
-              />
-              <span className="min-w-0 flex-1 truncate font-medium">
-                {u.name}
-              </span>
-              <span className="shrink-0 truncate text-muted-foreground">
-                @{resolveMentionHandle(u)}
-              </span>
-            </button>
-          ))}
+          <MentionPickerList users={users} onPick={handlePick} />
         </div>
       </PopoverContent>
     </Popover>

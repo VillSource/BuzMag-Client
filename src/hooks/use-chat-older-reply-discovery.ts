@@ -7,6 +7,7 @@ import {
 } from "@/lib/chat/chat-api-parsers"
 import {
   markOlderDeleted,
+  patchOlderMessageReactions,
   type ScopedOlderState,
 } from "@/lib/chat/chat-thread-merge"
 import type { NormalizedChatMessage } from "@/lib/chat/chat-types"
@@ -221,6 +222,12 @@ export function useOlderMessagesRealtimePatch(
           items: prev.items.map((m) =>
             markOlderDeleted(m, messageId, deletedAt)
           ),
+        }))
+      },
+      ChatReactionChanged: (payload) => {
+        setState((prev) => ({
+          ...prev,
+          items: prev.items.map((m) => patchOlderMessageReactions(m, payload)),
         }))
       },
     },

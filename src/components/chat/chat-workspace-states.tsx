@@ -1,4 +1,6 @@
-import { MessageSquareIcon } from "lucide-react"
+import { AlertCircleIcon, ArrowLeftIcon, MessageSquareIcon, RefreshCwIcon } from "lucide-react"
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
+import { Button } from "@/components/ui/button"
 import {
   Empty,
   EmptyDescription,
@@ -52,6 +54,57 @@ export function ChatEmptyThreadState() {
           </EmptyDescription>
         </EmptyHeader>
       </Empty>
+    </div>
+  )
+}
+
+export function ChatThreadLoadingState() {
+  return (
+    <div className="flex h-full flex-col gap-3 p-4">
+      <Skeleton className="h-12 w-full" />
+      <div className="flex flex-1 flex-col items-center justify-center gap-2 text-xs text-muted-foreground">
+        <Spinner className="size-5" />
+        <span>Loading conversation...</span>
+      </div>
+    </div>
+  )
+}
+
+export function ChatThreadNotFoundState({
+  onBack,
+  onRetry,
+}: {
+  onBack?: () => void
+  onRetry?: () => void
+}) {
+  return (
+    <div className="flex h-full items-center justify-center p-6">
+      <div className="w-full max-w-md">
+        <Alert variant="destructive">
+          <AlertCircleIcon className="size-4" />
+          <AlertTitle>Conversation unavailable</AlertTitle>
+          <AlertDescription className="mt-2 flex flex-col gap-3">
+            <span>
+              This conversation could not be loaded or you no longer have access
+              to it.
+            </span>
+            <div className="flex flex-wrap gap-2">
+              {onRetry && (
+                <Button size="sm" variant="outline" onClick={onRetry}>
+                  <RefreshCwIcon className="size-3.5" />
+                  Retry
+                </Button>
+              )}
+              {onBack && (
+                <Button size="sm" variant="secondary" onClick={onBack}>
+                  <ArrowLeftIcon className="size-3.5" />
+                  Back to chats
+                </Button>
+              )}
+            </div>
+          </AlertDescription>
+        </Alert>
+      </div>
     </div>
   )
 }

@@ -111,6 +111,9 @@ function ComposerInputBox({
           onClick={(e) => mentions.syncCaret(e.currentTarget.selectionStart)}
           onSelect={(e) => mentions.syncCaret(e.currentTarget.selectionStart)}
           onKeyDown={(event) => {
+            if (event.nativeEvent.isComposing || event.keyCode === 229) {
+              return
+            }
             if (mentions.handleKeyDown(event)) {
               return
             }
@@ -143,7 +146,7 @@ export interface ChatComposerProps {
   onSendMessage: (payload: {
     body: string | null
     attachments: SendMessageAttachmentInput[] | null
-  }) => void
+  }) => Promise<boolean> | boolean | void
 }
 
 export function ChatComposer(props: ChatComposerProps) {
@@ -167,18 +170,20 @@ export function ChatComposer(props: ChatComposerProps) {
   const isSendDisabled =
     disabled || isBusy || (!draft.trim() && uploads.readyAttachments.length === 0)
 
-  const handleSubmit = React.useCallback(() => {
+  const handleSubmit = React.useCallback(async () => {
     if (isSendDisabled) {
       return
     }
-    onSendMessage({
+    const ok = await onSendMessage({
       body: draft.trim() || null,
       attachments:
         uploads.readyAttachments.length > 0 ? uploads.readyAttachments : null,
     })
-    setDraft("")
-    mentions.syncCaret(0, true)
-    uploads.clearAttachments()
+    if (ok !== false) {
+      setDraft("")
+      mentions.syncCaret(0, true)
+      uploads.clearAttachments()
+    }
   }, [draft, isSendDisabled, mentions, onSendMessage, uploads])
 
   return (

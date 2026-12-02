@@ -41,10 +41,12 @@ export function ChatResponsivePanel({
         showSwipeHandle
       >
         <DrawerContent className="[--drawer-height:86dvh]">
-          <DrawerHeader className="border-b pb-3">
-            <DrawerTitle>{title}</DrawerTitle>
+          <DrawerHeader className="min-w-0 border-b pb-3 text-left group-data-[swipe-axis=y]/drawer-popup:text-left">
+            <DrawerTitle className="truncate">{title}</DrawerTitle>
             {description && (
-              <DrawerDescription>{description}</DrawerDescription>
+              <DrawerDescription className="truncate">
+                {description}
+              </DrawerDescription>
             )}
           </DrawerHeader>
           <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
@@ -58,9 +60,13 @@ export function ChatResponsivePanel({
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent className="flex w-full flex-col gap-0 p-0 sm:max-w-md">
-        <SheetHeader className="border-b p-4">
-          <SheetTitle>{title}</SheetTitle>
-          {description && <SheetDescription>{description}</SheetDescription>}
+        <SheetHeader className="min-w-0 border-b p-4 pr-10">
+          <SheetTitle className="truncate">{title}</SheetTitle>
+          {description && (
+            <SheetDescription className="truncate">
+              {description}
+            </SheetDescription>
+          )}
         </SheetHeader>
         <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
           {children}

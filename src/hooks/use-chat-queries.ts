@@ -1,3 +1,4 @@
+import { keepPreviousData } from "@tanstack/react-query"
 import { useDiscoverChannels } from "@/api/generated/hooks/chat/useDiscoverChannels"
 import { useGetChannelById } from "@/api/generated/hooks/chat/useGetChannelById"
 import { useListMessageReplies } from "@/api/generated/hooks/chat/useListMessageReplies"
@@ -45,7 +46,13 @@ export function useDiscoverChannelsQuery(search: string, enabled: boolean) {
         pageSize: 50,
       },
     },
-    { query: { enabled, select: parseChannelsList } }
+    {
+      query: {
+        enabled,
+        placeholderData: keepPreviousData,
+        select: parseChannelsList,
+      },
+    }
   )
 }
 
@@ -94,6 +101,7 @@ export function useSearchChatMessagesQuery(options: {
     {
       query: {
         enabled: options.enabled && trimmed.length >= 2,
+        placeholderData: keepPreviousData,
         select: parseMessagesList,
       },
     }

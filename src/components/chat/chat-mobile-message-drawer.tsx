@@ -60,6 +60,7 @@ function MobileActionButtons({
   message,
   isMe,
   canDelete,
+  isPinning,
   onReply,
   onTogglePin,
   onCopy,
@@ -69,6 +70,7 @@ function MobileActionButtons({
   message: NormalizedChatMessage
   isMe: boolean
   canDelete: boolean
+  isPinning?: boolean
   onReply: () => void
   onTogglePin: () => void
   onCopy: () => void
@@ -88,6 +90,7 @@ function MobileActionButtons({
 
       <Button
         variant="ghost"
+        disabled={isPinning}
         className="h-11 justify-start gap-3 px-3 text-sm"
         onClick={onTogglePin}
       >
@@ -142,6 +145,7 @@ export interface ChatMobileMessageDrawerProps {
   message: NormalizedChatMessage | null
   currentUserId: string
   canModerate: boolean
+  isPinning?: boolean
   onOpenChange: (open: boolean) => void
   onToggleReaction: (
     messageId: string,
@@ -156,22 +160,38 @@ export interface ChatMobileMessageDrawerProps {
 
 export function ChatMobileMessageDrawer(props: ChatMobileMessageDrawerProps) {
   const { message, currentUserId, canModerate, onOpenChange } = props
+  const isTombstoned = Boolean(
+    message &&
+      (message.deletedAtUtc ||
+        (message.body === null && message.attachments.length === 0))
+  )
+  const open = Boolean(message && !isTombstoned)
+
+  React.useEffect(() => {
+    if (message && isTombstoned) {
+      onOpenChange(false)
+    }
+  }, [isTombstoned, message, onOpenChange])
+
+  const activeMessage = open ? message : null
 
   const reactions = React.useMemo(
     () =>
-      message ? groupMessageReactions(message.reactions, currentUserId) : [],
-    [currentUserId, message]
+      activeMessage
+        ? groupMessageReactions(activeMessage.reactions, currentUserId)
+        : [],
+    [activeMessage, currentUserId]
   )
 
-  if (!message) {
-    return null
-  }
-
-  const isMe = message.authorUserId === currentUserId
   const close = () => onOpenChange(false)
 
   return (
-    <Drawer open onOpenChange={onOpenChange} swipeDirection="down" showSwipeHandle>
+    <Drawer
+      open={open}
+      onOpenChange={onOpenChange}
+      swipeDirection="down"
+      showSwipeHandle
+    >
       <DrawerContent>
         <DrawerHeader className="sr-only">
           <DrawerTitle>Message actions</DrawerTitle>
@@ -180,45 +200,61 @@ export function ChatMobileMessageDrawer(props: ChatMobileMessageDrawerProps) {
           </DrawerDescription>
         </DrawerHeader>
 
-        <ReactionStickerRow
-          reactions={reactions}
-          onSelectEmoji={(emoji, alreadyReacted) => {
-            props.onToggleReaction(message.id, emoji, alreadyReacted)
-            close()
-          }}
-        />
+        {activeMessage && (
+          <>
+            <ReactionStickerRow
+              reactions={reactions}
+              onSelectEmoji={(emoji, alreadyReacted) => {
+                props.onToggleReaction(activeMessage.id, emoji, alreadyReacted)
+                close()
+              }}
+            />
 
-        <Separator />
+            <Separator />
 
-        <MobileActionButtons
-          message={message}
-          isMe={isMe}
-          canDelete={isMe || canModerate}
-          onReply={() => {
-            props.onReply(message)
-            close()
-          }}
-          onTogglePin={() => {
-            props.onTogglePin(message)
-            close()
-          }}
-          onCopy={() => {
-            if (message.body) {
-              void navigator.clipboard.writeText(message.body).then(() => {
-                toast.add({ type: "success", title: "Message copied" })
-              })
-            }
-            close()
-          }}
-          onEdit={() => {
-            props.onStartEdit(message)
-            close()
-          }}
-          onDelete={() => {
-            props.onDelete(message.id)
-            close()
-          }}
-        />
+            <MobileActionButtons
+              message={activeMessage}
+              isMe={activeMessage.authorUserId === currentUserId}
+              canDelete={
+                activeMessage.authorUserId === currentUserId || canModerate
+              }
+              isPinning={props.isPinning}
+              onReply={() => {
+                props.onReply(activeMessage)
+                close()
+              }}
+              onTogglePin={() => {
+                props.onTogglePin(activeMessage)
+                close()
+              }}
+              onCopy={() => {
+                if (activeMessage.body) {
+                  void navigator.clipboard
+                    .writeText(activeMessage.body)
+                    .then(() => {
+                      toast.add({ type: "success", title: "Message copied" })
+                    })
+                    .catch(() => {
+                      toast.add({
+                        type: "error",
+                        title: "Could not copy message",
+                        description: "Clipboard access was denied.",
+                      })
+                    })
+                }
+                close()
+              }}
+              onEdit={() => {
+                props.onStartEdit(activeMessage)
+                close()
+              }}
+              onDelete={() => {
+                props.onDelete(activeMessage.id)
+                close()
+              }}
+            />
+          </>
+        )}
       </DrawerContent>
     </Drawer>
   )

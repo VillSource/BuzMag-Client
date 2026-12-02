@@ -78,16 +78,10 @@ export function useTenantUsersDirectory(
 
   const usersQuery = useQuery({
     queryKey: listUsersQueryKey(),
-    queryFn: async () => {
-      try {
-        return await listUsers({ throwOnError: true }).unwrap()
-      } catch {
-        return [] as UserDto[]
-      }
-    },
+    queryFn: () => listUsers({ throwOnError: true }).unwrap(),
     enabled: isAuthenticated,
     staleTime: 5 * 60_000,
-    retry: false,
+    retry: 1,
   })
 
   const trackedIds = React.useMemo(() => {
@@ -149,6 +143,8 @@ export function useTenantUsersDirectory(
     currentUserId,
     users,
     isLoadingUsers: usersQuery.isLoading,
+    isUsersError: usersQuery.isError,
+    refetchUsers: usersQuery.refetch,
     getUserSummary,
   }
 }
