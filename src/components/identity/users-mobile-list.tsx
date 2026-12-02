@@ -1,0 +1,184 @@
+import * as React from "react"
+import {
+  MailCheckIcon,
+  MoreHorizontalIcon,
+  ShieldCheckIcon,
+  Trash2Icon,
+  UserCheckIcon,
+  UserXIcon,
+} from "lucide-react"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
+import {
+  Drawer,
+  DrawerContent,
+  DrawerHeader,
+  DrawerTitle,
+} from "@/components/ui/drawer"
+import type { IdentityUser } from "@/lib/identity/identity-api-parsers"
+
+export interface UsersMobileListProps {
+  users: IdentityUser[]
+  onSelectUser: (user: IdentityUser) => void
+  onToggleStatus: (user: IdentityUser) => void
+  onConfirmEmail: (userId: string) => void
+  onRequestDelete: (user: IdentityUser) => void
+}
+
+function MobileUserActionsDrawer({
+  user,
+  onClose,
+  onSelectUser,
+  onToggleStatus,
+  onConfirmEmail,
+  onRequestDelete,
+}: {
+  user: IdentityUser | null
+  onClose: () => void
+  onSelectUser: (user: IdentityUser) => void
+  onToggleStatus: (user: IdentityUser) => void
+  onConfirmEmail: (userId: string) => void
+  onRequestDelete: (user: IdentityUser) => void
+}) {
+  return (
+    <Drawer
+      open={Boolean(user)}
+      onOpenChange={(open) => {
+        if (!open) {
+          onClose()
+        }
+      }}
+      swipeDirection="down"
+      showSwipeHandle
+    >
+      <DrawerContent>
+        <DrawerHeader className="border-b pb-3 text-left group-data-[swipe-axis=y]/drawer-popup:text-left">
+          <DrawerTitle className="truncate">{user?.fullName}</DrawerTitle>
+        </DrawerHeader>
+        {user && (
+          <div className="flex flex-col gap-1 p-3">
+            <Button
+              variant="ghost"
+              className="justify-start"
+              onClick={() => {
+                onClose()
+                onSelectUser(user)
+              }}
+            >
+              <ShieldCheckIcon />
+              Manage roles &amp; details
+            </Button>
+            {!user.emailConfirmed && (
+              <Button
+                variant="ghost"
+                className="justify-start"
+                onClick={() => {
+                  onClose()
+                  onConfirmEmail(user.id)
+                }}
+              >
+                <MailCheckIcon />
+                Confirm email
+              </Button>
+            )}
+            <Button
+              variant="ghost"
+              className="justify-start"
+              onClick={() => {
+                onClose()
+                onToggleStatus(user)
+              }}
+            >
+              {user.isActive ? <UserXIcon /> : <UserCheckIcon />}
+              {user.isActive ? "Deactivate user" : "Activate user"}
+            </Button>
+            <Button
+              variant="ghost"
+              className="justify-start text-destructive hover:text-destructive"
+              onClick={() => {
+                onClose()
+                onRequestDelete(user)
+              }}
+            >
+              <Trash2Icon />
+              Delete user
+            </Button>
+          </div>
+        )}
+      </DrawerContent>
+    </Drawer>
+  )
+}
+
+export function UsersMobileList({
+  users,
+  onSelectUser,
+  onToggleStatus,
+  onConfirmEmail,
+  onRequestDelete,
+}: UsersMobileListProps) {
+  const [menuUser, setMenuUser] = React.useState<IdentityUser | null>(null)
+
+  return (
+    <>
+      <div className="flex flex-col divide-y pb-2">
+        {users.map((user) => (
+          <div
+            key={user.id}
+            onClick={() => onSelectUser(user)}
+            className="flex min-h-15 cursor-pointer items-center justify-between gap-2.5 px-3.5 py-2.5 active:bg-muted/50"
+          >
+            <div className="flex min-w-0 items-center gap-3">
+              <Avatar>
+                {user.imageUrl && (
+                  <AvatarImage src={user.imageUrl} alt={user.fullName} />
+                )}
+                <AvatarFallback>{user.initials}</AvatarFallback>
+              </Avatar>
+              <div className="flex min-w-0 flex-col gap-0.5">
+                <div className="flex items-center gap-1.5">
+                  <span className="truncate text-sm font-medium">
+                    {user.fullName}
+                  </span>
+                  {!user.emailConfirmed && (
+                    <Badge variant="outline" className="h-4 px-1.5 text-[10px]">
+                      Unverified
+                    </Badge>
+                  )}
+                </div>
+                <span className="truncate text-xs text-muted-foreground">
+                  {user.email || `@${user.userName}`}
+                </span>
+              </div>
+            </div>
+            <div className="flex shrink-0 items-center gap-1">
+              <Badge variant={user.isActive ? "default" : "secondary"}>
+                {user.isActive ? "Active" : "Inactive"}
+              </Badge>
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                aria-label={`Actions for ${user.fullName}`}
+                onClick={(e) => {
+                  e.stopPropagation()
+                  setMenuUser(user)
+                }}
+              >
+                <MoreHorizontalIcon />
+              </Button>
+            </div>
+          </div>
+        ))}
+      </div>
+      <MobileUserActionsDrawer
+        user={menuUser}
+        onClose={() => setMenuUser(null)}
+        onSelectUser={onSelectUser}
+        onToggleStatus={onToggleStatus}
+        onConfirmEmail={onConfirmEmail}
+        onRequestDelete={onRequestDelete}
+      />
+    </>
+  )
+}

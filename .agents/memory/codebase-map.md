@@ -8,10 +8,14 @@
 - **API Client Wrapper**: `src/api/client.ts` (injects OIDC bearer token via `@/lib/auth` into Kubb client)
 - **Generated (DO NOT EDIT)**: `src/routeTree.gen.ts`, `src/api/generated/**`, `src/components/ui/**`
 
-## Routes (`src/routes/` — 11 files, keep thin)
+## Routes (`src/routes/` — 15 files, keep thin)
 - `src/routes/__root.tsx`
 - `src/routes/$moduleId/$menuId.tsx`
 - `src/routes/$moduleId/index.tsx`
+- `src/routes/admin-console/groups.tsx`
+- `src/routes/admin-console/roles.tsx`
+- `src/routes/admin-console/sessions.tsx`
+- `src/routes/admin-console/users.tsx`
 - `src/routes/chat/$conversationId.tsx`
 - `src/routes/chat/index.tsx`
 - `src/routes/chat/route.tsx`
@@ -26,17 +30,19 @@
 - **`src/components/brand/`** (2): brand-logo-styles, brand-logo
 - **`src/components/chat/`** (38): chat-attachment-preview-modal, chat-channel-details-sheet, chat-channel-invite-box, chat-channel-lifecycle-actions, chat-channel-members-section, chat-composer-parts, chat-composer, chat-conversation-list-header, chat-conversation-list, chat-conversation-row, chat-create-channel-dialog, chat-discover-channels-dialog, chat-mention-menu, chat-message-actions, chat-message-attachments, chat-message-bubble, chat-message-item, chat-message-parts, chat-message-reactions, chat-messages-viewport, chat-mobile-message-drawer, chat-new-dm-dialog, chat-new-dm-parts, chat-pinned-sheet, chat-presence-avatar, chat-reply-quote, chat-responsive-modal, chat-responsive-panel, chat-scroller-helpers, chat-search-dialog, chat-search-results, chat-thread-header, chat-thread-local-state, chat-thread-overlays, chat-thread-view, chat-workspace-states, containers/chat-workspace-container, routes/chat-route-pages
 - **`src/components/files/`** (23): containers/files-workspace-container, file-delete-dialog, file-details-sections, file-details-sheet, file-item-actions-menu, file-mobile-actions-drawer, file-preview-dialog, file-preview-viewport, file-thumbnail, file-type-visual, file-upload-controls, file-upload-dialog, file-upload-queue-item, files-drive-body, files-drive-pane, files-grid-view, files-list-view, files-mobile-card-list, files-mobile-header, files-resource-sidebar, files-toolbar, files-workspace-states, routes/files-route-pages
+- **`src/components/identity/`** (34): group-add-members-tab, group-form-modal, group-members-panel, groups-mobile-list, groups-table, groups-workspace, identity-delete-dialog, identity-list-states, identity-page-header, identity-pagination, identity-responsive-modal, identity-responsive-panel, identity-search-bar, role-form-modal, role-permission-groups, role-permissions-panel, roles-table, roles-workspace, routes/identity-route-pages, session-detail-panel, session-device-icon, session-revoke-all-modal, sessions-mobile-list, sessions-table, sessions-toolbar, sessions-workspace, user-create-modal, user-detail-panel, user-detail-tabs, users-mobile-list, users-table, users-toolbar, users-workspace-sections, users-workspace
 - **`src/components/realtime/`** (2): app-realtime-bridge, realtime-provider
 - **`src/components/shell/`** (25): action-command-dialog, action-command-results, all-modules-view, app-shell-overlays, app-splash-screen, containers/app-shell-container, desktop-mini-rail, desktop-notification-drawer, desktop-secondary-nav, desktop-top-action-bar, mobile-bottom-dock, mobile-profile-drawer, mobile-profile-sections, mobile-section-tabs, mobile-top-action-bar, module-grid-card, notification-list-view, page-transition, route-loading-bar, routes/shell-route-pages, shell-chrome-context, shell-chrome-provider, top-action-bar, workspace-loading-view, workspace-placeholder
 
-## Custom Hooks (`src/hooks/` — 31 files)
-`use-app-shell`, `use-chat-attachment-download`, `use-chat-attachments`, `use-chat-channel-mutations`, `use-chat-infinite-history`, `use-chat-mention-autocomplete`, `use-chat-message-mutations`, `use-chat-mutations`, `use-chat-older-reply-discovery`, `use-chat-queries`, `use-chat-realtime-sync`, `use-chat-thread-messages`, `use-chat-users`, `use-chat-workspace`, `use-chat-workspace-actions`, `use-element-visibility`, `use-file-thumbnail`, `use-file-upload-queue`, `use-files-actions`, `use-files-queries`, `use-files-workspace`, `use-files-workspace-state`, `use-highlighted-code`, `use-loading-progress`, `use-mobile`, `use-mobile-back-gesture`, `use-mobile-message-gestures`, `use-notifications-queries`, `use-shell-navigation`, `use-shell-queries`, `use-tenant-logo-query`
+## Custom Hooks (`src/hooks/` — 36 files)
+`use-app-shell`, `use-chat-attachment-download`, `use-chat-attachments`, `use-chat-channel-mutations`, `use-chat-infinite-history`, `use-chat-mention-autocomplete`, `use-chat-message-mutations`, `use-chat-mutations`, `use-chat-older-reply-discovery`, `use-chat-queries`, `use-chat-realtime-sync`, `use-chat-thread-messages`, `use-chat-users`, `use-chat-workspace`, `use-chat-workspace-actions`, `use-debounced-value`, `use-element-visibility`, `use-file-thumbnail`, `use-file-upload-queue`, `use-files-actions`, `use-files-queries`, `use-files-workspace`, `use-files-workspace-state`, `use-highlighted-code`, `use-identity-groups`, `use-identity-roles`, `use-identity-sessions`, `use-identity-users`, `use-loading-progress`, `use-mobile`, `use-mobile-back-gesture`, `use-mobile-message-gestures`, `use-notifications-queries`, `use-shell-navigation`, `use-shell-queries`, `use-tenant-logo-query`
 
 ## Domain Libraries (`src/lib/`)
 - **Root utilities**: app-shell-helpers, highlighter, icon-registry, shell-utils, utils
 - **`src/lib/auth/`** (7): auth-context, index, oidc-config, oidc-helpers, oidc-session-events, oidc-session-runner, use-oidc-session
 - **`src/lib/chat/`** (10): chat-api-parsers, chat-cache-updaters, chat-channel-cache-updaters, chat-channel-parsers, chat-formatters, chat-mentions, chat-message-parsers, chat-thread-grouping, chat-thread-merge, chat-types
 - **`src/lib/files/`** (6): file-api-parsers, file-categories, file-upload-transport, file-view-helpers, thumbnail-downscaler, thumbnail-load-queue
+- **`src/lib/identity/`** (3): identity-api-parsers, identity-helpers, session-api-parsers
 - **`src/lib/notifications/`** (1): notification-api-parsers
 - **`src/lib/realtime/`** (10): app-hub-events, index, presence-store, realtime-config, realtime-context, realtime-hub-client, realtime-store, realtime-types, use-app-hub, use-typing-indicator
 

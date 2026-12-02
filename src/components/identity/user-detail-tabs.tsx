@@ -1,0 +1,197 @@
+import * as React from "react"
+import type { UserRoleDto } from "@/api/generated/types/UserRoleDto"
+import { IdentityPanelError } from "@/components/identity/identity-list-states"
+import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
+import { Checkbox } from "@/components/ui/checkbox"
+import { ScrollArea } from "@/components/ui/scroll-area"
+import { Skeleton } from "@/components/ui/skeleton"
+import { Spinner } from "@/components/ui/spinner"
+import type { IdentityGroup } from "@/lib/identity/identity-api-parsers"
+
+function UserRolesFooter({
+  dirty,
+  isSaving,
+  onReset,
+  onSave,
+}: {
+  dirty: boolean
+  isSaving: boolean
+  onReset: () => void
+  onSave: () => void
+}) {
+  return (
+    <div className="flex items-center justify-between gap-2 border-t px-4 py-3">
+      <span className="text-xs text-muted-foreground">
+        {dirty ? "Unsaved changes" : "Up to date"}
+      </span>
+      <div className="flex items-center gap-2">
+        {dirty && (
+          <Button size="sm" variant="ghost" disabled={isSaving} onClick={onReset}>
+            Reset
+          </Button>
+        )}
+        <Button size="sm" disabled={!dirty || isSaving} onClick={onSave}>
+          {isSaving && <Spinner className="size-3.5" />}
+          Save roles
+        </Button>
+      </div>
+    </div>
+  )
+}
+
+export function UserRolesTab({
+  userId,
+  roles,
+  isLoading,
+  isError,
+  isSaving,
+  onRetry,
+  onSaveRoles,
+}: {
+  userId: string
+  roles: UserRoleDto[]
+  isLoading: boolean
+  isError: boolean
+  isSaving: boolean
+  onRetry: () => void
+  onSaveRoles: (userId: string, roles: UserRoleDto[]) => Promise<unknown>
+}) {
+  const [draftRoles, setDraftRoles] = React.useState<UserRoleDto[] | null>(null)
+  const resolvedRoles = draftRoles ?? roles
+
+  if (isLoading) {
+    return (
+      <div className="flex flex-col gap-2 p-4">
+        <Skeleton className="h-11 w-full" />
+        <Skeleton className="h-11 w-full" />
+        <Skeleton className="h-11 w-full" />
+      </div>
+    )
+  }
+  if (isError) {
+    return <IdentityPanelError message="Could not load user roles." onRetry={onRetry} />
+  }
+  if (resolvedRoles.length === 0) {
+    return (
+      <p className="p-4 text-sm text-muted-foreground">
+        No assignable roles found for this tenant.
+      </p>
+    )
+  }
+
+  const toggleRole = (roleKey: string, enabled: boolean) => {
+    setDraftRoles((prev) =>
+      (prev ?? roles).map((item) =>
+        (item.roleId ?? item.roleName) === roleKey
+          ? {
+              roleId: item.roleId,
+              roleName: item.roleName,
+              description: item.description,
+              enabled,
+            }
+          : item
+      )
+    )
+  }
+
+  const handleSave = async () => {
+    try {
+      await onSaveRoles(userId, resolvedRoles)
+      setDraftRoles(null)
+    } catch {
+      // Handled by mutation toast; keep draft intact.
+    }
+  }
+
+  return (
+    <div className="flex min-h-0 flex-1 flex-col">
+      <ScrollArea className="min-h-0 flex-1">
+        <div className="flex flex-col divide-y px-4">
+          {resolvedRoles.map((role) => {
+            const key = role.roleId ?? role.roleName ?? ""
+            return (
+              <label key={key} className="flex cursor-pointer items-start gap-3 py-3 text-sm">
+                <Checkbox
+                  checked={Boolean(role.enabled)}
+                  disabled={isSaving}
+                  onCheckedChange={(checked) => toggleRole(key, Boolean(checked))}
+                  className="mt-0.5"
+                />
+                <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                  <span className="font-medium leading-tight">{role.roleName}</span>
+                  {role.description && (
+                    <span className="text-xs text-muted-foreground">{role.description}</span>
+                  )}
+                </div>
+              </label>
+            )
+          })}
+        </div>
+      </ScrollArea>
+      <UserRolesFooter
+        dirty={Boolean(draftRoles)}
+        isSaving={isSaving}
+        onReset={() => setDraftRoles(null)}
+        onSave={() => void handleSave()}
+      />
+    </div>
+  )
+}
+
+export function UserGroupsTab({
+  groups,
+  isLoading,
+  isError,
+  onRetry,
+}: {
+  groups: IdentityGroup[]
+  isLoading: boolean
+  isError: boolean
+  onRetry: () => void
+}) {
+  if (isLoading) {
+    return (
+      <div className="flex flex-col gap-2 p-4">
+        <Skeleton className="h-12 w-full" />
+        <Skeleton className="h-12 w-full" />
+      </div>
+    )
+  }
+  if (isError) {
+    return <IdentityPanelError message="Could not load user groups." onRetry={onRetry} />
+  }
+  if (groups.length === 0) {
+    return (
+      <p className="p-4 text-sm text-muted-foreground">
+        This user is not a member of any group.
+      </p>
+    )
+  }
+  return (
+    <ScrollArea className="min-h-0 flex-1">
+      <div className="flex flex-col divide-y px-4">
+        {groups.map((group) => (
+          <div key={group.id} className="flex flex-col gap-1 py-3">
+            <div className="flex items-center gap-2">
+              <span className="text-sm font-medium">{group.name}</span>
+              {group.isDefault && <Badge variant="secondary">Default</Badge>}
+            </div>
+            {group.description && (
+              <p className="text-xs text-muted-foreground">{group.description}</p>
+            )}
+            {group.roleNames.length > 0 && (
+              <div className="mt-1 flex flex-wrap gap-1">
+                {group.roleNames.map((roleName) => (
+                  <Badge key={roleName} variant="outline">
+                    {roleName}
+                  </Badge>
+                ))}
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+    </ScrollArea>
+  )
+}

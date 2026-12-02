@@ -128,3 +128,8 @@
     @apply font-sans;
     }
 }
+
+/* Keep toast notifications above all modals, drawers, sheets, and menus (z-50) */
+[data-slot="toast-viewport"] {
+  z-index: 9999;
+}

@@ -1,0 +1,151 @@
+import * as React from "react"
+import {
+  MoreHorizontalIcon,
+  PencilIcon,
+  Trash2Icon,
+  UsersIcon,
+} from "lucide-react"
+import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
+import {
+  Drawer,
+  DrawerContent,
+  DrawerHeader,
+  DrawerTitle,
+} from "@/components/ui/drawer"
+import type { IdentityGroup } from "@/lib/identity/identity-api-parsers"
+
+export interface GroupsMobileListProps {
+  groups: IdentityGroup[]
+  onSelectGroup: (group: IdentityGroup) => void
+  onEditGroup: (group: IdentityGroup) => void
+  onRequestDelete: (group: IdentityGroup) => void
+}
+
+function MobileGroupActionsDrawer({
+  group,
+  onClose,
+  onSelectGroup,
+  onEditGroup,
+  onRequestDelete,
+}: {
+  group: IdentityGroup | null
+  onClose: () => void
+  onSelectGroup: (group: IdentityGroup) => void
+  onEditGroup: (group: IdentityGroup) => void
+  onRequestDelete: (group: IdentityGroup) => void
+}) {
+  return (
+    <Drawer
+      open={Boolean(group)}
+      onOpenChange={(open) => {
+        if (!open) {
+          onClose()
+        }
+      }}
+      swipeDirection="down"
+      showSwipeHandle
+    >
+      <DrawerContent>
+        <DrawerHeader className="border-b pb-3 text-left group-data-[swipe-axis=y]/drawer-popup:text-left">
+          <DrawerTitle className="truncate">{group?.name}</DrawerTitle>
+        </DrawerHeader>
+        {group && (
+          <div className="flex flex-col gap-1 p-3">
+            <Button
+              variant="ghost"
+              className="justify-start"
+              onClick={() => {
+                onClose()
+                onSelectGroup(group)
+              }}
+            >
+              <UsersIcon />
+              Manage members
+            </Button>
+            <Button
+              variant="ghost"
+              className="justify-start"
+              onClick={() => {
+                onClose()
+                onEditGroup(group)
+              }}
+            >
+              <PencilIcon />
+              Edit group
+            </Button>
+            {!group.isSystemGroup && (
+              <Button
+                variant="ghost"
+                className="justify-start text-destructive hover:text-destructive"
+                onClick={() => {
+                  onClose()
+                  onRequestDelete(group)
+                }}
+              >
+                <Trash2Icon />
+                Delete group
+              </Button>
+            )}
+          </div>
+        )}
+      </DrawerContent>
+    </Drawer>
+  )
+}
+
+export function GroupsMobileList({
+  groups,
+  onSelectGroup,
+  onEditGroup,
+  onRequestDelete,
+}: GroupsMobileListProps) {
+  const [menuGroup, setMenuGroup] = React.useState<IdentityGroup | null>(null)
+
+  return (
+    <>
+      <div className="flex flex-col divide-y">
+        {groups.map((group) => (
+          <div
+            key={group.id}
+            onClick={() => onSelectGroup(group)}
+            className="flex cursor-pointer items-center justify-between gap-3 px-4 py-3 active:bg-muted/50"
+          >
+            <div className="flex min-w-0 flex-col gap-0.5">
+              <div className="flex items-center gap-1.5">
+                <span className="truncate text-sm font-medium">{group.name}</span>
+                {group.isDefault && <Badge variant="secondary">Default</Badge>}
+              </div>
+              <span className="truncate text-xs text-muted-foreground">
+                {group.description || `${group.memberCount} members`}
+              </span>
+            </div>
+            <div className="flex shrink-0 items-center gap-1.5">
+              <Badge variant="outline" className="tabular-nums">
+                {group.memberCount}
+              </Badge>
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                aria-label={`Actions for ${group.name}`}
+                onClick={(e) => {
+                  e.stopPropagation()
+                  setMenuGroup(group)
+                }}
+              >
+                <MoreHorizontalIcon />
+              </Button>
+            </div>
+          </div>
+        ))}
+      </div>
+      <MobileGroupActionsDrawer
+        group={menuGroup}
+        onClose={() => setMenuGroup(null)}
+        onSelectGroup={onSelectGroup}
+        onEditGroup={onEditGroup}
+        onRequestDelete={onRequestDelete}
+      />
+    </>
+  )
+}

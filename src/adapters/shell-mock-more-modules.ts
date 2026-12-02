@@ -34,12 +34,41 @@ export const MORE_MOCK_MODULES: ModuleConfig[] = [
     category: "more",
     sections: [
       {
+        id: "identity",
+        label: "Identity",
+        defaultOpen: true,
+        items: [
+          {
+            id: "users",
+            label: "Users",
+            icon: "users",
+            description: "Manage user accounts, status, and role assignments",
+          },
+          {
+            id: "roles",
+            label: "Roles",
+            icon: "lock",
+            description: "Manage roles and permission policies",
+          },
+          {
+            id: "groups",
+            label: "Groups",
+            icon: "layers",
+            description: "Manage groups, default memberships, and group roles",
+          },
+        ],
+      },
+      {
         id: "controls",
         label: "Controls",
         defaultOpen: true,
         items: [
-          { id: "roles", label: "Roles & Permissions", icon: "lock" },
-          { id: "sessions", label: "Active Sessions", icon: "activity" },
+          {
+            id: "sessions",
+            label: "Active Sessions",
+            icon: "activity",
+            description: "Monitor active tenant sessions and revoke access",
+          },
         ],
       },
     ],

@@ -15,6 +15,10 @@ import { Route as FilesRouteRouteImport } from './routes/files/route'
 import { Route as NotificationsRouteImport } from './routes/notifications'
 import { Route as ModuleIdIndexRouteImport } from './routes/$moduleId/index'
 import { Route as ModuleIdMenuIdRouteImport } from './routes/$moduleId/$menuId'
+import { Route as AdminConsoleGroupsRouteImport } from './routes/admin-console/groups'
+import { Route as AdminConsoleRolesRouteImport } from './routes/admin-console/roles'
+import { Route as AdminConsoleSessionsRouteImport } from './routes/admin-console/sessions'
+import { Route as AdminConsoleUsersRouteImport } from './routes/admin-console/users'
 import { Route as ChatIndexRouteImport } from './routes/chat/index'
 import { Route as ChatConversationIdRouteImport } from './routes/chat/$conversationId'
 import { Route as FilesIndexRouteImport } from './routes/files/index'
@@ -50,6 +54,26 @@ const ModuleIdMenuIdRoute = ModuleIdMenuIdRouteImport.update({
   path: '/$moduleId/$menuId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminConsoleGroupsRoute = AdminConsoleGroupsRouteImport.update({
+  id: '/admin-console/groups',
+  path: '/admin-console/groups',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminConsoleRolesRoute = AdminConsoleRolesRouteImport.update({
+  id: '/admin-console/roles',
+  path: '/admin-console/roles',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminConsoleSessionsRoute = AdminConsoleSessionsRouteImport.update({
+  id: '/admin-console/sessions',
+  path: '/admin-console/sessions',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminConsoleUsersRoute = AdminConsoleUsersRouteImport.update({
+  id: '/admin-console/users',
+  path: '/admin-console/users',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ChatIndexRoute = ChatIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -77,6 +101,10 @@ export interface FileRoutesByFullPath {
   '/files': typeof FilesRouteRouteWithChildren
   '/notifications': typeof NotificationsRoute
   '/$moduleId/$menuId': typeof ModuleIdMenuIdRoute
+  '/admin-console/groups': typeof AdminConsoleGroupsRoute
+  '/admin-console/roles': typeof AdminConsoleRolesRoute
+  '/admin-console/sessions': typeof AdminConsoleSessionsRoute
+  '/admin-console/users': typeof AdminConsoleUsersRoute
   '/chat/$conversationId': typeof ChatConversationIdRoute
   '/files/$view': typeof FilesViewRoute
   '/$moduleId/': typeof ModuleIdIndexRoute
@@ -87,6 +115,10 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/notifications': typeof NotificationsRoute
   '/$moduleId/$menuId': typeof ModuleIdMenuIdRoute
+  '/admin-console/groups': typeof AdminConsoleGroupsRoute
+  '/admin-console/roles': typeof AdminConsoleRolesRoute
+  '/admin-console/sessions': typeof AdminConsoleSessionsRoute
+  '/admin-console/users': typeof AdminConsoleUsersRoute
   '/chat/$conversationId': typeof ChatConversationIdRoute
   '/files/$view': typeof FilesViewRoute
   '/$moduleId': typeof ModuleIdIndexRoute
@@ -100,6 +132,10 @@ export interface FileRoutesById {
   '/files': typeof FilesRouteRouteWithChildren
   '/notifications': typeof NotificationsRoute
   '/$moduleId/$menuId': typeof ModuleIdMenuIdRoute
+  '/admin-console/groups': typeof AdminConsoleGroupsRoute
+  '/admin-console/roles': typeof AdminConsoleRolesRoute
+  '/admin-console/sessions': typeof AdminConsoleSessionsRoute
+  '/admin-console/users': typeof AdminConsoleUsersRoute
   '/chat/$conversationId': typeof ChatConversationIdRoute
   '/files/$view': typeof FilesViewRoute
   '/$moduleId/': typeof ModuleIdIndexRoute
@@ -114,6 +150,10 @@ export interface FileRouteTypes {
     | '/files'
     | '/notifications'
     | '/$moduleId/$menuId'
+    | '/admin-console/groups'
+    | '/admin-console/roles'
+    | '/admin-console/sessions'
+    | '/admin-console/users'
     | '/chat/$conversationId'
     | '/files/$view'
     | '/$moduleId/'
@@ -124,6 +164,10 @@ export interface FileRouteTypes {
     | '/'
     | '/notifications'
     | '/$moduleId/$menuId'
+    | '/admin-console/groups'
+    | '/admin-console/roles'
+    | '/admin-console/sessions'
+    | '/admin-console/users'
     | '/chat/$conversationId'
     | '/files/$view'
     | '/$moduleId'
@@ -136,6 +180,10 @@ export interface FileRouteTypes {
     | '/files'
     | '/notifications'
     | '/$moduleId/$menuId'
+    | '/admin-console/groups'
+    | '/admin-console/roles'
+    | '/admin-console/sessions'
+    | '/admin-console/users'
     | '/chat/$conversationId'
     | '/files/$view'
     | '/$moduleId/'
@@ -149,6 +197,10 @@ export interface RootRouteChildren {
   FilesRouteRoute: typeof FilesRouteRouteWithChildren
   NotificationsRoute: typeof NotificationsRoute
   ModuleIdMenuIdRoute: typeof ModuleIdMenuIdRoute
+  AdminConsoleGroupsRoute: typeof AdminConsoleGroupsRoute
+  AdminConsoleRolesRoute: typeof AdminConsoleRolesRoute
+  AdminConsoleSessionsRoute: typeof AdminConsoleSessionsRoute
+  AdminConsoleUsersRoute: typeof AdminConsoleUsersRoute
   ModuleIdIndexRoute: typeof ModuleIdIndexRoute
 }
 
@@ -194,6 +246,34 @@ declare module '@tanstack/react-router' {
       path: '/$moduleId/$menuId'
       fullPath: '/$moduleId/$menuId'
       preLoaderRoute: typeof ModuleIdMenuIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin-console/groups': {
+      id: '/admin-console/groups'
+      path: '/admin-console/groups'
+      fullPath: '/admin-console/groups'
+      preLoaderRoute: typeof AdminConsoleGroupsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin-console/roles': {
+      id: '/admin-console/roles'
+      path: '/admin-console/roles'
+      fullPath: '/admin-console/roles'
+      preLoaderRoute: typeof AdminConsoleRolesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin-console/sessions': {
+      id: '/admin-console/sessions'
+      path: '/admin-console/sessions'
+      fullPath: '/admin-console/sessions'
+      preLoaderRoute: typeof AdminConsoleSessionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin-console/users': {
+      id: '/admin-console/users'
+      path: '/admin-console/users'
+      fullPath: '/admin-console/users'
+      preLoaderRoute: typeof AdminConsoleUsersRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/chat/': {
@@ -261,6 +341,10 @@ const rootRouteChildren: RootRouteChildren = {
   FilesRouteRoute: FilesRouteRouteWithChildren,
   NotificationsRoute: NotificationsRoute,
   ModuleIdMenuIdRoute: ModuleIdMenuIdRoute,
+  AdminConsoleGroupsRoute: AdminConsoleGroupsRoute,
+  AdminConsoleRolesRoute: AdminConsoleRolesRoute,
+  AdminConsoleSessionsRoute: AdminConsoleSessionsRoute,
+  AdminConsoleUsersRoute: AdminConsoleUsersRoute,
   ModuleIdIndexRoute: ModuleIdIndexRoute,
 }
 export const routeTree = rootRouteImport
