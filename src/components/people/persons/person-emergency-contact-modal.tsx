@@ -1,0 +1,111 @@
+import * as React from "react"
+import type { EmergencyContactDto } from "@/api/generated/types/EmergencyContactDto"
+import type { UpsertEmergencyContactRequest } from "@/api/generated/types/UpsertEmergencyContactRequest"
+import { OrgResponsiveModal } from "@/components/organization/shared/org-responsive-modal"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { Spinner } from "@/components/ui/spinner"
+import {
+  normalizeNullableText,
+  safeStr,
+  toSafeNumber,
+} from "@/lib/people/people-api-parsers"
+
+export function PersonEmergencyContactModal({
+  open,
+  item,
+  isPending,
+  onOpenChange,
+  onSave,
+}: {
+  open: boolean
+  item: EmergencyContactDto | null
+  isPending: boolean
+  onOpenChange: (open: boolean) => void
+  onSave: (body: UpsertEmergencyContactRequest) => Promise<unknown>
+}) {
+  if (!open) {
+    return null
+  }
+  return (
+    <EmergencyInner
+      key={item?.referenceId ?? "new"}
+      item={item}
+      isPending={isPending}
+      onOpenChange={onOpenChange}
+      onSave={onSave}
+    />
+  )
+}
+
+function EmergencyInner({
+  item,
+  isPending,
+  onOpenChange,
+  onSave,
+}: {
+  item: EmergencyContactDto | null
+  isPending: boolean
+  onOpenChange: (open: boolean) => void
+  onSave: (body: UpsertEmergencyContactRequest) => Promise<unknown>
+}) {
+  const [name, setName] = React.useState(() => safeStr(item?.contactName))
+  const [rel, setRel] = React.useState(() => safeStr(item?.relationship))
+  const [phone, setPhone] = React.useState(() => safeStr(item?.primaryPhone))
+  const [secPhone, setSecPhone] = React.useState(() => safeStr(item?.secondaryPhone))
+  const [priority, setPriority] = React.useState(() =>
+    String(toSafeNumber(item?.priorityOrder, 1))
+  )
+
+  const canSubmit = [name, rel, phone].every((v) => v.trim().length > 0)
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!canSubmit || isPending) {
+      return
+    }
+    try {
+      await onSave({
+        emergencyContactRefId: item?.referenceId ?? null,
+        contactName: name.trim(),
+        relationship: rel.trim(),
+        primaryPhone: phone.trim(),
+        secondaryPhone: normalizeNullableText(secPhone),
+        priorityOrder: Math.max(1, toSafeNumber(priority, 1)),
+      })
+      onOpenChange(false)
+    } catch {
+      // Handled by toast.
+    }
+  }
+
+  return (
+    <OrgResponsiveModal
+      open
+      onOpenChange={(n) => !isPending && onOpenChange(n)}
+      title={item ? "Edit emergency contact" : "Add emergency contact"}
+      footer={
+        <>
+          <Button type="button" variant="outline" disabled={isPending} onClick={() => onOpenChange(false)}>Cancel</Button>
+          <Button type="submit" form="person-ec-form" disabled={!canSubmit || isPending}>
+            {isPending && <Spinner className="size-3.5" />}
+            Save contact
+          </Button>
+        </>
+      }
+    >
+      <form id="person-ec-form" onSubmit={(e) => void handleSubmit(e)} className="flex flex-col gap-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className="flex flex-col gap-1.5"><Label>Contact name *</Label><Input value={name} onChange={(e) => setName(e.target.value)} /></div>
+          <div className="flex flex-col gap-1.5"><Label>Relationship *</Label><Input placeholder="Spouse, Parent, Sibling..." value={rel} onChange={(e) => setRel(e.target.value)} /></div>
+        </div>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div className="flex flex-col gap-1.5"><Label>Primary phone *</Label><Input value={phone} onChange={(e) => setPhone(e.target.value)} /></div>
+          <div className="flex flex-col gap-1.5"><Label>Secondary phone</Label><Input value={secPhone} onChange={(e) => setSecPhone(e.target.value)} /></div>
+          <div className="flex flex-col gap-1.5"><Label>Priority order</Label><Input type="number" min={1} value={priority} onChange={(e) => setPriority(e.target.value)} /></div>
+        </div>
+      </form>
+    </OrgResponsiveModal>
+  )
+}

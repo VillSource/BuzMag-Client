@@ -6,6 +6,7 @@ import {
 } from "lucide-react"
 import type { PositionDetailResponse } from "@/api/generated/types/PositionDetailResponse"
 import {
+  PositionIncumbentsTab,
   PositionNodeList,
   PositionReportingChainTab,
   PositionSubtreeTab,
@@ -149,6 +150,7 @@ export function PositionDetailContent(props: PositionDetailContentProps) {
       <div className="border-b px-4 py-2">
         <TabsList>
           <TabsTrigger value="overview">Overview</TabsTrigger>
+          <TabsTrigger value="incumbents">Incumbents</TabsTrigger>
           <TabsTrigger value="reports">
             Direct
             <Badge variant="secondary" className="ml-1 h-4 px-1 text-[10px]">
@@ -166,6 +168,11 @@ export function PositionDetailContent(props: PositionDetailContentProps) {
           onToggleActive={props.onToggleActive}
           onDelete={props.onDelete}
         />
+      </TabsContent>
+      <TabsContent value="incumbents" className="flex min-h-0 flex-1 flex-col">
+        <ScrollArea className="min-h-0 flex-1">
+          <PositionIncumbentsTab refId={item.refId} />
+        </ScrollArea>
       </TabsContent>
       <TabsContent value="reports" className="flex min-h-0 flex-1 flex-col">
         <ScrollArea className="min-h-0 flex-1">

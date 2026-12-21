@@ -14,6 +14,7 @@ import { Route as ChatRouteRouteImport } from './routes/chat/route'
 import { Route as FilesRouteRouteImport } from './routes/files/route'
 import { Route as NotificationsRouteImport } from './routes/notifications'
 import { Route as OrganizationRouteRouteImport } from './routes/organization/route'
+import { Route as PeopleRouteRouteImport } from './routes/people/route'
 import { Route as ModuleIdIndexRouteImport } from './routes/$moduleId/index'
 import { Route as ModuleIdMenuIdRouteImport } from './routes/$moduleId/$menuId'
 import { Route as AdminConsoleGroupsRouteImport } from './routes/admin-console/groups'
@@ -25,6 +26,7 @@ import { Route as ChatConversationIdRouteImport } from './routes/chat/$conversat
 import { Route as FilesIndexRouteImport } from './routes/files/index'
 import { Route as FilesViewRouteImport } from './routes/files/$view'
 import { Route as OrganizationIndexRouteImport } from './routes/organization/index'
+import { Route as PeopleIndexRouteImport } from './routes/people/index'
 import { Route as OrganizationCostCentersIndexRouteImport } from './routes/organization/cost-centers/index'
 import { Route as OrganizationCostCentersRefIdRouteImport } from './routes/organization/cost-centers/$refId'
 import { Route as OrganizationJobArchitectureIndexRouteImport } from './routes/organization/job-architecture/index'
@@ -43,6 +45,11 @@ import { Route as OrganizationUnitTypesIndexRouteImport } from './routes/organiz
 import { Route as OrganizationUnitTypesRefIdRouteImport } from './routes/organization/unit-types/$refId'
 import { Route as OrganizationUnitsIndexRouteImport } from './routes/organization/units/index'
 import { Route as OrganizationUnitsRefIdRouteImport } from './routes/organization/units/$refId'
+import { Route as PeoplePersonsIndexRouteImport } from './routes/people/persons/index'
+import { Route as PeoplePersonsRefIdRouteImport } from './routes/people/persons/$refId'
+import { Route as PeopleTransactionsIndexRouteImport } from './routes/people/transactions/index'
+import { Route as PeopleWorkersIndexRouteImport } from './routes/people/workers/index'
+import { Route as PeopleWorkersRefIdRouteImport } from './routes/people/workers/$refId'
 import { Route as OrganizationJobArchitectureKindRefIdRouteImport } from './routes/organization/job-architecture/$kind/$refId'
 
 const IndexRoute = IndexRouteImport.update({
@@ -68,6 +75,11 @@ const NotificationsRoute = NotificationsRouteImport.update({
 const OrganizationRouteRoute = OrganizationRouteRouteImport.update({
   id: '/organization',
   path: '/organization',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PeopleRouteRoute = PeopleRouteRouteImport.update({
+  id: '/people',
+  path: '/people',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ModuleIdIndexRoute = ModuleIdIndexRouteImport.update({
@@ -124,6 +136,11 @@ const OrganizationIndexRoute = OrganizationIndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => OrganizationRouteRoute,
+} as any)
+const PeopleIndexRoute = PeopleIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => PeopleRouteRoute,
 } as any)
 const OrganizationCostCentersIndexRoute =
   OrganizationCostCentersIndexRouteImport.update({
@@ -229,6 +246,31 @@ const OrganizationUnitsRefIdRoute = OrganizationUnitsRefIdRouteImport.update({
   path: '/units/$refId',
   getParentRoute: () => OrganizationRouteRoute,
 } as any)
+const PeoplePersonsIndexRoute = PeoplePersonsIndexRouteImport.update({
+  id: '/persons/',
+  path: '/persons/',
+  getParentRoute: () => PeopleRouteRoute,
+} as any)
+const PeoplePersonsRefIdRoute = PeoplePersonsRefIdRouteImport.update({
+  id: '/persons/$refId',
+  path: '/persons/$refId',
+  getParentRoute: () => PeopleRouteRoute,
+} as any)
+const PeopleTransactionsIndexRoute = PeopleTransactionsIndexRouteImport.update({
+  id: '/transactions/',
+  path: '/transactions/',
+  getParentRoute: () => PeopleRouteRoute,
+} as any)
+const PeopleWorkersIndexRoute = PeopleWorkersIndexRouteImport.update({
+  id: '/workers/',
+  path: '/workers/',
+  getParentRoute: () => PeopleRouteRoute,
+} as any)
+const PeopleWorkersRefIdRoute = PeopleWorkersRefIdRouteImport.update({
+  id: '/workers/$refId',
+  path: '/workers/$refId',
+  getParentRoute: () => PeopleRouteRoute,
+} as any)
 const OrganizationJobArchitectureKindRefIdRoute =
   OrganizationJobArchitectureKindRefIdRouteImport.update({
     id: '/job-architecture/$kind/$refId',
@@ -241,6 +283,7 @@ export interface FileRoutesByFullPath {
   '/chat': typeof ChatRouteRouteWithChildren
   '/files': typeof FilesRouteRouteWithChildren
   '/organization': typeof OrganizationRouteRouteWithChildren
+  '/people': typeof PeopleRouteRouteWithChildren
   '/notifications': typeof NotificationsRoute
   '/$moduleId/$menuId': typeof ModuleIdMenuIdRoute
   '/admin-console/groups': typeof AdminConsoleGroupsRoute
@@ -253,6 +296,7 @@ export interface FileRoutesByFullPath {
   '/chat/': typeof ChatIndexRoute
   '/files/': typeof FilesIndexRoute
   '/organization/': typeof OrganizationIndexRoute
+  '/people/': typeof PeopleIndexRoute
   '/organization/cost-centers/$refId': typeof OrganizationCostCentersRefIdRoute
   '/organization/job-families/$refId': typeof OrganizationJobFamiliesRefIdRoute
   '/organization/job-grades/$refId': typeof OrganizationJobGradesRefIdRoute
@@ -261,6 +305,8 @@ export interface FileRoutesByFullPath {
   '/organization/positions/$refId': typeof OrganizationPositionsRefIdRoute
   '/organization/unit-types/$refId': typeof OrganizationUnitTypesRefIdRoute
   '/organization/units/$refId': typeof OrganizationUnitsRefIdRoute
+  '/people/persons/$refId': typeof PeoplePersonsRefIdRoute
+  '/people/workers/$refId': typeof PeopleWorkersRefIdRoute
   '/organization/cost-centers/': typeof OrganizationCostCentersIndexRoute
   '/organization/job-architecture/': typeof OrganizationJobArchitectureIndexRoute
   '/organization/job-families/': typeof OrganizationJobFamiliesIndexRoute
@@ -271,6 +317,9 @@ export interface FileRoutesByFullPath {
   '/organization/reference-types/': typeof OrganizationReferenceTypesIndexRoute
   '/organization/unit-types/': typeof OrganizationUnitTypesIndexRoute
   '/organization/units/': typeof OrganizationUnitsIndexRoute
+  '/people/persons/': typeof PeoplePersonsIndexRoute
+  '/people/transactions/': typeof PeopleTransactionsIndexRoute
+  '/people/workers/': typeof PeopleWorkersIndexRoute
   '/organization/job-architecture/$kind/$refId': typeof OrganizationJobArchitectureKindRefIdRoute
 }
 export interface FileRoutesByTo {
@@ -287,6 +336,7 @@ export interface FileRoutesByTo {
   '/chat': typeof ChatIndexRoute
   '/files': typeof FilesIndexRoute
   '/organization': typeof OrganizationIndexRoute
+  '/people': typeof PeopleIndexRoute
   '/organization/cost-centers/$refId': typeof OrganizationCostCentersRefIdRoute
   '/organization/job-families/$refId': typeof OrganizationJobFamiliesRefIdRoute
   '/organization/job-grades/$refId': typeof OrganizationJobGradesRefIdRoute
@@ -295,6 +345,8 @@ export interface FileRoutesByTo {
   '/organization/positions/$refId': typeof OrganizationPositionsRefIdRoute
   '/organization/unit-types/$refId': typeof OrganizationUnitTypesRefIdRoute
   '/organization/units/$refId': typeof OrganizationUnitsRefIdRoute
+  '/people/persons/$refId': typeof PeoplePersonsRefIdRoute
+  '/people/workers/$refId': typeof PeopleWorkersRefIdRoute
   '/organization/cost-centers': typeof OrganizationCostCentersIndexRoute
   '/organization/job-architecture': typeof OrganizationJobArchitectureIndexRoute
   '/organization/job-families': typeof OrganizationJobFamiliesIndexRoute
@@ -305,6 +357,9 @@ export interface FileRoutesByTo {
   '/organization/reference-types': typeof OrganizationReferenceTypesIndexRoute
   '/organization/unit-types': typeof OrganizationUnitTypesIndexRoute
   '/organization/units': typeof OrganizationUnitsIndexRoute
+  '/people/persons': typeof PeoplePersonsIndexRoute
+  '/people/transactions': typeof PeopleTransactionsIndexRoute
+  '/people/workers': typeof PeopleWorkersIndexRoute
   '/organization/job-architecture/$kind/$refId': typeof OrganizationJobArchitectureKindRefIdRoute
 }
 export interface FileRoutesById {
@@ -313,6 +368,7 @@ export interface FileRoutesById {
   '/chat': typeof ChatRouteRouteWithChildren
   '/files': typeof FilesRouteRouteWithChildren
   '/organization': typeof OrganizationRouteRouteWithChildren
+  '/people': typeof PeopleRouteRouteWithChildren
   '/notifications': typeof NotificationsRoute
   '/$moduleId/$menuId': typeof ModuleIdMenuIdRoute
   '/admin-console/groups': typeof AdminConsoleGroupsRoute
@@ -325,6 +381,7 @@ export interface FileRoutesById {
   '/chat/': typeof ChatIndexRoute
   '/files/': typeof FilesIndexRoute
   '/organization/': typeof OrganizationIndexRoute
+  '/people/': typeof PeopleIndexRoute
   '/organization/cost-centers/$refId': typeof OrganizationCostCentersRefIdRoute
   '/organization/job-families/$refId': typeof OrganizationJobFamiliesRefIdRoute
   '/organization/job-grades/$refId': typeof OrganizationJobGradesRefIdRoute
@@ -333,6 +390,8 @@ export interface FileRoutesById {
   '/organization/positions/$refId': typeof OrganizationPositionsRefIdRoute
   '/organization/unit-types/$refId': typeof OrganizationUnitTypesRefIdRoute
   '/organization/units/$refId': typeof OrganizationUnitsRefIdRoute
+  '/people/persons/$refId': typeof PeoplePersonsRefIdRoute
+  '/people/workers/$refId': typeof PeopleWorkersRefIdRoute
   '/organization/cost-centers/': typeof OrganizationCostCentersIndexRoute
   '/organization/job-architecture/': typeof OrganizationJobArchitectureIndexRoute
   '/organization/job-families/': typeof OrganizationJobFamiliesIndexRoute
@@ -343,6 +402,9 @@ export interface FileRoutesById {
   '/organization/reference-types/': typeof OrganizationReferenceTypesIndexRoute
   '/organization/unit-types/': typeof OrganizationUnitTypesIndexRoute
   '/organization/units/': typeof OrganizationUnitsIndexRoute
+  '/people/persons/': typeof PeoplePersonsIndexRoute
+  '/people/transactions/': typeof PeopleTransactionsIndexRoute
+  '/people/workers/': typeof PeopleWorkersIndexRoute
   '/organization/job-architecture/$kind/$refId': typeof OrganizationJobArchitectureKindRefIdRoute
 }
 export interface FileRouteTypes {
@@ -352,6 +414,7 @@ export interface FileRouteTypes {
     | '/chat'
     | '/files'
     | '/organization'
+    | '/people'
     | '/notifications'
     | '/$moduleId/$menuId'
     | '/admin-console/groups'
@@ -364,6 +427,7 @@ export interface FileRouteTypes {
     | '/chat/'
     | '/files/'
     | '/organization/'
+    | '/people/'
     | '/organization/cost-centers/$refId'
     | '/organization/job-families/$refId'
     | '/organization/job-grades/$refId'
@@ -372,6 +436,8 @@ export interface FileRouteTypes {
     | '/organization/positions/$refId'
     | '/organization/unit-types/$refId'
     | '/organization/units/$refId'
+    | '/people/persons/$refId'
+    | '/people/workers/$refId'
     | '/organization/cost-centers/'
     | '/organization/job-architecture/'
     | '/organization/job-families/'
@@ -382,6 +448,9 @@ export interface FileRouteTypes {
     | '/organization/reference-types/'
     | '/organization/unit-types/'
     | '/organization/units/'
+    | '/people/persons/'
+    | '/people/transactions/'
+    | '/people/workers/'
     | '/organization/job-architecture/$kind/$refId'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -398,6 +467,7 @@ export interface FileRouteTypes {
     | '/chat'
     | '/files'
     | '/organization'
+    | '/people'
     | '/organization/cost-centers/$refId'
     | '/organization/job-families/$refId'
     | '/organization/job-grades/$refId'
@@ -406,6 +476,8 @@ export interface FileRouteTypes {
     | '/organization/positions/$refId'
     | '/organization/unit-types/$refId'
     | '/organization/units/$refId'
+    | '/people/persons/$refId'
+    | '/people/workers/$refId'
     | '/organization/cost-centers'
     | '/organization/job-architecture'
     | '/organization/job-families'
@@ -416,6 +488,9 @@ export interface FileRouteTypes {
     | '/organization/reference-types'
     | '/organization/unit-types'
     | '/organization/units'
+    | '/people/persons'
+    | '/people/transactions'
+    | '/people/workers'
     | '/organization/job-architecture/$kind/$refId'
   id:
     | '__root__'
@@ -423,6 +498,7 @@ export interface FileRouteTypes {
     | '/chat'
     | '/files'
     | '/organization'
+    | '/people'
     | '/notifications'
     | '/$moduleId/$menuId'
     | '/admin-console/groups'
@@ -435,6 +511,7 @@ export interface FileRouteTypes {
     | '/chat/'
     | '/files/'
     | '/organization/'
+    | '/people/'
     | '/organization/cost-centers/$refId'
     | '/organization/job-families/$refId'
     | '/organization/job-grades/$refId'
@@ -443,6 +520,8 @@ export interface FileRouteTypes {
     | '/organization/positions/$refId'
     | '/organization/unit-types/$refId'
     | '/organization/units/$refId'
+    | '/people/persons/$refId'
+    | '/people/workers/$refId'
     | '/organization/cost-centers/'
     | '/organization/job-architecture/'
     | '/organization/job-families/'
@@ -453,6 +532,9 @@ export interface FileRouteTypes {
     | '/organization/reference-types/'
     | '/organization/unit-types/'
     | '/organization/units/'
+    | '/people/persons/'
+    | '/people/transactions/'
+    | '/people/workers/'
     | '/organization/job-architecture/$kind/$refId'
   fileRoutesById: FileRoutesById
 }
@@ -461,6 +543,7 @@ export interface RootRouteChildren {
   ChatRouteRoute: typeof ChatRouteRouteWithChildren
   FilesRouteRoute: typeof FilesRouteRouteWithChildren
   OrganizationRouteRoute: typeof OrganizationRouteRouteWithChildren
+  PeopleRouteRoute: typeof PeopleRouteRouteWithChildren
   NotificationsRoute: typeof NotificationsRoute
   ModuleIdMenuIdRoute: typeof ModuleIdMenuIdRoute
   AdminConsoleGroupsRoute: typeof AdminConsoleGroupsRoute
@@ -505,6 +588,13 @@ declare module '@tanstack/react-router' {
       path: '/organization'
       fullPath: '/organization'
       preLoaderRoute: typeof OrganizationRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/people': {
+      id: '/people'
+      path: '/people'
+      fullPath: '/people'
+      preLoaderRoute: typeof PeopleRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/$moduleId/': {
@@ -583,6 +673,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/organization/'
       preLoaderRoute: typeof OrganizationIndexRouteImport
       parentRoute: typeof OrganizationRouteRoute
+    }
+    '/people/': {
+      id: '/people/'
+      path: '/'
+      fullPath: '/people/'
+      preLoaderRoute: typeof PeopleIndexRouteImport
+      parentRoute: typeof PeopleRouteRoute
     }
     '/organization/cost-centers/': {
       id: '/organization/cost-centers/'
@@ -710,6 +807,41 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OrganizationUnitsRefIdRouteImport
       parentRoute: typeof OrganizationRouteRoute
     }
+    '/people/persons/': {
+      id: '/people/persons/'
+      path: '/persons'
+      fullPath: '/people/persons/'
+      preLoaderRoute: typeof PeoplePersonsIndexRouteImport
+      parentRoute: typeof PeopleRouteRoute
+    }
+    '/people/persons/$refId': {
+      id: '/people/persons/$refId'
+      path: '/persons/$refId'
+      fullPath: '/people/persons/$refId'
+      preLoaderRoute: typeof PeoplePersonsRefIdRouteImport
+      parentRoute: typeof PeopleRouteRoute
+    }
+    '/people/transactions/': {
+      id: '/people/transactions/'
+      path: '/transactions'
+      fullPath: '/people/transactions/'
+      preLoaderRoute: typeof PeopleTransactionsIndexRouteImport
+      parentRoute: typeof PeopleRouteRoute
+    }
+    '/people/workers/': {
+      id: '/people/workers/'
+      path: '/workers'
+      fullPath: '/people/workers/'
+      preLoaderRoute: typeof PeopleWorkersIndexRouteImport
+      parentRoute: typeof PeopleRouteRoute
+    }
+    '/people/workers/$refId': {
+      id: '/people/workers/$refId'
+      path: '/workers/$refId'
+      fullPath: '/people/workers/$refId'
+      preLoaderRoute: typeof PeopleWorkersRefIdRouteImport
+      parentRoute: typeof PeopleRouteRoute
+    }
     '/organization/job-architecture/$kind/$refId': {
       id: '/organization/job-architecture/$kind/$refId'
       path: '/job-architecture/$kind/$refId'
@@ -798,11 +930,34 @@ const OrganizationRouteRouteChildren: OrganizationRouteRouteChildren = {
 const OrganizationRouteRouteWithChildren =
   OrganizationRouteRoute._addFileChildren(OrganizationRouteRouteChildren)
 
+interface PeopleRouteRouteChildren {
+  PeopleIndexRoute: typeof PeopleIndexRoute
+  PeoplePersonsRefIdRoute: typeof PeoplePersonsRefIdRoute
+  PeopleWorkersRefIdRoute: typeof PeopleWorkersRefIdRoute
+  PeoplePersonsIndexRoute: typeof PeoplePersonsIndexRoute
+  PeopleTransactionsIndexRoute: typeof PeopleTransactionsIndexRoute
+  PeopleWorkersIndexRoute: typeof PeopleWorkersIndexRoute
+}
+
+const PeopleRouteRouteChildren: PeopleRouteRouteChildren = {
+  PeopleIndexRoute: PeopleIndexRoute,
+  PeoplePersonsRefIdRoute: PeoplePersonsRefIdRoute,
+  PeopleWorkersRefIdRoute: PeopleWorkersRefIdRoute,
+  PeoplePersonsIndexRoute: PeoplePersonsIndexRoute,
+  PeopleTransactionsIndexRoute: PeopleTransactionsIndexRoute,
+  PeopleWorkersIndexRoute: PeopleWorkersIndexRoute,
+}
+
+const PeopleRouteRouteWithChildren = PeopleRouteRoute._addFileChildren(
+  PeopleRouteRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ChatRouteRoute: ChatRouteRouteWithChildren,
   FilesRouteRoute: FilesRouteRouteWithChildren,
   OrganizationRouteRoute: OrganizationRouteRouteWithChildren,
+  PeopleRouteRoute: PeopleRouteRouteWithChildren,
   NotificationsRoute: NotificationsRoute,
   ModuleIdMenuIdRoute: ModuleIdMenuIdRoute,
   AdminConsoleGroupsRoute: AdminConsoleGroupsRoute,

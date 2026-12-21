@@ -75,6 +75,20 @@ export class MockShellAdapter implements IShellAdapter {
           icon: "folder",
           targetPath: "/files",
         },
+        {
+          id: "action-open-people",
+          label: "Open People Directory",
+          group: "Quick Actions",
+          icon: "users",
+          targetPath: "/people/persons",
+        },
+        {
+          id: "action-open-workers",
+          label: "Open Workers & Engagements",
+          group: "Quick Actions",
+          icon: "briefcase",
+          targetPath: "/people/workers",
+        },
       ],
     }
   }

@@ -1,15 +1,21 @@
+import * as React from "react"
+import { useNavigate } from "@tanstack/react-router"
 import type { PositionNodeResponse } from "@/api/generated/types/PositionNodeResponse"
 import {
   OrgErrorState,
   OrgStatusBadge,
 } from "@/components/organization/shared/org-list-primitives"
+import { WorkerStatusBadge } from "@/components/people/shared/people-primitives"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { Checkbox } from "@/components/ui/checkbox"
 import { Skeleton } from "@/components/ui/skeleton"
 import {
   useOrgPositionReportingChainQuery,
   useOrgPositionSubtreeQuery,
 } from "@/hooks/use-org-positions"
+import { usePeoplePositionIncumbentsQuery } from "@/hooks/use-people-reporting"
+import { formatPeopleDate, toSafeNumber } from "@/lib/people/people-api-parsers"
 
 export function PositionNodeList({
   nodes,
@@ -128,5 +134,98 @@ export function PositionSubtreeTab({
       emptyText="No subordinate positions report under this position."
       onSelect={onSelect}
     />
+  )
+}
+
+export function PositionIncumbentsTab({ refId }: { refId: string }) {
+  const navigate = useNavigate()
+  const [includeActing, setIncludeActing] = React.useState(true)
+  const query = usePeoplePositionIncumbentsQuery(refId, includeActing)
+
+  if (query.isLoading) {
+    return (
+      <div className="flex flex-col gap-2 p-4">
+        <Skeleton className="h-12 w-full" />
+        <Skeleton className="h-12 w-full" />
+      </div>
+    )
+  }
+
+  if (query.isError) {
+    return (
+      <OrgErrorState
+        title="Could not load position incumbents"
+        description="Retry to load workers currently assigned to this position."
+        onRetry={() => void query.refetch()}
+      />
+    )
+  }
+
+  const items = query.data ?? []
+
+  return (
+    <div className="flex flex-col">
+      <div className="flex items-center justify-between border-b px-4 py-2">
+        <span className="text-xs text-muted-foreground">
+          {items.length} occupying worker{items.length === 1 ? "" : "s"}
+        </span>
+        <label className="flex items-center gap-2 text-xs">
+          <Checkbox
+            checked={includeActing}
+            onCheckedChange={(c) => setIncludeActing(Boolean(c))}
+          />
+          Include acting / secondary
+        </label>
+      </div>
+      {items.length === 0 ? (
+        <p className="p-4 text-sm text-muted-foreground">
+          This position seat is currently vacant.
+        </p>
+      ) : (
+        <div className="flex flex-col divide-y px-4">
+          {items.map((inc) => (
+            <div
+              key={inc.positionAssignmentRefId}
+              className="flex items-center justify-between gap-2 py-3"
+            >
+              <div className="flex min-w-0 flex-col gap-0.5">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="font-mono text-xs text-muted-foreground">
+                    {inc.worker.workerCode}
+                  </span>
+                  <span className="truncate text-sm font-medium">
+                    {inc.worker.fullName}
+                  </span>
+                  <Badge variant="outline" className="text-[11px]">
+                    {inc.assignmentType}
+                  </Badge>
+                  <Badge variant="secondary" className="tabular-nums text-[11px]">
+                    {toSafeNumber(inc.ftePercentage)}% FTE
+                  </Badge>
+                  <WorkerStatusBadge status={inc.worker.status} />
+                </div>
+                <span className="truncate text-xs text-muted-foreground">
+                  {inc.worker.primaryWorkEmail} · Since{" "}
+                  {formatPeopleDate(inc.effectiveFrom)}
+                </span>
+              </div>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() =>
+                  void navigate({
+                    to: "/people/workers/$refId",
+                    params: { refId: inc.worker.workRelationshipRefId },
+                  })
+                }
+              >
+                Open worker
+              </Button>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
   )
 }

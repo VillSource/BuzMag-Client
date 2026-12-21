@@ -31,3 +31,8 @@
 - **Symptom**: Legal Entity and other Organization lookup dropdowns render empty (`0` options) and cannot be selected on Cost Centers, Units, or Positions pages.
 - **Root Cause**: The backend enforces `pageSize` between `1` and `100` on `/api/v1/organizations/lookup/*` endpoints (returning HTTP 400 validation errors when `PageSize > 100`). Additionally, Base UI `Select` expects `null` (not `""`) when unselected with no empty option item.
 - **Prevention**: Keep `LOOKUP_PAGE_SIZE <= 100` in `src/hooks/use-org-lookups.ts` (and verify OpenAPI `PageSize` constraints in generated Zod schemas), and pass `null` to Base UI `Select` when no empty option is configured.
+
+## LL-006: Untyped `unknown` Kubb Responses on People Lookup & Enum Endpoints
+- **Symptom**: Kubb generates `TData = unknown` for `/api/v1/people/lookup/*` and `/api/v1/people/enum/*`, causing TypeScript errors or empty dropdowns if callers assume `query.data.items` directly.
+- **Root Cause**: Those OpenAPI endpoints omit an explicit `200` response schema in the upstream spec, so Kubb types their return payload as `unknown`.
+- **Prevention**: Normalize untyped lookup/enum payloads through `parseUnifiedOptions(raw, fallback)` in `src/lib/people/people-api-parsers.ts` (handling both `{ items: [...] }` and direct array responses while keeping `PageSize <= 100`).

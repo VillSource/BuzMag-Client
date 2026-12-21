@@ -1,4 +1,5 @@
 import { ORGANIZATION_MODULE } from "@/adapters/shell-organization-module"
+import { PEOPLE_MODULE } from "@/adapters/shell-people-module"
 import type { ModuleConfig } from "@/adapters/types"
 
 export const PRIMARY_MOCK_MODULES: ModuleConfig[] = [
@@ -38,99 +39,7 @@ export const PRIMARY_MOCK_MODULES: ModuleConfig[] = [
       },
     ],
   },
-  {
-    id: "people",
-    name: "People",
-    icon: "users",
-    category: "workspace",
-    badgeCount: 3,
-    showInMobileDock: true,
-    mobileDockOrder: 2,
-    sections: [
-      {
-        id: "directory",
-        label: "Directory",
-        defaultOpen: true,
-        items: [
-          {
-            id: "members",
-            label: "Members",
-            icon: "users",
-            badgeCount: 3,
-            description: "Active team directory and role assignments",
-          },
-          {
-            id: "teams",
-            label: "Teams",
-            icon: "layers",
-            description: "Functional squads and reporting groups",
-          },
-          {
-            id: "contractors",
-            label: "Contractors",
-            icon: "briefcase",
-            description: "External consultants and temporary accounts",
-          },
-          {
-            id: "departments",
-            label: "Departments",
-            icon: "building-2",
-            description: "Organizational units and cost center owners",
-          },
-          {
-            id: "org-chart",
-            label: "Org Chart",
-            icon: "git-branch",
-            description: "Reporting hierarchy and team leads",
-          },
-          {
-            id: "compensation",
-            label: "Compensation",
-            icon: "wallet",
-            description: "Bands, review cycles, and payroll groups",
-          },
-          {
-            id: "compliance",
-            label: "Compliance",
-            icon: "shield",
-            description: "Training status and mandatory acknowledgements",
-          },
-        ],
-      },
-      {
-        id: "lifecycle",
-        label: "Lifecycle",
-        defaultOpen: true,
-        items: [
-          {
-            id: "onboarding",
-            label: "Onboarding",
-            icon: "check-circle",
-            description: "New hire checklists and equipment tracking",
-          },
-          {
-            id: "time-off",
-            label: "Time Off",
-            icon: "calendar",
-            description: "Leave requests and team availability",
-          },
-        ],
-      },
-      {
-        id: "access",
-        label: "Access",
-        defaultOpen: false,
-        items: [
-          {
-            id: "invitations",
-            label: "Invitations",
-            icon: "user-check",
-            description: "Pending workspace invites",
-          },
-        ],
-      },
-    ],
-  },
+  PEOPLE_MODULE,
   ORGANIZATION_MODULE,
   {
     id: "workflows",
