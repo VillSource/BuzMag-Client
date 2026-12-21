@@ -1,0 +1,137 @@
+import * as React from "react"
+import type { CreateJobFamilyRequest } from "@/api/generated/types/CreateJobFamilyRequest"
+import type { JobFamilySummaryResponse } from "@/api/generated/types/JobFamilySummaryResponse"
+import type { UpdateJobFamilyRequest } from "@/api/generated/types/UpdateJobFamilyRequest"
+import { OrgResponsiveModal } from "@/components/organization/shared/org-responsive-modal"
+import { Button } from "@/components/ui/button"
+import { Field, FieldLabel } from "@/components/ui/field"
+import { Input } from "@/components/ui/input"
+import { Spinner } from "@/components/ui/spinner"
+import { Textarea } from "@/components/ui/textarea"
+import {
+  normalizeNullableText,
+  safeStr,
+} from "@/lib/organization/org-api-parsers"
+
+interface FamilyFormState {
+  code: string
+  name: string
+  intlName: string
+  description: string
+}
+
+function buildInitialFamily(
+  item: JobFamilySummaryResponse | null
+): FamilyFormState {
+  if (!item) {
+    return { code: "", name: "", intlName: "", description: "" }
+  }
+  return {
+    code: item.code,
+    name: item.name,
+    intlName: item.intlName,
+    description: safeStr(item.description),
+  }
+}
+
+export interface JobFamilyFormModalProps {
+  open: boolean
+  item: JobFamilySummaryResponse | null
+  isPending: boolean
+  onOpenChange: (open: boolean) => void
+  onCreate: (body: CreateJobFamilyRequest) => Promise<unknown>
+  onUpdate: (refId: string, body: UpdateJobFamilyRequest) => Promise<unknown>
+}
+
+function JobFamilyFormInner({
+  item,
+  isPending,
+  onOpenChange,
+  onCreate,
+  onUpdate,
+}: Omit<JobFamilyFormModalProps, "open">) {
+  const isEdit = Boolean(item)
+  const [form, setForm] = React.useState(() => buildInitialFamily(item))
+  const setField = <K extends keyof FamilyFormState>(
+    key: K,
+    val: FamilyFormState[K]
+  ) => setForm((p) => ({ ...p, [key]: val }))
+
+  const canSubmit = [form.code, form.name, form.intlName].every(
+    (v) => v.trim().length > 0
+  )
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!canSubmit || isPending) {
+      return
+    }
+    const payload = {
+      code: form.code.trim(),
+      name: form.name.trim(),
+      intlName: form.intlName.trim(),
+      description: normalizeNullableText(form.description),
+    }
+    try {
+      if (item) {
+        await onUpdate(item.refId, payload)
+      } else {
+        await onCreate({ ...payload, isActive: true })
+      }
+      onOpenChange(false)
+    } catch {
+      // Handled by toast.
+    }
+  }
+
+  return (
+    <OrgResponsiveModal
+      open
+      onOpenChange={(n) => {
+        if (!isPending) {
+          onOpenChange(n)
+        }
+      }}
+      title={isEdit ? "Edit job family" : "Create job family"}
+      description="Group related job templates by professional discipline."
+      desktopMaxWidthClass="sm:max-w-md"
+      footer={
+        <>
+          <Button type="button" variant="outline" disabled={isPending} onClick={() => onOpenChange(false)}>
+            Cancel
+          </Button>
+          <Button type="submit" form="org-job-family-form" disabled={!canSubmit || isPending}>
+            {isPending && <Spinner className="size-3.5" />}
+            {isEdit ? "Save changes" : "Create family"}
+          </Button>
+        </>
+      }
+    >
+      <form id="org-job-family-form" onSubmit={(e) => void handleSubmit(e)} className="flex flex-col gap-3.5">
+        <Field>
+          <FieldLabel>Code *</FieldLabel>
+          <Input value={form.code} placeholder="e.g. ENG" onChange={(e) => setField("code", e.target.value)} />
+        </Field>
+        <Field>
+          <FieldLabel>Name *</FieldLabel>
+          <Input value={form.name} placeholder="Engineering" onChange={(e) => setField("name", e.target.value)} />
+        </Field>
+        <Field>
+          <FieldLabel>International name *</FieldLabel>
+          <Input value={form.intlName} placeholder="Engineering" onChange={(e) => setField("intlName", e.target.value)} />
+        </Field>
+        <Field>
+          <FieldLabel>Description</FieldLabel>
+          <Textarea rows={2} value={form.description} onChange={(e) => setField("description", e.target.value)} />
+        </Field>
+      </form>
+    </OrgResponsiveModal>
+  )
+}
+
+export function JobFamilyFormModal({ open, ...rest }: JobFamilyFormModalProps) {
+  if (!open) {
+    return null
+  }
+  return <JobFamilyFormInner key={rest.item?.refId ?? "new"} {...rest} />
+}

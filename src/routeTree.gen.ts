@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as ChatRouteRouteImport } from './routes/chat/route'
 import { Route as FilesRouteRouteImport } from './routes/files/route'
 import { Route as NotificationsRouteImport } from './routes/notifications'
+import { Route as OrganizationRouteRouteImport } from './routes/organization/route'
 import { Route as ModuleIdIndexRouteImport } from './routes/$moduleId/index'
 import { Route as ModuleIdMenuIdRouteImport } from './routes/$moduleId/$menuId'
 import { Route as AdminConsoleGroupsRouteImport } from './routes/admin-console/groups'
@@ -23,6 +24,26 @@ import { Route as ChatIndexRouteImport } from './routes/chat/index'
 import { Route as ChatConversationIdRouteImport } from './routes/chat/$conversationId'
 import { Route as FilesIndexRouteImport } from './routes/files/index'
 import { Route as FilesViewRouteImport } from './routes/files/$view'
+import { Route as OrganizationIndexRouteImport } from './routes/organization/index'
+import { Route as OrganizationCostCentersIndexRouteImport } from './routes/organization/cost-centers/index'
+import { Route as OrganizationCostCentersRefIdRouteImport } from './routes/organization/cost-centers/$refId'
+import { Route as OrganizationJobArchitectureIndexRouteImport } from './routes/organization/job-architecture/index'
+import { Route as OrganizationJobFamiliesIndexRouteImport } from './routes/organization/job-families/index'
+import { Route as OrganizationJobFamiliesRefIdRouteImport } from './routes/organization/job-families/$refId'
+import { Route as OrganizationJobGradesIndexRouteImport } from './routes/organization/job-grades/index'
+import { Route as OrganizationJobGradesRefIdRouteImport } from './routes/organization/job-grades/$refId'
+import { Route as OrganizationJobsIndexRouteImport } from './routes/organization/jobs/index'
+import { Route as OrganizationJobsRefIdRouteImport } from './routes/organization/jobs/$refId'
+import { Route as OrganizationLegalEntitiesIndexRouteImport } from './routes/organization/legal-entities/index'
+import { Route as OrganizationLegalEntitiesRefIdRouteImport } from './routes/organization/legal-entities/$refId'
+import { Route as OrganizationPositionsIndexRouteImport } from './routes/organization/positions/index'
+import { Route as OrganizationPositionsRefIdRouteImport } from './routes/organization/positions/$refId'
+import { Route as OrganizationReferenceTypesIndexRouteImport } from './routes/organization/reference-types/index'
+import { Route as OrganizationUnitTypesIndexRouteImport } from './routes/organization/unit-types/index'
+import { Route as OrganizationUnitTypesRefIdRouteImport } from './routes/organization/unit-types/$refId'
+import { Route as OrganizationUnitsIndexRouteImport } from './routes/organization/units/index'
+import { Route as OrganizationUnitsRefIdRouteImport } from './routes/organization/units/$refId'
+import { Route as OrganizationJobArchitectureKindRefIdRouteImport } from './routes/organization/job-architecture/$kind/$refId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -42,6 +63,11 @@ const FilesRouteRoute = FilesRouteRouteImport.update({
 const NotificationsRoute = NotificationsRouteImport.update({
   id: '/notifications',
   path: '/notifications',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OrganizationRouteRoute = OrganizationRouteRouteImport.update({
+  id: '/organization',
+  path: '/organization',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ModuleIdIndexRoute = ModuleIdIndexRouteImport.update({
@@ -94,11 +120,127 @@ const FilesViewRoute = FilesViewRouteImport.update({
   path: '/$view',
   getParentRoute: () => FilesRouteRoute,
 } as any)
+const OrganizationIndexRoute = OrganizationIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => OrganizationRouteRoute,
+} as any)
+const OrganizationCostCentersIndexRoute =
+  OrganizationCostCentersIndexRouteImport.update({
+    id: '/cost-centers/',
+    path: '/cost-centers/',
+    getParentRoute: () => OrganizationRouteRoute,
+  } as any)
+const OrganizationCostCentersRefIdRoute =
+  OrganizationCostCentersRefIdRouteImport.update({
+    id: '/cost-centers/$refId',
+    path: '/cost-centers/$refId',
+    getParentRoute: () => OrganizationRouteRoute,
+  } as any)
+const OrganizationJobArchitectureIndexRoute =
+  OrganizationJobArchitectureIndexRouteImport.update({
+    id: '/job-architecture/',
+    path: '/job-architecture/',
+    getParentRoute: () => OrganizationRouteRoute,
+  } as any)
+const OrganizationJobFamiliesIndexRoute =
+  OrganizationJobFamiliesIndexRouteImport.update({
+    id: '/job-families/',
+    path: '/job-families/',
+    getParentRoute: () => OrganizationRouteRoute,
+  } as any)
+const OrganizationJobFamiliesRefIdRoute =
+  OrganizationJobFamiliesRefIdRouteImport.update({
+    id: '/job-families/$refId',
+    path: '/job-families/$refId',
+    getParentRoute: () => OrganizationRouteRoute,
+  } as any)
+const OrganizationJobGradesIndexRoute =
+  OrganizationJobGradesIndexRouteImport.update({
+    id: '/job-grades/',
+    path: '/job-grades/',
+    getParentRoute: () => OrganizationRouteRoute,
+  } as any)
+const OrganizationJobGradesRefIdRoute =
+  OrganizationJobGradesRefIdRouteImport.update({
+    id: '/job-grades/$refId',
+    path: '/job-grades/$refId',
+    getParentRoute: () => OrganizationRouteRoute,
+  } as any)
+const OrganizationJobsIndexRoute = OrganizationJobsIndexRouteImport.update({
+  id: '/jobs/',
+  path: '/jobs/',
+  getParentRoute: () => OrganizationRouteRoute,
+} as any)
+const OrganizationJobsRefIdRoute = OrganizationJobsRefIdRouteImport.update({
+  id: '/jobs/$refId',
+  path: '/jobs/$refId',
+  getParentRoute: () => OrganizationRouteRoute,
+} as any)
+const OrganizationLegalEntitiesIndexRoute =
+  OrganizationLegalEntitiesIndexRouteImport.update({
+    id: '/legal-entities/',
+    path: '/legal-entities/',
+    getParentRoute: () => OrganizationRouteRoute,
+  } as any)
+const OrganizationLegalEntitiesRefIdRoute =
+  OrganizationLegalEntitiesRefIdRouteImport.update({
+    id: '/legal-entities/$refId',
+    path: '/legal-entities/$refId',
+    getParentRoute: () => OrganizationRouteRoute,
+  } as any)
+const OrganizationPositionsIndexRoute =
+  OrganizationPositionsIndexRouteImport.update({
+    id: '/positions/',
+    path: '/positions/',
+    getParentRoute: () => OrganizationRouteRoute,
+  } as any)
+const OrganizationPositionsRefIdRoute =
+  OrganizationPositionsRefIdRouteImport.update({
+    id: '/positions/$refId',
+    path: '/positions/$refId',
+    getParentRoute: () => OrganizationRouteRoute,
+  } as any)
+const OrganizationReferenceTypesIndexRoute =
+  OrganizationReferenceTypesIndexRouteImport.update({
+    id: '/reference-types/',
+    path: '/reference-types/',
+    getParentRoute: () => OrganizationRouteRoute,
+  } as any)
+const OrganizationUnitTypesIndexRoute =
+  OrganizationUnitTypesIndexRouteImport.update({
+    id: '/unit-types/',
+    path: '/unit-types/',
+    getParentRoute: () => OrganizationRouteRoute,
+  } as any)
+const OrganizationUnitTypesRefIdRoute =
+  OrganizationUnitTypesRefIdRouteImport.update({
+    id: '/unit-types/$refId',
+    path: '/unit-types/$refId',
+    getParentRoute: () => OrganizationRouteRoute,
+  } as any)
+const OrganizationUnitsIndexRoute = OrganizationUnitsIndexRouteImport.update({
+  id: '/units/',
+  path: '/units/',
+  getParentRoute: () => OrganizationRouteRoute,
+} as any)
+const OrganizationUnitsRefIdRoute = OrganizationUnitsRefIdRouteImport.update({
+  id: '/units/$refId',
+  path: '/units/$refId',
+  getParentRoute: () => OrganizationRouteRoute,
+} as any)
+const OrganizationJobArchitectureKindRefIdRoute =
+  OrganizationJobArchitectureKindRefIdRouteImport.update({
+    id: '/job-architecture/$kind/$refId',
+    path: '/job-architecture/$kind/$refId',
+    getParentRoute: () => OrganizationRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/chat': typeof ChatRouteRouteWithChildren
   '/files': typeof FilesRouteRouteWithChildren
+  '/organization': typeof OrganizationRouteRouteWithChildren
   '/notifications': typeof NotificationsRoute
   '/$moduleId/$menuId': typeof ModuleIdMenuIdRoute
   '/admin-console/groups': typeof AdminConsoleGroupsRoute
@@ -110,6 +252,26 @@ export interface FileRoutesByFullPath {
   '/$moduleId/': typeof ModuleIdIndexRoute
   '/chat/': typeof ChatIndexRoute
   '/files/': typeof FilesIndexRoute
+  '/organization/': typeof OrganizationIndexRoute
+  '/organization/cost-centers/$refId': typeof OrganizationCostCentersRefIdRoute
+  '/organization/job-families/$refId': typeof OrganizationJobFamiliesRefIdRoute
+  '/organization/job-grades/$refId': typeof OrganizationJobGradesRefIdRoute
+  '/organization/jobs/$refId': typeof OrganizationJobsRefIdRoute
+  '/organization/legal-entities/$refId': typeof OrganizationLegalEntitiesRefIdRoute
+  '/organization/positions/$refId': typeof OrganizationPositionsRefIdRoute
+  '/organization/unit-types/$refId': typeof OrganizationUnitTypesRefIdRoute
+  '/organization/units/$refId': typeof OrganizationUnitsRefIdRoute
+  '/organization/cost-centers/': typeof OrganizationCostCentersIndexRoute
+  '/organization/job-architecture/': typeof OrganizationJobArchitectureIndexRoute
+  '/organization/job-families/': typeof OrganizationJobFamiliesIndexRoute
+  '/organization/job-grades/': typeof OrganizationJobGradesIndexRoute
+  '/organization/jobs/': typeof OrganizationJobsIndexRoute
+  '/organization/legal-entities/': typeof OrganizationLegalEntitiesIndexRoute
+  '/organization/positions/': typeof OrganizationPositionsIndexRoute
+  '/organization/reference-types/': typeof OrganizationReferenceTypesIndexRoute
+  '/organization/unit-types/': typeof OrganizationUnitTypesIndexRoute
+  '/organization/units/': typeof OrganizationUnitsIndexRoute
+  '/organization/job-architecture/$kind/$refId': typeof OrganizationJobArchitectureKindRefIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -124,12 +286,33 @@ export interface FileRoutesByTo {
   '/$moduleId': typeof ModuleIdIndexRoute
   '/chat': typeof ChatIndexRoute
   '/files': typeof FilesIndexRoute
+  '/organization': typeof OrganizationIndexRoute
+  '/organization/cost-centers/$refId': typeof OrganizationCostCentersRefIdRoute
+  '/organization/job-families/$refId': typeof OrganizationJobFamiliesRefIdRoute
+  '/organization/job-grades/$refId': typeof OrganizationJobGradesRefIdRoute
+  '/organization/jobs/$refId': typeof OrganizationJobsRefIdRoute
+  '/organization/legal-entities/$refId': typeof OrganizationLegalEntitiesRefIdRoute
+  '/organization/positions/$refId': typeof OrganizationPositionsRefIdRoute
+  '/organization/unit-types/$refId': typeof OrganizationUnitTypesRefIdRoute
+  '/organization/units/$refId': typeof OrganizationUnitsRefIdRoute
+  '/organization/cost-centers': typeof OrganizationCostCentersIndexRoute
+  '/organization/job-architecture': typeof OrganizationJobArchitectureIndexRoute
+  '/organization/job-families': typeof OrganizationJobFamiliesIndexRoute
+  '/organization/job-grades': typeof OrganizationJobGradesIndexRoute
+  '/organization/jobs': typeof OrganizationJobsIndexRoute
+  '/organization/legal-entities': typeof OrganizationLegalEntitiesIndexRoute
+  '/organization/positions': typeof OrganizationPositionsIndexRoute
+  '/organization/reference-types': typeof OrganizationReferenceTypesIndexRoute
+  '/organization/unit-types': typeof OrganizationUnitTypesIndexRoute
+  '/organization/units': typeof OrganizationUnitsIndexRoute
+  '/organization/job-architecture/$kind/$refId': typeof OrganizationJobArchitectureKindRefIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/chat': typeof ChatRouteRouteWithChildren
   '/files': typeof FilesRouteRouteWithChildren
+  '/organization': typeof OrganizationRouteRouteWithChildren
   '/notifications': typeof NotificationsRoute
   '/$moduleId/$menuId': typeof ModuleIdMenuIdRoute
   '/admin-console/groups': typeof AdminConsoleGroupsRoute
@@ -141,6 +324,26 @@ export interface FileRoutesById {
   '/$moduleId/': typeof ModuleIdIndexRoute
   '/chat/': typeof ChatIndexRoute
   '/files/': typeof FilesIndexRoute
+  '/organization/': typeof OrganizationIndexRoute
+  '/organization/cost-centers/$refId': typeof OrganizationCostCentersRefIdRoute
+  '/organization/job-families/$refId': typeof OrganizationJobFamiliesRefIdRoute
+  '/organization/job-grades/$refId': typeof OrganizationJobGradesRefIdRoute
+  '/organization/jobs/$refId': typeof OrganizationJobsRefIdRoute
+  '/organization/legal-entities/$refId': typeof OrganizationLegalEntitiesRefIdRoute
+  '/organization/positions/$refId': typeof OrganizationPositionsRefIdRoute
+  '/organization/unit-types/$refId': typeof OrganizationUnitTypesRefIdRoute
+  '/organization/units/$refId': typeof OrganizationUnitsRefIdRoute
+  '/organization/cost-centers/': typeof OrganizationCostCentersIndexRoute
+  '/organization/job-architecture/': typeof OrganizationJobArchitectureIndexRoute
+  '/organization/job-families/': typeof OrganizationJobFamiliesIndexRoute
+  '/organization/job-grades/': typeof OrganizationJobGradesIndexRoute
+  '/organization/jobs/': typeof OrganizationJobsIndexRoute
+  '/organization/legal-entities/': typeof OrganizationLegalEntitiesIndexRoute
+  '/organization/positions/': typeof OrganizationPositionsIndexRoute
+  '/organization/reference-types/': typeof OrganizationReferenceTypesIndexRoute
+  '/organization/unit-types/': typeof OrganizationUnitTypesIndexRoute
+  '/organization/units/': typeof OrganizationUnitsIndexRoute
+  '/organization/job-architecture/$kind/$refId': typeof OrganizationJobArchitectureKindRefIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -148,6 +351,7 @@ export interface FileRouteTypes {
     | '/'
     | '/chat'
     | '/files'
+    | '/organization'
     | '/notifications'
     | '/$moduleId/$menuId'
     | '/admin-console/groups'
@@ -159,6 +363,26 @@ export interface FileRouteTypes {
     | '/$moduleId/'
     | '/chat/'
     | '/files/'
+    | '/organization/'
+    | '/organization/cost-centers/$refId'
+    | '/organization/job-families/$refId'
+    | '/organization/job-grades/$refId'
+    | '/organization/jobs/$refId'
+    | '/organization/legal-entities/$refId'
+    | '/organization/positions/$refId'
+    | '/organization/unit-types/$refId'
+    | '/organization/units/$refId'
+    | '/organization/cost-centers/'
+    | '/organization/job-architecture/'
+    | '/organization/job-families/'
+    | '/organization/job-grades/'
+    | '/organization/jobs/'
+    | '/organization/legal-entities/'
+    | '/organization/positions/'
+    | '/organization/reference-types/'
+    | '/organization/unit-types/'
+    | '/organization/units/'
+    | '/organization/job-architecture/$kind/$refId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -173,11 +397,32 @@ export interface FileRouteTypes {
     | '/$moduleId'
     | '/chat'
     | '/files'
+    | '/organization'
+    | '/organization/cost-centers/$refId'
+    | '/organization/job-families/$refId'
+    | '/organization/job-grades/$refId'
+    | '/organization/jobs/$refId'
+    | '/organization/legal-entities/$refId'
+    | '/organization/positions/$refId'
+    | '/organization/unit-types/$refId'
+    | '/organization/units/$refId'
+    | '/organization/cost-centers'
+    | '/organization/job-architecture'
+    | '/organization/job-families'
+    | '/organization/job-grades'
+    | '/organization/jobs'
+    | '/organization/legal-entities'
+    | '/organization/positions'
+    | '/organization/reference-types'
+    | '/organization/unit-types'
+    | '/organization/units'
+    | '/organization/job-architecture/$kind/$refId'
   id:
     | '__root__'
     | '/'
     | '/chat'
     | '/files'
+    | '/organization'
     | '/notifications'
     | '/$moduleId/$menuId'
     | '/admin-console/groups'
@@ -189,12 +434,33 @@ export interface FileRouteTypes {
     | '/$moduleId/'
     | '/chat/'
     | '/files/'
+    | '/organization/'
+    | '/organization/cost-centers/$refId'
+    | '/organization/job-families/$refId'
+    | '/organization/job-grades/$refId'
+    | '/organization/jobs/$refId'
+    | '/organization/legal-entities/$refId'
+    | '/organization/positions/$refId'
+    | '/organization/unit-types/$refId'
+    | '/organization/units/$refId'
+    | '/organization/cost-centers/'
+    | '/organization/job-architecture/'
+    | '/organization/job-families/'
+    | '/organization/job-grades/'
+    | '/organization/jobs/'
+    | '/organization/legal-entities/'
+    | '/organization/positions/'
+    | '/organization/reference-types/'
+    | '/organization/unit-types/'
+    | '/organization/units/'
+    | '/organization/job-architecture/$kind/$refId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ChatRouteRoute: typeof ChatRouteRouteWithChildren
   FilesRouteRoute: typeof FilesRouteRouteWithChildren
+  OrganizationRouteRoute: typeof OrganizationRouteRouteWithChildren
   NotificationsRoute: typeof NotificationsRoute
   ModuleIdMenuIdRoute: typeof ModuleIdMenuIdRoute
   AdminConsoleGroupsRoute: typeof AdminConsoleGroupsRoute
@@ -232,6 +498,13 @@ declare module '@tanstack/react-router' {
       path: '/notifications'
       fullPath: '/notifications'
       preLoaderRoute: typeof NotificationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/organization': {
+      id: '/organization'
+      path: '/organization'
+      fullPath: '/organization'
+      preLoaderRoute: typeof OrganizationRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/$moduleId/': {
@@ -304,6 +577,146 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FilesViewRouteImport
       parentRoute: typeof FilesRouteRoute
     }
+    '/organization/': {
+      id: '/organization/'
+      path: '/'
+      fullPath: '/organization/'
+      preLoaderRoute: typeof OrganizationIndexRouteImport
+      parentRoute: typeof OrganizationRouteRoute
+    }
+    '/organization/cost-centers/': {
+      id: '/organization/cost-centers/'
+      path: '/cost-centers'
+      fullPath: '/organization/cost-centers/'
+      preLoaderRoute: typeof OrganizationCostCentersIndexRouteImport
+      parentRoute: typeof OrganizationRouteRoute
+    }
+    '/organization/cost-centers/$refId': {
+      id: '/organization/cost-centers/$refId'
+      path: '/cost-centers/$refId'
+      fullPath: '/organization/cost-centers/$refId'
+      preLoaderRoute: typeof OrganizationCostCentersRefIdRouteImport
+      parentRoute: typeof OrganizationRouteRoute
+    }
+    '/organization/job-architecture/': {
+      id: '/organization/job-architecture/'
+      path: '/job-architecture'
+      fullPath: '/organization/job-architecture/'
+      preLoaderRoute: typeof OrganizationJobArchitectureIndexRouteImport
+      parentRoute: typeof OrganizationRouteRoute
+    }
+    '/organization/job-families/': {
+      id: '/organization/job-families/'
+      path: '/job-families'
+      fullPath: '/organization/job-families/'
+      preLoaderRoute: typeof OrganizationJobFamiliesIndexRouteImport
+      parentRoute: typeof OrganizationRouteRoute
+    }
+    '/organization/job-families/$refId': {
+      id: '/organization/job-families/$refId'
+      path: '/job-families/$refId'
+      fullPath: '/organization/job-families/$refId'
+      preLoaderRoute: typeof OrganizationJobFamiliesRefIdRouteImport
+      parentRoute: typeof OrganizationRouteRoute
+    }
+    '/organization/job-grades/': {
+      id: '/organization/job-grades/'
+      path: '/job-grades'
+      fullPath: '/organization/job-grades/'
+      preLoaderRoute: typeof OrganizationJobGradesIndexRouteImport
+      parentRoute: typeof OrganizationRouteRoute
+    }
+    '/organization/job-grades/$refId': {
+      id: '/organization/job-grades/$refId'
+      path: '/job-grades/$refId'
+      fullPath: '/organization/job-grades/$refId'
+      preLoaderRoute: typeof OrganizationJobGradesRefIdRouteImport
+      parentRoute: typeof OrganizationRouteRoute
+    }
+    '/organization/jobs/': {
+      id: '/organization/jobs/'
+      path: '/jobs'
+      fullPath: '/organization/jobs/'
+      preLoaderRoute: typeof OrganizationJobsIndexRouteImport
+      parentRoute: typeof OrganizationRouteRoute
+    }
+    '/organization/jobs/$refId': {
+      id: '/organization/jobs/$refId'
+      path: '/jobs/$refId'
+      fullPath: '/organization/jobs/$refId'
+      preLoaderRoute: typeof OrganizationJobsRefIdRouteImport
+      parentRoute: typeof OrganizationRouteRoute
+    }
+    '/organization/legal-entities/': {
+      id: '/organization/legal-entities/'
+      path: '/legal-entities'
+      fullPath: '/organization/legal-entities/'
+      preLoaderRoute: typeof OrganizationLegalEntitiesIndexRouteImport
+      parentRoute: typeof OrganizationRouteRoute
+    }
+    '/organization/legal-entities/$refId': {
+      id: '/organization/legal-entities/$refId'
+      path: '/legal-entities/$refId'
+      fullPath: '/organization/legal-entities/$refId'
+      preLoaderRoute: typeof OrganizationLegalEntitiesRefIdRouteImport
+      parentRoute: typeof OrganizationRouteRoute
+    }
+    '/organization/positions/': {
+      id: '/organization/positions/'
+      path: '/positions'
+      fullPath: '/organization/positions/'
+      preLoaderRoute: typeof OrganizationPositionsIndexRouteImport
+      parentRoute: typeof OrganizationRouteRoute
+    }
+    '/organization/positions/$refId': {
+      id: '/organization/positions/$refId'
+      path: '/positions/$refId'
+      fullPath: '/organization/positions/$refId'
+      preLoaderRoute: typeof OrganizationPositionsRefIdRouteImport
+      parentRoute: typeof OrganizationRouteRoute
+    }
+    '/organization/reference-types/': {
+      id: '/organization/reference-types/'
+      path: '/reference-types'
+      fullPath: '/organization/reference-types/'
+      preLoaderRoute: typeof OrganizationReferenceTypesIndexRouteImport
+      parentRoute: typeof OrganizationRouteRoute
+    }
+    '/organization/unit-types/': {
+      id: '/organization/unit-types/'
+      path: '/unit-types'
+      fullPath: '/organization/unit-types/'
+      preLoaderRoute: typeof OrganizationUnitTypesIndexRouteImport
+      parentRoute: typeof OrganizationRouteRoute
+    }
+    '/organization/unit-types/$refId': {
+      id: '/organization/unit-types/$refId'
+      path: '/unit-types/$refId'
+      fullPath: '/organization/unit-types/$refId'
+      preLoaderRoute: typeof OrganizationUnitTypesRefIdRouteImport
+      parentRoute: typeof OrganizationRouteRoute
+    }
+    '/organization/units/': {
+      id: '/organization/units/'
+      path: '/units'
+      fullPath: '/organization/units/'
+      preLoaderRoute: typeof OrganizationUnitsIndexRouteImport
+      parentRoute: typeof OrganizationRouteRoute
+    }
+    '/organization/units/$refId': {
+      id: '/organization/units/$refId'
+      path: '/units/$refId'
+      fullPath: '/organization/units/$refId'
+      preLoaderRoute: typeof OrganizationUnitsRefIdRouteImport
+      parentRoute: typeof OrganizationRouteRoute
+    }
+    '/organization/job-architecture/$kind/$refId': {
+      id: '/organization/job-architecture/$kind/$refId'
+      path: '/job-architecture/$kind/$refId'
+      fullPath: '/organization/job-architecture/$kind/$refId'
+      preLoaderRoute: typeof OrganizationJobArchitectureKindRefIdRouteImport
+      parentRoute: typeof OrganizationRouteRoute
+    }
   }
 }
 
@@ -335,10 +748,61 @@ const FilesRouteRouteWithChildren = FilesRouteRoute._addFileChildren(
   FilesRouteRouteChildren,
 )
 
+interface OrganizationRouteRouteChildren {
+  OrganizationIndexRoute: typeof OrganizationIndexRoute
+  OrganizationCostCentersRefIdRoute: typeof OrganizationCostCentersRefIdRoute
+  OrganizationJobFamiliesRefIdRoute: typeof OrganizationJobFamiliesRefIdRoute
+  OrganizationJobGradesRefIdRoute: typeof OrganizationJobGradesRefIdRoute
+  OrganizationJobsRefIdRoute: typeof OrganizationJobsRefIdRoute
+  OrganizationLegalEntitiesRefIdRoute: typeof OrganizationLegalEntitiesRefIdRoute
+  OrganizationPositionsRefIdRoute: typeof OrganizationPositionsRefIdRoute
+  OrganizationUnitTypesRefIdRoute: typeof OrganizationUnitTypesRefIdRoute
+  OrganizationUnitsRefIdRoute: typeof OrganizationUnitsRefIdRoute
+  OrganizationCostCentersIndexRoute: typeof OrganizationCostCentersIndexRoute
+  OrganizationJobArchitectureIndexRoute: typeof OrganizationJobArchitectureIndexRoute
+  OrganizationJobFamiliesIndexRoute: typeof OrganizationJobFamiliesIndexRoute
+  OrganizationJobGradesIndexRoute: typeof OrganizationJobGradesIndexRoute
+  OrganizationJobsIndexRoute: typeof OrganizationJobsIndexRoute
+  OrganizationLegalEntitiesIndexRoute: typeof OrganizationLegalEntitiesIndexRoute
+  OrganizationPositionsIndexRoute: typeof OrganizationPositionsIndexRoute
+  OrganizationReferenceTypesIndexRoute: typeof OrganizationReferenceTypesIndexRoute
+  OrganizationUnitTypesIndexRoute: typeof OrganizationUnitTypesIndexRoute
+  OrganizationUnitsIndexRoute: typeof OrganizationUnitsIndexRoute
+  OrganizationJobArchitectureKindRefIdRoute: typeof OrganizationJobArchitectureKindRefIdRoute
+}
+
+const OrganizationRouteRouteChildren: OrganizationRouteRouteChildren = {
+  OrganizationIndexRoute: OrganizationIndexRoute,
+  OrganizationCostCentersRefIdRoute: OrganizationCostCentersRefIdRoute,
+  OrganizationJobFamiliesRefIdRoute: OrganizationJobFamiliesRefIdRoute,
+  OrganizationJobGradesRefIdRoute: OrganizationJobGradesRefIdRoute,
+  OrganizationJobsRefIdRoute: OrganizationJobsRefIdRoute,
+  OrganizationLegalEntitiesRefIdRoute: OrganizationLegalEntitiesRefIdRoute,
+  OrganizationPositionsRefIdRoute: OrganizationPositionsRefIdRoute,
+  OrganizationUnitTypesRefIdRoute: OrganizationUnitTypesRefIdRoute,
+  OrganizationUnitsRefIdRoute: OrganizationUnitsRefIdRoute,
+  OrganizationCostCentersIndexRoute: OrganizationCostCentersIndexRoute,
+  OrganizationJobArchitectureIndexRoute: OrganizationJobArchitectureIndexRoute,
+  OrganizationJobFamiliesIndexRoute: OrganizationJobFamiliesIndexRoute,
+  OrganizationJobGradesIndexRoute: OrganizationJobGradesIndexRoute,
+  OrganizationJobsIndexRoute: OrganizationJobsIndexRoute,
+  OrganizationLegalEntitiesIndexRoute: OrganizationLegalEntitiesIndexRoute,
+  OrganizationPositionsIndexRoute: OrganizationPositionsIndexRoute,
+  OrganizationReferenceTypesIndexRoute: OrganizationReferenceTypesIndexRoute,
+  OrganizationUnitTypesIndexRoute: OrganizationUnitTypesIndexRoute,
+  OrganizationUnitsIndexRoute: OrganizationUnitsIndexRoute,
+  OrganizationJobArchitectureKindRefIdRoute:
+    OrganizationJobArchitectureKindRefIdRoute,
+}
+
+const OrganizationRouteRouteWithChildren =
+  OrganizationRouteRoute._addFileChildren(OrganizationRouteRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ChatRouteRoute: ChatRouteRouteWithChildren,
   FilesRouteRoute: FilesRouteRouteWithChildren,
+  OrganizationRouteRoute: OrganizationRouteRouteWithChildren,
   NotificationsRoute: NotificationsRoute,
   ModuleIdMenuIdRoute: ModuleIdMenuIdRoute,
   AdminConsoleGroupsRoute: AdminConsoleGroupsRoute,
