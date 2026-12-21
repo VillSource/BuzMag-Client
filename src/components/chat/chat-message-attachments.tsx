@@ -11,6 +11,7 @@ import {
   AttachmentGroup,
   AttachmentMedia,
   AttachmentTitle,
+  AttachmentTrigger,
 } from "@/components/ui/attachment"
 import { Spinner } from "@/components/ui/spinner"
 import { useDownloadChatAttachmentMutation } from "@/hooks/use-chat-attachments"
@@ -44,6 +45,13 @@ function FileAttachmentChip({
 
   return (
     <Attachment size="sm" className="w-72 max-w-full flex-nowrap sm:w-80">
+      {canPreview && (
+        <AttachmentTrigger
+          className="cursor-pointer"
+          onClick={() => onPreview(attachment)}
+          aria-label={`Preview ${attachment.originalFileName}`}
+        />
+      )}
       <AttachmentMedia>
         <FileTypeIcon
           fileName={attachment.originalFileName}
