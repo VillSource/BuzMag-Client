@@ -45,12 +45,15 @@ function useActiveFilesData(activeView: ResolvedFilesView, page: number) {
     enabled: activeView.kind === "trash",
   })
 
-  const activeQuery =
-    activeView.kind === "shared"
-      ? sharedFilesQuery
-      : activeView.kind === "trash"
-        ? trashedFilesQuery
-        : myFilesQuery
+  let activeQuery:
+    | typeof myFilesQuery
+    | typeof sharedFilesQuery
+    | typeof trashedFilesQuery = myFilesQuery
+  if (activeView.kind === "shared") {
+    activeQuery = sharedFilesQuery
+  } else if (activeView.kind === "trash") {
+    activeQuery = trashedFilesQuery
+  }
 
   const myFilesItems = React.useMemo(
     () => myFilesQuery.data?.items ?? [],

@@ -70,6 +70,9 @@ export function MessageAuthorSlot({
   isMe: boolean
   isGrouped: boolean
 }) {
+  if (isMe) {
+    return null
+  }
   if (isGrouped) {
     return <div aria-hidden="true" className="w-8 shrink-0" />
   }
@@ -78,7 +81,7 @@ export function MessageAuthorSlot({
       <ChatPresenceAvatar
         initials={author.initials}
         avatarUrl={author.avatarUrl}
-        online={!isMe && author.online}
+        online={author.online}
       />
     </MessageAvatar>
   )

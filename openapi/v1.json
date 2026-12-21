@@ -9024,7 +9024,7 @@
     "/api/v1/organizations/organization-units": {
       "get": {
         "tags": [
-          "Organization Units"
+          "Organizations"
         ],
         "summary": "Search organization units",
         "description": "Searches and paginates organization units with optional hierarchy, legal entity, manager position, and vacancy filters.",
@@ -9168,7 +9168,7 @@
       },
       "post": {
         "tags": [
-          "Organization Units"
+          "Organizations"
         ],
         "summary": "Create an organization unit",
         "description": "Creates a new organization unit (root or under an existing parent unit) and optionally assigns a manager position.",
@@ -9245,7 +9245,7 @@
     "/api/v1/organizations/organization-units/tree": {
       "get": {
         "tags": [
-          "Organization Units"
+          "Organizations"
         ],
         "summary": "Get organization tree",
         "description": "Retrieves the hierarchical tree of organization units for a legal entity with optional depth filtering.",
@@ -9343,7 +9343,7 @@
     "/api/v1/organizations/organization-units/{refId}": {
       "get": {
         "tags": [
-          "Organization Units"
+          "Organizations"
         ],
         "summary": "Get organization unit by reference ID",
         "description": "Retrieves detailed organization unit information including its designated manager position, parent, and active child units.",
@@ -9409,7 +9409,7 @@
       },
       "put": {
         "tags": [
-          "Organization Units"
+          "Organizations"
         ],
         "summary": "Update an organization unit",
         "description": "Updates core metadata of an existing organization unit.",
@@ -9495,7 +9495,7 @@
       },
       "delete": {
         "tags": [
-          "Organization Units"
+          "Organizations"
         ],
         "summary": "Delete an organization unit",
         "description": "Soft-deletes an organization unit if it has no active child units.",
@@ -9563,7 +9563,7 @@
     "/api/v1/organizations/organization-units/{refId}/leadership-chain": {
       "get": {
         "tags": [
-          "Organization Units"
+          "Organizations"
         ],
         "summary": "Get bottom-up leadership position chain",
         "description": "Returns ordered manager positions from the target organization unit up to the root unit so downstream approval/HR resolvers can handle vacant manager positions and skip-level escalation.",
@@ -9631,7 +9631,7 @@
     "/api/v1/organizations/organization-units/{refId}/manager-position": {
       "put": {
         "tags": [
-          "Organization Units"
+          "Organizations"
         ],
         "summary": "Assign or clear manager position of an organization unit",
         "description": "Designates an active position as manager of the organization unit (or clears it when managerRefId is null).",
@@ -9719,7 +9719,7 @@
     "/api/v1/organizations/organization-units/{refId}/move": {
       "patch": {
         "tags": [
-          "Organization Units"
+          "Organizations"
         ],
         "summary": "Move an organization unit",
         "description": "Reparents an organization unit to a new parent (or promotes to root when parentRefId is null) and recalculates descendant hierarchy paths.",
@@ -9807,7 +9807,7 @@
     "/api/v1/organizations/organization-units/{refId}/activate": {
       "patch": {
         "tags": [
-          "Organization Units"
+          "Organizations"
         ],
         "summary": "Activate an organization unit",
         "description": "Marks an organization unit as active.",
@@ -9875,7 +9875,7 @@
     "/api/v1/organizations/organization-units/{refId}/deactivate": {
       "patch": {
         "tags": [
-          "Organization Units"
+          "Organizations"
         ],
         "summary": "Deactivate an organization unit",
         "description": "Marks an organization unit as inactive.",
@@ -9943,7 +9943,7 @@
     "/api/v1/organizations/unit-types": {
       "get": {
         "tags": [
-          "Organization Unit Types"
+          "Organizations"
         ],
         "summary": "Search organization unit types",
         "operationId": "SearchOrganizationUnitTypes",
@@ -10044,7 +10044,7 @@
       },
       "post": {
         "tags": [
-          "Organization Unit Types"
+          "Organizations"
         ],
         "summary": "Create an organization unit type",
         "operationId": "CreateOrganizationUnitType",
@@ -10120,7 +10120,7 @@
     "/api/v1/organizations/unit-types/lookups": {
       "get": {
         "tags": [
-          "Organization Unit Types"
+          "Organizations"
         ],
         "summary": "List organization unit type lookups",
         "operationId": "GetOrganizationUnitTypeLookups",
@@ -10180,7 +10180,7 @@
     "/api/v1/organizations/unit-types/{refId}": {
       "get": {
         "tags": [
-          "Organization Unit Types"
+          "Organizations"
         ],
         "summary": "Get organization unit type by reference ID",
         "operationId": "GetOrganizationUnitType",
@@ -10245,7 +10245,7 @@
       },
       "put": {
         "tags": [
-          "Organization Unit Types"
+          "Organizations"
         ],
         "summary": "Update an organization unit type",
         "operationId": "UpdateOrganizationUnitType",
@@ -10340,7 +10340,7 @@
       },
       "delete": {
         "tags": [
-          "Organization Unit Types"
+          "Organizations"
         ],
         "summary": "Delete an organization unit type",
         "operationId": "DeleteOrganizationUnitType",
@@ -10410,7 +10410,7 @@
     "/api/v1/organizations/unit-types/{refId}/activate": {
       "post": {
         "tags": [
-          "Organization Unit Types"
+          "Organizations"
         ],
         "summary": "Activate an organization unit type",
         "operationId": "ActivateOrganizationUnitType",
@@ -10470,7 +10470,7 @@
     "/api/v1/organizations/unit-types/{refId}/deactivate": {
       "post": {
         "tags": [
-          "Organization Unit Types"
+          "Organizations"
         ],
         "summary": "Deactivate an organization unit type",
         "operationId": "DeactivateOrganizationUnitType",
@@ -10530,7 +10530,7 @@
     "/api/v1/organizations/legal-entities": {
       "get": {
         "tags": [
-          "Legal Entities"
+          "Organizations"
         ],
         "summary": "Search legal entities",
         "description": "Searches and paginates legal entities with optional keyword, country code filter, and sorting.",
@@ -10632,7 +10632,7 @@
       },
       "post": {
         "tags": [
-          "Legal Entities"
+          "Organizations"
         ],
         "summary": "Create a legal entity",
         "description": "Creates a new legal entity with optional company profile and head office tax branch, returning its reference ID.",
@@ -10699,7 +10699,7 @@
     "/api/v1/organizations/legal-entities/{refId}": {
       "get": {
         "tags": [
-          "Legal Entities"
+          "Organizations"
         ],
         "summary": "Get legal entity by reference ID",
         "description": "Retrieves detailed legal entity information, company profile, and associated tax branches.",
@@ -10765,7 +10765,7 @@
       },
       "put": {
         "tags": [
-          "Legal Entities"
+          "Organizations"
         ],
         "summary": "Update a legal entity",
         "description": "Updates core legal registration and tax details of an existing legal entity.",
@@ -10851,7 +10851,7 @@
       },
       "delete": {
         "tags": [
-          "Legal Entities"
+          "Organizations"
         ],
         "summary": "Delete a legal entity",
         "description": "Soft-deletes a legal entity and all of its associated tax branches.",
@@ -10919,7 +10919,7 @@
     "/api/v1/organizations/legal-entities/{refId}/profile": {
       "put": {
         "tags": [
-          "Legal Entities"
+          "Organizations"
         ],
         "summary": "Update legal entity profile",
         "description": "Updates branding and contact profile metadata for an existing legal entity.",
@@ -11007,7 +11007,7 @@
     "/api/v1/organizations/legal-entities/{legalEntityRefId}/branches": {
       "post": {
         "tags": [
-          "Legal Entities"
+          "Organizations"
         ],
         "summary": "Add a tax branch",
         "description": "Adds a new tax branch or establishment to an existing legal entity, returning the branch reference ID.",
@@ -11095,7 +11095,7 @@
     "/api/v1/organizations/legal-entities/{legalEntityRefId}/branches/{refId}": {
       "put": {
         "tags": [
-          "Legal Entities"
+          "Organizations"
         ],
         "summary": "Update a tax branch",
         "description": "Updates registration details and address of an existing tax branch.",
@@ -11190,7 +11190,7 @@
       },
       "delete": {
         "tags": [
-          "Legal Entities"
+          "Organizations"
         ],
         "summary": "Remove a tax branch",
         "description": "Soft-deletes a tax branch from a legal entity.",
@@ -11277,7 +11277,7 @@
     "/api/v1/organizations/legal-entities/{legalEntityRefId}/branches/{refId}/activate": {
       "patch": {
         "tags": [
-          "Legal Entities"
+          "Organizations"
         ],
         "summary": "Activate a tax branch",
         "description": "Re-activates a closed tax branch.",
@@ -11364,7 +11364,7 @@
     "/api/v1/organizations/legal-entities/{legalEntityRefId}/branches/{refId}/close": {
       "patch": {
         "tags": [
-          "Legal Entities"
+          "Organizations"
         ],
         "summary": "Close a tax branch",
         "description": "Closes an active tax branch with an optional effective closure date.",
@@ -11460,7 +11460,7 @@
     "/api/v1/organizations/cost-centers": {
       "get": {
         "tags": [
-          "Cost Centers"
+          "Organizations"
         ],
         "summary": "Search cost centers",
         "description": "Searches and paginates cost centers with optional filters for legal entity, parent hierarchy, accounting function type, validity window, and status.",
@@ -11612,7 +11612,7 @@
       },
       "post": {
         "tags": [
-          "Cost Centers"
+          "Organizations"
         ],
         "summary": "Create a cost center",
         "description": "Creates a new cost center under a legal entity and returns its reference ID.",
@@ -11699,7 +11699,7 @@
     "/api/v1/organizations/cost-centers/function-types": {
       "get": {
         "tags": [
-          "Cost Centers"
+          "Organizations"
         ],
         "summary": "List accounting function types",
         "description": "Retrieves standard IAS 1 / TFRS 1 functional cost classifications and their financial statement mapping metadata.",
@@ -11749,7 +11749,7 @@
     "/api/v1/organizations/cost-centers/{refId}": {
       "get": {
         "tags": [
-          "Cost Centers"
+          "Organizations"
         ],
         "summary": "Get cost center by reference ID",
         "description": "Retrieves detailed cost center information including hierarchy links, accounting function metadata, default tax branch, and child cost centers.",
@@ -11815,7 +11815,7 @@
       },
       "put": {
         "tags": [
-          "Cost Centers"
+          "Organizations"
         ],
         "summary": "Update a cost center",
         "description": "Updates master attributes, hierarchy, accounting function type, and validity window of an existing cost center.",
@@ -11911,7 +11911,7 @@
       },
       "delete": {
         "tags": [
-          "Cost Centers"
+          "Organizations"
         ],
         "summary": "Delete a cost center",
         "description": "Soft-deletes a cost center if no active child cost centers exist.",
@@ -11989,7 +11989,7 @@
     "/api/v1/organizations/cost-centers/{refId}/activate": {
       "patch": {
         "tags": [
-          "Cost Centers"
+          "Organizations"
         ],
         "summary": "Activate a cost center",
         "description": "Marks an inactive cost center as active if its parent cost center is active.",
@@ -12067,7 +12067,7 @@
     "/api/v1/organizations/cost-centers/{refId}/deactivate": {
       "patch": {
         "tags": [
-          "Cost Centers"
+          "Organizations"
         ],
         "summary": "Deactivate a cost center",
         "description": "Marks an active cost center as inactive if no active child cost centers exist.",
@@ -12145,7 +12145,7 @@
     "/api/v1/organizations/cost-centers/{refId}/block-posting": {
       "patch": {
         "tags": [
-          "Cost Centers"
+          "Organizations"
         ],
         "summary": "Block cost center posting",
         "description": "Locks new financial postings to the cost center while keeping it visible for reporting.",
@@ -12213,7 +12213,7 @@
     "/api/v1/organizations/cost-centers/{refId}/unblock-posting": {
       "patch": {
         "tags": [
-          "Cost Centers"
+          "Organizations"
         ],
         "summary": "Unblock cost center posting",
         "description": "Re-allows financial postings to a posting-blocked cost center.",
@@ -12281,7 +12281,7 @@
     "/api/v1/organizations/job-grades": {
       "get": {
         "tags": [
-          "Job Grades"
+          "Organizations"
         ],
         "summary": "Search job grades",
         "description": "Searches and paginates job grades ordered by authority rank.",
@@ -12407,7 +12407,7 @@
       },
       "post": {
         "tags": [
-          "Job Grades"
+          "Organizations"
         ],
         "summary": "Create a job grade",
         "description": "Creates a new job grade with seniority rank order.",
@@ -12484,7 +12484,7 @@
     "/api/v1/organizations/job-grades/categories": {
       "get": {
         "tags": [
-          "Job Grades"
+          "Organizations"
         ],
         "summary": "List job level categories",
         "operationId": "GetJobLevelCategories",
@@ -12533,7 +12533,7 @@
     "/api/v1/organizations/job-grades/lookups": {
       "get": {
         "tags": [
-          "Job Grades"
+          "Organizations"
         ],
         "summary": "List job grade lookups",
         "description": "Retrieves a lightweight list of job grades ordered by rank for dropdowns and approval matrix configuration.",
@@ -12594,7 +12594,7 @@
     "/api/v1/organizations/job-grades/{refId}": {
       "get": {
         "tags": [
-          "Job Grades"
+          "Organizations"
         ],
         "summary": "Get job grade by reference ID",
         "description": "Retrieves job grade details and authority rank.",
@@ -12660,7 +12660,7 @@
       },
       "put": {
         "tags": [
-          "Job Grades"
+          "Organizations"
         ],
         "summary": "Update a job grade",
         "description": "Updates an existing job grade.",
@@ -12756,7 +12756,7 @@
       },
       "delete": {
         "tags": [
-          "Job Grades"
+          "Organizations"
         ],
         "summary": "Delete a job grade",
         "description": "Soft-deletes a job grade if no jobs or positions reference it.",
@@ -12834,7 +12834,7 @@
     "/api/v1/organizations/job-grades/{refId}/activate": {
       "patch": {
         "tags": [
-          "Job Grades"
+          "Organizations"
         ],
         "summary": "Activate a job grade",
         "operationId": "ActivateJobGrade",
@@ -12911,7 +12911,7 @@
     "/api/v1/organizations/job-grades/{refId}/deactivate": {
       "patch": {
         "tags": [
-          "Job Grades"
+          "Organizations"
         ],
         "summary": "Deactivate a job grade",
         "operationId": "DeactivateJobGrade",
@@ -12988,7 +12988,7 @@
     "/api/v1/organizations/job-families": {
       "get": {
         "tags": [
-          "Job Families"
+          "Organizations"
         ],
         "summary": "Search job families",
         "operationId": "SearchJobFamilies",
@@ -13089,7 +13089,7 @@
       },
       "post": {
         "tags": [
-          "Job Families"
+          "Organizations"
         ],
         "summary": "Create a job family",
         "operationId": "CreateJobFamily",
@@ -13165,7 +13165,7 @@
     "/api/v1/organizations/job-families/lookups": {
       "get": {
         "tags": [
-          "Job Families"
+          "Organizations"
         ],
         "summary": "List job family lookups",
         "operationId": "GetJobFamilyLookups",
@@ -13225,7 +13225,7 @@
     "/api/v1/organizations/job-families/{refId}": {
       "get": {
         "tags": [
-          "Job Families"
+          "Organizations"
         ],
         "summary": "Get job family by reference ID",
         "operationId": "GetJobFamily",
@@ -13290,7 +13290,7 @@
       },
       "put": {
         "tags": [
-          "Job Families"
+          "Organizations"
         ],
         "summary": "Update a job family",
         "operationId": "UpdateJobFamily",
@@ -13385,7 +13385,7 @@
       },
       "delete": {
         "tags": [
-          "Job Families"
+          "Organizations"
         ],
         "summary": "Delete a job family",
         "operationId": "DeleteJobFamily",
@@ -13455,7 +13455,7 @@
     "/api/v1/organizations/job-families/{refId}/activate": {
       "post": {
         "tags": [
-          "Job Families"
+          "Organizations"
         ],
         "summary": "Activate a job family",
         "operationId": "ActivateJobFamily",
@@ -13515,7 +13515,7 @@
     "/api/v1/organizations/job-families/{refId}/deactivate": {
       "post": {
         "tags": [
-          "Job Families"
+          "Organizations"
         ],
         "summary": "Deactivate a job family",
         "operationId": "DeactivateJobFamily",
@@ -13575,7 +13575,7 @@
     "/api/v1/organizations/jobs": {
       "get": {
         "tags": [
-          "Jobs"
+          "Organizations"
         ],
         "summary": "Search jobs",
         "description": "Searches and paginates standardized job templates.",
@@ -13691,7 +13691,7 @@
       },
       "post": {
         "tags": [
-          "Jobs"
+          "Organizations"
         ],
         "summary": "Create a job",
         "operationId": "CreateJob",
@@ -13777,7 +13777,7 @@
     "/api/v1/organizations/jobs/lookups": {
       "get": {
         "tags": [
-          "Jobs"
+          "Organizations"
         ],
         "summary": "List job lookups",
         "description": "Retrieves a lightweight list of jobs with default grade metadata for dropdown selectors.",
@@ -13854,7 +13854,7 @@
     "/api/v1/organizations/jobs/{refId}": {
       "get": {
         "tags": [
-          "Jobs"
+          "Organizations"
         ],
         "summary": "Get job by reference ID",
         "operationId": "GetJob",
@@ -13919,7 +13919,7 @@
       },
       "put": {
         "tags": [
-          "Jobs"
+          "Organizations"
         ],
         "summary": "Update a job",
         "operationId": "UpdateJob",
@@ -14014,7 +14014,7 @@
       },
       "delete": {
         "tags": [
-          "Jobs"
+          "Organizations"
         ],
         "summary": "Delete a job",
         "operationId": "DeleteJob",
@@ -14091,7 +14091,7 @@
     "/api/v1/organizations/jobs/{refId}/activate": {
       "patch": {
         "tags": [
-          "Jobs"
+          "Organizations"
         ],
         "summary": "Activate a job",
         "operationId": "ActivateJob",
@@ -14168,7 +14168,7 @@
     "/api/v1/organizations/jobs/{refId}/deactivate": {
       "patch": {
         "tags": [
-          "Jobs"
+          "Organizations"
         ],
         "summary": "Deactivate a job",
         "operationId": "DeactivateJob",
@@ -14245,7 +14245,7 @@
     "/api/v1/organizations/position-delegations": {
       "get": {
         "tags": [
-          "Position Delegations"
+          "Organizations"
         ],
         "summary": "Search position delegations",
         "description": "Searches and paginates temporary acting and approval authority delegations.",
@@ -14369,7 +14369,7 @@
       },
       "post": {
         "tags": [
-          "Position Delegations"
+          "Organizations"
         ],
         "summary": "Create a position delegation",
         "operationId": "CreatePositionDelegation",
@@ -14455,7 +14455,7 @@
     "/api/v1/organizations/position-delegations/types": {
       "get": {
         "tags": [
-          "Position Delegations"
+          "Organizations"
         ],
         "summary": "List delegation types",
         "operationId": "GetDelegationTypes",
@@ -14504,7 +14504,7 @@
     "/api/v1/organizations/position-delegations/effective": {
       "get": {
         "tags": [
-          "Position Delegations"
+          "Organizations"
         ],
         "summary": "Resolve effective delegations for a position",
         "description": "Returns active acting/approval delegations effective at the given timestamp and document type.",
@@ -14589,7 +14589,7 @@
     "/api/v1/organizations/position-delegations/{refId}": {
       "get": {
         "tags": [
-          "Position Delegations"
+          "Organizations"
         ],
         "summary": "Get position delegation by reference ID",
         "operationId": "GetPositionDelegation",
@@ -14654,7 +14654,7 @@
       },
       "put": {
         "tags": [
-          "Position Delegations"
+          "Organizations"
         ],
         "summary": "Update a position delegation",
         "operationId": "UpdatePositionDelegation",
@@ -14749,7 +14749,7 @@
       },
       "delete": {
         "tags": [
-          "Position Delegations"
+          "Organizations"
         ],
         "summary": "Delete a position delegation",
         "operationId": "DeletePositionDelegation",
@@ -14816,7 +14816,7 @@
     "/api/v1/organizations/position-delegations/{refId}/revoke": {
       "patch": {
         "tags": [
-          "Position Delegations"
+          "Organizations"
         ],
         "summary": "Revoke a position delegation",
         "operationId": "RevokePositionDelegation",
@@ -14909,7 +14909,7 @@
     "/api/v1/organizations/document-types": {
       "get": {
         "tags": [
-          "Document Types"
+          "Organizations"
         ],
         "summary": "List registered document types",
         "description": "Retrieves read-only system document types registered by modules for position delegation scoping.",
@@ -14975,7 +14975,7 @@
     "/api/v1/organizations/positions": {
       "get": {
         "tags": [
-          "Positions"
+          "Organizations"
         ],
         "summary": "Search positions",
         "description": "Searches and paginates organizational positions with reporting hierarchy and job grade metadata.",
@@ -15126,7 +15126,7 @@
       },
       "post": {
         "tags": [
-          "Positions"
+          "Organizations"
         ],
         "summary": "Create a position",
         "operationId": "CreatePosition",
@@ -15212,7 +15212,7 @@
     "/api/v1/organizations/positions/lookups": {
       "get": {
         "tags": [
-          "Positions"
+          "Organizations"
         ],
         "summary": "List position lookups",
         "description": "Retrieves a lightweight list of positions ordered by authority rank for reporting and leadership selectors.",
@@ -15304,7 +15304,7 @@
     "/api/v1/organizations/positions/{refId}": {
       "get": {
         "tags": [
-          "Positions"
+          "Organizations"
         ],
         "summary": "Get position by reference ID",
         "operationId": "GetPosition",
@@ -15369,7 +15369,7 @@
       },
       "put": {
         "tags": [
-          "Positions"
+          "Organizations"
         ],
         "summary": "Update a position",
         "operationId": "UpdatePosition",
@@ -15464,7 +15464,7 @@
       },
       "delete": {
         "tags": [
-          "Positions"
+          "Organizations"
         ],
         "summary": "Delete a position",
         "operationId": "DeletePosition",
@@ -15541,7 +15541,7 @@
     "/api/v1/organizations/positions/{refId}/reporting-chain": {
       "get": {
         "tags": [
-          "Positions"
+          "Organizations"
         ],
         "summary": "Get upward reporting chain",
         "description": "Resolves the ordered chain of command upward from a position for document approval routing.",
@@ -15643,7 +15643,7 @@
     "/api/v1/organizations/positions/vacancy-status": {
       "get": {
         "tags": [
-          "Positions"
+          "Organizations"
         ],
         "summary": "Get position headcount and vacancy status",
         "description": "Queries headcount capacity against vacancies across positions in a legal entity or organization unit.",
@@ -15738,7 +15738,7 @@
     "/api/v1/organizations/positions/{refId}/approval-chain": {
       "get": {
         "tags": [
-          "Positions"
+          "Organizations"
         ],
         "summary": "Resolve approval authority chain with delegations",
         "description": "Resolves the ordered approval chain from a position, resolving active delegations and skip-level flags.",
@@ -15831,7 +15831,7 @@
     "/api/v1/organizations/positions/{refId}/subtree": {
       "get": {
         "tags": [
-          "Positions"
+          "Organizations"
         ],
         "summary": "Get subordinate reporting subtree",
         "description": "Resolves all subordinate positions reporting beneath a manager position in breadth-first order.",
@@ -15933,7 +15933,7 @@
     "/api/v1/organizations/positions/{refId}/activate": {
       "patch": {
         "tags": [
-          "Positions"
+          "Organizations"
         ],
         "summary": "Activate a position",
         "operationId": "ActivatePosition",
@@ -16010,7 +16010,7 @@
     "/api/v1/organizations/positions/{refId}/deactivate": {
       "patch": {
         "tags": [
-          "Positions"
+          "Organizations"
         ],
         "summary": "Deactivate a position",
         "operationId": "DeactivatePosition",
@@ -16087,9 +16087,9 @@
     "/api/v1/organizations/enum/cost-center-function-types": {
       "get": {
         "tags": [
-          "organization enum option"
+          "Organizations"
         ],
-        "summary": "List cost center function type enum options",
+        "summary": "Enum CCFT",
         "description": "Retrieves unified option items for CostCenterFunctionType enum values.",
         "operationId": "EnumCostCenterFunctionTypes",
         "parameters": [
@@ -16157,9 +16157,9 @@
     "/api/v1/organizations/enum/document-types": {
       "get": {
         "tags": [
-          "organization enum option"
+          "Organizations"
         ],
-        "summary": "List document type constant options",
+        "summary": "Enum doc types",
         "description": "Retrieves unified option items for registered DocumentTypeConstants entries.",
         "operationId": "EnumDocumentTypes",
         "parameters": [
@@ -16227,9 +16227,9 @@
     "/api/v1/organizations/enum/job-level-categories": {
       "get": {
         "tags": [
-          "organization enum option"
+          "Organizations"
         ],
-        "summary": "List job level category enum options",
+        "summary": "Enum job level categories",
         "description": "Retrieves unified option items for JobLevelCategory enum values ordered by sort order.",
         "operationId": "EnumJobLevelCategories",
         "parameters": [
@@ -16297,9 +16297,9 @@
     "/api/v1/organizations/lookup/organization-unit-types": {
       "get": {
         "tags": [
-          "organization lookup option"
+          "Organizations"
         ],
-        "summary": "List paginated organization unit type options",
+        "summary": "Lookup OU type",
         "description": "Retrieves paginated unified option items for organization unit types with optional keyword search.",
         "operationId": "LookupOrgUnitTypes",
         "parameters": [
@@ -16406,9 +16406,9 @@
     "/api/v1/organizations/lookup/job-grades": {
       "get": {
         "tags": [
-          "organization lookup option"
+          "Organizations"
         ],
-        "summary": "List paginated job grade options",
+        "summary": "Lookup Job Grades",
         "description": "Retrieves paginated unified option items for job grades with optional keyword search.",
         "operationId": "LookupJobGrades",
         "parameters": [
@@ -16515,9 +16515,9 @@
     "/api/v1/organizations/lookup/job-families": {
       "get": {
         "tags": [
-          "organization lookup option"
+          "Organizations"
         ],
-        "summary": "List paginated job family options",
+        "summary": "Lookup Job Families",
         "description": "Retrieves paginated unified option items for job families with optional keyword search.",
         "operationId": "LookupJobFamilies",
         "parameters": [
@@ -16624,9 +16624,9 @@
     "/api/v1/organizations/lookup/document-types": {
       "get": {
         "tags": [
-          "organization lookup option"
+          "Organizations"
         ],
-        "summary": "List paginated document type options",
+        "summary": "Lookup Document Types",
         "description": "Retrieves paginated unified option items for document types with optional keyword search.",
         "operationId": "LookupDocumentTypes",
         "parameters": [
@@ -16725,9 +16725,9 @@
     "/api/v1/organizations/lookup/positions": {
       "get": {
         "tags": [
-          "organization lookup option"
+          "Organizations"
         ],
-        "summary": "List paginated position options",
+        "summary": "Lookup Positions",
         "description": "Retrieves paginated unified option items for positions with optional organization unit filter and keyword search.",
         "operationId": "LookupPositions",
         "parameters": [
@@ -16842,9 +16842,9 @@
     "/api/v1/organizations/lookup/jobs": {
       "get": {
         "tags": [
-          "organization lookup option"
+          "Organizations"
         ],
-        "summary": "List paginated job options",
+        "summary": "lookup jobs",
         "description": "Retrieves paginated unified option items for jobs with optional job family, job grade filters, and keyword search.",
         "operationId": "LookupJobs",
         "parameters": [
@@ -16967,9 +16967,9 @@
     "/api/v1/organizations/lookup/cost-centers": {
       "get": {
         "tags": [
-          "organization lookup option"
+          "Organizations"
         ],
-        "summary": "List paginated cost center options",
+        "summary": "Lookup cost centers",
         "description": "Retrieves paginated unified option items for cost centers with optional legal entity, function type filters, and keyword search.",
         "operationId": "LookupCostCenters",
         "parameters": [
@@ -17092,9 +17092,9 @@
     "/api/v1/organizations/lookup/organization-units": {
       "get": {
         "tags": [
-          "organization lookup option"
+          "Organizations"
         ],
-        "summary": "List paginated organization unit options",
+        "summary": "Lookup  Org Units",
         "description": "Retrieves paginated unified option items for organization units with optional legal entity filter and keyword search.",
         "operationId": "LookupOrgUnits",
         "parameters": [
@@ -17209,9 +17209,9 @@
     "/api/v1/organizations/lookup/legal-entities": {
       "get": {
         "tags": [
-          "organization lookup option"
+          "Organizations"
         ],
-        "summary": "List paginated legal entity options",
+        "summary": "Lookup  Legal Entities",
         "description": "Retrieves paginated unified option items for legal entities with optional keyword search.",
         "operationId": "LookupLegalEntities",
         "parameters": [
@@ -38657,40 +38657,7 @@
       "name": "Chat"
     },
     {
-      "name": "Organization Units"
-    },
-    {
-      "name": "Organization Unit Types"
-    },
-    {
-      "name": "Legal Entities"
-    },
-    {
-      "name": "Cost Centers"
-    },
-    {
-      "name": "Job Grades"
-    },
-    {
-      "name": "Job Families"
-    },
-    {
-      "name": "Jobs"
-    },
-    {
-      "name": "Position Delegations"
-    },
-    {
-      "name": "Document Types"
-    },
-    {
-      "name": "Positions"
-    },
-    {
-      "name": "organization enum option"
-    },
-    {
-      "name": "organization lookup option"
+      "name": "Organizations"
     },
     {
       "name": "Employees"

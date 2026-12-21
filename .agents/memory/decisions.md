@@ -39,3 +39,12 @@
 - **Status**: Active
 - **Decision**: Manage SignalR hub lifecycle centrally in `src/lib/realtime/` and `src/components/realtime/realtime-provider.tsx`. Feature realtime hooks (e.g., `src/hooks/use-chat-realtime-sync.ts`) apply incoming payloads to TanStack Query caches through pure updater helpers in `src/lib/<feature>/*-cache-updaters.ts`.
 - **Rationale**: Keeps realtime hooks shallow, testable, and under complexity limits while avoiding redundant API refetches.
+
+## ADR-006: Organization Module Dual Detail Pattern, Configurations Section & Shared Legal Entity Context
+- **Status**: Active
+- **Decision**: Structure the `Organization` module (`/organization/*`) into three API-backed sidebar sections (`src/adapters/shell-organization-module.ts`):
+  - `Structure`: Legal Entities, Organization Units (Tree + Table), Cost Centers
+  - `Job & Positions`: Positions (Directory + Vacancy & Capacity), Jobs
+  - `Configurations`: Unit Types, Job Families, Job Grades (CRUD lookup tables), and Reference Types (read-only system catalogs for Function Types, Job Level Categories, Document Types, and Delegation Types)
+  Default row/node click opens a responsive slide-over detail panel (`Sheet` on desktop, `86dvh` swipeable `Drawer` on mobile), while an explicit **"Open full detail"** action navigates to dedicated `/organization/<resource>/$refId` routes sharing the exact same detail body components. Persist the active `LegalEntityRefId` across Structure & Positions via `OrganizationContextProvider` (`sessionStorage`).
+- **Rationale**: Grouping manageable lookup tables (`Unit Types`, `Job Families`, `Job Grades`) and read-only system type catalogs (`Reference Types`) under a dedicated `Configurations` sidebar section keeps operational workspaces uncluttered while giving administrators a single place to manage reference data.

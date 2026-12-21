@@ -1,0 +1,132 @@
+import type { PositionNodeResponse } from "@/api/generated/types/PositionNodeResponse"
+import {
+  OrgErrorState,
+  OrgStatusBadge,
+} from "@/components/organization/shared/org-list-primitives"
+import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
+import { Skeleton } from "@/components/ui/skeleton"
+import {
+  useOrgPositionReportingChainQuery,
+  useOrgPositionSubtreeQuery,
+} from "@/hooks/use-org-positions"
+
+export function PositionNodeList({
+  nodes,
+  emptyText,
+  onSelect,
+}: {
+  nodes: PositionNodeResponse[]
+  emptyText: string
+  onSelect?: (refId: string) => void
+}) {
+  if (nodes.length === 0) {
+    return <p className="p-4 text-sm text-muted-foreground">{emptyText}</p>
+  }
+  return (
+    <div className="flex flex-col divide-y px-4">
+      {nodes.map((node) => (
+        <div
+          key={node.refId}
+          className="flex items-center justify-between gap-2 py-3"
+        >
+          <div className="flex min-w-0 flex-col gap-0.5">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="font-mono text-xs text-muted-foreground">
+                {node.code}
+              </span>
+              <span className="truncate text-sm font-medium">{node.title}</span>
+              <Badge variant="secondary" className="text-[11px]">
+                {node.jobGradeCode}
+              </Badge>
+            </div>
+            <span className="truncate text-xs text-muted-foreground">
+              {node.intlTitle}
+            </span>
+          </div>
+          <div className="flex items-center gap-2">
+            <OrgStatusBadge active={node.isActive} />
+            {onSelect && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => onSelect(node.refId)}
+              >
+                Open
+              </Button>
+            )}
+          </div>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+export function PositionReportingChainTab({
+  refId,
+  onSelect,
+}: {
+  refId: string
+  onSelect?: (refId: string) => void
+}) {
+  const query = useOrgPositionReportingChainQuery(refId)
+  if (query.isLoading) {
+    return (
+      <div className="flex flex-col gap-2 p-4">
+        <Skeleton className="h-12 w-full" />
+        <Skeleton className="h-12 w-full" />
+      </div>
+    )
+  }
+  if (query.isError) {
+    return (
+      <OrgErrorState
+        title="Could not load reporting chain"
+        description="Retry to load the upward chain of command."
+        onRetry={() => void query.refetch()}
+      />
+    )
+  }
+  return (
+    <PositionNodeList
+      nodes={query.data ?? []}
+      emptyText="No upward reporting positions found."
+      onSelect={onSelect}
+    />
+  )
+}
+
+export function PositionSubtreeTab({
+  refId,
+  onSelect,
+}: {
+  refId: string
+  onSelect?: (refId: string) => void
+}) {
+  const query = useOrgPositionSubtreeQuery(refId)
+  if (query.isLoading) {
+    return (
+      <div className="flex flex-col gap-2 p-4">
+        <Skeleton className="h-12 w-full" />
+        <Skeleton className="h-12 w-full" />
+      </div>
+    )
+  }
+  if (query.isError) {
+    return (
+      <OrgErrorState
+        title="Could not load subordinate subtree"
+        description="Retry to load positions reporting beneath this seat."
+        onRetry={() => void query.refetch()}
+      />
+    )
+  }
+  return (
+    <PositionNodeList
+      nodes={query.data ?? []}
+      emptyText="No subordinate positions report under this position."
+      onSelect={onSelect}
+    />
+  )
+}

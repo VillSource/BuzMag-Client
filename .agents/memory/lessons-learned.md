@@ -26,3 +26,8 @@
 - **Symptom**: Broad directory listings or recursive `grep` across `src/` return thousands of generated lines, burning excessive tokens and degrading context focus.
 - **Root Cause**: `src/api/generated/` spans 34 OpenAPI tag groups across `clients/`, `hooks/`, `types/`, and `zod/`, plus 63 `shadcn/ui` files in `src/components/ui/`.
 - **Prevention**: Read `.agents/memory/codebase-map.md` first to locate the exact tag folder or primitive name, then inspect only the specific file required.
+
+## LL-005: Organization Lookup Endpoints Cap `PageSize` at `100`
+- **Symptom**: Legal Entity and other Organization lookup dropdowns render empty (`0` options) and cannot be selected on Cost Centers, Units, or Positions pages.
+- **Root Cause**: The backend enforces `pageSize` between `1` and `100` on `/api/v1/organizations/lookup/*` endpoints (returning HTTP 400 validation errors when `PageSize > 100`). Additionally, Base UI `Select` expects `null` (not `""`) when unselected with no empty option item.
+- **Prevention**: Keep `LOOKUP_PAGE_SIZE <= 100` in `src/hooks/use-org-lookups.ts` (and verify OpenAPI `PageSize` constraints in generated Zod schemas), and pass `null` to Base UI `Select` when no empty option is configured.

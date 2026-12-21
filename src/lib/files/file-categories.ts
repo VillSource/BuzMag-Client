@@ -113,7 +113,12 @@ export function formatFileSize(bytes: number): string {
     value /= 1024
     unitIndex += 1
   }
-  const digits = value >= 100 ? 0 : value >= 10 ? 1 : 2
+  let digits = 2
+  if (value >= 100) {
+    digits = 0
+  } else if (value >= 10) {
+    digits = 1
+  }
   return `${value.toFixed(digits)} ${units[unitIndex]}`
 }
 

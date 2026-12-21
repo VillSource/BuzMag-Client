@@ -54,13 +54,16 @@ class PresenceStore {
 export const presenceStore = new PresenceStore()
 
 function parsePresenceResponse(raw: unknown): PresenceChangedPayload[] {
-  const list = Array.isArray(raw)
-    ? raw
-    : typeof raw === "object" &&
-        raw !== null &&
-        Array.isArray((raw as { data?: unknown }).data)
-      ? (raw as { data: unknown[] }).data
-      : []
+  let list: unknown[] = []
+  if (Array.isArray(raw)) {
+    list = raw
+  } else if (
+    typeof raw === "object" &&
+    raw !== null &&
+    Array.isArray((raw as { data?: unknown }).data)
+  ) {
+    list = (raw as { data: unknown[] }).data
+  }
 
   const results: PresenceChangedPayload[] = []
   for (const item of list) {

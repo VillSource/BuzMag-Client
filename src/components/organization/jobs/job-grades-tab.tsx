@@ -1,0 +1,195 @@
+import * as React from "react"
+import { useNavigate } from "@tanstack/react-router"
+import { LayersIcon, PlusIcon } from "lucide-react"
+import type { JobGradeSummaryResponse } from "@/api/generated/types/JobGradeSummaryResponse"
+import { JobGradeFormModal } from "@/components/organization/jobs/job-grade-form-modal"
+import { JobGradesTable } from "@/components/organization/jobs/job-grades-table"
+import { JobGradeInspectPanel } from "@/components/organization/jobs/job-inspect-panels"
+import { JobCatalogToolbar } from "@/components/organization/jobs/job-tabs-toolbars"
+import {
+  OrgDeleteDialog,
+  OrgEmptyState,
+  OrgErrorState,
+  OrgListSkeleton,
+  OrgPagination,
+} from "@/components/organization/shared/org-list-primitives"
+import { Button } from "@/components/ui/button"
+import { useDebouncedValue } from "@/hooks/use-debounced-value"
+import {
+  useOrgJobGradeDetailQuery,
+  useOrgJobGradeMutations,
+  useOrgJobGradesQuery,
+  type JobCatalogFilters,
+} from "@/hooks/use-org-job-catalogs"
+
+const INITIAL_FILTERS: JobCatalogFilters = {
+  pageNumber: 1,
+  pageSize: 10,
+  keyword: "",
+  statusFilter: "all",
+}
+
+function JobGradesBody({
+  isLoading,
+  isError,
+  items,
+  onRetry,
+  onCreate,
+  onInspect,
+  onOpenFullPage,
+  onEdit,
+  onToggleActive,
+  onDelete,
+}: {
+  isLoading: boolean
+  isError: boolean
+  items: JobGradeSummaryResponse[]
+  onRetry: () => void
+  onCreate: () => void
+  onInspect: (refId: string) => void
+  onOpenFullPage: (refId: string) => void
+  onEdit: (refId: string) => void
+  onToggleActive: (item: JobGradeSummaryResponse) => void
+  onDelete: (item: JobGradeSummaryResponse) => void
+}) {
+  if (isLoading) {
+    return <OrgListSkeleton />
+  }
+  if (isError) {
+    return (
+      <OrgErrorState
+        title="Could not load job grades"
+        description="Check your connection or permissions and try again."
+        onRetry={onRetry}
+      />
+    )
+  }
+  if (items.length === 0) {
+    return (
+      <OrgEmptyState
+        icon={<LayersIcon />}
+        title="No job grades yet"
+        description="Define seniority grades and authority rank order."
+        action={
+          <Button size="sm" onClick={onCreate}>
+            <PlusIcon />
+            Add grade
+          </Button>
+        }
+      />
+    )
+  }
+  return (
+    <JobGradesTable
+      items={items}
+      onInspect={onInspect}
+      onOpenFullPage={onOpenFullPage}
+      onEdit={onEdit}
+      onToggleActive={onToggleActive}
+      onDelete={onDelete}
+    />
+  )
+}
+
+export function JobGradesTab() {
+  const navigate = useNavigate()
+  const [filters, setFilters] = React.useState(INITIAL_FILTERS)
+  const [inspectRefId, setInspectRefId] = React.useState<string | null>(null)
+  const [editRefId, setEditRefId] = React.useState<string | null>(null)
+  const [createOpen, setCreateOpen] = React.useState(false)
+  const [deleteTarget, setDeleteTarget] =
+    React.useState<JobGradeSummaryResponse | null>(null)
+
+  const listQuery = useOrgJobGradesQuery({
+    ...filters,
+    keyword: useDebouncedValue(filters.keyword, 250),
+  })
+  const detailQuery = useOrgJobGradeDetailQuery(editRefId ?? inspectRefId)
+  const mutations = useOrgJobGradeMutations()
+
+  const openFullPage = (refId: string) => {
+    setInspectRefId(null)
+    void navigate({
+      to: "/organization/job-grades/$refId",
+      params: { refId },
+    })
+  }
+  const handleConfirmDelete = async () => {
+    if (!deleteTarget) {
+      return
+    }
+    try {
+      await mutations.deleteGrade(deleteTarget.refId)
+      setDeleteTarget(null)
+      if (inspectRefId === deleteTarget.refId) {
+        setInspectRefId(null)
+      }
+    } catch {
+      // Handled by toast.
+    }
+  }
+  const editItem = editRefId ? (detailQuery.data ?? null) : null
+  const closeForm = () => {
+    setCreateOpen(false)
+    setEditRefId(null)
+  }
+  const paged = listQuery.paged
+
+  return (
+    <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+      <JobCatalogToolbar
+        placeholder="Search job grades..."
+        addLabel="Add grade"
+        filters={filters}
+        onPatch={(patch) => setFilters((p) => ({ ...p, ...patch }))}
+        onOpenCreate={() => setCreateOpen(true)}
+      />
+      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
+        <JobGradesBody
+          isLoading={listQuery.isLoading}
+          isError={listQuery.isError}
+          items={paged.items}
+          onRetry={() => void listQuery.refetch()}
+          onCreate={() => setCreateOpen(true)}
+          onInspect={setInspectRefId}
+          onOpenFullPage={openFullPage}
+          onEdit={setEditRefId}
+          onToggleActive={(i) => void (i.isActive ? mutations.deactivateGrade(i.refId) : mutations.activateGrade(i.refId))}
+          onDelete={setDeleteTarget}
+        />
+      </div>
+      <OrgPagination
+        pageNumber={paged.pageNumber}
+        totalPages={paged.totalPages}
+        totalCount={paged.totalCount}
+        itemLabel="job grades"
+        hasPrevious={paged.hasPrevious}
+        hasNext={paged.hasNext}
+        onPageChange={(pageNumber) => setFilters((p) => ({ ...p, pageNumber }))}
+      />
+      <JobGradeInspectPanel
+        inspectRefId={inspectRefId}
+        detail={detailQuery.data}
+        onClose={() => setInspectRefId(null)}
+        onOpenFullPage={openFullPage}
+      />
+      <JobGradeFormModal
+        open={createOpen || Boolean(editItem)}
+        item={editItem}
+        isPending={mutations.isCreating || mutations.isUpdating}
+        onOpenChange={(o) => !o && closeForm()}
+        onCreate={mutations.createGrade}
+        onUpdate={mutations.updateGrade}
+      />
+      <OrgDeleteDialog
+        open={Boolean(deleteTarget)}
+        title="Delete job grade?"
+        targetName={deleteTarget ? `${deleteTarget.code} — ${deleteTarget.name}` : ""}
+        description="will be soft-deleted."
+        isPending={mutations.isDeleting}
+        onOpenChange={(o) => !o && setDeleteTarget(null)}
+        onConfirm={() => void handleConfirmDelete()}
+      />
+    </div>
+  )
+}

@@ -81,11 +81,12 @@ export function ChannelMemberInviteBox({
   }, [allUsers, inviteQuery, memberIds])
 
   const trimmedQuery = inviteQuery.trim()
-  const directInviteTargetId = UUID_REGEX.test(trimmedQuery)
-    ? trimmedQuery
-    : invitableUsers.length === 1
-      ? invitableUsers[0].id
-      : null
+  let directInviteTargetId: string | null = null
+  if (UUID_REGEX.test(trimmedQuery)) {
+    directInviteTargetId = trimmedQuery
+  } else if (invitableUsers.length === 1) {
+    directInviteTargetId = invitableUsers[0].id
+  }
 
   const handleInviteUserId = (userId: string) => {
     const trimmed = userId.trim()

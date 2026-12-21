@@ -1,3 +1,4 @@
+import { ORGANIZATION_MODULE } from "@/adapters/shell-organization-module"
 import type { ModuleConfig } from "@/adapters/types"
 
 export const PRIMARY_MOCK_MODULES: ModuleConfig[] = [
@@ -130,53 +131,7 @@ export const PRIMARY_MOCK_MODULES: ModuleConfig[] = [
       },
     ],
   },
-  {
-    id: "organization",
-    name: "Organization",
-    icon: "building-2",
-    category: "pinned",
-    sections: [
-      {
-        id: "structure",
-        label: "Structure",
-        defaultOpen: true,
-        items: [
-          { id: "overview", label: "Overview", icon: "building-2" },
-          { id: "departments", label: "Departments", icon: "folder" },
-          { id: "locations", label: "Locations", icon: "globe" },
-        ],
-      },
-      {
-        id: "governance",
-        label: "Governance",
-        defaultOpen: true,
-        items: [
-          { id: "policies", label: "Policies", icon: "file-text" },
-          { id: "compliance", label: "Compliance", icon: "shield" },
-          { id: "audit-log", label: "Audit Log", icon: "activity" },
-        ],
-      },
-      {
-        id: "assets",
-        label: "Assets",
-        defaultOpen: false,
-        items: [
-          { id: "licenses", label: "Licenses", icon: "key" },
-          { id: "vendors", label: "Vendors", icon: "briefcase" },
-        ],
-      },
-      {
-        id: "security",
-        label: "Security",
-        defaultOpen: false,
-        items: [
-          { id: "sso", label: "Single Sign-On", icon: "lock" },
-          { id: "domains", label: "Verified Domains", icon: "globe" },
-          { id: "api-keys", label: "API Keys", icon: "key" },
-        ],
-      },
-    ],
-  },
+  ORGANIZATION_MODULE,
   {
     id: "workflows",
     name: "Workflows",

@@ -1,24 +1,29 @@
 import * as React from "react"
 import { DownloadIcon, RefreshCwIcon } from "lucide-react"
-import { FileTypeIcon } from "@/components/files/file-type-visual"
+import {
+  PreviewCenteredState,
+  PreviewLoadingState,
+  PreviewUnavailableState,
+  UnsupportedPreviewState,
+} from "@/components/files/file-preview-states"
+import { ImageZoom } from "@/components/kibo-ui/image-zoom"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
-import {
-  formatApiErrorMessage,
-  type NormalizedFileAsset,
-} from "@/lib/files/file-api-parsers"
+import type { NormalizedFileAsset } from "@/lib/files/file-api-parsers"
 import { isImageFile, isInlinePreviewable } from "@/lib/files/file-categories"
 
 function ImagePreviewFrame({
   file,
   previewUrl,
   isDownloading,
+  fullScreen,
   onDownload,
 }: {
   file: NormalizedFileAsset
   previewUrl: string
   isDownloading?: boolean
+  fullScreen?: boolean
   onDownload: (file: NormalizedFileAsset) => void
 }) {
   const [loaded, setLoaded] = React.useState(false)
@@ -27,129 +32,90 @@ function ImagePreviewFrame({
 
   if (failed) {
     return (
-      <Alert variant="destructive">
-        <AlertTitle>Image failed to load</AlertTitle>
-        <AlertDescription className="mt-2 flex flex-col gap-2">
-          <span>The preview image could not be decoded or the URL expired.</span>
-          <div className="flex flex-wrap gap-2">
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={() => {
-                setFailed(false)
-                setLoaded(false)
-                setRetryKey((k) => k + 1)
-              }}
-            >
-              <RefreshCwIcon className="size-3.5" />
-              Retry
-            </Button>
-            <Button
-              size="sm"
-              disabled={isDownloading}
-              onClick={() => onDownload(file)}
-            >
-              {isDownloading ? (
-                <Spinner className="size-3.5" />
-              ) : (
-                <DownloadIcon className="size-3.5" />
-              )}
-              Download
-            </Button>
-          </div>
-        </AlertDescription>
-      </Alert>
+      <PreviewCenteredState fullScreen={fullScreen}>
+        <Alert
+          variant="destructive"
+          className={fullScreen ? "max-w-md" : undefined}
+        >
+          <AlertTitle>Image failed to load</AlertTitle>
+          <AlertDescription className="mt-2 flex flex-col gap-2">
+            <span>The preview image could not be decoded or the URL expired.</span>
+            <div className="flex flex-wrap gap-2">
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => {
+                  setFailed(false)
+                  setLoaded(false)
+                  setRetryKey((k) => k + 1)
+                }}
+              >
+                <RefreshCwIcon className="size-3.5" />
+                Retry
+              </Button>
+              <Button
+                size="sm"
+                disabled={isDownloading}
+                onClick={() => onDownload(file)}
+              >
+                {isDownloading ? (
+                  <Spinner className="size-3.5" />
+                ) : (
+                  <DownloadIcon className="size-3.5" />
+                )}
+                Download
+              </Button>
+            </div>
+          </AlertDescription>
+        </Alert>
+      </PreviewCenteredState>
     )
   }
 
+  const containerClass = fullScreen
+    ? "relative flex h-full w-full items-center justify-center overflow-hidden p-4"
+    : "relative flex min-h-64 max-h-[65vh] items-center justify-center overflow-hidden rounded-xl border bg-muted/30 p-2"
+  const imgSizeClass = fullScreen ? "max-h-full" : "max-h-[62vh]"
+
   return (
-    <div className="relative flex min-h-64 max-h-[65vh] items-center justify-center overflow-hidden rounded-xl border bg-muted/30 p-2">
+    <div className={containerClass}>
       {!loaded && (
         <div className="absolute inset-0 flex items-center justify-center">
           <Spinner className="size-6" />
         </div>
       )}
-      <img
-        key={`${previewUrl}-${retryKey}`}
-        src={previewUrl}
-        alt={file.originalFileName}
-        onLoad={() => setLoaded(true)}
-        onError={() => setFailed(true)}
-        className={
-          loaded
-            ? "max-h-[62vh] max-w-full rounded-lg object-contain transition-opacity duration-200 opacity-100"
-            : "max-h-[62vh] max-w-full rounded-lg object-contain opacity-0"
-        }
-      />
+      <ImageZoom
+        className="flex h-full w-full items-center justify-center [&_[data-rmiz]]:flex [&_[data-rmiz]]:h-full [&_[data-rmiz]]:w-full [&_[data-rmiz]]:items-center [&_[data-rmiz]]:justify-center [&_[data-rmiz-content]]:flex [&_[data-rmiz-content]]:h-full [&_[data-rmiz-content]]:w-full [&_[data-rmiz-content]]:items-center [&_[data-rmiz-content]]:justify-center"
+        zoomMargin={24}
+      >
+        <img
+          key={`${previewUrl}-${retryKey}`}
+          src={previewUrl}
+          alt={file.originalFileName}
+          onLoad={() => setLoaded(true)}
+          onError={() => setFailed(true)}
+          className={`${imgSizeClass} max-w-full rounded-lg object-contain transition-opacity duration-200 ${loaded ? "opacity-100" : "opacity-0"}`}
+        />
+      </ImageZoom>
     </div>
   )
 }
+
+const LazyPdfPreviewViewer = React.lazy(
+  () => import("@/components/files/pdf-preview-viewer")
+)
 
 function PdfPreviewFrame({
   previewUrl,
-  title,
+  fullScreen,
 }: {
   previewUrl: string
-  title: string
-}) {
-  const [loaded, setLoaded] = React.useState(false)
-
-  return (
-    <div className="relative h-[60vh] overflow-hidden rounded-xl border bg-muted/20">
-      {!loaded && (
-        <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2">
-          <Spinner className="size-6" />
-          <span className="text-xs text-muted-foreground">Loading PDF...</span>
-        </div>
-      )}
-      <iframe
-        src={previewUrl}
-        title={title}
-        sandbox="allow-same-origin"
-        onLoad={() => setLoaded(true)}
-        className="h-full w-full border-0"
-      />
-    </div>
-  )
-}
-
-function UnsupportedPreviewState({
-  file,
-  isDownloading,
-  onDownload,
-}: {
-  file: NormalizedFileAsset
-  isDownloading?: boolean
-  onDownload: (file: NormalizedFileAsset) => void
+  fullScreen?: boolean
 }) {
   return (
-    <div className="flex min-h-60 flex-col items-center justify-center gap-3 rounded-xl border bg-muted/30 p-6 text-center">
-      <FileTypeIcon
-        fileName={file.originalFileName}
-        category={file.category}
-        size="lg"
-      />
-      <div className="min-w-0 max-w-full">
-        <p className="text-sm font-medium">
-          Browser preview is not available for this file type
-        </p>
-        <p className="mt-1 break-all text-xs text-muted-foreground">
-          Download the file to view it locally ({file.contentType}).
-        </p>
-      </div>
-      <Button
-        size="sm"
-        disabled={isDownloading}
-        onClick={() => onDownload(file)}
-      >
-        {isDownloading ? (
-          <Spinner className="size-4" />
-        ) : (
-          <DownloadIcon className="size-4" />
-        )}
-        Download file
-      </Button>
-    </div>
+    <React.Suspense fallback={<PreviewLoadingState fullScreen={fullScreen} />}>
+      <LazyPdfPreviewViewer previewUrl={previewUrl} fullScreen={fullScreen} />
+    </React.Suspense>
   )
 }
 
@@ -159,6 +125,7 @@ export function FilePreviewViewport({
   isLoading,
   isDownloading,
   error,
+  fullScreen = false,
   onRetry,
   onDownload,
 }: {
@@ -167,6 +134,7 @@ export function FilePreviewViewport({
   isLoading: boolean
   isDownloading?: boolean
   error: unknown
+  fullScreen?: boolean
   onRetry: () => void
   onDownload: (file: NormalizedFileAsset) => void
 }) {
@@ -175,41 +143,23 @@ export function FilePreviewViewport({
       <UnsupportedPreviewState
         file={file}
         isDownloading={isDownloading}
+        fullScreen={fullScreen}
         onDownload={onDownload}
       />
     )
   }
 
   if (isLoading) {
-    return (
-      <div className="flex min-h-64 flex-col items-center justify-center gap-2 rounded-xl border bg-muted/20">
-        <Spinner className="size-6" />
-        <span className="text-xs text-muted-foreground">
-          Preparing preview...
-        </span>
-      </div>
-    )
+    return <PreviewLoadingState fullScreen={fullScreen} />
   }
 
   if (error || !previewUrl) {
     return (
-      <Alert variant="destructive">
-        <AlertTitle>Preview unavailable</AlertTitle>
-        <AlertDescription className="mt-2 flex flex-col gap-2">
-          <span>
-            {formatApiErrorMessage(
-              error,
-              "Unable to fetch an inline preview URL for this file."
-            )}
-          </span>
-          <div>
-            <Button size="sm" variant="outline" onClick={onRetry}>
-              <RefreshCwIcon className="size-3.5" />
-              Retry
-            </Button>
-          </div>
-        </AlertDescription>
-      </Alert>
+      <PreviewUnavailableState
+        error={error}
+        fullScreen={fullScreen}
+        onRetry={onRetry}
+      />
     )
   }
 
@@ -220,6 +170,7 @@ export function FilePreviewViewport({
         file={file}
         previewUrl={previewUrl}
         isDownloading={isDownloading}
+        fullScreen={fullScreen}
         onDownload={onDownload}
       />
     )
@@ -229,7 +180,7 @@ export function FilePreviewViewport({
     <PdfPreviewFrame
       key={file.id}
       previewUrl={previewUrl}
-      title={file.originalFileName}
+      fullScreen={fullScreen}
     />
   )
 }

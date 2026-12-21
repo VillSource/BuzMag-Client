@@ -1,0 +1,243 @@
+import * as React from "react"
+import { useNavigate } from "@tanstack/react-router"
+import type { JobFamilyDetailResponse } from "@/api/generated/types/JobFamilyDetailResponse"
+import type { JobGradeDetailResponse } from "@/api/generated/types/JobGradeDetailResponse"
+import type { OrganizationUnitTypeDetailResponse } from "@/api/generated/types/OrganizationUnitTypeDetailResponse"
+import { CatalogDetailFrame } from "@/components/organization/jobs/catalog-detail-frame"
+import { JobFamilyFormModal } from "@/components/organization/jobs/job-family-form-modal"
+import { JobGradeFormModal } from "@/components/organization/jobs/job-grade-form-modal"
+import { OrgDeleteDialog } from "@/components/organization/shared/org-list-primitives"
+import { UnitTypeFormModal } from "@/components/organization/units/unit-type-form-modal"
+import {
+  useOrgJobFamilyDetailQuery,
+  useOrgJobFamilyMutations,
+  useOrgJobGradeDetailQuery,
+  useOrgJobGradeMutations,
+} from "@/hooks/use-org-job-catalogs"
+import {
+  useOrgUnitTypeDetailQuery,
+  useOrgUnitTypeMutations,
+} from "@/hooks/use-org-unit-types"
+import {
+  formatOrgDate,
+  toSafeNumber,
+} from "@/lib/organization/org-api-parsers"
+
+function buildFamilyRows(item: JobFamilyDetailResponse | undefined) {
+  if (!item) {
+    return []
+  }
+  return [
+    { label: "Code", value: item.code },
+    { label: "Name", value: item.name },
+    { label: "International name", value: item.intlName },
+    { label: "Description", value: item.description || "—" },
+    { label: "Created", value: formatOrgDate(item.createdOnUtc) },
+    { label: "Last modified", value: formatOrgDate(item.lastModifiedOnUtc) },
+  ]
+}
+
+function buildGradeRows(item: JobGradeDetailResponse | undefined) {
+  if (!item) {
+    return []
+  }
+  return [
+    { label: "Code", value: item.code },
+    { label: "Name", value: item.name },
+    { label: "International name", value: item.intlName },
+    { label: "Rank order", value: toSafeNumber(item.rankOrder) },
+    { label: "Level category", value: item.category || "—" },
+    { label: "Description", value: item.description || "—" },
+    { label: "Created", value: formatOrgDate(item.createdOnUtc) },
+    { label: "Last modified", value: formatOrgDate(item.lastModifiedOnUtc) },
+  ]
+}
+
+function buildUnitTypeRows(item: OrganizationUnitTypeDetailResponse | undefined) {
+  if (!item) {
+    return []
+  }
+  return [
+    { label: "Code", value: item.code },
+    { label: "Name", value: item.name },
+    { label: "International name", value: item.intlName },
+    { label: "Hierarchy level", value: toSafeNumber(item.level) },
+    { label: "Description", value: item.description || "—" },
+    { label: "Created", value: formatOrgDate(item.createdOnUtc) },
+    { label: "Last modified", value: formatOrgDate(item.lastModifiedOnUtc) },
+  ]
+}
+
+export function FamilyDetailView({ refId }: { refId: string }) {
+  const navigate = useNavigate()
+  const query = useOrgJobFamilyDetailQuery(refId)
+  const mut = useOrgJobFamilyMutations()
+  const [editOpen, setEditOpen] = React.useState(false)
+  const [delOpen, setDelOpen] = React.useState(false)
+  const item = query.data
+  const targetName = item ? `${item.code} — ${item.name}` : refId
+
+  const goBack = () => void navigate({ to: "/organization/job-families" })
+
+  return (
+    <>
+      <CatalogDetailFrame
+        backLabel="Back to Job Families"
+        onBack={goBack}
+        title={item?.name ?? "Job Family"}
+        subtitle={item?.intlName}
+        code={item?.code}
+        isActive={item?.isActive}
+        isLoading={query.isLoading}
+        isError={query.isError || !item}
+        onRetry={() => void query.refetch()}
+        onEdit={() => setEditOpen(true)}
+        onToggleActive={() => {
+          if (item) {
+            void (item.isActive
+              ? mut.deactivateFamily(refId)
+              : mut.activateFamily(refId))
+          }
+        }}
+        onDelete={() => setDelOpen(true)}
+        rows={buildFamilyRows(item)}
+      />
+      <JobFamilyFormModal
+        open={editOpen}
+        item={item ?? null}
+        isPending={mut.isUpdating}
+        onOpenChange={setEditOpen}
+        onCreate={mut.createFamily}
+        onUpdate={mut.updateFamily}
+      />
+      <OrgDeleteDialog
+        open={delOpen}
+        title="Delete job family?"
+        targetName={targetName}
+        description="will be soft-deleted."
+        isPending={mut.isDeleting}
+        onOpenChange={setDelOpen}
+        onConfirm={async () => {
+          await mut.deleteFamily(refId)
+          goBack()
+        }}
+      />
+    </>
+  )
+}
+
+export function GradeDetailView({ refId }: { refId: string }) {
+  const navigate = useNavigate()
+  const query = useOrgJobGradeDetailQuery(refId)
+  const mut = useOrgJobGradeMutations()
+  const [editOpen, setEditOpen] = React.useState(false)
+  const [delOpen, setDelOpen] = React.useState(false)
+  const item = query.data
+  const targetName = item ? `${item.code} — ${item.name}` : refId
+
+  const goBack = () => void navigate({ to: "/organization/job-grades" })
+
+  return (
+    <>
+      <CatalogDetailFrame
+        backLabel="Back to Job Grades"
+        onBack={goBack}
+        title={item?.name ?? "Job Grade"}
+        subtitle={item?.intlName}
+        code={item?.code}
+        isActive={item?.isActive}
+        isLoading={query.isLoading}
+        isError={query.isError || !item}
+        onRetry={() => void query.refetch()}
+        onEdit={() => setEditOpen(true)}
+        onToggleActive={() => {
+          if (item) {
+            void (item.isActive
+              ? mut.deactivateGrade(refId)
+              : mut.activateGrade(refId))
+          }
+        }}
+        onDelete={() => setDelOpen(true)}
+        rows={buildGradeRows(item)}
+      />
+      <JobGradeFormModal
+        open={editOpen}
+        item={item ?? null}
+        isPending={mut.isUpdating}
+        onOpenChange={setEditOpen}
+        onCreate={mut.createGrade}
+        onUpdate={mut.updateGrade}
+      />
+      <OrgDeleteDialog
+        open={delOpen}
+        title="Delete job grade?"
+        targetName={targetName}
+        description="will be soft-deleted."
+        isPending={mut.isDeleting}
+        onOpenChange={setDelOpen}
+        onConfirm={async () => {
+          await mut.deleteGrade(refId)
+          goBack()
+        }}
+      />
+    </>
+  )
+}
+
+export function UnitTypeDetailView({ refId }: { refId: string }) {
+  const navigate = useNavigate()
+  const query = useOrgUnitTypeDetailQuery(refId)
+  const mut = useOrgUnitTypeMutations()
+  const [editOpen, setEditOpen] = React.useState(false)
+  const [delOpen, setDelOpen] = React.useState(false)
+  const item = query.data
+  const targetName = item ? `${item.code} — ${item.name}` : refId
+
+  const goBack = () => void navigate({ to: "/organization/unit-types" })
+
+  return (
+    <>
+      <CatalogDetailFrame
+        backLabel="Back to Unit Types"
+        onBack={goBack}
+        title={item?.name ?? "Unit Type"}
+        subtitle={item?.intlName}
+        code={item?.code}
+        isActive={item?.isActive}
+        isLoading={query.isLoading}
+        isError={query.isError || !item}
+        onRetry={() => void query.refetch()}
+        onEdit={() => setEditOpen(true)}
+        onToggleActive={() => {
+          if (item) {
+            void (item.isActive
+              ? mut.deactivateUnitType(refId)
+              : mut.activateUnitType(refId))
+          }
+        }}
+        onDelete={() => setDelOpen(true)}
+        rows={buildUnitTypeRows(item)}
+      />
+      <UnitTypeFormModal
+        open={editOpen}
+        item={item ?? null}
+        isPending={mut.isUpdating}
+        onOpenChange={setEditOpen}
+        onCreate={mut.createUnitType}
+        onUpdate={mut.updateUnitType}
+      />
+      <OrgDeleteDialog
+        open={delOpen}
+        title="Delete unit type?"
+        targetName={targetName}
+        description="will be removed."
+        isPending={mut.isDeleting}
+        onOpenChange={setDelOpen}
+        onConfirm={async () => {
+          await mut.deleteUnitType(refId)
+          goBack()
+        }}
+      />
+    </>
+  )
+}

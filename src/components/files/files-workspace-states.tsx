@@ -172,27 +172,26 @@ export function FilesEmptyState({
             {isTrash ? <Trash2Icon /> : <FolderOpenIcon />}
           </EmptyMedia>
           <EmptyTitle>
-            {hasActiveFilters
-              ? "No matching files"
-              : isTrash
-                ? "Trash is empty"
-                : `No files in ${activeView.title}`}
+            {hasActiveFilters && "No matching files"}
+            {!hasActiveFilters && isTrash && "Trash is empty"}
+            {!hasActiveFilters && !isTrash && `No files in ${activeView.title}`}
           </EmptyTitle>
           <EmptyDescription>
             {resolveEmptyDescription(activeView, hasActiveFilters)}
           </EmptyDescription>
         </EmptyHeader>
         <EmptyContent>
-          {hasActiveFilters ? (
+          {hasActiveFilters && (
             <Button variant="outline" onClick={onClearFilters}>
               Clear filters
             </Button>
-          ) : activeView.canUpload ? (
+          )}
+          {!hasActiveFilters && activeView.canUpload && (
             <Button onClick={onOpenUpload} className="gap-2">
               <UploadCloudIcon className="size-4" />
               Upload files
             </Button>
-          ) : null}
+          )}
         </EmptyContent>
       </Empty>
     </div>

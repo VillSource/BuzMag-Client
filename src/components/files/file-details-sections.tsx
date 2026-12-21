@@ -137,6 +137,13 @@ function VisibilityToggleButton({
   isUpdating: boolean
   onClick: () => void
 }) {
+  let icon: React.ReactNode = <LockIcon className="size-4" />
+  if (isUpdating) {
+    icon = <Spinner className="size-4" />
+  } else if (nextVisibility === "Public") {
+    icon = <GlobeIcon className="size-4" />
+  }
+
   return (
     <Button
       variant="outline"
@@ -144,13 +151,7 @@ function VisibilityToggleButton({
       disabled={isUpdating}
       onClick={onClick}
     >
-      {isUpdating ? (
-        <Spinner className="size-4" />
-      ) : nextVisibility === "Public" ? (
-        <GlobeIcon className="size-4" />
-      ) : (
-        <LockIcon className="size-4" />
-      )}
+      {icon}
       Make {nextVisibility}
     </Button>
   )

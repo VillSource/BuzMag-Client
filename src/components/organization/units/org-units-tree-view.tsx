@@ -1,0 +1,210 @@
+import {
+  CheckCircle2Icon,
+  ChevronDownIcon,
+  ChevronRightIcon,
+  EyeIcon,
+  FolderTreeIcon,
+  Maximize2Icon,
+  PencilIcon,
+  PlusIcon,
+  Trash2Icon,
+  UserCogIcon,
+  XCircleIcon,
+} from "lucide-react"
+import type { OrganizationTreeNodeResponse } from "@/api/generated/types/OrganizationTreeNodeResponse"
+import { OrgStatusBadge } from "@/components/organization/shared/org-list-primitives"
+import { OrgRowActions } from "@/components/organization/shared/org-row-actions"
+import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
+
+export interface OrgUnitsTreeViewProps {
+  nodes: OrganizationTreeNodeResponse[]
+  expandedIds: Set<string>
+  onToggleExpand: (refId: string) => void
+  onInspect: (refId: string) => void
+  onOpenFullPage: (refId: string) => void
+  onAddChild: (parentNode: OrganizationTreeNodeResponse) => void
+  onEdit: (refId: string) => void
+  onMove: (node: OrganizationTreeNodeResponse) => void
+  onAssignManager: (node: OrganizationTreeNodeResponse) => void
+  onToggleActive: (node: OrganizationTreeNodeResponse) => void
+  onDelete: (node: OrganizationTreeNodeResponse) => void
+}
+
+function buildTreeNodeActions(
+  node: OrganizationTreeNodeResponse,
+  props: OrgUnitsTreeViewProps
+) {
+  return [
+    {
+      id: "inspect",
+      label: "Quick inspect",
+      icon: <EyeIcon />,
+      onSelect: () => props.onInspect(node.refId),
+    },
+    {
+      id: "detail",
+      label: "Open full detail",
+      icon: <Maximize2Icon />,
+      onSelect: () => props.onOpenFullPage(node.refId),
+    },
+    {
+      id: "add-child",
+      label: "Add child unit",
+      icon: <PlusIcon />,
+      separatorBefore: true,
+      onSelect: () => props.onAddChild(node),
+    },
+    {
+      id: "edit",
+      label: "Edit unit",
+      icon: <PencilIcon />,
+      onSelect: () => props.onEdit(node.refId),
+    },
+    {
+      id: "move",
+      label: "Move unit",
+      icon: <FolderTreeIcon />,
+      onSelect: () => props.onMove(node),
+    },
+    {
+      id: "manager",
+      label: "Assign manager",
+      icon: <UserCogIcon />,
+      onSelect: () => props.onAssignManager(node),
+    },
+    {
+      id: "toggle-active",
+      label: node.isActive ? "Deactivate" : "Activate",
+      icon: node.isActive ? <XCircleIcon /> : <CheckCircle2Icon />,
+      onSelect: () => props.onToggleActive(node),
+    },
+    {
+      id: "delete",
+      label: "Delete unit",
+      icon: <Trash2Icon />,
+      variant: "destructive" as const,
+      separatorBefore: true,
+      onSelect: () => props.onDelete(node),
+    },
+  ]
+}
+
+function TreeNodeLabel({ node }: { node: OrganizationTreeNodeResponse }) {
+  const managerText = node.managerTitle
+    ? `Manager: ${node.managerTitle}${node.managerCode ? ` (${node.managerCode})` : ""}`
+    : null
+
+  return (
+    <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+      <div className="flex flex-wrap items-center gap-1.5">
+        <span className="font-mono text-xs text-muted-foreground">
+          {node.code}
+        </span>
+        <span className="truncate text-sm font-medium">{node.name}</span>
+        <Badge variant="outline" className="text-[11px]">
+          {node.typeName}
+        </Badge>
+        {!node.isActive && <OrgStatusBadge active={false} />}
+      </div>
+      <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+        <span className="truncate">{node.intlName}</span>
+        <span>·</span>
+        {managerText ? (
+          <span className="truncate">{managerText}</span>
+        ) : (
+          <span className="text-amber-600 dark:text-amber-400">
+            Vacant manager
+          </span>
+        )}
+      </div>
+    </div>
+  )
+}
+
+function TreeNodeRow({
+  node,
+  level,
+  props,
+}: {
+  node: OrganizationTreeNodeResponse
+  level: number
+  props: OrgUnitsTreeViewProps
+}) {
+  const hasChildren = node.children.length > 0
+  const isExpanded = props.expandedIds.has(node.refId)
+
+  return (
+    <div className="flex flex-col">
+      <div
+        role="button"
+        tabIndex={0}
+        onClick={() => props.onInspect(node.refId)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault()
+            props.onInspect(node.refId)
+          }
+        }}
+        style={{ paddingLeft: `${Math.min(level, 6) * 20 + 12}px` }}
+        className="flex items-center justify-between gap-2 border-b py-2.5 pr-3 transition-colors hover:bg-muted/40 md:pr-6"
+      >
+        <div className="flex min-w-0 flex-1 items-center gap-2">
+          {hasChildren ? (
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-xs"
+              aria-label={isExpanded ? "Collapse" : "Expand"}
+              onClick={(e) => {
+                e.stopPropagation()
+                props.onToggleExpand(node.refId)
+              }}
+            >
+              {isExpanded ? <ChevronDownIcon /> : <ChevronRightIcon />}
+            </Button>
+          ) : (
+            <span className="inline-block w-6 shrink-0" />
+          )}
+          <TreeNodeLabel node={node} />
+        </div>
+
+        <div className="flex shrink-0 items-center gap-1">
+          {hasChildren && (
+            <Badge variant="secondary" className="hidden text-[11px] sm:inline-flex">
+              {node.children.length}
+            </Badge>
+          )}
+          <OrgRowActions
+            title={node.name}
+            subtitle={`${node.code} · ${node.typeName}`}
+            items={buildTreeNodeActions(node, props)}
+          />
+        </div>
+      </div>
+
+      {hasChildren && isExpanded && (
+        <div className="flex flex-col">
+          {node.children.map((child) => (
+            <TreeNodeRow
+              key={child.refId}
+              node={child}
+              level={level + 1}
+              props={props}
+            />
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+
+export function OrgUnitsTreeView(props: OrgUnitsTreeViewProps) {
+  return (
+    <div className="flex flex-col">
+      {props.nodes.map((node) => (
+        <TreeNodeRow key={node.refId} node={node} level={0} props={props} />
+      ))}
+    </div>
+  )
+}
