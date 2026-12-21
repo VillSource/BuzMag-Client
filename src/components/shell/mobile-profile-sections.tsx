@@ -51,7 +51,7 @@ export function ProfileSummaryCard({
           className="mt-1 rounded-full px-5"
           onClick={onManageWorkspace}
         >
-          Manage workspace profile
+          My Profile
         </Button>
       </CardContent>
     </Card>

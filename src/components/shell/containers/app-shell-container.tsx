@@ -120,6 +120,7 @@ export function AppShellContainer({
           activeModuleId={shell.activeModule?.id}
           onSelectModule={shell.handleSelectModule}
           onBrandClick={shell.handleBrandClick}
+          onOpenProfile={() => shell.handleNavigateOverlayPath("/profile")}
           onSignOut={shell.handleSignOut}
         />
       )}

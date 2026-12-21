@@ -15,6 +15,7 @@ import { Route as FilesRouteRouteImport } from './routes/files/route'
 import { Route as NotificationsRouteImport } from './routes/notifications'
 import { Route as OrganizationRouteRouteImport } from './routes/organization/route'
 import { Route as PeopleRouteRouteImport } from './routes/people/route'
+import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as ModuleIdIndexRouteImport } from './routes/$moduleId/index'
 import { Route as ModuleIdMenuIdRouteImport } from './routes/$moduleId/$menuId'
 import { Route as AdminConsoleGroupsRouteImport } from './routes/admin-console/groups'
@@ -80,6 +81,11 @@ const OrganizationRouteRoute = OrganizationRouteRouteImport.update({
 const PeopleRouteRoute = PeopleRouteRouteImport.update({
   id: '/people',
   path: '/people',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProfileRoute = ProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ModuleIdIndexRoute = ModuleIdIndexRouteImport.update({
@@ -285,6 +291,7 @@ export interface FileRoutesByFullPath {
   '/organization': typeof OrganizationRouteRouteWithChildren
   '/people': typeof PeopleRouteRouteWithChildren
   '/notifications': typeof NotificationsRoute
+  '/profile': typeof ProfileRoute
   '/$moduleId/$menuId': typeof ModuleIdMenuIdRoute
   '/admin-console/groups': typeof AdminConsoleGroupsRoute
   '/admin-console/roles': typeof AdminConsoleRolesRoute
@@ -325,6 +332,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/notifications': typeof NotificationsRoute
+  '/profile': typeof ProfileRoute
   '/$moduleId/$menuId': typeof ModuleIdMenuIdRoute
   '/admin-console/groups': typeof AdminConsoleGroupsRoute
   '/admin-console/roles': typeof AdminConsoleRolesRoute
@@ -370,6 +378,7 @@ export interface FileRoutesById {
   '/organization': typeof OrganizationRouteRouteWithChildren
   '/people': typeof PeopleRouteRouteWithChildren
   '/notifications': typeof NotificationsRoute
+  '/profile': typeof ProfileRoute
   '/$moduleId/$menuId': typeof ModuleIdMenuIdRoute
   '/admin-console/groups': typeof AdminConsoleGroupsRoute
   '/admin-console/roles': typeof AdminConsoleRolesRoute
@@ -416,6 +425,7 @@ export interface FileRouteTypes {
     | '/organization'
     | '/people'
     | '/notifications'
+    | '/profile'
     | '/$moduleId/$menuId'
     | '/admin-console/groups'
     | '/admin-console/roles'
@@ -456,6 +466,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/notifications'
+    | '/profile'
     | '/$moduleId/$menuId'
     | '/admin-console/groups'
     | '/admin-console/roles'
@@ -500,6 +511,7 @@ export interface FileRouteTypes {
     | '/organization'
     | '/people'
     | '/notifications'
+    | '/profile'
     | '/$moduleId/$menuId'
     | '/admin-console/groups'
     | '/admin-console/roles'
@@ -545,6 +557,7 @@ export interface RootRouteChildren {
   OrganizationRouteRoute: typeof OrganizationRouteRouteWithChildren
   PeopleRouteRoute: typeof PeopleRouteRouteWithChildren
   NotificationsRoute: typeof NotificationsRoute
+  ProfileRoute: typeof ProfileRoute
   ModuleIdMenuIdRoute: typeof ModuleIdMenuIdRoute
   AdminConsoleGroupsRoute: typeof AdminConsoleGroupsRoute
   AdminConsoleRolesRoute: typeof AdminConsoleRolesRoute
@@ -595,6 +608,13 @@ declare module '@tanstack/react-router' {
       path: '/people'
       fullPath: '/people'
       preLoaderRoute: typeof PeopleRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/profile': {
+      id: '/profile'
+      path: '/profile'
+      fullPath: '/profile'
+      preLoaderRoute: typeof ProfileRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/$moduleId/': {
@@ -959,6 +979,7 @@ const rootRouteChildren: RootRouteChildren = {
   OrganizationRouteRoute: OrganizationRouteRouteWithChildren,
   PeopleRouteRoute: PeopleRouteRouteWithChildren,
   NotificationsRoute: NotificationsRoute,
+  ProfileRoute: ProfileRoute,
   ModuleIdMenuIdRoute: ModuleIdMenuIdRoute,
   AdminConsoleGroupsRoute: AdminConsoleGroupsRoute,
   AdminConsoleRolesRoute: AdminConsoleRolesRoute,

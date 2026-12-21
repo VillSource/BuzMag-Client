@@ -1,3 +1,6 @@
+import type { VisibilityKey } from "@/api/generated/types/Visibility"
+import { normalizeFileAsset } from "@/lib/files/file-api-parsers"
+
 export interface PresignedPutUploadOptions {
   uploadUrl: string
   file: File
@@ -111,6 +114,30 @@ export async function runWithConcurrency<T, R>(
   const count = Math.min(limit, items.length)
   await Promise.all(Array.from({ length: count }, () => runNext()))
   return results
+}
+
+export function stripUrlQuery(url: string): string | null {
+  try {
+    const parsed = new URL(url)
+    return `${parsed.origin}${parsed.pathname}`
+  } catch {
+    const base = url.split(/[?#]/)[0]?.trim()
+    return base || null
+  }
+}
+
+export function resolveUploadedAsset(
+  finalized: unknown,
+  fileId: string,
+  uploadUrl: string,
+  visibility: VisibilityKey
+) {
+  const normalized = normalizeFileAsset(finalized)
+  const fallbackUrl = visibility === "Public" ? stripUrlQuery(uploadUrl) : null
+  if (normalized) {
+    return { ...normalized, publicUrl: normalized.publicUrl ?? fallbackUrl }
+  }
+  return fallbackUrl ? { id: fileId, publicUrl: fallbackUrl } : null
 }
 
 export function patchFileItemsInRaw(raw: unknown, fileId: string): unknown {

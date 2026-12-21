@@ -43,6 +43,7 @@ import {
 } from "@/lib/files/file-categories"
 import {
   patchFileItemsInRaw,
+  resolveUploadedAsset,
   triggerBrowserDownload,
   uploadBlobToPresignedUrl,
 } from "@/lib/files/file-upload-transport"
@@ -201,7 +202,12 @@ export function useUploadFilePipelineMutation() {
         throwOnError: true,
       }).unwrap()
 
-      return normalizeFileAsset(finalized)
+      return resolveUploadedAsset(
+        finalized,
+        fileId,
+        uploadUrl,
+        input.visibility
+      )
     },
     onSuccess: () => {
       invalidateFileLists(queryClient)

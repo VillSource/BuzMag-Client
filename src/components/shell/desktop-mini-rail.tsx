@@ -36,6 +36,7 @@ export interface DesktopMiniRailProps {
   activeModuleId?: string
   onSelectModule: (module: ModuleConfig) => void
   onBrandClick: () => void
+  onOpenProfile: () => void
   onSignOut: () => void
 }
 
@@ -82,9 +83,11 @@ function RailModuleButton({
 
 function RailAccountMenu({
   user,
+  onOpenProfile,
   onSignOut,
 }: {
   user: UserProfile
+  onOpenProfile: () => void
   onSignOut: () => void
 }) {
   return (
@@ -116,13 +119,16 @@ function RailAccountMenu({
               <span className="text-xs text-muted-foreground">
                 {user.email}
               </span>
+              <span className="text-[11px] text-muted-foreground/80">
+                {user.role}
+              </span>
             </div>
           </DropdownMenuLabel>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
-        <DropdownMenuItem>
+        <DropdownMenuItem onClick={onOpenProfile}>
           <UserIcon />
-          <span>{user.role}</span>
+          <span>My Profile</span>
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem variant="destructive" onClick={onSignOut}>
@@ -155,14 +161,7 @@ function RailBrandButton({
             />
           }
         >
-          <BrandLogo
-            variant="icon"
-            surface="filled"
-            size="sm"
-            tenantId={tenant.id}
-            alt={tenant.name}
-            className="size-full"
-          />
+          <BrandLogo variant="icon" surface="filled" size="sm" tenantId={tenant.id} alt={tenant.name} className="size-full" />
         </TooltipTrigger>
         <TooltipContent side="right">{tenant.name}</TooltipContent>
       </Tooltip>
@@ -178,6 +177,7 @@ export function DesktopMiniRail({
   activeModuleId,
   onSelectModule,
   onBrandClick,
+  onOpenProfile,
   onSignOut,
 }: DesktopMiniRailProps) {
   const [moreOpen, setMoreOpen] = React.useState(false)
@@ -247,7 +247,7 @@ export function DesktopMiniRail({
       </div>
 
       <div className="flex flex-col items-center gap-2">
-        <RailAccountMenu user={user} onSignOut={onSignOut} />
+        <RailAccountMenu user={user} onOpenProfile={onOpenProfile} onSignOut={onSignOut} />
       </div>
     </aside>
   )

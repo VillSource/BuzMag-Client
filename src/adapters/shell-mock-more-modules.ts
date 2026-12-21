@@ -2,6 +2,29 @@ import type { ModuleConfig } from "@/adapters/types"
 
 export const MORE_MOCK_MODULES: ModuleConfig[] = [
   {
+    id: "profile",
+    name: "My Profile",
+    icon: "user-check",
+    category: "more",
+    fullWorkspace: true,
+    routePath: "/profile",
+    sections: [
+      {
+        id: "account",
+        label: "Account",
+        defaultOpen: true,
+        items: [
+          {
+            id: "overview",
+            label: "My Profile",
+            icon: "user-check",
+            description: "Personal details, employment info, and security settings",
+          },
+        ],
+      },
+    ],
+  },
+  {
     id: "settings",
     name: "Settings",
     icon: "settings",
