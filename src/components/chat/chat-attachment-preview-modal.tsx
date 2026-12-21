@@ -1,7 +1,14 @@
-import { DownloadIcon, ExternalLinkIcon } from "lucide-react"
-import { ChatResponsiveModal } from "@/components/chat/chat-responsive-modal"
+import { DownloadIcon, ExternalLinkIcon, XIcon } from "lucide-react"
 import { FilePreviewViewport } from "@/components/files/file-preview-viewport"
+import { FileTypeIcon } from "@/components/files/file-type-visual"
 import { Button } from "@/components/ui/button"
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+} from "@/components/ui/dialog"
 import { Spinner } from "@/components/ui/spinner"
 import { useFileInlinePreviewUrlQuery } from "@/hooks/use-files-queries"
 import type { NormalizedFileAsset } from "@/lib/files/file-api-parsers"
@@ -9,6 +16,61 @@ import {
   formatFileSize,
   isInlinePreviewable,
 } from "@/lib/files/file-categories"
+
+function PreviewHeaderActions({
+  file,
+  previewUrl,
+  isDownloading,
+  onDownload,
+}: {
+  file: NormalizedFileAsset
+  previewUrl: string | null
+  isDownloading?: boolean
+  onDownload: (file: NormalizedFileAsset) => void
+}) {
+  return (
+    <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+      {previewUrl && (
+        <Button
+          variant="outline"
+          size="sm"
+          aria-label="Open in new tab"
+          render={
+            <a href={previewUrl} target="_blank" rel="noopener noreferrer" />
+          }
+        >
+          <ExternalLinkIcon className="size-4" />
+          <span className="hidden sm:inline">Open in new tab</span>
+        </Button>
+      )}
+      <Button
+        size="sm"
+        disabled={isDownloading}
+        aria-label="Download"
+        onClick={() => onDownload(file)}
+      >
+        {isDownloading ? (
+          <Spinner className="size-4" />
+        ) : (
+          <DownloadIcon className="size-4" />
+        )}
+        <span className="hidden sm:inline">Download</span>
+      </Button>
+      <DialogClose
+        render={
+          <Button
+            variant="secondary"
+            size="icon"
+            className="size-8 rounded-full sm:size-9"
+            aria-label="Close preview"
+          />
+        }
+      >
+        <XIcon className="size-4" />
+      </DialogClose>
+    </div>
+  )
+}
 
 function OpenAttachmentPreviewModal({
   file,
@@ -33,50 +95,49 @@ function OpenAttachmentPreviewModal({
   const previewUrl = file.publicUrl ?? urlQuery.data ?? null
 
   return (
-    <ChatResponsiveModal
-      open
-      onOpenChange={onOpenChange}
-      title={file.originalFileName}
-      description={formatFileSize(file.sizeBytes)}
-      desktopMaxWidthClass="sm:max-w-3xl"
-      footer={
-        <>
-          {previewUrl && (
-            <Button
-              variant="outline"
-              render={
-                <a
-                  href={previewUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                />
-              }
-            >
-              <ExternalLinkIcon className="size-4" />
-              Open in new tab
-            </Button>
-          )}
-          <Button disabled={isDownloading} onClick={() => onDownload(file)}>
-            {isDownloading ? (
-              <Spinner className="size-4" />
-            ) : (
-              <DownloadIcon className="size-4" />
-            )}
-            Download
-          </Button>
-        </>
-      }
-    >
-      <FilePreviewViewport
-        file={file}
-        previewUrl={previewUrl}
-        isLoading={needsPresignedUrl && urlQuery.isLoading}
-        isDownloading={isDownloading}
-        error={needsPresignedUrl ? urlQuery.error : null}
-        onRetry={() => void urlQuery.refetch()}
-        onDownload={onDownload}
-      />
-    </ChatResponsiveModal>
+    <Dialog open onOpenChange={onOpenChange}>
+      <DialogContent
+        showCloseButton={false}
+        className="inset-0 top-0 left-0 flex h-dvh w-dvw max-w-none translate-x-0 translate-y-0 flex-col gap-0 overflow-hidden rounded-none border-0 bg-background/95 p-0 ring-0 backdrop-blur-md data-open:zoom-in-100 data-closed:zoom-out-100 sm:max-w-none"
+      >
+        <header className="flex shrink-0 items-center justify-between gap-3 border-b bg-background/80 px-3 py-2.5 pt-[max(0.625rem,env(safe-area-inset-top))] backdrop-blur-md sm:px-5 sm:py-3">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <FileTypeIcon
+              fileName={file.originalFileName}
+              category={file.category}
+              size="sm"
+            />
+            <div className="min-w-0">
+              <DialogTitle className="truncate text-sm font-medium sm:text-base">
+                {file.originalFileName}
+              </DialogTitle>
+              <DialogDescription className="truncate text-xs text-muted-foreground">
+                {formatFileSize(file.sizeBytes)}
+              </DialogDescription>
+            </div>
+          </div>
+          <PreviewHeaderActions
+            file={file}
+            previewUrl={previewUrl}
+            isDownloading={isDownloading}
+            onDownload={onDownload}
+          />
+        </header>
+
+        <div className="min-h-0 flex-1 overflow-hidden">
+          <FilePreviewViewport
+            file={file}
+            previewUrl={previewUrl}
+            isLoading={needsPresignedUrl && urlQuery.isLoading}
+            isDownloading={isDownloading}
+            error={needsPresignedUrl ? urlQuery.error : null}
+            fullScreen
+            onRetry={() => void urlQuery.refetch()}
+            onDownload={onDownload}
+          />
+        </div>
+      </DialogContent>
+    </Dialog>
   )
 }
 
