@@ -6,6 +6,7 @@ import {
   PreviewUnavailableState,
   UnsupportedPreviewState,
 } from "@/components/files/file-preview-states"
+import { ImageZoom } from "@/components/kibo-ui/image-zoom"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
@@ -83,14 +84,19 @@ function ImagePreviewFrame({
           <Spinner className="size-6" />
         </div>
       )}
-      <img
-        key={`${previewUrl}-${retryKey}`}
-        src={previewUrl}
-        alt={file.originalFileName}
-        onLoad={() => setLoaded(true)}
-        onError={() => setFailed(true)}
-        className={`${imgSizeClass} max-w-full rounded-lg object-contain transition-opacity duration-200 ${loaded ? "opacity-100" : "opacity-0"}`}
-      />
+      <ImageZoom
+        className="flex h-full w-full items-center justify-center [&_[data-rmiz]]:flex [&_[data-rmiz]]:h-full [&_[data-rmiz]]:w-full [&_[data-rmiz]]:items-center [&_[data-rmiz]]:justify-center [&_[data-rmiz-content]]:flex [&_[data-rmiz-content]]:h-full [&_[data-rmiz-content]]:w-full [&_[data-rmiz-content]]:items-center [&_[data-rmiz-content]]:justify-center"
+        zoomMargin={24}
+      >
+        <img
+          key={`${previewUrl}-${retryKey}`}
+          src={previewUrl}
+          alt={file.originalFileName}
+          onLoad={() => setLoaded(true)}
+          onError={() => setFailed(true)}
+          className={`${imgSizeClass} max-w-full rounded-lg object-contain transition-opacity duration-200 ${loaded ? "opacity-100" : "opacity-0"}`}
+        />
+      </ImageZoom>
     </div>
   )
 }
