@@ -116,14 +116,18 @@ export function FileTypeIcon({
 }) {
   const spec = resolveFileVisual(fileName, category)
   const Icon = spec.icon
-  const sizeClass =
-    size === "lg"
-      ? "size-12 rounded-xl"
-      : size === "md"
-        ? "size-9 rounded-lg"
-        : "size-7 rounded-md"
-  const iconSizeClass =
-    size === "lg" ? "size-6" : size === "md" ? "size-4.5" : "size-4"
+  const sizeClasses = {
+    lg: "size-12 rounded-xl",
+    md: "size-9 rounded-lg",
+    sm: "size-7 rounded-md",
+  } as const
+  const iconSizeClasses = {
+    lg: "size-6",
+    md: "size-4.5",
+    sm: "size-4",
+  } as const
+  const sizeClass = sizeClasses[size]
+  const iconSizeClass = iconSizeClasses[size]
 
   return (
     <span

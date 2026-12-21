@@ -62,14 +62,12 @@ export function DriveBodyContent({ props }: { props: FilesDrivePaneProps }) {
     onRestore: props.onRestore,
   }
 
-  const content =
-    props.viewMode === "grid" ? (
-      <FilesGridView {...sharedProps} />
-    ) : props.isMobile ? (
-      <FilesMobileCardList {...sharedProps} />
-    ) : (
-      <FilesListView {...sharedProps} />
-    )
+  let content = <FilesListView {...sharedProps} />
+  if (props.viewMode === "grid") {
+    content = <FilesGridView {...sharedProps} />
+  } else if (props.isMobile) {
+    content = <FilesMobileCardList {...sharedProps} />
+  }
 
   return (
     <div

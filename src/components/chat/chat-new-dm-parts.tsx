@@ -65,12 +65,13 @@ export function UserPickerScrollList({
   return (
     <ScrollArea className="h-52 rounded-lg border">
       <div className="flex flex-col gap-1 p-2">
-        {isLoading ? (
+        {isLoading && (
           <div className="flex items-center justify-center gap-2 py-8 text-xs text-muted-foreground">
             <Spinner className="size-4" />
             <span>Loading people...</span>
           </div>
-        ) : isError && users.length === 0 ? (
+        )}
+        {!isLoading && isError && users.length === 0 && (
           <div className="flex flex-col items-center gap-2 py-8 text-center text-xs text-muted-foreground">
             <span>Unable to load user directory.</span>
             {onRetry && (
@@ -80,11 +81,13 @@ export function UserPickerScrollList({
               </Button>
             )}
           </div>
-        ) : users.length === 0 ? (
+        )}
+        {!isLoading && !isError && users.length === 0 && (
           <p className="py-8 text-center text-xs text-muted-foreground">
             No directory matches found. You can also add a User ID below.
           </p>
-        ) : (
+        )}
+        {!isLoading &&
           users.map((user) => {
             const isSelected = selectedIds.includes(user.id)
             return (
@@ -116,8 +119,7 @@ export function UserPickerScrollList({
                 )}
               </button>
             )
-          })
-        )}
+          })}
       </div>
     </ScrollArea>
   )

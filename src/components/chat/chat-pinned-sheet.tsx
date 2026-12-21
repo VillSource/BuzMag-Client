@@ -98,6 +98,71 @@ export function ChatPinnedSheet({
   const [unpinningId, setUnpinningId] = React.useState<string | null>(null)
   const pinned = pinnedQuery.data ?? []
 
+  let body: React.ReactNode
+  if (pinnedQuery.isLoading) {
+    body = (
+      <div className="flex items-center justify-center gap-2 py-12 text-xs text-muted-foreground">
+        <Spinner className="size-4" />
+        <span>Loading pinned messages...</span>
+      </div>
+    )
+  } else if (pinnedQuery.isError) {
+    body = (
+      <Alert variant="destructive">
+        <AlertCircleIcon className="size-4" />
+        <AlertTitle>Unable to load pinned messages</AlertTitle>
+        <AlertDescription className="mt-2 flex flex-col gap-2">
+          <span>Please try again.</span>
+          <div>
+            <Button
+              size="xs"
+              variant="outline"
+              onClick={() => void pinnedQuery.refetch()}
+            >
+              <RefreshCwIcon className="size-3.5" />
+              Retry
+            </Button>
+          </div>
+        </AlertDescription>
+      </Alert>
+    )
+  } else if (pinned.length === 0) {
+    body = (
+      <Empty>
+        <EmptyHeader>
+          <EmptyMedia variant="icon">
+            <PinIcon />
+          </EmptyMedia>
+          <EmptyTitle>No pinned messages</EmptyTitle>
+          <EmptyDescription>
+            Pin key announcements or references from any message menu.
+          </EmptyDescription>
+        </EmptyHeader>
+      </Empty>
+    )
+  } else {
+    body = pinned.map((msg) => (
+      <PinnedMessageCard
+        key={msg.id}
+        msg={msg}
+        author={getUserSummary(msg.authorUserId)}
+        isPending={unpinMut.isPending}
+        isRowUnpinning={unpinningId === msg.id}
+        onJump={() => {
+          onOpenChange(false)
+          onJumpToMessage(msg.id)
+        }}
+        onUnpin={() => {
+          setUnpinningId(msg.id)
+          unpinMut.mutate(
+            { path: { id: msg.id } },
+            { onSettled: () => setUnpinningId(null) }
+          )
+        }}
+      />
+    ))
+  }
+
   return (
     <ChatResponsivePanel
       open={open}
@@ -106,65 +171,7 @@ export function ChatPinnedSheet({
       description="Important messages pinned in this conversation."
     >
       <ScrollArea className="min-h-0 flex-1">
-        <div className="flex flex-col gap-2.5 p-4">
-          {pinnedQuery.isLoading ? (
-            <div className="flex items-center justify-center gap-2 py-12 text-xs text-muted-foreground">
-              <Spinner className="size-4" />
-              <span>Loading pinned messages...</span>
-            </div>
-          ) : pinnedQuery.isError ? (
-            <Alert variant="destructive">
-              <AlertCircleIcon className="size-4" />
-              <AlertTitle>Unable to load pinned messages</AlertTitle>
-              <AlertDescription className="mt-2 flex flex-col gap-2">
-                <span>Please try again.</span>
-                <div>
-                  <Button
-                    size="xs"
-                    variant="outline"
-                    onClick={() => void pinnedQuery.refetch()}
-                  >
-                    <RefreshCwIcon className="size-3.5" />
-                    Retry
-                  </Button>
-                </div>
-              </AlertDescription>
-            </Alert>
-          ) : pinned.length === 0 ? (
-            <Empty>
-              <EmptyHeader>
-                <EmptyMedia variant="icon">
-                  <PinIcon />
-                </EmptyMedia>
-                <EmptyTitle>No pinned messages</EmptyTitle>
-                <EmptyDescription>
-                  Pin key announcements or references from any message menu.
-                </EmptyDescription>
-              </EmptyHeader>
-            </Empty>
-          ) : (
-            pinned.map((msg) => (
-              <PinnedMessageCard
-                key={msg.id}
-                msg={msg}
-                author={getUserSummary(msg.authorUserId)}
-                isPending={unpinMut.isPending}
-                isRowUnpinning={unpinningId === msg.id}
-                onJump={() => {
-                  onOpenChange(false)
-                  onJumpToMessage(msg.id)
-                }}
-                onUnpin={() => {
-                  setUnpinningId(msg.id)
-                  unpinMut.mutate(
-                    { path: { id: msg.id } },
-                    { onSettled: () => setUnpinningId(null) }
-                  )
-                }}
-              />
-            ))
-          )}
-        </div>
+        <div className="flex flex-col gap-2.5 p-4">{body}</div>
       </ScrollArea>
     </ChatResponsivePanel>
   )

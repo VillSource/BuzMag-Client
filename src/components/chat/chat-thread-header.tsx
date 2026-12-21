@@ -24,18 +24,19 @@ function HeaderConversationAvatar({
 }: {
   conversation: ResolvedChatConversation
 }) {
+  let avatarContent: React.ReactNode = <HashIcon className="size-4" />
+  if (conversation.kind === "direct") {
+    avatarContent = conversation.initials
+  } else if (conversation.isPrivate) {
+    avatarContent = <LockIcon className="size-3.5" />
+  }
+
   return (
     <ChatPresenceAvatar
       initials={conversation.initials}
       online={conversation.online}
     >
-      {conversation.kind === "direct" ? (
-        conversation.initials
-      ) : conversation.isPrivate ? (
-        <LockIcon className="size-3.5" />
-      ) : (
-        <HashIcon className="size-4" />
-      )}
+      {avatarContent}
     </ChatPresenceAvatar>
   )
 }

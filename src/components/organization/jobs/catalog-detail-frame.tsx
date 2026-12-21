@@ -42,6 +42,37 @@ export function CatalogDetailFrame({
   onDelete,
   rows,
 }: CatalogDetailFrameProps) {
+  let body: React.ReactNode
+  if (isLoading) {
+    body = (
+      <div className="flex flex-col gap-3 p-6">
+        <Skeleton className="h-24 w-full" />
+      </div>
+    )
+  } else if (isError) {
+    body = (
+      <OrgErrorState
+        title="Could not load record"
+        description="Verify your connection or permissions and try again."
+        onRetry={onRetry}
+      />
+    )
+  } else {
+    body = (
+      <div className="max-w-2xl p-4 md:p-6">
+        <div className="divide-y rounded-lg border px-4">
+          {rows.map((row) => (
+            <OrgDetailRow
+              key={row.label}
+              label={row.label}
+              value={row.value}
+            />
+          ))}
+        </div>
+      </div>
+    )
+  }
+
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col overflow-hidden">
       <OrgDetailPageHeader
@@ -90,31 +121,7 @@ export function CatalogDetailFrame({
           ) : undefined
         }
       />
-      <ScrollArea className="min-h-0 flex-1">
-        {isLoading ? (
-          <div className="flex flex-col gap-3 p-6">
-            <Skeleton className="h-24 w-full" />
-          </div>
-        ) : isError ? (
-          <OrgErrorState
-            title="Could not load record"
-            description="Verify your connection or permissions and try again."
-            onRetry={onRetry}
-          />
-        ) : (
-          <div className="max-w-2xl p-4 md:p-6">
-            <div className="divide-y rounded-lg border px-4">
-              {rows.map((row) => (
-                <OrgDetailRow
-                  key={row.label}
-                  label={row.label}
-                  value={row.value}
-                />
-              ))}
-            </div>
-          </div>
-        )}
-      </ScrollArea>
+      <ScrollArea className="min-h-0 flex-1">{body}</ScrollArea>
     </div>
   )
 }

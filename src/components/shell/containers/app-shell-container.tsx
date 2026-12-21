@@ -7,7 +7,6 @@ import { DesktopSecondaryNav } from "@/components/shell/desktop-secondary-nav"
 import { MobileBottomDock } from "@/components/shell/mobile-bottom-dock"
 import { MobileSectionTabs } from "@/components/shell/mobile-section-tabs"
 import { PageTransition } from "@/components/shell/page-transition"
-import { RouteLoadingBar } from "@/components/shell/route-loading-bar"
 import { TopActionBar } from "@/components/shell/top-action-bar"
 import { type AppShellState, useAppShell } from "@/hooks/use-app-shell"
 
