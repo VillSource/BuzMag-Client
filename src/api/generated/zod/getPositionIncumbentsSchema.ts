@@ -4,19 +4,16 @@
 */
 
 import * as z from 'zod'
-import { positionIncumbentResponseSchema } from './positionIncumbentResponseSchema'
+import { positionIncumbentWorkerDtoSchema } from './positionIncumbentWorkerDtoSchema'
 import { problemDetailsSchema } from './problemDetailsSchema'
 
-/**
- * Unique reference ID of the position.
- */
-export const getPositionIncumbentsPathPositionRefIdSchema = z.string().describe('Unique reference ID of the position.')
+export const getPositionIncumbentsPathPositionRefIdSchema = z.string()
 
-export const getPositionIncumbentsQueryIncludeActingSchema = z.boolean().optional().default(false)
+export const getPositionIncumbentsQueryIncludeActingSchema = z.boolean().optional()
 
 export const getPositionIncumbentsQueryAsOfUtcSchema = z.iso.datetime({ offset: true }).optional()
 
-export const getPositionIncumbentsStatus200Schema = z.array(positionIncumbentResponseSchema)
+export const getPositionIncumbentsStatus200Schema = z.array(positionIncumbentWorkerDtoSchema)
 
 export const getPositionIncumbentsStatus401Schema = problemDetailsSchema
 

@@ -2,7 +2,7 @@
   "lockfileVersion": 1,
   "inputs": {
     "src/api/generated": {
-      "hash": "4890978841868ad7e102d1c25fba691db546d25542d542a24e97b74115913825",
+      "hash": "0b14125e82c9daf450ca8a8a511872337682a6baf9d6884518bb64e93c594c5b",
       "sources": [
         "openapi/v1.json"
       ]
@@ -433,46 +433,6 @@
       "source": "268025d09822d5c4d6f7e17571b2b7168cfab9d6f89e3d564d842d41ad7db599",
       "output": "28672f305cd702027bbf6a196792e83b7c7908a8ba4770e88f5ce8f3914de3c7"
     },
-    "src/api/generated/clients/contracts/activateContract.ts": {
-      "source": "53494d1c82b8d10d428622e0b6d89a3a7af68f572f5dc1f5bfa7b594398b1951",
-      "output": "804cf6776b49107618954a6b32a18b053fe849fa73949dcf647712c1ac806c50"
-    },
-    "src/api/generated/clients/contracts/createContract.ts": {
-      "source": "d0b3a4c557a2cb15c72db41c977b674c0f763705d287b693b18d71d8174fd199",
-      "output": "d9f4556e9edd57f927f86d3f339254c6b9717808046a9dbb26a7a68194982645"
-    },
-    "src/api/generated/clients/contracts/deleteContract.ts": {
-      "source": "78db238b98b3372b3c8526669b7eecb573b7ac4f020f2bc8efb5ef03b20c8838",
-      "output": "c7e7a6f48c9690ed3bdd9048749dc078577184043899dc0608ef6cb5b9729dfd"
-    },
-    "src/api/generated/clients/contracts/getContract.ts": {
-      "source": "f73cfd27ef5e1e64fb6bd0d464d7cd130fda67d28cc2767ba818e51b402d03ba",
-      "output": "a297bb59b56e8b6182584494e60e852997a3a7cafb42cd6d214e21dd70126723"
-    },
-    "src/api/generated/clients/contracts/getEmployeeContracts.ts": {
-      "source": "0d11dcbcfb147314d6e5c940ceab6ffb59e10a2aa35ce569a90dcf7e00610fca",
-      "output": "8c842196cb3738dca44691fe6f993394d1a2efedaf4f2c051cb022dec4c06d0c"
-    },
-    "src/api/generated/clients/contracts/getEmploymentContracts.ts": {
-      "source": "825e7020d57b57f5d1fda09f316618a65136fce1bc9b745fa31cf90298c0f16c",
-      "output": "a9c978c9e9f82431453b84d75a96d7282b91c210e775e2fd37873edda2e50b9c"
-    },
-    "src/api/generated/clients/contracts/renewContract.ts": {
-      "source": "0a16afaddec9504d3d53144b549c1b13fc334921c27751648b517154083323fa",
-      "output": "448d03f6f2d64fa46390618b0eb34fc612a8eeb42df340508927702d1780af06"
-    },
-    "src/api/generated/clients/contracts/searchContracts.ts": {
-      "source": "84db548fdb1a398ef66e3770d14146763dbb0cca4cd2018e753c719dc0e3db30",
-      "output": "5701284fb88139459c530e4610db56f313607ff7f93796e505cd16a4873dd2c6"
-    },
-    "src/api/generated/clients/contracts/terminateContract.ts": {
-      "source": "ad920f9afac1ee0b65fd499f4ee57f7c19d7537c15c7ba7b92f5a569e3a7d7bd",
-      "output": "05602b62804f71f91a6f7fe97278fe12ddfbac8938d8575ebb280f9278f98935"
-    },
-    "src/api/generated/clients/contracts/updateContract.ts": {
-      "source": "0de0be900711af212c9b28a525bb12d866adeb6a08df5860123700850af7d0a7",
-      "output": "b18bb4588013f9b163d5031923af9773dfbfb55b8f693002dcb8405404baeb63"
-    },
     "src/api/generated/clients/elsa/elsaDashboardApiEndpointsDashboardNeedsAttentionEndpoint.ts": {
       "source": "b71b0a07e2a2a0f8289c5d7056482ecc1713f58142dbb067b89a9f0674992b52",
       "output": "de94209f8a4716cbc234003011398017deb3b6f5b5c0abcc3a31a8e4157bbdb4"
@@ -900,102 +860,6 @@
     "src/api/generated/clients/elsa/putElsaWorkflowsApiEndpointsWorkflowDefinitionsImportImport2.ts": {
       "source": "848bc60ce6148a66a8a8aedc73cb622945c94ae63bf4bc89feb9188039ffe47c",
       "output": "853c0345aa43f2d9f22a308b4f8e09edf84b2d6ca578e8b9876e1f155763fa23"
-    },
-    "src/api/generated/clients/employees/activateEmployee.ts": {
-      "source": "16466f36b47ee95195de5a0f5c5811247495338a5d685bf5d4ad6b0fcc88b0e4",
-      "output": "cebc79ad3e294b7b958b1f4b8a4601178bf988575ee354cc395eb8851b2f1535"
-    },
-    "src/api/generated/clients/employees/bindEmployeeUser.ts": {
-      "source": "cf018548e1acbf3d72156d8f9b013e8cabc8541c5caa532dcb2553558e17bf27",
-      "output": "121f8c69209b470dd1d55fbdcfc661e56e483c50c326ea446e2c7c2c556e142b"
-    },
-    "src/api/generated/clients/employees/createEmployeeProfile.ts": {
-      "source": "48a9fbd42474964efa0277ec163b15bb31d83bf750d9ed4fa39ca47138d76047",
-      "output": "a285de2c047cf7ca83371797a03e6c66ca53d9724cc1801dba908c9230630012"
-    },
-    "src/api/generated/clients/employees/deactivateEmployee.ts": {
-      "source": "b4dccb02853f42e50d2442926c2c539bc3cbbe3d98de9b0ff48d4739aea0682e",
-      "output": "160f262a2289e22fd51432331e897bb6af20c8fb59cb8ed59e209356c6ebbbc0"
-    },
-    "src/api/generated/clients/employees/deleteEmployee.ts": {
-      "source": "c2a3fc03179cc77c6322221022c0e69b5a94dcf47cc767a11bc2421b3ca662e2",
-      "output": "71a2d26106e719add9f3eb3177402f18942345011bd9b62286dac602aee91f92"
-    },
-    "src/api/generated/clients/employees/getEmployee.ts": {
-      "source": "a45e95f23983826b282a5dc19af1330809e570277a9e8485bc8372e4b176eed1",
-      "output": "62ba23ceae4a03ef9d6c288f314219f80ad232b8d4693be7faf6047b3d2659c8"
-    },
-    "src/api/generated/clients/employees/getEmployeeByUserId.ts": {
-      "source": "1746470a5cf9a91cec50ed1a9d4cda4dcd2a3db3b37714ed7718aa5f448d0dd7",
-      "output": "1fc48cfb89ac239d0c9e211e9e9230cb9efeea5b06ab703a746b799cbda2b255"
-    },
-    "src/api/generated/clients/employees/getEmployeeLookups.ts": {
-      "source": "4927bb47485503e4fd52911f249f92e2d1e3ead006a3cc0d7b1271e46774a720",
-      "output": "94e9fa6dd51a9993fa619921be62bccf0dea61fbc767ba6507121b4215c496c4"
-    },
-    "src/api/generated/clients/employees/getMyEmployeeProfile.ts": {
-      "source": "a895faa5b377bbdfac6724341a3556365ee5c3dc7dc58f8f55ea1f4e7104ae16",
-      "output": "25c7e81627e042d94b0d68ebc4590727db62955788ff9dbc2dbd645908cdef69"
-    },
-    "src/api/generated/clients/employees/searchEmployees.ts": {
-      "source": "fccdcc5c258541c72aeac8a93276ba792a655e9bdcb2e95f15ba2c5bb0623c94",
-      "output": "f5a777e826f2e841fcc34b9698563c0c8bd65a3f7c3b5d61e2cc840c1035f738"
-    },
-    "src/api/generated/clients/employees/terminateEmployee.ts": {
-      "source": "9590f5f2b4739a48d13bb08da7e515a7c40ad34388e8f1b8591bf948f8a376b3",
-      "output": "9782ea1b7f24d7332357985c70bcd4623629b4ed7c8a0e1f2922d3c2a14e4500"
-    },
-    "src/api/generated/clients/employees/unbindEmployeeUser.ts": {
-      "source": "97adf703297bcc897eed1272d48482b608dad565867e632dde132f3e612bc07c",
-      "output": "9ea560df981d467f939a7c4603943ca9017a2f0682dfa5820d1821488678f3fc"
-    },
-    "src/api/generated/clients/employees/updateEmployee.ts": {
-      "source": "c97f552b925eacc95836438a8651718ad49f5bf155a559215a50a76677b76c1c",
-      "output": "c1343c095f37d8e75aa2fe72f412a6e6e3b6e44e6a59621c2bc80450189bbfae"
-    },
-    "src/api/generated/clients/employees/updateEmployeeStatus.ts": {
-      "source": "4e2cfc025dedc0008c0c3850d95cfbf2a7022b16cb181c4aca6d93724b181c3f",
-      "output": "78c2c33d2ec03ce9869ec83db0b277d53a9f845e5fb2459a7339b55fe0f54408"
-    },
-    "src/api/generated/clients/employments/assignEmployment.ts": {
-      "source": "0a0f9237658d574a0e99f0bcd27fda2594270fb7192f59376bbc678d4c1317a6",
-      "output": "9d9490c15be5730f7c1cf3c8272390b3bd6cb82ab5784d0778bbb6a663a4fe95"
-    },
-    "src/api/generated/clients/employments/deleteEmployment.ts": {
-      "source": "d0354e7af86798e043d52f1057f571dbabd6d199ad7f186397c0f4a3f61bfa8a",
-      "output": "2a38459e8c03a582302c9cc9cc75268aa0cdb5579b75c2b1e2e7579e00ac49b3"
-    },
-    "src/api/generated/clients/employments/endEmployment.ts": {
-      "source": "8d3ca23cff1e4a5556125ae7a28716540c77fe7a27d0f5387f1f826041d47f87",
-      "output": "09c18e4f9f8cc436037709ceda20d570313500cb15811f3595d2308135ff37ce"
-    },
-    "src/api/generated/clients/employments/getEmployeeEmployments.ts": {
-      "source": "94e850cf9937e7a64757564381f40fd4280df6eea1b5778875dbaab8bbed6fd6",
-      "output": "dd4092f264050553289700917417c4a74d82eaf85994310d619301827b253a43"
-    },
-    "src/api/generated/clients/employments/getEmployment.ts": {
-      "source": "07463a3970f6d7c235041e34bf8d0bf8f470ef69753c273efe588d62eecacb71",
-      "output": "d2f42d36e25481bc76045e7539ec396625353938927100cb7bc6cbc04100c454"
-    },
-    "src/api/generated/clients/employments/getPositionIncumbents.ts": {
-      "source": "4a8127b653d77e7c7d430f48724060d5f889eb8a2b6873d32f061157012df1eb",
-      "output": "afd01323470b1b017191bd10e5102404ee9f5b00f71a6101fefb057de7685ab4"
-    },
-    "src/api/generated/clients/employments/mapEmploymentContract.ts": {
-      "source": "939fa70b3951c67464f99112e7a131822c9590c7583597a974d4582d2b858552",
-      "output": "3c6a9089077dbd8c39ad02bc4623432fb8a7b2e7d43a0d1d70f4305e79cef004"
-    },
-    "src/api/generated/clients/employments/searchEmployments.ts": {
-      "source": "410bc85bab662d49e5938ed32b0c60c0cfe178eaee608735735743578dfe928c",
-      "output": "6fbe8dc8ad2f8cc5adb9a3acd1d2a7d4168dfb9aaf25e8c65cde83e445c71c7a"
-    },
-    "src/api/generated/clients/employments/setPrimaryEmployment.ts": {
-      "source": "b8a5d96f781751f8f7fc80731b55ea6d9f3506fe6657260d232cdb8aa2b4b222",
-      "output": "f65cfb709220c6f8a93ab7c1236dccc830e2c8774f39bc221400e4188f92f5b6"
-    },
-    "src/api/generated/clients/employments/updateEmployment.ts": {
-      "source": "d5c3cef249136620f193920f7e98915a045be5fb58c2cb10134412dcd13f9b86",
-      "output": "64af67e39c69a7027dc5d08e20ab0cf68c554a56c16789c5c942fff20c54a6a1"
     },
     "src/api/generated/clients/files/changeFileVisibility.ts": {
       "source": "ad6e8ab184c80e7cf42f5ec9a711478e9ec0bd68f888dc7e8bf287fad20721e9",
@@ -1681,6 +1545,242 @@
       "source": "b1354e96d02c7929466896578540962f95ce4d1b983bea2aa2f373341ef93977",
       "output": "ab0a75f111b2b285cb9f80a807403a28dcf233fbe35bf9f56fd31aba1f306aff"
     },
+    "src/api/generated/clients/people/activatePerson.ts": {
+      "source": "563980293ce69028bfa14b624b6ae37eeffd728ed0f05b6ceec3156519d72ac8",
+      "output": "168c9644b8bce6616c71b0c8b943177dfff963471efa54518f3be8e636ba2b5a"
+    },
+    "src/api/generated/clients/people/assignWorkerPosition.ts": {
+      "source": "636e67aabcc345ac4044d02169702e5351c7dcf309f6737da4a5cfdd444fc54b",
+      "output": "6f7326543813cdca90538b6edfa3a4cf8bfaade381c66486f43b7c2cd85ea7c0"
+    },
+    "src/api/generated/clients/people/bindPersonUser.ts": {
+      "source": "9036d65af391f847029c22dc698f30c2fd446ba3148573d5c3a3b1671eaebabb",
+      "output": "c48884d204b8683115f62aa97a5d47c0e982df9f72328113f1f9efa1fff67734"
+    },
+    "src/api/generated/clients/people/cancelPreHire.ts": {
+      "source": "c995d40c72ada0f69858ae0eccc8ab9a8da80517b4b78ad9341b08ee9062dd4a",
+      "output": "405e87d6bed64e3b6408130ebef699dd50bf870f0a1eb76c3d29cd6719abf207"
+    },
+    "src/api/generated/clients/people/cancelScheduledWorkforceTransaction.ts": {
+      "source": "e2c1f696b723b381d075dc87ddc3683c128b8dd021adc51072597ac4e98ff1d9",
+      "output": "6862e2475ea17681c60a3421ce306ce7615eee83ce0b280a991e3849026d7c56"
+    },
+    "src/api/generated/clients/people/changePersonLegalName.ts": {
+      "source": "5b08ca59627bb6449756332fbbfebe335cb793c7c760fecab0f93c4dc98d420e",
+      "output": "51b3469022b413832d25adb6ebe74596e7e97e37b8e5a8e76efe6f102bfc594e"
+    },
+    "src/api/generated/clients/people/confirmWorkerProbation.ts": {
+      "source": "8c663fe7e38fd58a88f452ee7cdc14ba2867e8a2e5b417a7cedc236403e26b6f",
+      "output": "1690eddead806f0ef7b76f07385733d5f70685377658904b7000f56db7feb61b"
+    },
+    "src/api/generated/clients/people/createPerson.ts": {
+      "source": "55d89e79636b8a535e202cdef9b4b0d7520993119c7290f56e4214368d5ab257",
+      "output": "8b76ff62ea40f491c83b6e234ed616979f0fb0f26397127817662f0bb78f6185"
+    },
+    "src/api/generated/clients/people/deactivatePerson.ts": {
+      "source": "af056ef6cc7716697aebdb3b5f7921497902058ad2f4f4d0da029636b70d1ccb",
+      "output": "1423e85b17a6b7a260d46e098b0c0886e4b23691e300de55dced1a5a820f0d10"
+    },
+    "src/api/generated/clients/people/deletePerson.ts": {
+      "source": "5838f3987ef7a0304ea07d3fb8ac236d55b826e825f453dc01790ea35c4f0e2c",
+      "output": "3174481b4249d614e9184ddfb3f9e72b82cc95fecfef195663014cc8a7588e72"
+    },
+    "src/api/generated/clients/people/endPositionAssignment.ts": {
+      "source": "ab487aa4ff157069b96cf7b47050b954a01a44a8e0ffd3a220fea6cb0322294b",
+      "output": "c6cc0b7cde3f2d7bce4152a008124aac07ae401e76735cfd762606825548dc3d"
+    },
+    "src/api/generated/clients/people/endWorkerCostAllocationSchedule.ts": {
+      "source": "44ed8dc568548e25a8106a86b6efe96bc149fdac81384007a96f1b1f894559bf",
+      "output": "f9659a832c8a5caf3394c5e5820ac3ae4750ada279ee401079d82dc942b5d38f"
+    },
+    "src/api/generated/clients/people/extendWorkerProbation.ts": {
+      "source": "8701d4395a3eaa7ce2ae660908ec611f5b9689f876473987119b2dd3b4b69246",
+      "output": "66b985eeb6cdb6f708c234d44f060e6bcc6aadc30001b51a044d4e482912b4f4"
+    },
+    "src/api/generated/clients/people/getPeopleEngagementCategoryEnumOptions.ts": {
+      "source": "526751250405dbb370295ec21d8e7594d1be86e64feb33308e362142958c96cd",
+      "output": "d5f93763523ea4e0d120c83fd4c3dad8bffc7d406760c7254c729d37b13e9524"
+    },
+    "src/api/generated/clients/people/getPeopleGenderEnumOptions.ts": {
+      "source": "d2c8e49190e906e3883b864a37fc289250504067ecf5047d54ddf881458ae780",
+      "output": "baf6426e5425666a9c4409635c401b74e48e29b4a74da7edf1d0fce81eb285cd"
+    },
+    "src/api/generated/clients/people/getPeopleIdentificationTypeEnumOptions.ts": {
+      "source": "fad1c9096baf91ae966183a4591958330ee0e6129433d2c496364ec55713333b",
+      "output": "52b066cbc9c7feebf1bda31d8ccbe7f24e7045c202746dbc549c46b00c5a32a1"
+    },
+    "src/api/generated/clients/people/getPeoplePersonLookupOptions.ts": {
+      "source": "638afbdca3fffc389c5ca59309184c65de66241de37b2039c46eca1072481c68",
+      "output": "de5111ec4d9de36f169fc5e8abe7b4fddeabf3b9fb6986621f139396e56752dc"
+    },
+    "src/api/generated/clients/people/getPeoplePositionAssignmentTypeEnumOptions.ts": {
+      "source": "1e28c430bc28b09803518e8b47f2ad27a2f5c53210a14f03e231e33a6de4d901",
+      "output": "b5ab9458f5f650d7e5ae943b520de7789edc2cbf6b73fe7f9b42363e387e2b78"
+    },
+    "src/api/generated/clients/people/getPeopleTerminationCategoryEnumOptions.ts": {
+      "source": "3f487905b2c14a9d6fd518d2082f8bcfa88c8e53412875ccd0ac0974de45f438",
+      "output": "6743b9cb8f878649bf8081bd8eba754a83123fe525ebb5bbcd59eb5dc05b5ef4"
+    },
+    "src/api/generated/clients/people/getPeopleWorkRelationshipStatusEnumOptions.ts": {
+      "source": "3e7eb5ad8c65a3f4fc69776356e8e239e4fd3777ac5da52a6f5414ce7d36997c",
+      "output": "e754c1872252b7f27d433a53add71773f9dd4102322cc3f298437bbaac5a5621"
+    },
+    "src/api/generated/clients/people/getPeopleWorkerLookupOptions.ts": {
+      "source": "39512f1cd2c28654c89280524b413b65ecb1b7b1716c160f745ce832dbc6bd5e",
+      "output": "2d7d8dfd70b36d008efb5e6a453a7070560f8115fb74b824cd8f47855a08a624"
+    },
+    "src/api/generated/clients/people/getPeopleWorkerTypeEnumOptions.ts": {
+      "source": "d5d9a6a5e88e0ad182ee170f45574b06b0e4e93b645b6021687d63dfc05f0b57",
+      "output": "1a31a32d60a536d50d29731ca6cee1bad0d4c03aa582ed1c4080d03f58d0ccfc"
+    },
+    "src/api/generated/clients/people/getPeopleWorkforceActionTypeEnumOptions.ts": {
+      "source": "c9ae1da1f94129563302e0e314778e3b9f59f0776f356ff8c752b33b223e055c",
+      "output": "4a5e86740dab3ddd80c9e35408ecfbb0f2576976fb69d25206c0daec0208f58a"
+    },
+    "src/api/generated/clients/people/getPersonByRefId.ts": {
+      "source": "82138d7bed3d36a156bf0e491c814a5a967b3c5c4e49d8793cde4af9aa323cf2",
+      "output": "68b2c4db0f330cc189a2ab664cd5768bb4daebfd7dd38a781cb5008c8273c9b5"
+    },
+    "src/api/generated/clients/people/getPersonByUserId.ts": {
+      "source": "8c18b76f0af2b30c1f72e0bc7e3cf92b77886138a8c642ba5d26453c0cce0a93",
+      "output": "78d4a8f3d37ea91e5fa8ac575257c7d6530ba1e9a00a1e68bc312cb18758e4a7"
+    },
+    "src/api/generated/clients/people/getPersonDirectReports.ts": {
+      "source": "4cae4ccdde2a79848af34862f68a76cfb030e9aef1090c352222bee3229da7a8",
+      "output": "093e122a3c1781f0d7b64d3c789d96e6c6deb9671fb8e311f0655049556d331a"
+    },
+    "src/api/generated/clients/people/getPersonNameHistory.ts": {
+      "source": "f887a8cc1aab42c49125a361ea67a162c9c362d19c365dbbdce28d238175c413",
+      "output": "2864d6824ee258efae119b206fcea338df343240c6d3da5bce3be850689e92e6"
+    },
+    "src/api/generated/clients/people/getPersonTransactionTimeline.ts": {
+      "source": "0319613743ba42238ebcc37de913f7ce83266d27e1420575ab46258051c2d4fc",
+      "output": "a60de5b3734fcf0a834b9d6968c195622aeb6a35d6a25ff7b70efe28299721f4"
+    },
+    "src/api/generated/clients/people/getPersonWithSensitiveProfile.ts": {
+      "source": "0772a4aeb04c2ba414c2377bc3fc6d884502a4f9a806c8fc1718a6321c1e052e",
+      "output": "f2c7b214a9093a54b7e1ab4c48ee02b823c95166dd3c03330bdadfef590442ba"
+    },
+    "src/api/generated/clients/people/getPositionIncumbents.ts": {
+      "source": "702164ab76273b5f102c914463ed25a8dfd21ae993b31815a497653d14ec8c8d",
+      "output": "11f1bdb27ce303a0b505621deabfd1c4506b0a860656991a3264c86b38a58b31"
+    },
+    "src/api/generated/clients/people/getWorkRelationshipByRefId.ts": {
+      "source": "ec6d305938ed5a33e7440fcf16b6eb2ac518d10661604ce17cb7b18a60be920d",
+      "output": "036bd763c9345e8cb1c14e9dc3ac6091c0ff13e09b7181591f1ab958855b2e55"
+    },
+    "src/api/generated/clients/people/getWorkRelationshipsByPerson.ts": {
+      "source": "d385ecf5bdad036c0fb5a7be3effaae89e5f21c3ed49d2408e4a3f7d16d06a3a",
+      "output": "caba3755d2b3a1b91c85e7ca544f2690728850748fbf2fb34029290bb0cda8b1"
+    },
+    "src/api/generated/clients/people/getWorkerCostAllocationHistory.ts": {
+      "source": "39c11b6e1969d39a8849adbe366205e0eab29e9809c7b4d7815e1cc450bc284d",
+      "output": "d1332e2eeadb651f1d2b9c779992dbfca94c0d58072ed976c3606c96901a9a11"
+    },
+    "src/api/generated/clients/people/getWorkerPositionAssignments.ts": {
+      "source": "2611623b29050b4c389dcd4ae507e240e79d88ceb50c0748163634244735ce81",
+      "output": "8780e51103ef0386274cbec78ff4a4828469196bd4880ed9a2ab473ded93486d"
+    },
+    "src/api/generated/clients/people/getWorkforceTransactionByRefId.ts": {
+      "source": "931e824aa17f208668f96a0edcfc6055220a925a2ac905ce5278157c8b48be87",
+      "output": "6d310f41bfbf3912286e619643ecb243406ccaecbd5fd80fbd28387b92dc67a8"
+    },
+    "src/api/generated/clients/people/hireWorker.ts": {
+      "source": "a2bbd68c796df5349a3ca9ca85ab6b6eb0310d634518a3a614de6b89859e75e5",
+      "output": "7c83ef722fdaf12456f9af167d979dacda220b76840a501b87dd2dcd823e3fdd"
+    },
+    "src/api/generated/clients/people/rehireWorker.ts": {
+      "source": "fad27df77fcb1588e7ffaeb82b35106e7b3a5a6102ee946324b7fecad6d5de5b",
+      "output": "810204295f9ca29ea8c8de62b5e88886c39ebaccfac6a4fa85cfad3fef7ccb74"
+    },
+    "src/api/generated/clients/people/reinstateWorker.ts": {
+      "source": "634d331b15d225593a8df4a180903aff0fd19ae93a5ffad13f6a91bf5831e581",
+      "output": "b75b1fc16741a84850bc0bcaa756aac98148feab744b5c72beac2c2dd69d9252"
+    },
+    "src/api/generated/clients/people/removePersonEmergencyContact.ts": {
+      "source": "ca3878c48b47e9d2406eb83d3ed3e76d9353e6c968451f569161614a86b7db6c",
+      "output": "f4d0a2bdd253a196878850ba92e694deb150868f714277e169371ee6812fe072"
+    },
+    "src/api/generated/clients/people/removePersonIdentification.ts": {
+      "source": "786ddd82036a7503922559f4b549d98a4ab9d77919495c94d818309ac81d51cf",
+      "output": "464e087d56cb148755ce7252e9b8111fb83316b5ad29ca15b32c38a07dce3dab"
+    },
+    "src/api/generated/clients/people/resolveEffectiveWorkerCosting.ts": {
+      "source": "5296b5b5191e94f9570190435b0ce644f12c2ca26142b6a7ed2e0a133f294b72",
+      "output": "68e4c78c2516448cefd64b8f75eafc59de62267f245da094f29d17392bcae821"
+    },
+    "src/api/generated/clients/people/resolvePersonApprovalChain.ts": {
+      "source": "9f3b5dd8e11007e7fe0e8b03411b22594223619df65a7e42abef6490d758f064",
+      "output": "eacb3e857f441a324e71881decc6887e599a986dc61445de45c4c9bd93079268"
+    },
+    "src/api/generated/clients/people/resolvePersonEffectiveManager.ts": {
+      "source": "f3b4ed66d40411e16d3653bea108ab29ecdcd8150c361c8025b785c6288abc0c",
+      "output": "e39edfdb4bbeed54bf34727af82f47558d52aa25eaae25208452d247eec4bf62"
+    },
+    "src/api/generated/clients/people/returnWorkerFromLeave.ts": {
+      "source": "36c756677891a567cb9d4448c11e12e5cb91591191d588278b949946c4d7d894",
+      "output": "b8b4f8367778e86b71ac8c8a97f083cff5594b00f652d26df2aa34c8c40c5d53"
+    },
+    "src/api/generated/clients/people/scheduleWorkerCostAllocation.ts": {
+      "source": "e3b1204c1f063efadce2e0f27b30eaa9c11a60e6cae3702e8d63346ddae231dc",
+      "output": "db0f0a92771396ae6803719cd57b7d4fb389c530ded246b1395d2d1d7ec1386e"
+    },
+    "src/api/generated/clients/people/searchPersons.ts": {
+      "source": "6e282fcf143de3b86b1b6663110f7e4b068c430ea39d43eb2f82b6ae4db9429c",
+      "output": "d5873c37a9eb43ed797f7545a983f16e27fe2f177679bd93a6a88816ac690e8f"
+    },
+    "src/api/generated/clients/people/searchWorkRelationships.ts": {
+      "source": "b4a94083272d7add714ada511407bcb9bc3711cd9a7878783486879b32753a2d",
+      "output": "dc9e503ef35516c9c806525c6acd24807298595c6ecc5b4a6e604ea495128488"
+    },
+    "src/api/generated/clients/people/searchWorkforceTransactions.ts": {
+      "source": "a613feec9b44abcd4b6c8fa3da4aecc844b6be02f0b4ee7fbe1d10406a637a02",
+      "output": "bfe826dd811909260e4ecbd04f3d1ad623d06c742b27031c91f9b3c2f0358cda"
+    },
+    "src/api/generated/clients/people/startWorkerLeaveOfAbsence.ts": {
+      "source": "98b8fdb9384e456bde39dc42d8b2a0fbef634e2c028529dcac69ba0477bbcc5e",
+      "output": "feb6a900bb5b8b83860e17d6a52b9d73823990a04f3a0c527fc977c7e37ccc39"
+    },
+    "src/api/generated/clients/people/suspendWorker.ts": {
+      "source": "333ca5bd4c253a00e8852db91a3cab9b7fa5bdb39a678d782012a20ae44cec08",
+      "output": "d112edf322f2fadf0dec897ea389b3eb574a45aef3b304cc1fbc97f0d21004cb"
+    },
+    "src/api/generated/clients/people/terminateWorker.ts": {
+      "source": "a104f16d1e6cc922a388020f859b3bd8ada97fffd77ff04f3ee9329d58da3589",
+      "output": "efc7d3cf8832a7d41f48315dc6ed11e47e95992c28eba60030cdc42ff835e81c"
+    },
+    "src/api/generated/clients/people/transferWorkerPrimaryPosition.ts": {
+      "source": "0cdf10ae984cd56998c07b51d40d583e7939fd854d0395da1a377d1172748691",
+      "output": "65fe048d85a35034f394bb1ceec54294b99008121c5b7e17697e4335148a8c1c"
+    },
+    "src/api/generated/clients/people/unbindPersonUser.ts": {
+      "source": "fe46361767818ab401a82ce6671b81239cc63e80ce73d43203789c80969f492b",
+      "output": "ae78fdf673eea8d6e278307be0287e544489710f9ae216e2ef33aa40c299c732"
+    },
+    "src/api/generated/clients/people/updatePersonContactProfile.ts": {
+      "source": "2bb6701049ceb3c8bebe069d4002e9b5a8289d266ad838c65783459577a18bd0",
+      "output": "1755be6c33c81ca142df624bd7aebef02dab39f9519b5747e5c61229feba3afb"
+    },
+    "src/api/generated/clients/people/updatePersonSensitiveProfile.ts": {
+      "source": "86d78286b430c977fe99608d736457846e782628a7d0887fd44dd1f03a560446",
+      "output": "409020de1ace11c8b7f1657874505c844a2888945375c82022fe9f675c663326"
+    },
+    "src/api/generated/clients/people/updatePositionAssignment.ts": {
+      "source": "e1a6ef5b5a41782c760781415b51964ac00cf6b64d6ef0f594c552fd1b9172c7",
+      "output": "019b747f95cda271a00a20e93759c7d58884d4726d452fa73591e213918259b4"
+    },
+    "src/api/generated/clients/people/updateWorkRelationshipTerms.ts": {
+      "source": "be1deb439ac287628d5147b44cefd52e9e49a3b0eb3168989f8892ea4340fe84",
+      "output": "df9ad247ae92c46b9d28d5d27c448b462ce108efd68ab4cf9707a64df56baded"
+    },
+    "src/api/generated/clients/people/upsertPersonEmergencyContact.ts": {
+      "source": "dff6fc36dd356eafdc24c3aa5be0a6302aa16d5e82cbf9a9ccdf9132878232d0",
+      "output": "03098da60138c41c8e2cf719f50c354e0e745172ff4a23bcf5b4f07929e0d755"
+    },
+    "src/api/generated/clients/people/upsertPersonIdentification.ts": {
+      "source": "c0633a238cc51939a07b38b11d8d43c658289e1fb5435e66f089b4ab17399e22",
+      "output": "76bddb6f78bb184a2fb2084931aea93d50addc29e9b602ed267bded38431b3c9"
+    },
     "src/api/generated/clients/playGround/get.ts": {
       "source": "44683dc570a9ebf1a77b2e6496520429a1d53f06d165f4f0f9b589c04f3f505a",
       "output": "517e2e8e18186bbdd7ee3648d67eddb04725c0e2dd560b7f0b1cc38de91a6244"
@@ -2197,46 +2297,6 @@
       "source": "77fb7fd5af1f2b9686a814f5010d069fae83e29aa23eab6b71e8bec837e5ffe4",
       "output": "7a49c1acb189c7989091b7800cc301c4749e9183e6dba330a6361d169619198d"
     },
-    "src/api/generated/hooks/contracts/useActivateContract.ts": {
-      "source": "014d6c5749330f512b1cdd5ee1bf8bbfb883aa46b85f22f2b08648d83a22ccb3",
-      "output": "0cc7e1f028b5ddb63951176b962a7ceb2eeb311eb29747a9c4d77be6bb2b9f1d"
-    },
-    "src/api/generated/hooks/contracts/useCreateContract.ts": {
-      "source": "b1e92d8d79e382c9d1ae937e2a8b67103cd958e18b49124916e28316be73a091",
-      "output": "ac5652f6404232333eff5cd89ea86950afc7155810cdfa2ff6b2b0961e17eef9"
-    },
-    "src/api/generated/hooks/contracts/useDeleteContract.ts": {
-      "source": "c28948c74441d2a458228c4e5cf1a3c8e9f4a2172ecd732bf2a65cb88827db6c",
-      "output": "3e8670ba751b5f5d353dece207ff8e7a55ba5116957fe93873495854c35188cc"
-    },
-    "src/api/generated/hooks/contracts/useGetContract.ts": {
-      "source": "ff7642be392e3c33f18cbb0b2f587364d7f90ffce01dd48368972f4e789b3ae2",
-      "output": "52bf3a7a63fb91f4f39eac42b0b56c21a8c64e05afad3811d73b1bae03486781"
-    },
-    "src/api/generated/hooks/contracts/useGetEmployeeContracts.ts": {
-      "source": "5e33dc9625b7673aa164673e0d1c7dc160d469612a33471662a907209bf26dae",
-      "output": "2553f0854a916ad9bfd8297a8a6ccc7cd1538214d07a289a31f141ee823022bc"
-    },
-    "src/api/generated/hooks/contracts/useGetEmploymentContracts.ts": {
-      "source": "f31b36cc189355e97ce061da05a8d4cddc04542d653c24d1c784d0be6395194a",
-      "output": "cdc9a2d30c89f351ddd7b5813f13892b200e678276733b8e9c2722d89e21eff5"
-    },
-    "src/api/generated/hooks/contracts/useRenewContract.ts": {
-      "source": "9aa86d9efc8e8afb9db46af4482770e14eea2315e2899480a39339cb876ae8c4",
-      "output": "e37b804207d995907a67ef9eb3d0e831ed1e2934fd48a9b4d9a87e80c98905a5"
-    },
-    "src/api/generated/hooks/contracts/useSearchContracts.ts": {
-      "source": "653efc210cc89e8976ad60a6bc40e78d6b7372cc18d3a758f2d47d57a5e1a82c",
-      "output": "d75e5c98579072e6c576314e3f08eeb8e9c01e1c78f33173fa670cb0a1d7c0da"
-    },
-    "src/api/generated/hooks/contracts/useTerminateContract.ts": {
-      "source": "4117d5d825fd0f3dd4c96f0b184adcbd2eb2a3eb2653c5e673086a2db23c2c36",
-      "output": "12269f5404bce1574e35cc2f738833776b2e25e7cf8acbdd39383181083e94e5"
-    },
-    "src/api/generated/hooks/contracts/useUpdateContract.ts": {
-      "source": "1c389742f04dc74751f086fb13c0451e234301fdda6aefb329f141eda6dcdd84",
-      "output": "c1bfbb3914a27d497f27fb15aa80581f30319f281c6ca590caa74e84a03cff8f"
-    },
     "src/api/generated/hooks/elsa/useElsaDashboardApiEndpointsDashboardNeedsAttentionEndpoint.ts": {
       "source": "5f51472f0e284e6015c1dc296da86c7ebf2caa8bd9fd9913a8192568183b6e23",
       "output": "c69fbae5c4afde1e9233df8507027e3dd945a3a4eb15a1ed89e06e386a7b5b28"
@@ -2664,102 +2724,6 @@
     "src/api/generated/hooks/elsa/usePutElsaWorkflowsApiEndpointsWorkflowDefinitionsImportImport2.ts": {
       "source": "ffe8da1f9b43b510f4fe272dc723d540c15a317f5514b83fdd0aa1d720a8668d",
       "output": "df960054794244fd3176712f3e3e51c83010887947f645d230d05dcb384bd213"
-    },
-    "src/api/generated/hooks/employees/useActivateEmployee.ts": {
-      "source": "31c73b266ab86a7c948c284ac26900b7ffaa2bcb34b32b5b17bc25493c6570d5",
-      "output": "af183195cbbc92a9d3b01cb73a88484ca79ea49bfe2c38136960d7d51b498ab1"
-    },
-    "src/api/generated/hooks/employees/useBindEmployeeUser.ts": {
-      "source": "a85a5e1d9789d250b09a076f36325d2f7f076b301a6ce37c17c88758541ea09c",
-      "output": "216f589a40ffb0057eeecbbfe78550af1fd4ece08300e2a74361bd308d57fcb9"
-    },
-    "src/api/generated/hooks/employees/useCreateEmployeeProfile.ts": {
-      "source": "953a1f66c19ac91e681ec3d51c08bd9b8428ffe388306b63f5357f3b5e2d6964",
-      "output": "ae6468e3d134970de69c1781ad605149bd02a0b516ecd0e262ac3ce4735137fd"
-    },
-    "src/api/generated/hooks/employees/useDeactivateEmployee.ts": {
-      "source": "fe921dcc42e0d789263a9d4fa41ea1ef8d43943bcb459b6010adc19476255375",
-      "output": "b0a1953688e29811282d8fa0fd8abfe5fa8238acc4fe12ba83ba9eb42cf27c4d"
-    },
-    "src/api/generated/hooks/employees/useDeleteEmployee.ts": {
-      "source": "a6a5bf7d826d55d4edc55486e0560007162e7289862f006ca3ba43f2b6ca474b",
-      "output": "e8e6ab82a1fd8d87a0bb197b40ca0df30255a9eb239cb3dd907facc2f037067a"
-    },
-    "src/api/generated/hooks/employees/useGetEmployee.ts": {
-      "source": "8649f7b0f5bb34ff93cb9d8c722a5c7bd41f0a6bc819a995546bfae505f854c6",
-      "output": "d02ba5f15358760d40882eb19e2a471a0ad7804235febd3dda5c076da3d0f8be"
-    },
-    "src/api/generated/hooks/employees/useGetEmployeeByUserId.ts": {
-      "source": "e8a454f75f4fb6c3f30ff9aeba832963c741e1f2da50e6dfbc1f8f6eb54e8885",
-      "output": "9bef4fe9a207061e444112625f1039555ace13884e29d9b40f53491bd1d234d8"
-    },
-    "src/api/generated/hooks/employees/useGetEmployeeLookups.ts": {
-      "source": "ef705f16b38dce0fe0903595999692b4ee92367f3fb4330c927e35a2f221721c",
-      "output": "d8182ce06a65461a16f9c3f21cf8c995b32855d1844d173c6365453bf907cd1e"
-    },
-    "src/api/generated/hooks/employees/useGetMyEmployeeProfile.ts": {
-      "source": "cc30395fe83f28d256376294ba3d48e02514a254f27a61da903405c39cdc7107",
-      "output": "d30aa1351bdb2dfda9f7bc34bed7d6a922792e96670c3196095e23af4517f814"
-    },
-    "src/api/generated/hooks/employees/useSearchEmployees.ts": {
-      "source": "ee8c7cb19939e75568e999a47e251271ad6d7bdc9daa5a4a74dfd4b8d39d6ecd",
-      "output": "c43e57cf8b16deb62f196ec23df9db2b65f7d81c3e4da911bd7d9bdeb58f4fbf"
-    },
-    "src/api/generated/hooks/employees/useTerminateEmployee.ts": {
-      "source": "e9f5096692ee3ee3c6863283ff32e236b8191aeef057cc801e1b1de725365fef",
-      "output": "ed8af40f73686fc705b246b9b8638a3f1024cf4a2a2a55419da3d1afac99eecd"
-    },
-    "src/api/generated/hooks/employees/useUnbindEmployeeUser.ts": {
-      "source": "6715c2454d18b9a6498e0beb2972136388dc0d8a4da2026b52eb1a749f04fe61",
-      "output": "b2e58fcdab361dd9ab9e25ef9acbb62f0ff5e3d7f3dc2c8f9d457ce89289c163"
-    },
-    "src/api/generated/hooks/employees/useUpdateEmployee.ts": {
-      "source": "4b9b24a8905fcb795b5da6e4011d70b0fb94abff45de9f5823729eed3e8324a1",
-      "output": "d2a05cd78b2130e1b1983c32dbd44be3c52dea9bf72c0c965314b241458fbd7c"
-    },
-    "src/api/generated/hooks/employees/useUpdateEmployeeStatus.ts": {
-      "source": "0c700019fd990c91379481e6fde4bb093b3c6572f872391491ab8739cfbb77d1",
-      "output": "69648090115ca9e7eb3356072ee18d15277c430f64deb530d1d8bcdd8405dd07"
-    },
-    "src/api/generated/hooks/employments/useAssignEmployment.ts": {
-      "source": "e88b8c876b979fa26b4376d9e0d7da63947322d2b95302c47efc1a0dd479ff84",
-      "output": "0370837bf5f0a635c83bfe5d5736e9d72bc9cbfc3b5e5f5f7f8ffcca1f2cf495"
-    },
-    "src/api/generated/hooks/employments/useDeleteEmployment.ts": {
-      "source": "6e2d1a5bbc0a4ba612bbe7863023f06645f000a176ebad682da308724de72805",
-      "output": "2923cf929c4dd32fd99f6638e569891e49d559fb5a7d0e4a41f4df75b4f7c18c"
-    },
-    "src/api/generated/hooks/employments/useEndEmployment.ts": {
-      "source": "1938d6a35c2ed01a740eb8461f6bafe67d4c3a40adf842b287fcc51d08a8950a",
-      "output": "a2638bf080ce2b05d22edb156d7b5328ed9dd79563299472a6429f6e06c4e321"
-    },
-    "src/api/generated/hooks/employments/useGetEmployeeEmployments.ts": {
-      "source": "87caa751d8009f93c41e4e84579b413220a1277c507611a73351bf57114b5213",
-      "output": "a77615d8c1d4f0f186c14e182825367ddd9d86f91503f5a3394bdb74d80c0c3a"
-    },
-    "src/api/generated/hooks/employments/useGetEmployment.ts": {
-      "source": "90f3f7fb05a801891d90de464ff14f467d5063fb7ae827327bff055690696422",
-      "output": "5848fbab6a1f53ce9813699aa1a6976a6eaabed16637c9a146184d43a79cb286"
-    },
-    "src/api/generated/hooks/employments/useGetPositionIncumbents.ts": {
-      "source": "ec490e4911e00d0921c9097f278df43c56d5531e75adc2c709ee176a3bf58504",
-      "output": "1f0b07b5f25101d3c78bcb80a6c77c6b97af347ad7ddad6aea5ca6edc2752b31"
-    },
-    "src/api/generated/hooks/employments/useMapEmploymentContract.ts": {
-      "source": "1264c19b9fcc5bf9f9ce594685735a5bf569d3329d25a7603d722befe398dcbe",
-      "output": "54707a36f4c077a7030348e27da18947820f520186bd37096820988f59b48e86"
-    },
-    "src/api/generated/hooks/employments/useSearchEmployments.ts": {
-      "source": "fd08fff10f4116e5b0d1236f6c6f4b36293d6b2ca7bf8f4a1783128c24bb74dc",
-      "output": "7c8efc2e744ecd007ac5ef57a34dca3c82844c3bebd437fb5a76fbd88f019469"
-    },
-    "src/api/generated/hooks/employments/useSetPrimaryEmployment.ts": {
-      "source": "a0f5a35eef216f5372e703a758f059b7c0b74c56206c7154b10894427e78fe6a",
-      "output": "2fdaccf73f6660fe10ee1968b05c7b764ba90f1dd3bc3ea1c07456968559a4af"
-    },
-    "src/api/generated/hooks/employments/useUpdateEmployment.ts": {
-      "source": "21260ac12b3137daa114017b9736ec7293f066af0b51a62c7921ed0ea966c951",
-      "output": "bfbac42ca0222e95cb14531f5a6f2cd3a6c9feaeced09e497c3631314e6a9909"
     },
     "src/api/generated/hooks/files/useChangeFileVisibility.ts": {
       "source": "0dab8968ebc453e15ccd623b02cc838f47be72cf5a1aa4dd79139d73bfc6493b",
@@ -3445,6 +3409,242 @@
       "source": "b6d8df76f927281d36ed1e1ea0bbff27d56cb913ab2bd057e5c2af53e577002c",
       "output": "740c38916769cd1b5ec89f88750f7a5dd7f0bc9693694a62457a1f36fc059ea5"
     },
+    "src/api/generated/hooks/people/useActivatePerson.ts": {
+      "source": "1237318aa6a96d684460be9afda7d4164129342f4f15e28468363ebedc58d04e",
+      "output": "5fc6f1f5ac79ff95c2106598c936a988bbdcc35b9e8791612b438752a7853bdb"
+    },
+    "src/api/generated/hooks/people/useAssignWorkerPosition.ts": {
+      "source": "fb20f37a4bfa30ea911e1bb87701bfe38c9dd0c0a0e5a5b3273889719e5e7aaa",
+      "output": "03c37ea6931675ace5245ca4465e9fbef846232db0b411dae076d62faafda9a2"
+    },
+    "src/api/generated/hooks/people/useBindPersonUser.ts": {
+      "source": "949c086b66cd76c65d08cb81bcfa62a065658e831b9c8f49b643604f1a6a5ebc",
+      "output": "7d3dd1b6360a7f21bda013d6db3523df646c18cffb5264cf5db7907047f1704a"
+    },
+    "src/api/generated/hooks/people/useCancelPreHire.ts": {
+      "source": "a92551c5b707b7870b6b5778278374e9bf0e3f034ca7fa23b1b57022a8040802",
+      "output": "6cfb950ca6ef98b5af1e2ed4333c588b4b1607b2fc8c7333635979bccd1cabf5"
+    },
+    "src/api/generated/hooks/people/useCancelScheduledWorkforceTransaction.ts": {
+      "source": "c140defcbdc30ab8ffa7975e57a2e60443dd6a2150c0c11a326768ddf33948a0",
+      "output": "e65a77f8038e68563c46465854406af6aff234f8221ae176ce0ad99187420f88"
+    },
+    "src/api/generated/hooks/people/useChangePersonLegalName.ts": {
+      "source": "632673e37484018c63457748948cc5d24d6d708ab4ae2b163eb955196ae1a4ab",
+      "output": "294290f336fca00e303df64bbfa59b81daabf3cc3d58ecbcec6d043fae744945"
+    },
+    "src/api/generated/hooks/people/useConfirmWorkerProbation.ts": {
+      "source": "da0178d9bcf999a73187bef1ffee4754aea67d41b56e1a96903f90cde4f11431",
+      "output": "30a598ae00dee2750749a742093f4f601c9450e42ab0cd18db3ec65991966b4f"
+    },
+    "src/api/generated/hooks/people/useCreatePerson.ts": {
+      "source": "a77047ca84b5a5367971967c06abe70d56e3df0b341327635ac65bd41842a3b2",
+      "output": "319083b4bfbb62917c0b7e530f5aa3b8243b4eec786ea4b1a8567e7d424bff49"
+    },
+    "src/api/generated/hooks/people/useDeactivatePerson.ts": {
+      "source": "897e103b10fd5ad1e545d61fa80319269f6ee1f601f1da4c6d08f1a5a3f7305c",
+      "output": "0160f97120d31045f6b95ae9c7727de0af008dd1ec8f14aa247a15e9a3c4a197"
+    },
+    "src/api/generated/hooks/people/useDeletePerson.ts": {
+      "source": "399953f9be20bdb4ac4f731ccd576e2952b5056ea37608cbaab8d01020eee643",
+      "output": "d381bc50bbeee2d998950ae6ef952929ff23c4bb391151cf417f8c7ff0d97157"
+    },
+    "src/api/generated/hooks/people/useEndPositionAssignment.ts": {
+      "source": "d45b7584970f13107f40e46606d1793593a626dd287bfde39dc8907e622b79d1",
+      "output": "9fa5228ec5c5948eee46361304600a8c97337b4029e1f6bc5d38a2c6a2303b8c"
+    },
+    "src/api/generated/hooks/people/useEndWorkerCostAllocationSchedule.ts": {
+      "source": "5bc6ced32cf8b41699dc0ba8d730eb5904852b23d7fa06bafac6d480317602a6",
+      "output": "275346a58a3b4a210d16be0e78f2c50d23d259b1c07621dead978a550f508d23"
+    },
+    "src/api/generated/hooks/people/useExtendWorkerProbation.ts": {
+      "source": "a2b6e8637b0c8b5f72f56a026b9a77817d59c2fc7c58ee93c05e122aaf93fa65",
+      "output": "0dc98db0f62f43e525582a5c8e5caca354b1e4f55f991ac1cd433adf1ccdc112"
+    },
+    "src/api/generated/hooks/people/useGetPeopleEngagementCategoryEnumOptions.ts": {
+      "source": "6ab1a9760fc35c2d66cbfbaf2ba33f2675eb1e742de426adb52b2310b67cc01e",
+      "output": "1f1e61bdbdd591e2f7543f1a4efa189c1d1cd59f3abe32b42162d215dbb9885f"
+    },
+    "src/api/generated/hooks/people/useGetPeopleGenderEnumOptions.ts": {
+      "source": "9850a8b9638be212c6d8b17fc608416c1755b8d6d26943abfdffde1f8d4fe025",
+      "output": "6109b73f256768b52e1cc507cc6f3eee776b40057aadf19580c8c34e7dd2ff36"
+    },
+    "src/api/generated/hooks/people/useGetPeopleIdentificationTypeEnumOptions.ts": {
+      "source": "bb76ccb96b41990c30b7bcb824ef53830d67fd2050e44577730196f3a8569ef4",
+      "output": "22ff2a457d4f44ccb75e74752584adde7f89f8816a676fafc951461e3a1cea19"
+    },
+    "src/api/generated/hooks/people/useGetPeoplePersonLookupOptions.ts": {
+      "source": "7d5066174f9081dae45688264e95ca89d7945cfd5c85e840d2fd8dc8fd4af125",
+      "output": "7788445e1123ac3e0f12949d853353d96674af524956d214a08c45168c877cb2"
+    },
+    "src/api/generated/hooks/people/useGetPeoplePositionAssignmentTypeEnumOptions.ts": {
+      "source": "3a0ff149967ba18f54f0189ff827ce07513257cac8b5ce02f05e811b2f4c4319",
+      "output": "9d60078e62483d393b97cf77aa244f6ab66584ec768be71b8711897d9f0d8420"
+    },
+    "src/api/generated/hooks/people/useGetPeopleTerminationCategoryEnumOptions.ts": {
+      "source": "8a6d90fb89a600c368d1cc4048ff54f4ab77bafac275514180573037d347967e",
+      "output": "9e8ac3ddcd87250c6a1a02f4ce480d1d8e08391f8a2546772c44ad50c668ff97"
+    },
+    "src/api/generated/hooks/people/useGetPeopleWorkRelationshipStatusEnumOptions.ts": {
+      "source": "c7fe6b48d9c97d26a7d0db60c4e00ce65e6c556d248152b2314e9d86ee375575",
+      "output": "78cee3471d5de6c75a6f54d54233c48a783065f229b367a1df6162e5636030e8"
+    },
+    "src/api/generated/hooks/people/useGetPeopleWorkerLookupOptions.ts": {
+      "source": "bbac8ef0d1749e54d205c1ae561f9c92a014b705c68f419880e8531225fbc04a",
+      "output": "e0f2b346d2f78329f3545b75f0f3324b66798afff8866e56d29ee1880c1dc5ba"
+    },
+    "src/api/generated/hooks/people/useGetPeopleWorkerTypeEnumOptions.ts": {
+      "source": "8459923265e784b2ccb14aac0d504a7aebb50a4bc08fbad22a7a14974113a228",
+      "output": "db1094b7dfef4c79ee1054e304008fbdae9038a23a531a8bf9147c832d5c36e2"
+    },
+    "src/api/generated/hooks/people/useGetPeopleWorkforceActionTypeEnumOptions.ts": {
+      "source": "0ca56d4d55bc26ee3be84e546a58b5da68277cc595cc1c9d59ac368af2a46381",
+      "output": "38ad19d3d240fed4e47b5283c3e0289101e761738dc90a2d661b001b2dea4424"
+    },
+    "src/api/generated/hooks/people/useGetPersonByRefId.ts": {
+      "source": "a10d7725c091ce2ee91d8647f7efa2074520df64ab8f75d286cbc5dcaebec7bd",
+      "output": "2b7568fa023b328dcfc0fda90df4b85691345c8e9ac1bddaa93b8f56b5544b8f"
+    },
+    "src/api/generated/hooks/people/useGetPersonByUserId.ts": {
+      "source": "7caaa13ffdb4c5041259241d886e05dd96e546fe4e58952d8ed4b8992ba92860",
+      "output": "a0228e226fe13136c70d52465acb646ad32b4817515732d41e9f654db884cbfd"
+    },
+    "src/api/generated/hooks/people/useGetPersonDirectReports.ts": {
+      "source": "e990c74d14c3b8a769e02d2ca05596e17df59c260a37e4eb7b5b28c3f1c0fc02",
+      "output": "86ee62cca6aa5165e6a1f6f07484e6946c9d3c6218abafd6d3d93f3ae594dd69"
+    },
+    "src/api/generated/hooks/people/useGetPersonNameHistory.ts": {
+      "source": "1c8cd2c61cdfae0328075bdbbcc3061ac0855a637cd2873cf5d3d452cf9c4b00",
+      "output": "3d257f3f1bcee73ebbf41943d5a100596c59d9aa2633b0af62537b3af918f15c"
+    },
+    "src/api/generated/hooks/people/useGetPersonTransactionTimeline.ts": {
+      "source": "d67d7efbf987f1e5e2f48d611320b92b9bed0ba0441de00465f21b485086575b",
+      "output": "81382a16ad596b58e06d0587d5ec5844ed6ff45ac3e61c7b4623ec0067533a74"
+    },
+    "src/api/generated/hooks/people/useGetPersonWithSensitiveProfile.ts": {
+      "source": "5fdd45965c4a6439f9e7c35a2a233fb1598dc3971b1585d28c461677a0bce12e",
+      "output": "7a669c6e5a37e3c5f70bffadf88562c1e8d4b0df5acaf8e7b5c6467d90ee00b2"
+    },
+    "src/api/generated/hooks/people/useGetPositionIncumbents.ts": {
+      "source": "038f073159dc91d8aa793a683f0e28574063b7587a009eb7c9ee0fa1ce3f23e5",
+      "output": "6cf2cc486e066a5e12cb26e8c2adc29ea073766ff14cdb7fcc4517a47658cdff"
+    },
+    "src/api/generated/hooks/people/useGetWorkRelationshipByRefId.ts": {
+      "source": "19279654a0a9b089104a2a968ce1fcb5c6dc5492a383debaa60476943d8408c4",
+      "output": "2a5a932134883f2d1b737215e4f06d5b6b0b342eab1ff0cff5140df919ef97ac"
+    },
+    "src/api/generated/hooks/people/useGetWorkRelationshipsByPerson.ts": {
+      "source": "c8c1e72b92fe6a0714d96806af71ec282280f1ac6e14977cd5a8fd899e609bd5",
+      "output": "08f738295b4897b68b34d0afd31ede6f16f6acdd89eecae062972bf3bb7af032"
+    },
+    "src/api/generated/hooks/people/useGetWorkerCostAllocationHistory.ts": {
+      "source": "618e944b011f28741bb2e5217ac2e6509eae084cfb644282bc8c2db07e5603c9",
+      "output": "95b7d553667704ee66ec8ba73adf523f4a62e3fa5b1e8239b7a5fca45dea15f1"
+    },
+    "src/api/generated/hooks/people/useGetWorkerPositionAssignments.ts": {
+      "source": "4a6679d3ce4567ca4e0ba3219e2f954bd4502a2f9d70196f88a28fa80845c434",
+      "output": "bd6e2a3400fce6396f9c8ba719da5bd7bbad3dc3231a5509408432484245ed5c"
+    },
+    "src/api/generated/hooks/people/useGetWorkforceTransactionByRefId.ts": {
+      "source": "5b208cd14e057db3dc1227d11a09150ae641957fe5c8a64b0e45aca758d6c3f5",
+      "output": "c0845964fc6cbbe4f0baaf1e3ba49ed10729298651226cedb218d1737e272cb7"
+    },
+    "src/api/generated/hooks/people/useHireWorker.ts": {
+      "source": "a3da88cd6b0527d150fcfce2d8bb56035d79c3ab02b5d59728e46dec40b8ab87",
+      "output": "9616939904671e4c3c02eb9435a78ff3105779100627d7d10d0f4e75b8d5d465"
+    },
+    "src/api/generated/hooks/people/useRehireWorker.ts": {
+      "source": "8ee9c81bd1f97c046454e777a288cb3cc5ce41582da18e11776a3f4097801545",
+      "output": "b2a62381f102ad2928bed997f962a422013fb911cb12ed94dc9c25ce6103e3ac"
+    },
+    "src/api/generated/hooks/people/useReinstateWorker.ts": {
+      "source": "5c885590cc313ece8cd5b0e56322e5d265e4e205a0f55170234540b0ae95dbea",
+      "output": "9c29fae7e9523b315c8c57830a9697566a0a99c727973154cf37d51a25b69bac"
+    },
+    "src/api/generated/hooks/people/useRemovePersonEmergencyContact.ts": {
+      "source": "2438e0d6ddbfc9863b5b5cf8e0ee2a6889d987641b71943ecfa1d11205e3f9c8",
+      "output": "70a6e147729e0aefc4dc8342e427d0831e9ead15bc53334fbf5b6c99d2415260"
+    },
+    "src/api/generated/hooks/people/useRemovePersonIdentification.ts": {
+      "source": "e9324bc9e1e0cc8206a94a8747f786c60e2891314ada3b1c70bc756fba0dc401",
+      "output": "7cda23c39c92e10f28a5eb81107e27e5df6e61d5973d3a2cee250ec29d8e1581"
+    },
+    "src/api/generated/hooks/people/useResolveEffectiveWorkerCosting.ts": {
+      "source": "7b9292463a101b86e5a754354fd4aa45c3a539f151e4bef89535db85ae6a96b4",
+      "output": "a904519bd2d40fde1f921af7117e60571c61ea5e2b7447cfdc9512357eb94b5a"
+    },
+    "src/api/generated/hooks/people/useResolvePersonApprovalChain.ts": {
+      "source": "5ee9dfb8e412e5aadc0b876185e54ade71e3a9d643ed90ededcceb013287426c",
+      "output": "2ef73abd3f2e4c9a755dead47a2af4fd815832849f857b16aa47243785f8a2ae"
+    },
+    "src/api/generated/hooks/people/useResolvePersonEffectiveManager.ts": {
+      "source": "0a4036bc04cc29edd11b524a345d0a12198af0dc6659cad26591865ca917ef6b",
+      "output": "237b1a5be884f33e0a73d9385ee88e54afcadf4310cadbf54fa54c2c7944c025"
+    },
+    "src/api/generated/hooks/people/useReturnWorkerFromLeave.ts": {
+      "source": "ed10eb4f36a206068514b789c9d05df9c64c96c71eea986b588bf747cae1cd1a",
+      "output": "c6f30bec45007bda051226aff2d5c010989b3ed5f1f54420e25999094d909522"
+    },
+    "src/api/generated/hooks/people/useScheduleWorkerCostAllocation.ts": {
+      "source": "0cf6dc6488cdcd1a76980981509efc0c068dcfcc5cd0101f1814a16e689c247a",
+      "output": "fb4b9ae541e3bced1cf3af4409575835e7a9cb46f7aee3c1962f7839e3b4c2b7"
+    },
+    "src/api/generated/hooks/people/useSearchPersons.ts": {
+      "source": "1d1c88d4268dfa4f927bca2a4bc1718a398254229b8e8db9343d8829bb4d05a6",
+      "output": "da1c98377f80ea1028498144ebdaf75f33b21abfadff1335a84ebb94ba8cad84"
+    },
+    "src/api/generated/hooks/people/useSearchWorkRelationships.ts": {
+      "source": "624491fb319f9019b4ddf1eeb7bd7c9fd142afd064ab2be8d1632246a5964bbc",
+      "output": "a7187d88df0b3d880bca51607eb43012dc58bd97fbb67dafbd394bab1dd86018"
+    },
+    "src/api/generated/hooks/people/useSearchWorkforceTransactions.ts": {
+      "source": "da07fc447ca3a37bfc52f70f0dca06e0f8f6f7b17375559862e4f95bdcfcd799",
+      "output": "5b18cdabbe105d8c57c3bf7aa9028d56b2daa8678f7fc96308999820a0d5ba37"
+    },
+    "src/api/generated/hooks/people/useStartWorkerLeaveOfAbsence.ts": {
+      "source": "a4c19b81ab9ba860818ef9111315f49c6ad0f6995012f3a813c0b28be6ffccbc",
+      "output": "b4d6879243a24d3c73a8e7c7aad1d68262834ee239a40c149790ceb6b1cda503"
+    },
+    "src/api/generated/hooks/people/useSuspendWorker.ts": {
+      "source": "9d55e2f0c6779a1de483c42b9bd21e1c5472edd82e8a19a6bae84ccaa9bc8d84",
+      "output": "2c1561e9c6041f0d1448e68d84f329c708646fbda4e843417243e10ae9f86db9"
+    },
+    "src/api/generated/hooks/people/useTerminateWorker.ts": {
+      "source": "aab5b015d18dc49aee3d1719ce8d262c39a3d84337e237594d64c27629d1b46e",
+      "output": "d5fa9a30eb5faf3e8448360fd12d866b1a808859bc17868d06257d287f987ad8"
+    },
+    "src/api/generated/hooks/people/useTransferWorkerPrimaryPosition.ts": {
+      "source": "bf971b837b1e351ab34631a71738259a9181af44bf9a562a2dc371d58fc3f2cd",
+      "output": "801b1a8e7aa519e80212a47501f80ba9c4baa0e087aa6c27452f10630f362a12"
+    },
+    "src/api/generated/hooks/people/useUnbindPersonUser.ts": {
+      "source": "c502e3bb11ee493a098170a6da8ef3d95b623ab016d4e5845c21e64216d948ce",
+      "output": "3302017ea771a643f2b74c15e5242ca8405da0de372edf2690508ac434a5bd26"
+    },
+    "src/api/generated/hooks/people/useUpdatePersonContactProfile.ts": {
+      "source": "1b2a15945beeff8ae3f04a5b2a93959bbabd01c948158d41e5622c381390f0ab",
+      "output": "625f4a6e9ee0b8b8d9f0094a0e8a8f516d40cb2e1cbabd87c5031c9ab399cd8e"
+    },
+    "src/api/generated/hooks/people/useUpdatePersonSensitiveProfile.ts": {
+      "source": "7a27b2461111733b3fc30f58e47927830d7d1cbff497fa690faa4cf7fc65ff67",
+      "output": "2c44a59665f4c946bde53693bfea0fe1510d6916e73ec97fddda4b8725dd366e"
+    },
+    "src/api/generated/hooks/people/useUpdatePositionAssignment.ts": {
+      "source": "863fb2db194ec14b9802ce488e557965ccca1c7160eaa8b9fbf3287ff485e52e",
+      "output": "44897275a12425e800db83832e6e411836ce14eb792b2bb414949e67ddd423c4"
+    },
+    "src/api/generated/hooks/people/useUpdateWorkRelationshipTerms.ts": {
+      "source": "13798654a4f3de2250c9e970ecb6090c5821b09d6acaf54551a6cb1ad8c1f84f",
+      "output": "4de36f82e980542b00c7a5ee93873b6ef1490fb2fe51bc3e419b6851a668c4f4"
+    },
+    "src/api/generated/hooks/people/useUpsertPersonEmergencyContact.ts": {
+      "source": "606d521f35c467446174e03d9483e329b8adc17d3726f55cd91d2cecc95edea7",
+      "output": "b81a6136ad5eda46c85e66017cd0e382b4677456ab799a8c32dc85a225b91af2"
+    },
+    "src/api/generated/hooks/people/useUpsertPersonIdentification.ts": {
+      "source": "f34ee775ffef74444942ed1291055e4339a6bca47d4ae2b7adab43addcdf2e98",
+      "output": "b3e4ec699fd4d67b8953613e7bcb902bdeeecb09d21c118ca524a49ece332bcf"
+    },
     "src/api/generated/hooks/playGround/useGet.ts": {
       "source": "5a624254c9d42d3626065ddb58c484c007484f36662c9555536b6a5b2c1ae7d2",
       "output": "bbc0d741372ccc17f17a4217ecd3fc786ae031672495dce742492fac7f709323"
@@ -3593,10 +3793,6 @@
       "source": "f4eb101ae99de61d6ff6a950528b4bdab52b391ab8b8328737c6ba7908cff106",
       "output": "1c43d3ccbddbeb3eda37fa226808dc67ba896d0aff3b7db83308c09f9176525c"
     },
-    "src/api/generated/types/ActivateContractRequest.ts": {
-      "source": "4f76678aa34b3ca6ef6feff2a70da0043b0e9c5987f56fd1996566fd5563b3fd",
-      "output": "1e7e08f454bb5619baf6e8b177eac295d604680a6a9817cacf0ff1fc325d2dd8"
-    },
     "src/api/generated/types/ActivityDescriptor.ts": {
       "source": "788b48ce786e16ef6a7dea8f3bd3df82d60a1ffb5bf77e9c6f6ac331d19b6ec8",
       "output": "f38e052363c5e7f7ee876e0ae1bcb136c24217983a9b2778dc2a77dd3ee007e4"
@@ -3697,10 +3893,6 @@
       "source": "211bfcbf212aebcb23bc2646144cf47d7025c52fcb7a68f5b18a893d596e4fbe",
       "output": "e361b1060612216ddf7d4e84fafa9bbeec12c9adead1394fb7373de66e276b16"
     },
-    "src/api/generated/types/AssignEmploymentRequest.ts": {
-      "source": "9601f2b098eea08a6ce86f985b18dd54b2d8d514eb986a2d9a20ae8cad5ebf74",
-      "output": "82e712919bedb1f958eff139ce5a00de66d178e126883dffc56e3f7a4fbc63a5"
-    },
     "src/api/generated/types/AssignManagerPositionRequest.ts": {
       "source": "4d0774e6f0eb50f2736bd50ea800cce64a292d5070d5531fae43076f66dc3fa2",
       "output": "38235ddaf56a455856519bda2f7cba0e9ad7cf9c2f4063b04de2c190bbc49aae"
@@ -3716,6 +3908,10 @@
     "src/api/generated/types/AssignUserRolesCommand.ts": {
       "source": "e32aa6c95dc3b9c77d41f7c4d482ce92f014f74c9cb621dd032cd85e0ee8b227",
       "output": "e3565c31d1d4a7ef747d034606af8115af0fdae58ca602f53451b58149ad1a32"
+    },
+    "src/api/generated/types/AssignWorkerPositionCommand.ts": {
+      "source": "89771ff23f91194fc766d76ec22645568933952c5cf9e92e4bb8e535796a30c0",
+      "output": "36af630d6e2a0f2d1c3519503b417a22afcf1c609cefe22f968718de8313740d"
     },
     "src/api/generated/types/AuditDetailDto.ts": {
       "source": "7cfd54c20a8cd5d040176315f08ec8feace3d79002752a9e8c54fa87f105923a",
@@ -3745,9 +3941,9 @@
       "source": "d325b91b7ae0dd4746a5e321155e696eca767a098c5ce43a6f29f7c35e13cc64",
       "output": "309d00b5b187a0e8dedc5d1027df2fa798b5c47e48c8cf1e08290c9699a3ce58"
     },
-    "src/api/generated/types/BindEmployeeUserRequest.ts": {
-      "source": "1ca3faa22412c42bb828bbfa0062a0744b87ccc6eac3ea64bb281db60735eedf",
-      "output": "786c8b3dae6ee97eaf3edbc8bbf0fab982ec4b2fdc94571ce97fcf5efe2c8acf"
+    "src/api/generated/types/BindUserRequest.ts": {
+      "source": "2ab99d492faa42f2ff4197e803f94d94ec5e0dea0b582ee4f18d98173c243c1d",
+      "output": "ace501044c80f15212eae2154d94448e92623c36d4c010ac0f9f0f10ef2de60b"
     },
     "src/api/generated/types/Body.ts": {
       "source": "78276e2637045e24393325cfd451786678cabc613631af154776b5ca642252d0",
@@ -3781,9 +3977,17 @@
       "source": "e2e268d1ebeffcb6122b7d5fa3a4eb5e20ed9b4fea2b8f90c02bff55ad55e478",
       "output": "0a5cdaa39cc0e3bc6876cc126a3fd51644d0ce7966cbb2b0bb6da8311e4bc9e5"
     },
+    "src/api/generated/types/ChainOfCommandPositionDto.ts": {
+      "source": "d0946ce83cbfe95590fb6cbe0dc8130d923ab028a4c54d13105af45fe283adb3",
+      "output": "0675a47c6387f915a020c41d9b4f151384191c42d8d0e60aaf60b3bffe45f516"
+    },
     "src/api/generated/types/ChangePasswordCommand.ts": {
       "source": "337e266a48c645c9937f6021fa3b565ae0824c0c6c8aab503554a850cbd9f828",
       "output": "075d8f661dec5d9f9448987a830ba6ffeacb569e2ce8761803a8b14682c7d8a6"
+    },
+    "src/api/generated/types/ChangePersonLegalNameRequest.ts": {
+      "source": "0ff4a83b64c472a6183736da89a3fe952a5f332356dcabf637445c46c6bd14cb",
+      "output": "7a5f606baf7b52b8d70a349f9cf4b0acc6c4eb4cf73eb52eb2f9e1cc1a0a024c"
     },
     "src/api/generated/types/ChangeProductPriceCommand.ts": {
       "source": "03a0842dda8c061496ae4d7220055aba55cad2db1bd19023cd00581645f8f9ef",
@@ -3825,13 +4029,17 @@
       "source": "ce6dc340656a09907885471c256dd10acb4bd2c3aa05922d1e8e357955cdd707",
       "output": "6f83623aa15c4321dfd8d2ccf0abb004789ddd5e6e2f91d3c37b3de22a1400ef"
     },
-    "src/api/generated/types/ContractDetailResponse.ts": {
-      "source": "c6fd7b47fceb71fe6543ede66aece9631c214796c72fc680b65fc15729709f6a",
-      "output": "9fc00e36d3efd53552fe2f8c7c3a28ceadb019fd1f939b1901f289e7f471d111"
+    "src/api/generated/types/CostAllocationLineDto.ts": {
+      "source": "7895a38f34f64aa3323b9e650a064a7ed2f0339d68cd00e4c542d6cc451808c7",
+      "output": "4edd7cade00a422fc6f4995b059ec7d565ac5247b4fb9a22ca88a491b65d5a4d"
     },
-    "src/api/generated/types/ContractSummaryResponse.ts": {
-      "source": "26713ce7fb3d786b105465430c657c7fcbcaf65c3df20a687d8af0d55fc63f93",
-      "output": "4a3da14ac89e9365663279e346b5a01afeef7d618bdb5e3add50cf196eca604e"
+    "src/api/generated/types/CostAllocationLineInput.ts": {
+      "source": "817b6aac4bd9bfc25498dc37f9f5e0d58dea78abcc28a8fbfb9c08bde6393a42",
+      "output": "7bd4f44cb8f4f642a85fa0efd325fd6255d4745b7e73f01fcaaf62888646e7bf"
+    },
+    "src/api/generated/types/CostAllocationScheduleDto.ts": {
+      "source": "4e1d4e1c7b345baceac290107f1538d919c332f501b33d3bbbc8e480987ee233",
+      "output": "e3360d7231d23a9591633738f8a164f8ce5482e7c82a3b78b9f1b9487e4daaed"
     },
     "src/api/generated/types/CostCenterDetailResponse.ts": {
       "source": "888073adc721e554f73992aecd1264bab9b0d4aeb3a273135591bb8049cc3543",
@@ -3877,17 +4085,9 @@
       "source": "ee1ac3147dac0e3ee127e5f3ab6c72ed2b2c8aeb20e00f223b21c1b1f5836520",
       "output": "ff21bd5344f7f4315dd9165c0811851e48e53cb8f7591c2b55cbe355a425dd67"
     },
-    "src/api/generated/types/CreateContractRequest.ts": {
-      "source": "259a02254f49c48ef5cd64137edb903f45ac9d56575bafc8eae91750fa8ceb21",
-      "output": "484196947fff0dd36ac150679b11da1c9653d763baa28e9144adf7f4415828a4"
-    },
     "src/api/generated/types/CreateCostCenterRequest.ts": {
       "source": "1e6abeb077415d8892ec0af118ca3a7930af3c3bdaea4c62fdbde1413039d545",
       "output": "9d874f62f354c579233b2fb90c1c32820a2758544f889cfc1bcb14153a7ce982"
-    },
-    "src/api/generated/types/CreateEmployeeRequest.ts": {
-      "source": "47008244f135a89a2f126f057e79f34b26673bf2a22778724c1f1bba50301c66",
-      "output": "249ee9e72ffc858fa264a064d9b5543482cf97a58c0f3d97f760b350f7061ebe"
     },
     "src/api/generated/types/CreateGroupCommand.ts": {
       "source": "d77e05e8b9a35d85ba5075447f22b6d1f05b8ca513f1df290cdb29f6dd2a7976",
@@ -3916,6 +4116,10 @@
     "src/api/generated/types/CreateOrganizationUnitTypeRequest.ts": {
       "source": "cc0861d0ec7a3d6172f9248395cebdcc196c860e4839441ac17fc27537fbe4d6",
       "output": "d7da95ec6b345e1bc58d149cac8ac39ab9de39af62015dc78fcf6aa0c7fd4ff6"
+    },
+    "src/api/generated/types/CreatePersonCommand.ts": {
+      "source": "3d061a811e4143aff5c194dc6c009e7cb723f4e58bddd796302d4960022fd30d",
+      "output": "614eee442e6cb31fed64cbb8ec2fc489824fc7128c27068a67c5d77b27a0d03e"
     },
     "src/api/generated/types/CreatePlanCommand.ts": {
       "source": "2825326cb990f973d5a4e59ce15a4032e95da461ee690a97422f6b992309daca",
@@ -4057,49 +4261,33 @@
       "source": "056ec3fff291d60f5da3edcb138dac595ef7430d2ac57f81e25cca51c385ca80",
       "output": "a2dfdd50c810f5e19894e9eafe53741125db3fae6a6aaf25eb8c568b9576b7fb"
     },
+    "src/api/generated/types/EffectiveCostAllocationLineDto.ts": {
+      "source": "66f36737ff4648a40f7ab3fd918aad9661f56fc982ba3dce82d75a345a340419",
+      "output": "149c10280be49cd8970d2ee2589b17b39f81cd7785cbb282ed16902fc7d5e39f"
+    },
     "src/api/generated/types/EffectiveDelegationResponse.ts": {
       "source": "dd9801f3b3eeb657279ee75a768e81d650873eda2acd1074898ea39900dbd454",
       "output": "0110642f00b434b3d39e78cb73dac0a5b540d4d88225396a5ecc520148526ef8"
     },
-    "src/api/generated/types/EmployeeContractBriefResponse.ts": {
-      "source": "0c55007d5b04c192022fe7933c7010901c335197cf7aefb9eac51727deb0adf6",
-      "output": "68072c6cdac8804c4e7487a0fac32843849e419d2351e68fa5ea3449d7cfacb0"
+    "src/api/generated/types/EffectiveTransitionBody.ts": {
+      "source": "b68753f7d13c44f8c913576d626f9936cf2351b709994699530027158e5e1623",
+      "output": "edf2e7d2c90d2b9e6c0b7a8028154994c715ec44247f694f5f572f559fb6c348"
     },
-    "src/api/generated/types/EmployeeDetailResponse.ts": {
-      "source": "fbd9b4070822020efb91ce3ad467a55e1afc5b5e01de63e00f320b0ecb70a9bc",
-      "output": "06562255140b0f9f980fa1e01c49a50271ed00676a39aee3d1b3c725d7a2fe4e"
-    },
-    "src/api/generated/types/EmployeeEmploymentBriefResponse.ts": {
-      "source": "d0daa3af6ca8398f3f539e1d837587e7607c2601162738edb15d28a43f6a542d",
-      "output": "2d96de351463344fc1aacb55447d700f88751b9d011523657e4d49f3068f7842"
-    },
-    "src/api/generated/types/EmployeeLookupResponse.ts": {
-      "source": "726a9433addb99062bebbd2812d47e8d122e2b486c0dede014bf76e625479e24",
-      "output": "64e5b285f3c8bebd1c3dc65d4eecb60de4e8fb83aac10c2456276cbb3475f192"
-    },
-    "src/api/generated/types/EmployeePrimaryPositionResponse.ts": {
-      "source": "e546417f6fe6faf0430132d7f4f19179db4100c2c0228fdc66eda55852d27be4",
-      "output": "19e180f2b123fe91497f96a07784641f43908233d08370d155448f55f095d1f7"
-    },
-    "src/api/generated/types/EmployeeSummaryResponse.ts": {
-      "source": "986b955a45626b54d47b84e6066a2025fc05c19afc9077789b9776f79c124e97",
-      "output": "637d989f2d4cbbd7cd4abeeb302dc35b9fa1e836df7d397a360c2c26f874dfcc"
-    },
-    "src/api/generated/types/EmploymentDetailResponse.ts": {
-      "source": "781cf55f1bc009b2ec05d9aecf3c46882582f5e003c2e1a6e2367f2ac988ea79",
-      "output": "ab7e0e00132adf77cd215e80aafb1652ea28d202cc7af529a51fa3f85cdc40ad"
-    },
-    "src/api/generated/types/EmploymentSummaryResponse.ts": {
-      "source": "f2a3f2a71b895fad988280eecb43ec8ffb399ca5c21363f3caa41a59634b472f",
-      "output": "a744cc16b5b86ae39fa40d9fbfffdf966148b431c50d0b33cd602cc21eeaf947"
+    "src/api/generated/types/EmergencyContactDto.ts": {
+      "source": "a1fa1f064fa016becacc19f5362d1d60b5289cfe3d1cfbc4ab3895bcc7e6edae",
+      "output": "7bc1b317db03fe13699ccc9b7fe6e8870828c14adc577d996b3363552dcd52aa"
     },
     "src/api/generated/types/EmptyRequest.ts": {
       "source": "9726969d355ca77bf4d9d0e331a71841bd0232d57812b7385367659d5ad815ee",
       "output": "ece312f48007dd87357c3a5829d230962bbe7c72810f59d9156c6b3b16b989f8"
     },
-    "src/api/generated/types/EndEmploymentRequest.ts": {
-      "source": "46a68dbda8e03a5f6c72755dddb9e3f5d7ebb5000c173698a54b53540bf60605",
-      "output": "8136364e406a63b898ef02d1e0638c1070176e59b5a31f5a41094508c77d82e9"
+    "src/api/generated/types/EndAssignmentBody.ts": {
+      "source": "40a76e4dd6e7fcba385acdaf711bb02bbff62932351433506d754bda8bf56bca",
+      "output": "e7a2c7f44538567ef304b2c8449b903880d8dcf21db5e34967966173d43cca5f"
+    },
+    "src/api/generated/types/EndCostScheduleBody.ts": {
+      "source": "ca4a26cfe2bbfc228a62e5702850ea9f64ee2e054050f5d6ac1c9f1e28c690e0",
+      "output": "33439de93c2ac95eaf0f95cf5476019ff8b452c47d08a23a204b61dd58d9110f"
     },
     "src/api/generated/types/ExceptionArea.ts": {
       "source": "b44ac333dc8ba81d45d892c6a4238992022cd00b4b86006e8dc7eca78898d458",
@@ -4112,6 +4300,10 @@
     "src/api/generated/types/ExpressionDescriptorModel.ts": {
       "source": "b0b4eccf4ad749aaf47c45bc8971d483631697c3bd24209204629e9b449ac367",
       "output": "abfce511b0a3313c70f8ea1eec128ad20874a1d82230afb50ab94600cefbe718"
+    },
+    "src/api/generated/types/ExtendProbationBody.ts": {
+      "source": "10b6b519b4898af45981a1f9ee11d3355fb7fa1edb0b6dbeca63658b3a19a4b9",
+      "output": "403d9249252ec299f10845971e18cb37365b3e7ee23556fbeca8b82c07d828c0"
     },
     "src/api/generated/types/FeatureDescriptor.ts": {
       "source": "17a66d45ad4bfa83e7e1c12be2b291af1bfc6c3fe2583269d3404d4e563fc34b",
@@ -4173,6 +4365,10 @@
       "source": "fe5f45c4fabdac7270f2a3f86c2ccf6aa8175e8446e6473eb5414ce5a1b9116b",
       "output": "0a0df0d68cd94e55fce05f628f5801980493bbafeef4a407f0b26d07a1c5a09e"
     },
+    "src/api/generated/types/HireWorkerCommand.ts": {
+      "source": "0bb38564daf163af0b6b1f475976fc7c98f8ddbd935933c38fee280385bfcf0c",
+      "output": "ee8de535c9bd500910cfd0b2b5087b92702237a08ba3a60c17652ea4a5630b0c"
+    },
     "src/api/generated/types/HttpValidationProblemDetails.ts": {
       "source": "aac44c138f28b046ce1951025fb499228cb0627a7ab0ae4a2590115135224ee6",
       "output": "d9b93482c4475a5698aa3d176441c2b1765e49c1bb3894de0b8ce030d0df64c9"
@@ -4197,13 +4393,13 @@
       "source": "48cac146bf0d13f75c97c95845b043428e5144a8d7ef7ad21cbe4d94d8ce5871",
       "output": "796476b2c81a4a72ba5892d6998805af505f38be4b542113341a2f0e54e15a9e"
     },
-    "src/api/generated/types/IncumbentEmployeeResponse.ts": {
-      "source": "fdbc3debe412508e4f3a9e380c79240c4ca36d469109dda6ac7e0ca1f3b36610",
-      "output": "1be626fd27b28e0defa23e1d2c287b3cba8ce8282423d07f57e872175074f55a"
-    },
     "src/api/generated/types/IngressSourceStateDto.ts": {
       "source": "abdbe08b677171be1c91cf633d442af7733fbee67af37eb347b2d271095cd605",
       "output": "56f3ee3320bf7452ae8a2192af4ddec1daa3b6d7ad652ffa61b858110442dcc6"
+    },
+    "src/api/generated/types/InitialPositionSeedInput.ts": {
+      "source": "36b2f2c9046c457a1a97b89e30a263f34d2809c07a5c8607ebdf0a908e9649c8",
+      "output": "1ab51f2a2173fc0e230a42060d49b3d338a170ba5b4b0a6b740092f27d2c26b1"
     },
     "src/api/generated/types/InputDefinition.ts": {
       "source": "8fa7c62ab713bd9a457460144db09c6be02f2fc91104c8f8f658aebdc0bff57e",
@@ -4361,9 +4557,9 @@
       "source": "b4b900696f8b90f8e27bbbb2d422bcf8422df6cf521860a9a219ff24bb0f0fc7",
       "output": "9c99650ae459efc553467043e0af7cc5cbd319c3cf50124fcdb3e8ec130e51a9"
     },
-    "src/api/generated/types/MapEmploymentContractRequest.ts": {
-      "source": "57ae19714859f10e8b076422dd14b2dd3df4dad434a4ee6a08437ed9d4727ade",
-      "output": "95d052fcd64ebc86cc6ceb75ce0d70261e7a1810dc08d05f2b95c9d9f24e76c7"
+    "src/api/generated/types/ManagerResolutionSource.ts": {
+      "source": "1a41cd322dc30c2ac854207e64947a2c885e4d07f0f33e81ad7fa9f90ba250cf",
+      "output": "e118f8664e471af2ba91a6a3fd95fee7791214ec18db4ccc1617cc0c84ca052f"
     },
     "src/api/generated/types/MarkChannelReadBody.ts": {
       "source": "379b7de769a4e5282ac900ea88432af99004710f7ea0df273ebfbfe4a7256b05",
@@ -4453,21 +4649,9 @@
       "source": "4192336e8696ead13592ae0a35c91b1f026b666fd44188d8c4bb36a5b65f079a",
       "output": "34234522a6bd113c35e22052ceb1d1f26410953a8b8573030c4336e64215c5c5"
     },
-    "src/api/generated/types/PagedResponseOfContractSummaryResponse.ts": {
-      "source": "f03fcd952f37717246842738bd752f9d7ad9837a8515dc4dd54578660e806bfd",
-      "output": "da2646a099a44595b9288bfc03f21e17d023072573002ec8a2438186aa001165"
-    },
     "src/api/generated/types/PagedResponseOfCostCenterSummaryResponse.ts": {
       "source": "5cec64928107d5aa77a30b257828cd55676371e9076a37615a55f20c1216b791",
       "output": "2330fd53841d4432981de6a0bfebc6ffc9b57f3df98fda2543d6163c3eb2b1dd"
-    },
-    "src/api/generated/types/PagedResponseOfEmployeeSummaryResponse.ts": {
-      "source": "2cfa31e9502284e01274c704b8d18c62c3887d4029374802ca995b91c7e905bb",
-      "output": "c41b18de16f27d48b67d8417d6d6173686544119aa54e74986ad498f087a3f37"
-    },
-    "src/api/generated/types/PagedResponseOfEmploymentSummaryResponse.ts": {
-      "source": "e87c92077113088f7af6178ed1969564094ee020a2326b7200cdc9032e283fc1",
-      "output": "9f4453ea09fd1ee8e409043dd7c0efdb9f7ffdfdd8a66d83bdd769ce1d2a0457"
     },
     "src/api/generated/types/PagedResponseOfInvoiceDto.ts": {
       "source": "4b3663612d59be966fbfce8c8de42968f4ebe28ed1ba6096e13ee5fc4f26e0b6",
@@ -4496,6 +4680,10 @@
     "src/api/generated/types/PagedResponseOfOrganizationUnitTypeSummaryResponse.ts": {
       "source": "d29d999acc23de6324ebe77b26d4b73b982d62760188967df5eefe751d4fed53",
       "output": "a14f135996f93080d3cf809f84a7c02335ccccd2f02bca4d60ba5152155580b0"
+    },
+    "src/api/generated/types/PagedResponseOfPersonSummaryDto.ts": {
+      "source": "41ef0f08f54eea00c4eb912ea0c370ddb6a6e483499dd556b2335935c415ddc0",
+      "output": "11ca1d896768328d356e5f053f12add31f534dcd06cdfc8bad5bc2550d8eff3d"
     },
     "src/api/generated/types/PagedResponseOfPositionDelegationSummaryResponse.ts": {
       "source": "6e73763ac0750aa30037fc5d7513de4fb95d0cc5920f7291f8e7e7570253c932",
@@ -4541,6 +4729,14 @@
       "source": "3ecc62cfefddc1c6ae26d756d2df9a62231c7ab82b7cc0ae4105a1e4d55b36b9",
       "output": "9f6a0fa9b5f45d0b34790a936a61c14dbb4e1175811469797478d075a0eb933d"
     },
+    "src/api/generated/types/PagedResponseOfWorkRelationshipSummaryDto.ts": {
+      "source": "a72adaa28511bf8e99801c00b21ccfffe755ef8d2510087665c7f093b3b8250d",
+      "output": "781e4a090643c69a3e7f7b6675d1c4cd7102783b7f5152d166566b2856f2e45b"
+    },
+    "src/api/generated/types/PagedResponseOfWorkforceTransactionSummaryDto.ts": {
+      "source": "30af6019c7e5010c0257479cd9125591b6fc7f86a457f1ef951222ee4adbcdc0",
+      "output": "84ec20d49233835013ef3d2ff44c606bec5967ce0d570be66b195a2044f53b60"
+    },
     "src/api/generated/types/PaletteDto.ts": {
       "source": "085ee9b7b9d482ae9837e1f7b1ded2b0edeee1d4c22297970f4c64262ac90d75",
       "output": "3b2564e3083cc744544ceb41ab7e2d2d4f100c8ba574a87cd91d5b52a6518d83"
@@ -4553,6 +4749,26 @@
       "source": "786b8b08ab8f9e61360085483a389b633dfadb14a69ff4aa067f2b230a3ceea7",
       "output": "303151f50e4f7f73943cec8d202e3b3626f2b3230367811eefc246c252c73e9a"
     },
+    "src/api/generated/types/PersonDetailDto.ts": {
+      "source": "fcd7f20b21777ec9f52df26b5650f751f00ded62f378c8adf70ba11140bab7cd",
+      "output": "c77145ff990e60b1deb1aeb7499f69ac1c0e1ed6e13ba9c2cac936e32184ade3"
+    },
+    "src/api/generated/types/PersonIdentificationDto.ts": {
+      "source": "27f2fcef7c1e5d4d042f04f55438fa584a29a6106fee1e508686a63755c10158",
+      "output": "83a0600e3a6044e3168b2d490475374ee0d80f2b0fb397b89aa794e18d2c8da2"
+    },
+    "src/api/generated/types/PersonNameSliceDto.ts": {
+      "source": "52dc4247ab7dad5f615a82ee6090b9898c46c01b0cf7d64957f6bb1410580504",
+      "output": "aaa166435215e4d916547229031dd3ba07903a6573fba3c2246851d49a75b859"
+    },
+    "src/api/generated/types/PersonSensitiveProfileDto.ts": {
+      "source": "4b44f4bc12bf395a0615cecde98b54e19db42a1b7b94652913830352a392df81",
+      "output": "3f18ad72e4d0e22bd611837ca7bd35f294b900c9cf22d80a449e0c7b72a7b18d"
+    },
+    "src/api/generated/types/PersonSummaryDto.ts": {
+      "source": "604166da5c45b110861c385616d3b8f093714bc9dd06f596c39b4e7701cc5a50",
+      "output": "3fcce7220f8ccab1ad0ab653d076a0f1ec0bf89f9009d46af6f6206de4355bd4"
+    },
     "src/api/generated/types/PlanInterval.ts": {
       "source": "260c0ff3d00c8db370183f4b8b0d3b881ed9910e55269b685c5b85688497cd4c",
       "output": "a321052f4931ffe490ffa1a8f1ce9cb4b3f45da3ab112790057b5cb228147048"
@@ -4564,6 +4780,10 @@
     "src/api/generated/types/PortType.ts": {
       "source": "7b4b25b31afb750c13c16bf5d15cf9dd01e36691f4f5f8c95ae99344091cd52c",
       "output": "63ef16472587f7c17000e4c35a94b16df6ff4c9f9f7b373fc3956c7205e06d9e"
+    },
+    "src/api/generated/types/PositionAssignmentDto.ts": {
+      "source": "4abfa543a0f21c9c7804810464c9b765ed32484f8d1ba400ea92a651731ebf1d",
+      "output": "b8e2552063c74e21e88f95ea6fcf852cfe105d62a6d5e454967124c525cace5a"
     },
     "src/api/generated/types/PositionCostCenterResponse.ts": {
       "source": "5d338d100676a9451be90fe955bef2c3d7cece4019857eee14870a8fd31219f3",
@@ -4581,9 +4801,9 @@
       "source": "73e549b16a10ad3244a5561afb3843a8c876e362b9068b23726c616a8f8fd63a",
       "output": "34add18d2337d47faa63c59b9fcd4c20b4892a11a6cc647559cbee4f7bca695a"
     },
-    "src/api/generated/types/PositionIncumbentResponse.ts": {
-      "source": "57e31cc973b6b5731fb6403dff274aad5a577834b8b348bd0a6398b668ca14c5",
-      "output": "446b1d3478ee9c9f244b1dcc4cefcaf7784f65c640e41d50b19571837271d83b"
+    "src/api/generated/types/PositionIncumbentWorkerDto.ts": {
+      "source": "57d862d051fa51bc50c9dd7be02347c2f08819924bf7082737fb22a5ef279db6",
+      "output": "34810dec443106134b0e859c5730705e89dee6658825a84775e0225e421f8ca8"
     },
     "src/api/generated/types/PositionJobGradeResponse.ts": {
       "source": "ce72772a8bfedfe7ca9bbbb5d34ce3e30c86fe6350069f0ec890ed07fb641ffe",
@@ -4637,6 +4857,10 @@
       "source": "e10de529d1900b0408d2bfe0a3267985654ac5ebea62ef55fd4de32d146ffb72",
       "output": "588b3795271369d1db7bce134788da458159bc6b2daa166dda46a170882bb4e9"
     },
+    "src/api/generated/types/ReasonOnlyRequest.ts": {
+      "source": "2fd389d5ec35ca7ff4a3512e2d48b6235b85577a77226b59d3cc617b9ca068a4",
+      "output": "49bd7c881ce47f28701d129d952bcba2ac0c956fa065a93b08a100c563484288"
+    },
     "src/api/generated/types/RefreshTokenCommand.ts": {
       "source": "a8cb786ed9281f54225daf660263e830b46371374f894d8bf0f79a818fdb6795",
       "output": "af688ba28f6f48bc5e33847e77a94c657330d09c040629de33062f622ee2dedc"
@@ -4653,13 +4877,13 @@
       "source": "fe85c1b12ef85f2be08909ac4c70cb01c12011fc7f9c4e61fb9ffff371ba5ea8",
       "output": "a64b1628d3932876f3be6a72c13c8e8f4f6d295e9a6ad0b2144ab0edc4568e54"
     },
+    "src/api/generated/types/RehireBody.ts": {
+      "source": "d6777dd032c70842f9cb735fa7261dff4f8aa0facbb535753b792baf6c2896f3",
+      "output": "ceb0c40ec104c30d1242578e9d3d9a03c7978a88e9b22b49339671f78e5a5bef"
+    },
     "src/api/generated/types/RenameChatRequest.ts": {
       "source": "fbbbbd3d2dfacf35aea189045ef2aca7ef952ffca793aa2fd397e6a464929f48",
       "output": "eb93b6d80146e1c57205033424c3d3d471bc8e9a782d63c6461c63bb67e8a210"
-    },
-    "src/api/generated/types/RenewContractRequest.ts": {
-      "source": "79620e33e3ba0fd5a574fcb3f61de3afc1761869ed7cade9c7a2c02bba675c65",
-      "output": "824f3296db21eb9b0408cc0861a21ecb5b1b560df871de09155a26425a1ee3f1"
     },
     "src/api/generated/types/RenewTenantCommand.ts": {
       "source": "b574027272938f4f2064fb2a2adec5a8cb942bf8797a60f86d5b9d2e3ff274c6",
@@ -4693,6 +4917,18 @@
       "source": "66df11bb87e86485b55343734c1b9950779ac6b2b551a8bd72815c08435516eb",
       "output": "02b2d725be2c2835762b5e33eb6ae39599ad940778240eac0424e3dfd67611ed"
     },
+    "src/api/generated/types/ResolvedDelegationDto.ts": {
+      "source": "ab681c87491b619ae2eea52e6ea5cce596fb0c63edcacc35e0dbc7fa27773cdd",
+      "output": "5df2d104a288d1ff8ab6a847be75e95c0f4e7bb0fa840a1eb1db1b0a24a11bcb"
+    },
+    "src/api/generated/types/ResolvedHumanApprovalStepDto.ts": {
+      "source": "62bd4a99f96c6de9be36f944919407efc6c0a5eb411c0506558bc466f0b5c8e0",
+      "output": "d56a98cea2a780947d6550e0780e5740d75032b9315f9b11be7f123616938a38"
+    },
+    "src/api/generated/types/ResolvedHumanApproverDto.ts": {
+      "source": "0683dd8f268b39abdc931986a7c276ec33677459633dc0e44fb4136b0fff6057",
+      "output": "3bf5be5eca30176093a51fa0c395f04f2583b145bd6c0d200e78cbc61b6145fe"
+    },
     "src/api/generated/types/ResolvedVariableModel.ts": {
       "source": "5b1ade151f3fe2fba1a7fbafeee70895efa0208c3e4ac4e917b73799751c809e",
       "output": "e8923c5cdb8419f1f4a4bb296aec2880dc2797f3798859a8b33c7004962cb750"
@@ -4720,6 +4956,10 @@
     "src/api/generated/types/SaveWorkflowDefinitionRequest.ts": {
       "source": "666fb0faa658bfc13375220d3a352cec867c649c5368b6be0a4da5e32501b6b0",
       "output": "63c32fa56863363acfbc686d2008bc5116ab2cf4be68f549a9a45a429bf575bf"
+    },
+    "src/api/generated/types/ScheduleWorkerCostAllocationCommand.ts": {
+      "source": "dda2ae39839936c98414a9dfc4ac39e45c4055599a7a20956e64bdd713e37945",
+      "output": "25e52e49f697882c71d035fff4dfb985993f81057793b3160d9ed777072f4131"
     },
     "src/api/generated/types/SecurityAction.ts": {
       "source": "010a9e18b34beb092540cd7f043a8ba101b456f9f48bc2eb94bb0975e8b23c9f",
@@ -4793,13 +5033,9 @@
       "source": "08e2ac4d343525ecd7a48e4cab8c09bcddf62d5f81f10fa6b67385b99bab1e61",
       "output": "21d830da131440207a474e6b0f1de3096005e36cef47806e53d88047e3d35b7b"
     },
-    "src/api/generated/types/TerminateContractRequest.ts": {
-      "source": "36aa2a8eba7bba03de058c310a86f63a0e73d0b8719110e215dbe0af758efd26",
-      "output": "06e0800c54ad3e753ca1aa20e7400adfd757a76ada179412d400c337ed11f5b0"
-    },
-    "src/api/generated/types/TerminateEmployeeRequest.ts": {
-      "source": "bf77be0264a8b47ee7d594ae2953c7eb7ec66ab6f53d150b1e999ff3488e089d",
-      "output": "1017ac3f34d8d16eb1aa388c2d3a30d31abe140c245bc79da16204f5d1100f0e"
+    "src/api/generated/types/TerminateBody.ts": {
+      "source": "e1e466533c17bdbd1aa54008c13d553bb41361eccfa9ad9ca322b6822672b26e",
+      "output": "b060bf33bbb3c2af51e197e881865b0c0365aa9ce59291ff5b00cfdeba6a91a0"
     },
     "src/api/generated/types/TicketPriority.ts": {
       "source": "eed7ca44109ffc66a0720e4a73cead172b7a3def0ed088c0902df1819a2084b2",
@@ -4816,6 +5052,10 @@
     "src/api/generated/types/TokenResponse.ts": {
       "source": "182480d105c57504a1fa2fff9c82b3c7857f0edd457d1a40806e8dde11a73180",
       "output": "e1c4a63dabb1cbf312ede0baf30202b4661a1fcb26f56756ccf58b877d1b1d8d"
+    },
+    "src/api/generated/types/TransferWorkerPrimaryPositionCommand.ts": {
+      "source": "b5a69561d12edba0a523e18848efd32b8dc2bf4697e7a8a575504ee9f97d362a",
+      "output": "bd42aaaad6a26f2b41ffcfb0eda37f24e60fd66b912dab3e62694667f661a9fb"
     },
     "src/api/generated/types/TwoFactorEnrollmentResponse.ts": {
       "source": "81f5ec6ffe5542fa925aba96fd049eb54b6ed4c03381e194810847c6e5138273",
@@ -4837,6 +5077,10 @@
       "source": "431d2c3255fc88615225bab2203f4ee0ad03f7411af0f75d3fb2c04926582c4c",
       "output": "60ae9ea977eb5cf0e25d4291eb5cce2434e764ac36c24f4f5bb65080c5428c3c"
     },
+    "src/api/generated/types/UpdateAssignmentBody.ts": {
+      "source": "9427163f4e9af9df9b7c90b0cbc45d06efe1474189e3940e8d099e9194aacb72",
+      "output": "f46f302fcedaf92ead2ea06d61f178de999f5667dd7abca7dd832cf3489c24a9"
+    },
     "src/api/generated/types/UpdateBrandCommand.ts": {
       "source": "d18f3a9d42894450fbcefade3f6feb0884c75b108f0c7752d44d5830f38fa224",
       "output": "d048e9e53ba03b26e94e9d1d54e83680f586761607e5606d2a27623d46a91045"
@@ -4853,25 +5097,9 @@
       "source": "b9e20d60496d8ec6d6d554f1fc67ccfa686b811b670880919e3d4541e13495bb",
       "output": "cfe9c53cb0d6ec90ef751a460b71c96e2ccb177ef60a90cc7efc5e068cb9fc6b"
     },
-    "src/api/generated/types/UpdateContractRequest.ts": {
-      "source": "1ef8b7b0980bee7099f6bd607f465e37fb50c8acdc1e51f9ec25d87e98954273",
-      "output": "9098ba82d2e5a90db539d7842a5818b34370ba5dd04a21137ed820a37a9dea2b"
-    },
     "src/api/generated/types/UpdateCostCenterRequest.ts": {
       "source": "bb39e5d96a35728d746413d9c61b77738ce857d22edfe5b3aa200aa9b69c1949",
       "output": "9aa76071de1466f6769753f5b27e7b12a6469c1ca6b3ff806b8e0dd01a947ffe"
-    },
-    "src/api/generated/types/UpdateEmployeeRequest.ts": {
-      "source": "41ec3fd2aa63f508b33b73173aa868600788891be427508044018ad00035c844",
-      "output": "d0d459c37545954d661d260d202675ce9cec367f663eb5570ce1ab57b5a2443e"
-    },
-    "src/api/generated/types/UpdateEmployeeStatusRequest.ts": {
-      "source": "94b0b1ef85bc85f5be256aaf84fddf4dc77aefbf23397df45bbdffe0aaacaa54",
-      "output": "267fec6af535487cae16e56f523a33ac9a9aa471866d4224860b7814ba7f83c5"
-    },
-    "src/api/generated/types/UpdateEmploymentRequest.ts": {
-      "source": "aeef04167b156a47bb7b982e633386b75c24caecdfd6adff58bd3702ba05be4e",
-      "output": "957ea5a56a89be024e3402ded41ad7e7e36d5c90dd12a95a3ef3b001b16ceb0f"
     },
     "src/api/generated/types/UpdateGroupRequest.ts": {
       "source": "7582505e737c2b5b6a7d5c6e1120ba94fb1ee396a9efdf640ccb05b126739c44",
@@ -4913,6 +5141,14 @@
       "source": "61542ca8e8fe4336f59be8cb25400fb3d24c80f42e9d15da6e5bbece54429977",
       "output": "d8fffb69e4778f4811aea08c6592772ffa92e9176330ed8dea535849578f6c16"
     },
+    "src/api/generated/types/UpdatePersonContactRequest.ts": {
+      "source": "cb5a0a9a1737df961afa01e1e8f0e1c248564c9c85beff5022aa53be8be074a4",
+      "output": "74a6c5a25426d0b504ccf4fb4b54b31d70f0500015666f43aa19091b7c3605d4"
+    },
+    "src/api/generated/types/UpdatePersonSensitiveRequest.ts": {
+      "source": "7bf529a1d8e40885d050296f889833170770ac71dbf028d52b87a8306f5a6673",
+      "output": "0251281fbd8976818e40588d72713fc08b1814ed255395750f24662dcdc915f9"
+    },
     "src/api/generated/types/UpdatePlanCommand.ts": {
       "source": "e8ba75c581a19850d3114acbbb25cc03464b4120bf2f9bdc7ea8c1afa719d2ba",
       "output": "1f0e3b8a0f51428149106d9670edf73603b9bcb560fe9ef33c4c8dee690ad99b"
@@ -4937,6 +5173,10 @@
       "source": "e56ec30f001163dfc14819ff2bbbfd8ed0a0e51af06a606cd7c9f7ab6254f3b3",
       "output": "1cf2b22f51aaa5e24eae0f6d6b0e75ffb7fd98829b9113ef5915eebd43546eda"
     },
+    "src/api/generated/types/UpdateTermsBody.ts": {
+      "source": "c3a2fcd4a0c1b9af5409bcd05b78632b46a20a3f97cc7b303f7941e9e2c3bc55",
+      "output": "2d8fe2c468b65ceb84cddc827003e41c9ddef6047da09a2577012d8f45e9c50a"
+    },
     "src/api/generated/types/UpdateTicketRequest.ts": {
       "source": "07891e5d7d85af3a024f96016200883ea62b6bc7984ed9f13ffeec9004a170fb",
       "output": "bc4783ccdcbee44a36cd1426126eadc959eef05fd22d27b24187c0867b1d89ee"
@@ -4944,6 +5184,14 @@
     "src/api/generated/types/UpdateUserCommand.ts": {
       "source": "5cdf8595f33fbeed8a2166406dd4bc155b651aef76e6d2bbe86f00a0181c8df2",
       "output": "18d5766a5fd41c3d4dd3ce232e0f0234be8b91188ba4bbde9f77f0ead7ffa12d"
+    },
+    "src/api/generated/types/UpsertEmergencyContactRequest.ts": {
+      "source": "3f6a46e549badafe768afa380080acb0f417b33f4ec7c192bae64e98b68c470f",
+      "output": "f402c18a247559d20919106620f68f0644b03ff7321fd4eaa6062bca57b37b27"
+    },
+    "src/api/generated/types/UpsertIdentificationRequest.ts": {
+      "source": "2c1e0ca085126819476d8c85959dae9e13371061ee2e76d2a9d0d6bb728c492d",
+      "output": "f027a601435814e96494e528a17e1507a88cda7f9a468a5df43ff7446f724b8f"
     },
     "src/api/generated/types/UpsertRoleCommand.ts": {
       "source": "dcfa094fd882290882ce45e85da09ec63fa7f3635d3371f4b738449bca123c6d",
@@ -5001,6 +5249,30 @@
       "source": "ba3991e1b9921572bbda22a54c7b80296a66c4f103191c83f67f2edd37020ba8",
       "output": "ecfca4bbbb1d064705e0372c2df91c15e1cd9ad8a8435f771094673eaefe0a27"
     },
+    "src/api/generated/types/WorkRelationshipDetailDto.ts": {
+      "source": "b854005075b0ad461aef8e30794a33cefc7b8fd7adc7a80925cc9093c1d3b137",
+      "output": "2bf4a41a355b27c2f09e77cfeb2ee945ff9731d006d9af024fc8ed1922ab84b7"
+    },
+    "src/api/generated/types/WorkRelationshipPeriodDto.ts": {
+      "source": "bbe470c3a43aaf21cfda1546cca8dbfe30e729ab841ae0ae3d8fd689da3ce5a2",
+      "output": "30ea54f9f03f4ebdb1882f113e763209afaa906f536c8b766078b006ccdba5bc"
+    },
+    "src/api/generated/types/WorkRelationshipSummaryDto.ts": {
+      "source": "a7deae992fc0dc689db25066f207029b992dfa99749a97137f11e878e15961d8",
+      "output": "de9fa16b5e4fdb73ab34615022a4a522bc540ea93ae43319223cfeaa0e2ef4c9"
+    },
+    "src/api/generated/types/WorkerDirectoryDto.ts": {
+      "source": "a30a31b990979a4170627efd4df3efd3b403b4daadb398a058154bfa33986c41",
+      "output": "2f3fd1ddd1d7109bd265b113c02d9d60ec4c8362ce1c95d618916139bdeddd5b"
+    },
+    "src/api/generated/types/WorkerEffectiveCostingDto.ts": {
+      "source": "1325dcfb5df9f4d4827684a3cf44f10bc1c35b6eb6dbb9fa83377367eebd47e9",
+      "output": "62004ea8f80fc3ec3f1b154ee109ff04431a4e19540093aa72ad8f16d59251b3"
+    },
+    "src/api/generated/types/WorkerSeatSummaryDto.ts": {
+      "source": "fff79f6a95427c7d03e3b96158aaba5af6a9e62bee25b8bc5084af5778e012f7",
+      "output": "c92f1a3d75491cca82dd0a4bcaff5cdd4bdeae8290b7a2485a7edd12a6bd1538"
+    },
     "src/api/generated/types/WorkflowActivationStrategyDescriptor.ts": {
       "source": "4f3d6152eeb4ebe1491dc7eedc1bc79da3ec70e8d8cda0625df9a5140ca16a59",
       "output": "407b7e066a830b180d10b38952de4ec360a65292a5aa4eda786c13a09bdc91c9"
@@ -5037,21 +5309,17 @@
       "source": "cc389de5b33fdcb4e6e4781472795f738feb6da763009bb67676d6607bce7a07",
       "output": "908ae7908509228860fcadd8af8ce443944492eb970507ca534f41dc43c308aa"
     },
-    "src/api/generated/zod/activateContractRequestSchema.ts": {
-      "source": "465c501a41a10ff94aebf506784cf11dd658adbb042f99a83e5210d1fb1ef68c",
-      "output": "5ddf400a38309fcea1839ffc234e0d71f98d4d3c9ca1b82a404d3848b7382418"
+    "src/api/generated/types/WorkforceTransactionDetailDto.ts": {
+      "source": "8a9dd47ed5f9883c9f87fc3cca92215a75a1f2d9109b3fda2bf4caf3541faaba",
+      "output": "9c6ef4e914e5de33267a9f4e6675b35d6ae89e72fab43d62e6459d5e9d2ce3f5"
     },
-    "src/api/generated/zod/activateContractSchema.ts": {
-      "source": "dd3e257e0c4f4f6a7bc032766dae7387c92c18e76afc9e957c860c64ee0fb278",
-      "output": "9a0b577ac778f4b72e046d12fe6b3ef26e1652faa06409489359a2e42f3df82a"
+    "src/api/generated/types/WorkforceTransactionSummaryDto.ts": {
+      "source": "50526c212cc4fd4e0facf519d7845a64227d878fd51dcb89312fd19e6872ddd6",
+      "output": "8cc6ba3d68548c8283da4c78b90dd3eb4ded44272c659bcaf2ac2609119f0146"
     },
     "src/api/generated/zod/activateCostCenterSchema.ts": {
       "source": "e0fa4ecba1da5c8794f41691f9790e2a563128dae99ae92c3dd544b67771a1b3",
       "output": "a709860063a6ef7ebec0c319151e896ddccd2d573f26be7160e06c0c11614323"
-    },
-    "src/api/generated/zod/activateEmployeeSchema.ts": {
-      "source": "32f3c0ba189cd6e67e10fd30c740d0371aea822c97f251b05a8d4e1eaacf7f78",
-      "output": "30bb3d2b723dde86b14693a8368c5a11e322204d06098b7e8f9dbe8dd5a1749a"
     },
     "src/api/generated/zod/activateJobFamilySchema.ts": {
       "source": "9f95ba6fdb5c943fd5853e850d7c443da0a01a48259f0bcba03c9fb33c0e04ce",
@@ -5072,6 +5340,10 @@
     "src/api/generated/zod/activateOrganizationUnitTypeSchema.ts": {
       "source": "054e8562cd42476f341d3ed4e1c6d9be5b836c54631755d471fd3211002b6082",
       "output": "b9b12144b0ac9db2ed109efd8b2207c6771c9a93507e46c768f8d9c916846ca7"
+    },
+    "src/api/generated/zod/activatePersonSchema.ts": {
+      "source": "eb9fe1e0107507d5e30e93a75532395da61808f6b0e2372fecbe81c22b24b086",
+      "output": "c69a7e6a4ba9dd4908b81656d34840d042670386c11659792e01621599e1435a"
     },
     "src/api/generated/zod/activatePositionSchema.ts": {
       "source": "0907f948eba46dc065a08b5db05cdaea908ae134900c45b1d6f92c994a5bd1ad",
@@ -5233,14 +5505,6 @@
       "source": "0182d34bf4220c2148718741223a3f31645f9fe8d3164947a6b8290fc21a5d0f",
       "output": "45b40bcbb56907e46ab47d4748c8d0b6e272448357c9ce12e4968e2428b4e608"
     },
-    "src/api/generated/zod/assignEmploymentRequestSchema.ts": {
-      "source": "5f8794bd19476ec05c86c3bf7fec50f46f8d33fa5a1c6b24bc077cfee275e65d",
-      "output": "15d3cc57c87229eed1447b1156462d71fcf071a6c202a31e9be46d1e6800b3ff"
-    },
-    "src/api/generated/zod/assignEmploymentSchema.ts": {
-      "source": "1cd6607cf7bf9ff28676398d6796dda16db93c074c0724695ea3417cf97f123f",
-      "output": "96f7edbd3d55c88d06917a6559189f70c21ef6fc009b489de0d30d918d55aa25"
-    },
     "src/api/generated/zod/assignManagerPositionRequestSchema.ts": {
       "source": "ea59e260c7ba57160e5c3e66bfd570ba75bdac639c537369b8826a377e01c84e",
       "output": "07e51e2f57d810f8fd7ebc1b1864daf9a9ed89461a5b03f9b7fc9e83675521b2"
@@ -5273,6 +5537,14 @@
       "source": "6aa7fb8d3ae832dec2da24830deee5d1ddaabf0bf85a22b38c669f8b416a8648",
       "output": "c48bef0d7930e16df6f14770dae1818537e7df3c3761bb19013b3c79068717c1"
     },
+    "src/api/generated/zod/assignWorkerPositionCommandSchema.ts": {
+      "source": "56b4987416fca2ab7a181e4c59f25b3cb8c2fdcd31c63665c6777e33bbe59ace",
+      "output": "a6b0595e5231f20cef03eabda22920dcecc132db821be707b1d0ddc0ac654e8a"
+    },
+    "src/api/generated/zod/assignWorkerPositionSchema.ts": {
+      "source": "48f6d431545c70f0da9534bda5d9fdc23fdb7957d34e815ec41438db3bf57e26",
+      "output": "5cc015ae975d3a90ad24244f49aba5615e1b45dd672759098cdd79eaf91d0d44"
+    },
     "src/api/generated/zod/auditDetailDtoSchema.ts": {
       "source": "31addec355a7ff239d2f1e13b090758b0a87977374255c3c19da5d7e03d71e92",
       "output": "c3045b69b5a5a19daceffc0d30129adcda596ba33981103e510cb7432672ea90"
@@ -5301,13 +5573,13 @@
       "source": "4994c5289f96cc3cf0bdfa53c7bd568af97f8e668f6c81393a83ae1da84658e5",
       "output": "b56e551fbc7ce835de138b624cc838db66419dbfbfb03712303f5ad54f0c98cf"
     },
-    "src/api/generated/zod/bindEmployeeUserRequestSchema.ts": {
-      "source": "5290ac62bf7494ae063dc237c12d067faf65bd1b12c01128585ab67171e2ac6a",
-      "output": "0b0e1a1bd6029c52e1d60f55d92f1fa6015cbdc0e985797ba74700c9d2c01503"
+    "src/api/generated/zod/bindPersonUserSchema.ts": {
+      "source": "9feb799a453d0b182a108fb57cea674eb11fed6b5a6db453d5abce303f2b08be",
+      "output": "3ad375e426e3a60cf0a3e35fbb515a9aeece33999f80b641327644b7b2b2d9a2"
     },
-    "src/api/generated/zod/bindEmployeeUserSchema.ts": {
-      "source": "578ca5ad3712a46d8fad892c75a82ed79a56d80342fac9f635bd7ac66f8ea4fb",
-      "output": "4654155419f2033cd64161e8bbdc3abd514da4b7cd2004b3e12ff226cdfe70fa"
+    "src/api/generated/zod/bindUserRequestSchema.ts": {
+      "source": "bb3e31f8d8593d72ef030c4b1b1dfd0ddc1852f5e52f6eaa0875a91ef51a94c2",
+      "output": "68ebcf49145987577c257956e6f0580a48cd84bf60b86ea80629a1e842dd9635"
     },
     "src/api/generated/zod/blockCostCenterPostingSchema.ts": {
       "source": "f9ac83d3907909add2153e8d73f3e79154f8511be9274fdf0f4f51482fdb2820",
@@ -5333,6 +5605,14 @@
       "source": "d8ed93e17cadeb3eece40e7bb38bd7963c90667c882d1e148b2e75d27634c36e",
       "output": "7c41553cf6390b56f3527bc558e6e582419e09c94220b1e2e7ed24762c1f356a"
     },
+    "src/api/generated/zod/cancelPreHireSchema.ts": {
+      "source": "b82678fd755286535790544039abb1021b021b94272f6236d5f9d5b691594c4f",
+      "output": "4d7c3e804ad982b7385424e486162448ba4692655b31cba4fd37fd5eb590178f"
+    },
+    "src/api/generated/zod/cancelScheduledWorkforceTransactionSchema.ts": {
+      "source": "933360e00e2155e69d0d8741f3418086656e46d3f14b4a259fb87ec9538eb930",
+      "output": "276d942cdc4f7ee36815b6d5d02b93439a2afa7b019be65acf0aa2cb24763587"
+    },
     "src/api/generated/zod/captureUsageSnapshotsCommandSchema.ts": {
       "source": "aa435cbee4018383ae74f36eb83ff45e8777c8b2d944a831b9bc8eb0bf5fc6d9",
       "output": "9bd82c267feae15e540f9dbd7e34447520875853ff389e90a56565f7a48e3c39"
@@ -5349,6 +5629,10 @@
       "source": "3fc58edd3ddcbc04c33f4a784e7562cc1ef475bbd7aa69c0f3be432196b127f3",
       "output": "f3374d5d2606301c2969a28fa93c878c6a40691dc3473c31aba69b0bd62542d0"
     },
+    "src/api/generated/zod/chainOfCommandPositionDtoSchema.ts": {
+      "source": "4996a0392cb43250098a8902ce7f6893f1f413bd65403e34406ebe2a2062cf2c",
+      "output": "380ed5566bccc411e3934e9c9c9ce90537d9cba5877ae2e6a2b3088db585d3ae"
+    },
     "src/api/generated/zod/changeFileVisibilitySchema.ts": {
       "source": "e2029574713c3149b7c7bcf37376a6d69a26721cf552db6080699a807cce5a81",
       "output": "f5554388379fa63bb55ebfb5f702ff7a53f2dff2016ff99b78a1aba497529c86"
@@ -5360,6 +5644,14 @@
     "src/api/generated/zod/changePasswordSchema.ts": {
       "source": "e23ebadaf5c058db83067c5304e7e2d259ad6f7724395d0eb15ab4ac09adf99a",
       "output": "0717459c2a2448a8e1d9d8ed4a7ac461a32cef82725a7ce542c4318d2eadeb1d"
+    },
+    "src/api/generated/zod/changePersonLegalNameRequestSchema.ts": {
+      "source": "ea1e39f13f121a3c85acc66afc3ba177db89acb775f8f77a63deb5645a45a3ca",
+      "output": "09f10d2b787914139bf0c17b35462246fef453bb40f5de14c797e786b82ab268"
+    },
+    "src/api/generated/zod/changePersonLegalNameSchema.ts": {
+      "source": "b0d85d5244ecf590d4c4bd01c0c607bc0a1d0760435e664ee03702cf2a2f0e41",
+      "output": "60192af70e572ebb33def3e3b834151e05f5ee38fb3f53074f3889db9d184264"
     },
     "src/api/generated/zod/changeProductPriceCommandSchema.ts": {
       "source": "64d69fda764979cbc93015653dfe80c8389d7a7528162992a244c058acd3a93c",
@@ -5421,13 +5713,21 @@
       "source": "a87438de1acb24f00fd490852ba7363f4895c0156d6c6500a71ecc582e67e111",
       "output": "bc5af259fc7111f20501309e71a323f5a4e29359e421345f4a368856bdac1da8"
     },
-    "src/api/generated/zod/contractDetailResponseSchema.ts": {
-      "source": "849eeb7683181d5888f5ff15877451ab53548e827291ab63e3dd3057dea75cfa",
-      "output": "f53f041599b468c7cbee6268512cc5daf651d3f8b8d90b6a4a2ef247fb260696"
+    "src/api/generated/zod/confirmWorkerProbationSchema.ts": {
+      "source": "152ad9a30a446feee17842037b753bf21c48d92103d77265e2e0bfda1033c249",
+      "output": "9c92bf1735acb03dbef50d814e6f4670e5151ec66108582933f73cbe5c3b6b63"
     },
-    "src/api/generated/zod/contractSummaryResponseSchema.ts": {
-      "source": "24770e4e0cfce6e1d4a6e77250d8a06c901f20ef0679db9910b0009b627750a3",
-      "output": "abd81f01874e3bcde9ff0a636727bd62a0340b12fa70571a508680567be16f5e"
+    "src/api/generated/zod/costAllocationLineDtoSchema.ts": {
+      "source": "c37657ec03b5fb29a52ca70a954ef54381154a191793adb45320c4a9fb71e67a",
+      "output": "60c3641691e403cbe0774f4e2e26dcba66237cbf4cf49b76f01599d15c3611af"
+    },
+    "src/api/generated/zod/costAllocationLineInputSchema.ts": {
+      "source": "f796f27220655534dd17b401ab5603ba71e7ec17493d8b45c9c66b90a040ad01",
+      "output": "19219205a280010f821b36f2ac2bbd96307140ccf02d13ea5f5f62403568a27b"
+    },
+    "src/api/generated/zod/costAllocationScheduleDtoSchema.ts": {
+      "source": "a273151676e03c4a508b098d11970083fd281d688fef2eab169205c7b54050e2",
+      "output": "f08bde903f6bd8a83e95cb70862a53b7e16a67d97276a811234b3fbe6ec2c32b"
     },
     "src/api/generated/zod/costCenterDetailResponseSchema.ts": {
       "source": "f16705c51687800b47754935f337b7fe9c16740eacda2c040a47353062747304",
@@ -5493,14 +5793,6 @@
       "source": "4325f81782faa949ddc72ab33b4e0e36adf39b268ba3872409aee0c0bd9e2fb6",
       "output": "bbff1cab32788d4773ff34a58b100961766f595b9bc184eea74e4d18d3bd0b15"
     },
-    "src/api/generated/zod/createContractRequestSchema.ts": {
-      "source": "5a79c5aa4660ea79a9ae1f0aaf87694e96e243d1cdca0f9f72156937893f7dbb",
-      "output": "b9e330e67062aec34fd015b455fe0a0f231feb16f84f55c451d1677a80387e28"
-    },
-    "src/api/generated/zod/createContractSchema.ts": {
-      "source": "208975c6fce540397b530077f81e2ff7aaba98e3f5e17a52e30eaa2380920efa",
-      "output": "82f3e175423f8a3615074de99a0a11d1060782b456205fe55d37b04bc7880778"
-    },
     "src/api/generated/zod/createCostCenterRequestSchema.ts": {
       "source": "d6898a012aa494ff9e265f6c5184fa8f8aed3ac95740c9b177101e05176661c3",
       "output": "5d0deebeb99d2701280a17c4549f6cd3818b6f51dee1fa29a7fd98afa30eb355"
@@ -5508,14 +5800,6 @@
     "src/api/generated/zod/createCostCenterSchema.ts": {
       "source": "907f46a8e5a8d055d3895033de682feaafe0483c8bba884836287b1d083edfa1",
       "output": "138ac5e5fbaf73a6b0a73fcf8dcc22c1ba2ac740f274a35d8556a396a3e1e43e"
-    },
-    "src/api/generated/zod/createEmployeeProfileSchema.ts": {
-      "source": "d2af4486b3dba07c10674f5bba320b1932c9fbc3b1f74820d13fcd4789f61290",
-      "output": "7b9132afc5029e641374b23f6ab6583747b833467ac55a9b25b35c73d6afc787"
-    },
-    "src/api/generated/zod/createEmployeeRequestSchema.ts": {
-      "source": "7325aa80dd6feb8e145c7aaf1477ac163a07cac03ac6fa5baf8175d010eec672",
-      "output": "4776fc956c9c1e8034170c955c979fe5d5ce99f892f4d8e405806a6fc853dfd6"
     },
     "src/api/generated/zod/createGroupCommandSchema.ts": {
       "source": "6de0df9f19fa19c282a5fa1686d0eef96adc7ab942a4eef4916d6e2092230ce4",
@@ -5576,6 +5860,14 @@
     "src/api/generated/zod/createOrganizationUnitTypeSchema.ts": {
       "source": "70cec23eeccff03c05b8f270bc4e0a55805b8f47151dadc7172b1d0d35ffcc2b",
       "output": "a041417bd3eb67e2c44855aee20cdbea065f63f0583904d715a382d38b9c99b5"
+    },
+    "src/api/generated/zod/createPersonCommandSchema.ts": {
+      "source": "ebfb413b9e070bceeb398bb22f92e0aff4161750f477b7832e5e4048590e7111",
+      "output": "f036549afbfff5438334d0e5f5c74fd7cf9a3d77f0623d64dbd4b90e22d18b74"
+    },
+    "src/api/generated/zod/createPersonSchema.ts": {
+      "source": "d507c5162230ca342c3f8ec0cb1ed6ec019aaf165860966b08be1599ea57f0de",
+      "output": "ae6885de02c77ace6129baac6bf82f63a73aa8830db807362431ca906a987a41"
     },
     "src/api/generated/zod/createPlanCommandSchema.ts": {
       "source": "a10eba3bd6360c19f27d4c15c3f5af861b422a8304697a008954062b864935ea",
@@ -5725,10 +6017,6 @@
       "source": "8e7982a4940d8d8ae3ee2e26f7c8a4e162aa6a3e44c5508fb1d3bb93e2511f70",
       "output": "260a81c9233b5ad5d6b2657ce22f7e3e8c44faf2fb3d30657de7e5d9a10c2174"
     },
-    "src/api/generated/zod/deactivateEmployeeSchema.ts": {
-      "source": "f71df22f376fed60ec14ecb6662d671e8bf7c4de418889fb4da2aee66fc2ed7b",
-      "output": "f58e24fd2e5a7f105bfd86228d4e1bd1d3874772302436df97439b978baea5bc"
-    },
     "src/api/generated/zod/deactivateJobFamilySchema.ts": {
       "source": "b54265aebfcd2b9fb5b1a0a8502663de5f49d279d441662bb5756c553c0e580b",
       "output": "bbecdeca48d79838953de82102e5c364f9803f9d2527459f87a6bbd9d9c516fb"
@@ -5748,6 +6036,10 @@
     "src/api/generated/zod/deactivateOrganizationUnitTypeSchema.ts": {
       "source": "ca0b616d149d82c14808abbd3068711aec5069577a9f2e91075d5c66fc3347e3",
       "output": "c20772af57453e1b2c85cdbced604374bffb7b1c37ca591e1267586a06af2b1f"
+    },
+    "src/api/generated/zod/deactivatePersonSchema.ts": {
+      "source": "155f2cf75bb19101c369d69a32751c5cd5a39b9ca7e38009dc8ca2b42d19059d",
+      "output": "851453eaf58994402c45717c74a45aa572c4dcd49d585cb80a62df1127e9d75b"
     },
     "src/api/generated/zod/deactivatePositionSchema.ts": {
       "source": "6003e7217848a4b252f1c6734f9bcd0a1ab1dbbe283c9ac3378fa0a64efac84b",
@@ -5777,21 +6069,9 @@
       "source": "7f0b666005ddd33823aa601d35cc6004607614ad26676a2091179c2f15fcd2f3",
       "output": "608a3da123c349959487a43d973f24e340e859277b603b20e39758abe3ad26fd"
     },
-    "src/api/generated/zod/deleteContractSchema.ts": {
-      "source": "bdab4113ff0d4dc38bdd3cb3cac66798aba3f661d50d8ff87d5f927aeed20fbf",
-      "output": "0249c9b02cb16356ec0558cd7339e7f88fb607ab1f4bc024a614c1b5614315a9"
-    },
     "src/api/generated/zod/deleteCostCenterSchema.ts": {
       "source": "1e8b5105a798dc256b50a968f345f7a472863a41194a697f4d1576877b86211a",
       "output": "281038ae3ad38ee7e7f5e7310a43ec0788d3f7df0844930b7b2bda21f484a2b3"
-    },
-    "src/api/generated/zod/deleteEmployeeSchema.ts": {
-      "source": "9f8823f05f7e4e14547b93ffcb85d191e8f2ee4289f1b098b0d2a57195b41d42",
-      "output": "54ec20115bb11f22eba5da7325151ef0c77baeab5beec566be119cde2f7c151a"
-    },
-    "src/api/generated/zod/deleteEmploymentSchema.ts": {
-      "source": "2db58ac76aa9bf43de68c7110562592cf5bfb4ec7ed2ffd363b21aff1e27ee38",
-      "output": "cce394c94293fc828a0fce8af974587e4b90d4e1737ed251b415abf0523f17c8"
     },
     "src/api/generated/zod/deleteFileSchema.ts": {
       "source": "f27a09b2288b1b033cd6d0177cacc42345f3353cd4d144a201f049e8d6432a8c",
@@ -5828,6 +6108,10 @@
     "src/api/generated/zod/deleteOrganizationUnitTypeSchema.ts": {
       "source": "47f21688595c35c9ea74b83e5d1d1fa8b11937f8be39b8b7987760257a5a2b42",
       "output": "0a76aaa4fbbd9f13e69eb1e3e7ddf4b783fcc4a320c11292f0e74d8b878d9a79"
+    },
+    "src/api/generated/zod/deletePersonSchema.ts": {
+      "source": "737f93d3c8a4a0a3ae5d10e8b0cec49c83e9f758a322584fa8ca354920eb2f60",
+      "output": "b0fc1779ae890c773dcee53a1bccd7091968d532e1adee8cfe3d55cd1d579d51"
     },
     "src/api/generated/zod/deletePositionDelegationSchema.ts": {
       "source": "c4f80c33d600e836ff7e47de05616e13f239d53fe7194d63d8624cab4a7dac08",
@@ -5885,9 +6169,17 @@
       "source": "f83e96107bc4ff14c73df3eeef8362053fbd1cab847a3d33b67dd403673bf358",
       "output": "24cd73bd258222ed102b19c503644cc4c29ac91e7b345a63ac4b6ce7f55495bb"
     },
+    "src/api/generated/zod/effectiveCostAllocationLineDtoSchema.ts": {
+      "source": "08e9cdec9c71cafe855063acb3b6310a2ca83a03a1ab146a83da1cf319788ee9",
+      "output": "b07cea16131335f8de47a723edaae475a9ebe4e57474fb0ddfaba979c4188239"
+    },
     "src/api/generated/zod/effectiveDelegationResponseSchema.ts": {
       "source": "8b57f53b299fbfcba3de4097f9b6f809f7c9a554c1fd3dc525fe10f923dc2dfc",
       "output": "a2b7f771d0d370c49996f94003c3e56a61c7cea5fdcf59ff90aedfb9edbf7514"
+    },
+    "src/api/generated/zod/effectiveTransitionBodySchema.ts": {
+      "source": "cc07bfdae09dc37bccbd3b023284aabd240584778e9afc04f22d424cc4842526",
+      "output": "65ca905a7303ef713f37f3245dfb00e2bf74d32785a389f0865a988b42f5d42b"
     },
     "src/api/generated/zod/elsaDashboardApiEndpointsDashboardNeedsAttentionEndpointSchema.ts": {
       "source": "926593d3f978b3c78c87ef039750195778315e3380d76adb2a567ef32b18dfe1",
@@ -6241,53 +6533,33 @@
       "source": "774255048aeeac89e67e9c557e6804968204073fd3f640802fd262b44768fad7",
       "output": "4113e6a09ef5340ac03fb3c5843ae965ecf46e7e15468f16cad943fad92d1d64"
     },
-    "src/api/generated/zod/employeeContractBriefResponseSchema.ts": {
-      "source": "cb691ad08cca4dc49ebf6c9553c4f4ab2fa9a555d1fbda163d7914c2dbc832dd",
-      "output": "18d9f0575bbf861c066eec3844d572f1daf0abaf1d4322ef69db28c3e482c5b5"
-    },
-    "src/api/generated/zod/employeeDetailResponseSchema.ts": {
-      "source": "93a1161de1fdfc3a44f6eea046311b42592f9a970197b931991e9296163ea99c",
-      "output": "76705d9b0c28e6685886b7a0b7c7bccae73f9bafa07611f9a95f7fc7c5272514"
-    },
-    "src/api/generated/zod/employeeEmploymentBriefResponseSchema.ts": {
-      "source": "62f9621932b228d2e6100e894b20cffae2d1c70dae4800664190297a3ddc81c2",
-      "output": "09a924942e883913d2b53ebd05f91a161356970e1ce6378a2db3d40f7eebc867"
-    },
-    "src/api/generated/zod/employeeLookupResponseSchema.ts": {
-      "source": "de47d2b324f3aa818ba7502a0d292ea31a64d9617f97806c2c15171455eba545",
-      "output": "dc39add9ed47fae7cbe0cbd0ae100bb46b64a22e18791c1cf9ef8a541387b99b"
-    },
-    "src/api/generated/zod/employeePrimaryPositionResponseSchema.ts": {
-      "source": "07ac2159dfa03271fff4663ab7a0fe32a0110fe2564cb3438d86d258da140463",
-      "output": "dc598dbbd5079aea05f1a4c22e15f2fba5473eb6c268321f237a836d675764e4"
-    },
-    "src/api/generated/zod/employeeSummaryResponseSchema.ts": {
-      "source": "7ca4455532e686ff3cf10a99f2b7f39299749f449984f8a4bac45960c6655abb",
-      "output": "41284fd172a802bb26fa5bb30bf839ca3a36107f1e6c52c5e8e30e758d1b92cc"
-    },
-    "src/api/generated/zod/employmentDetailResponseSchema.ts": {
-      "source": "89401243bb96be044f33b7497b24da14b28498a8773eaf2332f2fa2eb82ea123",
-      "output": "ce78fa2d7c3d20d7d5039881e736f655db1d3e01824ce19d6b843a531f0438ff"
-    },
-    "src/api/generated/zod/employmentSummaryResponseSchema.ts": {
-      "source": "b642f7135669818a873a2a7e08b872a0f774e18b1b44587060fd41237c22f87b",
-      "output": "184c78fdc9f3985c1d3533e28a2f9dcf50c6d9b28589294196f6e99dba61db1b"
+    "src/api/generated/zod/emergencyContactDtoSchema.ts": {
+      "source": "a57f0eba940b3adf4dd9d50c6ce6d85e823d3b8920f77cc13236640fc960c95c",
+      "output": "4e6db8de0ad01a603216db054d048e57644690bbc1564bb7dc6ef88390087c31"
     },
     "src/api/generated/zod/emptyRequestSchema.ts": {
       "source": "671f987a4a19a1f2c0285adac980d375681d21a6cd5ed3d41a626c69d530bce8",
       "output": "a8529b8146ec397bd2464fd59c0b337946d2d5ddefb54bdc8ac0d175dc7bc6d2"
     },
-    "src/api/generated/zod/endEmploymentRequestSchema.ts": {
-      "source": "c90ee782172ed85e516897ad9b821bc3035bdb0bbef5460130e034342aeee792",
-      "output": "e82bcd330d5530d203afe4996e7cf2c213bdc9f274d995e8b4a432e4343bfa69"
+    "src/api/generated/zod/endAssignmentBodySchema.ts": {
+      "source": "2df557c684cd2c831c5abeecc676749103551992d4e9b456dfc2218d37509f30",
+      "output": "477fc089a1ae0392f16015ce415e0ac0aae353c17578d350f12fd6a868a7394b"
     },
-    "src/api/generated/zod/endEmploymentSchema.ts": {
-      "source": "b36a342e06e85bf495472228e7b79c40ababee3ddaed83ec6b1cfcfea6d570f2",
-      "output": "815bf8909aa232717dc603de6d9e855a75871f774dbc99ee474d227964893e96"
+    "src/api/generated/zod/endCostScheduleBodySchema.ts": {
+      "source": "c07cf799bf23f9b1dc9677eebd593756d45633df9e22877fa532e79b1f54b701",
+      "output": "3fd979dccce622c99286f88c4e3fc6ad0585e4bdd81e7e191ec14f533ee77b68"
     },
     "src/api/generated/zod/endImpersonationSchema.ts": {
       "source": "024f9762ab3f7555c778ba67bb391b0a6f0621c123ce0913be53759cb74bf447",
       "output": "1993d7cc3492081e25059ac4358797e634c1d0c0731684c7a98faa7cb0b5db1d"
+    },
+    "src/api/generated/zod/endPositionAssignmentSchema.ts": {
+      "source": "829964a337fcf47eb0a60ff87494df6cb734708c142d908add427fd0f30322a0",
+      "output": "05ebdf10ffba0da217a757a6f887cc6844ce85eff6de115f4a64ee3feb4f02ad"
+    },
+    "src/api/generated/zod/endWorkerCostAllocationScheduleSchema.ts": {
+      "source": "8e71a697750fd1c7c4c382deba0d85a961122836f59d4bcf43678e31be64d1df",
+      "output": "dcb3c74146ed802c4b0c97562b64fa8989576b2a82fd999aff7117748018872c"
     },
     "src/api/generated/zod/enrollTwoFactorSchema.ts": {
       "source": "ee89781d9dff93ad9a14383ac9f3fdeea3f7b77d213e64b2b9bf8a20994e56ef",
@@ -6316,6 +6588,14 @@
     "src/api/generated/zod/expressionDescriptorModelSchema.ts": {
       "source": "8e08c752c88922dabf31a2bedebf3334aaaf2356d5d6244313ba2d3edd478129",
       "output": "92899d5d77913d6e92f663a503e358ef13a58b632766d3d740429efb69808427"
+    },
+    "src/api/generated/zod/extendProbationBodySchema.ts": {
+      "source": "5bca727033a043ac501ffdc2c8745252ea65db2db3d6d6c67490ad3c3e64c9e4",
+      "output": "77dfb74bb2b23e45ba0713cb965e87b57996fc9d834a54fe7909d53ed0bf9c15"
+    },
+    "src/api/generated/zod/extendWorkerProbationSchema.ts": {
+      "source": "3f9bb0ea96dd47209f6b095ad24d248dcaa339029d5813258ba6d087aaa5ab9a",
+      "output": "7f77cf52fdd596c4810f4faecf34dd67020ead9934d3b7cf31845aad3d12d1d3"
     },
     "src/api/generated/zod/featureDescriptorSchema.ts": {
       "source": "d6c49d9a39338b7c8f2309b55978fd1b9c73c564578f02992ba4e75512331934",
@@ -6433,10 +6713,6 @@
       "source": "8c697cc67940319ea6029cbba16bcb8cd1ebf6c5393dc40812314219bbaa133a",
       "output": "ce997509076cc3e14a3e3b6f9cb132f63e8cd3953aaedb1c98a1a9f4a5b8f9bb"
     },
-    "src/api/generated/zod/getContractSchema.ts": {
-      "source": "4131482300fb15544846e567c4c8cdfcb286f16184dd45f33eca583d7288a6ea",
-      "output": "04fe0244f8d78652bf6369b79b70ac78ce7940dff45c6c99fca177125ba95b97"
-    },
     "src/api/generated/zod/getCostCenterFunctionTypesSchema.ts": {
       "source": "f63b95254f1064cc9e977bfce754cdcadee5ad1e3a7511d63a505b825b255331",
       "output": "e9da8741f511ba28aaaabc6fa4b9b855b278c02e42eabb246f47a8d71556e32c"
@@ -6488,34 +6764,6 @@
     "src/api/generated/zod/getElsaWorkflowsApiEndpointsWorkflowInstancesListListSchema.ts": {
       "source": "e6cc0f730a2b42dd7964ec413c7d3cf7ecfc58ed52fcf091f83884b83f22a0a0",
       "output": "c32ab46e50e43b322a1a2c43ad9f4ec6824cfd16a1929466b1af7ba014920128"
-    },
-    "src/api/generated/zod/getEmployeeByUserIdSchema.ts": {
-      "source": "410a292ea7ab78fe50e35ed0120ceedc0892596f4e4665bf9146539b391a2f86",
-      "output": "f84bede313b59283f382c7609dd115547a9655230825b35e131666595c06b7d6"
-    },
-    "src/api/generated/zod/getEmployeeContractsSchema.ts": {
-      "source": "30c2f1ef24a86fd17629d583556783d17fe6ba07591eeaa2e86945169fdb4e2f",
-      "output": "793d1e90f8aef598630c262cf38620a1d28b9ff99c4d13515f295088c279dc5b"
-    },
-    "src/api/generated/zod/getEmployeeEmploymentsSchema.ts": {
-      "source": "d1c95cf8ccaba819eb5b82fb0fc61d2f184053a622a84d728443cdcaeb67d1ac",
-      "output": "ef41650557bda1f13fb964767833840c35e2c2ec9183baf2eb92fc552ec9136c"
-    },
-    "src/api/generated/zod/getEmployeeLookupsSchema.ts": {
-      "source": "d054ed6d706aa74a88e0a62220e12d2cedf6eb98e4735814f8053e45237d8abc",
-      "output": "895d452a8b0a349ee056ea77ba6265c12da6c75eff4bd988b75e24ccfa44c074"
-    },
-    "src/api/generated/zod/getEmployeeSchema.ts": {
-      "source": "b9c7463885f2b7f0066c8d61555cc62f1469b2403f7ab16127a5d122a5ce3d4e",
-      "output": "6813b4ec8183b0b03f14fe83bd225c23780505c7153761331a6683cbc5f0130c"
-    },
-    "src/api/generated/zod/getEmploymentContractsSchema.ts": {
-      "source": "9f98b6ede3d0212905f6407b7cc5d6adcf3f6508754f4757bc71bf4cc8c61c32",
-      "output": "5af80d38937c4b0c5ea5cddb571cb40d291ea3f734e23ce9b33d8a214061f898"
-    },
-    "src/api/generated/zod/getEmploymentSchema.ts": {
-      "source": "c210cd780b85c477d3c4fb2ff946780c9b3a7dc9e3c5703092ab27b628a2e684",
-      "output": "2e6b78226cd14c5cd6cefdc1a59a87de9e2aa53cc12394bd826bd8082c096eb0"
     },
     "src/api/generated/zod/getExceptionAuditsSchema.ts": {
       "source": "927f71af25b11c32e3792cb34e4dc9794ab06179ee5b77d40a0861911bd28fcd",
@@ -6585,10 +6833,6 @@
       "source": "0f9feaa7c110bc0aca18526f0696c7198b4aeaff33f9fb5773a284d2e1cce1a2",
       "output": "f2e72448aeba04d43bf7ea380567b379a1e0b16b1a63dc844f29772c7262da7d"
     },
-    "src/api/generated/zod/getMyEmployeeProfileSchema.ts": {
-      "source": "6d548ebe34fcbffb673216d5ed80b5d3ed6491342fdcb99510db4cd6ea0635f3",
-      "output": "5f20409aab1b5be4f67f203d6f72bfcafe168b23011a0686ba0be3ebc07b31b7"
-    },
     "src/api/generated/zod/getMyInvoicesSchema.ts": {
       "source": "5e5d278243663a381faf0727650c8d6865d0d3c1c9588832e55a98d55d2b0479",
       "output": "3bd739cffdf58c0f0a37cb208aed10c2724baf4826f429cbbc909e6aa6d1acb2"
@@ -6625,17 +6869,81 @@
       "source": "45c4136368805d3675ef944f53278c0cb6fcc4f84c2b0d3e971fc2262b8c9bae",
       "output": "81a8b1b7d0d0bab3fb430816d63525460bdaa6f1153cfb00d70e10178cb29602"
     },
+    "src/api/generated/zod/getPeopleEngagementCategoryEnumOptionsSchema.ts": {
+      "source": "4dfb8e8dbbd17f06c9a1d975d964ce35bf6c523fd1cf451a02d60197e416d032",
+      "output": "d2dd3e14a8e7854cf97fa5411df44934aa80ee8aa5558acda926620046fcb0d7"
+    },
+    "src/api/generated/zod/getPeopleGenderEnumOptionsSchema.ts": {
+      "source": "215718b812b8fde626f2c3f61f4c4934235e8b7d7911806aab25ebd64cd02c59",
+      "output": "ee9b2eb3cf502177299695ee0d606c83e516bac90f43fa3d6efdf42ab49c7825"
+    },
+    "src/api/generated/zod/getPeopleIdentificationTypeEnumOptionsSchema.ts": {
+      "source": "2b916adf15cbdfbb5146819c41cfc80ba2d6b427240430653ebc2b5f87826f1e",
+      "output": "09e56b624bb2c7ddab173908551259f4af690b23afafd81d58cbfad65b76f8a5"
+    },
+    "src/api/generated/zod/getPeoplePersonLookupOptionsSchema.ts": {
+      "source": "591aec02abd77b7e30b47d2b2fc4dc31b558567c535f581fb1425dca11570b9d",
+      "output": "bbf042c9f401ec7d28b4e4a5e422bf949bb42f500de6b72707101bee913686b3"
+    },
+    "src/api/generated/zod/getPeoplePositionAssignmentTypeEnumOptionsSchema.ts": {
+      "source": "6a351f2680b77e9ee820d6d58941c1f58c85cc20aea9229f50311dfdade1b384",
+      "output": "af514563bb4b7c416ac386f7ad7cf4ca6ce4b46bb43149b61c2dd9f8301b1b5f"
+    },
+    "src/api/generated/zod/getPeopleTerminationCategoryEnumOptionsSchema.ts": {
+      "source": "0a5d398c885cf14032e2d0aa49f6dfb32927574aa23e6a4c3d426be2502ffecd",
+      "output": "eecc2d24569f97e62a580b364a9d28d9c7d60b630318b46f24d3d50b5467a20a"
+    },
+    "src/api/generated/zod/getPeopleWorkRelationshipStatusEnumOptionsSchema.ts": {
+      "source": "066577474ed53434b4d41d7ab56cd7181e800a2198f59e61d6d39ca95a1ea556",
+      "output": "534ee23e7a6dea983ad30084791897b1f2c36cef019e25dad66c1c5f256315f1"
+    },
+    "src/api/generated/zod/getPeopleWorkerLookupOptionsSchema.ts": {
+      "source": "91359935b37bb382cd2a164978c61e02098bea0598defbc6c2a9ad99fc4c85cd",
+      "output": "dfc3aecea4159b2f96ebf015c263ee7d4cdcd974fcb1c5a34b8567a65b5fb210"
+    },
+    "src/api/generated/zod/getPeopleWorkerTypeEnumOptionsSchema.ts": {
+      "source": "22f4eb00cc0513a42b079aa9726cba83073f5b29f82ce19ae80510cdaa3cd0bc",
+      "output": "3fba0ebb97830bbc4370d63be13abd616e12f33ec1ba799d9c528290ad6a1cec"
+    },
+    "src/api/generated/zod/getPeopleWorkforceActionTypeEnumOptionsSchema.ts": {
+      "source": "7b3342ea705fd1985ea3cc3ba309de62379eece36bba1245a3b64cb8f0f1272b",
+      "output": "781b9985807c8ea63dede09e2ea81c45b54df3f6a71d409bdadebf78616054a3"
+    },
     "src/api/generated/zod/getPermissionCatalogSchema.ts": {
       "source": "aac3b443c8c999885897cacd54784ae2f8e2d7c5f0b2f88e19723d96fe7d5b7c",
       "output": "7175863c3dc13e7af0ef9676331c56e1d639afc4237afba83e2fbd47d9f2e43e"
+    },
+    "src/api/generated/zod/getPersonByRefIdSchema.ts": {
+      "source": "98bf2dd61c5b6d28b45ad42044e76d6a6dee745990e39112d855c40b6d8d37d5",
+      "output": "3e083b05d28b618a35eccc7da8e53ae5dfb0525d21354beb0a4200915ee1c17f"
+    },
+    "src/api/generated/zod/getPersonByUserIdSchema.ts": {
+      "source": "522ffe6fe4b8e6b062463f4aaeb336499976babaf7f71d944df810edda7c33be",
+      "output": "1a434ecedbbcb3270e507f83884a62c7a348f9a41c14a36a3cd5b6e64fa919f1"
+    },
+    "src/api/generated/zod/getPersonDirectReportsSchema.ts": {
+      "source": "2ae53f20734af64891b0cd001a27fbdc7ad0fc0619971392b5bc3f63ab77db5f",
+      "output": "8e2e2aeb58b01f9a780bee25719defd131f98819a3a8c295b8a1b32d016ea3fc"
+    },
+    "src/api/generated/zod/getPersonNameHistorySchema.ts": {
+      "source": "dd75e5bb56714452aac736ebd734108a73c1a08da655e9316107980acdc7fd53",
+      "output": "6570c60b042a22671bac367b760ec9a7216d9077e42a1b6d28044d8e4829e0d1"
+    },
+    "src/api/generated/zod/getPersonTransactionTimelineSchema.ts": {
+      "source": "ebbc89e10125dd9697a4d6f4823179f6b0bec79b94c9a12eb7ceeb3806f2d04d",
+      "output": "6b3050e3232e83aaa4d52bb7b83c01dba6ad7671e12b519a4c5e4b7942231bbe"
+    },
+    "src/api/generated/zod/getPersonWithSensitiveProfileSchema.ts": {
+      "source": "630fdcb3715062dea0059e22fb81e1f6b1abd2b793bf286149f1833a7eca3e97",
+      "output": "70a725ff2f4a779d103bff5c18adfd00b68e139eb0829ab6e3331b73b9e8e7f9"
     },
     "src/api/generated/zod/getPositionDelegationSchema.ts": {
       "source": "c8463fcb8d85e77806e3292319f57d5972f76be576ed99eff210f460db28e18f",
       "output": "fe482cf74dbb42ab9ec07b18ab9f7539cb5bfe1decf5205b91b1ea4058332b5d"
     },
     "src/api/generated/zod/getPositionIncumbentsSchema.ts": {
-      "source": "8c6bd38a4cbef0c5a41beeaa7ed348c3d094d526fcb577fca52c32f2634cd13f",
-      "output": "6013940b7393b56d6799e9028640bd4fa73dbaf09572359ef06d76b20a637ea0"
+      "source": "92d622ce48f48202525ff52c5ba0e3fb47e50fd1b463451689bc81f6aa283597",
+      "output": "77859275121a5ac26d5e4c700cd403d1589813ea95f9ecfd169dcb8c7d86bd57"
     },
     "src/api/generated/zod/getPositionLookupsSchema.ts": {
       "source": "7feb544d682f2fc301ea27fbd8ec648f0a1e785d3e26cdb881ea0b88b6bf429d",
@@ -6749,9 +7057,29 @@
       "source": "3aa91da0b24b274a37d90c876163cff75cc3d0dff94aa5365bdfbadb7634cc0a",
       "output": "3d29fd6823065db9be4ed3dc9387d66ce0cc79ff6f27a4d9f474aabf1d2dabea"
     },
+    "src/api/generated/zod/getWorkRelationshipByRefIdSchema.ts": {
+      "source": "360bb318bc3020bffb5785962efb838f41d2fea6f4a0ca4d4d5d411d8fdbfdce",
+      "output": "9fa709e8d561ae72f67f628343be3d3a07a78f212ff5252d0383f55422e1100c"
+    },
+    "src/api/generated/zod/getWorkRelationshipsByPersonSchema.ts": {
+      "source": "acf4c2277f3954efbc931f94a020020df8f88c585379fc8f9d19966d83acc8bd",
+      "output": "a4bec680af8d3166c0c48f169746f975f199cc943fc930f95755327a809fbe39"
+    },
+    "src/api/generated/zod/getWorkerCostAllocationHistorySchema.ts": {
+      "source": "0599c2d408b86dd2e0ffd51481a586d50c803256b31de61a5aa210e9740d427c",
+      "output": "a4eb463752fb1b3e42ec08e13003ee546ad01300b70c7529cec51fc6db6c9b5b"
+    },
+    "src/api/generated/zod/getWorkerPositionAssignmentsSchema.ts": {
+      "source": "b2b1f9e24e7c3cf1f30bfecf2169237d8738b5693f8995241ed5cf1c2f26059c",
+      "output": "835c6966b17da6447eb537efe578766a7384d677d421ef7c30111636355ea80d"
+    },
     "src/api/generated/zod/getWorkflowDefinitionByIdSchema.ts": {
       "source": "5be7abcbdad54ed3ea878b96aa65ab01f0ae93e2a2091f150ecede32f5dbeda8",
       "output": "aee2cf1cb7400e41cd35bb4be98e7afdf050f86038c04d129d6d6070f6891cb4"
+    },
+    "src/api/generated/zod/getWorkforceTransactionByRefIdSchema.ts": {
+      "source": "926a774655a372b41353a6b4a29f0bfab123102b6143a611ee35cdc282cc8c85",
+      "output": "c70b03591808565feabc052f984de14167322273d0cc2aec4ec4a34561dce67a"
     },
     "src/api/generated/zod/groupDtoSchema.ts": {
       "source": "c2191a8816afb940d04f2038df4d6df418eb1ffb2b3d3d28228ad03beedb945a",
@@ -6768,6 +7096,14 @@
     "src/api/generated/zod/healthResultSchema.ts": {
       "source": "f87d1fe05a69a245e35e81f7fdf847e24e73c6d3af50be08a03890c91227140b",
       "output": "34cfdc85a104be821782458bc2d24a5c66153bd0822cfb1904e434fefb23125c"
+    },
+    "src/api/generated/zod/hireWorkerCommandSchema.ts": {
+      "source": "3a439c21f15de03edc8969244fc41487a5bf529f4f00aa88ca5a097e736aa893",
+      "output": "c7514785b7d369107ab530624134ea5fa8d8e94cac6d5d266e4d8d7e5b721f1a"
+    },
+    "src/api/generated/zod/hireWorkerSchema.ts": {
+      "source": "9a2a9ff621c0dc25785558fa8fa7d045d8a320aafeb699197af307842b311dd0",
+      "output": "9bdf24e83027b540f8b17f39268d09703923759b273550d7906b2df8f4910406"
     },
     "src/api/generated/zod/httpValidationProblemDetailsSchema.ts": {
       "source": "4cc5b8c20310ff56ecd58459973ca73db8183993c82afff26fa59db6aec9a07b",
@@ -6793,13 +7129,13 @@
       "source": "1b6dfa4f3061a4ecf14a7b57b5b0560ca754649e25d6ef87eb5e25e3678a0213",
       "output": "77bc9ef34aa9bc9ea0589739238d3f6a72b4e10379a00c2c8a57cf9f16d46761"
     },
-    "src/api/generated/zod/incumbentEmployeeResponseSchema.ts": {
-      "source": "021c36cfca1bbd040478642019dcd2e1473104d620cf2a7f619bbf192a67bc83",
-      "output": "603724ed87a7133afd37607eeb4353026cf4e7c346077ea2c908606a7ff49ef0"
-    },
     "src/api/generated/zod/ingressSourceStateDtoSchema.ts": {
       "source": "387079920fd3062df860e9371df1609293c3bda4191917b6d14806f551371095",
       "output": "ec8f835436779342337487045f080ae6f739f4911e9a6c255eea80129ed9cfba"
+    },
+    "src/api/generated/zod/initialPositionSeedInputSchema.ts": {
+      "source": "69d2b14fd1b902ee81e8039fab7a1aea41878158bf715bf062d52cc46005bba8",
+      "output": "746ce27c6f4313657ee0252588ab24aec6952513cded94ed125778851bd12997"
     },
     "src/api/generated/zod/inputDefinitionSchema.ts": {
       "source": "177c36c1faf562e628aab91be7fb31fc0f3b1f9bfe7cb051d4120d0889bff9ae",
@@ -7073,13 +7409,9 @@
       "source": "c10cd50a18b08720d6566f06a901c3e5f59dc6570bdf65122fe1c184efd6a8ab",
       "output": "9958cb1c38a4e5c9c10356fd6fb8a7592aa184c838d7af7d3f707cf8ec606633"
     },
-    "src/api/generated/zod/mapEmploymentContractRequestSchema.ts": {
-      "source": "d42e188eec4e02d9347c24e85187fb9b92790be452c34c40d277d2c5c5ad4fdc",
-      "output": "74f2e83b3c80325a5c81467085ff4b0cfa6345ceaa6f1717b24681da30954fe6"
-    },
-    "src/api/generated/zod/mapEmploymentContractSchema.ts": {
-      "source": "1948efc7185463ba95fbcf6c571581c3356a9c682ec5c706cd704d1205b5cb2e",
-      "output": "151f653f0fd896e69f6c870bdcf9284a09f078364da8a999ce8d4816f5db4f70"
+    "src/api/generated/zod/managerResolutionSourceSchema.ts": {
+      "source": "d0b876d623430be957e1aa0b0d85069efa7cb9c7eb702bf02f9000a6e7aa6ab6",
+      "output": "86d53c7ff3633ebfbd075a676047737aa6da2060cb735a164a0ca49328002b8a"
     },
     "src/api/generated/zod/markAllNotificationsReadSchema.ts": {
       "source": "ef2cec17de3dc65c036974b7754e977c1f6186543e5cf0fa6f9cf8c02f1cf3d4",
@@ -7189,21 +7521,9 @@
       "source": "5e02407138925695ce207101acae107277938d8ecf0ded6d2c31e858b5b1c971",
       "output": "621d1ecdc8af48364b407454c62786165a851950186e4ded8b55e4a902d11ae0"
     },
-    "src/api/generated/zod/pagedResponseOfContractSummaryResponseSchema.ts": {
-      "source": "64709ffc59f2709791cadc2d20a70513fb84533e1a301b821ece6f22cc36f1d9",
-      "output": "cdf57d11b05639e6e5524ae1ec225127b2357c0ba392748323fc19dff9bd33ef"
-    },
     "src/api/generated/zod/pagedResponseOfCostCenterSummaryResponseSchema.ts": {
       "source": "ea0f8b55349ee13c85c7d4b4f3d1ba1b5bb063ca1c358817e5eded321b63ce86",
       "output": "36b7965c454b3d276864a180951fb87d858d41c3766d88e48ce7af5977f9434d"
-    },
-    "src/api/generated/zod/pagedResponseOfEmployeeSummaryResponseSchema.ts": {
-      "source": "e54e92823ddb9c451ec681663ae917bc74377b4c8e833039ac10a8a197f741ff",
-      "output": "8101ff87bd24ae4179bd4a8b4fa229c719f7adc8e5c5bd832c72648494e36379"
-    },
-    "src/api/generated/zod/pagedResponseOfEmploymentSummaryResponseSchema.ts": {
-      "source": "4a679773604da465debe91d8533ebba2e9f9e0dcd6ea84474edb043c444c0c20",
-      "output": "f314bb2b11f5692117387da439b43b8cdb24e67c76cf7514b8d8f9f8c1af629b"
     },
     "src/api/generated/zod/pagedResponseOfInvoiceDtoSchema.ts": {
       "source": "ac0058ab9627983e34d71a053c04dada5874e2975ff203fc71d859ce600b149b",
@@ -7232,6 +7552,10 @@
     "src/api/generated/zod/pagedResponseOfOrganizationUnitTypeSummaryResponseSchema.ts": {
       "source": "96dd2b9feeb463855eb0b16c9545f8e921014f8db3979aeaf61c3252c57bbc31",
       "output": "58ff844aedb50cb721f099b652aa2d4775fb560214a9bb41213947e3edce768d"
+    },
+    "src/api/generated/zod/pagedResponseOfPersonSummaryDtoSchema.ts": {
+      "source": "a5b5c43cd8ed911930a5baf64dacd2908f87e1397415c63eb091d5d5cc241b8e",
+      "output": "2a5caa227c644cbf91352f1099e5ed9e4340f72de8354a3db4509a46eecc5ebd"
     },
     "src/api/generated/zod/pagedResponseOfPositionDelegationSummaryResponseSchema.ts": {
       "source": "8876519db541742fc2c36275e6170d7b7b9b722be8d013ca48c0b2ac9a9ed123",
@@ -7277,6 +7601,14 @@
       "source": "9ac54f378f3394dbe2ef100c5a2c92a2a7d7653763e485808b270f547afb07a5",
       "output": "cbec093c68ac901703a23810e371509fc44086d251c5f84a69ca4b6e271f7c51"
     },
+    "src/api/generated/zod/pagedResponseOfWorkRelationshipSummaryDtoSchema.ts": {
+      "source": "7598095ea6a7a0a07167948c13a69eaeff318135d7940dd6db0926a9644f3327",
+      "output": "c3e864678a293ca41445dc25c03436c30c8e714ab96be21c3f1b7d88d16c6d2c"
+    },
+    "src/api/generated/zod/pagedResponseOfWorkforceTransactionSummaryDtoSchema.ts": {
+      "source": "722932d18fc555caf543419bca3bd141a6a09dae4dd1d6c6d51f259ea3b4076a",
+      "output": "4a9cb7a17f0114bd9ecc94e7b247d163e6d80e35aef8a2e50d154f75a09ffeab"
+    },
     "src/api/generated/zod/paletteDtoSchema.ts": {
       "source": "5c76c51ef24bc065ab36b42fb08c2bbe22beaaaa3ac242085e01fc7cb70cbe95",
       "output": "15cf8d4542dc7f33d2f2b2cfa3a1ff09a51bb31b18efc10041c22c5e4a4362f3"
@@ -7288,6 +7620,26 @@
     "src/api/generated/zod/permissionCatalogEntryDtoSchema.ts": {
       "source": "280d1e4ddfb44e311a4f9f1139fe8f493e9a27056069c22d47a4f5e94cc6b9df",
       "output": "800b288cb1821a4c64ed3651e1d65dd488c52cb41263834c59dc00f38ad456bc"
+    },
+    "src/api/generated/zod/personDetailDtoSchema.ts": {
+      "source": "343f527125d9aba75d6b5960055028f44b1997dd43aaf40067b434e17ac15b23",
+      "output": "1a88ac0be33a4f08b683d5c9bf6a5ab374b7cce320eddb66ff551baf1d7fb03b"
+    },
+    "src/api/generated/zod/personIdentificationDtoSchema.ts": {
+      "source": "40cc77bdf1a794a55596053570edf5ebcc6a5a9d4b545b238574023276aac808",
+      "output": "bde65ce6f2a4512221732907a34d2adde113f292709b30de5802f4bd56dad32f"
+    },
+    "src/api/generated/zod/personNameSliceDtoSchema.ts": {
+      "source": "9bb777174a4a42c22d4275af8e5e003ca7a09bfd937cadf04c37b87991c54931",
+      "output": "a911a9f27bacc6421e2f352edcd98def21b53cde6c89c30fbd93a53d9bd63e98"
+    },
+    "src/api/generated/zod/personSensitiveProfileDtoSchema.ts": {
+      "source": "483941cf508325e1ebf1f9c2996827fcc1f63fd1b6759e5e05917776329b035f",
+      "output": "6892b8b4432520ca885088dcc13c5f39bd29267f3ad18e0676fde4d991dee06f"
+    },
+    "src/api/generated/zod/personSummaryDtoSchema.ts": {
+      "source": "42a969e1cb77a09b46cc5d171d8926fd82457f82b1c84708bc48cc6f2e08d5ee",
+      "output": "1db21840efd0243c0e13d849fe7f87911806f5bc2acb799955dbc39f80ce47ed"
     },
     "src/api/generated/zod/pinMessageSchema.ts": {
       "source": "3e6608281b52d8a44b2ef8692139db6301f9acfb79a0868bc59953565cb45001",
@@ -7309,6 +7661,10 @@
       "source": "8a39cebaa249607ab88a0040bd24f37dba622e9509ac601f919455206616b2d4",
       "output": "6a249b758dcbfdb3067dcfaac22185dcc25e7a73343b5d78c1ed0cc62ab14115"
     },
+    "src/api/generated/zod/positionAssignmentDtoSchema.ts": {
+      "source": "5ea320451a240696ec51af97f0f8db4d94fc0ed9fd16e3fb5da2a1cf560147fb",
+      "output": "bb1d8c08fce3be23efe7392555335e78de9d89f6f3245867c6d2b04df85634ad"
+    },
     "src/api/generated/zod/positionCostCenterResponseSchema.ts": {
       "source": "88834b48bc8e2fdd81de7c5ddbfc8fa882af923035e12dba382b42888d132d84",
       "output": "8f99a38aa4a93df22de0b0781876b428804fdbb894f0a2ff7c1b22cd17bd5647"
@@ -7325,9 +7681,9 @@
       "source": "5b6bf150e99a1f2764c299800c4d1ef196bca8ea4152cfacefa19d5e77e58e9c",
       "output": "e4233ae46da141120f7c0c1221c79c160a3159e79c9996161d5cc4c26ac328c2"
     },
-    "src/api/generated/zod/positionIncumbentResponseSchema.ts": {
-      "source": "24a6e8412e45b81d09966006b9b8ebbcbecb24c7261c89f7d1c92cedfe33007e",
-      "output": "6ff76a6078367350b95630b605bce74076e514e218da4199fc8c0c0845a9bc2c"
+    "src/api/generated/zod/positionIncumbentWorkerDtoSchema.ts": {
+      "source": "bc32f5e192dbba239bf3a1a204fb66c08ea1854fe00df88e33da029d7851ebf8",
+      "output": "49ff7df1d8d50b499eba1b3d08dcba37cdd8b728d8384605460a2775a47e8fa5"
     },
     "src/api/generated/zod/positionJobGradeResponseSchema.ts": {
       "source": "56528b3bd4b2ca0f12ae8f5863a24c86cd8a852f0b8d573428894ef4c5fd48c0",
@@ -7445,6 +7801,10 @@
       "source": "61108dc2d208fdea0a56971c5718e0557e85dc90ed095a2bc7b5338bf0c51832",
       "output": "da3d103bf630b8c36e7fbbc8168755a975448d14777d6b2bd7a2533962cf635e"
     },
+    "src/api/generated/zod/reasonOnlyRequestSchema.ts": {
+      "source": "ed349a3307927d82cd371b566151b77f9fc7bf194389d36a2f0dc5f8fd94e445",
+      "output": "f72d59972c37b14be87131a11ff68b54473aab2dfc9bb7cf555a2df3f7712388"
+    },
     "src/api/generated/zod/refreshJwtTokensSchema.ts": {
       "source": "cdbf1e169936b7d2710494ec6a6bda78d046923180f4a103c731c53445d053f0",
       "output": "dd2bc87fd35e0b0c100f9aa70c310dd8cf47d359776ae04c06a35b3b185dd77c"
@@ -7469,9 +7829,29 @@
       "source": "49d4d6441636b28c0a06703e18cd09158ca139e25fc64746d027b3f7ab392690",
       "output": "2b5da86b37ab24ea74b1058112d6ccb6b1a1e85d12003d9978d4ece28d74e6e1"
     },
+    "src/api/generated/zod/rehireBodySchema.ts": {
+      "source": "0b2ebbb18e48347cfa11b70fbd98dce19b2b5ed82766787657341493bda365a1",
+      "output": "83b234a04325a9e07743c8a6b0ff32b578bb645c6de594e2da55de5410b0f16c"
+    },
+    "src/api/generated/zod/rehireWorkerSchema.ts": {
+      "source": "ba374de6a16cf2f22404c3ff45cd546e08305c4ab92e9422faa14e40860b4918",
+      "output": "b7e7878a7b59c5e73f47ac027b3b5480cf354db46c998f0e5c437debd8ee15b4"
+    },
+    "src/api/generated/zod/reinstateWorkerSchema.ts": {
+      "source": "ff3cec1290193d50f7a2d1e55ced99d7b183c8ab1a8c2960978ac96c1153f29c",
+      "output": "84d16d90a4bbadbb10aea269d48d2bb23e185ae8060466a23b6effd756e330ec"
+    },
     "src/api/generated/zod/removeChannelMemberSchema.ts": {
       "source": "c8500d98049cb045991508e60efd445b2d8ffdc04b95e5052797c6dab380fb79",
       "output": "4ad4327c809c2f8c1aee2ace2991c1b8dcbec2c2a7ca614ec44cdd1d5e27191c"
+    },
+    "src/api/generated/zod/removePersonEmergencyContactSchema.ts": {
+      "source": "c4d83841710790ca90daad94de42b89057ad7b29626d5061f0f9b9333d9ee24f",
+      "output": "74b2dfd061e11d67209e0ced516e8a37d48881e01f51e001c449ab8a179071d5"
+    },
+    "src/api/generated/zod/removePersonIdentificationSchema.ts": {
+      "source": "2a809f75605d6937d25cf7b3efc16d07a60051c9fa1834bcbe9e814a1de62424",
+      "output": "f0b9cdb5998294f27b076e9e2b3d9fa836f0d1a4f837a5fb1339dad74458cafe"
     },
     "src/api/generated/zod/removeProductImageSchema.ts": {
       "source": "25323d510dd8e4bbc66eb620b8eb439e095a1aee4a496a8f1141e1d6486431fd",
@@ -7500,14 +7880,6 @@
     "src/api/generated/zod/renameChatSchema.ts": {
       "source": "c39679ec13d89e8cb0421a06a16699d8603eec9e0010194ae02e7bf3ea609769",
       "output": "d3021642698c5d5a730c5a1642a3a7b245fb8797a29afe50d0780ab825268c4f"
-    },
-    "src/api/generated/zod/renewContractRequestSchema.ts": {
-      "source": "6ff892244eab905ca1996043dc126379f3bf619e56c5ff15e8679383cb2c2b27",
-      "output": "bfde291fd716ab716d13a2217f5033445ac9028de7478e65222c1523b621fa59"
-    },
-    "src/api/generated/zod/renewContractSchema.ts": {
-      "source": "5cd581b656435426916ed4fb02bd3a28830a797daae46a1caad8042371025360",
-      "output": "dd729ac7ff8019a76b1f53e0938acbe2daf8b548167322971ee78a084303a230"
     },
     "src/api/generated/zod/renewTenantCommandResponseSchema.ts": {
       "source": "a4dace3702f7b7a42fe6d141b68dfba49a594b9a214ec671317b714bf51a6571",
@@ -7577,6 +7949,18 @@
       "source": "ea5a07d68ae824b12d43c0e102d712bb9ea78e784da3c3d13b2873fdfb954a6a",
       "output": "2894e641276a7560b7e67e94d8823a3ec002329f43f707765990f746bdecf784"
     },
+    "src/api/generated/zod/resolveEffectiveWorkerCostingSchema.ts": {
+      "source": "5cb496934edef9b69d74a2e7e6a33c92579df74dc2127a1f374980b5b6f65ebc",
+      "output": "ed8a7debcc60d501bfb08a573560733bdea77fc6f107bfccda558e69685e742b"
+    },
+    "src/api/generated/zod/resolvePersonApprovalChainSchema.ts": {
+      "source": "31dfef6e9548181a83b0be889c6901b3d4df38ec28d74e8d075948f39aaa486e",
+      "output": "01a7f5d71dd1507438e593bc07c0f3a32ad9cc3f03a81bd9364d523af5155c97"
+    },
+    "src/api/generated/zod/resolvePersonEffectiveManagerSchema.ts": {
+      "source": "543a3b730a99029b44be3b1255509c4da73fe7a5e05f832d98ac3edb2e7c513d",
+      "output": "b8d3d92f641a24804204a90af3e0a990263747281653d285b62a3ce88a382647"
+    },
     "src/api/generated/zod/resolveTicketRequestSchema.ts": {
       "source": "1be3dbca310f6577435674d31277503e98d7c4c070e502e5d91f1f6cd191f482",
       "output": "6b143585f850cb6b4b80d795397b18cc52465bd52a55f9d5a7aa800030a2885b"
@@ -7584,6 +7968,18 @@
     "src/api/generated/zod/resolveTicketSchema.ts": {
       "source": "eebe9e778fa116fbc8f778dbd92a424e0b98eff602c135b2792e96efc5761437",
       "output": "35f0a574c0953a42cbeecdc9123cdc119bd014357d142b35cb388c5fd755ac58"
+    },
+    "src/api/generated/zod/resolvedDelegationDtoSchema.ts": {
+      "source": "d59ed07d01de7fd298fa2d66abe77b8c4cf344dd82f044d4aeab302789b7980c",
+      "output": "dfbddf9bc2f82b9f405d3393ec55ed47eb834760d6ea5de136dd0bdf628f8cb6"
+    },
+    "src/api/generated/zod/resolvedHumanApprovalStepDtoSchema.ts": {
+      "source": "975ead1c62cb7afead8f85de30beb107026e1326611128f9b459bf373240c322",
+      "output": "ac454c2b047970a864388b7e678111ed9f8ad7bc72964b34c23c7f9f5d5ffe90"
+    },
+    "src/api/generated/zod/resolvedHumanApproverDtoSchema.ts": {
+      "source": "dd50d0f376f66e49568b865608424870f6e88b5b069cde81dc1923b0114bcf60",
+      "output": "d4cabf86b6e7651a25552085dbce58facae0a1b7601e744de7bad6cc0b2af7a0"
     },
     "src/api/generated/zod/resolvedVariableModelSchema.ts": {
       "source": "efa49aa32fcd83e8fb7dcf91ba695aa5a1d98fc8d6e720cd8281d37cc4689b66",
@@ -7620,6 +8016,10 @@
     "src/api/generated/zod/retryTenantProvisioningSchema.ts": {
       "source": "9dd999e12ff9d0d4f8f83faa88c537ced52a69798cf94c95568b42624ff7c813",
       "output": "87065d2bbbaa86f5a48c2ccd59257a0f373b852647525596694f11d1136578e2"
+    },
+    "src/api/generated/zod/returnWorkerFromLeaveSchema.ts": {
+      "source": "3f7562fc87c46dc798a8db30903974c9eb55ceca9a69754ad517d076197b9634",
+      "output": "b79a1ab99b8a244e4cc981c617ce3234420bae7efe7bce229196df25f918015f"
     },
     "src/api/generated/zod/revokeAllSessionsCommandSchema.ts": {
       "source": "660317b7bd5357a306de38189bd0ac225dd388ceb202db8e17be55c784e04db9",
@@ -7661,6 +8061,14 @@
       "source": "bba177e4fbf04fe3476522ca3a04a7b945c6545a36f58ac889fae0e462cab9be",
       "output": "3c4ead192d6f7e29dcc6439e67da57a4dde4d6ea930ed768b84ce914fbf8aee3"
     },
+    "src/api/generated/zod/scheduleWorkerCostAllocationCommandSchema.ts": {
+      "source": "cdcb6d19b8ed923d24686c02fb7f08c19ed5a9d571d44648b85fdbafeb362f80",
+      "output": "5c01cd486b7ebbe18860216fcf775a2c2d1a0195abc48210c7aaebb7b9709a51"
+    },
+    "src/api/generated/zod/scheduleWorkerCostAllocationSchema.ts": {
+      "source": "0bb4aee76bc1095a98fd1a869d4fac31bd47cfaabe5a5ed18495719401b0b31f",
+      "output": "e6f41d590ff05e2534921e87b9bf3a90d94e31d341e2dbb91b08a4f30e592d24"
+    },
     "src/api/generated/zod/searchBrandsSchema.ts": {
       "source": "0f04c28434ec21703db9b11352df68feb4256daac864aebd8a999af4c40b7afa",
       "output": "334307c3e30dacfeef316b0e7b232f48e77df7c16c0c0be6f4fee77a3ded0046"
@@ -7673,21 +8081,9 @@
       "source": "6129f2c97c4072b80b613820d0c32e7234e9071c1b8d54ea858885acce5ea3ee",
       "output": "e3792c063a07f3a0e0a152761c986fa45b8fa4b177f42ddc7d54221fb6e8d6b6"
     },
-    "src/api/generated/zod/searchContractsSchema.ts": {
-      "source": "7f92a551b24a870efbbe79d554eaf4e9a0c3d0c6720ba173364b6d92ff9664f3",
-      "output": "6732411f36e0b5b440e265e143f4e33b2a225b8393c92eb13238e68824c7e868"
-    },
     "src/api/generated/zod/searchCostCentersSchema.ts": {
       "source": "2134a7b6ed125073c8594068811ac542b3fdf860460e51dea2009a2837147fd7",
       "output": "81da4db7e8a997dcc63a0c9c429436e900b8bc36db96e28201582c5832773651"
-    },
-    "src/api/generated/zod/searchEmployeesSchema.ts": {
-      "source": "7f45533a5896899ab4047e792aba3f94b7d63cdd8640d59a50932500db62e2ed",
-      "output": "2a178fde1ca01aef8337547b944fc15dd12c8d647c21f2c5e747ef6c1a6a9552"
-    },
-    "src/api/generated/zod/searchEmploymentsSchema.ts": {
-      "source": "0bfa044eb9068ad4d8ba8eabd606655e4981bbbda1ab96436e3dcb26fe52a870",
-      "output": "f06caba769e98db57156f0817e1c4be4b7b959a74f4181daf044eaaa5a7a8740"
     },
     "src/api/generated/zod/searchJobFamiliesSchema.ts": {
       "source": "d0f035a9adb8b78f6cafbd4d7b39dc504be647c9e37cab77f95a514fe8c9b530",
@@ -7717,6 +8113,10 @@
       "source": "bdf050783a11a2a9b07df4e7597186db89b8b1002c97ac2a260d0bf240d56c42",
       "output": "5f9072c692d594f4ba1c6ac77d1432a28d42b211fee6e7eee4da1113d58168da"
     },
+    "src/api/generated/zod/searchPersonsSchema.ts": {
+      "source": "8c92289ca07a3b1d420116806f34ddc0f6d6b4a9c2f13c12f952c063a268c3dc",
+      "output": "4b6a72b8f60855c541aab9f1ef076bf42e9044e3a7889e23d424decd843334f1"
+    },
     "src/api/generated/zod/searchPositionDelegationsSchema.ts": {
       "source": "4cc9ace37543aec12a954cca6117817eec407b114a779d3d1acc747723b6d2cf",
       "output": "aa2b2b5c92f0c1dd89901957dadd3a726a33fbe3fdbd16c88daa9b439aca5689"
@@ -7741,6 +8141,14 @@
       "source": "edb7af439fc6c83cf59185d48a80af749c5123349466b39561c395b3f237b895",
       "output": "11f4687b152f8c8950e17ae907a41e1a034dbf479bc052b26408709a77599a0e"
     },
+    "src/api/generated/zod/searchWorkRelationshipsSchema.ts": {
+      "source": "619f51b337d96b539319e081b3b418da5ef42c8e05db9fc065df4812f1360ce4",
+      "output": "da4a01cb70d82b0d2de76404cbd1cedb1cf0e358843f836481ebb29c7f484359"
+    },
+    "src/api/generated/zod/searchWorkforceTransactionsSchema.ts": {
+      "source": "531cc9ad45851a2db715a8cb43df2992b9845f47b178c4cb58d24dd8755cc61d",
+      "output": "77f2f9bfb044910072fb7fabb64b80618a1d3f4f598ec5ce8ea6d20a7f2b94a0"
+    },
     "src/api/generated/zod/securityActionSchema.ts": {
       "source": "037a5cc0c7b281433ce71049afc475cd675ff60c72d03a4b2fbf52c6c50f2f90",
       "output": "568a8cfc202a01f258aa7672308b9590c3fd091b26d8c45492812b5f6c809e1a"
@@ -7760,10 +8168,6 @@
     "src/api/generated/zod/sendMessageSchema.ts": {
       "source": "c7c8752fa7f4a7b162b5c101c1398ec46f992ba69c730909d7377546d718138b",
       "output": "18e3decbf26965029bbee67a051c5afa332a3ef7e3552f972731f979456e8a4f"
-    },
-    "src/api/generated/zod/setPrimaryEmploymentSchema.ts": {
-      "source": "2b9d4b6e303aba9fc957398cab9783350b61439d13efb3ae269a061e665072c4",
-      "output": "83106b068b03967d587fca1187456efc29896c4fde5155bfed3f96a13ac4371b"
     },
     "src/api/generated/zod/setProductThumbnailSchema.ts": {
       "source": "ab006f8cc94b03778d6dc4bf21dc2ef294891a2d67dff208201814543544b891",
@@ -7797,6 +8201,10 @@
       "source": "612bdb31f1d95a76c7e0dcdfd4fb5ada1e05a9a4e404d532e045b736a4e5f8af",
       "output": "5d075cf962580620c2000b24edf33e73f09df518704f2f3f08791754e6d7b0da"
     },
+    "src/api/generated/zod/startWorkerLeaveOfAbsenceSchema.ts": {
+      "source": "f4b274bf460ac1969689af144a95a357a143d9364a67ed13780b7ae02e64fabe",
+      "output": "8035bdf9141576cf220749aa90261a560b053bab6aec33db2eb78358a6da32c3"
+    },
     "src/api/generated/zod/statusResponseSchema.ts": {
       "source": "c2061247adade2878718d5bfb62df7d4c774c52594fdc934a8719fc3c7b201a1",
       "output": "43aeb322b5f0bf032a4f6541bf139845c5c1208916ffbba8cd6168715ac7c1b0"
@@ -7816,6 +8224,10 @@
     "src/api/generated/zod/subscriptionStatusSchema.ts": {
       "source": "47ecb27fdd5f7869b12fe81c967846966d70e73ce2183fc096c5a0b18d175551",
       "output": "a4629ff5bc0617239c3b6e0c2e5dd1037124ad4598ec78a7de07234d6e1764e5"
+    },
+    "src/api/generated/zod/suspendWorkerSchema.ts": {
+      "source": "16e2c8d09982aa17c03628f24f3a5d442a8d157db675e3081ee408733c67c7c0",
+      "output": "584786426c472b5fa782ffd5dc319fd3f4554093f8cc8e987d13d589c678855a"
     },
     "src/api/generated/zod/taxBranchResponseSchema.ts": {
       "source": "c4e6e2c80f32b3df319db7b888493a6a050226a286b16e70d56040cf1e6c727c",
@@ -7849,21 +8261,13 @@
       "source": "7928891642747b0ee6c2286da85916a58e8b29cd01452a9f29f7b6779027752c",
       "output": "3d1e6d748ecfaef8d61e1f652e19f371dbcfc4825a6251e07f7a116c82ec2cd8"
     },
-    "src/api/generated/zod/terminateContractRequestSchema.ts": {
-      "source": "f9117903b7a260a2fa59927a1e3140b38a6219ef16f0a984e7436994e6f23f9a",
-      "output": "5d3cc81b706498ff58cca3a26523a6fd9d27e1240f1dc538b5fe3ef7575e1942"
+    "src/api/generated/zod/terminateBodySchema.ts": {
+      "source": "08939c086e9ea70c4d6db80ef3894dca52c016ef95fe159e4a5b9fcebbd48881",
+      "output": "c0f3ca71f7a56b655b9e8fcf37e1c2498149f2aaad91e95683b3a27a61c0ee95"
     },
-    "src/api/generated/zod/terminateContractSchema.ts": {
-      "source": "20e670999e39a29182ef1c48252fa530753d81317d491bbb95e21b8bf9d59c2b",
-      "output": "01cf405cf75fc4b819767b91bd0a88e5be83a1e5a3a5a2eb5cbe9d153fa1666a"
-    },
-    "src/api/generated/zod/terminateEmployeeRequestSchema.ts": {
-      "source": "7cbe2089853212016ba627063f1b9abe98f54a6cb7140bdde9777bffc6cce918",
-      "output": "d3e1310371634d05fea8120dba2d328d0a68d6db74e1705c9f5346081cff8796"
-    },
-    "src/api/generated/zod/terminateEmployeeSchema.ts": {
-      "source": "63fefcd380f4cb693c4fcfe58f302e007e9dfffdea0d580e8c4a31752dd9cf1c",
-      "output": "b77ec74d568bd0d4f7aba7613a612a6d52f22c5dcfc569f04d3214e08378d74b"
+    "src/api/generated/zod/terminateWorkerSchema.ts": {
+      "source": "0f453a5a15ed04d23077ffcfb82f2d0ce2e94a08bb2dd4b7eac2b10ad68df880",
+      "output": "94cc08e84c92f41de480d1f9e33043a5d70b2a3b22df6db63839c2a22d4a0b11"
     },
     "src/api/generated/zod/testWebhookSubscriptionSchema.ts": {
       "source": "1ae1abb293590525ed6a477252006a0594dae32908d5b9540b1acbfb0dd04233",
@@ -7889,6 +8293,14 @@
       "source": "4a4796a91fb4e386f2475a745f81e5d6fda7d64c330fcfa0b997ff912178a9c6",
       "output": "4304afd0bdb2a53e3de0e1cb8bc9d7b96c3d0d6eac8a19241087f17189efc6b5"
     },
+    "src/api/generated/zod/transferWorkerPrimaryPositionCommandSchema.ts": {
+      "source": "b99cd13066fab77764eff6a04983f6733c355025e117fac192fddc9ec05eadb1",
+      "output": "de1871d029cd7e29987c7debf04a0130c477c43bee88d967ee2b9273f5e67b9e"
+    },
+    "src/api/generated/zod/transferWorkerPrimaryPositionSchema.ts": {
+      "source": "677aeb3d205785d9a75459562adff4209b5f42a2ac576a89dc386967feb3f88e",
+      "output": "8eb1c81954480ad1d30286af9918046c7c2ccc7b9d3d545aa81cb02361115aba"
+    },
     "src/api/generated/zod/twoFactorEnrollmentResponseSchema.ts": {
       "source": "5d6af466af8282baffc73bf409c63a240acecc78420ee3b64d44eb8df6b86762",
       "output": "d92a521cd6a03ebcdcb353b4581b14870879fd222832baca5c326b83cbc7e02f"
@@ -7901,9 +8313,9 @@
       "source": "1f6b2e0964e9de163a881d26652afc23c945797278ea62937d8c8edb27cd8f6a",
       "output": "3db766b3d26bbfe029a50a9c32d7e3212f54598854417b0da66e2e7c4ad686ec"
     },
-    "src/api/generated/zod/unbindEmployeeUserSchema.ts": {
-      "source": "86363a4bfae9a0d171fdc644ec4fce831f0c8f1411ecfdc7ec83c7eb7591c1d3",
-      "output": "198a369968c40a44bb8b24094dbee21ce6b9ee46a8c8fed71fab5ad0c0a90eff"
+    "src/api/generated/zod/unbindPersonUserSchema.ts": {
+      "source": "87daf618da13412e0ac08aaf696ff6d8b76a24efadb2dd8a26c99d1453694084",
+      "output": "f9319332cb41cf4258f907cfcc7166c866f39c67d6ec229814fa1f147887d338"
     },
     "src/api/generated/zod/unblockCostCenterPostingSchema.ts": {
       "source": "cf52c08ed64ffa082a789f2104ff350db97e1eedf927c0a99fa42958c5d25486",
@@ -7920,6 +8332,10 @@
     "src/api/generated/zod/updateApplicationRequestSchema.ts": {
       "source": "c3e0f62ea6f18da93f87e567b5c86dd78a2ab43ed48ee841a0a5d262cceeedb8",
       "output": "467b04f2229ac27a80c9eb7ce298c5574cdadae6c62b0f165068c341ba943174"
+    },
+    "src/api/generated/zod/updateAssignmentBodySchema.ts": {
+      "source": "ff8a8640d6bfbb5d56d0d31cfc03579c0ce77c817965486d026f964813dca914",
+      "output": "483c1477293e9c8e44cdd237a7104f40d8b96590ee2dd0e6bf0294a2344c79b0"
     },
     "src/api/generated/zod/updateBillingPlanSchema.ts": {
       "source": "94c721acf885b8c0d66a95dcea277623f2bbda30461fa31584b01184ef7025e5",
@@ -7957,14 +8373,6 @@
       "source": "21f9db22bd498e7726ba959b3e8a11ef0ad6c475bf83e4c413f652a7d10b2f0f",
       "output": "73af72b3695d6924d3b08c057d599e0255058dc500ed201eb6f5d8e635414b43"
     },
-    "src/api/generated/zod/updateContractRequestSchema.ts": {
-      "source": "677ae4cf08055f631685be7fcdf743efe3626bebc55f7b75518cb283012ecc00",
-      "output": "771d2ce614d9b237e7224cbd2ceb593caa55fc055c1865ea656b87b2c7f8f669"
-    },
-    "src/api/generated/zod/updateContractSchema.ts": {
-      "source": "241e3d5a02f0206906a0087d68e3b096909c509383fcdbc2f33a0e85d12b3d47",
-      "output": "43e704aab1baf73d179fc42b29963a18e95bc13581fa2b02c6e442c63ec96f3d"
-    },
     "src/api/generated/zod/updateCostCenterRequestSchema.ts": {
       "source": "fae38cac70d7e4d6c092cebbcce92c3ac7fbe26406fd6e0c452003d552fcd699",
       "output": "d8e7acfde4ac2a843753e07c9e96fa4e19a8bb4f9280f0014155354cce2f5594"
@@ -7972,30 +8380,6 @@
     "src/api/generated/zod/updateCostCenterSchema.ts": {
       "source": "ec32b63938be92486f97d8d07db769267fae79396ecef937359903ea46272729",
       "output": "97ac6cb82adc7410e899f2338895b670a15b794ecf188ea19f20a85af88535c5"
-    },
-    "src/api/generated/zod/updateEmployeeRequestSchema.ts": {
-      "source": "bbb54bfab85b2b7a40298fb48051eb6b99f3c83e719ae63d12d535a5d839e7a2",
-      "output": "bbc313dfa189cb1e64f809898b13cd2991c82efc43132d488628c4f9b11de7cd"
-    },
-    "src/api/generated/zod/updateEmployeeSchema.ts": {
-      "source": "99ba6a4ab0fe853771dbbb4d41d3a9a496fd83a1f8c760973a95c98e7d4202bc",
-      "output": "ecd3cf29b2c7bb977b27cbd62a3cb0be7d3aaf1978062693305667e0b08e7cd0"
-    },
-    "src/api/generated/zod/updateEmployeeStatusRequestSchema.ts": {
-      "source": "cbfb0b87786ce3cab0a117ecc07c058c92371d26a7291586fc544b6346b4d54a",
-      "output": "9047fed526481646ecb9f72bae24ab7ed00e013b71b689d39315444d535bd949"
-    },
-    "src/api/generated/zod/updateEmployeeStatusSchema.ts": {
-      "source": "dbc75a70f2b48fc4ab77c6a9673473f1af632e643257fdee0436328231d12ea2",
-      "output": "459c4dadcb94de0d512b687f4fdbc0938497373efef1354c4f37f11d9550b87a"
-    },
-    "src/api/generated/zod/updateEmploymentRequestSchema.ts": {
-      "source": "a4f8d8bfaba7716f4c5ff72daa85ff53e009901bd474362b5f26e17cfba51360",
-      "output": "45fcfec407f02dfdb41f237573eb818d48dcaf40addb2f333e849c1a66b275a1"
-    },
-    "src/api/generated/zod/updateEmploymentSchema.ts": {
-      "source": "7be1b332840b5a87db6936ebc930bc636ce60fede0a169d6e2cdc0a8219a68fb",
-      "output": "1d9133a954ce0907c1da9ac3c890b1b0aa8b5fb90aa991f677f5bbbdf68a9562"
     },
     "src/api/generated/zod/updateGroupRequestSchema.ts": {
       "source": "0ece584fe72a00f1cec3e6c07242018eab0ea954d2ab0c91f2d598097072c0bc",
@@ -8073,9 +8457,29 @@
       "source": "0a9dc4ffc47063612829fd3618e457ae25ca91fe9caf8ad65241941db9c64a9e",
       "output": "bff0c2aae22244e9f0cab63d0b1c0178e93dc3c0fdf3ab6b0909fffc4c2fff07"
     },
+    "src/api/generated/zod/updatePersonContactProfileSchema.ts": {
+      "source": "4bfa97e85b761b7b05772bf2cc90bed6da05c7d620090b4f538b80a0ffe0267a",
+      "output": "20612b97967afc898baab0a7ad02e3344f05a27599820856703bee6c577454c4"
+    },
+    "src/api/generated/zod/updatePersonContactRequestSchema.ts": {
+      "source": "8f87f2330870643041e90fe323f35a890400597992873e7780cc6376796ac54d",
+      "output": "560393723164da5713d7c3a316ff23946bfd2fb2474a3fc9cf60b25b98e285ed"
+    },
+    "src/api/generated/zod/updatePersonSensitiveProfileSchema.ts": {
+      "source": "db12f2e235862c85e9093fc8a27eb1a66b915d864be29086e72d906405249ca9",
+      "output": "b5c0e88455032775e0abfe66023576f64da7d014a93e1afbdc5441cc811a9f08"
+    },
+    "src/api/generated/zod/updatePersonSensitiveRequestSchema.ts": {
+      "source": "4c7bc27d51e163cf018a6f01ef0a484a10c353f8b7e4c946eec48af40296abdd",
+      "output": "e669569874a9d877d40809f3f6448a0e39575b47c1cd6233ec7b9fb14ad9e086"
+    },
     "src/api/generated/zod/updatePlanCommandSchema.ts": {
       "source": "12c1397159b56cb82156d8c075dd0f34140d5e27ca69ac4982cc1258edf52f90",
       "output": "327a286916a008e951840abbe2b834179a16850f483f9d158e54d29094e58a9a"
+    },
+    "src/api/generated/zod/updatePositionAssignmentSchema.ts": {
+      "source": "24c66e58321955f22abd6d66b303046241e6ad0d37a36dffe448c74bc0a4909f",
+      "output": "32de3fc30710ab0c8837074aa44e23b9558c995e443250ca09308ec0b53fcb14"
     },
     "src/api/generated/zod/updatePositionDelegationRequestSchema.ts": {
       "source": "ef9e3ef508263a5bbbef1b6e6784f6aabf0e065a96e86ca802a91827cb2868f6",
@@ -8129,6 +8533,10 @@
       "source": "059879f8886506ae7cc309e92d807fe3a10861a939f78590f09cf18adffcacfd",
       "output": "ad08a28b525c8b61740cb13f55900754f9d610ba1dafd676830c1775af281add"
     },
+    "src/api/generated/zod/updateTermsBodySchema.ts": {
+      "source": "9ec22da96bd7763d672e13921bb1d22611d92a2c27d6f1865cc59ac32b794d26",
+      "output": "b4b611cf31a0322218e490c27c51de874b61dc86f5c251215c2c04bcfb996035"
+    },
     "src/api/generated/zod/updateTicketRequestSchema.ts": {
       "source": "712e572a98cd9d42f5d963d72aa0d0505bee881c03a59f0d3915eaaadcbfcee7",
       "output": "e5518537c95e45bfa962e6d339b274572e694f0b1094f19c0aa4cb533a622b80"
@@ -8144,6 +8552,26 @@
     "src/api/generated/zod/updateUserProfileSchema.ts": {
       "source": "62fc4cf79fda41fc68fc27d5c132a41edcb57562b05f20a050970ef8bb11fa4e",
       "output": "08ece2198f8a2be3d46939124e3fc149fb52bbf7a09c14d2f1e1aa9c76cd4ba2"
+    },
+    "src/api/generated/zod/updateWorkRelationshipTermsSchema.ts": {
+      "source": "c8dd758146ede5c640e2efdf44bc3d5fdd6c65e0fc4c91c36d6cbd72c0234f5e",
+      "output": "1aed6250b094d290f496e97fce71b06378dd54c952a6e7c8f4a125567efb7902"
+    },
+    "src/api/generated/zod/upsertEmergencyContactRequestSchema.ts": {
+      "source": "6903499bec1cadc1a7d1ee6459079cd081896584b8c177856e474d43ef04b5e8",
+      "output": "667ab723f264e0ec0de0f6fe0cdba9c7763838921ca66369c4bcd5378ee9c966"
+    },
+    "src/api/generated/zod/upsertIdentificationRequestSchema.ts": {
+      "source": "90162013c044c6816b8ed505f335a27f1f9e626bc3885df6c4f1b61c3b4075d2",
+      "output": "cfb7ff4b9fa541cdc8b35c60f90d2b931b1496edc77df40cebd850baa690960d"
+    },
+    "src/api/generated/zod/upsertPersonEmergencyContactSchema.ts": {
+      "source": "06167dfb73c02c52ad0b994739895aa803cb75bdc0f056da8961467db58b804c",
+      "output": "efe44d4013e4a1484292f4ba272eee318734e5aef0cbef963560f8f23c1c24ae"
+    },
+    "src/api/generated/zod/upsertPersonIdentificationSchema.ts": {
+      "source": "a98ca49bf4859ee165114fc7f39971b05a9f74a23ac585d804d5cde1965c2e0e",
+      "output": "e8e3711fc2ace4ce52523e126bc49750b0fac95e39167659959c786e19edbf65"
     },
     "src/api/generated/zod/upsertRoleCommandSchema.ts": {
       "source": "da7d9571ef0c66cb51cace997b21084b9fc6296031c624da49d6d717f5a0b88d",
@@ -8209,6 +8637,30 @@
       "source": "24c41a2c6cd50dada2b1dc67e6d44e2b0ed507c1562e5e2ec156dc19c9568b72",
       "output": "4a5b4cec19a948cc34a182db16a4b9772b77ba5c06b81e6c0262648d6c44607f"
     },
+    "src/api/generated/zod/workRelationshipDetailDtoSchema.ts": {
+      "source": "1a24354decebbf98374704eeb8604174ceb34467737f51300f5ea1c3397cf2ee",
+      "output": "cf651feb2c78bbcc861969cc3cd7a7799b86b2ec6ba9d7defbd9f3229df6a3c6"
+    },
+    "src/api/generated/zod/workRelationshipPeriodDtoSchema.ts": {
+      "source": "2248eaaf6ac6b3679bc57e032ebb7bb6fa22eb2b805cbb70899682da6215151e",
+      "output": "0d5e81610c155a9613fa87fc1c13661a57a9bd3abf5495797cb79817bc453849"
+    },
+    "src/api/generated/zod/workRelationshipSummaryDtoSchema.ts": {
+      "source": "da5ca71def7fd75576f233e7bf8c7ef761d0b5e180d0ddf057c285d7df1317e4",
+      "output": "1216702cc68806ed8c9092d7c6d9c249530d73becc297fa6ea83decb2cb6e96a"
+    },
+    "src/api/generated/zod/workerDirectoryDtoSchema.ts": {
+      "source": "b07f3c2aff637ddb9b3340af02a80df06e27397d583ddfe9a46e963ad8dda0ed",
+      "output": "a8f8a85758bff2a449af43d7589e9742afe399417ab1d7d60a7411c5bdaa020c"
+    },
+    "src/api/generated/zod/workerEffectiveCostingDtoSchema.ts": {
+      "source": "e5576ecb2b89d5be50dcb09b36dc75997ebb25ef6c43e3003f39087e72e7aa9b",
+      "output": "56566a764611637b9f8c6343f0bb489c9e64f11d9c305a2e46621caffdf48cc0"
+    },
+    "src/api/generated/zod/workerSeatSummaryDtoSchema.ts": {
+      "source": "29ba129d7be4424f3d1cd5a9ac9e978126222c7db594b82259e81b9fe98e2200",
+      "output": "420ffbca68b5d55042466a5fb9ef64958bccc0f43ee43558606f081e751f6f5a"
+    },
     "src/api/generated/zod/workflowActivationStrategyDescriptorSchema.ts": {
       "source": "18917ba184330ef2bd70a5e3b7f8c7fe3ac0b743e71946dd5835b10efcd15283",
       "output": "c7c5b04d8ac24d1b3eca0d8164b3ca00338cddcd91508c126c40e0919770b330"
@@ -8244,6 +8696,14 @@
     "src/api/generated/zod/workflowSubStatusSchema.ts": {
       "source": "63bb3cc542dc23350797c47368c348701fd47f47920ca88a54c3671f86b30d10",
       "output": "7406ac40cf09ea41d9a65b7b701af81cd47b6b2f3dd543338f26e9a68c335f4c"
+    },
+    "src/api/generated/zod/workforceTransactionDetailDtoSchema.ts": {
+      "source": "d38377536adddf60e86afd33a2cd7afa6c69255989918a7c122bbca862c78fff",
+      "output": "07caef4f7d4e4b12737c31f00c37a4dde7c134a350f29e6c8dba8feffc18c626"
+    },
+    "src/api/generated/zod/workforceTransactionSummaryDtoSchema.ts": {
+      "source": "8caa6e79117d451e86ce9cfdd84567e0287f776bbe7b2f81565304b661210e91",
+      "output": "bf24060df18fb0b64e52352b56804d0aca1cb79deac985b866b9c745859720e8"
     }
   }
 }
