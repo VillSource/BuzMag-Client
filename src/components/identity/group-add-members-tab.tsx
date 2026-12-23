@@ -31,9 +31,17 @@ function AvailableUsersBody({
 }) {
   if (isLoading) {
     return (
-      <div className="flex flex-col gap-2 p-4">
-        <Skeleton className="h-11 w-full" />
-        <Skeleton className="h-11 w-full" />
+      <div className="flex flex-col divide-y px-4">
+        {["u1", "u2", "u3", "u4"].map((key) => (
+          <div key={key} className="flex items-center gap-3 py-2.5">
+            <Skeleton className="size-4 shrink-0 rounded" />
+            <Skeleton className="size-7 shrink-0 rounded-full" />
+            <div className="flex min-w-0 flex-1 flex-col gap-1">
+              <Skeleton className="h-3.5 w-32" />
+              <Skeleton className="h-3 w-44 max-w-full" />
+            </div>
+          </div>
+        ))}
       </div>
     )
   }

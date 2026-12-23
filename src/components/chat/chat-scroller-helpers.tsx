@@ -23,26 +23,47 @@ import { Spinner } from "@/components/ui/spinner"
 
 export function ChatMessagesSkeleton() {
   return (
-    <div className="flex h-full flex-col justify-between gap-4 p-4">
-      <div className="flex flex-col gap-4">
-        <div className="flex items-start gap-3">
-          <Skeleton className="size-8 rounded-full" />
-          <div className="flex flex-col gap-2">
-            <Skeleton className="h-3.5 w-28" />
-            <Skeleton className="h-12 w-64 rounded-xl" />
+    <div
+      role="status"
+      aria-live="polite"
+      aria-label="Loading messages"
+      className="flex h-full flex-col justify-end gap-4 overflow-hidden p-4"
+    >
+      <div className="flex items-start gap-3">
+        <Skeleton className="size-8 shrink-0 rounded-full" />
+        <div className="flex flex-col gap-1.5">
+          <div className="flex items-center gap-2">
+            <Skeleton className="h-3 w-24" />
+            <Skeleton className="h-2.5 w-10" />
           </div>
-        </div>
-        <div className="flex items-start justify-end gap-3">
-          <div className="flex flex-col items-end gap-2">
-            <Skeleton className="h-3.5 w-24" />
-            <Skeleton className="h-10 w-52 rounded-xl" />
-          </div>
-          <Skeleton className="size-8 rounded-full" />
+          <Skeleton className="h-12 w-60 max-w-[68vw] rounded-2xl" />
         </div>
       </div>
-      <div className="flex items-center justify-center gap-2 pb-2 text-xs text-muted-foreground">
-        <Spinner className="size-3.5" />
-        <span>Loading messages...</span>
+      <div className="flex items-start justify-end">
+        <div className="flex flex-col items-end gap-1.5">
+          <Skeleton className="h-10 w-48 max-w-[62vw] rounded-2xl" />
+          <Skeleton className="h-2.5 w-10" />
+        </div>
+      </div>
+      <div className="flex items-start gap-3">
+        <Skeleton className="size-8 shrink-0 rounded-full" />
+        <div className="flex flex-col gap-1.5">
+          <div className="flex items-center gap-2">
+            <Skeleton className="h-3 w-28" />
+            <Skeleton className="h-2.5 w-10" />
+          </div>
+          <Skeleton className="h-16 w-72 max-w-[72vw] rounded-2xl" />
+        </div>
+      </div>
+      <div className="flex items-start gap-3">
+        <div className="size-8 shrink-0" />
+        <Skeleton className="h-10 w-44 max-w-[60vw] rounded-2xl" />
+      </div>
+      <div className="flex items-start justify-end">
+        <div className="flex flex-col items-end gap-1.5">
+          <Skeleton className="h-12 w-56 max-w-[65vw] rounded-2xl" />
+          <Skeleton className="h-2.5 w-12" />
+        </div>
       </div>
     </div>
   )

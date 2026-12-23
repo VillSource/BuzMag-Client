@@ -62,10 +62,16 @@ export function UserRolesTab({
 
   if (isLoading) {
     return (
-      <div className="flex flex-col gap-2 p-4">
-        <Skeleton className="h-11 w-full" />
-        <Skeleton className="h-11 w-full" />
-        <Skeleton className="h-11 w-full" />
+      <div className="flex flex-col divide-y px-4">
+        {["r1", "r2", "r3", "r4"].map((key) => (
+          <div key={key} className="flex items-start gap-3 py-3">
+            <Skeleton className="mt-0.5 size-4 shrink-0 rounded" />
+            <div className="flex flex-1 flex-col gap-1.5">
+              <Skeleton className="h-3.5 w-28" />
+              <Skeleton className="h-3 w-2/3" />
+            </div>
+          </div>
+        ))}
       </div>
     )
   }
@@ -152,9 +158,20 @@ export function UserGroupsTab({
 }) {
   if (isLoading) {
     return (
-      <div className="flex flex-col gap-2 p-4">
-        <Skeleton className="h-12 w-full" />
-        <Skeleton className="h-12 w-full" />
+      <div className="flex flex-col divide-y px-4">
+        {["g1", "g2", "g3"].map((key) => (
+          <div key={key} className="flex flex-col gap-1.5 py-3">
+            <div className="flex items-center gap-2">
+              <Skeleton className="h-4 w-32" />
+              <Skeleton className="h-5 w-14 rounded-full" />
+            </div>
+            <Skeleton className="h-3 w-3/4" />
+            <div className="mt-1 flex gap-1">
+              <Skeleton className="h-5 w-16 rounded-full" />
+              <Skeleton className="h-5 w-14 rounded-full" />
+            </div>
+          </div>
+        ))}
       </div>
     )
   }

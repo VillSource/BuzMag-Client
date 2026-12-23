@@ -27,6 +27,38 @@ import {
   normalizeNullableText,
 } from "@/lib/people/people-api-parsers"
 
+function TransactionDetailSkeleton() {
+  return (
+    <div className="flex flex-col gap-4 p-4">
+      <div className="flex flex-wrap items-center gap-2">
+        <Skeleton className="h-8 w-28 rounded-md" />
+        <Skeleton className="h-8 w-36 rounded-md" />
+      </div>
+      <div className="divide-y rounded-lg border px-3">
+        {["r1", "r2", "r3", "r4", "r5", "r6"].map((key, idx) => (
+          <div
+            key={key}
+            className="flex flex-col gap-1.5 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
+          >
+            <Skeleton className="h-3.5 w-28" />
+            <Skeleton className={idx % 2 === 0 ? "h-4 w-40" : "h-4 w-28"} />
+          </div>
+        ))}
+      </div>
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+        <div className="flex flex-col gap-1.5">
+          <Skeleton className="h-3.5 w-28" />
+          <Skeleton className="h-40 w-full rounded-lg" />
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <Skeleton className="h-3.5 w-28" />
+          <Skeleton className="h-40 w-full rounded-lg" />
+        </div>
+      </div>
+    </div>
+  )
+}
+
 function TransactionDetailBody({
   tx,
   isLoading,
@@ -45,12 +77,7 @@ function TransactionDetailBody({
   onRequestCancel: () => void
 }) {
   if (isLoading) {
-    return (
-      <div className="flex flex-col gap-3 p-4">
-        <Skeleton className="h-24 w-full" />
-        <Skeleton className="h-36 w-full" />
-      </div>
-    )
+    return <TransactionDetailSkeleton />
   }
   if (isError || !tx) {
     return (

@@ -24,7 +24,10 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@/components/ui/empty"
-import { Skeleton } from "@/components/ui/skeleton"
+export {
+  WorkflowCanvasSkeleton,
+  WorkflowListSkeleton,
+} from "@/components/workflows/shared/workflow-skeletons"
 
 export function WorkflowPageHeader({
   title,
@@ -46,17 +49,6 @@ export function WorkflowPageHeader({
       {actions && (
         <div className="flex flex-wrap items-center gap-2">{actions}</div>
       )}
-    </div>
-  )
-}
-
-export function WorkflowListSkeleton({ rows = 6 }: { rows?: number }) {
-  const rowKeys = Array.from({ length: rows }, (_, idx) => `wf-skel-${idx}`)
-  return (
-    <div className="flex flex-col gap-2.5 p-4 md:p-6">
-      {rowKeys.map((rowKey) => (
-        <Skeleton key={rowKey} className="h-14 w-full rounded-xl" />
-      ))}
     </div>
   )
 }

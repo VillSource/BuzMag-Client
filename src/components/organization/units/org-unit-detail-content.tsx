@@ -9,6 +9,7 @@ import {
 import type { OrganizationUnitDetailResponse } from "@/api/generated/types/OrganizationUnitDetailResponse"
 import {
   OrgDetailRow,
+  OrgDetailSkeleton,
   OrgErrorState,
   OrgStatusBadge,
 } from "@/components/organization/shared/org-list-primitives"
@@ -16,7 +17,6 @@ import { OrgUnitLeadershipTab } from "@/components/organization/units/org-unit-l
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { ScrollArea } from "@/components/ui/scroll-area"
-import { Skeleton } from "@/components/ui/skeleton"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import {
   formatOrgDate,
@@ -148,12 +148,7 @@ function OrgUnitChildrenTab({
 export function OrgUnitDetailContent(props: OrgUnitDetailContentProps) {
   const { unit, isLoading, isError, onRetry } = props
   if (isLoading) {
-    return (
-      <div className="flex flex-col gap-3 p-4">
-        <Skeleton className="h-9 w-full" />
-        <Skeleton className="h-32 w-full" />
-      </div>
-    )
+    return <OrgDetailSkeleton tabs={3} rows={8} />
   }
   if (isError || !unit) {
     return (

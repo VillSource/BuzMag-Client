@@ -1,21 +1,16 @@
 import {
   OrgErrorState,
+  OrgNodeListSkeleton,
   OrgStatusBadge,
 } from "@/components/organization/shared/org-list-primitives"
 import { Badge } from "@/components/ui/badge"
-import { Skeleton } from "@/components/ui/skeleton"
 import { useOrgUnitLeadershipChainQuery } from "@/hooks/use-org-units"
 import { toSafeNumber } from "@/lib/organization/org-api-parsers"
 
 export function OrgUnitLeadershipTab({ refId }: { refId: string }) {
   const chainQuery = useOrgUnitLeadershipChainQuery(refId)
   if (chainQuery.isLoading) {
-    return (
-      <div className="flex flex-col gap-2 p-4">
-        <Skeleton className="h-14 w-full" />
-        <Skeleton className="h-14 w-full" />
-      </div>
-    )
+    return <OrgNodeListSkeleton rows={3} />
   }
   if (chainQuery.isError) {
     return (

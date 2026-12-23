@@ -10,6 +10,7 @@ import {
 import type { PersonDetailDto } from "@/api/generated/types/PersonDetailDto"
 import {
   OrgDetailRow,
+  OrgDetailSkeleton,
   OrgErrorState,
   OrgStatusBadge,
 } from "@/components/organization/shared/org-list-primitives"
@@ -18,7 +19,6 @@ import { PersonWorkforceTab } from "@/components/people/persons/person-workforce
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { ScrollArea } from "@/components/ui/scroll-area"
-import { Skeleton } from "@/components/ui/skeleton"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { formatPeopleDate } from "@/lib/people/people-api-parsers"
 
@@ -132,12 +132,7 @@ function PersonOverviewTab({
 export function PersonDetailContent(props: PersonDetailContentProps) {
   const { item, isLoading, isError, onRetry } = props
   if (isLoading) {
-    return (
-      <div className="flex flex-col gap-3 p-4">
-        <Skeleton className="h-9 w-full" />
-        <Skeleton className="h-32 w-full" />
-      </div>
-    )
+    return <OrgDetailSkeleton tabs={3} rows={8} />
   }
   if (isError || !item) {
     return (

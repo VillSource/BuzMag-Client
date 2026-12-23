@@ -4,6 +4,7 @@ import type { WorkRelationshipDetailDto } from "@/api/generated/types/WorkRelati
 import type { WorkRelationshipPeriodDto } from "@/api/generated/types/WorkRelationshipPeriodDto"
 import {
   OrgDetailRow,
+  OrgDetailSkeleton,
   OrgErrorState,
 } from "@/components/organization/shared/org-list-primitives"
 import { WorkerStatusBadge } from "@/components/people/shared/people-primitives"
@@ -12,7 +13,6 @@ import { WorkerPositionsTab } from "@/components/people/workers/worker-positions
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { ScrollArea } from "@/components/ui/scroll-area"
-import { Skeleton } from "@/components/ui/skeleton"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import {
   formatPeopleDate,
@@ -186,12 +186,7 @@ function WorkerOverviewTab({
 export function WorkerDetailContent(props: WorkerDetailContentProps) {
   const { item, isLoading, isError, onRetry } = props
   if (isLoading) {
-    return (
-      <div className="flex flex-col gap-3 p-4">
-        <Skeleton className="h-9 w-full" />
-        <Skeleton className="h-32 w-full" />
-      </div>
-    )
+    return <OrgDetailSkeleton tabs={3} rows={9} />
   }
   if (isError || !item) {
     return (

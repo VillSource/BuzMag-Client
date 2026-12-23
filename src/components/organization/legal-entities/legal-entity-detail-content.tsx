@@ -7,12 +7,12 @@ import {
 } from "@/components/organization/legal-entities/legal-entity-detail-tabs"
 import {
   OrgDetailRow,
+  OrgDetailSkeleton,
   OrgErrorState,
 } from "@/components/organization/shared/org-list-primitives"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { ScrollArea } from "@/components/ui/scroll-area"
-import { Skeleton } from "@/components/ui/skeleton"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { formatOrgDate } from "@/lib/organization/org-api-parsers"
 
@@ -105,12 +105,7 @@ export function LegalEntityDetailContent({
   onSaveProfile,
 }: LegalEntityDetailContentProps) {
   if (isLoading) {
-    return (
-      <div className="flex flex-col gap-3 p-4">
-        <Skeleton className="h-9 w-full" />
-        <Skeleton className="h-24 w-full" />
-      </div>
-    )
+    return <OrgDetailSkeleton tabs={3} rows={8} />
   }
 
   if (isError || !entity) {

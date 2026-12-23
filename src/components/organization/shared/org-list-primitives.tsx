@@ -24,14 +24,16 @@ import {
   InputGroupButton,
   InputGroupInput,
 } from "@/components/ui/input-group"
-import { Skeleton } from "@/components/ui/skeleton"
 
 export {
   OrgDeleteDialog,
   OrgDetailRow,
 } from "@/components/organization/shared/org-detail-primitives"
-
-const SKELETON_ROWS = ["r1", "r2", "r3", "r4", "r5", "r6"]
+export {
+  OrgDetailSkeleton,
+  OrgListSkeleton,
+  OrgNodeListSkeleton,
+} from "@/components/organization/shared/org-skeletons"
 
 export function OrgSearchInput({
   value,
@@ -75,25 +77,6 @@ export function OrgStatusBadge({ active }: { active: boolean }) {
     <Badge variant={active ? "default" : "secondary"}>
       {active ? "Active" : "Inactive"}
     </Badge>
-  )
-}
-
-export function OrgListSkeleton({ rows = 6 }: { rows?: number }) {
-  return (
-    <div className="flex flex-col divide-y">
-      {SKELETON_ROWS.slice(0, rows).map((id) => (
-        <div
-          key={id}
-          className="flex items-center justify-between gap-4 px-4 py-3.5 md:px-6"
-        >
-          <div className="flex min-w-0 flex-col gap-1.5">
-            <Skeleton className="h-3.5 w-40" />
-            <Skeleton className="h-3 w-56" />
-          </div>
-          <Skeleton className="h-5 w-16 rounded-full" />
-        </div>
-      ))}
-    </div>
   )
 }
 

@@ -4,8 +4,8 @@ import { ReactFlowProvider } from "@xyflow/react"
 import { LockIcon } from "lucide-react"
 import { WorkflowFlowCanvas } from "@/components/workflows/canvas/workflow-flow-canvas"
 import {
+  WorkflowCanvasSkeleton,
   WorkflowErrorState,
-  WorkflowListSkeleton,
 } from "@/components/workflows/shared/workflow-list-primitives"
 import {
   StudioInspectorBody,
@@ -151,7 +151,9 @@ export function WorkflowStudioWorkspace({ definitionId }: { definitionId: string
   const [mobileInspectorOpen, setMobileInspectorOpen] = React.useState(false)
   const [runModalOpen, setRunModalOpen] = React.useState(false)
 
-  if (studio.isLoading) return <WorkflowListSkeleton rows={8} />
+  if (studio.isLoading) {
+    return <WorkflowCanvasSkeleton label="Loading workflow studio..." />
+  }
   if (studio.isError || !studio.draftModel) {
     return (
       <WorkflowErrorState

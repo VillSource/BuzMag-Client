@@ -42,10 +42,19 @@ function GroupMembersList({
 }) {
   if (isLoading) {
     return (
-      <div className="flex flex-col gap-2 p-4">
-        <Skeleton className="h-12 w-full" />
-        <Skeleton className="h-12 w-full" />
-        <Skeleton className="h-12 w-full" />
+      <div className="flex flex-col divide-y px-4">
+        {["m1", "m2", "m3", "m4"].map((key) => (
+          <div key={key} className="flex items-center justify-between gap-3 py-3">
+            <div className="flex min-w-0 flex-1 items-center gap-2.5">
+              <Skeleton className="size-7 shrink-0 rounded-full" />
+              <div className="flex min-w-0 flex-1 flex-col gap-1">
+                <Skeleton className="h-3.5 w-32" />
+                <Skeleton className="h-3 w-44 max-w-full" />
+              </div>
+            </div>
+            <Skeleton className="size-8 shrink-0 rounded-md" />
+          </div>
+        ))}
       </div>
     )
   }

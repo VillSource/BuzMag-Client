@@ -147,9 +147,37 @@ export function WorkerCostingTab({
 
   if (costing.isLoadingSchedules) {
     return (
-      <div className="flex flex-col gap-2 p-4">
-        <Skeleton className="h-20 w-full" />
-        <Skeleton className="h-20 w-full" />
+      <div className="flex flex-col gap-5 p-4">
+        <div className="flex flex-col gap-2">
+          <div className="flex items-center justify-between gap-2">
+            <Skeleton className="h-3.5 w-40" />
+            <Skeleton className="h-5 w-32 rounded-full" />
+          </div>
+          <div className="flex flex-wrap gap-2 rounded-lg border p-3">
+            <Skeleton className="h-6 w-24 rounded-full" />
+            <Skeleton className="h-6 w-24 rounded-full" />
+          </div>
+        </div>
+        <div className="flex flex-col gap-2">
+          <div className="flex items-center justify-between gap-2">
+            <Skeleton className="h-3.5 w-36" />
+            <Skeleton className="h-8 w-36 rounded-md" />
+          </div>
+          <div className="divide-y rounded-lg border">
+            {["c1", "c2"].map((key) => (
+              <div key={key} className="flex items-start justify-between gap-2 px-3 py-2.5">
+                <div className="flex flex-col gap-1.5">
+                  <Skeleton className="h-3.5 w-40" />
+                  <div className="flex gap-1.5">
+                    <Skeleton className="h-5 w-20 rounded-full" />
+                    <Skeleton className="h-5 w-20 rounded-full" />
+                  </div>
+                </div>
+                <Skeleton className="size-8 shrink-0 rounded-md" />
+              </div>
+            ))}
+          </div>
+        </div>
       </div>
     )
   }

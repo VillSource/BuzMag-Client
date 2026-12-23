@@ -17,81 +17,11 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@/components/ui/empty"
-import { Skeleton } from "@/components/ui/skeleton"
-import type {
-  FilesViewMode,
-  ResolvedFilesView,
-} from "@/lib/files/file-view-helpers"
-
-const GRID_SKELETON_KEYS = [
-  "grid-1",
-  "grid-2",
-  "grid-3",
-  "grid-4",
-  "grid-5",
-  "grid-6",
-  "grid-7",
-  "grid-8",
-] as const
-
-const LIST_SKELETON_KEYS = [
-  "list-1",
-  "list-2",
-  "list-3",
-  "list-4",
-  "list-5",
-  "list-6",
-  "list-7",
-] as const
-
-export function FilesWorkspaceSkeleton() {
-  return (
-    <div className="flex h-full min-h-0 flex-1 bg-background">
-      <div className="hidden w-64 shrink-0 flex-col gap-3 border-r p-3 md:flex">
-        <Skeleton className="h-7 w-24" />
-        <Skeleton className="h-10 w-full rounded-xl" />
-        <div className="mt-2 flex flex-col gap-2">
-          <Skeleton className="h-11 w-full rounded-lg" />
-          <Skeleton className="h-11 w-full rounded-lg" />
-          <Skeleton className="h-11 w-full rounded-lg" />
-        </div>
-      </div>
-      <div className="flex flex-1 flex-col gap-4 p-4">
-        <Skeleton className="h-12 w-full rounded-lg" />
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {GRID_SKELETON_KEYS.map((key) => (
-            <Skeleton key={key} className="h-44 rounded-xl" />
-          ))}
-        </div>
-      </div>
-    </div>
-  )
-}
-
-export function FilesContentSkeleton({
-  viewMode,
-}: {
-  viewMode: FilesViewMode
-}) {
-  if (viewMode === "grid") {
-    return (
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-        {GRID_SKELETON_KEYS.map((key) => (
-          <Skeleton key={key} className="h-48 rounded-xl" />
-        ))}
-      </div>
-    )
-  }
-
-  return (
-    <div className="flex flex-col gap-2 rounded-xl border bg-card p-3">
-      <Skeleton className="h-8 w-full" />
-      {LIST_SKELETON_KEYS.map((key) => (
-        <Skeleton key={key} className="h-11 w-full" />
-      ))}
-    </div>
-  )
-}
+import type { ResolvedFilesView } from "@/lib/files/file-view-helpers"
+export {
+  FilesContentSkeleton,
+  FilesWorkspaceSkeleton,
+} from "@/components/files/files-skeletons"
 
 export function FilesErrorState({
   message,

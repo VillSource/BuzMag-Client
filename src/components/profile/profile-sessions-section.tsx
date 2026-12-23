@@ -81,9 +81,24 @@ function SessionsListBody({
 }) {
   if (isLoading) {
     return (
-      <div className="flex flex-col gap-2">
-        <Skeleton className="h-14 w-full" />
-        <Skeleton className="h-14 w-full" />
+      <div className="rounded-lg border px-4">
+        <div className="flex flex-col divide-y">
+          {["s1", "s2", "s3"].map((key) => (
+            <div
+              key={key}
+              className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between"
+            >
+              <div className="flex min-w-0 flex-1 items-center gap-3">
+                <Skeleton className="size-8 shrink-0 rounded-md" />
+                <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+                  <Skeleton className="h-4 w-44 max-w-full" />
+                  <Skeleton className="h-3 w-56 max-w-full" />
+                </div>
+              </div>
+              <Skeleton className="h-7 w-16 shrink-0 rounded-md" />
+            </div>
+          ))}
+        </div>
       </div>
     )
   }

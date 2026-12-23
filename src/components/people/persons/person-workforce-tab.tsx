@@ -23,7 +23,23 @@ function RelationshipsList({
   onOpenWorker: (refId: string) => void
 }) {
   if (isLoading) {
-    return <Skeleton className="h-20 w-full" />
+    return (
+      <div className="divide-y rounded-lg border">
+        {["wr1", "wr2"].map((key) => (
+          <div key={key} className="flex items-center justify-between gap-2 px-3 py-2.5">
+            <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+              <div className="flex items-center gap-1.5">
+                <Skeleton className="h-5 w-16 rounded-full" />
+                <Skeleton className="h-5 w-14 rounded-full" />
+                <Skeleton className="h-5 w-16 rounded-full" />
+              </div>
+              <Skeleton className="h-3.5 w-48 max-w-full" />
+            </div>
+            <Skeleton className="h-8 w-16 shrink-0 rounded-md" />
+          </div>
+        ))}
+      </div>
+    )
   }
   if (items.length === 0) {
     return (
@@ -72,7 +88,18 @@ function EffectiveManagerCard({
   onOpenPerson: (personRefId: string) => void
 }) {
   if (isLoading) {
-    return <Skeleton className="h-16 w-full" />
+    return (
+      <div className="flex items-center justify-between gap-2 rounded-lg border p-3">
+        <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+          <div className="flex items-center gap-1.5">
+            <Skeleton className="size-3.5 shrink-0 rounded" />
+            <Skeleton className="h-4 w-36" />
+          </div>
+          <Skeleton className="h-3 w-48 max-w-full" />
+        </div>
+        <Skeleton className="h-8 w-16 shrink-0 rounded-md" />
+      </div>
+    )
   }
   if (!manager) {
     return (
@@ -115,7 +142,18 @@ function DirectReportsList({
   onOpenPerson: (personRefId: string) => void
 }) {
   if (isLoading) {
-    return <Skeleton className="h-16 w-full" />
+    return (
+      <div className="flex items-center justify-between gap-2 rounded-lg border p-3">
+        <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+          <div className="flex items-center gap-1.5">
+            <Skeleton className="size-3.5 shrink-0 rounded" />
+            <Skeleton className="h-4 w-36" />
+          </div>
+          <Skeleton className="h-3 w-48 max-w-full" />
+        </div>
+        <Skeleton className="h-8 w-16 shrink-0 rounded-md" />
+      </div>
+    )
   }
   if (items.length === 0) {
     return (

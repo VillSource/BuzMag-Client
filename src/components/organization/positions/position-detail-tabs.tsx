@@ -3,13 +3,13 @@ import { useNavigate } from "@tanstack/react-router"
 import type { PositionNodeResponse } from "@/api/generated/types/PositionNodeResponse"
 import {
   OrgErrorState,
+  OrgNodeListSkeleton,
   OrgStatusBadge,
 } from "@/components/organization/shared/org-list-primitives"
 import { WorkerStatusBadge } from "@/components/people/shared/people-primitives"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
-import { Skeleton } from "@/components/ui/skeleton"
 import {
   useOrgPositionReportingChainQuery,
   useOrgPositionSubtreeQuery,
@@ -78,12 +78,7 @@ export function PositionReportingChainTab({
 }) {
   const query = useOrgPositionReportingChainQuery(refId)
   if (query.isLoading) {
-    return (
-      <div className="flex flex-col gap-2 p-4">
-        <Skeleton className="h-12 w-full" />
-        <Skeleton className="h-12 w-full" />
-      </div>
-    )
+    return <OrgNodeListSkeleton rows={3} />
   }
   if (query.isError) {
     return (
@@ -112,12 +107,7 @@ export function PositionSubtreeTab({
 }) {
   const query = useOrgPositionSubtreeQuery(refId)
   if (query.isLoading) {
-    return (
-      <div className="flex flex-col gap-2 p-4">
-        <Skeleton className="h-12 w-full" />
-        <Skeleton className="h-12 w-full" />
-      </div>
-    )
+    return <OrgNodeListSkeleton rows={3} />
   }
   if (query.isError) {
     return (
@@ -143,12 +133,7 @@ export function PositionIncumbentsTab({ refId }: { refId: string }) {
   const query = usePeoplePositionIncumbentsQuery(refId, includeActing)
 
   if (query.isLoading) {
-    return (
-      <div className="flex flex-col gap-2 p-4">
-        <Skeleton className="h-12 w-full" />
-        <Skeleton className="h-12 w-full" />
-      </div>
-    )
+    return <OrgNodeListSkeleton rows={3} />
   }
 
   if (query.isError) {

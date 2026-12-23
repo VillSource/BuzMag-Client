@@ -88,10 +88,26 @@ export function PermissionListContent({
 }) {
   if (isLoading) {
     return (
-      <div className="flex flex-col gap-3 p-4">
-        <Skeleton className="h-24 w-full" />
-        <Skeleton className="h-24 w-full" />
-        <Skeleton className="h-24 w-full" />
+      <div className="flex flex-col divide-y px-4">
+        {["g1", "g2"].map((groupKey) => (
+          <div key={groupKey} className="flex flex-col gap-2 py-3">
+            <div className="flex items-center justify-between gap-2">
+              <Skeleton className="h-3.5 w-24" />
+              <Skeleton className="h-6 w-16 rounded-md" />
+            </div>
+            <div className="flex flex-col divide-y rounded-lg border">
+              {["p1", "p2", "p3"].map((itemKey) => (
+                <div key={itemKey} className="flex items-start gap-3 px-3 py-2.5">
+                  <Skeleton className="mt-0.5 size-4 shrink-0 rounded" />
+                  <div className="flex flex-1 flex-col gap-1.5">
+                    <Skeleton className="h-3.5 w-28" />
+                    <Skeleton className="h-3 w-3/4" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
       </div>
     )
   }

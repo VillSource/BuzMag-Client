@@ -10,8 +10,8 @@ import {
 } from "@/components/workflows/running/instance-mobile-overlays"
 import { InstanceStateTrackerBar } from "@/components/workflows/running/instance-state-tracker-bar"
 import {
+  WorkflowCanvasSkeleton,
   WorkflowErrorState,
-  WorkflowListSkeleton,
 } from "@/components/workflows/shared/workflow-list-primitives"
 import { StudioSubflowBreadcrumb } from "@/components/workflows/studio/studio-subflow-breadcrumb"
 import {
@@ -138,7 +138,9 @@ export function WorkflowInstanceExecutionWorkspace({
   const [mobileInspectorOpen, setMobileInspectorOpen] = React.useState(false)
   const focus = useInstanceFocusState(viewer.graph.kind, viewer.graph.nodes)
 
-  if (viewer.isLoading) return <WorkflowListSkeleton rows={8} />
+  if (viewer.isLoading) {
+    return <WorkflowCanvasSkeleton label="Loading workflow instance..." />
+  }
   if (viewer.isError || !viewer.instance) {
     return (
       <WorkflowErrorState

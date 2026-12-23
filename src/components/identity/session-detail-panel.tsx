@@ -119,9 +119,19 @@ function UserSessionsListSection({
   }
   if (detail.isLoading) {
     return (
-      <div className="flex flex-col gap-2 p-4">
-        <Skeleton className="h-14 w-full" />
-        <Skeleton className="h-14 w-full" />
+      <div className="flex flex-col divide-y px-4">
+        {["s1", "s2", "s3"].map((key) => (
+          <div key={key} className="flex items-center justify-between gap-3 py-3">
+            <div className="flex min-w-0 flex-1 items-center gap-2.5">
+              <Skeleton className="size-8 shrink-0 rounded-md" />
+              <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+                <Skeleton className="h-3.5 w-36" />
+                <Skeleton className="h-3 w-44 max-w-full" />
+              </div>
+            </div>
+            <Skeleton className="size-8 shrink-0 rounded-md" />
+          </div>
+        ))}
       </div>
     )
   }

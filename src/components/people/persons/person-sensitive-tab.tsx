@@ -105,9 +105,38 @@ export function PersonSensitiveTab({ personRefId }: { personRefId: string }) {
   }
   if (query.isLoading) {
     return (
-      <div className="flex flex-col gap-3 p-4">
-        <Skeleton className="h-28 w-full" />
-        <Skeleton className="h-24 w-full" />
+      <div className="flex flex-col gap-5 p-4">
+        <div className="flex flex-col gap-2">
+          <div className="flex items-center justify-between">
+            <Skeleton className="h-3.5 w-28" />
+            <Skeleton className="h-7 w-16 rounded-md" />
+          </div>
+          <div className="divide-y rounded-lg border px-3">
+            {["d1", "d2", "d3", "d4"].map((key) => (
+              <div key={key} className="flex items-center justify-between gap-4 py-2.5">
+                <Skeleton className="h-3.5 w-24" />
+                <Skeleton className="h-4 w-32" />
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className="flex flex-col gap-2">
+          <div className="flex items-center justify-between">
+            <Skeleton className="h-3.5 w-32" />
+            <Skeleton className="h-7 w-20 rounded-md" />
+          </div>
+          <div className="divide-y rounded-lg border">
+            {["i1", "i2"].map((key) => (
+              <div key={key} className="flex items-center justify-between gap-2 px-3 py-2.5">
+                <div className="flex flex-col gap-1.5">
+                  <Skeleton className="h-4 w-40" />
+                  <Skeleton className="h-3 w-28" />
+                </div>
+                <Skeleton className="h-7 w-16 rounded-md" />
+              </div>
+            ))}
+          </div>
+        </div>
       </div>
     )
   }

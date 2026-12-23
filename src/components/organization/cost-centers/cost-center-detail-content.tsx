@@ -9,13 +9,13 @@ import {
 import type { CostCenterDetailResponse } from "@/api/generated/types/CostCenterDetailResponse"
 import {
   OrgDetailRow,
+  OrgDetailSkeleton,
   OrgErrorState,
   OrgStatusBadge,
 } from "@/components/organization/shared/org-list-primitives"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { ScrollArea } from "@/components/ui/scroll-area"
-import { Skeleton } from "@/components/ui/skeleton"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { formatOrgDate } from "@/lib/organization/org-api-parsers"
 
@@ -166,12 +166,7 @@ function CostCenterChildrenTab({
 export function CostCenterDetailContent(props: CostCenterDetailContentProps) {
   const { item, isLoading, isError, onRetry } = props
   if (isLoading) {
-    return (
-      <div className="flex flex-col gap-3 p-4">
-        <Skeleton className="h-9 w-full" />
-        <Skeleton className="h-32 w-full" />
-      </div>
-    )
+    return <OrgDetailSkeleton tabs={2} rows={8} />
   }
   if (isError || !item) {
     return (
