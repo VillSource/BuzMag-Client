@@ -1,0 +1,160 @@
+import { Trash2Icon } from "lucide-react"
+import type { LinkedWorkflowDefinitionModel } from "@/api/generated/types/LinkedWorkflowDefinitionModel"
+import type { LinkedWorkflowDefinitionSummary } from "@/api/generated/types/LinkedWorkflowDefinitionSummary"
+import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
+import { ScrollArea } from "@/components/ui/scroll-area"
+import {
+  DefinitionPreviewActions,
+  DefinitionPreviewLabelsAndVersions,
+} from "@/components/workflows/definitions/definition-preview-sections"
+import { WorkflowResponsivePanel } from "@/components/workflows/shared/workflow-responsive-panel"
+import { DefinitionPublishBadge } from "@/components/workflows/shared/workflow-status-badges"
+import {
+  useWorkflowDefinitionDetail,
+  useWorkflowDefinitionVersions,
+} from "@/hooks/use-workflow-definitions"
+import { formatRelativeTimestamp } from "@/lib/workflows/elsa-instance-parsers"
+
+export interface DefinitionPreviewPanelProps {
+  summary: LinkedWorkflowDefinitionSummary | null
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  onOpenStudio: (definitionId: string) => void
+  onRunTest: (item: LinkedWorkflowDefinitionSummary) => void
+  onPublish: (definitionId: string) => void
+  onRetract: (definitionId: string) => void
+  onExport: (item: LinkedWorkflowDefinitionSummary) => void
+  onDelete: (item: LinkedWorkflowDefinitionSummary) => void
+}
+
+function resolveDefinitionCounts(
+  detail: LinkedWorkflowDefinitionModel | null | undefined
+) {
+  const rootObj = detail?.root as Record<string, unknown> | undefined
+  const activityCount = Array.isArray(rootObj?.activities)
+    ? rootObj.activities.length
+    : 0
+  return {
+    activityCount,
+    varCount: detail?.variables?.length ?? 0,
+  }
+}
+
+function DefinitionPreviewScrollContent({
+  summary,
+  defId,
+  detail,
+  versions,
+  props,
+}: {
+  summary: LinkedWorkflowDefinitionSummary
+  defId: string
+  detail: LinkedWorkflowDefinitionModel | null | undefined
+  versions: LinkedWorkflowDefinitionSummary[]
+  props: DefinitionPreviewPanelProps
+}) {
+  const { activityCount, varCount } = resolveDefinitionCounts(detail)
+
+  return (
+    <ScrollArea className="min-h-0 flex-1 overflow-y-auto">
+      <div className="flex flex-col gap-4 p-4">
+        <div className="flex flex-wrap items-center gap-2">
+          <DefinitionPublishBadge
+            isPublished={summary.isPublished}
+            isReadonly={summary.isReadonly}
+          />
+          <Badge variant="secondary" className="font-mono text-xs">
+            Version v{summary.version ?? 1}
+          </Badge>
+          <Badge variant="outline" className="text-xs">
+            {activityCount} steps
+          </Badge>
+        </div>
+
+        <DefinitionPreviewActions
+          summary={summary}
+          defId={defId}
+          onOpenStudio={props.onOpenStudio}
+          onRunTest={props.onRunTest}
+          onPublish={props.onPublish}
+          onRetract={props.onRetract}
+          onExport={props.onExport}
+        />
+
+        <div className="grid grid-cols-2 gap-2.5 rounded-xl border bg-muted/20 p-3 text-xs">
+          <div className="min-w-0">
+            <span className="text-muted-foreground">Definition ID</span>
+            <p className="mt-0.5 truncate font-mono font-medium">{defId}</p>
+          </div>
+          <div className="min-w-0">
+            <span className="text-muted-foreground">Created</span>
+            <p className="mt-0.5 truncate font-medium">
+              {formatRelativeTimestamp(summary.createdAt)}
+            </p>
+          </div>
+          <div className="min-w-0">
+            <span className="text-muted-foreground">Materializer</span>
+            <p className="mt-0.5 truncate font-medium">
+              {summary.materializerName || "Json"}
+            </p>
+          </div>
+          <div className="min-w-0">
+            <span className="text-muted-foreground">Variables</span>
+            <p className="mt-0.5 truncate font-medium">{varCount} defined</p>
+          </div>
+        </div>
+
+        <DefinitionPreviewLabelsAndVersions
+          summary={summary}
+          labelTargetId={summary.id ?? defId}
+          versions={versions}
+        />
+
+        {!summary.isReadonly && (
+          <div className="border-t pt-3">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="text-destructive hover:bg-destructive/10"
+              onClick={() => props.onDelete(summary)}
+            >
+              <Trash2Icon className="size-3.5" />
+              Delete Workflow Definition
+            </Button>
+          </div>
+        )}
+      </div>
+    </ScrollArea>
+  )
+}
+
+export function DefinitionPreviewPanel(props: DefinitionPreviewPanelProps) {
+  const { summary, open } = props
+  const defId = summary ? (summary.definitionId ?? summary.id ?? null) : null
+  const activeId = open ? defId : null
+  const detailQuery = useWorkflowDefinitionDetail(activeId)
+  const versionsQuery = useWorkflowDefinitionVersions(activeId)
+
+  if (!summary || !defId) return null
+
+  return (
+    <WorkflowResponsivePanel
+      open={open}
+      onOpenChange={props.onOpenChange}
+      title={summary.name || "Untitled Workflow"}
+      description={summary.description || defId}
+      fullPageLabel="Edit in Studio"
+      onOpenFullPage={() => props.onOpenStudio(defId)}
+    >
+      <DefinitionPreviewScrollContent
+        summary={summary}
+        defId={defId}
+        detail={detailQuery.data}
+        versions={versionsQuery.data ?? []}
+        props={props}
+      />
+    </WorkflowResponsivePanel>
+  )
+}

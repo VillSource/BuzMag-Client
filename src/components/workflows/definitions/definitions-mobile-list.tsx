@@ -1,0 +1,89 @@
+import { PencilRulerIcon, PlayIcon } from "lucide-react"
+import type { LinkedWorkflowDefinitionSummary } from "@/api/generated/types/LinkedWorkflowDefinitionSummary"
+import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
+import { DefinitionPublishBadge } from "@/components/workflows/shared/workflow-status-badges"
+import { formatRelativeTimestamp } from "@/lib/workflows/elsa-instance-parsers"
+
+export interface DefinitionsMobileListProps {
+  items: LinkedWorkflowDefinitionSummary[]
+  onPreviewRow: (item: LinkedWorkflowDefinitionSummary) => void
+  onOpenStudio: (definitionId: string) => void
+  onRunTest: (item: LinkedWorkflowDefinitionSummary) => void
+}
+
+export function DefinitionsMobileList({
+  items,
+  onPreviewRow,
+  onOpenStudio,
+  onRunTest,
+}: DefinitionsMobileListProps) {
+  return (
+    <div className="flex flex-col gap-2.5 p-3">
+      {items.map((item) => {
+        const defId = item.definitionId ?? item.id ?? ""
+        return (
+          <div
+            key={item.id ?? defId}
+            onClick={() => onPreviewRow(item)}
+            className="flex cursor-pointer flex-col gap-2.5 rounded-2xl border bg-card p-3.5 shadow-2xs transition-colors active:bg-accent/40"
+          >
+            <div className="flex items-start justify-between gap-2">
+              <div className="min-w-0 flex-1">
+                <div className="truncate text-sm font-semibold">
+                  {item.name || "Untitled Workflow"}
+                </div>
+                <p className="mt-0.5 line-clamp-2 break-words text-xs text-muted-foreground">
+                  {item.description || defId}
+                </p>
+              </div>
+              <div className="shrink-0">
+                <DefinitionPublishBadge
+                  isPublished={item.isPublished}
+                  isReadonly={item.isReadonly}
+                />
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between gap-2 border-t pt-2.5">
+              <div className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground">
+                <Badge variant="secondary" className="shrink-0 font-mono text-[11px]">
+                  v{item.version ?? 1}
+                </Badge>
+                <span className="truncate">
+                  {formatRelativeTimestamp(item.createdAt)}
+                </span>
+              </div>
+
+              <div
+                className="flex shrink-0 items-center gap-1.5"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  className="h-7 text-xs"
+                  onClick={() => onRunTest(item)}
+                >
+                  <PlayIcon className="size-3.5 text-emerald-600" />
+                  Run
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="h-7 text-xs"
+                  onClick={() => onOpenStudio(defId)}
+                >
+                  <PencilRulerIcon className="size-3.5" />
+                  Studio
+                </Button>
+              </div>
+            </div>
+          </div>
+        )
+      })}
+    </div>
+  )
+}

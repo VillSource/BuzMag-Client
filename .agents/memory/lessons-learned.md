@@ -36,3 +36,13 @@
 - **Symptom**: Kubb generates `TData = unknown` for `/api/v1/people/lookup/*` and `/api/v1/people/enum/*`, causing TypeScript errors or empty dropdowns if callers assume `query.data.items` directly.
 - **Root Cause**: Those OpenAPI endpoints omit an explicit `200` response schema in the upstream spec, so Kubb types their return payload as `unknown`.
 - **Prevention**: Normalize untyped lookup/enum payloads through `parseUnifiedOptions(raw, fallback)` in `src/lib/people/people-api-parsers.ts` (handling both `{ items: [...] }` and direct array responses while keeping `PageSize <= 100`).
+
+## LL-007: Elsa FastEndpoints OpenAPI `GET` Body & Collided `Request`/`Response` Schemas
+- **Symptom**: Calling Kubb-generated Elsa `/api/v1/elsa/*` clients directly throws `TypeError: Missing path parameter`, `Request with GET/HEAD method cannot have body`, or Zod `responseSchema` validation errors.
+- **Root Cause**: Elsa's `.NET` FastEndpoints emits `requestBody` on `GET`/`DELETE` routes, omits route `parameters` on `{definitionId}`/`{id}` endpoints, and collides inner `Request`/`Response` DTO names across endpoints.
+- **Prevention**: Keep `normalizeElsaRequestConfig` in `src/api/client.ts` (extracting `{param}` tokens from `body`/`path`, converting `GET`/`DELETE` body fields to `query`, normalizing `*/*` content-types, and setting `validate: false` on `/api/v1/elsa/`), and normalize responses in `src/lib/workflows/elsa-*-parsers.ts`.
+
+## LL-008: Elsa 3 `Input<T>` Variable Binding Requires `expression` (Not Bare `memoryReference`)
+- **Symptom**: Binding an activity input to a variable via `{ typeName, memoryReference: { id } }` (without `expression`) disappears after saving and reloading the workflow from Elsa 3 backend.
+- **Root Cause**: Elsa 3's `InputJsonConverter<T>.Read` requires `expression.type` (returning `null` when missing). For `Variable` expressions, `DefaultExpressionDescriptorProvider.CreateVariableDescriptor` deserializes `expression.value` as a JSON-stringified `Variable` object (`{ id, name, typeName }`), whereas Elsa's `InputJsonConverter.Write` re-emits `expression.value` as a JSON object on reload. Only `Output<T>` uses bare `memoryReference: { id }`.
+- **Prevention**: Always serialize wrapped `Input<T>` as `{ typeName, expression: { type, value } }` in `src/lib/workflows/elsa-expression-codec.ts` (for `Variable`, `value` is `JSON.stringify({ id, name, typeName })`; for unwrapped `variable-picker` inputs like `SetVariable.Variable`, store `{ id, name, typeName }` directly), and accept both stringified JSON and object shapes when decoding `expression.value`.

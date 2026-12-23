@@ -1,5 +1,6 @@
 import { ORGANIZATION_MODULE } from "@/adapters/shell-organization-module"
 import { PEOPLE_MODULE } from "@/adapters/shell-people-module"
+import { WORKFLOWS_MODULE } from "@/adapters/shell-workflows-module"
 import type { ModuleConfig } from "@/adapters/types"
 
 export const PRIMARY_MOCK_MODULES: ModuleConfig[] = [
@@ -41,52 +42,5 @@ export const PRIMARY_MOCK_MODULES: ModuleConfig[] = [
   },
   PEOPLE_MODULE,
   ORGANIZATION_MODULE,
-  {
-    id: "workflows",
-    name: "Workflows",
-    icon: "workflow",
-    category: "pinned",
-    showInMobileDock: true,
-    mobileDockOrder: 3,
-    sections: [
-      {
-        id: "common",
-        label: "Common",
-        defaultOpen: true,
-        items: [
-          {
-            id: "definitions",
-            label: "Definitions",
-            icon: "git-branch",
-            description: "Automated workflow blueprints and version history",
-          },
-          {
-            id: "running",
-            label: "Running",
-            icon: "play",
-            description: "Live workflow executions and real-time logs",
-          },
-        ],
-      },
-      {
-        id: "admin",
-        label: "Admin",
-        defaultOpen: true,
-        items: [
-          {
-            id: "labels",
-            label: "Labels",
-            icon: "tag",
-            description: "Workflow classification tags and metadata",
-          },
-          {
-            id: "assignment",
-            label: "Assignment",
-            icon: "user-check",
-            description: "Approval routing and ownership rules",
-          },
-        ],
-      },
-    ],
-  },
+  WORKFLOWS_MODULE,
 ]

@@ -1,0 +1,147 @@
+import * as React from "react"
+import { CheckIcon, CopyIcon, RotateCcwIcon, UploadIcon } from "lucide-react"
+import type { LinkedWorkflowDefinitionSummary } from "@/api/generated/types/LinkedWorkflowDefinitionSummary"
+import type { WorkflowDefinitionModel } from "@/api/generated/types/WorkflowDefinitionModel"
+import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
+import { Textarea } from "@/components/ui/textarea"
+import { toast } from "@/components/ui/toast"
+import { DefinitionPublishBadge } from "@/components/workflows/shared/workflow-status-badges"
+import { formatRelativeTimestamp } from "@/lib/workflows/elsa-instance-parsers"
+
+export function StudioWorkflowVersionsTab({
+  versions,
+  currentVersion,
+  isReverting,
+  readOnly,
+  onRevert,
+}: {
+  versions: LinkedWorkflowDefinitionSummary[]
+  currentVersion?: number | string
+  isReverting?: boolean
+  readOnly?: boolean
+  onRevert: (version: number) => void
+}) {
+  if (versions.length === 0) {
+    return (
+      <p className="p-6 text-center text-xs text-muted-foreground">
+        Version history will appear once saved versions are available.
+      </p>
+    )
+  }
+
+  return (
+    <div className="flex flex-col gap-2 p-3.5">
+      {versions.map((ver) => {
+        const verNum = Number(ver.version ?? 1)
+        const isCurrent = String(ver.version) === String(currentVersion)
+        return (
+          <div
+            key={ver.id ?? verNum}
+            className="flex items-center justify-between gap-2 rounded-xl border bg-card p-3"
+          >
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="font-mono text-xs font-semibold">
+                  v{verNum}
+                </span>
+                <DefinitionPublishBadge
+                  isPublished={ver.isPublished}
+                  isReadonly={ver.isReadonly}
+                />
+                {ver.isLatest && (
+                  <Badge variant="secondary" className="text-[10px]">
+                    Latest
+                  </Badge>
+                )}
+              </div>
+              <p className="mt-1 text-[11px] text-muted-foreground">
+                Created {formatRelativeTimestamp(ver.createdAt)}
+              </p>
+            </div>
+            {!readOnly && !isCurrent && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="shrink-0"
+                disabled={isReverting}
+                onClick={() => onRevert(verNum)}
+              >
+                <RotateCcwIcon className="size-3.5" />
+                Revert
+              </Button>
+            )}
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+
+export function StudioWorkflowJsonTab({
+  buildSerializedModel,
+  readOnly,
+  onApplyJson,
+}: {
+  buildSerializedModel: () => WorkflowDefinitionModel | null
+  readOnly?: boolean
+  onApplyJson: (jsonText: string) => boolean
+}) {
+  const serialized = React.useMemo(
+    () => JSON.stringify(buildSerializedModel(), null, 2),
+    [buildSerializedModel]
+  )
+  const [editedText, setEditedText] = React.useState<string | null>(null)
+  const [copied, setCopied] = React.useState(false)
+
+  const displayText = editedText ?? serialized
+
+  const handleCopy = async () => {
+    await navigator.clipboard.writeText(displayText)
+    setCopied(true)
+    toast.add({ type: "success", title: "Workflow JSON copied" })
+    setTimeout(() => setCopied(false), 1500)
+  }
+
+  return (
+    <div className="flex flex-col gap-2.5 p-3.5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="text-xs font-semibold">Elsa v3 Workflow JSON</span>
+        <div className="flex shrink-0 items-center gap-1.5">
+          <Button type="button" variant="outline" size="sm" onClick={handleCopy}>
+            {copied ? (
+              <CheckIcon className="size-3.5 text-emerald-500" />
+            ) : (
+              <CopyIcon className="size-3.5" />
+            )}
+            Copy
+          </Button>
+          {!readOnly && (
+            <Button
+              type="button"
+              variant="default"
+              size="sm"
+              onClick={() => {
+                if (onApplyJson(displayText)) {
+                  setEditedText(null)
+                }
+              }}
+            >
+              <UploadIcon className="size-3.5" />
+              Apply to Canvas
+            </Button>
+          )}
+        </div>
+      </div>
+
+      <Textarea
+        rows={20}
+        value={displayText}
+        readOnly={readOnly}
+        onChange={(e) => setEditedText(e.target.value)}
+        className="font-mono text-[11px] leading-relaxed"
+      />
+    </div>
+  )
+}

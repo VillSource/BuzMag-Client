@@ -16,6 +16,7 @@ import { Route as NotificationsRouteImport } from './routes/notifications'
 import { Route as OrganizationRouteRouteImport } from './routes/organization/route'
 import { Route as PeopleRouteRouteImport } from './routes/people/route'
 import { Route as ProfileRouteImport } from './routes/profile'
+import { Route as WorkflowsRouteRouteImport } from './routes/workflows/route'
 import { Route as ModuleIdIndexRouteImport } from './routes/$moduleId/index'
 import { Route as ModuleIdMenuIdRouteImport } from './routes/$moduleId/$menuId'
 import { Route as AdminConsoleGroupsRouteImport } from './routes/admin-console/groups'
@@ -28,6 +29,7 @@ import { Route as FilesIndexRouteImport } from './routes/files/index'
 import { Route as FilesViewRouteImport } from './routes/files/$view'
 import { Route as OrganizationIndexRouteImport } from './routes/organization/index'
 import { Route as PeopleIndexRouteImport } from './routes/people/index'
+import { Route as WorkflowsIndexRouteImport } from './routes/workflows/index'
 import { Route as OrganizationCostCentersIndexRouteImport } from './routes/organization/cost-centers/index'
 import { Route as OrganizationCostCentersRefIdRouteImport } from './routes/organization/cost-centers/$refId'
 import { Route as OrganizationJobArchitectureIndexRouteImport } from './routes/organization/job-architecture/index'
@@ -51,6 +53,11 @@ import { Route as PeoplePersonsRefIdRouteImport } from './routes/people/persons/
 import { Route as PeopleTransactionsIndexRouteImport } from './routes/people/transactions/index'
 import { Route as PeopleWorkersIndexRouteImport } from './routes/people/workers/index'
 import { Route as PeopleWorkersRefIdRouteImport } from './routes/people/workers/$refId'
+import { Route as WorkflowsDefinitionsIndexRouteImport } from './routes/workflows/definitions/index'
+import { Route as WorkflowsDefinitionsDefinitionIdRouteImport } from './routes/workflows/definitions/$definitionId'
+import { Route as WorkflowsLabelsIndexRouteImport } from './routes/workflows/labels/index'
+import { Route as WorkflowsRunningIndexRouteImport } from './routes/workflows/running/index'
+import { Route as WorkflowsRunningInstanceIdRouteImport } from './routes/workflows/running/$instanceId'
 import { Route as OrganizationJobArchitectureKindRefIdRouteImport } from './routes/organization/job-architecture/$kind/$refId'
 
 const IndexRoute = IndexRouteImport.update({
@@ -86,6 +93,11 @@ const PeopleRouteRoute = PeopleRouteRouteImport.update({
 const ProfileRoute = ProfileRouteImport.update({
   id: '/profile',
   path: '/profile',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WorkflowsRouteRoute = WorkflowsRouteRouteImport.update({
+  id: '/workflows',
+  path: '/workflows',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ModuleIdIndexRoute = ModuleIdIndexRouteImport.update({
@@ -147,6 +159,11 @@ const PeopleIndexRoute = PeopleIndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => PeopleRouteRoute,
+} as any)
+const WorkflowsIndexRoute = WorkflowsIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => WorkflowsRouteRoute,
 } as any)
 const OrganizationCostCentersIndexRoute =
   OrganizationCostCentersIndexRouteImport.update({
@@ -277,6 +294,34 @@ const PeopleWorkersRefIdRoute = PeopleWorkersRefIdRouteImport.update({
   path: '/workers/$refId',
   getParentRoute: () => PeopleRouteRoute,
 } as any)
+const WorkflowsDefinitionsIndexRoute =
+  WorkflowsDefinitionsIndexRouteImport.update({
+    id: '/definitions/',
+    path: '/definitions/',
+    getParentRoute: () => WorkflowsRouteRoute,
+  } as any)
+const WorkflowsDefinitionsDefinitionIdRoute =
+  WorkflowsDefinitionsDefinitionIdRouteImport.update({
+    id: '/definitions/$definitionId',
+    path: '/definitions/$definitionId',
+    getParentRoute: () => WorkflowsRouteRoute,
+  } as any)
+const WorkflowsLabelsIndexRoute = WorkflowsLabelsIndexRouteImport.update({
+  id: '/labels/',
+  path: '/labels/',
+  getParentRoute: () => WorkflowsRouteRoute,
+} as any)
+const WorkflowsRunningIndexRoute = WorkflowsRunningIndexRouteImport.update({
+  id: '/running/',
+  path: '/running/',
+  getParentRoute: () => WorkflowsRouteRoute,
+} as any)
+const WorkflowsRunningInstanceIdRoute =
+  WorkflowsRunningInstanceIdRouteImport.update({
+    id: '/running/$instanceId',
+    path: '/running/$instanceId',
+    getParentRoute: () => WorkflowsRouteRoute,
+  } as any)
 const OrganizationJobArchitectureKindRefIdRoute =
   OrganizationJobArchitectureKindRefIdRouteImport.update({
     id: '/job-architecture/$kind/$refId',
@@ -290,6 +335,7 @@ export interface FileRoutesByFullPath {
   '/files': typeof FilesRouteRouteWithChildren
   '/organization': typeof OrganizationRouteRouteWithChildren
   '/people': typeof PeopleRouteRouteWithChildren
+  '/workflows': typeof WorkflowsRouteRouteWithChildren
   '/notifications': typeof NotificationsRoute
   '/profile': typeof ProfileRoute
   '/$moduleId/$menuId': typeof ModuleIdMenuIdRoute
@@ -304,6 +350,7 @@ export interface FileRoutesByFullPath {
   '/files/': typeof FilesIndexRoute
   '/organization/': typeof OrganizationIndexRoute
   '/people/': typeof PeopleIndexRoute
+  '/workflows/': typeof WorkflowsIndexRoute
   '/organization/cost-centers/$refId': typeof OrganizationCostCentersRefIdRoute
   '/organization/job-families/$refId': typeof OrganizationJobFamiliesRefIdRoute
   '/organization/job-grades/$refId': typeof OrganizationJobGradesRefIdRoute
@@ -314,6 +361,8 @@ export interface FileRoutesByFullPath {
   '/organization/units/$refId': typeof OrganizationUnitsRefIdRoute
   '/people/persons/$refId': typeof PeoplePersonsRefIdRoute
   '/people/workers/$refId': typeof PeopleWorkersRefIdRoute
+  '/workflows/definitions/$definitionId': typeof WorkflowsDefinitionsDefinitionIdRoute
+  '/workflows/running/$instanceId': typeof WorkflowsRunningInstanceIdRoute
   '/organization/cost-centers/': typeof OrganizationCostCentersIndexRoute
   '/organization/job-architecture/': typeof OrganizationJobArchitectureIndexRoute
   '/organization/job-families/': typeof OrganizationJobFamiliesIndexRoute
@@ -327,6 +376,9 @@ export interface FileRoutesByFullPath {
   '/people/persons/': typeof PeoplePersonsIndexRoute
   '/people/transactions/': typeof PeopleTransactionsIndexRoute
   '/people/workers/': typeof PeopleWorkersIndexRoute
+  '/workflows/definitions/': typeof WorkflowsDefinitionsIndexRoute
+  '/workflows/labels/': typeof WorkflowsLabelsIndexRoute
+  '/workflows/running/': typeof WorkflowsRunningIndexRoute
   '/organization/job-architecture/$kind/$refId': typeof OrganizationJobArchitectureKindRefIdRoute
 }
 export interface FileRoutesByTo {
@@ -345,6 +397,7 @@ export interface FileRoutesByTo {
   '/files': typeof FilesIndexRoute
   '/organization': typeof OrganizationIndexRoute
   '/people': typeof PeopleIndexRoute
+  '/workflows': typeof WorkflowsIndexRoute
   '/organization/cost-centers/$refId': typeof OrganizationCostCentersRefIdRoute
   '/organization/job-families/$refId': typeof OrganizationJobFamiliesRefIdRoute
   '/organization/job-grades/$refId': typeof OrganizationJobGradesRefIdRoute
@@ -355,6 +408,8 @@ export interface FileRoutesByTo {
   '/organization/units/$refId': typeof OrganizationUnitsRefIdRoute
   '/people/persons/$refId': typeof PeoplePersonsRefIdRoute
   '/people/workers/$refId': typeof PeopleWorkersRefIdRoute
+  '/workflows/definitions/$definitionId': typeof WorkflowsDefinitionsDefinitionIdRoute
+  '/workflows/running/$instanceId': typeof WorkflowsRunningInstanceIdRoute
   '/organization/cost-centers': typeof OrganizationCostCentersIndexRoute
   '/organization/job-architecture': typeof OrganizationJobArchitectureIndexRoute
   '/organization/job-families': typeof OrganizationJobFamiliesIndexRoute
@@ -368,6 +423,9 @@ export interface FileRoutesByTo {
   '/people/persons': typeof PeoplePersonsIndexRoute
   '/people/transactions': typeof PeopleTransactionsIndexRoute
   '/people/workers': typeof PeopleWorkersIndexRoute
+  '/workflows/definitions': typeof WorkflowsDefinitionsIndexRoute
+  '/workflows/labels': typeof WorkflowsLabelsIndexRoute
+  '/workflows/running': typeof WorkflowsRunningIndexRoute
   '/organization/job-architecture/$kind/$refId': typeof OrganizationJobArchitectureKindRefIdRoute
 }
 export interface FileRoutesById {
@@ -377,6 +435,7 @@ export interface FileRoutesById {
   '/files': typeof FilesRouteRouteWithChildren
   '/organization': typeof OrganizationRouteRouteWithChildren
   '/people': typeof PeopleRouteRouteWithChildren
+  '/workflows': typeof WorkflowsRouteRouteWithChildren
   '/notifications': typeof NotificationsRoute
   '/profile': typeof ProfileRoute
   '/$moduleId/$menuId': typeof ModuleIdMenuIdRoute
@@ -391,6 +450,7 @@ export interface FileRoutesById {
   '/files/': typeof FilesIndexRoute
   '/organization/': typeof OrganizationIndexRoute
   '/people/': typeof PeopleIndexRoute
+  '/workflows/': typeof WorkflowsIndexRoute
   '/organization/cost-centers/$refId': typeof OrganizationCostCentersRefIdRoute
   '/organization/job-families/$refId': typeof OrganizationJobFamiliesRefIdRoute
   '/organization/job-grades/$refId': typeof OrganizationJobGradesRefIdRoute
@@ -401,6 +461,8 @@ export interface FileRoutesById {
   '/organization/units/$refId': typeof OrganizationUnitsRefIdRoute
   '/people/persons/$refId': typeof PeoplePersonsRefIdRoute
   '/people/workers/$refId': typeof PeopleWorkersRefIdRoute
+  '/workflows/definitions/$definitionId': typeof WorkflowsDefinitionsDefinitionIdRoute
+  '/workflows/running/$instanceId': typeof WorkflowsRunningInstanceIdRoute
   '/organization/cost-centers/': typeof OrganizationCostCentersIndexRoute
   '/organization/job-architecture/': typeof OrganizationJobArchitectureIndexRoute
   '/organization/job-families/': typeof OrganizationJobFamiliesIndexRoute
@@ -414,6 +476,9 @@ export interface FileRoutesById {
   '/people/persons/': typeof PeoplePersonsIndexRoute
   '/people/transactions/': typeof PeopleTransactionsIndexRoute
   '/people/workers/': typeof PeopleWorkersIndexRoute
+  '/workflows/definitions/': typeof WorkflowsDefinitionsIndexRoute
+  '/workflows/labels/': typeof WorkflowsLabelsIndexRoute
+  '/workflows/running/': typeof WorkflowsRunningIndexRoute
   '/organization/job-architecture/$kind/$refId': typeof OrganizationJobArchitectureKindRefIdRoute
 }
 export interface FileRouteTypes {
@@ -424,6 +489,7 @@ export interface FileRouteTypes {
     | '/files'
     | '/organization'
     | '/people'
+    | '/workflows'
     | '/notifications'
     | '/profile'
     | '/$moduleId/$menuId'
@@ -438,6 +504,7 @@ export interface FileRouteTypes {
     | '/files/'
     | '/organization/'
     | '/people/'
+    | '/workflows/'
     | '/organization/cost-centers/$refId'
     | '/organization/job-families/$refId'
     | '/organization/job-grades/$refId'
@@ -448,6 +515,8 @@ export interface FileRouteTypes {
     | '/organization/units/$refId'
     | '/people/persons/$refId'
     | '/people/workers/$refId'
+    | '/workflows/definitions/$definitionId'
+    | '/workflows/running/$instanceId'
     | '/organization/cost-centers/'
     | '/organization/job-architecture/'
     | '/organization/job-families/'
@@ -461,6 +530,9 @@ export interface FileRouteTypes {
     | '/people/persons/'
     | '/people/transactions/'
     | '/people/workers/'
+    | '/workflows/definitions/'
+    | '/workflows/labels/'
+    | '/workflows/running/'
     | '/organization/job-architecture/$kind/$refId'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -479,6 +551,7 @@ export interface FileRouteTypes {
     | '/files'
     | '/organization'
     | '/people'
+    | '/workflows'
     | '/organization/cost-centers/$refId'
     | '/organization/job-families/$refId'
     | '/organization/job-grades/$refId'
@@ -489,6 +562,8 @@ export interface FileRouteTypes {
     | '/organization/units/$refId'
     | '/people/persons/$refId'
     | '/people/workers/$refId'
+    | '/workflows/definitions/$definitionId'
+    | '/workflows/running/$instanceId'
     | '/organization/cost-centers'
     | '/organization/job-architecture'
     | '/organization/job-families'
@@ -502,6 +577,9 @@ export interface FileRouteTypes {
     | '/people/persons'
     | '/people/transactions'
     | '/people/workers'
+    | '/workflows/definitions'
+    | '/workflows/labels'
+    | '/workflows/running'
     | '/organization/job-architecture/$kind/$refId'
   id:
     | '__root__'
@@ -510,6 +588,7 @@ export interface FileRouteTypes {
     | '/files'
     | '/organization'
     | '/people'
+    | '/workflows'
     | '/notifications'
     | '/profile'
     | '/$moduleId/$menuId'
@@ -524,6 +603,7 @@ export interface FileRouteTypes {
     | '/files/'
     | '/organization/'
     | '/people/'
+    | '/workflows/'
     | '/organization/cost-centers/$refId'
     | '/organization/job-families/$refId'
     | '/organization/job-grades/$refId'
@@ -534,6 +614,8 @@ export interface FileRouteTypes {
     | '/organization/units/$refId'
     | '/people/persons/$refId'
     | '/people/workers/$refId'
+    | '/workflows/definitions/$definitionId'
+    | '/workflows/running/$instanceId'
     | '/organization/cost-centers/'
     | '/organization/job-architecture/'
     | '/organization/job-families/'
@@ -547,6 +629,9 @@ export interface FileRouteTypes {
     | '/people/persons/'
     | '/people/transactions/'
     | '/people/workers/'
+    | '/workflows/definitions/'
+    | '/workflows/labels/'
+    | '/workflows/running/'
     | '/organization/job-architecture/$kind/$refId'
   fileRoutesById: FileRoutesById
 }
@@ -556,6 +641,7 @@ export interface RootRouteChildren {
   FilesRouteRoute: typeof FilesRouteRouteWithChildren
   OrganizationRouteRoute: typeof OrganizationRouteRouteWithChildren
   PeopleRouteRoute: typeof PeopleRouteRouteWithChildren
+  WorkflowsRouteRoute: typeof WorkflowsRouteRouteWithChildren
   NotificationsRoute: typeof NotificationsRoute
   ProfileRoute: typeof ProfileRoute
   ModuleIdMenuIdRoute: typeof ModuleIdMenuIdRoute
@@ -615,6 +701,13 @@ declare module '@tanstack/react-router' {
       path: '/profile'
       fullPath: '/profile'
       preLoaderRoute: typeof ProfileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/workflows': {
+      id: '/workflows'
+      path: '/workflows'
+      fullPath: '/workflows'
+      preLoaderRoute: typeof WorkflowsRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/$moduleId/': {
@@ -700,6 +793,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/people/'
       preLoaderRoute: typeof PeopleIndexRouteImport
       parentRoute: typeof PeopleRouteRoute
+    }
+    '/workflows/': {
+      id: '/workflows/'
+      path: '/'
+      fullPath: '/workflows/'
+      preLoaderRoute: typeof WorkflowsIndexRouteImport
+      parentRoute: typeof WorkflowsRouteRoute
     }
     '/organization/cost-centers/': {
       id: '/organization/cost-centers/'
@@ -862,6 +962,41 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PeopleWorkersRefIdRouteImport
       parentRoute: typeof PeopleRouteRoute
     }
+    '/workflows/definitions/': {
+      id: '/workflows/definitions/'
+      path: '/definitions'
+      fullPath: '/workflows/definitions/'
+      preLoaderRoute: typeof WorkflowsDefinitionsIndexRouteImport
+      parentRoute: typeof WorkflowsRouteRoute
+    }
+    '/workflows/definitions/$definitionId': {
+      id: '/workflows/definitions/$definitionId'
+      path: '/definitions/$definitionId'
+      fullPath: '/workflows/definitions/$definitionId'
+      preLoaderRoute: typeof WorkflowsDefinitionsDefinitionIdRouteImport
+      parentRoute: typeof WorkflowsRouteRoute
+    }
+    '/workflows/labels/': {
+      id: '/workflows/labels/'
+      path: '/labels'
+      fullPath: '/workflows/labels/'
+      preLoaderRoute: typeof WorkflowsLabelsIndexRouteImport
+      parentRoute: typeof WorkflowsRouteRoute
+    }
+    '/workflows/running/': {
+      id: '/workflows/running/'
+      path: '/running'
+      fullPath: '/workflows/running/'
+      preLoaderRoute: typeof WorkflowsRunningIndexRouteImport
+      parentRoute: typeof WorkflowsRouteRoute
+    }
+    '/workflows/running/$instanceId': {
+      id: '/workflows/running/$instanceId'
+      path: '/running/$instanceId'
+      fullPath: '/workflows/running/$instanceId'
+      preLoaderRoute: typeof WorkflowsRunningInstanceIdRouteImport
+      parentRoute: typeof WorkflowsRouteRoute
+    }
     '/organization/job-architecture/$kind/$refId': {
       id: '/organization/job-architecture/$kind/$refId'
       path: '/job-architecture/$kind/$refId'
@@ -972,12 +1107,35 @@ const PeopleRouteRouteWithChildren = PeopleRouteRoute._addFileChildren(
   PeopleRouteRouteChildren,
 )
 
+interface WorkflowsRouteRouteChildren {
+  WorkflowsIndexRoute: typeof WorkflowsIndexRoute
+  WorkflowsDefinitionsDefinitionIdRoute: typeof WorkflowsDefinitionsDefinitionIdRoute
+  WorkflowsRunningInstanceIdRoute: typeof WorkflowsRunningInstanceIdRoute
+  WorkflowsDefinitionsIndexRoute: typeof WorkflowsDefinitionsIndexRoute
+  WorkflowsLabelsIndexRoute: typeof WorkflowsLabelsIndexRoute
+  WorkflowsRunningIndexRoute: typeof WorkflowsRunningIndexRoute
+}
+
+const WorkflowsRouteRouteChildren: WorkflowsRouteRouteChildren = {
+  WorkflowsIndexRoute: WorkflowsIndexRoute,
+  WorkflowsDefinitionsDefinitionIdRoute: WorkflowsDefinitionsDefinitionIdRoute,
+  WorkflowsRunningInstanceIdRoute: WorkflowsRunningInstanceIdRoute,
+  WorkflowsDefinitionsIndexRoute: WorkflowsDefinitionsIndexRoute,
+  WorkflowsLabelsIndexRoute: WorkflowsLabelsIndexRoute,
+  WorkflowsRunningIndexRoute: WorkflowsRunningIndexRoute,
+}
+
+const WorkflowsRouteRouteWithChildren = WorkflowsRouteRoute._addFileChildren(
+  WorkflowsRouteRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ChatRouteRoute: ChatRouteRouteWithChildren,
   FilesRouteRoute: FilesRouteRouteWithChildren,
   OrganizationRouteRoute: OrganizationRouteRouteWithChildren,
   PeopleRouteRoute: PeopleRouteRouteWithChildren,
+  WorkflowsRouteRoute: WorkflowsRouteRouteWithChildren,
   NotificationsRoute: NotificationsRoute,
   ProfileRoute: ProfileRoute,
   ModuleIdMenuIdRoute: ModuleIdMenuIdRoute,

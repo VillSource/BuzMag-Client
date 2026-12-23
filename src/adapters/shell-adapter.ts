@@ -96,6 +96,20 @@ export class MockShellAdapter implements IShellAdapter {
           icon: "briefcase",
           targetPath: "/people/workers",
         },
+        {
+          id: "action-open-workflow-definitions",
+          label: "Open Workflow Definitions",
+          group: "Quick Actions",
+          icon: "workflow",
+          targetPath: "/workflows/definitions",
+        },
+        {
+          id: "action-open-workflow-running",
+          label: "Open Running Workflows",
+          group: "Quick Actions",
+          icon: "play",
+          targetPath: "/workflows/running",
+        },
       ],
     }
   }

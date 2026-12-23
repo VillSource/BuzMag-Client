@@ -1,0 +1,207 @@
+import * as React from "react"
+import { cn } from "cn"
+import { Code2Icon, Loader2Icon, Maximize2Icon } from "lucide-react"
+import type * as MonacoApi from "monaco-editor"
+import type { InputDefinition } from "@/api/generated/types/InputDefinition"
+import type { OutputDefinition } from "@/api/generated/types/OutputDefinition"
+import type { VariableDefinition } from "@/api/generated/types/VariableDefinition"
+import { Button } from "@/components/ui/button"
+import { WorkflowResponsiveModal } from "@/components/workflows/shared/workflow-responsive-modal"
+import { useWorkflowJsIntellisense } from "@/hooks/use-workflow-js-intellisense"
+import {
+  buildGetInputExpression,
+  escapeJsStringLiteral,
+} from "@/lib/workflows/elsa-js-typings"
+
+const LazyMonacoEditor = React.lazy(
+  () => import("@/components/shared/monaco-editor")
+)
+
+function EditorSkeleton({ heightClass }: { heightClass?: string }) {
+  return (
+    <div
+      className={cn(
+        "flex w-full items-center justify-center gap-1.5 rounded-lg border bg-muted/20 text-[11px] text-muted-foreground",
+        heightClass ?? "h-[132px]"
+      )}
+    >
+      <Loader2Icon className="size-3.5 animate-spin" />
+      <span>Loading JS editor...</span>
+    </div>
+  )
+}
+
+function InsertTokensBar({
+  variables,
+  workflowInputs,
+  disabled,
+  onInsert,
+}: {
+  variables: VariableDefinition[]
+  workflowInputs: InputDefinition[]
+  disabled?: boolean
+  onInsert: (snippet: string) => void
+}) {
+  const validVars = variables.filter((v) => Boolean(v.name?.trim()))
+  const validInputs = workflowInputs.filter((i) => Boolean(i.name?.trim()))
+  if (validVars.length === 0 && validInputs.length === 0) return null
+
+  return (
+    <div className="flex flex-wrap items-center gap-1.5">
+      <span className="text-[11px] font-medium text-muted-foreground">
+        Insert:
+      </span>
+      {validVars.map((v) => {
+        const name = v.name!.trim()
+        return (
+          <Button
+            key={`var:${v.id || name}`}
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={disabled}
+            className="h-6 px-2 font-mono text-[10px]"
+            onClick={() =>
+              onInsert(`getVariable('${escapeJsStringLiteral(name)}')`)
+            }
+          >
+            var.{name}
+          </Button>
+        )
+      })}
+      {validInputs.map((inp) => {
+        const name = inp.name!.trim()
+        return (
+          <Button
+            key={`in:${name}`}
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={disabled}
+            className="h-6 border-sky-500/30 px-2 font-mono text-[10px] text-sky-700 dark:text-sky-300"
+            onClick={() => onInsert(buildGetInputExpression(name))}
+          >
+            in.{name}
+          </Button>
+        )
+      })}
+    </div>
+  )
+}
+
+export interface StudioJsExpressionEditorProps {
+  value: string
+  label?: string
+  definitionId?: string | null
+  variables: VariableDefinition[]
+  workflowInputs: InputDefinition[]
+  workflowOutputs: OutputDefinition[]
+  readOnly?: boolean
+  heightClass?: string
+  onChange: (nextValue: string) => void
+}
+
+export function StudioJsExpressionEditor(props: StudioJsExpressionEditorProps) {
+  const {
+    value,
+    label,
+    definitionId,
+    variables,
+    workflowInputs,
+    workflowOutputs,
+    readOnly,
+    heightClass,
+    onChange,
+  } = props
+  const [expanded, setExpanded] = React.useState(false)
+  const modalEditorRef =
+    React.useRef<MonacoApi.editor.IStandaloneCodeEditor | null>(null)
+
+  const intellisense = useWorkflowJsIntellisense({
+    definitionId,
+    variables,
+    workflowInputs,
+    workflowOutputs,
+  })
+
+  const extraLibs = React.useMemo(
+    () => [
+      { uri: "ts:elsa-server.d.ts", content: intellisense.serverDts },
+      { uri: "ts:elsa-local.d.ts", content: intellisense.localDts },
+    ],
+    [intellisense.localDts, intellisense.serverDts]
+  )
+
+  const insertIntoModalEditor = (snippet: string) => {
+    const editor = modalEditorRef.current
+    if (!editor) {
+      onChange(value ? `${value}${snippet}` : snippet)
+      return
+    }
+    const selection = editor.getSelection()
+    if (selection) {
+      editor.executeEdits("insert-token", [{ range: selection, text: snippet }])
+      editor.focus()
+    }
+  }
+
+  return (
+    <div className="flex flex-col gap-1">
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex min-w-0 items-center gap-1.5 text-[10px] text-muted-foreground">
+          <Code2Icon className="size-3 shrink-0" />
+          <span className="truncate font-medium">JavaScript</span>
+          {intellisense.isFetching && (
+            <Loader2Icon className="size-2.5 shrink-0 animate-spin" />
+          )}
+        </div>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon-xs"
+          title="Expand JavaScript editor"
+          onClick={() => setExpanded(true)}
+        >
+          <Maximize2Icon className="size-3" />
+        </Button>
+      </div>
+
+      <React.Suspense fallback={<EditorSkeleton heightClass={heightClass} />}>
+        <LazyMonacoEditor
+          value={value}
+          language="javascript"
+          readOnly={readOnly}
+          compact
+          className={heightClass}
+          extraLibs={extraLibs}
+          onChange={onChange}
+        />
+      </React.Suspense>
+
+      <WorkflowResponsiveModal
+        open={expanded}
+        onOpenChange={setExpanded}
+        title={label ? `${label} — JavaScript` : "JavaScript Expression Editor"}
+        description="Use Ctrl+Space for Elsa IntelliSense autocomplete."
+        desktopMaxWidthClass="sm:max-w-3xl"
+      >
+        <InsertTokensBar
+          variables={variables}
+          workflowInputs={workflowInputs}
+          disabled={readOnly}
+          onInsert={insertIntoModalEditor}
+        />
+        <React.Suspense fallback={<EditorSkeleton heightClass="h-[52vh]" />}>
+          <LazyMonacoEditor
+            value={value}
+            language="javascript"
+            readOnly={readOnly}
+            extraLibs={extraLibs}
+            onChange={onChange}
+            editorRef={modalEditorRef}
+          />
+        </React.Suspense>
+      </WorkflowResponsiveModal>
+    </div>
+  )
+}

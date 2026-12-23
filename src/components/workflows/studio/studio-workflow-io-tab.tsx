@@ -1,0 +1,224 @@
+import * as React from "react"
+import {
+  ArrowDownToLineIcon,
+  ArrowUpFromLineIcon,
+  PlusIcon,
+  Trash2Icon,
+} from "lucide-react"
+import type { InputDefinition } from "@/api/generated/types/InputDefinition"
+import type { OutputDefinition } from "@/api/generated/types/OutputDefinition"
+import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
+import type { SelectOptionItem } from "@/lib/workflows/workflow-types"
+
+type IoItem = {
+  name?: string
+  displayName?: string | null
+  type?: unknown
+  description?: string | null
+}
+
+function IoAddForm({
+  label,
+  typeOptions,
+  onAdd,
+}: {
+  label: string
+  typeOptions: SelectOptionItem[]
+  onAdd: (name: string, type: string) => void
+}) {
+  const [name, setName] = React.useState("")
+  const [selectedType, setSelectedType] = React.useState(
+    typeOptions[0]?.value || "String"
+  )
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault()
+    const trimmed = name.trim()
+    if (!trimmed) return
+    onAdd(trimmed, selectedType || "String")
+    setName("")
+  }
+
+  const options =
+    typeOptions.length > 0
+      ? typeOptions
+      : [{ label: "String", value: "String" }]
+
+  return (
+    <form onSubmit={handleSubmit} className="flex flex-col gap-1.5 pt-1">
+      <Label className="text-[11px] text-muted-foreground">{label}</Label>
+      <div className="flex gap-1.5">
+        <Input
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          placeholder="Name (e.g. OrderId)"
+          className="h-7 min-w-0 flex-1 text-xs"
+        />
+        <Select
+          value={selectedType}
+          onValueChange={(v) => setSelectedType(v || "String")}
+        >
+          <SelectTrigger
+            size="sm"
+            className="h-7 w-[108px] shrink-0 text-[11px]"
+          >
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent align="end">
+            {options.map((opt) => (
+              <SelectItem key={opt.value} value={opt.value}>
+                {opt.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <Button
+          type="submit"
+          variant="outline"
+          size="icon-sm"
+          className="size-7 shrink-0"
+          disabled={!name.trim()}
+        >
+          <PlusIcon className="size-3.5" />
+        </Button>
+      </div>
+    </form>
+  )
+}
+
+function IoSection<T extends IoItem>({
+  title,
+  icon,
+  items,
+  typeOptions,
+  readOnly,
+  onAdd,
+  onRemove,
+}: {
+  title: string
+  icon: React.ReactNode
+  items: T[]
+  typeOptions: SelectOptionItem[]
+  readOnly?: boolean
+  onAdd: (name: string, type: string) => void
+  onRemove: (name: string) => void
+}) {
+  return (
+    <div className="flex flex-col gap-2.5 rounded-xl border bg-muted/15 p-3">
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-1.5 text-xs font-semibold">
+          {icon}
+          <span>{title}</span>
+        </div>
+        <Badge variant="secondary" className="font-mono text-[10px]">
+          {items.length}
+        </Badge>
+      </div>
+
+      {items.length === 0 && (
+        <p className="text-[11px] text-muted-foreground">
+          No {title.toLowerCase()} defined yet.
+        </p>
+      )}
+
+      {items.map((item) => (
+        <div
+          key={item.name || item.displayName || "item"}
+          className="flex items-center justify-between gap-2 rounded-lg border bg-card px-2.5 py-1.5"
+        >
+          <div className="min-w-0 flex-1">
+            <div className="truncate text-xs font-medium">
+              {item.displayName || item.name}
+            </div>
+            <div className="truncate font-mono text-[10px] text-muted-foreground">
+              {item.name} · {typeof item.type === "string" && item.type ? item.type : "Object"}
+            </div>
+          </div>
+          {!readOnly && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-xs"
+              className="shrink-0"
+              onClick={() => onRemove(item.name || "")}
+            >
+              <Trash2Icon className="size-3.5 text-destructive" />
+            </Button>
+          )}
+        </div>
+      ))}
+
+      {!readOnly && (
+        <IoAddForm
+          label={`Add ${title.slice(0, -1)}`}
+          typeOptions={typeOptions}
+          onAdd={onAdd}
+        />
+      )}
+    </div>
+  )
+}
+
+export function StudioWorkflowIoTab({
+  inputs,
+  outputs,
+  typeOptions,
+  readOnly,
+  onChangeInputs,
+  onChangeOutputs,
+}: {
+  inputs: InputDefinition[]
+  outputs: OutputDefinition[]
+  typeOptions: SelectOptionItem[]
+  readOnly?: boolean
+  onChangeInputs: (next: InputDefinition[]) => void
+  onChangeOutputs: (next: OutputDefinition[]) => void
+}) {
+  return (
+    <div className="flex flex-col gap-3 p-3.5">
+      <IoSection
+        title="Inputs"
+        icon={<ArrowDownToLineIcon className="size-3.5 text-sky-500" />}
+        items={inputs}
+        typeOptions={typeOptions}
+        readOnly={readOnly}
+        onAdd={(name, type) =>
+          onChangeInputs([
+            ...inputs,
+            { name, displayName: name, type, category: "Primitives" },
+          ])
+        }
+        onRemove={(name) =>
+          onChangeInputs(inputs.filter((item) => item.name !== name))
+        }
+      />
+
+      <IoSection
+        title="Outputs"
+        icon={<ArrowUpFromLineIcon className="size-3.5 text-emerald-500" />}
+        items={outputs}
+        typeOptions={typeOptions}
+        readOnly={readOnly}
+        onAdd={(name, type) =>
+          onChangeOutputs([
+            ...outputs,
+            { name, displayName: name, type, category: "Primitives" },
+          ])
+        }
+        onRemove={(name) =>
+          onChangeOutputs(outputs.filter((item) => item.name !== name))
+        }
+      />
+    </div>
+  )
+}

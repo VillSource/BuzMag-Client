@@ -1,0 +1,237 @@
+import * as React from "react"
+import { CopyIcon, Trash2Icon } from "lucide-react"
+import type { ExpressionDescriptorModel } from "@/api/generated/types/ExpressionDescriptorModel"
+import type { InputDefinition } from "@/api/generated/types/InputDefinition"
+import type { InputDescriptor } from "@/api/generated/types/InputDescriptor"
+import type { OutputDefinition } from "@/api/generated/types/OutputDefinition"
+import type { VariableDefinition } from "@/api/generated/types/VariableDefinition"
+import { Button } from "@/components/ui/button"
+import { ScrollArea } from "@/components/ui/scroll-area"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { CategoryIcon } from "@/components/workflows/shared/workflow-status-badges"
+import { StudioForkBranchesField } from "@/components/workflows/studio/studio-fork-branches-field"
+import { StudioInputField } from "@/components/workflows/studio/studio-input-field"
+import { StudioNodeSubflowsCard } from "@/components/workflows/studio/studio-node-subflows-card"
+import {
+  NodeCommonTab,
+  NodeOutputsTab,
+} from "@/components/workflows/studio/studio-node-inspector-tabs"
+import { StudioSwitchCasesField } from "@/components/workflows/studio/studio-switch-cases-field"
+import type { SubflowPathSegment } from "@/lib/workflows/elsa-subworkflow"
+import type {
+  ElsaActivityJson,
+  ElsaCanvasNode,
+} from "@/lib/workflows/workflow-types"
+
+export interface StudioNodeInspectorProps {
+  node: ElsaCanvasNode
+  expressionDescriptors: ExpressionDescriptorModel[]
+  definitionId?: string | null
+  variables: VariableDefinition[]
+  workflowInputs: InputDefinition[]
+  workflowOutputs: OutputDefinition[]
+  readOnly?: boolean
+  onUpdateActivity: (
+    updater: (prev: ElsaActivityJson) => ElsaActivityJson
+  ) => void
+  onOpenSubflow?: (segment: SubflowPathSegment) => void
+  onCloneNode?: () => void
+  onDeleteNode: () => void
+}
+
+function NodeInspectorHeader({
+  node,
+  readOnly,
+  onCloneNode,
+  onDeleteNode,
+}: {
+  node: ElsaCanvasNode
+  readOnly?: boolean
+  onCloneNode?: () => void
+  onDeleteNode: () => void
+}) {
+  const { activity, categoryVisual } = node.data
+  return (
+    <div className="flex items-start justify-between gap-2 border-b px-3.5 py-3">
+      <div className="min-w-0 flex-1">
+        <div className="flex items-center gap-1.5">
+          <CategoryIcon
+            iconKey={categoryVisual.iconKey}
+            className={`size-3.5 shrink-0 ${categoryVisual.iconTextClass}`}
+          />
+          <span className="truncate text-sm font-semibold">
+            {node.data.label}
+          </span>
+        </div>
+        <p className="mt-0.5 truncate font-mono text-[11px] text-muted-foreground">
+          {activity.type} · #{activity.id}
+        </p>
+      </div>
+      {!readOnly && (
+        <div className="flex shrink-0 items-center gap-0.5">
+          {onCloneNode && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              title="Duplicate activity node (Ctrl+D)"
+              onClick={onCloneNode}
+            >
+              <CopyIcon className="size-3.5" />
+            </Button>
+          )}
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            title="Delete activity node"
+            onClick={onDeleteNode}
+          >
+            <Trash2Icon className="size-4 text-destructive" />
+          </Button>
+        </div>
+      )}
+    </div>
+  )
+}
+
+function NodeInputsTabContent({
+  activity,
+  browsableInputs,
+  flags,
+  props,
+}: {
+  activity: ElsaActivityJson
+  browsableInputs: InputDescriptor[]
+  flags: { isSwitchNode: boolean; isForkNode: boolean; inputCount: number }
+  props: StudioNodeInspectorProps
+}) {
+  const handleReplace = (next: ElsaActivityJson) =>
+    props.onUpdateActivity(() => next)
+
+  return (
+    <TabsContent value="inputs" className="m-0 flex flex-col gap-2.5 p-3.5">
+      {flags.isSwitchNode && (
+        <StudioSwitchCasesField
+          activity={activity}
+          definitionId={props.definitionId}
+          variables={props.variables}
+          workflowInputs={props.workflowInputs}
+          workflowOutputs={props.workflowOutputs}
+          readOnly={props.readOnly}
+          onChangeActivity={handleReplace}
+        />
+      )}
+      {flags.isForkNode && (
+        <StudioForkBranchesField
+          activity={activity}
+          readOnly={props.readOnly}
+          onChangeActivity={handleReplace}
+        />
+      )}
+      {flags.inputCount === 0 && (
+        <p className="py-6 text-center text-xs text-muted-foreground">
+          No input properties required for this activity.
+        </p>
+      )}
+      {browsableInputs.map((inputDesc) => (
+        <StudioInputField
+          key={inputDesc.name}
+          activity={activity}
+          descriptor={inputDesc}
+          expressionDescriptors={props.expressionDescriptors}
+          definitionId={props.definitionId}
+          variables={props.variables}
+          workflowInputs={props.workflowInputs}
+          workflowOutputs={props.workflowOutputs}
+          readOnly={props.readOnly}
+          onChangeActivity={handleReplace}
+        />
+      ))}
+    </TabsContent>
+  )
+}
+
+export function StudioNodeInspector(props: StudioNodeInspectorProps) {
+  const { node, variables, readOnly, onUpdateActivity, onCloneNode, onDeleteNode } =
+    props
+  const { activity, descriptor } = node.data
+  const isSwitchNode = /Switch/i.test(activity.type)
+  const isForkNode = /Fork/i.test(activity.type)
+
+  const browsableInputs = React.useMemo(
+    () =>
+      (descriptor?.inputs ?? []).filter(
+        (inp) =>
+          inp.isBrowsable !== false &&
+          Boolean(inp.name) &&
+          !(isSwitchNode && inp.name?.toLowerCase() === "cases") &&
+          !(isForkNode && inp.name?.toLowerCase() === "branches")
+      ),
+    [descriptor?.inputs, isForkNode, isSwitchNode]
+  )
+
+  const inputCount =
+    browsableInputs.length + (isSwitchNode ? 1 : 0) + (isForkNode ? 1 : 0)
+
+  return (
+    <div className="flex h-full min-h-0 flex-col">
+      <NodeInspectorHeader
+        node={node}
+        readOnly={readOnly}
+        onCloneNode={onCloneNode}
+        onDeleteNode={onDeleteNode}
+      />
+
+      {props.onOpenSubflow && (
+        <StudioNodeSubflowsCard
+          node={node}
+          descriptor={node.data.descriptor}
+          onOpenSubflow={props.onOpenSubflow}
+        />
+      )}
+
+      <Tabs defaultValue="inputs" className="flex min-h-0 flex-1 flex-col">
+        <div className="border-b px-3.5 py-2">
+          <TabsList className="grid w-full grid-cols-3">
+            <TabsTrigger value="inputs" className="text-xs">
+              Inputs ({inputCount})
+            </TabsTrigger>
+            <TabsTrigger value="outputs" className="text-xs">
+              Outputs
+            </TabsTrigger>
+            <TabsTrigger value="common" className="text-xs">
+              Common
+            </TabsTrigger>
+          </TabsList>
+        </div>
+
+        <ScrollArea className="min-h-0 flex-1 overflow-y-auto">
+          <NodeInputsTabContent
+            activity={activity}
+            browsableInputs={browsableInputs}
+            flags={{ isSwitchNode, isForkNode, inputCount }}
+            props={props}
+          />
+          <TabsContent value="outputs" className="m-0 p-3.5">
+            <NodeOutputsTab
+              node={node}
+              variables={variables}
+              workflowOutputs={props.workflowOutputs}
+              readOnly={readOnly}
+              onUpdateActivity={onUpdateActivity}
+            />
+          </TabsContent>
+          <TabsContent value="common" className="m-0 p-3.5">
+            <NodeCommonTab
+              activity={activity}
+              fallbackName={descriptor?.displayName || activity.id}
+              readOnly={readOnly}
+              onUpdateActivity={onUpdateActivity}
+            />
+          </TabsContent>
+        </ScrollArea>
+      </Tabs>
+    </div>
+  )
+}
