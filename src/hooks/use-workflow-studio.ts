@@ -5,12 +5,15 @@ import {
   useImmersiveMobileShell,
   useShellChrome,
 } from "@/components/shell/shell-chrome-context"
-import { toast } from "@/components/ui/toast"
-import { useIsMobile } from "@/hooks/use-mobile"
 import {
+  buildHydratedKey,
+  mergeSavedDraftModel,
+  parseRawWorkflowJson,
   type StudioAutoSaveStatus,
   useStudioDebouncedAutoSave,
+  useStudioSaveShortcuts,
 } from "@/hooks/use-workflow-auto-save"
+import { useIsMobile } from "@/hooks/use-mobile"
 import { useWorkflowCatalog } from "@/hooks/use-workflow-catalog"
 import {
   useWorkflowDefinitionDetail,
@@ -68,8 +71,10 @@ function useStudioInitialHydration(options: {
     graphState.setNodes(parsed.nodes)
     graphState.setEdges(graphState.attachEdgeCallbacks(parsed.edges))
     graphState.setViewport(parsed.viewport)
+    graphState.setActiveKind(parsed.kind)
     graphState.setIsEditableFlowchart(parsed.isEditableFlowchart)
     graphState.setLayoutDirection(parsed.layoutDirection)
+    graphState.setSelectedEdgeId(null)
     onHydrate?.()
     history.resetClean()
     return scheduleElkHydration({
@@ -79,25 +84,6 @@ function useStudioInitialHydration(options: {
       attachEdgeCallbacks: graphState.attachEdgeCallbacks,
     })
   }, [catalog, graphState, history, hydratedKeyRef, model, onHydrate, setDraftModel])
-}
-
-function parseRawWorkflowJson(
-  jsonText: string,
-  descriptorMap: Map<string, ActivityDescriptor>
-) {
-  try {
-    const parsed = JSON.parse(jsonText) as LinkedWorkflowDefinitionModel
-    const nextGraph = deserializeDefinitionToFlow({ definition: parsed, descriptorMap })
-    toast.add({ type: "success", title: "Applied JSON to canvas" })
-    return { parsed, nextGraph }
-  } catch (err) {
-    toast.add({
-      type: "error",
-      title: "Invalid workflow JSON",
-      description: err instanceof Error ? err.message : "Syntax error",
-    })
-    return null
-  }
 }
 
 function useStudioSerializationActions(options: {
@@ -132,13 +118,16 @@ function useStudioSerializationActions(options: {
     (jsonText: string) => {
       const res = parseRawWorkflowJson(jsonText, descriptorMap)
       if (!res) return false
-      history.recordSnapshot({ nodes: graphState.nodes, edges: graphState.edges })
+      history.recordSnapshot({ nodes: graphState.rawNodes, edges: graphState.edges })
       setDraftModel((prev) => ({ ...prev, ...res.parsed }))
       resetSubflowPath()
       graphState.setNodes(res.nextGraph.nodes)
       graphState.setEdges(graphState.attachEdgeCallbacks(res.nextGraph.edges))
+      graphState.setActiveKind(res.nextGraph.kind)
       graphState.setIsEditableFlowchart(res.nextGraph.isEditableFlowchart)
       graphState.setLayoutDirection(res.nextGraph.layoutDirection)
+      graphState.setSelectedNodeId(null)
+      graphState.setSelectedEdgeId(null)
       scheduleElkHydration({
         parsed: res.nextGraph,
         setNodes: graphState.setNodes,
@@ -156,25 +145,31 @@ function useStudioSerializationActions(options: {
       if (!model) return
       const saved = await mutations.saveDefinition({ model, publish: false })
       const nextModel = parseWorkflowDefinitionModel(saved)
-      if (nextModel) setDraftModel(nextModel)
+      if (nextModel) {
+        hydratedKeyRef.current = buildHydratedKey(nextModel, hydratedKeyRef.current)
+        setDraftModel((prev) =>
+          mergeSavedDraftModel(prev, nextModel, history.changeTickRef.current === savedTick)
+        )
+      }
       history.markSaved(savedTick)
     },
-    [buildSerializedModel, history, mutations, setDraftModel]
+    [buildSerializedModel, history, hydratedKeyRef, mutations, setDraftModel]
   )
 
   const handleSave = React.useCallback(
     async (publish: boolean) => {
       const model = buildSerializedModel()
       if (!model) return
+      const saveTick = history.changeTickRef.current
       const saved = await mutations.saveDefinition({ model, publish })
-      if (publish) hydratedKeyRef.current = ""
-      const nextModel = parseWorkflowDefinitionModel(saved) ?? {
+      const nextModel = (parseWorkflowDefinitionModel(saved) ?? {
         ...draftModel,
         ...model,
         isPublished: publish ? true : draftModel?.isPublished,
-      }
-      setDraftModel(nextModel as LinkedWorkflowDefinitionModel)
-      history.resetClean()
+      }) as LinkedWorkflowDefinitionModel
+      hydratedKeyRef.current = buildHydratedKey(nextModel, hydratedKeyRef.current)
+      setDraftModel(nextModel)
+      history.markSaved(saveTick)
     },
     [buildSerializedModel, draftModel, history, hydratedKeyRef, mutations, setDraftModel]
   )
@@ -195,6 +190,7 @@ export function useWorkflowStudio(definitionId: string) {
 
   const [draftModel, setDraftModel] = React.useState<LinkedWorkflowDefinitionModel | null>(null)
   const [inspectorTab, setInspectorTab] = React.useState<StudioInspectorTab>("properties")
+  const [isPublishing, setIsPublishing] = React.useState(false)
   const hydratedKeyRef = React.useRef("")
 
   const graphState = useWorkflowStudioGraph({ descriptorMap: catalog.descriptorMap, history, setInspectorTab })
@@ -212,15 +208,20 @@ export function useWorkflowStudio(definitionId: string) {
 
   const canAutoSave = Boolean(draftModel && graphState.isEditableFlowchart && !draftModel.isReadonly)
   const autoSave = useStudioDebouncedAutoSave({
-    enabled: canAutoSave,
+    enabled: canAutoSave && !isPublishing,
     isDirty: history.isDirty,
     changeTick: history.changeTick,
-    isSaving: mutations.isSaving,
     saveDraft: serialization.saveDraftForTick,
   })
+  const retrySave = React.useCallback(
+    () => void autoSave.runSave(history.changeTickRef.current),
+    [autoSave, history.changeTickRef]
+  )
+  useStudioSaveShortcuts({ enabled: canAutoSave && !isPublishing, isDirty: history.isDirty, onSaveNow: retrySave })
 
   const handlePublish = React.useCallback(async () => {
     autoSave.cancelPending()
+    setIsPublishing(true)
     autoSave.setAsyncStatus("saving")
     try {
       await serialization.handleSave(true)
@@ -228,6 +229,8 @@ export function useWorkflowStudio(definitionId: string) {
       autoSave.setLastSavedAt(new Date())
     } catch {
       autoSave.setAsyncStatus("error")
+    } finally {
+      setIsPublishing(false)
     }
   }, [autoSave, serialization])
 
@@ -237,29 +240,29 @@ export function useWorkflowStudio(definitionId: string) {
   }
 
   return {
-    isMobile,
-    catalog,
+    isMobile, catalog,
     isLoading: detailQuery.isLoading || catalog.isLoadingCatalog,
     isError: detailQuery.isError,
     draftModel,
     versions: versionsQuery.data ?? [],
-    ...graphState,
-    ...subflow,
+    ...graphState, ...subflow,
     selectedNode: graphState.nodes.find((n) => n.id === graphState.selectedNodeId) ?? null,
-    inspectorTab,
-    setInspectorTab,
-    history,
-    mutations,
+    selectedEdge:
+      graphState.activeKind === "statemachine"
+        ? (graphState.edges.find((e) => e.id === graphState.selectedEdgeId) ?? null)
+        : null,
+    inspectorTab, setInspectorTab, history, mutations,
     saveStatus: autoSave.saveStatus,
     lastSavedAt: autoSave.lastSavedAt,
-    retrySave: () => void autoSave.runSave(history.changeTick),
+    isPublishing,
+    retrySave,
     updateWorkflowMeta: (patch: Partial<LinkedWorkflowDefinitionModel>) => {
       history.markDirty()
       setDraftModel((prev) => (prev ? { ...prev, ...patch } : prev))
     },
     ...serialization,
     handleSave: (publish: boolean) => (publish ? handlePublish() : serialization.handleSave(false)),
-    handleUndo: () => history.undo({ nodes: graphState.nodes, edges: graphState.edges }, applySnapshot),
-    handleRedo: () => history.redo({ nodes: graphState.nodes, edges: graphState.edges }, applySnapshot),
+    handleUndo: () => history.undo({ nodes: graphState.rawNodes, edges: graphState.edges }, applySnapshot),
+    handleRedo: () => history.redo({ nodes: graphState.rawNodes, edges: graphState.edges }, applySnapshot),
   }
 }

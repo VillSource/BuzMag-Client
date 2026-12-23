@@ -16,17 +16,23 @@ export function StudioAutoSaveBadge({
 }) {
   if (status === "saving") {
     return (
-      <span className="hidden items-center gap-1 text-xs font-medium text-muted-foreground md:inline-flex">
-        <Loader2Icon className="size-3 animate-spin" />
-        Saving...
+      <span
+        title="Saving draft..."
+        className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-muted-foreground"
+      >
+        <Loader2Icon className="size-3.5 animate-spin" />
+        <span className="hidden md:inline">Saving...</span>
       </span>
     )
   }
   if (status === "pending") {
     return (
-      <span className="hidden items-center gap-1 text-xs font-medium text-amber-600 md:inline-flex dark:text-amber-400">
-        <span className="size-1.5 rounded-full bg-amber-500" />
-        Unsaved
+      <span
+        title="Unsaved changes"
+        className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-amber-600 dark:text-amber-400"
+      >
+        <span className="size-2 rounded-full bg-amber-500" />
+        <span className="hidden md:inline">Unsaved</span>
       </span>
     )
   }
@@ -35,10 +41,11 @@ export function StudioAutoSaveBadge({
       <button
         type="button"
         onClick={onRetry}
-        className="hidden items-center gap-1 text-xs font-medium text-destructive hover:underline md:inline-flex"
+        title="Save failed — click to retry"
+        className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-destructive hover:underline"
       >
-        <AlertCircleIcon className="size-3" />
-        Save failed · Retry
+        <AlertCircleIcon className="size-3.5" />
+        <span className="hidden md:inline">Save failed · Retry</span>
       </button>
     )
   }
@@ -48,11 +55,13 @@ export function StudioAutoSaveBadge({
       : ""
     return (
       <span
-        title={timeLabel ? `Auto-saved at ${timeLabel}` : "Auto-saved"}
-        className="hidden items-center gap-1 text-xs font-medium text-emerald-600 md:inline-flex dark:text-emerald-400"
+        title={timeLabel ? `Saved at ${timeLabel}` : "Saved"}
+        className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-emerald-600 dark:text-emerald-400"
       >
-        <CheckCircle2Icon className="size-3" />
-        Saved
+        <CheckCircle2Icon className="size-3.5" />
+        <span className="hidden md:inline">
+          {timeLabel ? `Saved · ${timeLabel}` : "Saved"}
+        </span>
       </span>
     )
   }

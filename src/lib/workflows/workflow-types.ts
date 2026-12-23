@@ -106,6 +106,11 @@ export interface ActivityExecutionOverlay {
   durationMs?: number | null
 }
 
+export type ElsaCanvasNodeType =
+  | "elsaActivity"
+  | "elsaSequenceStep"
+  | "elsaState"
+
 export interface ElsaCanvasNodeData extends Record<string, unknown> {
   activity: ElsaActivityJson
   descriptor?: ActivityDescriptor
@@ -118,6 +123,8 @@ export interface ElsaCanvasNodeData extends Record<string, unknown> {
   readOnly: boolean
   execution?: ActivityExecutionOverlay
   isHighlightedStep?: boolean
+  sequenceMeta?: ElsaSequenceStepMeta
+  stateMeta?: ElsaStateNodeMeta
 }
 
 export interface ElsaEdgeRouteData {
@@ -135,10 +142,17 @@ export interface ElsaCanvasEdgeData extends Record<string, unknown> {
   readOnly?: boolean
   isExecutedPath?: boolean
   isActiveRunningPath?: boolean
+  isSequenceLink?: boolean
+  isStateTransition?: boolean
+  transition?: ElsaStateMachineTransitionJson
+  hasTrigger?: boolean
+  hasCondition?: boolean
+  hasAction?: boolean
+  onSelectEdge?: (edgeId: string) => void
   onDeleteEdge?: (edgeId: string) => void
 }
 
-export type ElsaCanvasNode = Node<ElsaCanvasNodeData, "elsaActivity">
+export type ElsaCanvasNode = Node<ElsaCanvasNodeData, ElsaCanvasNodeType>
 export type ElsaCanvasEdge = Edge<ElsaCanvasEdgeData, "elsaEdge">
 
 export type WorkflowLayoutDirection = "LR" | "TB"
@@ -149,6 +163,7 @@ export interface DeserializedWorkflowGraph {
   viewport?: Viewport
   isEditableFlowchart: boolean
   rootType: string
+  kind: ElsaWorkflowKind
   layoutDirection: WorkflowLayoutDirection
   needsAutoLayout?: boolean
 }
@@ -201,45 +216,24 @@ export interface WorkflowRunRequestPayload {
   inputJson?: string
 }
 
-export type ElsaWorkflowKind = "flowchart" | "sequence" | "statemachine"
+import type {
+  ElsaSequenceStepMeta,
+  ElsaStateMachineState,
+  ElsaStateMachineStateJson,
+  ElsaStateMachineTransition,
+  ElsaStateMachineTransitionJson,
+  ElsaStateNodeMeta,
+  ElsaWorkflowKind,
+} from "@/lib/workflows/workflow-multi-kind-types"
 
-export interface ElsaStateMachineTransition {
-  id: string
-  event?: string | null
-  source: string
-  target: string
-  condition?: ElsaExpressionBlock
-  metadata?: {
-    displayText?: string
-    [key: string]: unknown
-  }
-}
-
-export interface ElsaStateMachineState extends ElsaActivityJson {
-  name: string
-  isInitial?: boolean
-  isFinal?: boolean
-  entry?: ElsaActivityJson | null
-  exit?: ElsaActivityJson | null
-}
-
-export interface ElsaSequenceStepMeta {
-  stepIndex: number
-  totalSteps: number
-  onMoveStep?: (nodeId: string, direction: "up" | "down") => void
-  onInsertAfter?: (nodeId: string) => void
-  onCloneNode?: (nodeId: string) => void
-  onDeleteNode?: (nodeId: string) => void
-}
-
-export interface ElsaStateNodeMeta {
-  isInitial: boolean
-  isFinal: boolean
-  outboundCount: number
-  onSetInitial?: (stateId: string) => void
-  onToggleFinal?: (stateId: string) => void
-  onCloneState?: (stateId: string) => void
-  onDeleteState?: (stateId: string) => void
+export type {
+  ElsaSequenceStepMeta,
+  ElsaStateMachineState,
+  ElsaStateMachineStateJson,
+  ElsaStateMachineTransition,
+  ElsaStateMachineTransitionJson,
+  ElsaStateNodeMeta,
+  ElsaWorkflowKind,
 }
 
 export type StudioInspectorTab =

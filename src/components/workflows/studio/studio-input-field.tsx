@@ -1,9 +1,11 @@
 import * as React from "react"
+import { AlertTriangleIcon, Link2Icon } from "lucide-react"
 import type { ExpressionDescriptorModel } from "@/api/generated/types/ExpressionDescriptorModel"
 import type { InputDefinition } from "@/api/generated/types/InputDefinition"
 import type { InputDescriptor } from "@/api/generated/types/InputDescriptor"
 import type { OutputDefinition } from "@/api/generated/types/OutputDefinition"
 import type { VariableDefinition } from "@/api/generated/types/VariableDefinition"
+import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
 import {
   Select,
@@ -126,6 +128,55 @@ function useResolvedInputOptions(
   return staticOptions.length > 0 ? staticOptions : (dynamicQuery.data ?? [])
 }
 
+function isLocalEventEnabled(activity: ElsaActivityJson): boolean {
+  const raw = activity.isLocalEvent
+  if (raw === true) return true
+  if (typeof raw !== "object" || raw === null) return false
+  const expr = (raw as { expression?: { value?: unknown } }).expression
+  return expr?.value === true || expr?.value === "true"
+}
+
+function isCorrelationInput(descriptor: InputDescriptor): boolean {
+  return descriptor.name?.toLowerCase() === "correlationid"
+}
+
+function isEmptyCorrelation(decoded: ReturnType<typeof readActivityInputValue>): boolean {
+  if (decoded.memoryReferenceId) return false
+  return decoded.value === null || decoded.value === undefined || String(decoded.value).trim() === ""
+}
+
+function CorrelationIdHint({ showWarning, disabled, onUseCurrent }: {
+  showWarning: boolean
+  disabled: boolean
+  onUseCurrent: () => void
+}) {
+  return (
+    <div className="flex flex-col gap-1.5 pt-0.5">
+      {showWarning && (
+        <div className="flex items-start gap-1.5 rounded-md border border-amber-500/30 bg-amber-500/10 px-2 py-1.5 text-[11px] leading-snug text-amber-700 dark:text-amber-300">
+          <AlertTriangleIcon className="mt-0.5 size-3.5 shrink-0" />
+          <span>
+            Empty correlation ID triggers all waiting instances with this event
+            name.
+          </span>
+        </div>
+      )}
+      {!disabled && (
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          className="h-6 self-start px-1.5 text-[11px] text-primary"
+          onClick={onUseCurrent}
+        >
+          <Link2Icon className="size-3" />
+          Use current correlation ID
+        </Button>
+      )}
+    </div>
+  )
+}
+
 export function StudioInputField(props: StudioInputFieldProps) {
   const { activity, descriptor, expressionDescriptors, variables, workflowInputs } =
     props
@@ -185,6 +236,24 @@ export function StudioInputField(props: StudioInputFieldProps) {
         onBindVariable={bindVariable}
         onChangeActivity={props.onChangeActivity}
       />
+      {isCorrelationInput(descriptor) && (
+        <CorrelationIdHint
+          showWarning={
+            /PublishEvent/i.test(activity.type) &&
+            isEmptyCorrelation(decoded) &&
+            !isLocalEventEnabled(activity)
+          }
+          disabled={disabled}
+          onUseCurrent={() =>
+            props.onChangeActivity(
+              writeActivityInputValue(activity, descriptor, {
+                syntax: "JavaScript",
+                value: "getCorrelationId()",
+              })
+            )
+          }
+        />
+      )}
     </div>
   )
 }

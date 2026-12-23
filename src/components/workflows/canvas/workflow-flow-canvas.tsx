@@ -9,8 +9,6 @@ import {
   type OnNodesChange,
   PanOnScrollMode,
   ReactFlow,
-  useReactFlow,
-  useUpdateNodeInternals,
   type Viewport,
 } from "@xyflow/react"
 import type { ActivityDescriptor } from "@/api/generated/types/ActivityDescriptor"
@@ -19,6 +17,15 @@ import { ElsaDeletableEdge } from "@/components/workflows/canvas/elsa-deletable-
 import { ElsaSequenceStepNode } from "@/components/workflows/canvas/elsa-sequence-step-node"
 import { ElsaStateNode } from "@/components/workflows/canvas/elsa-state-node"
 import {
+  ELSA_ACTIVITY_DRAG_MIME,
+  ELSA_STATE_DRAG_MIME,
+  EMPTY_COPY_BY_KIND,
+  FIT_VIEW_OPTIONS,
+  LayoutInternalsSync,
+  useCanvasInteractions,
+  wrapLayoutTrigger,
+} from "@/components/workflows/canvas/workflow-flow-canvas-helpers"
+import {
   CanvasEmptyOverlay,
   CanvasFloatingToolbar,
 } from "@/components/workflows/canvas/workflow-flow-toolbar"
@@ -26,10 +33,11 @@ import { useFlowWheelGestures } from "@/hooks/use-flow-wheel-gestures"
 import type {
   ElsaCanvasEdge,
   ElsaCanvasNode,
+  ElsaWorkflowKind,
   WorkflowLayoutDirection,
 } from "@/lib/workflows/workflow-types"
 
-export const ELSA_ACTIVITY_DRAG_MIME = "application/x-elsa-activity-type"
+export { ELSA_ACTIVITY_DRAG_MIME, ELSA_STATE_DRAG_MIME }
 
 const NODE_TYPES = {
   elsaActivity: ElsaActivityNode,
@@ -39,17 +47,15 @@ const NODE_TYPES = {
 const EDGE_TYPES = { elsaEdge: ElsaDeletableEdge }
 const MIN_ZOOM = 0.25
 const MAX_ZOOM = 2
-const FIT_VIEW_OPTIONS = {
-  padding: { top: "72px", right: "56px", bottom: "56px", left: "56px" },
-  maxZoom: 1.1,
-} as const
 
 export interface WorkflowFlowCanvasProps {
   nodes: ElsaCanvasNode[]
   edges: ElsaCanvasEdge[]
+  workflowKind?: ElsaWorkflowKind
   readOnly?: boolean
   defaultViewport?: Viewport
   focusNodeId?: string | null
+  focusKey?: number
   showMiniMapDefault?: boolean
   layoutDirection?: WorkflowLayoutDirection
   canUndo?: boolean
@@ -62,10 +68,12 @@ export interface WorkflowFlowCanvasProps {
   onNodeDragStop?: () => void
   onConnect?: (connection: Connection) => void
   onSelectNode?: (nodeId: string | null) => void
+  onSelectEdge?: (edgeId: string | null) => void
   onDropActivity?: (
     descriptor: ActivityDescriptor,
     position: { x: number; y: number }
   ) => void
+  onDropState?: (position: { x: number; y: number }) => void
   onAutoLayout?: (direction: WorkflowLayoutDirection) => void | Promise<void>
   onChangeLayoutDirection?: (
     direction: WorkflowLayoutDirection
@@ -75,99 +83,25 @@ export interface WorkflowFlowCanvasProps {
   onViewportChange?: (viewport: Viewport) => void
 }
 
-function useCanvasInteractions(options: {
-  nodes: ElsaCanvasNode[]
-  focusNodeId?: string | null
-  readOnly: boolean
-  descriptorMap?: Map<string, ActivityDescriptor>
-  onDropActivity?: (
-    descriptor: ActivityDescriptor,
-    position: { x: number; y: number }
-  ) => void
-}) {
-  const { nodes, focusNodeId, readOnly, descriptorMap, onDropActivity } =
-    options
-  const reactFlow = useReactFlow<ElsaCanvasNode, ElsaCanvasEdge>()
-
-  React.useEffect(() => {
-    if (!focusNodeId) return
-    const target = nodes.find((n) => n.id === focusNodeId)
-    if (!target) return
-    void reactFlow.setCenter(target.position.x + 128, target.position.y + 48, {
-      zoom: 1,
-      duration: 320,
-    })
-  }, [focusNodeId, nodes, reactFlow])
-
-  const handleDragOver = React.useCallback((event: React.DragEvent) => {
-    event.preventDefault()
-    event.dataTransfer.dropEffect = "move"
-  }, [])
-
-  const handleDrop = React.useCallback(
-    (event: React.DragEvent) => {
-      event.preventDefault()
-      if (readOnly || !onDropActivity || !descriptorMap) return
-      const descriptor = descriptorMap.get(
-        event.dataTransfer.getData(ELSA_ACTIVITY_DRAG_MIME)
-      )
-      if (!descriptor) return
-      onDropActivity(
-        descriptor,
-        reactFlow.screenToFlowPosition({ x: event.clientX, y: event.clientY })
-      )
-    },
-    [descriptorMap, onDropActivity, reactFlow, readOnly]
-  )
-
-  const fitView = React.useCallback(() => {
-    void reactFlow.fitView({ ...FIT_VIEW_OPTIONS, duration: 260 })
-  }, [reactFlow])
-
-  return { handleDragOver, handleDrop, fitView }
-}
-
-function LayoutInternalsSync({
-  syncKey,
-  nodeIdsKey,
-  fitView,
-}: {
-  syncKey: string
-  nodeIdsKey: string
-  fitView: () => void
-}) {
-  const updateNodeInternals = useUpdateNodeInternals()
-  const prevSyncKeyRef = React.useRef(syncKey)
-
-  React.useEffect(() => {
-    if (prevSyncKeyRef.current === syncKey) return
-    prevSyncKeyRef.current = syncKey
-    const ids = nodeIdsKey ? nodeIdsKey.split("\0") : []
-    const rafId = window.requestAnimationFrame(() => {
-      if (ids.length > 0) updateNodeInternals(ids)
-      window.setTimeout(fitView, 60)
-    })
-    return () => window.cancelAnimationFrame(rafId)
-  }, [fitView, nodeIdsKey, syncKey, updateNodeInternals])
-
-  return null
-}
-
-function wrapLayoutTrigger(
-  handler:
-    | ((direction: WorkflowLayoutDirection) => void | Promise<void>)
-    | undefined,
-  onTrigger: () => void
-): ((direction: WorkflowLayoutDirection) => void) | undefined {
-  if (!handler) return undefined
-  return (direction) => {
-    void Promise.resolve(handler(direction)).then(onTrigger)
+function resolveCanvasFlags(props: WorkflowFlowCanvasProps) {
+  const readOnly = Boolean(props.readOnly)
+  const workflowKind = props.workflowKind ?? "flowchart"
+  const layoutDirection =
+    props.layoutDirection ?? (workflowKind === "sequence" ? "TB" : "LR")
+  const hasFocusNode = Boolean(props.focusNodeId)
+  return {
+    readOnly,
+    workflowKind,
+    layoutDirection,
+    hasFocusNode,
+    shouldFitView: !props.defaultViewport && !hasFocusNode,
+    emptyCopy: EMPTY_COPY_BY_KIND[workflowKind],
   }
 }
 
 export function WorkflowFlowCanvas(props: WorkflowFlowCanvasProps) {
-  const readOnly = Boolean(props.readOnly)
-  const layoutDirection = props.layoutDirection ?? "LR"
+  const { readOnly, workflowKind, layoutDirection, hasFocusNode, shouldFitView, emptyCopy } =
+    resolveCanvasFlags(props)
   const containerRef = React.useRef<HTMLDivElement>(null)
   const [showMiniMap, setShowMiniMap] = React.useState(Boolean(props.showMiniMapDefault))
   const [layoutTick, setLayoutTick] = React.useState(0)
@@ -178,9 +112,11 @@ export function WorkflowFlowCanvas(props: WorkflowFlowCanvasProps) {
   const { handleDragOver, handleDrop, fitView } = useCanvasInteractions({
     nodes: props.nodes,
     focusNodeId: props.focusNodeId,
+    focusKey: props.focusKey,
     readOnly,
     descriptorMap: props.descriptorMap,
     onDropActivity: props.onDropActivity,
+    onDropState: props.onDropState,
   })
   const nodeIdsKey = props.nodes.map((n) => n.id).join("\0")
 
@@ -197,10 +133,10 @@ export function WorkflowFlowCanvas(props: WorkflowFlowCanvasProps) {
         defaultViewport={props.defaultViewport}
         minZoom={MIN_ZOOM}
         maxZoom={MAX_ZOOM}
-        fitView={!props.defaultViewport}
+        fitView={shouldFitView}
         fitViewOptions={FIT_VIEW_OPTIONS}
         nodesDraggable={!readOnly}
-        nodesConnectable={!readOnly}
+        nodesConnectable={!readOnly && workflowKind !== "sequence"}
         elementsSelectable
         panOnScroll
         panOnScrollMode={PanOnScrollMode.Free}
@@ -214,26 +150,22 @@ export function WorkflowFlowCanvas(props: WorkflowFlowCanvasProps) {
         onEdgesDelete={() => props.onNodeDragStop?.()}
         onConnect={props.onConnect}
         onNodeClick={(_, node) => props.onSelectNode?.(node.id)}
-        onPaneClick={() => props.onSelectNode?.(null)}
+        onEdgeClick={(_, edge) => {
+          if (props.onSelectEdge && !edge.data?.isSequenceLink) props.onSelectEdge(edge.id)
+        }}
+        onPaneClick={() => {
+          props.onSelectNode?.(null)
+          props.onSelectEdge?.(null)
+        }}
         onDragOver={handleDragOver}
         onDrop={handleDrop}
         onMoveEnd={(_, vp) => props.onViewportChange?.(vp)}
         proOptions={{ hideAttribution: true }}
       >
         <Background variant={BackgroundVariant.Dots} gap={20} size={1.2} />
-        <Controls
-          showInteractive={!readOnly}
-          fitViewOptions={FIT_VIEW_OPTIONS}
-          className="!rounded-xl !shadow-xs"
-        />
-        {showMiniMap && (
-          <MiniMap pannable zoomable className="!rounded-xl !border !border-border !shadow-sm" />
-        )}
-        <LayoutInternalsSync
-          syncKey={`${layoutDirection}:${layoutTick}`}
-          nodeIdsKey={nodeIdsKey}
-          fitView={fitView}
-        />
+        <Controls showInteractive={!readOnly} fitViewOptions={FIT_VIEW_OPTIONS} className="!rounded-xl !shadow-xs" />
+        {showMiniMap && <MiniMap pannable zoomable className="!rounded-xl !border !border-border !shadow-sm" />}
+        <LayoutInternalsSync syncKey={`${layoutDirection}:${layoutTick}`} nodeIdsKey={nodeIdsKey} skipInitialFit={hasFocusNode} fitView={fitView} />
         <CanvasFloatingToolbar
           readOnly={readOnly}
           hasNodes={props.nodes.length > 0}
@@ -249,14 +181,10 @@ export function WorkflowFlowCanvas(props: WorkflowFlowCanvasProps) {
           onRedo={props.onRedo}
         />
       </ReactFlow>
-
       {props.nodes.length === 0 && (
         <CanvasEmptyOverlay
-          title={props.emptyTitle ?? "Empty workflow canvas"}
-          description={
-            props.emptyDescription ??
-            "Drag an activity from the toolbox or tap + Activity to start building."
-          }
+          title={props.emptyTitle ?? emptyCopy.title}
+          description={props.emptyDescription ?? emptyCopy.description}
         />
       )}
     </div>

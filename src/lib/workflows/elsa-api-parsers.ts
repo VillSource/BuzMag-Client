@@ -3,6 +3,7 @@ import type { ExpressionDescriptorModel } from "@/api/generated/types/Expression
 import type { InputDescriptor } from "@/api/generated/types/InputDescriptor"
 import type { LinkedWorkflowDefinitionModel } from "@/api/generated/types/LinkedWorkflowDefinitionModel"
 import type { LinkedWorkflowDefinitionSummary } from "@/api/generated/types/LinkedWorkflowDefinitionSummary"
+import { mergeSyntheticContainerDescriptors } from "@/lib/workflows/elsa-sequence-helpers"
 import type {
   PagedWorkflowDefinitions,
   SelectOptionItem,
@@ -39,10 +40,10 @@ export function toSafeNumber(value: unknown, fallback = 0): number {
 }
 
 export function parseActivityDescriptors(raw: unknown): ActivityDescriptor[] {
-  const items = extractItemsArray<ActivityDescriptor>(raw)
-  return items.filter(
-    (item) => Boolean(item.typeName) && item.typeName !== "Elsa.Flowchart"
+  const items = extractItemsArray<ActivityDescriptor>(raw).filter((item) =>
+    Boolean(item.typeName)
   )
+  return mergeSyntheticContainerDescriptors(items)
 }
 
 function descriptorSortTitle(desc: ActivityDescriptor): string {

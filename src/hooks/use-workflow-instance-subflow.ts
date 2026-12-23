@@ -5,6 +5,26 @@ import {
   type SubflowPathSegment,
 } from "@/lib/workflows/elsa-subworkflow"
 
+export function useInstanceSelectionState() {
+  const [selectedNodeId, setSelectedNodeId] = React.useState<string | null>(null)
+  const [selectedEdgeId, setSelectedEdgeId] = React.useState<string | null>(null)
+
+  const clearSelection = React.useCallback(() => {
+    setSelectedNodeId(null)
+    setSelectedEdgeId(null)
+  }, [])
+  const selectNode = React.useCallback((id: string | null) => {
+    setSelectedNodeId(id)
+    if (id) setSelectedEdgeId(null)
+  }, [])
+  const selectEdge = React.useCallback((id: string | null) => {
+    setSelectedEdgeId(id)
+    if (id) setSelectedNodeId(null)
+  }, [])
+
+  return { selectedNodeId, selectedEdgeId, clearSelection, selectNode, selectEdge }
+}
+
 export function useWorkflowInstanceSubflow(
   setSelectedNodeId: (id: string | null) => void
 ) {
@@ -44,10 +64,13 @@ export function useWorkflowInstanceSubflow(
     [subflowPath]
   )
 
-  return {
-    subflowPath,
-    openSubflow,
-    navigateToSubflow,
-    resolveEffectiveDefinition,
-  }
+  return React.useMemo(
+    () => ({
+      subflowPath,
+      openSubflow,
+      navigateToSubflow,
+      resolveEffectiveDefinition,
+    }),
+    [navigateToSubflow, openSubflow, resolveEffectiveDefinition, subflowPath]
+  )
 }

@@ -11,12 +11,67 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 
+import { formatClrTypeShortName } from "@/lib/workflows/elsa-expression-codec"
+
 const VAR_PREFIX = "var:"
 const OUTPUT_PREFIX = "output:"
 const NONE_VALUE = "__none__"
 
+const TRIGGER_CLASS =
+  "h-auto min-h-8 w-full whitespace-normal py-1.5 text-left text-xs *:data-[slot=select-value]:line-clamp-none *:data-[slot=select-value]:min-w-0 *:data-[slot=select-value]:flex-wrap"
+const ITEM_CLASS = "items-start py-1.5 whitespace-normal **:whitespace-normal"
+
 function resolveVarKey(variable: VariableDefinition): string {
   return variable.id || variable.name || ""
+}
+
+function resolveOptionalType(rawType: unknown): string | null {
+  if (!rawType) return null
+  if (typeof rawType === "string" && !rawType.trim()) return null
+  return formatClrTypeShortName(rawType)
+}
+
+function BindingDisplayLabel({
+  name,
+  typeLabel,
+}: {
+  name: string
+  typeLabel?: string | null
+}) {
+  return (
+    <span className="inline-flex min-w-0 max-w-full flex-wrap items-baseline gap-x-1.5 gap-y-0.5 text-left leading-snug whitespace-normal wrap-anywhere">
+      <span className="font-medium text-foreground">{name}</span>
+      {typeLabel && (
+        <span className="font-mono text-[10px] text-muted-foreground">
+          ({typeLabel})
+        </span>
+      )}
+    </span>
+  )
+}
+
+function renderOutputSelectedValue(
+  matchedVar: VariableDefinition | undefined,
+  matchedOut: OutputDefinition | undefined
+) {
+  if (matchedVar) {
+    return (
+      <BindingDisplayLabel
+        name={matchedVar.name || resolveVarKey(matchedVar)}
+        typeLabel={resolveOptionalType(matchedVar.typeName)}
+      />
+    )
+  }
+  if (matchedOut) {
+    const outName = matchedOut.name!.trim()
+    return (
+      <BindingDisplayLabel
+        name={matchedOut.displayName || outName}
+        typeLabel={resolveOptionalType(matchedOut.type)}
+      />
+    )
+  }
+  return <span className="text-muted-foreground">(Not bound)</span>
 }
 
 export interface StudioInputBindingPickerProps {
@@ -50,15 +105,25 @@ export function StudioInputBindingPicker({
         if (next) onSelectVariable(next)
       }}
     >
-      <SelectTrigger className="w-full text-xs">
-        <SelectValue placeholder={resolvedPlaceholder} />
+      <SelectTrigger className={TRIGGER_CLASS}>
+        <SelectValue placeholder={resolvedPlaceholder}>
+          {matchedVar ? (
+            <BindingDisplayLabel
+              name={matchedVar.name || resolveVarKey(matchedVar)}
+              typeLabel={resolveOptionalType(matchedVar.typeName)}
+            />
+          ) : null}
+        </SelectValue>
       </SelectTrigger>
       <SelectContent>
         {validVars.map((v) => {
           const id = resolveVarKey(v)
           return (
-            <SelectItem key={id} value={id}>
-              {v.name || id}
+            <SelectItem key={id} value={id} className={ITEM_CLASS}>
+              <BindingDisplayLabel
+                name={v.name || id}
+                typeLabel={resolveOptionalType(v.typeName)}
+              />
             </SelectItem>
           )
         })}
@@ -109,19 +174,30 @@ export function StudioOutputBindingPicker({
         }
       }}
     >
-      <SelectTrigger className="w-full text-xs">
-        <SelectValue placeholder="Bind output to variable or output..." />
+      <SelectTrigger className={TRIGGER_CLASS}>
+        <SelectValue placeholder="Bind output to variable or output...">
+          {renderOutputSelectedValue(matchedVar, matchedOut)}
+        </SelectValue>
       </SelectTrigger>
       <SelectContent>
-        <SelectItem value={NONE_VALUE}>(Not bound)</SelectItem>
+        <SelectItem value={NONE_VALUE} className={ITEM_CLASS}>
+          (Not bound)
+        </SelectItem>
         {validVars.length > 0 && (
           <SelectGroup>
             <SelectLabel>Variables</SelectLabel>
             {validVars.map((v) => {
               const id = resolveVarKey(v)
               return (
-                <SelectItem key={`${VAR_PREFIX}${id}`} value={`${VAR_PREFIX}${id}`}>
-                  {v.name || id}
+                <SelectItem
+                  key={`${VAR_PREFIX}${id}`}
+                  value={`${VAR_PREFIX}${id}`}
+                  className={ITEM_CLASS}
+                >
+                  <BindingDisplayLabel
+                    name={v.name || id}
+                    typeLabel={resolveOptionalType(v.typeName)}
+                  />
                 </SelectItem>
               )
             })}
@@ -137,8 +213,12 @@ export function StudioOutputBindingPicker({
                 <SelectItem
                   key={`${OUTPUT_PREFIX}${name}`}
                   value={`${OUTPUT_PREFIX}${name}`}
+                  className={ITEM_CLASS}
                 >
-                  {out.displayName || name}
+                  <BindingDisplayLabel
+                    name={out.displayName || name}
+                    typeLabel={resolveOptionalType(out.type)}
+                  />
                 </SelectItem>
               )
             })}

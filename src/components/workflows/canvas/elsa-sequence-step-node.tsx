@@ -5,7 +5,9 @@ import {
   ArrowDownIcon,
   ArrowUpIcon,
   CopyIcon,
+  LayersIcon,
   PlayIcon,
+  PlusIcon,
   Trash2Icon,
 } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
@@ -14,6 +16,7 @@ import {
   ActivityStatusBadge,
   CategoryIcon,
 } from "@/components/workflows/shared/workflow-status-badges"
+import { detectSubflowSlots } from "@/lib/workflows/elsa-subworkflow"
 import type {
   ElsaCanvasNode,
   ElsaSequenceStepMeta,
@@ -34,6 +37,18 @@ function SequenceStepActions({
 
   return (
     <div className="nodrag flex shrink-0 items-center gap-0.5">
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon-xs"
+        title="Insert step after"
+        onClick={(e) => {
+          e.stopPropagation()
+          meta.onInsertAfter?.(id)
+        }}
+      >
+        <PlusIcon className="size-3 text-primary" />
+      </Button>
       <Button
         type="button"
         variant="ghost"
@@ -95,15 +110,17 @@ export const ElsaSequenceStepNode = React.memo(function ElsaSequenceStepNode({
   targetPosition = Position.Top,
   sourcePosition = Position.Bottom,
 }: NodeProps<ElsaCanvasNode>) {
-  const meta = data.sequenceMeta as ElsaSequenceStepMeta | undefined
+  const meta = data.sequenceMeta
   const stepNumber = (meta?.stepIndex ?? 0) + 1
   const isFirst = stepNumber === 1
+  const subflowCount = detectSubflowSlots(data.activity, data.descriptor).length
+  const highlighted = Boolean(selected || data.isHighlightedStep)
 
   return (
     <div
       className={cn(
         "group relative w-[296px] rounded-xl border bg-card text-card-foreground shadow-xs transition-all",
-        selected
+        highlighted
           ? "border-primary ring-2 ring-primary/30 shadow-md"
           : "border-border hover:border-primary/45"
       )}
@@ -144,9 +161,17 @@ export const ElsaSequenceStepNode = React.memo(function ElsaSequenceStepNode({
           <span className="truncate font-mono text-[10px] text-muted-foreground">
             {data.subtitle}
           </span>
-          {data.execution && (
-            <ActivityStatusBadge status={data.execution.status} />
-          )}
+          <div className="flex shrink-0 items-center gap-1">
+            {subflowCount > 0 && (
+              <Badge variant="outline" className="gap-0.5 px-1 text-[10px]">
+                <LayersIcon className="size-2.5 text-primary" />
+                {subflowCount}
+              </Badge>
+            )}
+            {data.execution && (
+              <ActivityStatusBadge status={data.execution.status} />
+            )}
+          </div>
         </div>
       </div>
 

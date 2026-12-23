@@ -1,19 +1,30 @@
 import { ChevronLeftIcon, ChevronRightIcon, LayersIcon } from "lucide-react"
+import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { workflowKindLabel } from "@/lib/workflows/elsa-multi-kind"
 import type { SubflowPathSegment } from "@/lib/workflows/elsa-subworkflow"
+import type { ElsaWorkflowKind } from "@/lib/workflows/workflow-types"
 
 export interface StudioSubflowBreadcrumbProps {
   rootLabel: string
   path: SubflowPathSegment[]
+  activeKind?: ElsaWorkflowKind
+  canSwitchKind?: boolean
+  onSwitchKind?: (kind: "flowchart" | "sequence") => void
   onNavigate: (targetIndex: number) => void
 }
 
 export function StudioSubflowBreadcrumb({
   rootLabel,
   path,
+  activeKind,
+  canSwitchKind,
+  onSwitchKind,
   onNavigate,
 }: StudioSubflowBreadcrumbProps) {
   if (path.length === 0) return null
+  const nextKind: "flowchart" | "sequence" =
+    activeKind === "sequence" ? "flowchart" : "sequence"
 
   return (
     <nav
@@ -66,6 +77,25 @@ export function StudioSubflowBreadcrumb({
           </div>
         )
       })}
+
+      {activeKind && (
+        <div className="ml-auto flex shrink-0 items-center gap-1.5 pl-2">
+          <Badge variant="outline" className="text-[10px]">
+            {workflowKindLabel(activeKind)}
+          </Badge>
+          {canSwitchKind && onSwitchKind && activeKind !== "statemachine" && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="h-6 px-2 text-[11px]"
+              onClick={() => onSwitchKind(nextKind)}
+            >
+              Switch to {workflowKindLabel(nextKind)}
+            </Button>
+          )}
+        </div>
+      )}
     </nav>
   )
 }

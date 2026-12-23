@@ -1,0 +1,160 @@
+import * as React from "react"
+import { PlusIcon } from "lucide-react"
+import type { ActivityDescriptor } from "@/api/generated/types/ActivityDescriptor"
+import type { OutputDefinition } from "@/api/generated/types/OutputDefinition"
+import type { VariableDefinition } from "@/api/generated/types/VariableDefinition"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { StudioOutputBindingPicker } from "@/components/workflows/studio/studio-binding-picker"
+import {
+  formatClrTypeShortName,
+  readActivityOutputBinding,
+  writeActivityOutputBinding,
+} from "@/lib/workflows/elsa-expression-codec"
+import type { ElsaActivityJson } from "@/lib/workflows/workflow-types"
+
+function QuickVariableCreator({
+  defaultName,
+  typeName,
+  onCreate,
+  onCancel,
+}: {
+  defaultName: string
+  typeName: string
+  onCreate: (name: string, typeName: string) => void
+  onCancel: () => void
+}) {
+  const [name, setName] = React.useState(defaultName)
+  const submit = () => {
+    const trimmed = name.trim()
+    if (!trimmed) return
+    onCreate(trimmed, typeName)
+  }
+
+  return (
+    <div className="flex items-center gap-1.5 pt-0.5">
+      <Input
+        autoFocus
+        value={name}
+        placeholder="Variable name..."
+        onChange={(e) => setName(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") {
+            e.preventDefault()
+            submit()
+          }
+          if (e.key === "Escape") onCancel()
+        }}
+        className="h-7 flex-1 text-xs"
+      />
+      <Button type="button" size="sm" className="h-7 px-2 text-xs" disabled={!name.trim()} onClick={submit}>
+        Save
+      </Button>
+      <Button type="button" variant="ghost" size="sm" className="h-7 px-2 text-xs" onClick={onCancel}>
+        Cancel
+      </Button>
+    </div>
+  )
+}
+
+function buildSuggestedVarName(activity: ElsaActivityJson, outName: string): string {
+  const rawBase =
+    typeof activity.eventName === "string"
+      ? activity.eventName
+      : activity.name || outName
+  const cleaned = rawBase.replace(/[^a-zA-Z0-9_]/g, "")
+  return cleaned ? `${cleaned}Input` : "EventInput"
+}
+
+export interface StudioSlotOutputsSectionProps {
+  activity: ElsaActivityJson
+  descriptor?: ActivityDescriptor
+  variables: VariableDefinition[]
+  workflowOutputs: OutputDefinition[]
+  readOnly?: boolean
+  onChangeActivity: (next: ElsaActivityJson) => void
+  onCreateVariable?: (name: string, typeName: string) => string | null
+}
+
+export function StudioSlotOutputsSection(props: StudioSlotOutputsSectionProps) {
+  const { activity, descriptor, variables, workflowOutputs, readOnly } = props
+  const [creatingFor, setCreatingFor] = React.useState<string | null>(null)
+  const outputs = (descriptor?.outputs ?? []).filter(
+    (out) => out.isBrowsable !== false && Boolean(out.name)
+  )
+  if (outputs.length === 0) return null
+
+  const isEventActivity = /Event/i.test(activity.type)
+
+  return (
+    <div className="flex flex-col gap-2 border-t pt-2">
+      <span className="text-[11px] font-semibold text-muted-foreground">
+        {isEventActivity ? "Event Input / Outputs" : "Outputs (Save to Variable)"}
+      </span>
+      {outputs.map((out) => {
+        const outName = out.name ?? "Result"
+        const boundId = readActivityOutputBinding(activity, outName)
+        const shortType = formatClrTypeShortName(out.typeName)
+        const showEventHint = isEventActivity && outName === "Result"
+
+        return (
+          <div key={outName} className="flex flex-col gap-1.5 rounded-lg border bg-muted/20 p-2">
+            <div className="flex items-center justify-between gap-2">
+              <Label className="min-w-0 truncate text-xs font-medium">
+                {out.displayName || outName}
+              </Label>
+              <span className="max-w-[96px] shrink-0 truncate rounded bg-muted px-1 font-mono text-[10px] text-muted-foreground">
+                {shortType}
+              </span>
+            </div>
+            {showEventHint && (
+              <p className="text-[10px] leading-snug text-muted-foreground">
+                Captures incoming event input payload into a variable for downstream actions.
+              </p>
+            )}
+            <StudioOutputBindingPicker
+              boundId={boundId}
+              variables={variables}
+              workflowOutputs={workflowOutputs}
+              disabled={readOnly}
+              onSelect={(targetId) =>
+                props.onChangeActivity(
+                  writeActivityOutputBinding(activity, outName, targetId, shortType)
+                )
+              }
+            />
+            {!readOnly && props.onCreateVariable && creatingFor !== outName && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                className="h-6 self-start px-1.5 text-[11px] text-primary"
+                onClick={() => setCreatingFor(outName)}
+              >
+                <PlusIcon className="size-3" />
+                New Variable & Bind
+              </Button>
+            )}
+            {creatingFor === outName && props.onCreateVariable && (
+              <QuickVariableCreator
+                defaultName={buildSuggestedVarName(activity, outName)}
+                typeName={shortType}
+                onCancel={() => setCreatingFor(null)}
+                onCreate={(varName, typeName) => {
+                  const newId = props.onCreateVariable?.(varName, typeName)
+                  if (newId) {
+                    props.onChangeActivity(
+                      writeActivityOutputBinding(activity, outName, newId, shortType)
+                    )
+                  }
+                  setCreatingFor(null)
+                }}
+              />
+            )}
+          </div>
+        )
+      })}
+    </div>
+  )
+}

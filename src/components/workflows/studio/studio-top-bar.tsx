@@ -3,6 +3,7 @@ import {
   Code2Icon,
   DownloadIcon,
   HistoryIcon,
+  Loader2Icon,
   MoreHorizontalIcon,
   PanelLeftIcon,
   PanelRightIcon,
@@ -36,6 +37,7 @@ export interface StudioTopBarProps {
   saveStatus: StudioAutoSaveStatus
   lastSavedAt: Date | null
   isSaving: boolean
+  isPublishing?: boolean
   isEditableFlowchart: boolean
   showToolbox?: boolean
   showInspector?: boolean
@@ -152,7 +154,7 @@ function StudioTitleCluster(props: {
       <Badge variant="secondary" className="shrink-0 font-mono text-[11px]">
         v{model.version ?? 1}
       </Badge>
-      <Badge variant="outline" className="hidden shrink-0 text-[10px] lg:inline-flex">
+      <Badge variant="outline" className="hidden shrink-0 text-[10px] sm:inline-flex">
         {workflowKindLabel(
           detectWorkflowKind((model.root as { type?: string } | null)?.type)
         )}
@@ -207,11 +209,17 @@ export function StudioTopBar(props: StudioTopBarProps) {
             type="button"
             variant="default"
             size="sm"
-            disabled={props.isSaving}
+            disabled={Boolean(props.isPublishing)}
             onClick={props.onPublish}
           >
-            <RocketIcon className="size-3.5" />
-            <span className="hidden sm:inline">Publish</span>
+            {props.isPublishing ? (
+              <Loader2Icon className="size-3.5 animate-spin" />
+            ) : (
+              <RocketIcon className="size-3.5" />
+            )}
+            <span className="hidden sm:inline">
+              {props.isPublishing ? "Publishing..." : "Publish"}
+            </span>
           </Button>
         )}
 

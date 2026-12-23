@@ -17,9 +17,31 @@ function stripEdgeCallbacks(edge: ElsaCanvasEdge): ElsaCanvasEdge {
   return { ...edge, data: restData }
 }
 
+function stripNodeCallbacks(node: ElsaCanvasNode): ElsaCanvasNode {
+  const { sequenceMeta, stateMeta, ...restData } = node.data
+  const cleanSeq = sequenceMeta
+    ? { stepIndex: sequenceMeta.stepIndex, totalSteps: sequenceMeta.totalSteps }
+    : undefined
+  const cleanState = stateMeta
+    ? {
+        isInitial: stateMeta.isInitial,
+        isFinal: stateMeta.isFinal,
+        outboundCount: stateMeta.outboundCount,
+      }
+    : undefined
+  return {
+    ...node,
+    data: {
+      ...restData,
+      ...(cleanSeq ? { sequenceMeta: cleanSeq } : {}),
+      ...(cleanState ? { stateMeta: cleanState } : {}),
+    },
+  }
+}
+
 function cloneSnapshot(snapshot: StudioHistorySnapshot): StudioHistorySnapshot {
   return {
-    nodes: structuredClone(snapshot.nodes),
+    nodes: structuredClone(snapshot.nodes.map(stripNodeCallbacks)),
     edges: structuredClone(snapshot.edges.map(stripEdgeCallbacks)),
   }
 }
@@ -29,6 +51,12 @@ export function useWorkflowStudioHistory() {
   const [future, setFuture] = React.useState<StudioHistorySnapshot[]>([])
   const [isDirty, setIsDirty] = React.useState(false)
   const [changeTick, setChangeTick] = React.useState(0)
+  const changeTickRef = React.useRef(0)
+
+  const bumpTick = React.useCallback(() => {
+    changeTickRef.current += 1
+    setChangeTick(changeTickRef.current)
+  }, [])
 
   const recordSnapshot = React.useCallback(
     (snapshot: StudioHistorySnapshot) => {
@@ -38,23 +66,20 @@ export function useWorkflowStudioHistory() {
       ])
       setFuture([])
       setIsDirty(true)
-      setChangeTick((t) => t + 1)
+      bumpTick()
     },
-    []
+    [bumpTick]
   )
 
   const markDirty = React.useCallback(() => {
     setIsDirty(true)
-    setChangeTick((t) => t + 1)
-  }, [])
+    bumpTick()
+  }, [bumpTick])
 
   const markSaved = React.useCallback((savedTick: number) => {
-    setChangeTick((currentTick) => {
-      if (currentTick === savedTick) {
-        setIsDirty(false)
-      }
-      return currentTick
-    })
+    if (changeTickRef.current === savedTick) {
+      setIsDirty(false)
+    }
   }, [])
 
   const resetClean = React.useCallback(() => {
@@ -79,11 +104,11 @@ export function useWorkflowStudioHistory() {
         setFuture((f) => [cloneSnapshot(current), ...f])
         apply(cloneSnapshot(previous))
         setIsDirty(true)
-        setChangeTick((t) => t + 1)
+        bumpTick()
         return prev.slice(0, -1)
       })
     },
-    []
+    [bumpTick]
   )
 
   const redo = React.useCallback(
@@ -97,11 +122,11 @@ export function useWorkflowStudioHistory() {
         setPast((p) => [...p, cloneSnapshot(current)])
         apply(cloneSnapshot(nextSnap))
         setIsDirty(true)
-        setChangeTick((t) => t + 1)
+        bumpTick()
         return rest
       })
     },
-    []
+    [bumpTick]
   )
 
   return {
@@ -109,6 +134,7 @@ export function useWorkflowStudioHistory() {
     canRedo: future.length > 0,
     isDirty,
     changeTick,
+    changeTickRef,
     recordSnapshot,
     markDirty,
     markSaved,

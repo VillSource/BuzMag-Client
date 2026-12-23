@@ -1,0 +1,91 @@
+import { AlertTriangleIcon } from "lucide-react"
+import type { ActivityExecutionRecord } from "@/api/generated/types/ActivityExecutionRecord"
+import { ActivityStatusBadge } from "@/components/workflows/shared/workflow-status-badges"
+import { useWorkflowActivityExecutions } from "@/hooks/use-workflow-instances"
+import {
+  computeInstanceDurationMs,
+  formatDurationMs,
+  formatRelativeTimestamp,
+} from "@/lib/workflows/elsa-instance-parsers"
+import type {
+  ActivityExecutionOverlay,
+  ElsaActivityJson,
+} from "@/lib/workflows/workflow-types"
+
+function isNonEmptyPayload(payload: unknown): boolean {
+  if (payload === null || payload === undefined) return false
+  return typeof payload !== "object" || Object.keys(payload as object).length > 0
+}
+
+function PayloadPreview({ title, payload }: { title: string; payload: unknown }) {
+  if (!isNonEmptyPayload(payload)) return null
+  return (
+    <div className="flex flex-col gap-1">
+      <span className="text-[10px] font-semibold text-muted-foreground">{title}</span>
+      <pre className="max-h-36 overflow-auto rounded-md border bg-muted/40 p-2 font-mono text-[10px] leading-relaxed">
+        {JSON.stringify(payload, null, 2)}
+      </pre>
+    </div>
+  )
+}
+
+function ExecutionRecordList({ records }: { records: ActivityExecutionRecord[] }) {
+  if (records.length === 0) {
+    return (
+      <p className="py-2 text-[11px] text-muted-foreground">
+        No execution records for this activity yet.
+      </p>
+    )
+  }
+  return (
+    <div className="flex flex-col gap-2">
+      {records.map((rec, idx) => {
+        const dur = computeInstanceDurationMs(rec.startedAt, rec.completedAt)
+        return (
+          <div key={rec.id ?? idx} className="flex flex-col gap-1.5 rounded-lg border bg-background p-2">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[11px] font-medium">
+                Run #{idx + 1} · {formatRelativeTimestamp(rec.startedAt)}
+              </span>
+              <ActivityStatusBadge status={rec.status} />
+            </div>
+            <span className="font-mono text-[10px] text-muted-foreground">
+              Duration: {formatDurationMs(dur)}
+            </span>
+            {rec.exception && (
+              <div className="flex items-start gap-1.5 rounded border border-destructive/40 bg-destructive/10 p-1.5 text-[10px] text-destructive">
+                <AlertTriangleIcon className="mt-0.5 size-3 shrink-0" />
+                <span className="break-words font-mono">
+                  {String(rec.exception.message ?? rec.exception.type ?? "Error")}
+                </span>
+              </div>
+            )}
+            <PayloadPreview title="Inputs (State)" payload={rec.activityState} />
+            <PayloadPreview title="Outputs" payload={rec.outputs} />
+            <PayloadPreview title="Properties" payload={rec.properties} />
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+
+export function SlotTelemetrySection({
+  instanceId,
+  activity,
+  overlay,
+}: {
+  instanceId: string
+  activity: ElsaActivityJson
+  overlay?: ActivityExecutionOverlay
+}) {
+  const query = useWorkflowActivityExecutions({
+    instanceId,
+    selectedNodeId: activity.id,
+    selectedActivityNodeId: overlay?.activityNodeId || activity.nodeId || null,
+  })
+  if (query.isLoading) {
+    return <p className="py-2 text-[11px] text-muted-foreground">Loading telemetry...</p>
+  }
+  return <ExecutionRecordList records={query.data ?? []} />
+}

@@ -4,8 +4,11 @@ import { ReactFlowProvider } from "@xyflow/react"
 import { WorkflowFlowCanvas } from "@/components/workflows/canvas/workflow-flow-canvas"
 import { InstanceExecutionTopBar } from "@/components/workflows/running/instance-execution-top-bar"
 import { InstanceJournalTimeline } from "@/components/workflows/running/instance-journal-timeline"
-import { InstanceMobileExecutionOverlays } from "@/components/workflows/running/instance-mobile-overlays"
-import { InstanceNodeExecutionPanel } from "@/components/workflows/running/instance-node-execution-panel"
+import {
+  InstanceInspectorContent,
+  InstanceMobileExecutionOverlays,
+} from "@/components/workflows/running/instance-mobile-overlays"
+import { InstanceStateTrackerBar } from "@/components/workflows/running/instance-state-tracker-bar"
 import {
   WorkflowErrorState,
   WorkflowListSkeleton,
@@ -16,22 +19,49 @@ import {
   useWorkflowInstanceMutations,
 } from "@/hooks/use-workflow-instances"
 
+import type { ElsaCanvasNode } from "@/lib/workflows/workflow-types"
+
 type ViewerState = ReturnType<typeof useWorkflowInstanceExecutionViewer>
+
+function findCurrentStateNodeId(nodes: ElsaCanvasNode[]): string | null {
+  const running = nodes.find((n) => n.data.execution?.status === "Running")
+  if (running) return running.id
+  return nodes.find((n) => n.data.execution?.status === "Faulted")?.id ?? null
+}
+
+function useInstanceFocusState(kind: string, nodes: ElsaCanvasNode[]) {
+  const [manualFocus, setManualFocus] = React.useState<{ id: string; key: number } | null>(null)
+  const autoFocusId = React.useMemo(
+    () => (kind === "statemachine" ? findCurrentStateNodeId(nodes) : null),
+    [kind, nodes]
+  )
+  const focusStep = (activityId: string) =>
+    setManualFocus((prev) => ({ id: activityId, key: (prev?.key ?? 0) + 1 }))
+  return {
+    focusNodeId: manualFocus?.id ?? autoFocusId,
+    focusKey: manualFocus?.key ?? 0,
+    focusStep,
+  }
+}
 
 function InstanceDesktopSplitBody({
   viewer,
   showJournal,
   showInspector,
   focusNodeId,
+  focusKey,
   onSelectJournalStep,
   onSelectCanvasNode,
+  onSelectCanvasEdge,
 }: {
   viewer: ViewerState
   showJournal: boolean
   showInspector: boolean
   focusNodeId: string | null
+  focusKey: number
   onSelectJournalStep: (activityId: string) => void
   onSelectCanvasNode: (nodeId: string | null) => void
+  onSelectCanvasEdge: (edgeId: string | null) => void
 }) {
   if (!viewer.instance) return null
   return (
@@ -49,25 +79,21 @@ function InstanceDesktopSplitBody({
       <WorkflowFlowCanvas
         nodes={viewer.graph.nodes}
         edges={viewer.graph.edges}
+        workflowKind={viewer.graph.kind}
         readOnly
         focusNodeId={focusNodeId}
+        focusKey={focusKey}
         layoutDirection={viewer.graph.layoutDirection}
         onChangeLayoutDirection={viewer.setLayoutDirection}
         emptyTitle="No visual activities on this definition version"
         emptyDescription="Use the Execution Journal and Variables panels to inspect step logs."
         onSelectNode={onSelectCanvasNode}
+        onSelectEdge={onSelectCanvasEdge}
       />
 
       {!viewer.isMobile && showInspector && (
         <aside className="flex w-[360px] shrink-0 flex-col border-l">
-          <InstanceNodeExecutionPanel
-            instance={viewer.instance}
-            selectedNode={viewer.selectedGraphNode}
-            executions={viewer.nodeExecutions}
-            variables={viewer.variables}
-            isLoadingExecutions={viewer.isLoadingNodeExecutions}
-            onOpenSubflow={viewer.openSubflow}
-          />
+          <InstanceInspectorContent viewer={viewer} />
         </aside>
       )}
     </>
@@ -87,7 +113,7 @@ export function WorkflowInstanceExecutionWorkspace({
   const [showInspector, setShowInspector] = React.useState(true)
   const [mobileJournalOpen, setMobileJournalOpen] = React.useState(false)
   const [mobileInspectorOpen, setMobileInspectorOpen] = React.useState(false)
-  const [focusNodeId, setFocusNodeId] = React.useState<string | null>(null)
+  const focus = useInstanceFocusState(viewer.graph.kind, viewer.graph.nodes)
 
   if (viewer.isLoading) return <WorkflowListSkeleton rows={8} />
   if (viewer.isError || !viewer.instance) {
@@ -112,9 +138,12 @@ export function WorkflowInstanceExecutionWorkspace({
 
   const handleSelectStep = (activityId: string) => {
     viewer.setSelectedNodeId(activityId)
-    setFocusNodeId(activityId)
+    focus.focusStep(activityId)
     if (viewer.isMobile) setMobileJournalOpen(false)
   }
+
+  const openInspector = () =>
+    viewer.isMobile ? setMobileInspectorOpen(true) : setShowInspector(true)
 
   return (
     <ReactFlowProvider>
@@ -139,7 +168,15 @@ export function WorkflowInstanceExecutionWorkspace({
         <StudioSubflowBreadcrumb
           rootLabel={definition?.name || instance.name || "Workflow"}
           path={viewer.subflowPath}
+          activeKind={viewer.graph.kind}
           onNavigate={viewer.navigateToSubflow}
+        />
+
+        <InstanceStateTrackerBar
+          kind={viewer.graph.kind}
+          nodes={viewer.graph.nodes}
+          selectedNodeId={viewer.selectedNodeId}
+          onSelectState={handleSelectStep}
         />
 
         <div className="relative flex min-h-0 flex-1 overflow-hidden">
@@ -147,15 +184,11 @@ export function WorkflowInstanceExecutionWorkspace({
             viewer={viewer}
             showJournal={showJournal}
             showInspector={showInspector}
-            focusNodeId={focusNodeId}
+            focusNodeId={focus.focusNodeId}
+            focusKey={focus.focusKey}
             onSelectJournalStep={handleSelectStep}
-            onSelectCanvasNode={(nodeId) => {
-              viewer.setSelectedNodeId(nodeId)
-              setFocusNodeId(null)
-              if (!nodeId) return
-              if (viewer.isMobile) setMobileInspectorOpen(true)
-              else setShowInspector(true)
-            }}
+            onSelectCanvasNode={(id) => { viewer.setSelectedNodeId(id); if (id) openInspector() }}
+            onSelectCanvasEdge={(id) => { viewer.setSelectedEdgeId(id); if (id) openInspector() }}
           />
 
           {viewer.isMobile && (

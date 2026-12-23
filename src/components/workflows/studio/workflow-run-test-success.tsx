@@ -1,0 +1,108 @@
+import { ArrowRightIcon, CheckCircle2Icon, PlayIcon } from "lucide-react"
+import { Button } from "@/components/ui/button"
+
+export interface RunResultSummary {
+  instanceId: string | null
+  mode: "execute" | "dispatch"
+  versionOptions: "Latest" | "Published"
+  correlationId?: string
+}
+
+export function RunTestModalFooter({
+  hasResult,
+  isPending,
+  onClose,
+  onGoToRunning,
+}: {
+  hasResult: boolean
+  isPending?: boolean
+  onClose: () => void
+  onGoToRunning?: () => void
+}) {
+  if (hasResult) {
+    return (
+      <>
+        <Button type="button" variant="outline" onClick={onClose}>
+          Close
+        </Button>
+        {onGoToRunning && (
+          <Button type="button" onClick={onGoToRunning}>
+            Go to Running
+            <ArrowRightIcon className="size-3.5" />
+          </Button>
+        )}
+      </>
+    )
+  }
+  return (
+    <>
+      <Button
+        type="button"
+        variant="outline"
+        disabled={isPending}
+        onClick={onClose}
+      >
+        Cancel
+      </Button>
+      <Button type="submit" form="workflow-run-test-form" disabled={isPending}>
+        <PlayIcon className="size-3.5" />
+        {isPending ? "Starting..." : "Start Execution"}
+      </Button>
+    </>
+  )
+}
+
+export function RunTestSuccessView({
+  result,
+  onRunAgain,
+}: {
+  result: RunResultSummary
+  onRunAgain: () => void
+}) {
+  return (
+    <div className="flex flex-col gap-3 rounded-lg border border-emerald-500/30 bg-emerald-500/5 p-4">
+      <div className="flex items-start gap-2.5">
+        <CheckCircle2Icon className="mt-0.5 size-5 shrink-0 text-emerald-600 dark:text-emerald-400" />
+        <div className="min-w-0 flex-1">
+          <p className="text-sm font-medium text-foreground">
+            {result.mode === "dispatch"
+              ? "Workflow dispatch sent"
+              : "Workflow execution sent"}
+          </p>
+          <p className="mt-0.5 text-xs text-muted-foreground">
+            The run request was submitted successfully. Open the running view
+            when you are ready to inspect it.
+          </p>
+        </div>
+      </div>
+
+      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 rounded-md border bg-background/80 p-3 text-xs">
+        <dt className="text-muted-foreground">Mode</dt>
+        <dd className="font-medium">
+          {result.mode === "dispatch" ? "Dispatch (Async)" : "Execute (Wait)"}
+        </dd>
+        <dt className="text-muted-foreground">Version</dt>
+        <dd className="font-medium">{result.versionOptions}</dd>
+        {result.correlationId && (
+          <>
+            <dt className="text-muted-foreground">Correlation ID</dt>
+            <dd className="truncate font-mono">{result.correlationId}</dd>
+          </>
+        )}
+        {result.instanceId && (
+          <>
+            <dt className="text-muted-foreground">Instance ID</dt>
+            <dd className="truncate font-mono">{result.instanceId}</dd>
+          </>
+        )}
+      </dl>
+
+      <div className="flex justify-end">
+        <Button type="button" variant="ghost" size="sm" onClick={onRunAgain}>
+          <PlayIcon className="size-3.5" />
+          Run again
+        </Button>
+      </div>
+    </div>
+  )
+}

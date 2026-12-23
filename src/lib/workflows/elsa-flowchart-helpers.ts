@@ -1,5 +1,6 @@
 import type { ActivityDescriptor } from "@/api/generated/types/ActivityDescriptor"
 import type { WorkflowDefinitionModel } from "@/api/generated/types/WorkflowDefinitionModel"
+import { createRootContainerByKind } from "@/lib/workflows/elsa-multi-kind"
 import {
   resolveActivityPorts,
   resolveCategoryVisual,
@@ -8,7 +9,9 @@ import type {
   ActivityExecutionOverlay,
   ElsaActivityJson,
   ElsaCanvasNode,
+  ElsaCanvasNodeType,
   ElsaConnectionJson,
+  ElsaWorkflowKind,
 } from "@/lib/workflows/workflow-types"
 
 export function isPlainObject(
@@ -76,9 +79,16 @@ export function buildCanvasNode(options: {
   executionMap?: Map<string, ActivityExecutionOverlay>
   readOnly: boolean
   fallbackPosition?: { x: number; y: number }
+  nodeType?: ElsaCanvasNodeType
 }): ElsaCanvasNode {
-  const { activity, descriptorMap, executionMap, readOnly, fallbackPosition } =
-    options
+  const {
+    activity,
+    descriptorMap,
+    executionMap,
+    readOnly,
+    fallbackPosition,
+    nodeType = "elsaActivity",
+  } = options
   const descriptor = descriptorMap.get(activity.type)
   const ports = resolveActivityPorts(activity, descriptor)
   const categoryVisual = resolveCategoryVisual(
@@ -91,7 +101,7 @@ export function buildCanvasNode(options: {
 
   return {
     id: activity.id,
-    type: "elsaActivity",
+    type: nodeType,
     position,
     data: {
       activity,
@@ -206,6 +216,7 @@ export function createBlankWorkflowModel(input: {
   definitionId?: string
   name: string
   description?: string
+  kind?: ElsaWorkflowKind
 }): WorkflowDefinitionModel {
   return {
     definitionId: input.definitionId?.trim() || undefined,
@@ -222,12 +233,8 @@ export function createBlankWorkflowModel(input: {
       usableAsActivity: false,
       autoUpdateConsumingWorkflows: true,
     },
-    root: {
-      id: "Flowchart1",
-      type: "Elsa.Flowchart",
-      version: 1,
-      activities: [],
-      connections: [],
-    } as WorkflowDefinitionModel["root"],
+    root: createRootContainerByKind(
+      input.kind ?? "flowchart"
+    ) as WorkflowDefinitionModel["root"],
   }
 }

@@ -182,11 +182,8 @@ export function DefinitionsActionModals({
         definitionId={runTarget?.definitionId ?? runTarget?.id ?? ""}
         workflowName={runTarget?.name}
         isPending={mutations.isRunningWorkflow}
-        onRun={async (payload) => {
-          const newId = await mutations.runWorkflow(payload)
-          setRunTarget(null)
-          navigateToRunning(newId)
-        }}
+        onRun={(payload) => mutations.runWorkflow(payload)}
+        onOpenRunning={navigateToRunning}
       />
     </>
   )

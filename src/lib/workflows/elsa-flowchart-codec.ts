@@ -14,6 +14,9 @@ import {
   resolveDesignerPosition,
 } from "@/lib/workflows/elsa-flowchart-helpers"
 import { serializeFlowToDefinition } from "@/lib/workflows/elsa-flowchart-serializer"
+import { detectWorkflowKind } from "@/lib/workflows/elsa-multi-kind"
+import { deserializeSequenceToFlow } from "@/lib/workflows/elsa-sequence-helpers"
+import { deserializeStateMachineToFlow } from "@/lib/workflows/elsa-statemachine-codec"
 import type {
   ActivityExecutionOverlay,
   DeserializedWorkflowGraph,
@@ -21,6 +24,7 @@ import type {
   ElsaCanvasEdge,
   ElsaConnectionEndpoint,
   ElsaConnectionJson,
+  WorkflowLayoutDirection,
 } from "@/lib/workflows/workflow-types"
 
 export {
@@ -162,6 +166,34 @@ const EDITABLE_ROOT_TYPES = new Set([
   "Elsa.StateMachine",
 ])
 
+function normalizeSequenceDirection(value: unknown): WorkflowLayoutDirection {
+  return value === "LR" ? "LR" : "TB"
+}
+
+function tryDeserializeSpecialRoot(options: {
+  rawRoot: Record<string, unknown>
+  rootType: string
+  descriptorMap: Map<string, ActivityDescriptor>
+  executionMap?: Map<string, ActivityExecutionOverlay>
+  isLocked: boolean
+}): DeserializedWorkflowGraph | null {
+  const { rawRoot, rootType, descriptorMap, executionMap, isLocked } = options
+  if (rootType === "Elsa.StateMachine") {
+    return {
+      ...deserializeStateMachineToFlow({ rawRoot, descriptorMap, executionMap, readOnly: isLocked }),
+      viewport: extractRootViewport(rawRoot),
+    }
+  }
+  if (rootType === "Elsa.Sequence") {
+    const layoutDirection = normalizeSequenceDirection(readRootDesigner(rawRoot)?.layoutDirection)
+    return {
+      ...deserializeSequenceToFlow({ rawRoot, descriptorMap, executionMap, readOnly: isLocked, layoutDirection }),
+      viewport: extractRootViewport(rawRoot),
+    }
+  }
+  return null
+}
+
 export function deserializeDefinitionToFlow(options: {
   definition: LinkedWorkflowDefinitionModel | null
   descriptorMap: Map<string, ActivityDescriptor>
@@ -178,18 +210,19 @@ export function deserializeDefinitionToFlow(options: {
       edges: [],
       isEditableFlowchart: !isLocked,
       rootType: "Elsa.Flowchart",
+      kind: "flowchart",
       layoutDirection: "LR",
     }
   }
 
   const rootType = String(rawRoot.type ?? "Elsa.Flowchart")
+  const special = tryDeserializeSpecialRoot({ rawRoot, rootType, descriptorMap, executionMap, isLocked })
+  if (special) return special
+
   const isFlowchart = rootType === "Elsa.Flowchart"
   const isEditableRoot = EDITABLE_ROOT_TYPES.has(rootType)
   const isEditableFlowchart = isEditableRoot && !isLocked
-  const { activities, connections } = extractRootGraphElements(
-    rawRoot,
-    isEditableRoot
-  )
+  const { activities, connections } = extractRootGraphElements(rawRoot, isEditableRoot)
 
   const rawNodes = activities.map((activity, idx) =>
     buildCanvasNode({
@@ -197,17 +230,11 @@ export function deserializeDefinitionToFlow(options: {
       descriptorMap,
       executionMap,
       readOnly: !isEditableFlowchart,
-      fallbackPosition: {
-        x: 100 + (idx % 4) * 300,
-        y: 100 + Math.floor(idx / 4) * 160,
-      },
+      fallbackPosition: { x: 100 + (idx % 4) * 300, y: 100 + Math.floor(idx / 4) * 160 },
     })
   )
 
-  const portsByNode = new Map(
-    rawNodes.map((n) => [n.id, n.data.outputPorts])
-  )
-
+  const portsByNode = new Map(rawNodes.map((n) => [n.id, n.data.outputPorts]))
   const edges = connections.flatMap((conn) => {
     const parsed = parseConnectionEndpoints(conn)
     if (!parsed) return []
@@ -224,19 +251,15 @@ export function deserializeDefinitionToFlow(options: {
     ]
   })
 
-  const layoutDirection = normalizeLayoutDirection(
-    readRootDesigner(rawRoot)?.layoutDirection
-  )
-  const needsAutoLayout = shouldAutoLayout(isFlowchart, activities)
-  const nodes = orientNodes(rawNodes, layoutDirection)
-
+  const layoutDirection = normalizeLayoutDirection(readRootDesigner(rawRoot)?.layoutDirection)
   return {
-    nodes,
+    nodes: orientNodes(rawNodes, layoutDirection),
     edges,
     viewport: extractRootViewport(rawRoot),
     isEditableFlowchart,
     rootType,
+    kind: detectWorkflowKind(rootType),
     layoutDirection,
-    needsAutoLayout,
+    needsAutoLayout: shouldAutoLayout(isFlowchart, activities),
   }
 }

@@ -6,101 +6,40 @@ import {
 } from "@/components/ui/drawer"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { StudioNodeInspector } from "@/components/workflows/studio/studio-node-inspector"
-import { StudioToolboxPanel } from "@/components/workflows/studio/studio-toolbox-panel"
 import {
-  StudioWorkflowJsonTab,
-  StudioWorkflowPropertiesTab,
-  StudioWorkflowVersionsTab,
-} from "@/components/workflows/studio/studio-workflow-settings-tabs"
-import { StudioWorkflowIoTab } from "@/components/workflows/studio/studio-workflow-io-tab"
-import { StudioWorkflowVariablesTab } from "@/components/workflows/studio/studio-workflow-variables-tab"
+  StudioSelectionInspector,
+  StudioWorkflowLevelTabs,
+} from "@/components/workflows/studio/studio-inspector-tabs"
+import { StudioToolboxPanel } from "@/components/workflows/studio/studio-toolbox-panel"
 import type { useWorkflowStudio } from "@/hooks/use-workflow-studio"
-import type { StudioInspectorTab } from "@/lib/workflows/workflow-types"
+import type {
+  ElsaWorkflowKind,
+  StudioInspectorTab,
+} from "@/lib/workflows/workflow-types"
 
 type StudioState = ReturnType<typeof useWorkflowStudio>
 
-function StudioWorkflowLevelTabs({
-  activeTab,
-  studio,
-  readOnly,
-}: {
-  activeTab: StudioInspectorTab
-  studio: StudioState
-  readOnly: boolean
-}) {
-  const { draftModel, catalog } = studio
-  if (!draftModel) return null
-
-  if (activeTab === "io") {
-    return (
-      <StudioWorkflowIoTab
-        inputs={draftModel.inputs ?? []}
-        outputs={draftModel.outputs ?? []}
-        typeOptions={catalog.variableTypeOptions}
-        readOnly={readOnly}
-        onChangeInputs={(inputs) => studio.updateWorkflowMeta({ inputs })}
-        onChangeOutputs={(outputs) => studio.updateWorkflowMeta({ outputs })}
-      />
-    )
-  }
-  if (activeTab === "variables") {
-    return (
-      <StudioWorkflowVariablesTab
-        variables={draftModel.variables ?? []}
-        typeOptions={catalog.variableTypeOptions}
-        readOnly={readOnly}
-        onChangeVariables={(vars) =>
-          studio.updateWorkflowMeta({ variables: vars })
-        }
-      />
-    )
-  }
-  if (activeTab === "versions") {
-    return (
-      <StudioWorkflowVersionsTab
-        versions={studio.versions}
-        currentVersion={draftModel.version}
-        isReverting={studio.mutations.isReverting}
-        readOnly={Boolean(draftModel.isReadonly)}
-        onRevert={(version) => {
-          if (!draftModel.definitionId) return
-          void studio.mutations.revertToVersion({
-            definitionId: draftModel.definitionId,
-            version,
-          })
-        }}
-      />
-    )
-  }
-  if (activeTab === "json") {
-    return (
-      <StudioWorkflowJsonTab
-        buildSerializedModel={studio.buildSerializedModel}
-        readOnly={Boolean(draftModel.isReadonly)}
-        onApplyJson={studio.applyRawJsonToCanvas}
-      />
-    )
-  }
-  return (
-    <StudioWorkflowPropertiesTab
-      model={draftModel}
-      activationStrategies={catalog.activationStrategies}
-      incidentStrategies={catalog.incidentStrategies}
-      readOnly={readOnly}
-      onUpdateMeta={studio.updateWorkflowMeta}
-    />
-  )
+function resolveFirstTabLabel(
+  hasEdge: boolean,
+  activeKind: ElsaWorkflowKind
+): string {
+  if (hasEdge) return "Edge"
+  return activeKind === "statemachine" ? "State" : "Step"
 }
 
 export function StudioInspectorBody({ studio }: { studio: StudioState }) {
-  const { draftModel, selectedNode, inspectorTab, setInspectorTab, catalog } =
+  const { draftModel, selectedNode, selectedEdge, inspectorTab, setInspectorTab } =
     studio
   if (!draftModel) return null
 
   const readOnly = Boolean(!studio.isEditableFlowchart || draftModel.isReadonly)
+  const hasSelection = Boolean(selectedNode || selectedEdge)
   const activeTab: StudioInspectorTab =
-    inspectorTab === "node" && !selectedNode ? "properties" : inspectorTab
+    inspectorTab === "node" && !hasSelection ? "properties" : inspectorTab
+  const firstTabLabel = resolveFirstTabLabel(
+    Boolean(selectedEdge),
+    studio.activeKind
+  )
 
   return (
     <div className="flex h-full min-h-0 flex-col bg-background">
@@ -112,10 +51,10 @@ export function StudioInspectorBody({ studio }: { studio: StudioState }) {
           <TabsList className="grid w-full grid-cols-6">
             <TabsTrigger
               value="node"
-              disabled={!selectedNode}
+              disabled={!hasSelection}
               className="px-1 text-[11px]"
             >
-              Step
+              {firstTabLabel}
             </TabsTrigger>
             <TabsTrigger value="properties" className="px-1 text-[11px]">
               Settings
@@ -136,22 +75,8 @@ export function StudioInspectorBody({ studio }: { studio: StudioState }) {
         </Tabs>
       </div>
 
-      {activeTab === "node" && selectedNode ? (
-        <StudioNodeInspector
-          node={selectedNode}
-          expressionDescriptors={catalog.expressionDescriptors}
-          definitionId={draftModel.definitionId}
-          variables={draftModel.variables ?? []}
-          workflowInputs={draftModel.inputs ?? []}
-          workflowOutputs={draftModel.outputs ?? []}
-          readOnly={readOnly}
-          onUpdateActivity={(updater) =>
-            studio.updateNodeActivity(selectedNode.id, updater)
-          }
-          onOpenSubflow={studio.openSubflow}
-          onCloneNode={() => studio.cloneSelectedNode(selectedNode.id)}
-          onDeleteNode={() => studio.deleteSelectedNode(selectedNode.id)}
-        />
+      {activeTab === "node" && hasSelection ? (
+        <StudioSelectionInspector studio={studio} readOnly={readOnly} />
       ) : (
         <ScrollArea className="min-h-0 flex-1 overflow-y-auto">
           <StudioWorkflowLevelTabs
@@ -180,6 +105,14 @@ export function StudioMobileDrawers({
   onToolboxOpenChange: (open: boolean) => void
   onInspectorOpenChange: (open: boolean) => void
 }) {
+  const drawerTitle =
+    studio.selectedEdge?.data?.portLabel ||
+    studio.selectedNode?.data.label ||
+    "Workflow Inspector"
+  const insertAnchor = studio.seq.insertAfterNodeId
+    ? studio.nodes.find((n) => n.id === studio.seq.insertAfterNodeId)
+    : null
+
   return (
     <>
       <Drawer
@@ -190,13 +123,24 @@ export function StudioMobileDrawers({
       >
         <DrawerContent className="[--drawer-height:86dvh]">
           <DrawerHeader className="border-b pb-3 text-left group-data-[swipe-axis=y]/drawer-popup:text-left">
-            <DrawerTitle>Add Elsa Activity</DrawerTitle>
+            <DrawerTitle>
+              {studio.activeKind === "statemachine"
+                ? "Add State"
+                : "Add Elsa Activity"}
+            </DrawerTitle>
           </DrawerHeader>
           <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
             <StudioToolboxPanel
+              activeKind={studio.activeKind}
               categorizedDescriptors={studio.catalog.categorizedDescriptors}
               isLoading={studio.catalog.isLoadingCatalog}
               readOnly={!canEdit}
+              insertAfterLabel={insertAnchor?.data.label ?? null}
+              onClearInsertAfter={() => studio.seq.setInsertAfterNodeId(null)}
+              onAddState={() => {
+                studio.sm.addStateNode()
+                onToolboxOpenChange(false)
+              }}
               onAddActivity={(desc) => {
                 studio.addActivityNode(desc)
                 onToolboxOpenChange(false)
@@ -214,9 +158,7 @@ export function StudioMobileDrawers({
       >
         <DrawerContent className="[--drawer-height:86dvh]">
           <DrawerHeader className="min-w-0 border-b pb-3 text-left group-data-[swipe-axis=y]/drawer-popup:text-left">
-            <DrawerTitle className="truncate">
-              {studio.selectedNode?.data.label || "Workflow Inspector"}
-            </DrawerTitle>
+            <DrawerTitle className="truncate">{drawerTitle}</DrawerTitle>
           </DrawerHeader>
           <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
             <StudioInspectorBody studio={studio} />

@@ -195,7 +195,6 @@ function useDefinitionAdvancedMutations(
       void queryClient.invalidateQueries({
         queryKey: [{ url: "/api/v1/elsa/workflow-instances" }],
       })
-      toast.add({ type: "success", title: "Workflow execution triggered" })
     },
     onError: (e) => notifyDefError("Execution failed", e, "Could not run."),
   })

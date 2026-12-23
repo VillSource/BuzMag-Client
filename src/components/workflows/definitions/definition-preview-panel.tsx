@@ -15,6 +15,10 @@ import {
   useWorkflowDefinitionVersions,
 } from "@/hooks/use-workflow-definitions"
 import { formatRelativeTimestamp } from "@/lib/workflows/elsa-instance-parsers"
+import {
+  detectWorkflowKind,
+  workflowKindLabel,
+} from "@/lib/workflows/elsa-multi-kind"
 
 export interface DefinitionPreviewPanelProps {
   summary: LinkedWorkflowDefinitionSummary | null
@@ -28,17 +32,29 @@ export interface DefinitionPreviewPanelProps {
   onDelete: (item: LinkedWorkflowDefinitionSummary) => void
 }
 
+function countArrayProp(obj: Record<string, unknown> | undefined, key: string): number {
+  const val = obj?.[key]
+  return Array.isArray(val) ? val.length : 0
+}
+
 function resolveDefinitionCounts(
   detail: LinkedWorkflowDefinitionModel | null | undefined
 ) {
   const rootObj = detail?.root as Record<string, unknown> | undefined
-  const activityCount = Array.isArray(rootObj?.activities)
-    ? rootObj.activities.length
-    : 0
-  return {
-    activityCount,
-    varCount: detail?.variables?.length ?? 0,
+  const rootType = typeof rootObj?.type === "string" ? rootObj.type : undefined
+  const kind = detectWorkflowKind(rootType)
+  const varCount = detail?.variables?.length ?? 0
+
+  if (kind === "statemachine") {
+    return {
+      kind,
+      summaryText: `${countArrayProp(rootObj, "states")} states · ${countArrayProp(rootObj, "transitions")} transitions`,
+      varCount,
+    }
   }
+  const activityCount = countArrayProp(rootObj, "activities")
+  const unit = activityCount === 1 ? "step" : "steps"
+  return { kind, summaryText: `${activityCount} ${unit}`, varCount }
 }
 
 function DefinitionPreviewScrollContent({
@@ -54,7 +70,7 @@ function DefinitionPreviewScrollContent({
   versions: LinkedWorkflowDefinitionSummary[]
   props: DefinitionPreviewPanelProps
 }) {
-  const { activityCount, varCount } = resolveDefinitionCounts(detail)
+  const { kind, summaryText, varCount } = resolveDefinitionCounts(detail)
 
   return (
     <ScrollArea className="min-h-0 flex-1 overflow-y-auto">
@@ -64,11 +80,14 @@ function DefinitionPreviewScrollContent({
             isPublished={summary.isPublished}
             isReadonly={summary.isReadonly}
           />
+          <Badge variant="outline" className="text-xs">
+            {workflowKindLabel(kind)}
+          </Badge>
           <Badge variant="secondary" className="font-mono text-xs">
             Version v{summary.version ?? 1}
           </Badge>
           <Badge variant="outline" className="text-xs">
-            {activityCount} steps
+            {summaryText}
           </Badge>
         </div>
 

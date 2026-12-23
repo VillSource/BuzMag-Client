@@ -1,6 +1,4 @@
 import * as React from "react"
-import { PlayIcon } from "lucide-react"
-import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import {
@@ -13,6 +11,11 @@ import {
 import { Textarea } from "@/components/ui/textarea"
 import { toast } from "@/components/ui/toast"
 import { WorkflowResponsiveModal } from "@/components/workflows/shared/workflow-responsive-modal"
+import {
+  RunTestModalFooter,
+  RunTestSuccessView,
+  type RunResultSummary,
+} from "@/components/workflows/studio/workflow-run-test-success"
 import type { WorkflowRunRequestPayload } from "@/lib/workflows/workflow-types"
 
 export interface WorkflowRunTestModalProps {
@@ -21,7 +24,47 @@ export interface WorkflowRunTestModalProps {
   definitionId: string
   workflowName?: string | null
   isPending?: boolean
-  onRun: (payload: WorkflowRunRequestPayload) => Promise<void>
+  onRun: (payload: WorkflowRunRequestPayload) => Promise<string | null | void>
+  onOpenRunning?: (instanceId: string | null) => void
+}
+
+function parseOptionalInputJson(inputJson: string): {
+  valid: boolean
+  value?: string
+} {
+  const trimmed = inputJson.trim()
+  if (!trimmed || trimmed === "{}") return { valid: true }
+  try {
+    JSON.parse(trimmed)
+    return { valid: true, value: trimmed }
+  } catch {
+    toast.add({
+      type: "error",
+      title: "Invalid Input JSON",
+      description: "Please provide a valid JSON object for workflow input.",
+    })
+    return { valid: false }
+  }
+}
+
+function notifyRunSent(
+  summary: RunResultSummary,
+  onOpenRunning?: (instanceId: string | null) => void
+) {
+  const title =
+    summary.mode === "dispatch" ? "Workflow dispatch sent" : "Workflow run sent"
+  toast.add({
+    type: "success",
+    title,
+    description: summary.instanceId ? `Instance ${summary.instanceId}` : undefined,
+    timeout: 8000,
+    actionProps: onOpenRunning
+      ? {
+          children: "View running",
+          onClick: () => onOpenRunning(summary.instanceId),
+        }
+      : undefined,
+  })
 }
 
 function RunTestFormFields({
@@ -119,6 +162,7 @@ export function WorkflowRunTestModal({
   workflowName,
   isPending,
   onRun,
+  onOpenRunning,
 }: WorkflowRunTestModalProps) {
   const [mode, setMode] = React.useState<"execute" | "dispatch">("execute")
   const [versionOptions, setVersionOptions] = React.useState<
@@ -126,69 +170,81 @@ export function WorkflowRunTestModal({
   >("Latest")
   const [correlationId, setCorrelationId] = React.useState("")
   const [inputJson, setInputJson] = React.useState("{\n  \n}")
+  const [runResult, setRunResult] = React.useState<RunResultSummary | null>(null)
+
+  const handleOpenChange = (nextOpen: boolean) => {
+    if (!nextOpen) setRunResult(null)
+    onOpenChange(nextOpen)
+  }
+
+  const handleGoToRunning = (instanceId: string | null) => {
+    handleOpenChange(false)
+    onOpenRunning?.(instanceId)
+  }
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault()
-    const trimmed = inputJson.trim()
-    if (trimmed && trimmed !== "{}") {
-      try {
-        JSON.parse(trimmed)
-      } catch {
-        toast.add({
-          type: "error",
-          title: "Invalid Input JSON",
-          description: "Please provide a valid JSON object for workflow input.",
-        })
-        return
-      }
-    }
-    await onRun({
+    const parsed = parseOptionalInputJson(inputJson)
+    if (!parsed.valid) return
+    const cleanCorrelationId = correlationId.trim() || undefined
+    const newId = await onRun({
       definitionId,
       mode,
       versionOptions,
-      correlationId: correlationId.trim() || undefined,
-      inputJson: trimmed && trimmed !== "{}" ? trimmed : undefined,
+      correlationId: cleanCorrelationId,
+      inputJson: parsed.value,
     })
+    const summary: RunResultSummary = {
+      instanceId: typeof newId === "string" && newId ? newId : null,
+      mode,
+      versionOptions,
+      correlationId: cleanCorrelationId,
+    }
+    setRunResult(summary)
+    notifyRunSent(summary, onOpenRunning ? handleGoToRunning : undefined)
   }
 
   return (
     <WorkflowResponsiveModal
       open={open}
-      onOpenChange={onOpenChange}
+      onOpenChange={handleOpenChange}
       title={`Run ${workflowName || "Workflow"}`}
-      description="Trigger an Elsa workflow execution and inspect its live steps."
+      description={
+        runResult
+          ? "Your workflow run request has been sent."
+          : "Trigger an Elsa workflow execution and inspect its live steps."
+      }
       footer={
-        <>
-          <Button
-            type="button"
-            variant="outline"
-            disabled={isPending}
-            onClick={() => onOpenChange(false)}
-          >
-            Cancel
-          </Button>
-          <Button
-            type="submit"
-            form="workflow-run-test-form"
-            disabled={isPending}
-          >
-            <PlayIcon className="size-3.5" />
-            {isPending ? "Starting..." : "Start Execution"}
-          </Button>
-        </>
+        <RunTestModalFooter
+          hasResult={Boolean(runResult)}
+          isPending={isPending}
+          onClose={() => handleOpenChange(false)}
+          onGoToRunning={
+            runResult && onOpenRunning
+              ? () => handleGoToRunning(runResult.instanceId)
+              : undefined
+          }
+        />
       }
     >
-      <RunTestFormFields
-        mode={mode}
-        versionOptions={versionOptions}
-        correlationId={correlationId}
-        inputJson={inputJson}
-        onChangeMode={setMode}
-        onChangeVersion={setVersionOptions}
-        onChangeCorrelationId={setCorrelationId}
-        onChangeInputJson={setInputJson}
-        onSubmit={(e) => void handleSubmit(e)}
-      />
+      {runResult ? (
+        <RunTestSuccessView
+          result={runResult}
+          onRunAgain={() => setRunResult(null)}
+        />
+      ) : (
+        <RunTestFormFields
+          mode={mode}
+          versionOptions={versionOptions}
+          correlationId={correlationId}
+          inputJson={inputJson}
+          onChangeMode={setMode}
+          onChangeVersion={setVersionOptions}
+          onChangeCorrelationId={setCorrelationId}
+          onChangeInputJson={setInputJson}
+          onSubmit={(e) => void handleSubmit(e)}
+        />
+      )}
     </WorkflowResponsiveModal>
   )
 }

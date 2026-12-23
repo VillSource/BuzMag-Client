@@ -1,16 +1,72 @@
 import { isPlainObject } from "@/lib/workflows/elsa-flowchart-helpers"
+import {
+  buildSequenceChainEdges,
+  layoutSequenceNodes,
+  reorderSequenceNodesByPosition,
+} from "@/lib/workflows/elsa-sequence-helpers"
 import type {
   ElsaActivityJson,
-  ElsaCanvasNode,
-  ElsaStateMachineState,
+  ElsaStateMachineStateJson,
   ElsaStateMachineTransition,
+  ElsaStateMachineTransitionJson,
   ElsaWorkflowKind,
+  WorkflowLayoutDirection,
 } from "@/lib/workflows/workflow-types"
+
+export {
+  buildSequenceChainEdges,
+  layoutSequenceNodes,
+  reorderSequenceNodesByPosition,
+}
+
+export interface WorkflowKindOption {
+  kind: ElsaWorkflowKind
+  rootType: "Elsa.Flowchart" | "Elsa.Sequence" | "Elsa.StateMachine"
+  label: string
+  shortLabel: string
+  description: string
+  defaultLayoutDirection: WorkflowLayoutDirection
+}
+
+export const WORKFLOW_KIND_OPTIONS: WorkflowKindOption[] = [
+  {
+    kind: "flowchart",
+    rootType: "Elsa.Flowchart",
+    label: "Flowchart",
+    shortLabel: "Flowchart",
+    description: "Free-form branching graph with multi-port connections and loops.",
+    defaultLayoutDirection: "LR",
+  },
+  {
+    kind: "sequence",
+    rootType: "Elsa.Sequence",
+    label: "Sequence",
+    shortLabel: "Sequence",
+    description: "Ordered linear pipeline that executes steps one after another.",
+    defaultLayoutDirection: "TB",
+  },
+  {
+    kind: "statemachine",
+    rootType: "Elsa.StateMachine",
+    label: "State Machine",
+    shortLabel: "State Machine",
+    description: "Event-driven states connected by WHEN / ONLY IF / THEN transitions.",
+    defaultLayoutDirection: "LR",
+  },
+]
 
 export function detectWorkflowKind(rootType?: string | null): ElsaWorkflowKind {
   if (rootType === "Elsa.Sequence") return "sequence"
   if (rootType === "Elsa.StateMachine") return "statemachine"
   return "flowchart"
+}
+
+export function rootTypeForKind(
+  kind: ElsaWorkflowKind
+): "Elsa.Flowchart" | "Elsa.Sequence" | "Elsa.StateMachine" {
+  if (kind === "sequence") return "Elsa.Sequence"
+  if (kind === "statemachine") return "Elsa.StateMachine"
+  return "Elsa.Flowchart"
 }
 
 export function workflowKindLabel(kind: ElsaWorkflowKind): string {
@@ -19,12 +75,44 @@ export function workflowKindLabel(kind: ElsaWorkflowKind): string {
   return "Flowchart"
 }
 
+export function createRootContainerByKind(
+  kind: ElsaWorkflowKind,
+  idPrefix?: string
+): Record<string, unknown> {
+  if (kind === "sequence") {
+    return {
+      id: idPrefix ?? "Sequence1",
+      type: "Elsa.Sequence",
+      version: 1,
+      activities: [],
+      metadata: { designer: { layoutDirection: "TB" } },
+    }
+  }
+  if (kind === "statemachine") {
+    return {
+      id: idPrefix ?? "StateMachine1",
+      type: "Elsa.StateMachine",
+      version: 1,
+      initialState: "Initial",
+      states: [{ name: "Initial", metadata: { designer: { position: { x: 120, y: 160 } } } }],
+      transitions: [],
+      metadata: { designer: { layoutDirection: "LR" } },
+    }
+  }
+  return {
+    id: idPrefix ?? "Flowchart1",
+    type: "Elsa.Flowchart",
+    version: 1,
+    activities: [],
+    connections: [],
+    metadata: { designer: { layoutDirection: "LR" } },
+  }
+}
+
 export function makeUniqueId(base: string, existingIds: Set<string>): string {
   const clean = base.replace(/[^a-zA-Z0-9_]/g, "") || "Item"
   let index = 1
-  while (existingIds.has(`${clean}${index}`)) {
-    index += 1
-  }
+  while (existingIds.has(`${clean}${index}`)) index += 1
   return `${clean}${index}`
 }
 
@@ -35,12 +123,9 @@ export function cloneActivityJson(
 ): ElsaActivityJson {
   const clone = structuredClone(source)
   const base = source.id.replace(/\d+$/, "") || source.type.split(".").pop() || "Step"
-  const nextId = makeUniqueId(base, existingIds)
-  clone.id = nextId
+  clone.id = makeUniqueId(base, existingIds)
   delete clone.nodeId
-  if (clone.name) {
-    clone.name = `${clone.name} (Copy)`
-  }
+  if (clone.name) clone.name = `${clone.name} (Copy)`
   const prevMeta = isPlainObject(clone.metadata) ? clone.metadata : {}
   const prevDesigner = isPlainObject(prevMeta.designer) ? prevMeta.designer : {}
   const prevPos = isPlainObject(prevDesigner.position) ? prevDesigner.position : { x: 120, y: 120 }
@@ -59,34 +144,15 @@ export function cloneActivityJson(
 
 export function extractForkBranches(activity: ElsaActivityJson): string[] {
   const raw = activity.branches ?? activity.Branches
-  if (Array.isArray(raw)) {
-    return raw.map((item) => String(item).trim()).filter(Boolean)
-  }
+  if (Array.isArray(raw)) return raw.map((item) => String(item).trim()).filter(Boolean)
   if (isPlainObject(raw) && isPlainObject(raw.expression) && Array.isArray(raw.expression.value)) {
     return raw.expression.value.map((item) => String(item).trim()).filter(Boolean)
   }
   return []
 }
 
-export function writeForkBranches(
-  activity: ElsaActivityJson,
-  branches: string[]
-): ElsaActivityJson {
-  const cleaned = branches.map((b) => b.trim()).filter(Boolean)
-  return {
-    ...activity,
-    branches: cleaned,
-  }
-}
-
-export function applySequencePositions(nodes: ElsaCanvasNode[]): ElsaCanvasNode[] {
-  return nodes.map((node, idx) => ({
-    ...node,
-    position: {
-      x: 240,
-      y: 60 + idx * 148,
-    },
-  }))
+export function writeForkBranches(activity: ElsaActivityJson, branches: string[]): ElsaActivityJson {
+  return { ...activity, branches: branches.map((b) => b.trim()).filter(Boolean) }
 }
 
 export function moveArrayItem<T>(items: T[], index: number, direction: "up" | "down"): T[] {
@@ -98,26 +164,59 @@ export function moveArrayItem<T>(items: T[], index: number, direction: "up" | "d
   return next
 }
 
-export function createStateActivity(
-  existingIds: Set<string>,
+export function createStateJson(
+  existingNames: Set<string>,
   position = { x: 160, y: 140 }
-): ElsaStateMachineState {
-  const id = makeUniqueId("State", existingIds)
+): ElsaStateMachineStateJson {
   return {
-    id,
-    name: id,
-    type: "Elsa.State",
-    version: 1,
-    isInitial: existingIds.size === 0,
-    isFinal: false,
+    name: makeUniqueId("State", existingNames),
     entry: null,
     exit: null,
-    metadata: {
-      designer: {
-        position: { x: Math.round(position.x), y: Math.round(position.y) },
-      },
-    },
+    metadata: { designer: { position: { x: Math.round(position.x), y: Math.round(position.y) } } },
   }
+}
+
+export function createTransitionJson(options: {
+  from: string
+  to: string
+  existingNames: Set<string>
+}): ElsaStateMachineTransitionJson {
+  return {
+    name: makeUniqueId("Transition", options.existingNames),
+    displayName: null,
+    from: options.from,
+    to: options.to,
+    trigger: null,
+    condition: null,
+    action: null,
+  }
+}
+
+export function formatTransitionLabel(transition: ElsaStateMachineTransitionJson): string {
+  const label = transition.displayName?.trim() || transition.name?.trim()
+  if (label) return label
+  const triggerLabel = transition.trigger?.name?.trim()
+  if (triggerLabel) return triggerLabel
+  return transition.trigger ? "Triggered" : "Auto"
+}
+
+export function ensureUniqueActivityTreeIds(
+  activity: ElsaActivityJson,
+  usedIds: Set<string>
+): ElsaActivityJson {
+  const clone = structuredClone(activity)
+  const rawId = typeof clone.id === "string" && clone.id.trim() ? clone.id.trim() : ""
+  if (!rawId || usedIds.has(rawId)) {
+    const base = (rawId || clone.type.split(".").pop() || "Act").replace(/\d+$/, "")
+    clone.id = makeUniqueId(base, usedIds)
+  }
+  usedIds.add(clone.id)
+  if (Array.isArray(clone.activities)) {
+    clone.activities = clone.activities.map((child) =>
+      isPlainObject(child) ? ensureUniqueActivityTreeIds(child as ElsaActivityJson, usedIds) : child
+    )
+  }
+  return clone
 }
 
 export function createStateTransitionItem(options: {
@@ -126,28 +225,20 @@ export function createStateTransitionItem(options: {
   event?: string
   existingIds?: Set<string>
 }): ElsaStateMachineTransition {
-  const id = makeUniqueId("Trans", options.existingIds ?? new Set())
   return {
-    id,
+    id: makeUniqueId("Trans", options.existingIds ?? new Set()),
     source: options.source,
     target: options.target,
     event: options.event?.trim() || "OnEvent",
   }
 }
 
-export function extractStateMeta(activity: ElsaActivityJson): {
-  isInitial: boolean
-  isFinal: boolean
-  entryName: string | null
-  exitName: string | null
-} {
-  const isInitial = Boolean(activity.isInitial)
-  const isFinal = Boolean(activity.isFinal)
+export function extractStateMeta(activity: ElsaActivityJson) {
   const entry = isPlainObject(activity.entry) ? activity.entry : null
   const exit = isPlainObject(activity.exit) ? activity.exit : null
   return {
-    isInitial,
-    isFinal,
+    isInitial: Boolean(activity.isInitial),
+    isFinal: Boolean(activity.isFinal),
     entryName: entry ? String(entry.name || entry.type || "Entry") : null,
     exitName: exit ? String(exit.name || exit.type || "Exit") : null,
   }

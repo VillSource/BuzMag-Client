@@ -7,27 +7,41 @@ import {
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 
+import type { ElsaWorkflowKind } from "@/lib/workflows/workflow-types"
+
 export interface StudioMobileBottomBarProps {
+  activeKind?: ElsaWorkflowKind
   canEdit: boolean
   selectedNodeLabel?: string | null
   isSaving?: boolean
   onOpenToolbox: () => void
+  onAddState?: () => void
   onOpenInspector: () => void
   onAutoLayout: () => void
   onOpenTestRun: () => void
   onPublish: () => void
 }
 
+function resolveAddLabel(activeKind: ElsaWorkflowKind): string {
+  if (activeKind === "statemachine") return "State"
+  if (activeKind === "sequence") return "Step"
+  return "Activity"
+}
+
 export function StudioMobileBottomBar({
+  activeKind = "flowchart",
   canEdit,
   selectedNodeLabel,
   isSaving,
   onOpenToolbox,
+  onAddState,
   onOpenInspector,
   onAutoLayout,
   onOpenTestRun,
   onPublish,
 }: StudioMobileBottomBarProps) {
+  const addLabel = resolveAddLabel(activeKind)
+
   return (
     <div className="pointer-events-none absolute inset-x-3 bottom-3 z-20 flex justify-center">
       <div className="pointer-events-auto flex items-center gap-1.5 rounded-2xl border bg-card/95 p-1.5 shadow-lg backdrop-blur-md">
@@ -37,10 +51,14 @@ export function StudioMobileBottomBar({
             variant="default"
             size="sm"
             className="rounded-xl text-xs"
-            onClick={onOpenToolbox}
+            onClick={
+              activeKind === "statemachine" && onAddState
+                ? onAddState
+                : onOpenToolbox
+            }
           >
             <PlusIcon className="size-3.5" />
-            Activity
+            {addLabel}
           </Button>
         )}
 

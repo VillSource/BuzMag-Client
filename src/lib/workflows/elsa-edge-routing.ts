@@ -10,6 +10,7 @@ export interface WorkflowEdgePathInput {
   targetPosition: Position
   portIndex?: number
   portCount?: number
+  isStateTransition?: boolean
   elkRoute?: ElsaEdgeRouteData
 }
 
@@ -89,6 +90,10 @@ function findLongestSegmentMidpoint(points: Waypoint[]): Waypoint {
 
 function isVerticalPosition(pos: Position): boolean {
   return pos === Position.Top || pos === Position.Bottom
+}
+
+function isParallelStateEdge(input: WorkflowEdgePathInput): boolean {
+  return Boolean(input.isStateTransition && (input.portCount ?? 1) > 1)
 }
 
 function tryBuildElkRoutePath(
@@ -196,51 +201,64 @@ function computeStaggeredStepPosition(
   return Math.max(0.28, Math.min(0.68, 0.46 + normalized * 0.24))
 }
 
-export function buildWorkflowEdgePath(
+function buildParallelCurvePath(
   input: WorkflowEdgePathInput
 ): WorkflowEdgePathResult {
-  const elkRouted = tryBuildElkRoutePath(input)
-  if (elkRouted) return elkRouted
+  const { sourceX, sourceY, targetX, targetY, portIndex = 0, portCount = 1 } = input
+  const dx = targetX - sourceX
+  const dy = targetY - sourceY
+  const len = Math.hypot(dx, dy)
+  const midX = (sourceX + targetX) / 2
+  const midY = (sourceY + targetY) / 2
+  if (len < 1) {
+    return { path: `M ${sourceX} ${sourceY} L ${targetX} ${targetY}`, labelX: midX, labelY: midY }
+  }
+  const nx = -dy / len
+  const ny = dx / len
+  const centered = portIndex - (portCount - 1) / 2
+  const labelGap = Math.abs(ny) >= Math.abs(nx) ? 44 : 132
+  const ctrlOffset = centered * labelGap * 2
+  const cx = midX + nx * ctrlOffset
+  const cy = midY + ny * ctrlOffset
+  return {
+    path: `M ${sourceX} ${sourceY} Q ${cx} ${cy} ${targetX} ${targetY}`,
+    labelX: midX + nx * ctrlOffset * 0.5,
+    labelY: midY + ny * ctrlOffset * 0.5,
+  }
+}
 
-  const {
-    sourceX,
-    sourceY,
-    targetX,
-    targetY,
-    sourcePosition,
-    targetPosition,
-    portIndex,
-    portCount,
-  } = input
-  const stagger = (portIndex ?? 0) * 24
-
-  const isHorizontalBackEdge =
-    sourcePosition === Position.Right &&
-    targetPosition === Position.Left &&
-    targetX <= sourceX + 16
-  if (isHorizontalBackEdge) {
+function resolveLoopPath(input: WorkflowEdgePathInput): WorkflowEdgePathResult | null {
+  const { sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition } = input
+  const stagger = (input.portIndex ?? 0) * (input.isStateTransition ? 42 : 24)
+  if (sourcePosition === Position.Right && targetPosition === Position.Left && targetX <= sourceX + 16) {
     return buildHorizontalLoopPath(input, stagger)
   }
-
-  const isVerticalBackEdge =
-    sourcePosition === Position.Bottom &&
-    targetPosition === Position.Top &&
-    targetY <= sourceY + 16
-  if (isVerticalBackEdge) {
+  if (sourcePosition === Position.Bottom && targetPosition === Position.Top && targetY <= sourceY + 16) {
     return buildVerticalLoopPath(input, stagger)
   }
+  return null
+}
+
+export function buildWorkflowEdgePath(input: WorkflowEdgePathInput): WorkflowEdgePathResult {
+  const isParallel = isParallelStateEdge(input)
+  if (!isParallel) {
+    const elkRouted = tryBuildElkRoutePath(input)
+    if (elkRouted) return elkRouted
+  }
+  const loopPath = resolveLoopPath(input)
+  if (loopPath) return loopPath
+  if (isParallel) return buildParallelCurvePath(input)
 
   const [path, labelX, labelY] = getSmoothStepPath({
-    sourceX,
-    sourceY,
-    sourcePosition,
-    targetX,
-    targetY,
-    targetPosition,
+    sourceX: input.sourceX,
+    sourceY: input.sourceY,
+    sourcePosition: input.sourcePosition,
+    targetX: input.targetX,
+    targetY: input.targetY,
+    targetPosition: input.targetPosition,
     borderRadius: CORNER_RADIUS,
     offset: 28,
-    stepPosition: computeStaggeredStepPosition(portIndex, portCount),
+    stepPosition: computeStaggeredStepPosition(input.portIndex, input.portCount),
   })
-
   return { path, labelX, labelY }
 }

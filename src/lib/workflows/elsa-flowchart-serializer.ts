@@ -2,6 +2,7 @@ import type { Viewport } from "@xyflow/react"
 import type { LinkedWorkflowDefinitionModel } from "@/api/generated/types/LinkedWorkflowDefinitionModel"
 import type { WorkflowDefinitionModel } from "@/api/generated/types/WorkflowDefinitionModel"
 import { isPlainObject } from "@/lib/workflows/elsa-flowchart-helpers"
+import { serializeFlowToStateMachineRoot } from "@/lib/workflows/elsa-statemachine-codec"
 import type {
   ElsaActivityJson,
   ElsaCanvasEdge,
@@ -51,12 +52,15 @@ function resolveRootDesigner(
 function buildSerializedRoot(params: {
   existingRoot: Record<string, unknown>
   defKey: string
+  nodes: ElsaCanvasNode[]
+  edges: ElsaCanvasEdge[]
   activities: ElsaActivityJson[]
   connections: ElsaConnectionJson[]
   viewport?: Viewport
   layoutDirection?: WorkflowLayoutDirection
 }) {
-  const { existingRoot, defKey, activities, connections, viewport } = params
+  const { existingRoot, defKey, nodes, edges, activities, connections, viewport } =
+    params
   const rootId =
     typeof existingRoot.id === "string" && existingRoot.id
       ? existingRoot.id
@@ -87,15 +91,12 @@ function buildSerializedRoot(params: {
     },
   }
 
+  if (rootType === "Elsa.StateMachine") {
+    return serializeFlowToStateMachineRoot({ baseRoot, nodes, edges })
+  }
   if (rootType === "Elsa.Sequence") {
-    return {
-      ...baseRoot,
-      activities: activities.toSorted(
-        (a, b) =>
-          (a.metadata?.designer?.position?.y ?? 0) -
-          (b.metadata?.designer?.position?.y ?? 0)
-      ),
-    }
+    const { connections: _c, ...seqBase } = baseRoot as Record<string, unknown>
+    return { ...seqBase, activities }
   }
   return { ...baseRoot, activities, connections }
 }
@@ -126,6 +127,8 @@ export function serializeFlowToDefinition(options: {
   const root = buildSerializedRoot({
     existingRoot,
     defKey,
+    nodes,
+    edges,
     activities,
     connections,
     viewport,
