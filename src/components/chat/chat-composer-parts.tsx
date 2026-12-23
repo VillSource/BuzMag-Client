@@ -25,25 +25,28 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover"
 import { Spinner } from "@/components/ui/spinner"
+import { mergeFileAssetMetadata } from "@/hooks/use-chat-attachment-download"
 import { useIsMobile } from "@/hooks/use-mobile"
 import { resolveMentionHandle } from "@/lib/chat/chat-mentions"
-import type {
-  ChatUserSummary,
-  PendingChatAttachment,
-} from "@/lib/chat/chat-types"
-import {
-  formatFileSize,
-  resolveFileCategory,
-} from "@/lib/files/file-categories"
+import type { ChatUserSummary, PendingChatAttachment } from "@/lib/chat/chat-types"
+import { formatFileSize, resolveFileCategory } from "@/lib/files/file-categories"
 
-function formatUploadStatusLabel(item: PendingChatAttachment): string {
-  if (item.status === "uploading") {
-    return `Uploading ${item.progress}%`
-  }
-  if (item.status === "error") {
-    return item.error ?? "Upload failed"
-  }
-  return formatFileSize(item.file.size)
+function resolvePendingDisplayMeta(item: PendingChatAttachment) {
+  const inputSize = Number(item.uploadedInput?.sizeBytes)
+  return mergeFileAssetMetadata(
+    {
+      fileName: item.uploadedInput?.fileName ?? item.file.name,
+      contentType: item.uploadedInput?.contentType ?? item.file.type,
+      sizeBytes: Number.isFinite(inputSize) && inputSize > 0 ? inputSize : item.file.size,
+    },
+    item.asset
+  )
+}
+
+function formatUploadStatusLabel(item: PendingChatAttachment, sizeBytes: number): string {
+  if (item.status === "uploading") return `Uploading ${item.progress}%`
+  if (item.status === "error") return item.error ?? "Upload failed"
+  return formatFileSize(sizeBytes)
 }
 
 export function PendingUploadsStrip({
@@ -58,35 +61,38 @@ export function PendingUploadsStrip({
   }
   return (
     <AttachmentGroup>
-      {items.map((item) => (
-        <Attachment key={item.localId} size="xs" state={item.status}>
-          <AttachmentMedia>
-            {item.status === "uploading" ? (
-              <Spinner className="size-3.5" />
-            ) : (
-              <FileTypeIcon
-                fileName={item.file.name}
-                category={resolveFileCategory(item.file.name, item.file.type)}
-                size="sm"
-              />
-            )}
-          </AttachmentMedia>
-          <AttachmentContent>
-            <AttachmentTitle>{item.file.name}</AttachmentTitle>
-            <AttachmentDescription>
-              {formatUploadStatusLabel(item)}
-            </AttachmentDescription>
-          </AttachmentContent>
-          <AttachmentActions>
-            <AttachmentAction
-              onClick={() => onRemove(item.localId)}
-              aria-label={`Remove ${item.file.name}`}
-            >
-              <XIcon />
-            </AttachmentAction>
-          </AttachmentActions>
-        </Attachment>
-      ))}
+      {items.map((item) => {
+        const meta = resolvePendingDisplayMeta(item)
+        return (
+          <Attachment key={item.localId} size="xs" state={item.status}>
+            <AttachmentMedia>
+              {item.status === "uploading" ? (
+                <Spinner className="size-3.5" />
+              ) : (
+                <FileTypeIcon
+                  fileName={meta.fileName}
+                  category={resolveFileCategory(meta.fileName, meta.contentType)}
+                  size="sm"
+                />
+              )}
+            </AttachmentMedia>
+            <AttachmentContent>
+              <AttachmentTitle>{meta.fileName}</AttachmentTitle>
+              <AttachmentDescription>
+                {formatUploadStatusLabel(item, meta.sizeBytes)}
+              </AttachmentDescription>
+            </AttachmentContent>
+            <AttachmentActions>
+              <AttachmentAction
+                onClick={() => onRemove(item.localId)}
+                aria-label={`Remove ${meta.fileName}`}
+              >
+                <XIcon />
+              </AttachmentAction>
+            </AttachmentActions>
+          </Attachment>
+        )
+      })}
     </AttachmentGroup>
   )
 }

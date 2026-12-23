@@ -1,4 +1,5 @@
 import { FilePreviewDialog } from "@/components/files/file-preview-dialog"
+import { useChatFileMetadata } from "@/hooks/use-chat-attachment-download"
 import type { NormalizedFileAsset } from "@/lib/files/file-api-parsers"
 import { formatFileSize } from "@/lib/files/file-categories"
 
@@ -15,10 +16,22 @@ export function ChatAttachmentPreviewModal({
   onOpenChange,
   onDownload,
 }: ChatAttachmentPreviewModalProps) {
+  const { data: serverAsset } = useChatFileMetadata(file?.id, Boolean(file))
+  const resolvedFile =
+    file && serverAsset
+      ? {
+          ...file,
+          ...serverAsset,
+          publicUrl: serverAsset.publicUrl ?? file.publicUrl,
+          sizeBytes:
+            serverAsset.sizeBytes > 0 ? serverAsset.sizeBytes : file.sizeBytes,
+        }
+      : file
+
   return (
     <FilePreviewDialog
-      file={file}
-      subtitle={file ? formatFileSize(file.sizeBytes) : undefined}
+      file={resolvedFile}
+      subtitle={resolvedFile ? formatFileSize(resolvedFile.sizeBytes) : undefined}
       isDownloading={isDownloading}
       onOpenChange={onOpenChange}
       onDownload={onDownload}

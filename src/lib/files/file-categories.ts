@@ -11,7 +11,7 @@ export const FILE_CATEGORIES: Record<FileCategoryKey, FileCategoryConfig> = {
   Image: {
     key: "Image",
     label: "Image",
-    allowedExtensions: [".jpg", ".jpeg", ".png", ".webp", ".gif", ".ico"],
+    allowedExtensions: [".jpg", ".jpeg", ".png", ".webp", ".avif", ".gif", ".ico"],
     maxBytes: 10_485_760,
   },
   Document: {
@@ -44,6 +44,7 @@ const EXTENSION_MIME_MAP: Record<string, string> = {
   ".jpeg": "image/jpeg",
   ".png": "image/png",
   ".webp": "image/webp",
+  ".avif": "image/avif",
   ".gif": "image/gif",
   ".ico": "image/x-icon",
   ".pdf": "application/pdf",

@@ -1,10 +1,12 @@
 import { useMutation } from "@tanstack/react-query"
 import { getFileDownloadUrl } from "@/api/generated/clients/files/getFileDownloadUrl"
 import { useGetFileDownloadUrl } from "@/api/generated/hooks/files/useGetFileDownloadUrl"
+import { useGetFileMetadata } from "@/api/generated/hooks/files/useGetFileMetadata"
 import { toast } from "@/components/ui/toast"
 import type { NormalizedChatAttachment } from "@/lib/chat/chat-types"
 import {
   formatApiErrorMessage,
+  normalizeFileAsset,
   parseDownloadUrlResponse,
   type NormalizedFileAsset,
 } from "@/lib/files/file-api-parsers"
@@ -12,6 +14,55 @@ import { resolveFileCategory } from "@/lib/files/file-categories"
 import { triggerBrowserDownload } from "@/lib/files/file-upload-transport"
 
 export const CHAT_CHANNEL_OWNER_TYPE = "ChatChannel"
+
+const FILE_METADATA_STALE_MS = 5 * 60_000
+
+export function useChatFileMetadata(
+  fileAssetId: string | null | undefined,
+  enabled = true
+) {
+  return useGetFileMetadata<NormalizedFileAsset | null>(
+    { path: { id: fileAssetId ?? "" } },
+    {
+      query: {
+        enabled: Boolean(fileAssetId) && enabled,
+        select: normalizeFileAsset,
+        staleTime: FILE_METADATA_STALE_MS,
+      },
+    }
+  )
+}
+
+export function mergeFileAssetMetadata(
+  fallback: { fileName: string; contentType: string; sizeBytes: number },
+  asset?: NormalizedFileAsset | null
+) {
+  const fileName =
+    asset?.originalFileName && asset.originalFileName !== "Untitled"
+      ? asset.originalFileName
+      : fallback.fileName
+  const contentType =
+    asset?.contentType && asset.contentType !== "application/octet-stream"
+      ? asset.contentType
+      : fallback.contentType
+  const sizeBytes =
+    asset && asset.sizeBytes > 0 ? asset.sizeBytes : fallback.sizeBytes
+  return { fileName, contentType, sizeBytes }
+}
+
+export function resolveAttachmentMetadata(
+  attachment: NormalizedChatAttachment,
+  serverAsset?: NormalizedFileAsset | null
+) {
+  return mergeFileAssetMetadata(
+    {
+      fileName: attachment.originalFileName,
+      contentType: attachment.contentType,
+      sizeBytes: attachment.sizeBytes,
+    },
+    serverAsset
+  )
+}
 
 export function useChatAttachmentInlineUrl(
   attachment: NormalizedChatAttachment,

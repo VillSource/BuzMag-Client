@@ -1,10 +1,14 @@
 import * as React from "react"
 import { DownloadIcon, RefreshCwIcon } from "lucide-react"
-import { ImageZoom } from "@/components/kibo-ui/image-zoom"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Spinner } from "@/components/ui/spinner"
 import { useChatAttachmentInlineUrl } from "@/hooks/use-chat-attachments"
 import type { NormalizedChatAttachment } from "@/lib/chat/chat-types"
+import {
+  downscaleThumbnailFromUrl,
+  getCachedDownscaledThumbnail,
+  getThumbnailMaxDimension,
+} from "@/lib/files/thumbnail-downscaler"
 
 const MIN_IMAGE_ASPECT = 9 / 16
 const MAX_IMAGE_ASPECT = 16 / 9
@@ -72,15 +76,70 @@ function ImageDownloadButton({
   )
 }
 
+function useDownscaledChatImageUrl(options: {
+  attachment: NormalizedChatAttachment
+  sourceUrl: string | null | undefined
+  isGridItem: boolean
+  retryKey: number
+}): string | null {
+  const { attachment, sourceUrl, isGridItem, retryKey } = options
+  const fileId = attachment.fileAssetId ?? attachment.id
+  const maxDimension = getThumbnailMaxDimension(isGridItem ? "grid" : "banner")
+  const cached = getCachedDownscaledThumbnail({ fileId, maxDimension })
+  const [resolved, setResolved] = React.useState<{
+    key: string
+    src: string
+  } | null>(null)
+  const currentKey = `${fileId}:${sourceUrl ?? ""}:${maxDimension}:${retryKey}`
+
+  React.useEffect(() => {
+    if (!sourceUrl || cached) {
+      return
+    }
+    const controller = new AbortController()
+    void downscaleThumbnailFromUrl({
+      fileId,
+      sourceUrl,
+      maxDimension,
+      contentType: attachment.contentType,
+      fileName: attachment.originalFileName,
+      signal: controller.signal,
+    }).then((result) => {
+      if (!controller.signal.aborted) {
+        setResolved({ key: currentKey, src: result.src })
+      }
+    })
+    return () => controller.abort()
+  }, [
+    attachment.contentType,
+    attachment.originalFileName,
+    cached,
+    currentKey,
+    fileId,
+    maxDimension,
+    sourceUrl,
+  ])
+
+  if (cached) {
+    return cached
+  }
+  if (resolved?.key === currentKey) {
+    return resolved.src
+  }
+  return sourceUrl ?? null
+}
+
 function ImageAttachmentTile({
   attachment,
   isDownloading,
   gridClassName,
+  onPreview,
   onDownload,
 }: {
   attachment: NormalizedChatAttachment
   isDownloading: boolean
   gridClassName?: string
+  onPreview: (att: NormalizedChatAttachment) => void
   onDownload: (att: NormalizedChatAttachment) => void
 }) {
   const { url, isLoading } = useChatAttachmentInlineUrl(attachment, true)
@@ -89,6 +148,12 @@ function ImageAttachmentTile({
   const [retryKey, setRetryKey] = React.useState(0)
   const [aspectRatio, setAspectRatio] = React.useState(DEFAULT_IMAGE_ASPECT)
   const isGridItem = Boolean(gridClassName)
+  const displayUrl = useDownscaledChatImageUrl({
+    attachment,
+    sourceUrl: url,
+    isGridItem,
+    retryKey,
+  })
   const containerClass = isGridItem
     ? `group relative size-full min-w-0 overflow-hidden bg-muted/30 ${gridClassName}`
     : "group relative w-72 max-w-full overflow-hidden rounded-2xl border border-border/60 bg-muted/30"
@@ -116,17 +181,19 @@ function ImageAttachmentTile({
         />
       ) : (
         <>
-          {(isLoading || !loaded || !url) && (
+          {(isLoading || !loaded || !displayUrl) && (
             <Skeleton className="pointer-events-none absolute inset-0 size-full rounded-none" />
           )}
-          {url && (
-            <ImageZoom
-              className="block size-full [&_[data-rmiz]]:size-full [&_[data-rmiz-content]]:size-full"
-              zoomMargin={24}
+          {displayUrl && (
+            <button
+              type="button"
+              onClick={() => onPreview(attachment)}
+              aria-label={`Preview ${attachment.originalFileName}`}
+              className="block size-full cursor-zoom-in focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
             >
               <img
-                key={`${url}-${retryKey}`}
-                src={url}
+                key={`${displayUrl}-${retryKey}`}
+                src={displayUrl}
                 alt={attachment.originalFileName}
                 onLoad={handleLoad}
                 onError={() => setFailed(true)}
@@ -134,7 +201,7 @@ function ImageAttachmentTile({
                   loaded ? "opacity-100" : "opacity-0"
                 }`}
               />
-            </ImageZoom>
+            </button>
           )}
           {loaded && (
             <ImageDownloadButton
@@ -152,10 +219,12 @@ function ImageAttachmentTile({
 export function ImageAttachmentGrid({
   images,
   downloadingId,
+  onPreview,
   onDownload,
 }: {
   images: NormalizedChatAttachment[]
   downloadingId: string | null
+  onPreview: (att: NormalizedChatAttachment) => void
   onDownload: (att: NormalizedChatAttachment) => void
 }) {
   if (images.length === 0) {
@@ -167,6 +236,7 @@ export function ImageAttachmentGrid({
       <ImageAttachmentTile
         attachment={img}
         isDownloading={downloadingId === img.id}
+        onPreview={onPreview}
         onDownload={onDownload}
       />
     )
@@ -180,6 +250,7 @@ export function ImageAttachmentGrid({
           attachment={img}
           isDownloading={downloadingId === img.id}
           gridClassName={getImageGridCellClass(index, images.length)}
+          onPreview={onPreview}
           onDownload={onDownload}
         />
       ))}

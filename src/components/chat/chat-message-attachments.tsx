@@ -14,6 +14,10 @@ import {
   AttachmentTrigger,
 } from "@/components/ui/attachment"
 import { Spinner } from "@/components/ui/spinner"
+import {
+  resolveAttachmentMetadata,
+  useChatFileMetadata,
+} from "@/hooks/use-chat-attachment-download"
 import { useDownloadChatAttachmentMutation } from "@/hooks/use-chat-attachments"
 import type { NormalizedChatAttachment } from "@/lib/chat/chat-types"
 import {
@@ -34,14 +38,10 @@ function FileAttachmentChip({
   onPreview: (att: NormalizedChatAttachment) => void
   onDownload: (att: NormalizedChatAttachment) => void
 }) {
-  const category = resolveFileCategory(
-    attachment.originalFileName,
-    attachment.contentType
-  )
-  const canPreview = isInlinePreviewable(
-    attachment.originalFileName,
-    attachment.contentType
-  )
+  const { data: serverAsset } = useChatFileMetadata(attachment.fileAssetId)
+  const meta = resolveAttachmentMetadata(attachment, serverAsset)
+  const category = resolveFileCategory(meta.fileName, meta.contentType)
+  const canPreview = isInlinePreviewable(meta.fileName, meta.contentType)
 
   return (
     <Attachment size="sm" className="w-72 max-w-full flex-nowrap sm:w-80">
@@ -49,32 +49,32 @@ function FileAttachmentChip({
         <AttachmentTrigger
           className="cursor-pointer"
           onClick={() => onPreview(attachment)}
-          aria-label={`Preview ${attachment.originalFileName}`}
+          aria-label={`Preview ${meta.fileName}`}
         />
       )}
       <AttachmentMedia>
         <FileTypeIcon
-          fileName={attachment.originalFileName}
+          fileName={meta.fileName}
           category={category}
           size="sm"
         />
       </AttachmentMedia>
       <AttachmentContent className="min-w-0">
         <AttachmentTitle
-          title={attachment.originalFileName}
+          title={meta.fileName}
           className="line-clamp-2 whitespace-normal break-words [overflow-wrap:anywhere]"
         >
-          {attachment.originalFileName}
+          {meta.fileName}
         </AttachmentTitle>
         <AttachmentDescription>
-          {formatFileSize(attachment.sizeBytes)}
+          {formatFileSize(meta.sizeBytes)}
         </AttachmentDescription>
       </AttachmentContent>
       <AttachmentActions className="shrink-0">
         {canPreview && (
           <AttachmentAction
             onClick={() => onPreview(attachment)}
-            aria-label={`Preview ${attachment.originalFileName}`}
+            aria-label={`Preview ${meta.fileName}`}
           >
             <EyeIcon />
           </AttachmentAction>
@@ -82,7 +82,7 @@ function FileAttachmentChip({
         <AttachmentAction
           disabled={isDownloading}
           onClick={() => onDownload(attachment)}
-          aria-label={`Download ${attachment.originalFileName}`}
+          aria-label={`Download ${meta.fileName}`}
         >
           {isDownloading ? <Spinner className="size-3.5" /> : <DownloadIcon />}
         </AttachmentAction>
@@ -128,6 +128,7 @@ export function ChatMessageAttachments({
       <ImageAttachmentGrid
         images={images}
         downloadingId={downloadingId}
+        onPreview={onPreviewAttachment}
         onDownload={handleDownload}
       />
       {files.length > 0 && (
