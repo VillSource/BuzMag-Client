@@ -13,6 +13,7 @@ import { useIsMobile } from "@/hooks/use-mobile"
 import { useWorkflowCatalog } from "@/hooks/use-workflow-catalog"
 import { useElkLaidOutGraph } from "@/hooks/use-workflow-elk-layout"
 import {
+  applyNodeSelectionHighlight,
   useInstanceSelectionState,
   useWorkflowInstanceSubflow,
 } from "@/hooks/use-workflow-instance-subflow"
@@ -28,10 +29,12 @@ import {
   parseWorkflowInstanceModel,
 } from "@/lib/workflows/elsa-instance-parsers"
 import { asElsaOptions } from "@/lib/workflows/elsa-request-helpers"
-import type {
-  DeserializedWorkflowGraph,
-  WorkflowLayoutDirection,
-} from "@/lib/workflows/workflow-types"
+import {
+  applyFaultMarkersToGraph,
+  collectFaultedActivityIds,
+  collectFaultedParentsAtPath,
+} from "@/lib/workflows/elsa-subworkflow-locate"
+import type { WorkflowLayoutDirection } from "@/lib/workflows/workflow-types"
 
 export {
   useWorkflowInstanceMutations,
@@ -39,27 +42,6 @@ export {
 } from "@/hooks/use-workflow-instance-mutations"
 
 const LIVE_POLL_MS = 3000
-
-function applyNodeSelectionHighlight(
-  base: DeserializedWorkflowGraph,
-  selectedNodeId: string | null,
-  selectedEdgeId: string | null,
-  onSelectEdge?: (edgeId: string) => void
-): DeserializedWorkflowGraph {
-  const cloned = structuredClone(base)
-  for (const node of cloned.nodes) {
-    const active = node.id === selectedNodeId
-    node.selected = active
-    node.data.isHighlightedStep = active
-  }
-  for (const edge of cloned.edges) {
-    edge.selected = edge.id === selectedEdgeId
-    if (onSelectEdge && !edge.data?.isSequenceLink) {
-      edge.data = { ...edge.data, onSelectEdge }
-    }
-  }
-  return cloned
-}
 
 async function fetchInstanceDefinition(options: {
   defVersionId: string | null
@@ -187,7 +169,7 @@ export function useWorkflowActivityExecutions(params: {
 }
 
 function resolveSelectedActivityNodeId(
-  selectedGraphNode: DeserializedWorkflowGraph["nodes"][number] | null,
+  selectedGraphNode: { data: { activity: { nodeId?: string } } } | null,
   selectedNodeId: string | null,
   executionMap: ReturnType<typeof buildExecutionOverlayMap>
 ): string | null {
@@ -229,10 +211,24 @@ export function useWorkflowInstanceExecutionViewer(instanceId: string) {
 
   const laidOutGraph = useElkLaidOutGraph(baseGraph, layoutOverride)
 
-  const graph = React.useMemo(
-    () => applyNodeSelectionHighlight(laidOutGraph, sel.selectedNodeId, sel.selectedEdgeId, sel.selectEdge),
-    [laidOutGraph, sel.selectEdge, sel.selectedEdgeId, sel.selectedNodeId]
-  )
+  const faultedParents = React.useMemo(() => {
+    const faultedIds = collectFaultedActivityIds({
+      executionMap,
+      incidents: core.instance?.workflowState?.incidents,
+      journal: telemetry.journal.data,
+    })
+    return collectFaultedParentsAtPath({
+      root: core.definitionQuery.data?.root,
+      currentPath: subflow.subflowPath,
+      faultedIds,
+    })
+  }, [core.definitionQuery.data?.root, core.instance?.workflowState?.incidents, executionMap, subflow.subflowPath, telemetry.journal.data])
+
+  const graph = React.useMemo(() => {
+    const highlighted = applyNodeSelectionHighlight(laidOutGraph, sel.selectedNodeId, sel.selectedEdgeId, sel.selectEdge)
+    applyFaultMarkersToGraph(highlighted, faultedParents)
+    return highlighted
+  }, [faultedParents, laidOutGraph, sel.selectEdge, sel.selectedEdgeId, sel.selectedNodeId])
   const selectedGraphNode = React.useMemo(
     () => graph.nodes.find((n) => n.id === sel.selectedNodeId) ?? null,
     [graph.nodes, sel.selectedNodeId]
@@ -264,7 +260,8 @@ export function useWorkflowInstanceExecutionViewer(instanceId: string) {
     nodeExecutions: nodeExecutionsQuery.data ?? [], isLoadingNodeExecutions: nodeExecutionsQuery.isLoading,
     selectedGraphNode, selectedNodeId: sel.selectedNodeId, setSelectedNodeId: sel.selectNode,
     selectedGraphEdge, selectedEdgeId: sel.selectedEdgeId, setSelectedEdgeId: sel.selectEdge,
-    subflowPath: subflow.subflowPath, openSubflow: subflow.openSubflow, navigateToSubflow: subflow.navigateToSubflow,
+    subflowPath: subflow.subflowPath, openSubflow: subflow.openSubflow,
+    navigateToSubflow: subflow.navigateToSubflow, setSubflowPath: subflow.setSubflowPath,
     autoPoll, setAutoPoll,
     isLoading: core.instanceQuery.isLoading || core.definitionQuery.isLoading,
     isError: core.instanceQuery.isError, refreshAll,

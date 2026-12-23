@@ -148,6 +148,7 @@ export interface ElsaCanvasEdgeData extends Record<string, unknown> {
   hasTrigger?: boolean
   hasCondition?: boolean
   hasAction?: boolean
+  hasFaultedSubflow?: boolean
   onSelectEdge?: (edgeId: string) => void
   onDeleteEdge?: (edgeId: string) => void
 }

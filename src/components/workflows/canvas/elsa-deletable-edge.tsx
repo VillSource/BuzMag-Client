@@ -1,15 +1,17 @@
 import * as React from "react"
 import { BaseEdge, EdgeLabelRenderer, type EdgeProps } from "@xyflow/react"
 import { cn } from "cn"
-import { HelpCircleIcon, XIcon, ZapIcon } from "lucide-react"
+import { AlertTriangleIcon, HelpCircleIcon, XIcon, ZapIcon } from "lucide-react"
 import { buildWorkflowEdgePath } from "@/lib/workflows/elsa-edge-routing"
 import type { ElsaCanvasEdge } from "@/lib/workflows/workflow-types"
 
 function resolveEdgeStroke(
   isRunning: boolean,
   isExecuted: boolean,
-  selected?: boolean
+  selected?: boolean,
+  hasFault?: boolean
 ): string | undefined {
+  if (hasFault) return "var(--destructive)"
   if (isRunning) return "#0ea5e9"
   if (isExecuted) return "#10b981"
   return selected ? "var(--primary)" : undefined
@@ -18,9 +20,13 @@ function resolveEdgeStroke(
 function resolveBadgeClass(
   selected: boolean | undefined,
   isExecuted: boolean,
-  isStateTransition: boolean
+  isStateTransition: boolean,
+  hasFault?: boolean
 ): string {
   const base = isStateTransition ? "cursor-pointer " : ""
+  if (hasFault) {
+    return `${base}border-destructive/60 bg-destructive/10 text-destructive`
+  }
   if (selected) {
     return `${base}border-primary bg-primary/10 text-primary ring-1 ring-primary/30`
   }
@@ -37,6 +43,7 @@ function EdgeBadgePill({
   isStateTransition,
   hasTrigger,
   hasCondition,
+  hasFault,
   onClick,
 }: {
   label?: string
@@ -45,18 +52,20 @@ function EdgeBadgePill({
   isStateTransition: boolean
   hasTrigger: boolean
   hasCondition: boolean
+  hasFault?: boolean
   onClick?: (e: React.MouseEvent) => void
 }) {
   const className = cn(
     "inline-flex max-w-[148px] items-center gap-1 truncate rounded-md border bg-card/95 px-1.5 py-0.5 text-[10px] font-semibold shadow-2xs backdrop-blur-xs transition-colors",
-    resolveBadgeClass(selected, isExecuted, isStateTransition || Boolean(onClick))
+    resolveBadgeClass(selected, isExecuted, isStateTransition || Boolean(onClick), hasFault)
   )
   const content = (
     <>
-      {isStateTransition && hasTrigger && (
+      {hasFault && <AlertTriangleIcon className="size-2.5 shrink-0 text-destructive" />}
+      {isStateTransition && hasTrigger && !hasFault && (
         <ZapIcon className="size-2.5 shrink-0 text-emerald-500" />
       )}
-      {isStateTransition && hasCondition && (
+      {isStateTransition && hasCondition && !hasFault && (
         <HelpCircleIcon className="size-2.5 shrink-0 text-amber-500" />
       )}
       <span className="truncate">{label}</span>
@@ -89,6 +98,7 @@ function resolveBadgeProps(
     isStateTransition: Boolean(data?.isStateTransition),
     hasTrigger: Boolean(data?.hasTrigger),
     hasCondition: Boolean(data?.hasCondition),
+    hasFault: Boolean(data?.hasFaultedSubflow),
     onClick: onSelectEdge
       ? (e: React.MouseEvent) => {
           e.stopPropagation()
@@ -149,6 +159,19 @@ function resolveStrokeWidth(isRunning: boolean, isExecuted: boolean, selected: b
   return selected || isExecuted ? 2.2 : 1.75
 }
 
+function isDimmedRunStateEdge(
+  edgeData: NonNullable<ElsaCanvasEdge["data"]>,
+  isSelected: boolean
+): boolean {
+  if (!edgeData.readOnly || !edgeData.isStateTransition) return false
+  return !(
+    edgeData.isExecutedPath ||
+    edgeData.isActiveRunningPath ||
+    edgeData.hasFaultedSubflow ||
+    isSelected
+  )
+}
+
 function resolveEdgeVisualFlags(
   data: ElsaCanvasEdge["data"],
   selected?: boolean
@@ -157,17 +180,16 @@ function resolveEdgeVisualFlags(
   const isSelected = Boolean(selected)
   const isExecuted = Boolean(edgeData.isExecutedPath)
   const isRunning = Boolean(edgeData.isActiveRunningPath)
+  const hasFault = Boolean(edgeData.hasFaultedSubflow)
   const canDelete = !edgeData.readOnly && !edgeData.isSequenceLink && Boolean(edgeData.onDeleteEdge)
-  const isDimmedRunEdge =
-    Boolean(edgeData.readOnly && edgeData.isStateTransition) && !isExecuted && !isRunning && !isSelected
   return {
     selected: isSelected,
     isExecuted,
-    isDimmedRunEdge,
+    isDimmedRunEdge: isDimmedRunStateEdge(edgeData, isSelected),
     showLabel: Boolean(edgeData.showPortLabel && edgeData.portLabel),
     showDelete: isSelected && canDelete,
-    strokeWidth: resolveStrokeWidth(isRunning, isExecuted, isSelected),
-    stroke: resolveEdgeStroke(isRunning, isExecuted, isSelected),
+    strokeWidth: resolveStrokeWidth(isRunning, isExecuted || hasFault, isSelected),
+    stroke: resolveEdgeStroke(isRunning, isExecuted, isSelected, hasFault),
   }
 }
 

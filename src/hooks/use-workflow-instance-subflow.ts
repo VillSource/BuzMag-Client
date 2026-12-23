@@ -4,6 +4,28 @@ import {
   readContainerAtPath,
   type SubflowPathSegment,
 } from "@/lib/workflows/elsa-subworkflow"
+import type { DeserializedWorkflowGraph } from "@/lib/workflows/workflow-types"
+
+export function applyNodeSelectionHighlight(
+  base: DeserializedWorkflowGraph,
+  selectedNodeId: string | null,
+  selectedEdgeId: string | null,
+  onSelectEdge?: (edgeId: string) => void
+): DeserializedWorkflowGraph {
+  const cloned = structuredClone(base)
+  for (const node of cloned.nodes) {
+    const active = node.id === selectedNodeId
+    node.selected = active
+    node.data.isHighlightedStep = active
+  }
+  for (const edge of cloned.edges) {
+    edge.selected = edge.id === selectedEdgeId
+    if (onSelectEdge && !edge.data?.isSequenceLink) {
+      edge.data = { ...edge.data, onSelectEdge }
+    }
+  }
+  return cloned
+}
 
 export function useInstanceSelectionState() {
   const [selectedNodeId, setSelectedNodeId] = React.useState<string | null>(null)
@@ -48,6 +70,13 @@ export function useWorkflowInstanceSubflow(
     [setSelectedNodeId]
   )
 
+  const setSubflowPathDirect = React.useCallback(
+    (path: SubflowPathSegment[]) => {
+      setSubflowPath(path)
+    },
+    []
+  )
+
   const resolveEffectiveDefinition = React.useCallback(
     (
       definition: LinkedWorkflowDefinitionModel | null | undefined
@@ -69,8 +98,15 @@ export function useWorkflowInstanceSubflow(
       subflowPath,
       openSubflow,
       navigateToSubflow,
+      setSubflowPath: setSubflowPathDirect,
       resolveEffectiveDefinition,
     }),
-    [navigateToSubflow, openSubflow, resolveEffectiveDefinition, subflowPath]
+    [
+      navigateToSubflow,
+      openSubflow,
+      resolveEffectiveDefinition,
+      setSubflowPathDirect,
+      subflowPath,
+    ]
   )
 }

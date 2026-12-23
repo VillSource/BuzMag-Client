@@ -13,6 +13,9 @@ interface GestureState {
 }
 
 const GESTURE_LOCK_MS = 160
+const PINCH_ZOOM_SENSITIVITY = 0.012
+const MOUSE_ZOOM_SENSITIVITY = 0.0025
+const MAX_STEP_EXPONENT = 0.35
 
 function isDiscreteMouseNotch(event: LegacyWheelEvent): boolean {
   if (event.deltaMode !== 0) return true
@@ -39,17 +42,38 @@ function classifyWheelGesture(
   return isDiscreteMouseNotch(event) ? "mouse" : "trackpad"
 }
 
-function shouldSkipWheelZoom(event: WheelEvent): boolean {
-  if (event.ctrlKey || event.metaKey || event.shiftKey) return true
+function isInsideBlockedWheelZone(event: WheelEvent): boolean {
   if (event.deltaY === 0) return true
   if (!(event.target instanceof Element)) return false
   return Boolean(event.target.closest(".nowheel, .react-flow__panel"))
 }
 
-function computeWheelZoomDelta(event: WheelEvent): number {
-  if (event.deltaMode === 1) return -event.deltaY * 0.05
-  if (event.deltaMode === 2) return -event.deltaY
-  return -event.deltaY * 0.002
+function clampExponent(value: number): number {
+  return Math.max(-MAX_STEP_EXPONENT, Math.min(MAX_STEP_EXPONENT, value))
+}
+
+function computeZoomExponent(event: LegacyWheelEvent, isPinch: boolean): number {
+  if (event.deltaMode === 1) return clampExponent(-event.deltaY * 0.06)
+  if (event.deltaMode === 2) return clampExponent(-event.deltaY * 0.25)
+  const sensitivity =
+    isPinch && !isDiscreteMouseNotch(event)
+      ? PINCH_ZOOM_SENSITIVITY
+      : MOUSE_ZOOM_SENSITIVITY
+  return clampExponent(-event.deltaY * sensitivity)
+}
+
+function shouldZoomEvent(
+  event: LegacyWheelEvent,
+  gestureRef: React.MutableRefObject<GestureState>
+): { zoom: boolean; isPinch: boolean } {
+  const isPinch = event.ctrlKey || event.metaKey
+  if (isPinch) return { zoom: true, isPinch: true }
+  if (event.shiftKey) return { zoom: false, isPinch: false }
+
+  const now = event.timeStamp || performance.now()
+  const kind = classifyWheelGesture(event, gestureRef.current, now)
+  gestureRef.current = { kind, lastTime: now }
+  return { zoom: kind === "mouse", isPinch: false }
 }
 
 export function useFlowWheelGestures(options: {
@@ -69,13 +93,9 @@ export function useFlowWheelGestures(options: {
     if (!container) return
 
     const handleWheel = (event: WheelEvent) => {
-      if (shouldSkipWheelZoom(event)) return
-
-      const now = event.timeStamp || performance.now()
-      const kind = classifyWheelGesture(event, gestureRef.current, now)
-      gestureRef.current = { kind, lastTime: now }
-
-      if (kind !== "mouse") return
+      if (isInsideBlockedWheelZone(event)) return
+      const decision = shouldZoomEvent(event, gestureRef)
+      if (!decision.zoom) return
 
       event.preventDefault()
       event.stopPropagation()
@@ -84,7 +104,7 @@ export function useFlowWheelGestures(options: {
       const pointerX = event.clientX - rect.left
       const pointerY = event.clientY - rect.top
       const { x, y, zoom } = reactFlow.getViewport()
-      const rawZoom = zoom * Math.pow(2, computeWheelZoomDelta(event))
+      const rawZoom = zoom * Math.pow(2, computeZoomExponent(event, decision.isPinch))
       const nextZoom = Math.min(maxZoom, Math.max(minZoom, rawZoom))
       if (nextZoom === zoom) return
 

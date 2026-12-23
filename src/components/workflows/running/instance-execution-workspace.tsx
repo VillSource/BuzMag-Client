@@ -18,6 +18,7 @@ import {
   useWorkflowInstanceExecutionViewer,
   useWorkflowInstanceMutations,
 } from "@/hooks/use-workflow-instances"
+import { locateActivityInWorkflowTree } from "@/lib/workflows/elsa-subworkflow-locate"
 
 import type { ElsaCanvasNode } from "@/lib/workflows/workflow-types"
 
@@ -100,6 +101,28 @@ function InstanceDesktopSplitBody({
   )
 }
 
+function applyJournalSelection(
+  viewer: ViewerState,
+  activityId: string,
+  focusStep: (id: string) => void,
+  openInspector: () => void
+) {
+  const located = locateActivityInWorkflowTree(viewer.definition?.root, activityId)
+  if (!located) {
+    viewer.setSelectedNodeId(activityId)
+    focusStep(activityId)
+    return
+  }
+  viewer.setSubflowPath(located.path)
+  if (located.edgeId) {
+    viewer.setSelectedEdgeId(located.edgeId)
+    openInspector()
+    return
+  }
+  viewer.setSelectedNodeId(located.nodeId)
+  focusStep(located.nodeId)
+}
+
 export function WorkflowInstanceExecutionWorkspace({
   instanceId,
 }: {
@@ -136,14 +159,13 @@ export function WorkflowInstanceExecutionWorkspace({
         })
     : undefined
 
-  const handleSelectStep = (activityId: string) => {
-    viewer.setSelectedNodeId(activityId)
-    focus.focusStep(activityId)
-    if (viewer.isMobile) setMobileJournalOpen(false)
-  }
-
   const openInspector = () =>
     viewer.isMobile ? setMobileInspectorOpen(true) : setShowInspector(true)
+
+  const handleSelectStep = (activityId: string) => {
+    applyJournalSelection(viewer, activityId, focus.focusStep, openInspector)
+    if (viewer.isMobile) setMobileJournalOpen(false)
+  }
 
   return (
     <ReactFlowProvider>
