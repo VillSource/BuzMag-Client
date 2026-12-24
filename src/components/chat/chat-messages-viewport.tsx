@@ -4,6 +4,7 @@ import {
   AutoScrollAndTargetTracker,
   ChatMessagesErrorState,
   ChatMessagesSkeleton,
+  ChatMessagesSyncingBanner,
   EmptyChannelMessagesState,
   JumpingToMessageBanner,
   OlderMessagesTopSentinel,
@@ -104,6 +105,7 @@ export interface ChatMessagesViewportProps {
   isLoadingOlder: boolean
   olderLoadError?: boolean
   isLoadingMessages: boolean
+  isFetchingMessages?: boolean
   isError?: boolean
   isPinning?: boolean
   isEditingMessage?: boolean
@@ -147,6 +149,13 @@ function isPullingDownToOlder(
   currentY: number | undefined
 ): boolean {
   return startY !== null && currentY !== undefined && currentY - startY > 12
+}
+
+function shouldShowSyncingBanner(
+  props: ChatMessagesViewportProps,
+  isJumpingToUnloadedTarget: boolean
+): boolean {
+  return Boolean(props.isFetchingMessages && !props.isLoadingMessages && !isJumpingToUnloadedTarget)
 }
 
 export function ChatMessagesViewport(props: ChatMessagesViewportProps) {
@@ -205,6 +214,9 @@ export function ChatMessagesViewport(props: ChatMessagesViewportProps) {
       />
       <MessageScroller>
         <JumpingToMessageBanner visible={isJumpingToUnloadedTarget} />
+        <ChatMessagesSyncingBanner
+          visible={shouldShowSyncingBanner(props, isJumpingToUnloadedTarget)}
+        />
         <MessageScrollerViewport
           ref={history.viewportRef}
           preserveScrollOnPrepend={false}

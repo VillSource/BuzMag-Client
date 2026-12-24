@@ -139,12 +139,22 @@ export function useTenantUsersDirectory(
     [directoryMap, onlineMap]
   )
 
-  return {
-    currentUserId,
-    users,
-    isLoadingUsers: usersQuery.isLoading,
-    isUsersError: usersQuery.isError,
-    refetchUsers: usersQuery.refetch,
-    getUserSummary,
-  }
+  return React.useMemo(
+    () => ({
+      currentUserId,
+      users,
+      isLoadingUsers: usersQuery.isLoading,
+      isUsersError: usersQuery.isError,
+      refetchUsers: usersQuery.refetch,
+      getUserSummary,
+    }),
+    [
+      currentUserId,
+      getUserSummary,
+      users,
+      usersQuery.isError,
+      usersQuery.isLoading,
+      usersQuery.refetch,
+    ]
+  )
 }

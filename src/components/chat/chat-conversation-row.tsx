@@ -1,3 +1,4 @@
+import * as React from "react"
 import { HashIcon, LockIcon } from "lucide-react"
 import { ChatPresenceAvatar } from "@/components/chat/chat-presence-avatar"
 import { Badge } from "@/components/ui/badge"
@@ -9,6 +10,7 @@ import {
   ItemMedia,
   ItemTitle,
 } from "@/components/ui/item"
+import { Spinner } from "@/components/ui/spinner"
 import type { ResolvedChatConversation } from "@/lib/chat/chat-types"
 
 function ConversationAvatarIcon({
@@ -26,14 +28,16 @@ function ConversationAvatarIcon({
   )
 }
 
-export function ConversationRow({
+export const ConversationRow = React.memo(function ConversationRow({
   conversation,
   isActive,
+  isLoading = false,
   isTyping,
   onSelect,
 }: {
   conversation: ResolvedChatConversation
   isActive: boolean
+  isLoading?: boolean
   isTyping: boolean
   onSelect: (conversationId: string) => void
 }) {
@@ -41,10 +45,11 @@ export function ConversationRow({
     <Item
       variant={isActive ? "muted" : "default"}
       size="sm"
-      className="flex-nowrap"
+      className="flex-nowrap transition-colors duration-150"
       render={
         <button
           type="button"
+          aria-busy={isLoading}
           onClick={() => onSelect(conversation.id)}
           className="w-full text-left hover:bg-accent/60"
         />
@@ -80,13 +85,17 @@ export function ConversationRow({
       </ItemContent>
 
       <ItemActions className="shrink-0 flex-col items-end gap-1 self-start">
-        <span className="text-[11px] whitespace-nowrap text-muted-foreground">
-          {conversation.lastMessageAt}
-        </span>
+        {isLoading ? (
+          <Spinner className="size-3.5 text-primary" aria-label="Loading conversation" />
+        ) : (
+          <span className="text-[11px] whitespace-nowrap text-muted-foreground">
+            {conversation.lastMessageAt}
+          </span>
+        )}
         {conversation.unreadCount > 0 && (
           <Badge variant="default">{conversation.unreadCount}</Badge>
         )}
       </ItemActions>
     </Item>
   )
-}
+})

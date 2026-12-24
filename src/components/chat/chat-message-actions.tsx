@@ -35,6 +35,24 @@ function QuickEmojiPopover({
   onOpenChange: (open: boolean) => void
   onPick: (emoji: string) => void
 }) {
+  const [mounted, setMounted] = React.useState(false)
+
+  if (!mounted && !open) {
+    return (
+      <Button
+        variant="ghost"
+        size="icon-xs"
+        aria-label="Add reaction"
+        onClick={() => {
+          setMounted(true)
+          onOpenChange(true)
+        }}
+      >
+        <SmilePlusIcon className="size-3.5" />
+      </Button>
+    )
+  }
+
   return (
     <Popover open={open} onOpenChange={onOpenChange}>
       <PopoverTrigger
@@ -100,6 +118,24 @@ function MessageActionsDropdown({
   onEdit: () => void
   onDelete: () => void
 }) {
+  const [mounted, setMounted] = React.useState(false)
+
+  if (!mounted && !open) {
+    return (
+      <Button
+        variant="ghost"
+        size="icon-xs"
+        aria-label="Message actions"
+        onClick={() => {
+          setMounted(true)
+          onOpenChange(true)
+        }}
+      >
+        <MoreHorizontalIcon className="size-3.5" />
+      </Button>
+    )
+  }
+
   return (
     <DropdownMenu open={open} onOpenChange={onOpenChange}>
       <DropdownMenuTrigger

@@ -27,6 +27,7 @@ import type { ResolvedChatConversation } from "@/lib/chat/chat-types"
 export interface ChatConversationListProps {
   conversations: ResolvedChatConversation[]
   activeConversationId?: string
+  loadingConversationId?: string
   typingChannelIds?: ReadonlySet<string>
   isError?: boolean
   onRetry?: () => void
@@ -145,6 +146,7 @@ function ConversationListBody({
           key={conv.id}
           conversation={conv}
           isActive={conv.id === props.activeConversationId}
+          isLoading={conv.id === props.loadingConversationId}
           isTyping={Boolean(props.typingChannelIds?.has(conv.id))}
           onSelect={props.onSelectConversation}
         />

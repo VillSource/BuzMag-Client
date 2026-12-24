@@ -2,6 +2,7 @@ import * as React from "react"
 import { useNavigate, useRouter } from "@tanstack/react-router"
 import { useMarkChatChannelReadMutation } from "@/hooks/use-chat-mutations"
 import { useActiveChannelActions } from "@/hooks/use-chat-workspace-actions"
+import { usePendingConversationSwitch } from "@/hooks/use-chat-workspace-switch"
 import {
   useChannelDetailQuery,
   useChannelMessagesThread,
@@ -164,10 +165,17 @@ export function useChatWorkspace(options: {
   const navigate = useNavigate()
   const router = useRouter()
   const dialogs = useChatDialogsState()
-  const resolved = useResolvedChatConversations(conversationId)
+  const {
+    effectiveConversationId,
+    isSwitchingConversation,
+    startSwitch,
+    clearSwitch,
+  } = usePendingConversationSwitch(conversationId)
+  const resolved = useResolvedChatConversations(effectiveConversationId)
   const [urlJumpNonce, setUrlJumpNonce] = React.useState(0)
 
-  const activeChannelId = resolved.activeConversation?.id
+  const activeChannelId =
+    resolved.activeConversation?.id ?? effectiveConversationId
   useChannelRealtimeRoom(activeChannelId)
 
   const thread = useChannelMessagesThread(activeChannelId, highlightedMessageId)
@@ -200,6 +208,7 @@ export function useChatWorkspace(options: {
 
   const selectConversation = React.useCallback(
     (nextId: string, targetMessageId?: string) => {
+      startSwitch(nextId)
       if (targetMessageId) {
         setUrlJumpNonce((n) => n + 1)
         router.history.push(`/chat/${nextId}?messageId=${targetMessageId}`)
@@ -210,8 +219,13 @@ export function useChatWorkspace(options: {
         params: { conversationId: nextId },
       })
     },
-    [navigate, router]
+    [navigate, router, startSwitch]
   )
+
+  const handleBackToList = React.useCallback(() => {
+    clearSwitch()
+    void navigate({ to: "/chat" })
+  }, [clearSwitch, navigate])
 
   const clearUrlMessageId = React.useCallback(() => {
     if (!activeChannelId || !highlightedMessageId) {
@@ -222,6 +236,8 @@ export function useChatWorkspace(options: {
 
   return {
     ...resolved,
+    effectiveConversationId,
+    isSwitchingConversation,
     highlightedMessageId,
     urlJumpNonce,
     clearUrlMessageId,
@@ -231,7 +247,7 @@ export function useChatWorkspace(options: {
     typingLabel,
     dialogs,
     selectConversation,
-    handleBackToList: () => void navigate({ to: "/chat" }),
+    handleBackToList,
     ...actions,
   }
 }

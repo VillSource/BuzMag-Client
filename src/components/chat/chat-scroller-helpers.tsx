@@ -21,14 +21,20 @@ import {
 import { Skeleton } from "@/components/ui/skeleton"
 import { Spinner } from "@/components/ui/spinner"
 
-export function ChatMessagesSkeleton() {
+export function ChatMessagesSkeleton({ label = "Loading messages..." }: { label?: string }) {
   return (
     <div
       role="status"
       aria-live="polite"
-      aria-label="Loading messages"
-      className="flex h-full flex-col justify-end gap-4 overflow-hidden p-4"
+      aria-label={label}
+      className="relative flex h-full flex-col justify-end gap-4 overflow-hidden p-4 animate-in fade-in-0 duration-150"
     >
+      <div className="pointer-events-none absolute inset-x-0 top-3 z-10 flex justify-center">
+        <div className="inline-flex items-center gap-2 rounded-full border border-border bg-background/95 px-3 py-1.5 text-xs font-medium text-muted-foreground shadow-sm backdrop-blur-xs">
+          <Spinner className="size-3.5 text-primary" />
+          <span>{label}</span>
+        </div>
+      </div>
       <div className="flex items-start gap-3">
         <Skeleton className="size-8 shrink-0 rounded-full" />
         <div className="flex flex-col gap-1.5">
@@ -154,6 +160,24 @@ export function JumpingToMessageBanner({ visible }: { visible: boolean }) {
       <div className="inline-flex items-center gap-2 rounded-full border border-border bg-background/95 px-3 py-1.5 text-xs font-medium text-foreground shadow-sm backdrop-blur-xs">
         <Spinner className="size-3.5 text-primary" />
         <span>Loading message...</span>
+      </div>
+    </div>
+  )
+}
+
+export function ChatMessagesSyncingBanner({ visible }: { visible: boolean }) {
+  if (!visible) {
+    return null
+  }
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      className="pointer-events-none absolute inset-x-0 top-3 z-20 flex justify-center animate-in fade-in-0 duration-150"
+    >
+      <div className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background/95 px-2.5 py-1 text-[11px] font-medium text-muted-foreground shadow-sm backdrop-blur-xs">
+        <Spinner className="size-3 text-primary" />
+        <span>Syncing messages...</span>
       </div>
     </div>
   )

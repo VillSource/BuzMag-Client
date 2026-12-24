@@ -1,3 +1,4 @@
+import * as React from "react"
 import type { SendMessageAttachmentInput } from "@/api/generated/types/SendMessageAttachmentInput"
 import {
   useDeleteChatMessageMutation,
@@ -18,13 +19,8 @@ export function useActiveChannelActions(activeChannelId: string | undefined) {
   const { toggleReaction } = useToggleReactionMutation(activeChannelId)
   const isPinPending = pinMut.isPending || unpinMut.isPending
 
-  return {
-    isSending: sendMutation.isPending,
-    isEditingMessage: editMutation.isPending,
-    isDeletingMessage: deleteMutation.isPending,
-    isRestoring: restoreMutation.isPending,
-    isPinning: isPinPending,
-    sendChannelMessage: async (payload: {
+  const sendChannelMessage = React.useCallback(
+    async (payload: {
       body: string | null
       parentMessageId: string | null
       attachments: SendMessageAttachmentInput[] | null
@@ -46,8 +42,11 @@ export function useActiveChannelActions(activeChannelId: string | undefined) {
         return false
       }
     },
-    toggleReaction,
-    editMessage: async (id: string, body: string): Promise<boolean> => {
+    [activeChannelId, sendMutation]
+  )
+
+  const editMessage = React.useCallback(
+    async (id: string, body: string): Promise<boolean> => {
       if (editMutation.isPending) {
         return false
       }
@@ -58,7 +57,11 @@ export function useActiveChannelActions(activeChannelId: string | undefined) {
         return false
       }
     },
-    deleteMessage: async (id: string): Promise<boolean> => {
+    [editMutation]
+  )
+
+  const deleteMessage = React.useCallback(
+    async (id: string): Promise<boolean> => {
       if (deleteMutation.isPending) {
         return false
       }
@@ -69,7 +72,11 @@ export function useActiveChannelActions(activeChannelId: string | undefined) {
         return false
       }
     },
-    togglePin: (msg: NormalizedChatMessage) => {
+    [deleteMutation]
+  )
+
+  const togglePin = React.useCallback(
+    (msg: NormalizedChatMessage) => {
       if (isPinPending) {
         return
       }
@@ -79,10 +86,26 @@ export function useActiveChannelActions(activeChannelId: string | undefined) {
         pinMut.mutate({ path: { id: msg.id } })
       }
     },
-    restoreChannel: () => {
-      if (activeChannelId && !restoreMutation.isPending) {
-        restoreMutation.mutate({ path: { id: activeChannelId } })
-      }
-    },
+    [isPinPending, pinMut, unpinMut]
+  )
+
+  const restoreChannel = React.useCallback(() => {
+    if (activeChannelId && !restoreMutation.isPending) {
+      restoreMutation.mutate({ path: { id: activeChannelId } })
+    }
+  }, [activeChannelId, restoreMutation])
+
+  return {
+    isSending: sendMutation.isPending,
+    isEditingMessage: editMutation.isPending,
+    isDeletingMessage: deleteMutation.isPending,
+    isRestoring: restoreMutation.isPending,
+    isPinning: isPinPending,
+    sendChannelMessage,
+    toggleReaction,
+    editMessage,
+    deleteMessage,
+    togglePin,
+    restoreChannel,
   }
 }

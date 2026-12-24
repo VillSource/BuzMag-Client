@@ -93,7 +93,9 @@ export interface ChatThreadMessageItemProps {
   onPreviewAttachment: (attachment: NormalizedChatAttachment) => void
 }
 
-export function ChatThreadMessageItem(props: ChatThreadMessageItemProps) {
+export const ChatThreadMessageItem = React.memo(function ChatThreadMessageItem(
+  props: ChatThreadMessageItemProps
+) {
   const { message, author, currentUserId } = props
   const isEditing = Boolean(props.isExternallyEditing)
   const isMe = message.authorUserId === currentUserId
@@ -189,4 +191,4 @@ export function ChatThreadMessageItem(props: ChatThreadMessageItemProps) {
       </div>
     </MessageScrollerItem>
   )
-}
+})

@@ -31,6 +31,7 @@ export interface ChatThreadViewProps {
   isLoadingOlder: boolean
   olderLoadError?: boolean
   isLoadingMessages?: boolean
+  isFetchingMessages?: boolean
   isMessagesError?: boolean
   isSending?: boolean
   isEditingMessage?: boolean
@@ -123,6 +124,32 @@ function ThreadComposerSection({
   )
 }
 
+function ThreadHeaderSection({
+  props,
+}: {
+  props: ChatThreadViewProps
+}) {
+  const isLoading = Boolean(props.isLoadingMessages || props.isFetchingMessages)
+  const loadingLabel = props.isLoadingMessages
+    ? "Loading messages..."
+    : "Syncing messages..."
+  return (
+    <ChatThreadHeader
+      conversation={props.conversation}
+      typingLabel={props.typingLabel}
+      showBackButton={props.showBackButton ?? false}
+      isLoading={isLoading}
+      loadingLabel={loadingLabel}
+      isRestoring={props.isRestoring}
+      onBack={props.onBack}
+      onOpenPinned={props.onOpenPinned}
+      onOpenSearch={props.onOpenSearch}
+      onOpenDetails={props.onOpenDetails}
+      onRestoreChannel={props.onRestoreChannel}
+    />
+  )
+}
+
 export function ChatThreadView(props: ChatThreadViewProps) {
   const { conversation, currentUserId, messagesById, replyParentsById } = props
   const isMobile = useIsMobile()
@@ -154,17 +181,7 @@ export function ChatThreadView(props: ChatThreadViewProps) {
 
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col bg-background">
-      <ChatThreadHeader
-        conversation={conversation}
-        typingLabel={props.typingLabel}
-        showBackButton={props.showBackButton ?? false}
-        isRestoring={props.isRestoring}
-        onBack={props.onBack}
-        onOpenPinned={props.onOpenPinned}
-        onOpenSearch={props.onOpenSearch}
-        onOpenDetails={props.onOpenDetails}
-        onRestoreChannel={props.onRestoreChannel}
-      />
+      <ThreadHeaderSection props={props} />
       <div className="min-h-0 flex-1">
         <ChatMessagesViewport
           conversation={conversation}
@@ -180,6 +197,7 @@ export function ChatThreadView(props: ChatThreadViewProps) {
           isLoadingOlder={props.isLoadingOlder}
           olderLoadError={props.olderLoadError}
           isLoadingMessages={props.isLoadingMessages ?? false}
+          isFetchingMessages={props.isFetchingMessages}
           isError={props.isMessagesError}
           isPinning={props.isPinning}
           isEditingMessage={props.isEditingMessage}
@@ -191,10 +209,10 @@ export function ChatThreadView(props: ChatThreadViewProps) {
           onReplyMessage={ui.handleStartReply}
           onJumpToMessage={jump.jumpToMessage}
           onOpenMobileMenu={ui.setMobileMenuMessage}
-          onStartEdit={(msg) => ui.setEditingMessageId(msg.id)}
-          onCancelExternalEdit={() => ui.setEditingMessageId(null)}
+          onStartEdit={ui.handleStartEdit}
+          onCancelExternalEdit={ui.handleCancelEdit}
           onEditMessage={props.onEditMessage}
-          onDeleteMessage={(id) => ui.setPendingDeleteId(id)}
+          onDeleteMessage={ui.setPendingDeleteId}
           onTogglePin={props.onTogglePin}
           onPreviewAttachment={ui.setPreviewAttachment}
         />

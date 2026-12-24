@@ -33,29 +33,23 @@ import type {
 
 export const CHAT_MESSAGES_PAGE_SIZE = 40
 
+const EMPTY_MESSAGES: NormalizedChatMessage[] = []
+
 function buildRepliesQueryConfig(id: string) {
   return Object.assign(
     listMessageRepliesQueryOptions({ path: { id }, query: { pageSize: 50 } }),
-    { staleTime: 30_000 }
+    { staleTime: 30_000, select: parseMessagesList }
   )
 }
 
-function useInlineRepliesForParents(
-  parentIds: string[]
-): NormalizedChatMessage[] {
-  const replyQueries = useQueries({
-    queries: parentIds.map(buildRepliesQueryConfig),
-  })
+function combineReplyQueries(results: Array<{ data: unknown }>): NormalizedChatMessage[] {
+  const collected = results.flatMap((q) => (q.data ? (q.data as NormalizedChatMessage[]) : EMPTY_MESSAGES))
+  return collected.length > 0 ? collected : EMPTY_MESSAGES
+}
 
-  return React.useMemo(() => {
-    const collected: NormalizedChatMessage[] = []
-    for (const q of replyQueries) {
-      if (q.data !== undefined) {
-        collected.push(...parseMessagesList(q.data))
-      }
-    }
-    return collected
-  }, [replyQueries])
+function useInlineRepliesForParents(parentIds: string[]): NormalizedChatMessage[] {
+  const queries = React.useMemo(() => parentIds.map(buildRepliesQueryConfig), [parentIds])
+  return useQueries({ queries, combine: combineReplyQueries })
 }
 
 function useThreadRepliesAndParents(options: {
@@ -215,6 +209,7 @@ export function useChannelMessagesThread(
     {
       query: {
         enabled: Boolean(channelId),
+        staleTime: 30_000,
         select: (raw) => parseMessagesPage(raw, CHAT_MESSAGES_PAGE_SIZE),
       },
     }
@@ -237,26 +232,25 @@ export function useChannelMessagesThread(
     () => mergeDeduplicatedMessages([olderMessages, latestItems]),
     [latestItems, olderMessages]
   )
-  const { messages, messagesById, replyParentsById } =
-    useThreadRepliesAndParents({
-      channelId,
-      baseMessages,
-      discovery,
-      targetMessageId,
-    })
-  const { isLoadingOlder, olderLoadError, loadOlderMessages } =
-    useLoadOlderMessagesAction({
-      channelId,
-      oldestTopLevelId: findOldestTopLevelId(baseMessages),
-      discovery,
-      setOlderState,
-    })
+  const { messages, messagesById, replyParentsById } = useThreadRepliesAndParents({
+    channelId,
+    baseMessages,
+    discovery,
+    targetMessageId,
+  })
+  const { isLoadingOlder, olderLoadError, loadOlderMessages } = useLoadOlderMessagesAction({
+    channelId,
+    oldestTopLevelId: findOldestTopLevelId(baseMessages),
+    discovery,
+    setOlderState,
+  })
 
   return {
     messages,
     messagesById,
     replyParentsById,
     isLoading: latestQuery.isLoading,
+    isFetching: latestQuery.isFetching,
     isError: latestQuery.isError,
     refetch: latestQuery.refetch,
     hasMore: hasOlderOverride ?? latestHasMore,

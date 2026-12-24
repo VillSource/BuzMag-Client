@@ -129,12 +129,43 @@ export interface ChatThreadHeaderProps {
   conversation: ResolvedChatConversation
   typingLabel: string | null
   showBackButton: boolean
+  isLoading?: boolean
+  loadingLabel?: string
   isRestoring?: boolean
   onBack?: () => void
   onOpenPinned: () => void
   onOpenSearch: () => void
   onOpenDetails: () => void
   onRestoreChannel?: () => void
+}
+
+function HeaderSubtitle({
+  typingLabel,
+  isLoading,
+  loadingLabel,
+  subtitle,
+}: {
+  typingLabel: string | null
+  isLoading?: boolean
+  loadingLabel?: string
+  subtitle: string
+}) {
+  if (typingLabel) {
+    return (
+      <span className="truncate text-xs font-medium text-primary">
+        {typingLabel}
+      </span>
+    )
+  }
+  if (isLoading) {
+    return (
+      <span className="inline-flex items-center gap-1.5 truncate text-xs text-muted-foreground">
+        <Spinner className="size-3 shrink-0 text-primary" />
+        <span className="truncate">{loadingLabel ?? "Syncing messages..."}</span>
+      </span>
+    )
+  }
+  return <span className="truncate text-xs text-muted-foreground">{subtitle}</span>
 }
 
 export function ChatThreadHeader(props: ChatThreadHeaderProps) {
@@ -167,15 +198,12 @@ export function ChatThreadHeader(props: ChatThreadHeaderProps) {
               </Badge>
             )}
           </div>
-          <span
-            className={
-              typingLabel
-                ? "truncate text-xs font-medium text-primary"
-                : "truncate text-xs text-muted-foreground"
-            }
-          >
-            {typingLabel ?? conversation.subtitle}
-          </span>
+          <HeaderSubtitle
+            typingLabel={typingLabel}
+            isLoading={props.isLoading}
+            loadingLabel={props.loadingLabel}
+            subtitle={conversation.subtitle}
+          />
         </div>
       </div>
 

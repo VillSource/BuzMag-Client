@@ -1,4 +1,6 @@
 import { AlertCircleIcon, ArrowLeftIcon, MessageSquareIcon, RefreshCwIcon } from "lucide-react"
+import { ChatMessagesSkeleton } from "@/components/chat/chat-scroller-helpers"
+import { ChatThreadHeader } from "@/components/chat/chat-thread-header"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import {
@@ -9,6 +11,7 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty"
 import { Skeleton } from "@/components/ui/skeleton"
+import type { ResolvedChatConversation } from "@/lib/chat/chat-types"
 
 const CONVERSATION_ROW_KEYS = [
   "conv-1",
@@ -154,16 +157,40 @@ export function ChatEmptyThreadState() {
   )
 }
 
-export function ChatThreadLoadingState() {
+export function ChatThreadLoadingState({
+  conversation,
+  showBackButton = false,
+  onBack,
+}: {
+  conversation?: ResolvedChatConversation
+  showBackButton?: boolean
+  onBack?: () => void
+} = {}) {
   return (
     <div
       role="status"
       aria-live="polite"
       aria-label="Loading conversation"
-      className="flex h-full min-h-0 flex-1 flex-col"
+      className="flex h-full min-h-0 flex-1 flex-col bg-background animate-in fade-in-0 duration-150"
     >
-      <ChatThreadHeaderSkeleton showMobileBack />
-      <ChatThreadBodySkeleton />
+      {conversation ? (
+        <ChatThreadHeader
+          conversation={conversation}
+          typingLabel={null}
+          showBackButton={showBackButton}
+          isLoading
+          loadingLabel="Loading messages..."
+          onBack={onBack}
+          onOpenPinned={() => undefined}
+          onOpenSearch={() => undefined}
+          onOpenDetails={() => undefined}
+        />
+      ) : (
+        <ChatThreadHeaderSkeleton showMobileBack={showBackButton} />
+      )}
+      <div className="min-h-0 flex-1">
+        <ChatMessagesSkeleton />
+      </div>
       <ChatComposerSkeleton />
     </div>
   )

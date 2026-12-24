@@ -91,7 +91,7 @@ function FileAttachmentChip({
   )
 }
 
-export function ChatMessageAttachments({
+function ChatMessageAttachmentsBody({
   attachments,
   onPreviewAttachment,
 }: {
@@ -101,27 +101,32 @@ export function ChatMessageAttachments({
   const downloadMutation = useDownloadChatAttachmentMutation()
   const [downloadingId, setDownloadingId] = React.useState<string | null>(null)
 
-  if (attachments.length === 0) {
-    return null
-  }
-
-  const images = attachments.filter((att) =>
-    isImageFile(att.originalFileName, att.contentType)
-  )
-  const files = attachments.filter(
-    (att) => !isImageFile(att.originalFileName, att.contentType)
-  )
-
-  const handleDownload = (item: NormalizedChatAttachment) => {
-    if (downloadingId === item.id) {
-      return
+  const { images, files } = React.useMemo(() => {
+    const nextImages: NormalizedChatAttachment[] = []
+    const nextFiles: NormalizedChatAttachment[] = []
+    for (const att of attachments) {
+      if (isImageFile(att.originalFileName, att.contentType)) {
+        nextImages.push(att)
+      } else {
+        nextFiles.push(att)
+      }
     }
-    setDownloadingId(item.id)
-    downloadMutation.mutate(item, {
-      onSettled: () =>
-        setDownloadingId((cur) => (cur === item.id ? null : cur)),
-    })
-  }
+    return { images: nextImages, files: nextFiles }
+  }, [attachments])
+
+  const handleDownload = React.useCallback(
+    (item: NormalizedChatAttachment) => {
+      if (downloadingId === item.id) {
+        return
+      }
+      setDownloadingId(item.id)
+      downloadMutation.mutate(item, {
+        onSettled: () =>
+          setDownloadingId((cur) => (cur === item.id ? null : cur)),
+      })
+    },
+    [downloadMutation, downloadingId]
+  )
 
   return (
     <div className="flex max-w-full min-w-0 flex-col gap-1.5">
@@ -145,5 +150,23 @@ export function ChatMessageAttachments({
         </AttachmentGroup>
       )}
     </div>
+  )
+}
+
+export function ChatMessageAttachments({
+  attachments,
+  onPreviewAttachment,
+}: {
+  attachments: NormalizedChatAttachment[]
+  onPreviewAttachment: (attachment: NormalizedChatAttachment) => void
+}) {
+  if (attachments.length === 0) {
+    return null
+  }
+  return (
+    <ChatMessageAttachmentsBody
+      attachments={attachments}
+      onPreviewAttachment={onPreviewAttachment}
+    />
   )
 }

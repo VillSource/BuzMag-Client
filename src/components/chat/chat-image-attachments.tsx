@@ -195,6 +195,8 @@ function ImageAttachmentTile({
                 key={`${displayUrl}-${retryKey}`}
                 src={displayUrl}
                 alt={attachment.originalFileName}
+                loading="lazy"
+                decoding="async"
                 onLoad={handleLoad}
                 onError={() => setFailed(true)}
                 className={`block size-full object-cover transition-opacity duration-200 ${

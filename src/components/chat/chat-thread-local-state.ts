@@ -44,6 +44,12 @@ export function useThreadLocalUiState(
     [channelId, previewAttachment]
   )
 
+  const handleStartEdit = React.useCallback(
+    (msg: NormalizedChatMessage) => setEditingMessageId(msg.id),
+    []
+  )
+  const handleCancelEdit = React.useCallback(() => setEditingMessageId(null), [])
+
   return {
     previewAttachment,
     previewFile,
@@ -58,6 +64,8 @@ export function useThreadLocalUiState(
       : null,
     editingMessageId,
     setEditingMessageId,
+    handleStartEdit,
+    handleCancelEdit,
     pendingDeleteId,
     setPendingDeleteId,
     handleStartReply,

@@ -33,7 +33,13 @@ export function useMyChannelsQuery(enabled = true) {
 export function useChannelDetailQuery(channelId: string | undefined) {
   return useGetChannelById<NormalizedChatChannel | null>(
     { path: { id: channelId ?? "" } },
-    { query: { enabled: Boolean(channelId), select: normalizeChatChannel } }
+    {
+      query: {
+        enabled: Boolean(channelId),
+        staleTime: 30_000,
+        select: normalizeChatChannel,
+      },
+    }
   )
 }
 

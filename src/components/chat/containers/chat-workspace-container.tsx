@@ -114,8 +114,8 @@ function ActiveChatThreadPane({
   )
 
   if (!ws.activeConversation) {
-    if (conversationId && ws.isLoadingDetail) {
-      return <ChatThreadLoadingState />
+    if (ws.effectiveConversationId && ws.isLoadingDetail) {
+      return <ChatThreadLoadingState showBackButton={showBackButton} onBack={ws.handleBackToList} />
     }
     if (conversationId) {
       return (
@@ -143,6 +143,7 @@ function ActiveChatThreadPane({
       isLoadingOlder={ws.thread.isLoadingOlder}
       olderLoadError={ws.thread.olderLoadError}
       isLoadingMessages={ws.thread.isLoading}
+      isFetchingMessages={ws.thread.isFetching}
       isMessagesError={ws.thread.isError}
       isSending={ws.isSending}
       isEditingMessage={ws.isEditingMessage}
@@ -175,15 +176,29 @@ export interface ChatWorkspaceContainerProps {
   highlightedMessageId?: string
 }
 
+function resolveMobileThreadVisibility(
+  ws: ChatWorkspaceState,
+  conversationId?: string
+): boolean {
+  if (ws.isSwitchingConversation || ws.activeConversation) {
+    return true
+  }
+  return Boolean(conversationId && (ws.isLoadingDetail || ws.isDetailError))
+}
+
+function resolveLoadingConversationId(ws: ChatWorkspaceState): string | undefined {
+  return ws.thread.isLoading || (ws.isSwitchingConversation && ws.isLoadingDetail)
+    ? ws.effectiveConversationId
+    : undefined
+}
+
 export function ChatWorkspaceContainer({
   conversationId,
   highlightedMessageId,
 }: ChatWorkspaceContainerProps) {
   const isMobile = useIsMobile()
   const ws = useChatWorkspace({ conversationId, highlightedMessageId })
-  const showMobileThread = Boolean(
-    ws.activeConversation || (conversationId && (ws.isLoadingDetail || ws.isDetailError))
-  )
+  const showMobileThread = resolveMobileThreadVisibility(ws, conversationId)
   useImmersiveMobileShell(isMobile && showMobileThread)
 
   if (ws.isLoadingChannels) {
@@ -193,11 +208,12 @@ export function ChatWorkspaceContainer({
   const sidebar = (
     <ChatConversationList
       conversations={ws.conversations}
-      activeConversationId={conversationId}
+      activeConversationId={ws.effectiveConversationId}
+      loadingConversationId={resolveLoadingConversationId(ws)}
       typingChannelIds={ws.typingChannelIds}
       isError={ws.isChannelsError}
       onRetry={() => void ws.refetchChannels()}
-      onSelectConversation={(id) => ws.selectConversation(id)}
+      onSelectConversation={ws.selectConversation}
       onOpenCreateChannel={() => ws.dialogs.setCreateOpen(true)}
       onOpenNewDm={() => ws.dialogs.setDmOpen(true)}
       onOpenDiscover={() => ws.dialogs.setDiscoverOpen(true)}
@@ -213,32 +229,20 @@ export function ChatWorkspaceContainer({
             {sidebar}
           </div>
           {showMobileThread && (
-            <ActiveChatThreadPane
-              ws={ws}
-              conversationId={conversationId}
-              showBackButton
-            />
+            <ActiveChatThreadPane ws={ws} conversationId={conversationId} showBackButton />
           )}
         </>
       ) : (
-        <ResizablePanelGroup
-          orientation="horizontal"
-          className="min-h-0 flex-1"
-        >
+        <ResizablePanelGroup orientation="horizontal" className="min-h-0 flex-1">
           <ResizablePanel defaultSize={310} minSize={250} maxSize={430}>
             {sidebar}
           </ResizablePanel>
           <ResizableHandle withHandle />
           <ResizablePanel>
-            <ActiveChatThreadPane
-              ws={ws}
-              conversationId={conversationId}
-              showBackButton={false}
-            />
+            <ActiveChatThreadPane ws={ws} conversationId={conversationId} showBackButton={false} />
           </ResizablePanel>
         </ResizablePanelGroup>
       )}
-
       <ChatWorkspaceOverlays ws={ws} />
     </>
   )
