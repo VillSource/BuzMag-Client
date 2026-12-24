@@ -1,0 +1,171 @@
+import * as React from "react"
+import { EyeIcon } from "lucide-react"
+import type { NumberSequencePreviewDto } from "@/api/generated/types/NumberSequencePreviewDto"
+import type { NumberSequenceRuleDto } from "@/api/generated/types/NumberSequenceRuleDto"
+import {
+  SeedCounterModal,
+  SequenceCountersSection,
+} from "@/components/admin-console/master-data/sequences/sequence-counter-section"
+import {
+  MasterDataDetailGrid,
+  MasterDataStatusBadges,
+} from "@/components/admin-console/master-data/shared/master-data-detail-grid"
+import { MasterDataDetailActions } from "@/components/admin-console/master-data/shared/master-data-list-viewport"
+import { AdminResponsivePanel } from "@/components/admin-console/shared/admin-responsive-panel"
+import { Button } from "@/components/ui/button"
+import { Separator } from "@/components/ui/separator"
+import { Spinner } from "@/components/ui/spinner"
+import { useNumberSequenceMutations } from "@/hooks/use-master-data-sequences"
+
+function SequencePreviewSection({
+  rule,
+  previewResult,
+  isPending,
+  onPreview,
+}: {
+  rule: NumberSequenceRuleDto
+  previewResult: NumberSequencePreviewDto | null
+  isPending: boolean
+  onPreview: () => void
+}) {
+  return (
+    <div className="space-y-2">
+      <div className="flex items-center justify-between gap-2">
+        <div>
+          <h3 className="text-sm font-semibold">Dry-Run Preview</h3>
+          <p className="text-xs text-muted-foreground">
+            Simulates the formatted number for {rule.code} without mutating
+            counters. Document numbers are generated only by system/jobs.
+          </p>
+        </div>
+        <Button size="sm" variant="outline" disabled={isPending} onClick={onPreview}>
+          {isPending ? <Spinner className="size-3.5" /> : <EyeIcon />}
+          Preview
+        </Button>
+      </div>
+      {previewResult && (
+        <div className="rounded-md border bg-muted/40 p-3 text-sm">
+          <div className="font-mono text-base font-semibold">
+            {previewResult.formattedSample}
+          </div>
+          <div className="mt-1 text-xs text-muted-foreground">
+            Scope: <span className="font-mono">{previewResult.scopeBucketKey}</span> ·
+            Period: <span className="font-mono">{previewResult.periodBucketKey}</span> ·
+            Date: {previewResult.localReferenceDate}
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
+function SequenceRuleDetailBody({
+  rule,
+  onEdit,
+  onDelete,
+  onToggleActive,
+}: {
+  rule: NumberSequenceRuleDto
+  onEdit: (rule: NumberSequenceRuleDto) => void
+  onDelete: (rule: NumberSequenceRuleDto) => void
+  onToggleActive: (rule: NumberSequenceRuleDto) => void
+}) {
+  const { preview } = useNumberSequenceMutations()
+  const [previewResult, setPreviewResult] =
+    React.useState<NumberSequencePreviewDto | null>(null)
+  const [seedOpen, setSeedOpen] = React.useState(false)
+
+  return (
+    <>
+      <div className="flex flex-col gap-4 overflow-y-auto p-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <MasterDataStatusBadges
+            isActive={rule.isActive}
+            isDefault={rule.isDefaultForDocumentType}
+            isSystemSeeded={rule.isSystemSeeded}
+          />
+          <MasterDataDetailActions
+            isActive={rule.isActive}
+            onEdit={() => onEdit(rule)}
+            onToggleActive={() => onToggleActive(rule)}
+            onDelete={() => onDelete(rule)}
+          />
+        </div>
+        <MasterDataDetailGrid
+          fields={[
+            { label: "Rule Code", value: rule.code, mono: true },
+            { label: "Document Type", value: rule.documentTypeCode, mono: true },
+            { label: "Format Template", value: rule.formatTemplate, mono: true, fullWidth: true },
+            { label: "Reset Policy", value: rule.resetPolicy },
+            { label: "Overflow Policy", value: rule.overflowPolicy },
+            { label: "Prefix", value: rule.prefix, mono: true },
+            { label: "Suffix", value: rule.suffix, mono: true },
+            { label: "Start / Padding", value: `${rule.startNumber} / ${rule.paddingLength} (${rule.paddingChar})` },
+            { label: "Time Zone", value: rule.timeZoneId },
+          ]}
+        />
+        <Separator />
+        <SequencePreviewSection
+          rule={rule}
+          previewResult={previewResult}
+          isPending={preview.isPending}
+          onPreview={() =>
+            preview.mutate(
+              { body: { documentTypeCode: rule.documentTypeCode, sequenceRuleCode: rule.code } },
+              { onSuccess: (data) => setPreviewResult(data) }
+            )
+          }
+        />
+        <Separator />
+        <SequenceCountersSection ruleCode={rule.code} onOpenSeed={() => setSeedOpen(true)} />
+      </div>
+      {seedOpen && (
+        <SeedCounterModal
+          open={seedOpen}
+          ruleCode={rule.code}
+          defaultScope={previewResult?.scopeBucketKey ?? "GLOBAL"}
+          defaultPeriod={previewResult?.periodBucketKey ?? ""}
+          onOpenChange={setSeedOpen}
+        />
+      )}
+    </>
+  )
+}
+
+export function SequenceRuleDetailPanel({
+  rule,
+  onClose,
+  onEdit,
+  onDelete,
+  onToggleActive,
+}: {
+  rule: NumberSequenceRuleDto | null
+  onClose: () => void
+  onEdit: (rule: NumberSequenceRuleDto) => void
+  onDelete: (rule: NumberSequenceRuleDto) => void
+  onToggleActive: (rule: NumberSequenceRuleDto) => void
+}) {
+  return (
+    <AdminResponsivePanel
+      open={Boolean(rule)}
+      onOpenChange={(open) => {
+        if (!open) {
+          onClose()
+        }
+      }}
+      title={rule ? `${rule.code} — ${rule.name}` : ""}
+      description={rule?.internationalName}
+      desktopMaxWidthClass="sm:max-w-xl"
+    >
+      {rule && (
+        <SequenceRuleDetailBody
+          key={rule.code}
+          rule={rule}
+          onEdit={onEdit}
+          onDelete={onDelete}
+          onToggleActive={onToggleActive}
+        />
+      )}
+    </AdminResponsivePanel>
+  )
+}

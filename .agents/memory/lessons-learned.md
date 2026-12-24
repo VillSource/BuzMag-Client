@@ -46,3 +46,9 @@
 - **Symptom**: Binding an activity input to a variable via `{ typeName, memoryReference: { id } }` (without `expression`) disappears after saving and reloading the workflow from Elsa 3 backend.
 - **Root Cause**: Elsa 3's `InputJsonConverter<T>.Read` requires `expression.type` (returning `null` when missing). For `Variable` expressions, `DefaultExpressionDescriptorProvider.CreateVariableDescriptor` deserializes `expression.value` as a JSON-stringified `Variable` object (`{ id, name, typeName }`), whereas Elsa's `InputJsonConverter.Write` re-emits `expression.value` as a JSON object on reload. Only `Output<T>` uses bare `memoryReference: { id }`.
 - **Prevention**: Always serialize wrapped `Input<T>` as `{ typeName, expression: { type, value } }` in `src/lib/workflows/elsa-expression-codec.ts` (for `Variable`, `value` is `JSON.stringify({ id, name, typeName })`; for unwrapped `variable-picker` inputs like `SetVariable.Variable`, store `{ id, name, typeName }` directly), and accept both stringified JSON and object shapes when decoding `expression.value`.
+
+
+## LL-009: Base UI `render={...}` Triggers Require Forwarding All Rest Props & `ref`
+- **Symptom**: Clicking a custom component passed to Base UI `PopoverTrigger render={<MyTrigger />}` (or `MenuTrigger`/`DialogTrigger`) does nothing and the popup never opens.
+- **Root Cause**: `@base-ui/react` injects `ref`, `onClick`, `onPointerDown`, `aria-controls`, and data attributes into the element passed to `render={...}`. If the custom component does not spread `...rest` (including `ref`) onto its underlying DOM/Button element — or overwrites `onClick={undefined}` — Base UI's trigger handlers are dropped.
+- **Prevention**: Always extend the underlying element's props (e.g. `React.ComponentProps<typeof Button>`), spread `{...buttonProps}` onto the rendered element, and never pass `onClick={undefined}` when rendered via `PopoverTrigger`.

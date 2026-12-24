@@ -1,6 +1,6 @@
 import { LogOutIcon } from "lucide-react"
 import type { UserSessionDto } from "@/api/generated/types/UserSessionDto"
-import { SessionDeviceIcon } from "@/components/identity/session-device-icon"
+import { SessionDeviceIcon } from "@/components/admin-console/identity/session-device-icon"
 import { ProfileSettingsSectionHeader } from "@/components/profile/profile-section-header"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"

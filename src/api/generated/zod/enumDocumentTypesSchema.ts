@@ -4,18 +4,15 @@
 */
 
 import * as z from 'zod'
-import { httpValidationProblemDetailsSchema } from './httpValidationProblemDetailsSchema'
 import { problemDetailsSchema } from './problemDetailsSchema'
 import { unifiedOptionItemDtoSchema } from './unifiedOptionItemDtoSchema'
 
 /**
- * Optional keyword to filter enum options by label or value.
+ * Optional case-insensitive keyword filter.
  */
-export const enumDocumentTypesQueryKeywordSchema = z.string().optional().describe('Optional keyword to filter enum options by label or value.')
+export const enumDocumentTypesQueryKeywordSchema = z.string().optional().describe('Optional case-insensitive keyword filter.')
 
 export const enumDocumentTypesStatus200Schema = z.array(unifiedOptionItemDtoSchema)
-
-export const enumDocumentTypesStatus400Schema = httpValidationProblemDetailsSchema
 
 export const enumDocumentTypesStatus401Schema = problemDetailsSchema
 
@@ -23,8 +20,8 @@ export const enumDocumentTypesStatus403Schema = problemDetailsSchema
 
 export const enumDocumentTypesResponseSchema = enumDocumentTypesStatus200Schema
 
-export const enumDocumentTypesErrorSchema = z.union([enumDocumentTypesStatus400Schema, enumDocumentTypesStatus401Schema, enumDocumentTypesStatus403Schema])
+export const enumDocumentTypesErrorSchema = z.union([enumDocumentTypesStatus401Schema, enumDocumentTypesStatus403Schema])
 
 export const enumDocumentTypesQuerySchema = z.object({
-  Keyword: enumDocumentTypesQueryKeywordSchema,
+  keyword: enumDocumentTypesQueryKeywordSchema,
 })

@@ -1,6 +1,6 @@
 import type { CostCenterFunctionTypeResponse } from "@/api/generated/types/CostCenterFunctionTypeResponse"
 import type { DelegationTypeResponse } from "@/api/generated/types/DelegationTypeResponse"
-import type { DocumentTypeResponse } from "@/api/generated/types/DocumentTypeResponse"
+import type { DocumentTypeDto } from "@/api/generated/types/DocumentTypeDto"
 import type { JobLevelCategoryResponse } from "@/api/generated/types/JobLevelCategoryResponse"
 import { Badge } from "@/components/ui/badge"
 import {
@@ -128,7 +128,7 @@ export function JobLevelCategoriesTable({
   )
 }
 
-export function DocumentTypesTable({ items }: { items: DocumentTypeResponse[] }) {
+export function DocumentTypesTable({ items }: { items: DocumentTypeDto[] }) {
   return (
     <>
       <div className="hidden md:block">
@@ -143,13 +143,13 @@ export function DocumentTypesTable({ items }: { items: DocumentTypeResponse[] })
           </TableHeader>
           <TableBody>
             {items.map((item) => (
-              <TableRow key={`${item.module}-${item.code}`}>
+              <TableRow key={`${item.moduleName}-${item.code}`}>
                 <TableCell className="pl-6 font-mono text-xs text-muted-foreground">
                   {item.code}
                 </TableCell>
                 <TableCell className="font-medium">{item.name}</TableCell>
                 <TableCell>
-                  <Badge variant="secondary">{item.module}</Badge>
+                  <Badge variant="secondary">{item.moduleName}</Badge>
                 </TableCell>
                 <TableCell className="pr-6 text-muted-foreground">
                   {item.description || "—"}
@@ -161,10 +161,10 @@ export function DocumentTypesTable({ items }: { items: DocumentTypeResponse[] })
       </div>
       <div className="divide-y md:hidden">
         {items.map((item) => (
-          <div key={`${item.module}-${item.code}`} className="flex flex-col gap-1 px-4 py-3">
+          <div key={`${item.moduleName}-${item.code}`} className="flex flex-col gap-1 px-4 py-3">
             <div className="flex items-center justify-between gap-2">
               <span className="truncate font-medium">{item.name}</span>
-              <Badge variant="secondary">{item.module}</Badge>
+              <Badge variant="secondary">{item.moduleName}</Badge>
             </div>
             <span className="font-mono text-xs text-muted-foreground">{item.code}</span>
             {item.description && (

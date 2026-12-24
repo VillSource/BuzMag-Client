@@ -1,3 +1,4 @@
+import { ADMIN_CONSOLE_MODULE } from "@/adapters/shell-admin-console-module"
 import type { ModuleConfig } from "@/adapters/types"
 
 export const MORE_MOCK_MODULES: ModuleConfig[] = [
@@ -50,52 +51,7 @@ export const MORE_MOCK_MODULES: ModuleConfig[] = [
       },
     ],
   },
-  {
-    id: "admin-console",
-    name: "Admin Console",
-    icon: "shield",
-    category: "more",
-    sections: [
-      {
-        id: "identity",
-        label: "Identity",
-        defaultOpen: true,
-        items: [
-          {
-            id: "users",
-            label: "Users",
-            icon: "users",
-            description: "Manage user accounts, status, and role assignments",
-          },
-          {
-            id: "roles",
-            label: "Roles",
-            icon: "lock",
-            description: "Manage roles and permission policies",
-          },
-          {
-            id: "groups",
-            label: "Groups",
-            icon: "layers",
-            description: "Manage groups, default memberships, and group roles",
-          },
-        ],
-      },
-      {
-        id: "controls",
-        label: "Controls",
-        defaultOpen: true,
-        items: [
-          {
-            id: "sessions",
-            label: "Active Sessions",
-            icon: "activity",
-            description: "Monitor active tenant sessions and revoke access",
-          },
-        ],
-      },
-    ],
-  },
+  ADMIN_CONSOLE_MODULE,
   {
     id: "dashboard",
     name: "Dashboard",

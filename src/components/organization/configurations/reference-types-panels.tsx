@@ -170,7 +170,9 @@ export function DocumentTypesPanel() {
   )
   const modules = React.useMemo(
     () =>
-      Array.from(new Set(allQuery.items.map((item) => item.module))).toSorted(),
+      Array.from(
+        new Set(allQuery.items.map((item) => item.moduleName))
+      ).toSorted(),
     [allQuery.items]
   )
 

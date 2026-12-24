@@ -19,9 +19,14 @@ import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as WorkflowsRouteRouteImport } from './routes/workflows/route'
 import { Route as ModuleIdIndexRouteImport } from './routes/$moduleId/index'
 import { Route as ModuleIdMenuIdRouteImport } from './routes/$moduleId/$menuId'
+import { Route as AdminConsoleCurrenciesRouteImport } from './routes/admin-console/currencies'
+import { Route as AdminConsoleFinanceRouteImport } from './routes/admin-console/finance'
+import { Route as AdminConsoleGeographyRouteImport } from './routes/admin-console/geography'
 import { Route as AdminConsoleGroupsRouteImport } from './routes/admin-console/groups'
 import { Route as AdminConsoleRolesRouteImport } from './routes/admin-console/roles'
+import { Route as AdminConsoleSequencesRouteImport } from './routes/admin-console/sequences'
 import { Route as AdminConsoleSessionsRouteImport } from './routes/admin-console/sessions'
+import { Route as AdminConsoleUomRouteImport } from './routes/admin-console/uom'
 import { Route as AdminConsoleUsersRouteImport } from './routes/admin-console/users'
 import { Route as ChatIndexRouteImport } from './routes/chat/index'
 import { Route as ChatConversationIdRouteImport } from './routes/chat/$conversationId'
@@ -110,6 +115,21 @@ const ModuleIdMenuIdRoute = ModuleIdMenuIdRouteImport.update({
   path: '/$moduleId/$menuId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminConsoleCurrenciesRoute = AdminConsoleCurrenciesRouteImport.update({
+  id: '/admin-console/currencies',
+  path: '/admin-console/currencies',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminConsoleFinanceRoute = AdminConsoleFinanceRouteImport.update({
+  id: '/admin-console/finance',
+  path: '/admin-console/finance',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminConsoleGeographyRoute = AdminConsoleGeographyRouteImport.update({
+  id: '/admin-console/geography',
+  path: '/admin-console/geography',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminConsoleGroupsRoute = AdminConsoleGroupsRouteImport.update({
   id: '/admin-console/groups',
   path: '/admin-console/groups',
@@ -120,9 +140,19 @@ const AdminConsoleRolesRoute = AdminConsoleRolesRouteImport.update({
   path: '/admin-console/roles',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminConsoleSequencesRoute = AdminConsoleSequencesRouteImport.update({
+  id: '/admin-console/sequences',
+  path: '/admin-console/sequences',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminConsoleSessionsRoute = AdminConsoleSessionsRouteImport.update({
   id: '/admin-console/sessions',
   path: '/admin-console/sessions',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminConsoleUomRoute = AdminConsoleUomRouteImport.update({
+  id: '/admin-console/uom',
+  path: '/admin-console/uom',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminConsoleUsersRoute = AdminConsoleUsersRouteImport.update({
@@ -339,9 +369,14 @@ export interface FileRoutesByFullPath {
   '/notifications': typeof NotificationsRoute
   '/profile': typeof ProfileRoute
   '/$moduleId/$menuId': typeof ModuleIdMenuIdRoute
+  '/admin-console/currencies': typeof AdminConsoleCurrenciesRoute
+  '/admin-console/finance': typeof AdminConsoleFinanceRoute
+  '/admin-console/geography': typeof AdminConsoleGeographyRoute
   '/admin-console/groups': typeof AdminConsoleGroupsRoute
   '/admin-console/roles': typeof AdminConsoleRolesRoute
+  '/admin-console/sequences': typeof AdminConsoleSequencesRoute
   '/admin-console/sessions': typeof AdminConsoleSessionsRoute
+  '/admin-console/uom': typeof AdminConsoleUomRoute
   '/admin-console/users': typeof AdminConsoleUsersRoute
   '/chat/$conversationId': typeof ChatConversationIdRoute
   '/files/$view': typeof FilesViewRoute
@@ -386,9 +421,14 @@ export interface FileRoutesByTo {
   '/notifications': typeof NotificationsRoute
   '/profile': typeof ProfileRoute
   '/$moduleId/$menuId': typeof ModuleIdMenuIdRoute
+  '/admin-console/currencies': typeof AdminConsoleCurrenciesRoute
+  '/admin-console/finance': typeof AdminConsoleFinanceRoute
+  '/admin-console/geography': typeof AdminConsoleGeographyRoute
   '/admin-console/groups': typeof AdminConsoleGroupsRoute
   '/admin-console/roles': typeof AdminConsoleRolesRoute
+  '/admin-console/sequences': typeof AdminConsoleSequencesRoute
   '/admin-console/sessions': typeof AdminConsoleSessionsRoute
+  '/admin-console/uom': typeof AdminConsoleUomRoute
   '/admin-console/users': typeof AdminConsoleUsersRoute
   '/chat/$conversationId': typeof ChatConversationIdRoute
   '/files/$view': typeof FilesViewRoute
@@ -439,9 +479,14 @@ export interface FileRoutesById {
   '/notifications': typeof NotificationsRoute
   '/profile': typeof ProfileRoute
   '/$moduleId/$menuId': typeof ModuleIdMenuIdRoute
+  '/admin-console/currencies': typeof AdminConsoleCurrenciesRoute
+  '/admin-console/finance': typeof AdminConsoleFinanceRoute
+  '/admin-console/geography': typeof AdminConsoleGeographyRoute
   '/admin-console/groups': typeof AdminConsoleGroupsRoute
   '/admin-console/roles': typeof AdminConsoleRolesRoute
+  '/admin-console/sequences': typeof AdminConsoleSequencesRoute
   '/admin-console/sessions': typeof AdminConsoleSessionsRoute
+  '/admin-console/uom': typeof AdminConsoleUomRoute
   '/admin-console/users': typeof AdminConsoleUsersRoute
   '/chat/$conversationId': typeof ChatConversationIdRoute
   '/files/$view': typeof FilesViewRoute
@@ -493,9 +538,14 @@ export interface FileRouteTypes {
     | '/notifications'
     | '/profile'
     | '/$moduleId/$menuId'
+    | '/admin-console/currencies'
+    | '/admin-console/finance'
+    | '/admin-console/geography'
     | '/admin-console/groups'
     | '/admin-console/roles'
+    | '/admin-console/sequences'
     | '/admin-console/sessions'
+    | '/admin-console/uom'
     | '/admin-console/users'
     | '/chat/$conversationId'
     | '/files/$view'
@@ -540,9 +590,14 @@ export interface FileRouteTypes {
     | '/notifications'
     | '/profile'
     | '/$moduleId/$menuId'
+    | '/admin-console/currencies'
+    | '/admin-console/finance'
+    | '/admin-console/geography'
     | '/admin-console/groups'
     | '/admin-console/roles'
+    | '/admin-console/sequences'
     | '/admin-console/sessions'
+    | '/admin-console/uom'
     | '/admin-console/users'
     | '/chat/$conversationId'
     | '/files/$view'
@@ -592,9 +647,14 @@ export interface FileRouteTypes {
     | '/notifications'
     | '/profile'
     | '/$moduleId/$menuId'
+    | '/admin-console/currencies'
+    | '/admin-console/finance'
+    | '/admin-console/geography'
     | '/admin-console/groups'
     | '/admin-console/roles'
+    | '/admin-console/sequences'
     | '/admin-console/sessions'
+    | '/admin-console/uom'
     | '/admin-console/users'
     | '/chat/$conversationId'
     | '/files/$view'
@@ -645,9 +705,14 @@ export interface RootRouteChildren {
   NotificationsRoute: typeof NotificationsRoute
   ProfileRoute: typeof ProfileRoute
   ModuleIdMenuIdRoute: typeof ModuleIdMenuIdRoute
+  AdminConsoleCurrenciesRoute: typeof AdminConsoleCurrenciesRoute
+  AdminConsoleFinanceRoute: typeof AdminConsoleFinanceRoute
+  AdminConsoleGeographyRoute: typeof AdminConsoleGeographyRoute
   AdminConsoleGroupsRoute: typeof AdminConsoleGroupsRoute
   AdminConsoleRolesRoute: typeof AdminConsoleRolesRoute
+  AdminConsoleSequencesRoute: typeof AdminConsoleSequencesRoute
   AdminConsoleSessionsRoute: typeof AdminConsoleSessionsRoute
+  AdminConsoleUomRoute: typeof AdminConsoleUomRoute
   AdminConsoleUsersRoute: typeof AdminConsoleUsersRoute
   ModuleIdIndexRoute: typeof ModuleIdIndexRoute
 }
@@ -724,6 +789,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ModuleIdMenuIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin-console/currencies': {
+      id: '/admin-console/currencies'
+      path: '/admin-console/currencies'
+      fullPath: '/admin-console/currencies'
+      preLoaderRoute: typeof AdminConsoleCurrenciesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin-console/finance': {
+      id: '/admin-console/finance'
+      path: '/admin-console/finance'
+      fullPath: '/admin-console/finance'
+      preLoaderRoute: typeof AdminConsoleFinanceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin-console/geography': {
+      id: '/admin-console/geography'
+      path: '/admin-console/geography'
+      fullPath: '/admin-console/geography'
+      preLoaderRoute: typeof AdminConsoleGeographyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin-console/groups': {
       id: '/admin-console/groups'
       path: '/admin-console/groups'
@@ -738,11 +824,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminConsoleRolesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin-console/sequences': {
+      id: '/admin-console/sequences'
+      path: '/admin-console/sequences'
+      fullPath: '/admin-console/sequences'
+      preLoaderRoute: typeof AdminConsoleSequencesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin-console/sessions': {
       id: '/admin-console/sessions'
       path: '/admin-console/sessions'
       fullPath: '/admin-console/sessions'
       preLoaderRoute: typeof AdminConsoleSessionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin-console/uom': {
+      id: '/admin-console/uom'
+      path: '/admin-console/uom'
+      fullPath: '/admin-console/uom'
+      preLoaderRoute: typeof AdminConsoleUomRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin-console/users': {
@@ -1139,9 +1239,14 @@ const rootRouteChildren: RootRouteChildren = {
   NotificationsRoute: NotificationsRoute,
   ProfileRoute: ProfileRoute,
   ModuleIdMenuIdRoute: ModuleIdMenuIdRoute,
+  AdminConsoleCurrenciesRoute: AdminConsoleCurrenciesRoute,
+  AdminConsoleFinanceRoute: AdminConsoleFinanceRoute,
+  AdminConsoleGeographyRoute: AdminConsoleGeographyRoute,
   AdminConsoleGroupsRoute: AdminConsoleGroupsRoute,
   AdminConsoleRolesRoute: AdminConsoleRolesRoute,
+  AdminConsoleSequencesRoute: AdminConsoleSequencesRoute,
   AdminConsoleSessionsRoute: AdminConsoleSessionsRoute,
+  AdminConsoleUomRoute: AdminConsoleUomRoute,
   AdminConsoleUsersRoute: AdminConsoleUsersRoute,
   ModuleIdIndexRoute: ModuleIdIndexRoute,
 }

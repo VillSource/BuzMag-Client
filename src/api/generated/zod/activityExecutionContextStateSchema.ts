@@ -10,6 +10,9 @@ import { variableSchema } from './variableSchema'
 export const activityExecutionContextStateSchema = z.object({
   id: z.string().optional(),
   callStackDepth: z.union([z.int32(), z.string().regex(/^-?(?:0|[1-9]\d*)$/)]).optional(),
+  schedulingActivityExecutionId: z.string().nullish(),
+  schedulingActivityId: z.string().nullish(),
+  schedulingWorkflowInstanceId: z.string().nullish(),
   parentContextId: z.string().nullish(),
   scheduledActivityNodeId: z.string().optional(),
   ownerActivityNodeId: z.string().nullish(),

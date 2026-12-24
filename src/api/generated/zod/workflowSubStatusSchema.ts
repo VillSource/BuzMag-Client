@@ -5,4 +5,4 @@
 
 import * as z from 'zod'
 
-export const workflowSubStatusSchema = z.enum(['Pending', 'Executing', 'Suspended', 'Finished', 'Cancelled', 'Faulted', 'Interrupted'])
+export const workflowSubStatusSchema = z.enum(['Pending', 'Executing', 'Suspended', 'Finished', 'Cancelled', 'Faulted', 'Interrupted', 'Cancelling'])

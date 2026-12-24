@@ -1,0 +1,142 @@
+import * as React from "react"
+import type { UpsertRoleCommand } from "@/api/generated/types/UpsertRoleCommand"
+import { AdminResponsiveModal } from "@/components/admin-console/shared/admin-responsive-modal"
+import { Button } from "@/components/ui/button"
+import { Field, FieldError, FieldLabel } from "@/components/ui/field"
+import { Input } from "@/components/ui/input"
+import { Spinner } from "@/components/ui/spinner"
+import { Textarea } from "@/components/ui/textarea"
+import type { IdentityRole } from "@/lib/identity/identity-api-parsers"
+
+export interface RoleFormModalProps {
+  open: boolean
+  editingRole: IdentityRole | null
+  isPending: boolean
+  onOpenChange: (open: boolean) => void
+  onSubmit: (payload: UpsertRoleCommand) => Promise<unknown>
+}
+
+function RoleFormBody({
+  editingRole,
+  isPending,
+  onClose,
+  onSubmit,
+}: {
+  editingRole: IdentityRole | null
+  isPending: boolean
+  onClose: () => void
+  onSubmit: (payload: UpsertRoleCommand) => Promise<unknown>
+}) {
+  const [name, setName] = React.useState(editingRole?.name ?? "")
+  const [description, setDescription] = React.useState(
+    editingRole?.description ?? ""
+  )
+  const [error, setError] = React.useState<string | null>(null)
+
+  const handleSubmit = async (event: React.FormEvent) => {
+    event.preventDefault()
+    if (!name.trim()) {
+      setError("Role name is required.")
+      return
+    }
+    try {
+      await onSubmit({
+        id: editingRole?.id,
+        name: name.trim(),
+        description: description.trim() || null,
+      })
+      onClose()
+    } catch {
+      // Handled by mutation toast.
+    }
+  }
+
+  return (
+    <form
+      id="identity-role-form"
+      onSubmit={handleSubmit}
+      className="flex flex-col gap-3.5"
+    >
+      <Field>
+        <FieldLabel htmlFor="role-name">Role name</FieldLabel>
+        <Input
+          id="role-name"
+          value={name}
+          onChange={(e) => {
+            setName(e.target.value)
+            setError(null)
+          }}
+          placeholder="Operations Manager"
+          disabled={isPending}
+        />
+      </Field>
+
+      <Field>
+        <FieldLabel htmlFor="role-description">
+          Description (optional)
+        </FieldLabel>
+        <Textarea
+          id="role-description"
+          value={description}
+          onChange={(e) => setDescription(e.target.value)}
+          placeholder="Describe what this role can access..."
+          rows={3}
+          disabled={isPending}
+        />
+      </Field>
+
+      {error && <FieldError>{error}</FieldError>}
+    </form>
+  )
+}
+
+export function RoleFormModal({
+  open,
+  editingRole,
+  isPending,
+  onOpenChange,
+  onSubmit,
+}: RoleFormModalProps) {
+  return (
+    <AdminResponsiveModal
+      open={open}
+      onOpenChange={(next) => {
+        if (!isPending) {
+          onOpenChange(next)
+        }
+      }}
+      title={editingRole ? "Edit role" : "Create role"}
+      description={
+        editingRole
+          ? "Update the role name and description."
+          : "Create a new role to group permissions."
+      }
+      footer={
+        <>
+          <Button
+            type="button"
+            variant="outline"
+            disabled={isPending}
+            onClick={() => onOpenChange(false)}
+          >
+            Cancel
+          </Button>
+          <Button type="submit" form="identity-role-form" disabled={isPending}>
+            {isPending && <Spinner className="size-3.5" />}
+            {editingRole ? "Save changes" : "Create role"}
+          </Button>
+        </>
+      }
+    >
+      {open && (
+        <RoleFormBody
+          key={editingRole?.id ?? "new"}
+          editingRole={editingRole}
+          isPending={isPending}
+          onClose={() => onOpenChange(false)}
+          onSubmit={onSubmit}
+        />
+      )}
+    </AdminResponsiveModal>
+  )
+}

@@ -11,6 +11,7 @@ export const workflowSubStatus = {
   Cancelled: 'Cancelled',
   Faulted: 'Faulted',
   Interrupted: 'Interrupted',
+  Cancelling: 'Cancelling',
 } as const;
 
 export type WorkflowSubStatusKey = (typeof workflowSubStatus)[keyof typeof workflowSubStatus]

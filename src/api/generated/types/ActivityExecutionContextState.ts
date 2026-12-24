@@ -13,6 +13,9 @@ export type ActivityExecutionContextState = {
    * Format: `int32`
    */
   callStackDepth?: number | string;
+  schedulingActivityExecutionId?: string | null;
+  schedulingActivityId?: string | null;
+  schedulingWorkflowInstanceId?: string | null;
   parentContextId?: string | null;
   scheduledActivityNodeId?: string;
   ownerActivityNodeId?: string | null;

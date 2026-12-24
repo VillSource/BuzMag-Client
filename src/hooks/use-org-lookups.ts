@@ -1,7 +1,7 @@
 import * as React from "react"
 import { useGetCostCenterFunctionTypes } from "@/api/generated/hooks/organizations/useGetCostCenterFunctionTypes"
 import { useGetDelegationTypes } from "@/api/generated/hooks/organizations/useGetDelegationTypes"
-import { useGetDocumentTypes } from "@/api/generated/hooks/organizations/useGetDocumentTypes"
+import { useGetDocumentTypes } from "@/api/generated/hooks/masterData/useGetDocumentTypes"
 import { useGetJobLevelCategories } from "@/api/generated/hooks/organizations/useGetJobLevelCategories"
 import { useGetPositionLookups } from "@/api/generated/hooks/organizations/useGetPositionLookups"
 import { useLookupCostCenters } from "@/api/generated/hooks/organizations/useLookupCostCenters"
@@ -171,8 +171,8 @@ export function useOrgDocumentTypes(
   const query = useGetDocumentTypes(
     {
       query: {
-        Keyword: filters?.keyword?.trim() || undefined,
-        Module:
+        keyword: filters?.keyword?.trim() || undefined,
+        moduleName:
           filters?.module && filters.module !== "all"
             ? filters.module
             : undefined,

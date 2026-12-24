@@ -4,14 +4,20 @@
 */
 
 import * as z from 'zod'
-import { documentTypeResponseSchema } from './documentTypeResponseSchema'
+import { documentTypeDtoSchema } from './documentTypeDtoSchema'
 import { problemDetailsSchema } from './problemDetailsSchema'
 
-export const getDocumentTypesQueryModuleSchema = z.string().optional()
+/**
+ * Optional module name filter (e.g. Finance, Sales, People).
+ */
+export const getDocumentTypesQueryModuleNameSchema = z.string().optional().describe('Optional module name filter (e.g. Finance, Sales, People).')
 
-export const getDocumentTypesQueryKeywordSchema = z.string().optional()
+/**
+ * Optional case-insensitive keyword filter.
+ */
+export const getDocumentTypesQueryKeywordSchema = z.string().optional().describe('Optional case-insensitive keyword filter.')
 
-export const getDocumentTypesStatus200Schema = z.array(documentTypeResponseSchema)
+export const getDocumentTypesStatus200Schema = z.array(documentTypeDtoSchema)
 
 export const getDocumentTypesStatus401Schema = problemDetailsSchema
 
@@ -22,6 +28,6 @@ export const getDocumentTypesResponseSchema = getDocumentTypesStatus200Schema
 export const getDocumentTypesErrorSchema = z.union([getDocumentTypesStatus401Schema, getDocumentTypesStatus403Schema])
 
 export const getDocumentTypesQuerySchema = z.object({
-  Module: getDocumentTypesQueryModuleSchema,
-  Keyword: getDocumentTypesQueryKeywordSchema,
+  moduleName: getDocumentTypesQueryModuleNameSchema,
+  keyword: getDocumentTypesQueryKeywordSchema,
 })
