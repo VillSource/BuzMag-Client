@@ -24,7 +24,10 @@ import {
 } from "@/lib/workflows/elsa-flowchart-helpers"
 import { resolveCategoryVisual } from "@/lib/workflows/elsa-port-resolver"
 import { switchContainerKind } from "@/lib/workflows/elsa-subworkflow"
-import type { ElsaActivityJson } from "@/lib/workflows/workflow-types"
+import type {
+  ElsaActivityJson,
+  SelectOptionItem,
+} from "@/lib/workflows/workflow-types"
 
 const CONTAINER_TYPES = new Set(["Elsa.Flowchart", "Elsa.Sequence", "Elsa.StateMachine"])
 
@@ -40,9 +43,14 @@ export interface StudioActivitySlotCardProps {
   variables: VariableDefinition[]
   workflowInputs: InputDefinition[]
   workflowOutputs: OutputDefinition[]
+  storageDriverOptions?: SelectOptionItem[]
   readOnly?: boolean
   onChangeActivity: (next: ElsaActivityJson | null) => void
-  onCreateVariable?: (name: string, typeName: string) => string | null
+  onCreateVariable?: (
+    name: string,
+    typeName: string,
+    storageDriverTypeName?: string | null
+  ) => string | null
   onOpenSubflow?: (kind?: "flowchart" | "sequence") => void
 }
 
@@ -104,7 +112,7 @@ function SlotAssignedBody({
       {browsableInputs.map((inputDesc) => (
         <StudioInputField key={inputDesc.name} activity={activity} descriptor={inputDesc} expressionDescriptors={props.expressionDescriptors} definitionId={props.definitionId} variables={props.variables} workflowInputs={props.workflowInputs} workflowOutputs={props.workflowOutputs} readOnly={props.readOnly} onChangeActivity={(next) => props.onChangeActivity(next)} />
       ))}
-      <StudioSlotOutputsSection activity={activity} descriptor={descriptor} variables={props.variables} workflowOutputs={props.workflowOutputs} readOnly={props.readOnly} onChangeActivity={(next) => props.onChangeActivity(next)} onCreateVariable={props.onCreateVariable} />
+      <StudioSlotOutputsSection activity={activity} descriptor={descriptor} variables={props.variables} workflowOutputs={props.workflowOutputs} storageDriverOptions={props.storageDriverOptions} readOnly={props.readOnly} onChangeActivity={(next) => props.onChangeActivity(next)} onCreateVariable={props.onCreateVariable} />
       {props.onOpenSubflow && (
         <div className="flex flex-wrap gap-1.5 border-t pt-2">
           <Button type="button" variant="outline" size="sm" className="h-7 text-xs" onClick={() => props.onOpenSubflow?.("sequence")}><ListOrderedIcon className="size-3" />Wrap in Sequence</Button>

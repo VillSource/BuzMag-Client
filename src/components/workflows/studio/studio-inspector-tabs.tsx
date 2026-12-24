@@ -15,32 +15,39 @@ type StudioState = ReturnType<typeof useWorkflowStudio>
 
 function buildInspectorSlotProps(studio: StudioState, readOnly: boolean) {
   const { draftModel, catalog } = studio
-  const onCreateVariable = (name: string, typeName: string): string | null => {
+  const defaultStorage =
+    catalog.storageDriverOptions[0]?.value ??
+    "Elsa.Workflows.Runtime.WorkflowInstanceStorageDriver"
+  const onCreateVariable = (
+    name: string,
+    typeName: string,
+    storageDriverTypeName?: string | null
+  ): string | null => {
     const trimmed = name.trim()
     if (!trimmed || !draftModel) return null
     const existing = draftModel.variables ?? []
     const matched = existing.find((v) => v.name === trimmed)
     if (matched) return matched.id || matched.name || trimmed
-    const id = trimmed
     studio.updateWorkflowMeta({
       variables: [
         ...existing,
         {
-          id,
+          id: trimmed,
           name: trimmed,
           typeName: typeName || "Object",
           isArray: false,
           value: null,
-          storageDriverTypeName: "Elsa.Workflows.Runtime.WorkflowInstanceStorageDriver",
+          storageDriverTypeName: storageDriverTypeName || defaultStorage,
         },
       ],
     })
-    return id
+    return trimmed
   }
   return {
     descriptorMap: catalog.descriptorMap,
     categorizedDescriptors: catalog.categorizedDescriptors,
     expressionDescriptors: catalog.expressionDescriptors,
+    storageDriverOptions: catalog.storageDriverOptions,
     definitionId: draftModel?.definitionId,
     variables: draftModel?.variables ?? [],
     workflowInputs: draftModel?.inputs ?? [],
@@ -79,6 +86,7 @@ export function StudioWorkflowLevelTabs({
       <StudioWorkflowVariablesTab
         variables={draftModel.variables ?? []}
         typeOptions={catalog.variableTypeOptions}
+        storageDriverOptions={catalog.storageDriverOptions}
         readOnly={readOnly}
         onChangeVariables={(variables) => studio.updateWorkflowMeta({ variables })}
       />

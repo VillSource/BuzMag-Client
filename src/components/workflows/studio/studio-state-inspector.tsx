@@ -21,6 +21,7 @@ import type {
   ElsaActivityJson,
   ElsaCanvasEdge,
   ElsaCanvasNode,
+  SelectOptionItem,
 } from "@/lib/workflows/workflow-types"
 
 export interface StudioStateInspectorProps {
@@ -34,6 +35,7 @@ export interface StudioStateInspectorProps {
   variables: VariableDefinition[]
   workflowInputs: InputDefinition[]
   workflowOutputs: OutputDefinition[]
+  storageDriverOptions?: SelectOptionItem[]
   readOnly?: boolean
   onRenameState: (oldId: string, nextName: string) => string | null
   onSetInitial: (stateId: string) => void
@@ -42,7 +44,11 @@ export interface StudioStateInspectorProps {
   onSelectTransition: (edgeId: string) => void
   onReorderTransition: (fromId: string, edgeId: string, dir: "up" | "down") => void
   onOpenSubflow?: (segment: SubflowPathSegment) => void
-  onCreateVariable?: (name: string, typeName: string) => string | null
+  onCreateVariable?: (
+    name: string,
+    typeName: string,
+    storageDriverTypeName?: string | null
+  ) => string | null
   onCloneState: () => void
   onDeleteState: () => void
 }
@@ -137,6 +143,7 @@ export function StudioStateInspector(props: StudioStateInspectorProps) {
     variables: props.variables,
     workflowInputs: props.workflowInputs,
     workflowOutputs: props.workflowOutputs,
+    storageDriverOptions: props.storageDriverOptions,
     readOnly,
     onCreateVariable: props.onCreateVariable,
   }

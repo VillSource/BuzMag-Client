@@ -7,53 +7,77 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { StudioOutputBindingPicker } from "@/components/workflows/studio/studio-binding-picker"
+import { StorageDriverSelect } from "@/components/workflows/studio/studio-storage-driver-select"
 import {
   formatClrTypeShortName,
   readActivityOutputBinding,
   writeActivityOutputBinding,
 } from "@/lib/workflows/elsa-expression-codec"
-import type { ElsaActivityJson } from "@/lib/workflows/workflow-types"
+import type {
+  ElsaActivityJson,
+  SelectOptionItem,
+} from "@/lib/workflows/workflow-types"
 
 function QuickVariableCreator({
   defaultName,
   typeName,
+  storageDriverOptions,
   onCreate,
   onCancel,
 }: {
   defaultName: string
   typeName: string
-  onCreate: (name: string, typeName: string) => void
+  storageDriverOptions?: SelectOptionItem[]
+  onCreate: (
+    name: string,
+    typeName: string,
+    storageDriverTypeName?: string | null
+  ) => void
   onCancel: () => void
 }) {
   const [name, setName] = React.useState(defaultName)
+  const [storage, setStorage] = React.useState("")
+  const defaultStorage = storageDriverOptions?.[0]?.value ?? ""
+  const resolvedStorage = storage || defaultStorage
   const submit = () => {
     const trimmed = name.trim()
     if (!trimmed) return
-    onCreate(trimmed, typeName)
+    onCreate(trimmed, typeName, resolvedStorage || null)
   }
 
   return (
-    <div className="flex items-center gap-1.5 pt-0.5">
-      <Input
-        autoFocus
-        value={name}
-        placeholder="Variable name..."
-        onChange={(e) => setName(e.target.value)}
-        onKeyDown={(e) => {
-          if (e.key === "Enter") {
-            e.preventDefault()
-            submit()
-          }
-          if (e.key === "Escape") onCancel()
-        }}
-        className="h-7 flex-1 text-xs"
-      />
-      <Button type="button" size="sm" className="h-7 px-2 text-xs" disabled={!name.trim()} onClick={submit}>
-        Save
-      </Button>
-      <Button type="button" variant="ghost" size="sm" className="h-7 px-2 text-xs" onClick={onCancel}>
-        Cancel
-      </Button>
+    <div className="flex flex-col gap-1.5 pt-0.5">
+      <div className="flex items-center gap-1.5">
+        <Input
+          autoFocus
+          value={name}
+          placeholder="Variable name..."
+          onChange={(e) => setName(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              e.preventDefault()
+              submit()
+            }
+            if (e.key === "Escape") onCancel()
+          }}
+          className="h-7 flex-1 text-xs"
+        />
+        <Button type="button" size="sm" className="h-7 px-2 text-xs" disabled={!name.trim()} onClick={submit}>
+          Save
+        </Button>
+        <Button type="button" variant="ghost" size="sm" className="h-7 px-2 text-xs" onClick={onCancel}>
+          Cancel
+        </Button>
+      </div>
+      {storageDriverOptions && storageDriverOptions.length > 0 && (
+        <StorageDriverSelect
+          value={resolvedStorage}
+          options={storageDriverOptions}
+          triggerClassName="h-7 w-full text-[11px]"
+          showSelectedDescription
+          onChange={(v) => setStorage(v || defaultStorage)}
+        />
+      )}
     </div>
   )
 }
@@ -72,9 +96,14 @@ export interface StudioSlotOutputsSectionProps {
   descriptor?: ActivityDescriptor
   variables: VariableDefinition[]
   workflowOutputs: OutputDefinition[]
+  storageDriverOptions?: SelectOptionItem[]
   readOnly?: boolean
   onChangeActivity: (next: ElsaActivityJson) => void
-  onCreateVariable?: (name: string, typeName: string) => string | null
+  onCreateVariable?: (
+    name: string,
+    typeName: string,
+    storageDriverTypeName?: string | null
+  ) => string | null
 }
 
 export function StudioSlotOutputsSection(props: StudioSlotOutputsSectionProps) {
@@ -140,9 +169,14 @@ export function StudioSlotOutputsSection(props: StudioSlotOutputsSectionProps) {
               <QuickVariableCreator
                 defaultName={buildSuggestedVarName(activity, outName)}
                 typeName={shortType}
+                storageDriverOptions={props.storageDriverOptions}
                 onCancel={() => setCreatingFor(null)}
-                onCreate={(varName, typeName) => {
-                  const newId = props.onCreateVariable?.(varName, typeName)
+                onCreate={(varName, typeName, storageDriverTypeName) => {
+                  const newId = props.onCreateVariable?.(
+                    varName,
+                    typeName,
+                    storageDriverTypeName
+                  )
                   if (newId) {
                     props.onChangeActivity(
                       writeActivityOutputBinding(activity, outName, newId, shortType)

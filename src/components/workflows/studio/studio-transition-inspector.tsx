@@ -27,6 +27,7 @@ import type {
   ElsaCanvasNode,
   ElsaStateMachineTransitionJson,
   ElsaWrappedInput,
+  SelectOptionItem,
 } from "@/lib/workflows/workflow-types"
 
 export interface StudioTransitionInspectorProps {
@@ -39,13 +40,18 @@ export interface StudioTransitionInspectorProps {
   variables: VariableDefinition[]
   workflowInputs: InputDefinition[]
   workflowOutputs: OutputDefinition[]
+  storageDriverOptions?: SelectOptionItem[]
   readOnly?: boolean
   onUpdateTransition: (
     edgeId: string,
     updater: (prev: ElsaStateMachineTransitionJson) => ElsaStateMachineTransitionJson
   ) => void
   onDeleteTransition: (edgeId: string) => void
-  onCreateVariable?: (name: string, typeName: string) => string | null
+  onCreateVariable?: (
+    name: string,
+    typeName: string,
+    storageDriverTypeName?: string | null
+  ) => string | null
   onOpenSubflow?: (segment: SubflowPathSegment) => void
 }
 
@@ -165,6 +171,7 @@ export function StudioTransitionInspector(props: StudioTransitionInspectorProps)
     variables: props.variables,
     workflowInputs: props.workflowInputs,
     workflowOutputs: props.workflowOutputs,
+    storageDriverOptions: props.storageDriverOptions,
     readOnly,
     onCreateVariable: props.onCreateVariable,
   }

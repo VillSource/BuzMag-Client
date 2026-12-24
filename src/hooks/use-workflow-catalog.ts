@@ -4,6 +4,7 @@ import { elsaWorkflowsApiEndpointsActivityDescriptorOptionsGetGet } from "@/api/
 import { useElsaWorkflowsApiEndpointsActivityDescriptorsListList } from "@/api/generated/hooks/elsa/useElsaWorkflowsApiEndpointsActivityDescriptorsListList"
 import { useElsaWorkflowsApiEndpointsIncidentStrategiesListList } from "@/api/generated/hooks/elsa/useElsaWorkflowsApiEndpointsIncidentStrategiesListList"
 import { useElsaWorkflowsApiEndpointsScriptingExpressionDescriptorsListList } from "@/api/generated/hooks/elsa/useElsaWorkflowsApiEndpointsScriptingExpressionDescriptorsListList"
+import { useElsaWorkflowsApiEndpointsStorageDriversListList } from "@/api/generated/hooks/elsa/useElsaWorkflowsApiEndpointsStorageDriversListList"
 import { useElsaWorkflowsApiEndpointsVariableTypesListList } from "@/api/generated/hooks/elsa/useElsaWorkflowsApiEndpointsVariableTypesListList"
 import { useElsaWorkflowsApiEndpointsWorkflowActivationStrategiesListList } from "@/api/generated/hooks/elsa/useElsaWorkflowsApiEndpointsWorkflowActivationStrategiesListList"
 import type { ActivityDescriptor } from "@/api/generated/types/ActivityDescriptor"
@@ -18,6 +19,17 @@ import { asElsaOptions } from "@/lib/workflows/elsa-request-helpers"
 
 const CATALOG_STALE_MS = 5 * 60_000
 
+const FALLBACK_STORAGE_DRIVERS = [
+  {
+    label: "Workflow Instance",
+    value: "Elsa.Workflows.Runtime.WorkflowInstanceStorageDriver",
+  },
+  {
+    label: "Memory",
+    value: "Elsa.Workflows.MemoryStorageDriver",
+  },
+]
+
 export function useWorkflowCatalog() {
   const activitiesQuery =
     useElsaWorkflowsApiEndpointsActivityDescriptorsListList({
@@ -28,6 +40,9 @@ export function useWorkflowCatalog() {
       query: { staleTime: CATALOG_STALE_MS },
     })
   const variableTypesQuery = useElsaWorkflowsApiEndpointsVariableTypesListList({
+    query: { staleTime: CATALOG_STALE_MS },
+  })
+  const storageDriversQuery = useElsaWorkflowsApiEndpointsStorageDriversListList({
     query: { staleTime: CATALOG_STALE_MS },
   })
   const activationQuery =
@@ -77,6 +92,11 @@ export function useWorkflowCatalog() {
     ]
   }, [variableTypesQuery.data])
 
+  const storageDriverOptions = React.useMemo(() => {
+    const parsed = parseStrategyOptions(storageDriversQuery.data)
+    return parsed.length > 0 ? parsed : FALLBACK_STORAGE_DRIVERS
+  }, [storageDriversQuery.data])
+
   const activationStrategies = React.useMemo(
     () => parseStrategyOptions(activationQuery.data),
     [activationQuery.data]
@@ -93,6 +113,7 @@ export function useWorkflowCatalog() {
     categorizedDescriptors,
     expressionDescriptors,
     variableTypeOptions,
+    storageDriverOptions,
     activationStrategies,
     incidentStrategies,
     isLoadingCatalog: activitiesQuery.isLoading,

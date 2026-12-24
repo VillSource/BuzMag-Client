@@ -1,5 +1,5 @@
 import * as React from "react"
-import { PlusIcon, Trash2Icon } from "lucide-react"
+import { DatabaseIcon, PlusIcon, Trash2Icon } from "lucide-react"
 import type { VariableDefinition } from "@/api/generated/types/VariableDefinition"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -11,20 +11,30 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import {
+  StorageDriverSelect,
+  resolveStorageLabel,
+} from "@/components/workflows/studio/studio-storage-driver-select"
 import type { SelectOptionItem } from "@/lib/workflows/workflow-types"
 
 function AddVariableFormCard({
   typeOptions,
+  storageDriverOptions,
   nextIndex,
   onAdd,
 }: {
   typeOptions: SelectOptionItem[]
+  storageDriverOptions: SelectOptionItem[]
   nextIndex: number
   onAdd: (created: VariableDefinition) => void
 }) {
   const [newName, setNewName] = React.useState("")
   const [newType, setNewType] = React.useState("String")
   const [newDefault, setNewDefault] = React.useState("")
+  const [newStorage, setNewStorage] = React.useState("")
+
+  const defaultStorage = storageDriverOptions[0]?.value ?? ""
+  const resolvedStorage = newStorage || defaultStorage
 
   const handleAdd = () => {
     const trimmed = newName.trim()
@@ -36,7 +46,7 @@ function AddVariableFormCard({
       typeName: newType,
       isArray: false,
       value: newDefault || null,
-      storageDriverTypeName: null,
+      storageDriverTypeName: resolvedStorage || null,
     })
     setNewName("")
     setNewDefault("")
@@ -54,7 +64,9 @@ function AddVariableFormCard({
       <div className="grid grid-cols-2 gap-2">
         <Select value={newType} onValueChange={(v) => setNewType(v ?? "String")}>
           <SelectTrigger className="w-full text-xs">
-            <SelectValue />
+            <SelectValue>
+              {typeOptions.find((opt) => opt.value === newType)?.label ?? newType}
+            </SelectValue>
           </SelectTrigger>
           <SelectContent>
             {typeOptions.map((opt) => (
@@ -71,6 +83,16 @@ function AddVariableFormCard({
           className="h-8 text-xs"
         />
       </div>
+      <div className="flex flex-col gap-1">
+        <Label className="text-[11px] text-muted-foreground">Storage</Label>
+        <StorageDriverSelect
+          value={resolvedStorage}
+          options={storageDriverOptions}
+          placeholder="Select storage driver"
+          showSelectedDescription
+          onChange={(v) => setNewStorage(v || defaultStorage)}
+        />
+      </div>
       <Button
         type="button"
         variant="secondary"
@@ -85,9 +107,80 @@ function AddVariableFormCard({
   )
 }
 
+function VariableRowCard({
+  variable,
+  storageDriverOptions,
+  readOnly,
+  onChangeStorage,
+  onRemove,
+}: {
+  variable: VariableDefinition
+  storageDriverOptions: SelectOptionItem[]
+  readOnly?: boolean
+  onChangeStorage: (storageDriverTypeName: string | null) => void
+  onRemove: () => void
+}) {
+  const storageValue =
+    variable.storageDriverTypeName || storageDriverOptions[0]?.value || ""
+
+  return (
+    <div className="flex flex-col gap-2 rounded-xl border bg-card p-2.5">
+      <div className="flex items-center justify-between gap-2">
+        <div className="min-w-0 flex-1">
+          <div className="flex min-w-0 items-center gap-1.5">
+            <span className="min-w-0 truncate text-xs font-semibold">
+              {variable.name}
+            </span>
+            <span className="max-w-[110px] shrink-0 truncate rounded bg-muted px-1.5 py-0.2 font-mono text-[10px] text-muted-foreground">
+              {variable.typeName || "Object"}
+            </span>
+          </div>
+          {variable.value !== undefined &&
+            variable.value !== null &&
+            variable.value !== "" && (
+              <p className="mt-0.5 truncate font-mono text-[11px] text-muted-foreground">
+                default: {String(variable.value)}
+              </p>
+            )}
+        </div>
+        {!readOnly && (
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            className="shrink-0"
+            onClick={onRemove}
+          >
+            <Trash2Icon className="size-3.5 text-destructive" />
+          </Button>
+        )}
+      </div>
+      <div className="flex items-center gap-1.5">
+        <DatabaseIcon className="size-3 shrink-0 text-muted-foreground" />
+        {readOnly ? (
+          <span className="truncate text-[11px] text-muted-foreground">
+            {resolveStorageLabel(
+              variable.storageDriverTypeName,
+              storageDriverOptions
+            )}
+          </span>
+        ) : (
+          <StorageDriverSelect
+            value={storageValue}
+            options={storageDriverOptions}
+            triggerClassName="h-7 w-full text-[11px]"
+            onChange={(v) => onChangeStorage(v || null)}
+          />
+        )}
+      </div>
+    </div>
+  )
+}
+
 export interface StudioWorkflowVariablesTabProps {
   variables: VariableDefinition[]
   typeOptions: SelectOptionItem[]
+  storageDriverOptions: SelectOptionItem[]
   readOnly?: boolean
   onChangeVariables: (next: VariableDefinition[]) => void
 }
@@ -95,6 +188,7 @@ export interface StudioWorkflowVariablesTabProps {
 export function StudioWorkflowVariablesTab({
   variables,
   typeOptions,
+  storageDriverOptions,
   readOnly,
   onChangeVariables,
 }: StudioWorkflowVariablesTabProps) {
@@ -103,6 +197,7 @@ export function StudioWorkflowVariablesTab({
       {!readOnly && (
         <AddVariableFormCard
           typeOptions={typeOptions}
+          storageDriverOptions={storageDriverOptions}
           nextIndex={variables.length + 1}
           onAdd={(created) => onChangeVariables([...variables, created])}
         />
@@ -117,39 +212,22 @@ export function StudioWorkflowVariablesTab({
 
       <div className="flex flex-col gap-2">
         {variables.map((variable, idx) => (
-          <div
+          <VariableRowCard
             key={variable.id ?? variable.name}
-            className="flex items-center justify-between gap-2 rounded-xl border bg-card p-2.5"
-          >
-            <div className="min-w-0 flex-1">
-              <div className="flex min-w-0 items-center gap-1.5">
-                <span className="min-w-0 truncate text-xs font-semibold">
-                  {variable.name}
-                </span>
-                <span className="max-w-[110px] shrink-0 truncate rounded bg-muted px-1.5 py-0.2 font-mono text-[10px] text-muted-foreground">
-                  {variable.typeName || "Object"}
-                </span>
-              </div>
-              {variable.value !== undefined && variable.value !== "" && (
-                <p className="mt-0.5 truncate font-mono text-[11px] text-muted-foreground">
-                  default: {String(variable.value)}
-                </p>
-              )}
-            </div>
-            {!readOnly && (
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon-sm"
-                className="shrink-0"
-                onClick={() =>
-                  onChangeVariables(variables.filter((_, i) => i !== idx))
-                }
-              >
-                <Trash2Icon className="size-3.5 text-destructive" />
-              </Button>
-            )}
-          </div>
+            variable={variable}
+            storageDriverOptions={storageDriverOptions}
+            readOnly={readOnly}
+            onChangeStorage={(storageDriverTypeName) =>
+              onChangeVariables(
+                variables.map((item, i) =>
+                  i === idx ? { ...item, storageDriverTypeName } : item
+                )
+              )
+            }
+            onRemove={() =>
+              onChangeVariables(variables.filter((_, i) => i !== idx))
+            }
+          />
         ))}
       </div>
     </div>
