@@ -4,6 +4,7 @@ import { ReactFlowProvider } from "@xyflow/react"
 import { WorkflowFlowCanvas } from "@/components/workflows/canvas/workflow-flow-canvas"
 import { InstanceExecutionTopBar } from "@/components/workflows/running/instance-execution-top-bar"
 import { InstanceJournalTimeline } from "@/components/workflows/running/instance-journal-timeline"
+import { InstanceLiveIdleGuard } from "@/components/workflows/running/instance-live-idle-dialog"
 import {
   InstanceInspectorContent,
   InstanceMobileExecutionOverlays,
@@ -154,11 +155,7 @@ export function WorkflowInstanceExecutionWorkspace({
   const { instance, definition } = viewer
   const defId = instance.definitionId
   const openDefinition = defId
-    ? () =>
-        void navigate({
-          to: "/workflows/definitions/$definitionId",
-          params: { definitionId: defId },
-        })
+    ? () => void navigate({ to: "/workflows/definitions/$definitionId", params: { definitionId: defId } })
     : undefined
 
   const openInspector = () =>
@@ -227,6 +224,8 @@ export function WorkflowInstanceExecutionWorkspace({
           )}
         </div>
       </div>
+
+      <InstanceLiveIdleGuard autoPoll={viewer.autoPoll} status={instance.status} onPause={() => viewer.setAutoPoll(false)} onResume={() => { viewer.setAutoPoll(true); viewer.refreshAll() }} />
     </ReactFlowProvider>
   )
 }
