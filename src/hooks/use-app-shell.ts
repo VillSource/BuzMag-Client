@@ -56,17 +56,6 @@ function resolveShellBootstrap(
   }
 }
 
-function resolvePageTransitionKey(
-  isMobile: boolean,
-  pathname: string,
-  activeModule?: { id: string; fullWorkspace?: boolean; routePath?: string }
-) {
-  if (!isMobile && activeModule?.fullWorkspace) {
-    return activeModule.routePath ?? `/${activeModule.id}`
-  }
-  return pathname
-}
-
 function useShellDataQueries(userProfile: UserProfile | null) {
   const bootstrapQuery = useShellBootstrapQuery()
   const notificationsQuery = useNotificationsQuery()
@@ -194,11 +183,6 @@ export function useAppShell() {
     setMobileProfileOpen,
     chrome,
     layout,
-    pageTransitionKey: resolvePageTransitionKey(
-      isMobile,
-      pathname,
-      activeModule
-    ),
     ...actions,
     handleMarkAllRead: () => data.markAllReadMutation.mutate(),
     handleSignOut: () => {
