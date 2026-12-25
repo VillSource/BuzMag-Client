@@ -15889,6 +15889,186 @@
         ]
       }
     },
+    "/api/v1/master-data/enum/genders": {
+      "get": {
+        "tags": [
+          "MasterData"
+        ],
+        "summary": "Enum genders",
+        "description": "Retrieves unified option items for Gender SmartEnum values.",
+        "operationId": "EnumGenders",
+        "parameters": [
+          {
+            "name": "keyword",
+            "in": "query",
+            "description": "Optional case-insensitive keyword filter.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/UnifiedOptionItemDto"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/master-data/enum/identification-types": {
+      "get": {
+        "tags": [
+          "MasterData"
+        ],
+        "summary": "Enum identification types",
+        "description": "Retrieves unified option items for IdentificationType SmartEnum values.",
+        "operationId": "EnumIdentificationTypes",
+        "parameters": [
+          {
+            "name": "keyword",
+            "in": "query",
+            "description": "Optional case-insensitive keyword filter.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/UnifiedOptionItemDto"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/master-data/enum/cost-center-function-types": {
+      "get": {
+        "tags": [
+          "MasterData"
+        ],
+        "summary": "Enum cost center function types",
+        "description": "Retrieves unified option items for CostCenterFunctionType SmartEnum values including IAS 1 / TFRS 1 financial statement mapping metadata.",
+        "operationId": "EnumCostCenterFunctionTypes",
+        "parameters": [
+          {
+            "name": "keyword",
+            "in": "query",
+            "description": "Optional case-insensitive keyword filter.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/UnifiedOptionItemDto"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
     "/api/v1/master-data/lookup/currencies": {
       "get": {
         "tags": [
@@ -19735,56 +19915,6 @@
           },
           "409": {
             "description": "Conflict",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "Bearer": []
-          }
-        ]
-      }
-    },
-    "/api/v1/organizations/cost-centers/function-types": {
-      "get": {
-        "tags": [
-          "Organizations"
-        ],
-        "summary": "List accounting function types",
-        "description": "Retrieves standard IAS 1 / TFRS 1 functional cost classifications and their financial statement mapping metadata.",
-        "operationId": "GetCostCenterFunctionTypes",
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/CostCenterFunctionTypeResponse"
-                  }
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Forbidden",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -24057,76 +24187,6 @@
           },
           "404": {
             "description": "Not Found",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "Bearer": []
-          }
-        ]
-      }
-    },
-    "/api/v1/organizations/enum/cost-center-function-types": {
-      "get": {
-        "tags": [
-          "Organizations"
-        ],
-        "summary": "Enum CCFT",
-        "description": "Retrieves unified option items for CostCenterFunctionType enum values.",
-        "operationId": "EnumCostCenterFunctionTypes",
-        "parameters": [
-          {
-            "name": "Keyword",
-            "in": "query",
-            "description": "Optional keyword to filter enum options by label or value.",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/UnifiedOptionItemDto"
-                  }
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Forbidden",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -28736,60 +28796,6 @@
           "People"
         ],
         "operationId": "GetPeoplePositionAssignmentTypeEnumOptions",
-        "parameters": [
-          {
-            "name": "keyword",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        },
-        "security": [
-          {
-            "Bearer": []
-          }
-        ]
-      }
-    },
-    "/api/v1/people/enum/identification-types": {
-      "get": {
-        "tags": [
-          "People"
-        ],
-        "operationId": "GetPeopleIdentificationTypeEnumOptions",
-        "parameters": [
-          {
-            "name": "keyword",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        },
-        "security": [
-          {
-            "Bearer": []
-          }
-        ]
-      }
-    },
-    "/api/v1/people/enum/genders": {
-      "get": {
-        "tags": [
-          "People"
-        ],
-        "operationId": "GetPeopleGenderEnumOptions",
         "parameters": [
           {
             "name": "keyword",

@@ -2,7 +2,7 @@
   "lockfileVersion": 1,
   "inputs": {
     "src/api/generated": {
-      "hash": "bfc4d2c7c3a2d82108f2377cfe16a3da0ae8e6a1746077fd8a4cee9202436b7a",
+      "hash": "7bc3f208f8bd5e7e6872025bd1d33f6e9102404575a0628941f579a95cbcf96e",
       "sources": [
         "openapi/v1.json"
       ]
@@ -1265,6 +1265,10 @@
       "source": "e806cdd5784021ad60398a7d92dd5f76b029ec038a7b89ba0f44cc13bf77a338",
       "output": "4bcd1ecc32959616e0076e5decccc11d388e29c244a4a34f2dd02a96e7397adc"
     },
+    "src/api/generated/clients/masterData/enumCostCenterFunctionTypes.ts": {
+      "source": "138291dff7c22cda34cf4a705495c17acad98ce4eb9fb36b5e056a18a1a3e34b",
+      "output": "8cbe63bf929656e15b3267f87471d3294782b6f9e3a05a7049cafaee37d9895d"
+    },
     "src/api/generated/clients/masterData/enumDocumentTypes.ts": {
       "source": "29d361fbf630dba8621184be95dec5229b70b419b400a9e21fb0ee0a9c0ab0bf",
       "output": "b6a19f1a9bf450f433f112952fc49f857e091d480973e04444e580b8f5441fde"
@@ -1272,6 +1276,14 @@
     "src/api/generated/clients/masterData/enumExchangeRateTypes.ts": {
       "source": "7120ff145768e272e8eb17f27036a19c68bbdb2f74707756397d6244a20389c4",
       "output": "e18504451a5d1aa9a1bd8e0e24a850adc594518d127527d508cbb1ce29a9da1a"
+    },
+    "src/api/generated/clients/masterData/enumGenders.ts": {
+      "source": "403eba209cb30a46cf2312485cc2d5530969dc7c459526608fc6005c83aa2dd3",
+      "output": "6e821b9ce42ec75a079a2f07c9285a41b8d66570869a64aed0a62e1c045d7e5f"
+    },
+    "src/api/generated/clients/masterData/enumIdentificationTypes.ts": {
+      "source": "cbac9723dd7e1ad7d6fd8a8f01eb28c5dc7f0186de6de65a57fcd2e2025f8bbc",
+      "output": "63bac732ee518f4c9ce0230725a45f014307255287c7f11974a95f1f10aeccf4"
     },
     "src/api/generated/clients/masterData/enumPaymentMethodCategories.ts": {
       "source": "17f789a316c8e9db03c37b2b973be2b445480b0e751954674cfad0b74843fba7",
@@ -1304,14 +1316,6 @@
     "src/api/generated/clients/masterData/enumUomDimensions.ts": {
       "source": "4891f88de94427cd8211e2c6e0a3e43e8d3ee7632033d3912671199ce7bfc286",
       "output": "fccaa2ed8b63b1d54ea485005e79defc9da5e18643ba4457af0af57dd09cae87"
-    },
-    "src/api/generated/clients/masterData/generateDocumentNumber.ts": {
-      "source": "f3f3d776f6072eb7f12f3b6a00f07f830c2e0ab239749816e3eeba7614ec981f",
-      "output": "d319e77698ccbbf264be075ee0d66f2920bae6e67e2673e4fd3559978921eec4"
-    },
-    "src/api/generated/clients/masterData/generateDocumentNumberBatch.ts": {
-      "source": "42e929c19f013ba73767af03d4b1f009db3ac221f3e0e1ce050dbc12c1a5a160",
-      "output": "939772908e0ca2150e8b0e4493596ea46df388a7d6532d20f408b8c9e51397f0"
     },
     "src/api/generated/clients/masterData/getCountry.ts": {
       "source": "c07183022c0f5db45eb999083a4d5a75b69b81ebbff854f06ad531cef1f1fe48",
@@ -1701,10 +1705,6 @@
       "source": "1f96720908be4b5227ad615a28560a959b1fd31647f16b9cc3d7e4b0db5f08dc",
       "output": "7a19ba0681faf9d91cec659cd31275a027f198c13851ffd356a727b72104e81d"
     },
-    "src/api/generated/clients/organizations/enumCostCenterFunctionTypes.ts": {
-      "source": "38ea21abd0a30148340e54610a814d9083009741fad47ca5317c0b4baf557ae6",
-      "output": "30db3771e3863ea102db2243ec90db496b44a55432b5b22813d96c3b6d85818a"
-    },
     "src/api/generated/clients/organizations/enumJobLevelCategories.ts": {
       "source": "88aedc1e61007dc9f08539ba8db5fb223e4d175e887cc9f6ad1e5e947d06135a",
       "output": "549417878ccb09cfcbfc5b78c381a5b2551ebde2a360192196fd00810747364f"
@@ -1712,10 +1712,6 @@
     "src/api/generated/clients/organizations/getCostCenter.ts": {
       "source": "795e8588d1228309138d268c1ebff0b29c12389d8ef8f009622f235ebba27366",
       "output": "210d3a270d8bac851a5fffd361569b96ff29fe779e6b46cdb88c9ff6f8e00c39"
-    },
-    "src/api/generated/clients/organizations/getCostCenterFunctionTypes.ts": {
-      "source": "c0cbd9cecbb4acc18df3de6710f102c63a2dbf8c9050ad04fcdc3f58325479d3",
-      "output": "34c28e95c19513163ceb0802609502cf22b86700e250ac126a92c0e60caef445"
     },
     "src/api/generated/clients/organizations/getDelegationTypes.ts": {
       "source": "51074f1edfa2aa858d678eec18f09f6a79f783849305308c83e857ce9410cd3b",
@@ -1988,14 +1984,6 @@
     "src/api/generated/clients/people/getPeopleEngagementCategoryEnumOptions.ts": {
       "source": "526751250405dbb370295ec21d8e7594d1be86e64feb33308e362142958c96cd",
       "output": "d5f93763523ea4e0d120c83fd4c3dad8bffc7d406760c7254c729d37b13e9524"
-    },
-    "src/api/generated/clients/people/getPeopleGenderEnumOptions.ts": {
-      "source": "d2c8e49190e906e3883b864a37fc289250504067ecf5047d54ddf881458ae780",
-      "output": "baf6426e5425666a9c4409635c401b74e48e29b4a74da7edf1d0fce81eb285cd"
-    },
-    "src/api/generated/clients/people/getPeopleIdentificationTypeEnumOptions.ts": {
-      "source": "fad1c9096baf91ae966183a4591958330ee0e6129433d2c496364ec55713333b",
-      "output": "52b066cbc9c7feebf1bda31d8ccbe7f24e7045c202746dbc549c46b00c5a32a1"
     },
     "src/api/generated/clients/people/getPeoplePersonLookupOptions.ts": {
       "source": "638afbdca3fffc389c5ca59309184c65de66241de37b2039c46eca1072481c68",
@@ -3517,6 +3505,10 @@
       "source": "40f9448bacbd92f533e23d32a26d8f8aba2c3766f2c73a0a806635e0e3dc0659",
       "output": "36a1c95932508d693c1a7f700b18c66a3aed4150194fdd1e2c54d107f9187b80"
     },
+    "src/api/generated/hooks/masterData/useEnumCostCenterFunctionTypes.ts": {
+      "source": "0cf025b54923d024c18188da428adee8f705cad6352df35434013cb07dac669c",
+      "output": "9ac689ee01ffdec680190ea25e318792ce1289c89173bd77a505a241ec1e8376"
+    },
     "src/api/generated/hooks/masterData/useEnumDocumentTypes.ts": {
       "source": "1e52b2dd3d3a7ebd2006a906297ad2704b06b1c269593d90cdd862e8ef3786a6",
       "output": "f7466cac30dfbf07ed65206bf55ead06526ed69d751911f8bdb24645529f5c16"
@@ -3524,6 +3516,14 @@
     "src/api/generated/hooks/masterData/useEnumExchangeRateTypes.ts": {
       "source": "23f42ab0ca11c2577aa764a6eabdecd1650ff782a3a0796a58f748a2ba883953",
       "output": "133b72b5a39630fb124431935a38f679c1b93d3b54f96adf988fc792be5bca25"
+    },
+    "src/api/generated/hooks/masterData/useEnumGenders.ts": {
+      "source": "48bf4eae514c19aec914e0676fdb7dc8975855f4943ccf58ae2c283b1a32b81f",
+      "output": "1fcdc89cfec04af601067f2c05f67cf44f3b9f6cd8c952e0de2e727969e20552"
+    },
+    "src/api/generated/hooks/masterData/useEnumIdentificationTypes.ts": {
+      "source": "051c8ac494e8963067966bd7aa8eca588ec3489fec19b39a9fbe364433c40bba",
+      "output": "a98e24fa97e97139a17bdf5a3c3d677847991160740bd2576f52accb3b2904a2"
     },
     "src/api/generated/hooks/masterData/useEnumPaymentMethodCategories.ts": {
       "source": "52397dd9fd712023b88ae2072f74d209aca0c1000130bed8792ce210c72f32d5",
@@ -3556,14 +3556,6 @@
     "src/api/generated/hooks/masterData/useEnumUomDimensions.ts": {
       "source": "4a15c61861583dc2a3a60937e8b827d794efa82879cfd7361f9078dd0c556e6e",
       "output": "d938eb8bcc92f15d80b97f8489c9dcc558a6a152f7bf1c03b9de2a1e6b2b35d2"
-    },
-    "src/api/generated/hooks/masterData/useGenerateDocumentNumber.ts": {
-      "source": "e0a99ae8708a9cd8fd9712c2a7cd631046ef82dd317905713085f55e16233f6c",
-      "output": "4f2870d997b7936ab119eb8c767a916bad871b61ebf475195bec89b9d8c51888"
-    },
-    "src/api/generated/hooks/masterData/useGenerateDocumentNumberBatch.ts": {
-      "source": "f487ea0ba2f07216cd8dcf87a84a2005eeb3914fab5a1f67bad51daecde25308",
-      "output": "300b02a75e5d74d7f17fdc071240d0753b703c2fdeaa9a27c5b961020ac54616"
     },
     "src/api/generated/hooks/masterData/useGetCountry.ts": {
       "source": "e999ec3607cb5b406e72537ab6ff3a45589db99727a5b67ad6e19165a0082659",
@@ -3953,10 +3945,6 @@
       "source": "4e7f50ff309eff42bdf4b28e79ce18fe7f228c070b226a10c329cda70d410ca4",
       "output": "e535c52dea0a4a5104a176e6845d4a28f377ec42a253df65c61fcf6e165f76c8"
     },
-    "src/api/generated/hooks/organizations/useEnumCostCenterFunctionTypes.ts": {
-      "source": "e480a4f60fff6e6d6d71a2461c20a0bacf9a0582f79f5160cc87f203019267ac",
-      "output": "e510014f21c6a65986ebcf9f3f7250cc8f0740e2ff8820bfa72b2429f73b8ca0"
-    },
     "src/api/generated/hooks/organizations/useEnumJobLevelCategories.ts": {
       "source": "62d25871de400ed85041238801371d4b6b69c1ca5d3c7125829b153f79e81b57",
       "output": "8146169dad9aad9e376ccde9d14010e6c4b471787ba820a14be72333b94e4e1b"
@@ -3964,10 +3952,6 @@
     "src/api/generated/hooks/organizations/useGetCostCenter.ts": {
       "source": "59f288f30947275ef1d96325306d6e1fac99da08ad973775f6944f66d97dc6ad",
       "output": "58be1ed765c23d5e168aea1a57488336e7925da28657164a42b021a83df31181"
-    },
-    "src/api/generated/hooks/organizations/useGetCostCenterFunctionTypes.ts": {
-      "source": "6ae599c54d07fa239537f80cbfa95a29368bd55c2d1c4367f151a78a7db94d67",
-      "output": "fa90d1259bce5aa6c5439ee94f1e0d338882d33ff926cb105ee125eb5e03515e"
     },
     "src/api/generated/hooks/organizations/useGetDelegationTypes.ts": {
       "source": "bdce0813c30924146b9fadec4f9ce9b9268e66cdf2a965c1ef470d1955ebce46",
@@ -4240,14 +4224,6 @@
     "src/api/generated/hooks/people/useGetPeopleEngagementCategoryEnumOptions.ts": {
       "source": "6ab1a9760fc35c2d66cbfbaf2ba33f2675eb1e742de426adb52b2310b67cc01e",
       "output": "1f1e61bdbdd591e2f7543f1a4efa189c1d1cd59f3abe32b42162d215dbb9885f"
-    },
-    "src/api/generated/hooks/people/useGetPeopleGenderEnumOptions.ts": {
-      "source": "9850a8b9638be212c6d8b17fc608416c1755b8d6d26943abfdffde1f8d4fe025",
-      "output": "6109b73f256768b52e1cc507cc6f3eee776b40057aadf19580c8c34e7dd2ff36"
-    },
-    "src/api/generated/hooks/people/useGetPeopleIdentificationTypeEnumOptions.ts": {
-      "source": "bb76ccb96b41990c30b7bcb824ef53830d67fd2050e44577730196f3a8569ef4",
-      "output": "22ff2a457d4f44ccb75e74752584adde7f89f8816a676fafc951461e3a1cea19"
     },
     "src/api/generated/hooks/people/useGetPeoplePersonLookupOptions.ts": {
       "source": "7d5066174f9081dae45688264e95ca89d7945cfd5c85e840d2fd8dc8fd4af125",
@@ -5173,14 +5149,6 @@
       "source": "a9b918ccf1a62d149508ef278ad368250cfd62c68dc0fd0c3755afec01164081",
       "output": "674e2fea055b009f8c55db613e8534d59afd009f4b5ac8475933a92e4f8a8116"
     },
-    "src/api/generated/types/GenerateDocumentNumberBatchCommand.ts": {
-      "source": "50a5d5c6631229bc727af59111540c0f6f62153c9094ac33424ec6ebd5d358e3",
-      "output": "0da6dd495beeddb9b946b80ff7510d0e1c5cf6ca8871366a16180137c880bb65"
-    },
-    "src/api/generated/types/GenerateDocumentNumberCommand.ts": {
-      "source": "a2084088ac1800542950777b0d37664127b8bcbdc183f85483a66b4d48c82cb8",
-      "output": "61ee04cf11ee46200405b6c3d9c82245ac5b3bf429a109f48816b691c1da40a1"
-    },
     "src/api/generated/types/GenerateInvoicesCommand.ts": {
       "source": "43be69be535c6fc77318edb6c199ec6a5d4ff178be4aa14bd340c9e4c819b0b1",
       "output": "0502f4138baf5ee76437fde98b9512209c6e1b3eb590b568a96a1fd803972b10"
@@ -5188,10 +5156,6 @@
     "src/api/generated/types/GenerateTokenCommand.ts": {
       "source": "4876627ac75e1fcb892de4a207eaea5bbb327e26cc82c845fde924550cac388d",
       "output": "549cef2336294736ee10047173ce8a318e03b63aa7b042652fc3064883bfc609"
-    },
-    "src/api/generated/types/GeneratedDocumentNumberDto.ts": {
-      "source": "c23851df20ea94eb527365d9849a609404b1a8af73ac9e98f4c5c84ed59bc6cd",
-      "output": "bb24207752f7ef9f13b0eb4a820dff244a512fa95efd288d4041876ffb61eb75"
     },
     "src/api/generated/types/GetRequest.ts": {
       "source": "119470101c444ebf398be27c5b7e7c2d58baa33f6db4ec1a6eacf3f9f7661691",
@@ -7766,8 +7730,8 @@
       "output": "ddc12d73124b9605b885227c9034929ea51f52be81e3e1ed9e02d7884f3883aa"
     },
     "src/api/generated/zod/enumCostCenterFunctionTypesSchema.ts": {
-      "source": "43b449769f4475db9857fbcaafceb8438657d4a798d62a3b76085bda9f2da5c7",
-      "output": "7675be389b8868185fd9dfda72d1a0def07563252127212e59131314c0f4af8f"
+      "source": "91d1c7c9a03cf18ab6785801eae598bd7f0e9d7fc612f26022b25ddfa0fc6451",
+      "output": "59b380af6d35fded811ccc57b39668e97daed1419367de88c0eba0ba9df30a4d"
     },
     "src/api/generated/zod/enumDocumentTypesSchema.ts": {
       "source": "229696b5d087dad7ca3f3101ddc199dadc88b6765e035658c484a0e392b30a47",
@@ -7776,6 +7740,14 @@
     "src/api/generated/zod/enumExchangeRateTypesSchema.ts": {
       "source": "f7443ada682b208efdfda5226ccd43d5712069683769cbd8072c9d5664ba3bcc",
       "output": "744fa1b5ea5cd04eece9d51c142091dae785fdbcabefc59f5bb6b4d4490d79ab"
+    },
+    "src/api/generated/zod/enumGendersSchema.ts": {
+      "source": "690c6884f8044ef8ef5fc347d8e7b1c8fbe984311a3d8d5f14a518264fb100af",
+      "output": "db8ed8da88f50d4c22d268a272deb094a9391982dd0a93246d69e29427cda822"
+    },
+    "src/api/generated/zod/enumIdentificationTypesSchema.ts": {
+      "source": "3b8c717e37af51eb8d17fbff830ca8ce69505c803101b93a716dbeb9399b306e",
+      "output": "40eecab18bdc9fb53f8f15a036b7c1f77dc69d35b5fc0c4146a6af9275870866"
     },
     "src/api/generated/zod/enumJobLevelCategoriesSchema.ts": {
       "source": "ebe932e536a7874eaa7f1daf1ae2ff171a846073c0c019364f96693920e27b0a",
@@ -7877,22 +7849,6 @@
       "source": "6ffd416d3e1cb2824c785c75ecee0aa36889c2ba3eaa0727398ce39935762bd7",
       "output": "f8f22862c69f589f1d397481d34b04b0ed4da799a0253b97387341bf62da618a"
     },
-    "src/api/generated/zod/generateDocumentNumberBatchCommandSchema.ts": {
-      "source": "05afcb76c2d513a8f3aed7781ca7c6bb64f2495a2f5c05d0bad0a635040960f0",
-      "output": "2b4f156fb214b74fb717051dd3e4c54702bc29bca6efb781e4156c61f52a330f"
-    },
-    "src/api/generated/zod/generateDocumentNumberBatchSchema.ts": {
-      "source": "cd254cc03f5190f03e77e09dd8ce0e36c3e658f18ca4b6a71ecab96cc6b53f46",
-      "output": "77607bdb7923f952aeccbc216077eef7236c002f2ce85bc4c2c6b3c84edf4b4d"
-    },
-    "src/api/generated/zod/generateDocumentNumberCommandSchema.ts": {
-      "source": "d2ff17a0e6b661db024abbf1fe9753c12556a65e6755d887c27b6775ab0bd4e1",
-      "output": "f255aca0d98ab9d804aa74860ce72f6402abd58789018f9dcd540edd845b30a3"
-    },
-    "src/api/generated/zod/generateDocumentNumberSchema.ts": {
-      "source": "d58262048a49b49ad932a13dd8d798dc9e4aebabbdcbaa6fa3987b11a4f748d8",
-      "output": "618d0d5b949b4873be4500d4aa90144df6d044f31325d9f193bcfd2b35e1f24a"
-    },
     "src/api/generated/zod/generateInvoicesCommandSchema.ts": {
       "source": "71c1ff9522f3cbcee3d6f18639c55a345128cbea74afd0c0027613a8e85a7157",
       "output": "70fcf98a8499c6646ecab1428bd2af91d1d6c366ceee8652312cfa17c4dfc4dc"
@@ -7904,10 +7860,6 @@
     "src/api/generated/zod/generateTokenCommandSchema.ts": {
       "source": "00b8845fecf91df0219d6b5e36a8767abfa76b91a2c013444490ec0019a29651",
       "output": "2ab34ce656e4c5abdf3bb6f2a00e1f19e2509be767b0cf64cedbcf0c53957d6f"
-    },
-    "src/api/generated/zod/generatedDocumentNumberDtoSchema.ts": {
-      "source": "a91f8189cc92cd0d7ebe60a71f1d119fbf6543fa1eb7e8fd1756389f127f1780",
-      "output": "b7f1ad4789e0312cb1f4d8863c4f0c526a4c27c9ed1a474477c30068f2f328a6"
     },
     "src/api/generated/zod/getApiV1OidcApplicationsIdSchema.ts": {
       "source": "06bea102f37c7b84b002520014dfdc12ab1224d664e8be13fe992a950909f65c",
@@ -7972,10 +7924,6 @@
     "src/api/generated/zod/getChatSchema.ts": {
       "source": "8c697cc67940319ea6029cbba16bcb8cd1ebf6c5393dc40812314219bbaa133a",
       "output": "ce997509076cc3e14a3e3b6f9cb132f63e8cd3953aaedb1c98a1a9f4a5b8f9bb"
-    },
-    "src/api/generated/zod/getCostCenterFunctionTypesSchema.ts": {
-      "source": "f63b95254f1064cc9e977bfce754cdcadee5ad1e3a7511d63a505b825b255331",
-      "output": "e9da8741f511ba28aaaabc6fa4b9b855b278c02e42eabb246f47a8d71556e32c"
     },
     "src/api/generated/zod/getCostCenterSchema.ts": {
       "source": "1d6b13e113b0443c3fa57d731f12318f8be41314b13a9c4161c8489237dbf112",
@@ -8168,14 +8116,6 @@
     "src/api/generated/zod/getPeopleEngagementCategoryEnumOptionsSchema.ts": {
       "source": "4dfb8e8dbbd17f06c9a1d975d964ce35bf6c523fd1cf451a02d60197e416d032",
       "output": "d2dd3e14a8e7854cf97fa5411df44934aa80ee8aa5558acda926620046fcb0d7"
-    },
-    "src/api/generated/zod/getPeopleGenderEnumOptionsSchema.ts": {
-      "source": "215718b812b8fde626f2c3f61f4c4934235e8b7d7911806aab25ebd64cd02c59",
-      "output": "ee9b2eb3cf502177299695ee0d606c83e516bac90f43fa3d6efdf42ab49c7825"
-    },
-    "src/api/generated/zod/getPeopleIdentificationTypeEnumOptionsSchema.ts": {
-      "source": "2b916adf15cbdfbb5146819c41cfc80ba2d6b427240430653ebc2b5f87826f1e",
-      "output": "09e56b624bb2c7ddab173908551259f4af690b23afafd81d58cbfad65b76f8a5"
     },
     "src/api/generated/zod/getPeoplePersonLookupOptionsSchema.ts": {
       "source": "591aec02abd77b7e30b47d2b2fc4dc31b558567c535f581fb1425dca11570b9d",

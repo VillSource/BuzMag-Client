@@ -4,18 +4,15 @@
 */
 
 import * as z from 'zod'
-import { httpValidationProblemDetailsSchema } from './httpValidationProblemDetailsSchema'
 import { problemDetailsSchema } from './problemDetailsSchema'
 import { unifiedOptionItemDtoSchema } from './unifiedOptionItemDtoSchema'
 
 /**
- * Optional keyword to filter enum options by label or value.
+ * Optional case-insensitive keyword filter.
  */
-export const enumCostCenterFunctionTypesQueryKeywordSchema = z.string().optional().describe('Optional keyword to filter enum options by label or value.')
+export const enumCostCenterFunctionTypesQueryKeywordSchema = z.string().optional().describe('Optional case-insensitive keyword filter.')
 
 export const enumCostCenterFunctionTypesStatus200Schema = z.array(unifiedOptionItemDtoSchema)
-
-export const enumCostCenterFunctionTypesStatus400Schema = httpValidationProblemDetailsSchema
 
 export const enumCostCenterFunctionTypesStatus401Schema = problemDetailsSchema
 
@@ -23,8 +20,8 @@ export const enumCostCenterFunctionTypesStatus403Schema = problemDetailsSchema
 
 export const enumCostCenterFunctionTypesResponseSchema = enumCostCenterFunctionTypesStatus200Schema
 
-export const enumCostCenterFunctionTypesErrorSchema = z.union([enumCostCenterFunctionTypesStatus400Schema, enumCostCenterFunctionTypesStatus401Schema, enumCostCenterFunctionTypesStatus403Schema])
+export const enumCostCenterFunctionTypesErrorSchema = z.union([enumCostCenterFunctionTypesStatus401Schema, enumCostCenterFunctionTypesStatus403Schema])
 
 export const enumCostCenterFunctionTypesQuerySchema = z.object({
-  Keyword: enumCostCenterFunctionTypesQueryKeywordSchema,
+  keyword: enumCostCenterFunctionTypesQueryKeywordSchema,
 })

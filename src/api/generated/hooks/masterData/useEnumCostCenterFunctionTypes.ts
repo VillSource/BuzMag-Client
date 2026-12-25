@@ -3,33 +3,32 @@
 * Do not edit manually.
 */
 
-import type { HttpValidationProblemDetails } from '../../types/HttpValidationProblemDetails'
 import type { ProblemDetails } from '../../types/ProblemDetails'
 import type { UnifiedOptionItemDto } from '../../types/UnifiedOptionItemDto'
 import type { RequestConfig, ResponseErrorConfig } from '@/api/client'
 import type { QueryKey, QueryClient, QueryObserverOptions, UseQueryResult } from '@tanstack/react-query'
 import { withQueryKey } from '../../.kubb/withQueryKey'
-import { enumCostCenterFunctionTypes } from '../../clients/organizations/enumCostCenterFunctionTypes'
+import { enumCostCenterFunctionTypes } from '../../clients/masterData/enumCostCenterFunctionTypes'
 import { queryOptions, useQuery } from '@tanstack/react-query'
 
 type EnumCostCenterFunctionTypesOptions = {
   body?: never;
   path?: never;
   query?: ({
-  Keyword?: string;
+  keyword?: string;
 });
   headers?: never;
 }
 
 type EnumCostCenterFunctionTypesStatus200 = UnifiedOptionItemDto[]
 
-export const enumCostCenterFunctionTypesQueryKey = ({ query }: Omit<EnumCostCenterFunctionTypesOptions, 'headers'> = {}) => [{ url: '/api/v1/organizations/enum/cost-center-function-types' }, ...(query ? [query] : [])] as const
+export const enumCostCenterFunctionTypesQueryKey = ({ query }: Omit<EnumCostCenterFunctionTypesOptions, 'headers'> = {}) => [{ url: '/api/v1/master-data/enum/cost-center-function-types' }, ...(query ? [query] : [])] as const
 
 type EnumCostCenterFunctionTypesQueryKey = ReturnType<typeof enumCostCenterFunctionTypesQueryKey>
 
 export function enumCostCenterFunctionTypesQueryOptions({ query }: EnumCostCenterFunctionTypesOptions = {}, config: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>> = {}) {
   const queryKey = enumCostCenterFunctionTypesQueryKey({ query })
-  return queryOptions<EnumCostCenterFunctionTypesStatus200, ResponseErrorConfig<HttpValidationProblemDetails | ProblemDetails | ProblemDetails>, EnumCostCenterFunctionTypesStatus200, typeof queryKey>({
+  return queryOptions<EnumCostCenterFunctionTypesStatus200, ResponseErrorConfig<ProblemDetails | ProblemDetails>, EnumCostCenterFunctionTypesStatus200, typeof queryKey>({
    queryKey,
    queryFn: async ({ signal }) => {
       return enumCostCenterFunctionTypes({ ...config, query, signal: config.signal ?? signal, throwOnError: true }).unwrap()
@@ -38,12 +37,12 @@ export function enumCostCenterFunctionTypesQueryOptions({ query }: EnumCostCente
 }
 
 /**
- * `GET /api/v1/organizations/enum/cost-center-function-types`
- * @description Retrieves unified option items for CostCenterFunctionType enum values.
- * @summary Enum CCFT
+ * `GET /api/v1/master-data/enum/cost-center-function-types`
+ * @description Retrieves unified option items for CostCenterFunctionType SmartEnum values including IAS 1 / TFRS 1 financial statement mapping metadata.
+ * @summary Enum cost center function types
  */
 export function useEnumCostCenterFunctionTypes<TData = EnumCostCenterFunctionTypesStatus200, TQueryData = EnumCostCenterFunctionTypesStatus200, TQueryKey extends QueryKey = EnumCostCenterFunctionTypesQueryKey>({ query }: { query?: EnumCostCenterFunctionTypesOptions['query'] | (() => EnumCostCenterFunctionTypesOptions['query']) } = {}, options: {
-  query?: Partial<QueryObserverOptions<EnumCostCenterFunctionTypesStatus200, ResponseErrorConfig<HttpValidationProblemDetails | ProblemDetails | ProblemDetails>, TData, TQueryData, TQueryKey>> & { client?: QueryClient },
+  query?: Partial<QueryObserverOptions<EnumCostCenterFunctionTypesStatus200, ResponseErrorConfig<ProblemDetails | ProblemDetails>, TData, TQueryData, TQueryKey>> & { client?: QueryClient },
   client?: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>>
 } = {}) {
   const { query: queryConfig = {}, client: config = {} } = options ?? {}
@@ -55,7 +54,7 @@ export function useEnumCostCenterFunctionTypes<TData = EnumCostCenterFunctionTyp
    ...enumCostCenterFunctionTypesQueryOptions(resolvedParams, config),
    ...resolvedOptions,
    queryKey,
-  } as unknown as QueryObserverOptions, queryClient) as UseQueryResult<TData, ResponseErrorConfig<HttpValidationProblemDetails | ProblemDetails | ProblemDetails>> & { queryKey: TQueryKey }
+  } as unknown as QueryObserverOptions, queryClient) as UseQueryResult<TData, ResponseErrorConfig<ProblemDetails | ProblemDetails>> & { queryKey: TQueryKey }
 
   return withQueryKey(queryResult, queryKey as TQueryKey)
 }
