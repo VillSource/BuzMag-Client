@@ -1,7 +1,7 @@
-import type { CostCenterFunctionTypeResponse } from "@/api/generated/types/CostCenterFunctionTypeResponse"
 import type { DelegationTypeResponse } from "@/api/generated/types/DelegationTypeResponse"
 import type { DocumentTypeDto } from "@/api/generated/types/DocumentTypeDto"
 import type { JobLevelCategoryResponse } from "@/api/generated/types/JobLevelCategoryResponse"
+import type { CostCenterFunctionTypeItem } from "@/hooks/use-org-lookups"
 import { Badge } from "@/components/ui/badge"
 import {
   Table,
@@ -16,7 +16,7 @@ import { toSafeNumber } from "@/lib/organization/org-api-parsers"
 export function FunctionTypesTable({
   items,
 }: {
-  items: CostCenterFunctionTypeResponse[]
+  items: CostCenterFunctionTypeItem[]
 }) {
   return (
     <>

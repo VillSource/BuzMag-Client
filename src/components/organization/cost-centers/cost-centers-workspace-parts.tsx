@@ -1,7 +1,7 @@
 import { PlusIcon, WalletIcon, XIcon } from "lucide-react"
-import type { CostCenterFunctionTypeResponse } from "@/api/generated/types/CostCenterFunctionTypeResponse"
 import type { CostCenterSummaryResponse } from "@/api/generated/types/CostCenterSummaryResponse"
 import type { UnifiedOptionItemDto } from "@/api/generated/types/UnifiedOptionItemDto"
+import type { CostCenterFunctionTypeItem } from "@/hooks/use-org-lookups"
 import { CostCentersTable } from "@/components/organization/cost-centers/cost-centers-table"
 import {
   OrgEmptyState,
@@ -32,7 +32,7 @@ function CostCenterSelectFilters({
   onStatusChange,
 }: {
   functionType: string
-  fnTypes: CostCenterFunctionTypeResponse[]
+  fnTypes: CostCenterFunctionTypeItem[]
   postingFilter: CostCenterFilters["postingFilter"]
   statusFilter: CostCenterFilters["statusFilter"]
   onFunctionTypeChange: (v: string) => void
@@ -111,7 +111,7 @@ export function CostCentersToolbar({
   legalEntityOptions: UnifiedOptionItemDto[]
   keyword: string
   functionType: string
-  fnTypes: CostCenterFunctionTypeResponse[]
+  fnTypes: CostCenterFunctionTypeItem[]
   postingFilter: CostCenterFilters["postingFilter"]
   statusFilter: CostCenterFilters["statusFilter"]
   hasFilters: boolean

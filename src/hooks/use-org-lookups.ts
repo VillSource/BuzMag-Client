@@ -1,5 +1,5 @@
 import * as React from "react"
-import { useGetCostCenterFunctionTypes } from "@/api/generated/hooks/organizations/useGetCostCenterFunctionTypes"
+import { useEnumCostCenterFunctionTypes } from "@/api/generated/hooks/masterData/useEnumCostCenterFunctionTypes"
 import { useGetDelegationTypes } from "@/api/generated/hooks/organizations/useGetDelegationTypes"
 import { useGetDocumentTypes } from "@/api/generated/hooks/masterData/useGetDocumentTypes"
 import { useGetJobLevelCategories } from "@/api/generated/hooks/organizations/useGetJobLevelCategories"
@@ -148,11 +148,41 @@ export function useOrgPositionLookupOptions(
   return { ...query, options }
 }
 
+export interface CostCenterFunctionTypeItem {
+  key: string
+  displayName: string
+  financialStatementLine: string
+  isDirectOperatingCost: boolean
+  requiresPeriodEndAllocation: boolean
+}
+
+function mapCostCenterFunctionType(
+  item: UnifiedOptionItemDto
+): CostCenterFunctionTypeItem {
+  const meta = (item.metadata ?? {}) as Record<string, unknown>
+  const line =
+    item.description ??
+    (typeof meta.financialStatementLine === "string"
+      ? meta.financialStatementLine
+      : "")
+  return {
+    key: item.value || (typeof meta.key === "string" ? meta.key : ""),
+    displayName: item.label,
+    financialStatementLine: line,
+    isDirectOperatingCost: Boolean(meta.isDirectOperatingCost),
+    requiresPeriodEndAllocation: Boolean(meta.requiresPeriodEndAllocation),
+  }
+}
+
 export function useOrgCostCenterFunctionTypes(enabled = true) {
-  const query = useGetCostCenterFunctionTypes({
-    query: { enabled, staleTime: 300_000 },
-  })
-  const items = React.useMemo(() => query.data ?? [], [query.data])
+  const query = useEnumCostCenterFunctionTypes(
+    {},
+    { query: { enabled, staleTime: 300_000 } }
+  )
+  const items = React.useMemo(
+    () => (query.data ?? []).map(mapCostCenterFunctionType),
+    [query.data]
+  )
   return { ...query, items }
 }
 

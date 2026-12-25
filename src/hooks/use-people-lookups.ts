@@ -1,8 +1,8 @@
 import * as React from "react"
+import { useEnumGenders } from "@/api/generated/hooks/masterData/useEnumGenders"
+import { useEnumIdentificationTypes } from "@/api/generated/hooks/masterData/useEnumIdentificationTypes"
 import { useGetLegalEntity } from "@/api/generated/hooks/organizations/useGetLegalEntity"
 import { useGetPeopleEngagementCategoryEnumOptions } from "@/api/generated/hooks/people/useGetPeopleEngagementCategoryEnumOptions"
-import { useGetPeopleGenderEnumOptions } from "@/api/generated/hooks/people/useGetPeopleGenderEnumOptions"
-import { useGetPeopleIdentificationTypeEnumOptions } from "@/api/generated/hooks/people/useGetPeopleIdentificationTypeEnumOptions"
 import { useGetPeoplePersonLookupOptions } from "@/api/generated/hooks/people/useGetPeoplePersonLookupOptions"
 import { useGetPeoplePositionAssignmentTypeEnumOptions } from "@/api/generated/hooks/people/useGetPeoplePositionAssignmentTypeEnumOptions"
 import { useGetPeopleTerminationCategoryEnumOptions } from "@/api/generated/hooks/people/useGetPeopleTerminationCategoryEnumOptions"
@@ -96,7 +96,7 @@ export function usePeopleTaxBranchOptions(
 }
 
 export function usePeopleGenderOptions(enabled = true) {
-  const query = useGetPeopleGenderEnumOptions(
+  const query = useEnumGenders(
     {},
     { query: { enabled, staleTime: ENUM_STALE_TIME } }
   )
@@ -108,7 +108,7 @@ export function usePeopleGenderOptions(enabled = true) {
 }
 
 export function usePeopleIdentificationTypeOptions(enabled = true) {
-  const query = useGetPeopleIdentificationTypeEnumOptions(
+  const query = useEnumIdentificationTypes(
     {},
     { query: { enabled, staleTime: ENUM_STALE_TIME } }
   )
