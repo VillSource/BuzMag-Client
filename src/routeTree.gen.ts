@@ -26,6 +26,7 @@ import { Route as AdminConsoleGroupsRouteImport } from './routes/admin-console/g
 import { Route as AdminConsoleRolesRouteImport } from './routes/admin-console/roles'
 import { Route as AdminConsoleSequencesRouteImport } from './routes/admin-console/sequences'
 import { Route as AdminConsoleSessionsRouteImport } from './routes/admin-console/sessions'
+import { Route as AdminConsoleTimeZonesRouteImport } from './routes/admin-console/time-zones'
 import { Route as AdminConsoleUomRouteImport } from './routes/admin-console/uom'
 import { Route as AdminConsoleUsersRouteImport } from './routes/admin-console/users'
 import { Route as ChatIndexRouteImport } from './routes/chat/index'
@@ -148,6 +149,11 @@ const AdminConsoleSequencesRoute = AdminConsoleSequencesRouteImport.update({
 const AdminConsoleSessionsRoute = AdminConsoleSessionsRouteImport.update({
   id: '/admin-console/sessions',
   path: '/admin-console/sessions',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminConsoleTimeZonesRoute = AdminConsoleTimeZonesRouteImport.update({
+  id: '/admin-console/time-zones',
+  path: '/admin-console/time-zones',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminConsoleUomRoute = AdminConsoleUomRouteImport.update({
@@ -376,6 +382,7 @@ export interface FileRoutesByFullPath {
   '/admin-console/roles': typeof AdminConsoleRolesRoute
   '/admin-console/sequences': typeof AdminConsoleSequencesRoute
   '/admin-console/sessions': typeof AdminConsoleSessionsRoute
+  '/admin-console/time-zones': typeof AdminConsoleTimeZonesRoute
   '/admin-console/uom': typeof AdminConsoleUomRoute
   '/admin-console/users': typeof AdminConsoleUsersRoute
   '/chat/$conversationId': typeof ChatConversationIdRoute
@@ -428,6 +435,7 @@ export interface FileRoutesByTo {
   '/admin-console/roles': typeof AdminConsoleRolesRoute
   '/admin-console/sequences': typeof AdminConsoleSequencesRoute
   '/admin-console/sessions': typeof AdminConsoleSessionsRoute
+  '/admin-console/time-zones': typeof AdminConsoleTimeZonesRoute
   '/admin-console/uom': typeof AdminConsoleUomRoute
   '/admin-console/users': typeof AdminConsoleUsersRoute
   '/chat/$conversationId': typeof ChatConversationIdRoute
@@ -486,6 +494,7 @@ export interface FileRoutesById {
   '/admin-console/roles': typeof AdminConsoleRolesRoute
   '/admin-console/sequences': typeof AdminConsoleSequencesRoute
   '/admin-console/sessions': typeof AdminConsoleSessionsRoute
+  '/admin-console/time-zones': typeof AdminConsoleTimeZonesRoute
   '/admin-console/uom': typeof AdminConsoleUomRoute
   '/admin-console/users': typeof AdminConsoleUsersRoute
   '/chat/$conversationId': typeof ChatConversationIdRoute
@@ -545,6 +554,7 @@ export interface FileRouteTypes {
     | '/admin-console/roles'
     | '/admin-console/sequences'
     | '/admin-console/sessions'
+    | '/admin-console/time-zones'
     | '/admin-console/uom'
     | '/admin-console/users'
     | '/chat/$conversationId'
@@ -597,6 +607,7 @@ export interface FileRouteTypes {
     | '/admin-console/roles'
     | '/admin-console/sequences'
     | '/admin-console/sessions'
+    | '/admin-console/time-zones'
     | '/admin-console/uom'
     | '/admin-console/users'
     | '/chat/$conversationId'
@@ -654,6 +665,7 @@ export interface FileRouteTypes {
     | '/admin-console/roles'
     | '/admin-console/sequences'
     | '/admin-console/sessions'
+    | '/admin-console/time-zones'
     | '/admin-console/uom'
     | '/admin-console/users'
     | '/chat/$conversationId'
@@ -712,6 +724,7 @@ export interface RootRouteChildren {
   AdminConsoleRolesRoute: typeof AdminConsoleRolesRoute
   AdminConsoleSequencesRoute: typeof AdminConsoleSequencesRoute
   AdminConsoleSessionsRoute: typeof AdminConsoleSessionsRoute
+  AdminConsoleTimeZonesRoute: typeof AdminConsoleTimeZonesRoute
   AdminConsoleUomRoute: typeof AdminConsoleUomRoute
   AdminConsoleUsersRoute: typeof AdminConsoleUsersRoute
   ModuleIdIndexRoute: typeof ModuleIdIndexRoute
@@ -836,6 +849,13 @@ declare module '@tanstack/react-router' {
       path: '/admin-console/sessions'
       fullPath: '/admin-console/sessions'
       preLoaderRoute: typeof AdminConsoleSessionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin-console/time-zones': {
+      id: '/admin-console/time-zones'
+      path: '/admin-console/time-zones'
+      fullPath: '/admin-console/time-zones'
+      preLoaderRoute: typeof AdminConsoleTimeZonesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin-console/uom': {
@@ -1246,6 +1266,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminConsoleRolesRoute: AdminConsoleRolesRoute,
   AdminConsoleSequencesRoute: AdminConsoleSequencesRoute,
   AdminConsoleSessionsRoute: AdminConsoleSessionsRoute,
+  AdminConsoleTimeZonesRoute: AdminConsoleTimeZonesRoute,
   AdminConsoleUomRoute: AdminConsoleUomRoute,
   AdminConsoleUsersRoute: AdminConsoleUsersRoute,
   ModuleIdIndexRoute: ModuleIdIndexRoute,

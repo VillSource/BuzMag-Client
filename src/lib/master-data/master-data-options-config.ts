@@ -17,6 +17,7 @@ import { lookupPaymentMethods } from "@/api/generated/clients/masterData/lookupP
 import { lookupPaymentTerms } from "@/api/generated/clients/masterData/lookupPaymentTerms"
 import { lookupRegions } from "@/api/generated/clients/masterData/lookupRegions"
 import { lookupTaxCodes } from "@/api/generated/clients/masterData/lookupTaxCodes"
+import { lookupTimeZones } from "@/api/generated/clients/masterData/lookupTimeZones"
 import { lookupUnitsOfMeasure } from "@/api/generated/clients/masterData/lookupUnitsOfMeasure"
 import type { PagedResponseOfUnifiedOptionItemDto } from "@/api/generated/types/PagedResponseOfUnifiedOptionItemDto"
 import type { UnifiedOptionItemDto } from "@/api/generated/types/UnifiedOptionItemDto"
@@ -48,6 +49,7 @@ export type MasterDataLookupKey =
   | "paymentTerms"
   | "regions"
   | "taxCodes"
+  | "timeZones"
   | "unitsOfMeasure"
 
 export interface MasterDataLookupFilterMap {
@@ -90,6 +92,13 @@ export interface MasterDataLookupFilterMap {
     TaxType?: string
     IsInclusive?: boolean
     EffectiveOn?: string
+    Sort?: string
+  }
+  timeZones: {
+    IsActive?: boolean
+    CountryCode?: string
+    SupportsDaylightSaving?: boolean
+    BaseUtcOffsetMinutes?: number | string
     Sort?: string
   }
   unitsOfMeasure: {
@@ -142,6 +151,7 @@ export const MASTER_DATA_LOOKUP_FETCHERS: {
   paymentTerms: (opts) => lookupPaymentTerms(opts).unwrap(),
   regions: (opts) => lookupRegions(opts).unwrap(),
   taxCodes: (opts) => lookupTaxCodes(opts).unwrap(),
+  timeZones: (opts) => lookupTimeZones(opts).unwrap(),
   unitsOfMeasure: (opts) => lookupUnitsOfMeasure(opts).unwrap(),
 }
 

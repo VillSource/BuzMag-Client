@@ -27,6 +27,7 @@ export type IconName =
   | "briefcase"
   | "calendar"
   | "check-circle"
+  | "clock"
   | "inbox"
   | "sparkles"
 

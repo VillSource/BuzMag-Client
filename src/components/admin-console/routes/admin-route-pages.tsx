@@ -6,6 +6,7 @@ import { CurrenciesWorkspace } from "@/components/admin-console/master-data/curr
 import { FinanceWorkspace } from "@/components/admin-console/master-data/finance/finance-workspace"
 import { GeographyWorkspace } from "@/components/admin-console/master-data/geography/geography-workspace"
 import { SequencesWorkspace } from "@/components/admin-console/master-data/sequences/sequences-workspace"
+import { TimeZonesWorkspace } from "@/components/admin-console/master-data/time-zones/time-zones-workspace"
 import { UomWorkspace } from "@/components/admin-console/master-data/uom/uom-workspace"
 
 export function AdminUsersRoute() {
@@ -42,4 +43,8 @@ export function AdminUomRoute() {
 
 export function AdminSequencesRoute() {
   return <SequencesWorkspace />
+}
+
+export function AdminTimeZonesRoute() {
+  return <TimeZonesWorkspace />
 }

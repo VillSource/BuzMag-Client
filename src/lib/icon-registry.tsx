@@ -8,6 +8,7 @@ import {
   Building2Icon,
   CalendarIcon,
   CheckCircle2Icon,
+  ClockIcon,
   FileTextIcon,
   FolderIcon,
   GitBranchIcon,
@@ -63,6 +64,7 @@ const ICON_MAP: Record<IconName, ComponentType<{ className?: string }>> = {
   briefcase: BriefcaseIcon,
   calendar: CalendarIcon,
   "check-circle": CheckCircle2Icon,
+  clock: ClockIcon,
   inbox: InboxIcon,
   sparkles: SparklesIcon,
 }

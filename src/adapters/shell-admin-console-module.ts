@@ -80,6 +80,12 @@ export const ADMIN_CONSOLE_MODULE: ModuleConfig = {
           description:
             "Document numbering rules, counters, and document types",
         },
+        {
+          id: "time-zones",
+          label: "Time Zones",
+          icon: "clock",
+          description: "Canonical IANA time zones and UTC offsets",
+        },
       ],
     },
   ],
