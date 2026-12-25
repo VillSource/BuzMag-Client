@@ -17,4 +17,5 @@ export const legalEntitySummaryResponseSchema = z.object({
   tradeName: z.string().nullable(),
   logoUrl: z.string().nullable(),
   activeBranchCount: z.union([z.int32(), z.string().regex(/^-?(?:0|[1-9]\d*)$/)]),
+  holidayCalendarId: z.guid().nullish(),
 })

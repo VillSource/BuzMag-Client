@@ -33,4 +33,9 @@ export type LegalEntityDetailResponse = {
    * Format: `date-time`
    */
   lastModifiedOnUtc: string | null;
+  /**
+   * @description
+   * Format: `uuid`
+   */
+  holidayCalendarId?: string | null;
 }

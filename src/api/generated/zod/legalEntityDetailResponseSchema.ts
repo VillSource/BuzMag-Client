@@ -22,4 +22,5 @@ export const legalEntityDetailResponseSchema = z.object({
   branches: z.array(taxBranchResponseSchema),
   createdOnUtc: z.iso.datetime({ offset: true }),
   lastModifiedOnUtc: z.iso.datetime({ offset: true }).nullable(),
+  holidayCalendarId: z.guid().nullish(),
 })

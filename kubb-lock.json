@@ -2,7 +2,7 @@
   "lockfileVersion": 1,
   "inputs": {
     "src/api/generated": {
-      "hash": "4795e741527e84e51f7241242b4e021bb41ebca254e13106f88cc98591afff05",
+      "hash": "c88439b73000e8901e27668ac1bda2faaeff490b0045b4c5085850011ce5fce8",
       "sources": [
         "openapi/v1.json"
       ]
@@ -1117,9 +1117,157 @@
       "source": "99a36fe11140cfcef8178449c74400e753e7eba71d8f97b0c7eda4283477e3d5",
       "output": "a25ba3e79d98d93c9b43776b691fc42a6130cf189804cc96ab735cc0abe3e864"
     },
+    "src/api/generated/clients/leave/accrueLeaveBalance.ts": {
+      "source": "679e308fb1777f5cffe8a12750dd2e9d25aaa03b646203394d2cc41f9b4d9f78",
+      "output": "f7e4d480db3dc2731f5c7621d02af0d899d0814327ce1c03fc5b21239231f607"
+    },
+    "src/api/generated/clients/leave/activateLeavePolicy.ts": {
+      "source": "318aae67e65e011c892afc87762ac3e0e8727b075016909b02a97831e5f9e8db",
+      "output": "f8b350135592cbf98e4ece7d191468cd94598c7d921ada26f1a82a3b129b6db5"
+    },
+    "src/api/generated/clients/leave/activateLeaveType.ts": {
+      "source": "89a79aca434e21902a1ce8947173e854bfed5629eb73a5ca8c690b208ea6302f",
+      "output": "378df10e11a41e4299166616a288fc1d63f677fe3907a59f20f7486507e9c295"
+    },
+    "src/api/generated/clients/leave/activateLeaveWorkflowBinding.ts": {
+      "source": "6597b493a2ded1bb817dfb154409ec55ef01fa3c37ddd98e8c3dacc07dea3425",
+      "output": "0626864ac70c330fce177a033a92f30bfd9311a809dfb3e76c205ca8f740b5f0"
+    },
+    "src/api/generated/clients/leave/adjustLeaveBalance.ts": {
+      "source": "5e7cea78147382e3075c60530af6649c0ec056fdc6f21d82235f86814a5f50b7",
+      "output": "cb862760d39e354fb7cec8ad73dfa516fcd4244ddbbfea478829a7cf53e7546a"
+    },
+    "src/api/generated/clients/leave/approveLeaveRequest.ts": {
+      "source": "9b45c4914f21edd644b9030507ff2cdec90f00df304fa9dca3d58faae924f9c3",
+      "output": "ef78b64e9a9171e8751aac9e475098bdd24fd7722807cd3c6a7ec44367d7d3e2"
+    },
+    "src/api/generated/clients/leave/cancelLeaveRequest.ts": {
+      "source": "f7fe1daa49cd5b7a3bd4334ef709e37de0313d283e3847b4d52d82485a8c7beb",
+      "output": "d45d11006781341c8bd661336e011339ff7722fe82964755d2d95a827b8338ba"
+    },
+    "src/api/generated/clients/leave/createLeavePolicy.ts": {
+      "source": "ae57a1b3d1b188656985314d72f6be25babfdd653ae384da8abc0964075e9e16",
+      "output": "79f4bbba5d9667ffd214ef8c5133d6296756882dc5b61c8dab2a58a23298de82"
+    },
+    "src/api/generated/clients/leave/createLeaveRequestDraft.ts": {
+      "source": "42f68c1363d962ef18d9defc438197c87ef406d7adc90009eefd751a0d411cb0",
+      "output": "73c325c1eb1df9c61a7d58c5ea9a5613bed082e5a353cbd9a4784dfe26c01eb3"
+    },
+    "src/api/generated/clients/leave/createLeaveType.ts": {
+      "source": "78a01f79e2e22aea24226c34cc963f26882c33831fd4dd56d27e697742ac5a03",
+      "output": "01409d7a921e921e84bd3b90778034f57eb18f0e17cabc3aca42f9a0a696f7c2"
+    },
+    "src/api/generated/clients/leave/createLeaveWorkflowBinding.ts": {
+      "source": "728a048573055954510d9f9651f393ab28b9ca145acbe2ff5b96744829abbe5b",
+      "output": "d37cd9ad819d58877a9c29ca562e20941b352b1ed9722171f1f1b3ede28df8a2"
+    },
+    "src/api/generated/clients/leave/deactivateLeavePolicy.ts": {
+      "source": "6b6fea4491201c953d13bfdc6bb0960c4310a47606e6c21ed4f3a921ffc02d58",
+      "output": "f8fa03ec00d76e59a50d0cf8982bb9a5aea63b1001f120016af068f0c4a57b98"
+    },
+    "src/api/generated/clients/leave/deactivateLeaveType.ts": {
+      "source": "ad1931fc03f909efcace5510b902db9b25acdfb01232ac93f09913697f7868af",
+      "output": "a340152e7ad5c019f1409ea86e36224cc87626cbbc743d616153ba65381803c2"
+    },
+    "src/api/generated/clients/leave/deactivateLeaveWorkflowBinding.ts": {
+      "source": "e3a24172ddc4f02d1566d4d2deb64de18a13d12c422d36fd2b4912c794d36cea",
+      "output": "e8c869552118816c850485e82329fd5360650b7659a170be6a6ea6b746591cfe"
+    },
+    "src/api/generated/clients/leave/deleteLeavePolicy.ts": {
+      "source": "a2a2efb9ad5bd8929ae7722ddab64600e521d6b8bb52c6100242320890ec8e19",
+      "output": "d9bcd97205fdfa3d6dce68a0d6b0922f34ab72ea2efa95534e3de60c055ea008"
+    },
+    "src/api/generated/clients/leave/deleteLeaveType.ts": {
+      "source": "18eb6ee0918e2cbec33f1eabab99e35b799f1440c8ead39497585651488623f3",
+      "output": "2554c6ee42af0d395628f0a79594c45bf7d8176c4546d524ac3395ad62d48c88"
+    },
+    "src/api/generated/clients/leave/deleteLeaveWorkflowBinding.ts": {
+      "source": "ec8f9b786d12efdc8ba868eb2ac66efbd152f29a2d487942f414417ff55b8951",
+      "output": "ecca419ce8c8020ad86a67576b77e8c0ee98193279112fd6e64148690abb1b98"
+    },
+    "src/api/generated/clients/leave/getLeaveBalancesByEmployeeAndYear.ts": {
+      "source": "b351cb0a56c84217963c2716d4f1fcbee445c34ea1ad4e57b58e39e9e59bb399",
+      "output": "5bccf10a9f6d2ea1b2478bea1a5a40cef16773ca84b928d2625a1759e08ceeac"
+    },
+    "src/api/generated/clients/leave/getLeaveLedgerEntries.ts": {
+      "source": "445577b1e783d306c6fe87950e82c13c44f1bac6d58b2960c012455121519b31",
+      "output": "831efd66afee992c641fb696813b7c3a7de1db4017cc0d46c13dcbb3d65e2834"
+    },
+    "src/api/generated/clients/leave/getLeavePolicyById.ts": {
+      "source": "2f3f91a9b715467389196f41c92490c732d0b68d15d03eae600d59210dd9f6c8",
+      "output": "a8ac13568cd419327d65342f5223356f948ae611ba9470e273cb19bdf3274d50"
+    },
+    "src/api/generated/clients/leave/getLeaveRequestById.ts": {
+      "source": "a2c7f2ddf35d9f776aefcbc1e2ce7ef13ec15ce578bcf5959332528b42ba93c0",
+      "output": "10aafef683a6672b91ee2bee765e04246b77b880e77e42c5a7a666371d2a3010"
+    },
+    "src/api/generated/clients/leave/getLeaveTypeById.ts": {
+      "source": "e49f4845e1de55ac885ae50324a7cd83e3ff3327248f6bc7f8ce5acfbb61e1b4",
+      "output": "1ac9436bb06631f60634a5b3f8a9132f25513388a2076d3e2014d1338b573042"
+    },
+    "src/api/generated/clients/leave/getLeaveWorkflowBindingById.ts": {
+      "source": "ea3e0616e921bf00b7539dafb98af4748cad5435929aa96a9f0f33d8892b0aed",
+      "output": "c62673caaf1994bfd8278738f27ca21d371caba6a9edcee541fe907e2f1c87b7"
+    },
+    "src/api/generated/clients/leave/previewLeaveRequest.ts": {
+      "source": "1e1d6a9ceafb5caf54305fee7ffcc4196c0905f4fd8dfc21a5cb5b5381aeaa94",
+      "output": "791a935a71c007edfb4110f40dd458bc47ae624b38a5de5b5f74201422b169bc"
+    },
+    "src/api/generated/clients/leave/rejectLeaveRequest.ts": {
+      "source": "08e744b4d880865ba2c3d1d034f320c668d54cc69ec863d405a8e786197b4873",
+      "output": "e9c03bd93f7e6bf91ebb4400d9700976697232042edafe5445a40024d4860ff4"
+    },
+    "src/api/generated/clients/leave/replaceLeaveEntitlementRules.ts": {
+      "source": "7d641b41f823277dd6cf9a6b1fc051b513dbd9b8fe8a659886f497960f34d44b",
+      "output": "9eaa9eaeabf2dbeeab1b3dc0bfc8e38721469cfee3d58c2fb940360a0c3e10e1"
+    },
+    "src/api/generated/clients/leave/returnLeaveRequest.ts": {
+      "source": "8bf18c5c0ba0519ae2f994b6abfeef57a2e8b682dc3d7e6ff58530c363effb4a",
+      "output": "15092a642919f808cbd5df52c9dda1b9d43a85f58212fa5d23e02811286d8258"
+    },
+    "src/api/generated/clients/leave/searchLeavePolicies.ts": {
+      "source": "5bd22f1d7bd10b1ad317d5a3795c1700292d9c347ecdd885cbb91916791934e5",
+      "output": "db0317d588cfa0b92928682fc5c8c160d0fe67c19dbec4220a0baf003a876ee1"
+    },
+    "src/api/generated/clients/leave/searchLeaveRequests.ts": {
+      "source": "209f98a0088d56b42d42c473ee4ace307cb88cb509cb8c442a76e74613fd0796",
+      "output": "c1c5d35b7ab375ef13940a8db5eebb186e33924bb72191c1b1fdd2668faeff5a"
+    },
+    "src/api/generated/clients/leave/searchLeaveTypes.ts": {
+      "source": "b5b8f868722bf4b12d0636e74bf1eddf51c27955b3e16766578a3b67faef5f03",
+      "output": "004f34e0bf5227d209373376f80fccdd4616b75df5e4e875f421cbe1e08e4ab7"
+    },
+    "src/api/generated/clients/leave/searchLeaveWorkflowBindings.ts": {
+      "source": "dd421edb96948528b105608cf441af9e061e0a9d01d001851deffdef7bc96a09",
+      "output": "9e5e796be39c819d86fd092bbb525b322c2995e8c402a284be82e7264bfd2771"
+    },
+    "src/api/generated/clients/leave/submitLeaveRequest.ts": {
+      "source": "49e764ab785206e92ab751b6ef789629bb81a06956046fed427b5d90e8bf12b4",
+      "output": "9a1062bacafb83b3a5c1738a92c1ae20d97532e634dfb7acd510032ce51a2cb4"
+    },
+    "src/api/generated/clients/leave/updateLeavePolicy.ts": {
+      "source": "76e5e915b043e1ffb4636d0c2626b25157fade2fa5b592fb9744669cd70029e8",
+      "output": "5a6ba493661b2be9567730c501d760b34f70832e943781ad80cbb63bf2a28d2d"
+    },
+    "src/api/generated/clients/leave/updateLeaveRequestDraft.ts": {
+      "source": "58b0603c7e7e53a8bb7c449c34c72f36c4881f9718b12904f3a71c06899eb772",
+      "output": "3786e3749bb70940a945fe683e255d6395998121bbb89a022fce8f1b5c35791a"
+    },
+    "src/api/generated/clients/leave/updateLeaveType.ts": {
+      "source": "ccf85d0ef26f39bfb120634930f25b9349e028cccdd1024711265680abf80e8f",
+      "output": "73f08fdb337be1d20b22e28391f4e1fae56af76ff4ab5b434779234dbd34e7ad"
+    },
+    "src/api/generated/clients/leave/updateLeaveWorkflowBinding.ts": {
+      "source": "033ae6813a1c14f916fc482dc9914058bb081c446ba6313f17c09afa191df824",
+      "output": "9de5b933bedcfa36d485dc5570c76741f36a774a97985399b958886e98e256d0"
+    },
     "src/api/generated/clients/masterData/activateExchangeRate.ts": {
       "source": "6140b4c53552e9d72836e737c499d7a1c6f02bdb22a517d0d584df94c0fde44c",
       "output": "83885cd7dbf230f43c1113a464905576e887d78db57781baacb1f6362b229960"
+    },
+    "src/api/generated/clients/masterData/activateHolidayCalendar.ts": {
+      "source": "a988fbcaeabb811627715b6a8e412e75e63ef29d2a085ced65b31ae5d517aa43",
+      "output": "44995f6e79dee13e5e4ae1d7c30b879c75d2dedd05bf90d54d33a9d954694e42"
     },
     "src/api/generated/clients/masterData/activateNumberSequenceRule.ts": {
       "source": "0f535fe9ede9b33b53399383a47048952fb4ec59762811a30e87ad33f3d5517f",
@@ -1161,6 +1309,10 @@
       "source": "ef4fcaf3e0c141ecd6cc49cd38a2a3eb71692ab554759862d2ccbb52950f617c",
       "output": "f6f7a442bc93ca36da0773e731e060de14c3c6ed9d250be4bcfe969d3c3205f9"
     },
+    "src/api/generated/clients/masterData/cloneHolidayCalendarYear.ts": {
+      "source": "6bc0a70f3f37f624b9758ae8c4cf12f700d1bef1d5c22f105d49ab2f81bdba66",
+      "output": "8c6c6673aa48636a8c6394693200c733c179d8d77da891083d16dbd6bbfb2718"
+    },
     "src/api/generated/clients/masterData/convertCurrency.ts": {
       "source": "a6618f6ee53ff75df01e7b5002de6342e2504a4200a4e8562ba37b95d95f603d",
       "output": "872f93cbf6f90c54ddbcfc2fb80713212c8648f5d6d199e60d956e15b7e30ee9"
@@ -1172,6 +1324,10 @@
     "src/api/generated/clients/masterData/createExchangeRate.ts": {
       "source": "cb799dcdfa2868f4454844adfb0468bfb8c5d74a01058cde8bb90ab8350f285e",
       "output": "7f44f12bb32031bf86e2db68467e86d82dd187ff72c6d1d31837921acfcb90e4"
+    },
+    "src/api/generated/clients/masterData/createHolidayCalendar.ts": {
+      "source": "88d0364aa2fca50581d6c3385f07180973ff5af90bc857bcdba69066deb4b63b",
+      "output": "8037f4ba54d88be1ae0216dfd9d05e50756aec0ae271b383ffbcde584cbfa68a"
     },
     "src/api/generated/clients/masterData/createNumberSequenceRule.ts": {
       "source": "28e7fb3b7bf51d0bf027746995f8fccc1bbd4ab846deea6573900b9c1045cf3d",
@@ -1205,6 +1361,10 @@
       "source": "2f5162832dfb8a5792ace5f51a3c86fd32bb25b1ade40e7a8b403718918e5eed",
       "output": "31597de2855caf46af70c144fa72822640ed3fd054baa5747f39da27739fdd46"
     },
+    "src/api/generated/clients/masterData/deactivateHolidayCalendar.ts": {
+      "source": "bd2a1dce5e2dd355f18383ede70801436a897c3ef52a973d430b2f2d028a0244",
+      "output": "84c17f9612d836db5c5c8b4daf27c53aa434a8e641960c370b2209605cc894ec"
+    },
     "src/api/generated/clients/masterData/deactivateNumberSequenceRule.ts": {
       "source": "e35be737709dc7edf8489865d37cd9678d73067bd71ad11d962ee715b82e9147",
       "output": "ac471db1e0b51105f4ab1a1259b3375f7cbdaa8d7e98d249cc5f5bda9014bfe3"
@@ -1236,6 +1396,10 @@
     "src/api/generated/clients/masterData/deleteExchangeRate.ts": {
       "source": "14307646e44d6ad6647ea4c50629326d7abd890c2dde9fb63cf53b0390496db9",
       "output": "90d9fd3ec3df0cea81edb33f23bcabf78eb46ba440529dac7944ec74033fe5b9"
+    },
+    "src/api/generated/clients/masterData/deleteHolidayCalendar.ts": {
+      "source": "a88e7d72a711b8c56ed3949c3b61d3f5c7a77e45110afe4ebe1ec0e6d2dba5b3",
+      "output": "0221fca19e1f2295170fec97d72df2376c3cdba717b6ebae3839f5d44931f7e0"
     },
     "src/api/generated/clients/masterData/deleteNumberSequenceRule.ts": {
       "source": "ea1da6ccfece927d81a55512a7e1d4f1012c091113fd9a21a9281f028b66553a",
@@ -1337,6 +1501,22 @@
       "source": "8dd38647520f4c6e18dfb619dd26167e3193b911d601e1fff8100a51a790f9f1",
       "output": "1953a14b4c5d109a68016dffefe132b572bc1b4847f3f7c1717d08ff0624211c"
     },
+    "src/api/generated/clients/masterData/getHolidayCalendarByCode.ts": {
+      "source": "68f5394a6992a422973429f830b4b6f3d2ad5ec33f50a549de69d9a6730396ff",
+      "output": "042996ac78b701057e243090ce6ec54b7e611ad2d87d05c15def5a0eb9cbd672"
+    },
+    "src/api/generated/clients/masterData/getHolidayCalendarById.ts": {
+      "source": "f6dcdc2b1beb03ce8094607ced831f0c68e0e06b42a87146385e8b2dde6a07b4",
+      "output": "c6c1815cd448da99a0a5750ac82cb32dcd5184a75919187a7919a92d3b177dcb"
+    },
+    "src/api/generated/clients/masterData/getHolidayEntriesByYear.ts": {
+      "source": "56ed0f793e9ea7d443f14bd9a696bfeaa5988553a02339a154cbfb09dc36ea84",
+      "output": "7aee2247cec04d822706a9fdf422b146301e6d9c8418fa72fef28b7f70bb8d5d"
+    },
+    "src/api/generated/clients/masterData/getHolidaysInRange.ts": {
+      "source": "160a7331919bb27a5ed8a73f185cb8fe1f6810f7863ab75fdece040559263b86",
+      "output": "1914cb5caa40c57f28fbe5738b4e5e8c08be8150dba14ec8225a9b9652c3cc0d"
+    },
     "src/api/generated/clients/masterData/getLanguage.ts": {
       "source": "379fd67c4f7b01c7c08fd2227b2b68a6d44c62aee187acfa3a6a022fd2e18fbc",
       "output": "aa650e955ecea46311af00ed50df65fcb5c77b0880ead3a8506117d842b7b63c"
@@ -1429,6 +1609,10 @@
       "source": "359ac79544fd93257bf56634ef6ecb051eddd960fd64b18ab853b3ae914bbf7d",
       "output": "455700b3b4c2a13c929d45e317a93cb99ed2e04460a7286b2875eeee55386afa"
     },
+    "src/api/generated/clients/masterData/removeHolidayEntry.ts": {
+      "source": "efe67e92a4d250429e48bd57fce70422e4d402c6eb5aa09018c9b8a01c5de2e6",
+      "output": "4280e573c3a1f5478c8c20fdcb8cfcadbb5a1cae15572052b4089920e003c249"
+    },
     "src/api/generated/clients/masterData/searchCountries.ts": {
       "source": "d220b181e216e851a32fe167d20cf35929693cec76c5635072ed9c44bf2f9de7",
       "output": "c9b05b3d4d21a9faf430c573013c2c87b2edbe56bb566477a4239e06c3491dba"
@@ -1440,6 +1624,10 @@
     "src/api/generated/clients/masterData/searchExchangeRates.ts": {
       "source": "fd0603d5713233c991f6133a574ec1cee717aab2077280b2ad0f8f7427819daf",
       "output": "ba8c3719e9e68515dfbe437dbedf34539604031335b787efe335d21970b480f7"
+    },
+    "src/api/generated/clients/masterData/searchHolidayCalendars.ts": {
+      "source": "b7025bf0a9891433ab471fb61cbcd95f9e361e950537f88779f75320bf093e48",
+      "output": "350e04dab383f2f40e018381510c0e6eb9faba380ee8e6ef2d09ffdbb0b5a9ce"
     },
     "src/api/generated/clients/masterData/searchLanguages.ts": {
       "source": "cd80aea0f3558c667462de455213d225c3f52a14eab85b6f256becb6dc4a8bae",
@@ -1501,6 +1689,10 @@
       "source": "db4333948edd3a970f9bfabc97f3da28c82f42ac5b40323dc9426d1c38d23838",
       "output": "edd716525d601c92fa44156c620dc140f056f2e65057d673cc249c465430e8c1"
     },
+    "src/api/generated/clients/masterData/updateHolidayCalendar.ts": {
+      "source": "6cd31cb423aaf69d6ab90fa4487d7adb6ca23ca7555adfa0985934074a9fe96b",
+      "output": "85a1d2ebeb82ebe5ecad9b672975f3808116763b40e38f97a6afba094645d80d"
+    },
     "src/api/generated/clients/masterData/updateNumberSequenceRule.ts": {
       "source": "5dcb0339e1936b6bb240501f3cf0d554d208f807a87e0f0b347b8c9744373ec3",
       "output": "f65b6ca7472177ca7a4c90036cdcbb711c0cc4700a2d70551df8b26614a6842d"
@@ -1528,6 +1720,10 @@
     "src/api/generated/clients/masterData/updateUomConversion.ts": {
       "source": "f63a88dceecd22bf5c0c4e360156cb38fec719a0d178c3b4dcd7a1a68c62c30a",
       "output": "edcea065f92d99a7d6d1e39a95e57973a4e7bba7a2374f305ee3a260ed537de2"
+    },
+    "src/api/generated/clients/masterData/upsertHolidayEntry.ts": {
+      "source": "6bdfe5649fd921f4a0be6ca6bc04f07e67d61251b09be39ddbd4f1abd8839299",
+      "output": "abc46dbbf12f256d4c9e9a9ebcba453f1f338ffecbd8afecc59f53a0dda1f6ab"
     },
     "src/api/generated/clients/notifications/getUnreadNotificationCount.ts": {
       "source": "d331824ebd6177a135f85b058f0987ca58d72ea3193ea2d306a456083cc66bd0",
@@ -1892,6 +2088,14 @@
     "src/api/generated/clients/organizations/searchPositions.ts": {
       "source": "fb5ceaba8cd2b217093d35547af01f640ca92ddf67fea560a7db99de42e1ccd6",
       "output": "a2382690fc9aea8f97ae7bb0ab46939addc6d8587d417a7be15a9212f8ec2216"
+    },
+    "src/api/generated/clients/organizations/setLegalEntityHolidayCalendar.ts": {
+      "source": "5f155b765b498c00a5c3d8e0752dec21816f519493f9cc2483d17495f0ff1692",
+      "output": "db9ad83ffde4ee15d392cba90e35fa9d425e0bf3736609b93ce5e58df493abd4"
+    },
+    "src/api/generated/clients/organizations/setTaxBranchHolidayCalendar.ts": {
+      "source": "8274bcce689c4749b751f6ad5d873c964215e3bb868d43a8079b6cd0c4abd9ab",
+      "output": "a0fd154aabb19be0d109b2005df1d2a898de840007c05a59b81a693d182ae790"
     },
     "src/api/generated/clients/organizations/unblockCostCenterPosting.ts": {
       "source": "3ab8cfb25f9c661de47b4d0fa3cce8cad8a804d7bc23aca53aed214c6152a867",
@@ -2276,6 +2480,110 @@
     "src/api/generated/clients/tickets/updateTicket.ts": {
       "source": "dde3cf308148151f8f17d896ea1c61ce8de1199be37f2bf37908527f46275238",
       "output": "d2e1fd8e024c069b6ffe78671626f626bd170a73ee139fff5f04b5f18427f122"
+    },
+    "src/api/generated/clients/timeAttendance/activateShiftDefinition.ts": {
+      "source": "23fd615059ed2a36a12e66fecacc85e81cac731ab01d4c52bdb8803ba845b5ae",
+      "output": "fbb17da95bdbcb78b5bdabae1bc0eaae1295c3507ef6b0ac0fc89e2f181af453"
+    },
+    "src/api/generated/clients/timeAttendance/activateWorkScheduleTemplate.ts": {
+      "source": "ad27786f050a882124b2c1cbce1797cd086f30f29fd0c7b4989bd1e8a859e785",
+      "output": "b855451f575f08f21f037ed106984c3bdac9124fa399f201d5cb754bc61c9297"
+    },
+    "src/api/generated/clients/timeAttendance/assignEmployeeSchedule.ts": {
+      "source": "81d9975bc2c9873d8b840d5eb1cc29349be18d6c65ab04d28a87ddf8e91b7367",
+      "output": "68105bb4a837106a2bcc0e12bb452f6f9e0fb1159f331076e9e4e29336dca951"
+    },
+    "src/api/generated/clients/timeAttendance/bulkPublishRosterEntries.ts": {
+      "source": "b94c6f254291c7a654db0e115a13fa3cf15e68fcf3f1253a18012c51f48ecfac",
+      "output": "489085e8fc7cbbec9e70e6ed5bc5301c718f3c318408b775e1564e065696cb48"
+    },
+    "src/api/generated/clients/timeAttendance/createShiftDefinition.ts": {
+      "source": "feb3a5241bb176301d337c40278f692cbd9807ade8a741e28acc965e834783af",
+      "output": "7a25fee073cd3964bcaa26a26c91e263f6f7821c074e072b1c90f8c857a5318d"
+    },
+    "src/api/generated/clients/timeAttendance/createWorkScheduleTemplate.ts": {
+      "source": "9ba67a040f360f4d3d563b54ba47033265aaed4344295047d0d7bb6913d5ed1f",
+      "output": "56960894d56bf83f7ab35df759239646c181b7c98ced32eedbc68714192fdd57"
+    },
+    "src/api/generated/clients/timeAttendance/deactivateShiftDefinition.ts": {
+      "source": "70a166469f4ff52c7920c83059fe5a0bc745edc49064b6027d9a9ea42d76afa8",
+      "output": "3fb81bc133707d93f3c8ffc0258f6b4a21390aec43f5fe4c9bb87ea4baac3dfe"
+    },
+    "src/api/generated/clients/timeAttendance/deactivateWorkScheduleTemplate.ts": {
+      "source": "3067bd2273f86f9844b01e88e184dcacac4729431b664ee8f2efcd5d67d65c73",
+      "output": "82fc4eb7aebfc55d0e14368c37d3e419d77b35ccd925121946d04b0d4b42ea20"
+    },
+    "src/api/generated/clients/timeAttendance/deleteEmployeeScheduleAssignment.ts": {
+      "source": "d53c79fb3d7c390b5d7a28055d717ac1d1433465ca2080ea98ecc98dd2c162c1",
+      "output": "82a3ab486627e315c29fbda87c6c1f78b1e94277a8fa457a7ade85f110ba61bb"
+    },
+    "src/api/generated/clients/timeAttendance/deleteShiftDefinition.ts": {
+      "source": "ff21ebd0559ccdde303529e58f7dbace1655e04bdf5a6c5e12f230577ac504c3",
+      "output": "f584ad345c3ee2ea22f024bf3bda1a44bee95728ac546f1d3e92c2c4e5afe2cc"
+    },
+    "src/api/generated/clients/timeAttendance/deleteShiftRosterEntry.ts": {
+      "source": "51a8c9129d0397e80d8a5ec3a6b1bb7ef89e0bfe9e93df48a773ea2d664b6b67",
+      "output": "acbe7a44fa97f848b81e8d03d8f79547a81ce42e70ee459758ff5ccc0d747451"
+    },
+    "src/api/generated/clients/timeAttendance/deleteWorkScheduleTemplate.ts": {
+      "source": "49761bb62940f6c88a99c3ab239ee6434a03b2cb427111189dc472459da29dbf",
+      "output": "7b7908c357314ebf893c44e19e799787b17d861d76ece01d96e68fc02e53496e"
+    },
+    "src/api/generated/clients/timeAttendance/getEmployeeHolidayCalendarId.ts": {
+      "source": "cac0a2556d4202ffca25c8974dda4e91d88ccdc89f10e38974163f9aa61d1941",
+      "output": "260749d997ad2e629d91faaeea99a7350db65d97afd4cca8f134c49cdfcd6218"
+    },
+    "src/api/generated/clients/timeAttendance/getEmployeeRosterRange.ts": {
+      "source": "aa470e49db50896d1370feff9d10477739dd894e2ec723cc0a815c01d3efeb2e",
+      "output": "277f19f60e86bae3709a79052eb990019fc0ccbcc33ff0d7b255f4b21e5ebc54"
+    },
+    "src/api/generated/clients/timeAttendance/getEmployeeScheduleAssignments.ts": {
+      "source": "ab4e533dae19fe4521501ddd20beb9d64f512316a29a8f01ba56deee3eede4f0",
+      "output": "a861515973bd3498f1f1b4a2c39efac005ec3693a9e9b8efc67ea0a54af3bbdb"
+    },
+    "src/api/generated/clients/timeAttendance/getShiftDefinitionById.ts": {
+      "source": "150126a4adbcfb09177b3bbe69c77ab0d828f75b95767b0a9ef72f276cc90529",
+      "output": "2cd61b3d60adf8bf65849248a2e0c893e27f328ed953b748d7db9810374ca124"
+    },
+    "src/api/generated/clients/timeAttendance/getWorkScheduleTemplateById.ts": {
+      "source": "5e41e76d3a12d9eccf7170beb206a8221ed41fcd32cdddeacf39cd7fa9d26ae2",
+      "output": "f224bd181a511397dc99154c6e7eabaa891facb87d5666147befca0f8e246ae0"
+    },
+    "src/api/generated/clients/timeAttendance/publishShiftRosterEntry.ts": {
+      "source": "5ebf3d96b1bc45a8538a269d6feb55a681f9f6223bf9e582d0a8fd97ce22cac9",
+      "output": "e5c740d62fcead00cd35a2320f94edebcbacd819a1c47e0c2e1700a229db6489"
+    },
+    "src/api/generated/clients/timeAttendance/replaceSchedulePatternDays.ts": {
+      "source": "8a55ee9a1098fed1011bbd89c64c2b0e1fc59c15a6a299ddd735be829ff398bb",
+      "output": "3698b45c9770b1737aca1dacd6b9379d65cce34ec29404be042ddd5e281ad623"
+    },
+    "src/api/generated/clients/timeAttendance/resolveEmployeeSchedule.ts": {
+      "source": "c8dec6d4a3a10cfa68e63c3d38b4334597e394280484ed064891411823209e05",
+      "output": "0e27e1d6ff30825046a945eb3e0116977dfb74b33373ef4b4d8d09c95461286b"
+    },
+    "src/api/generated/clients/timeAttendance/searchShiftDefinitions.ts": {
+      "source": "f1feb5edab2445bb74f4c2f42d99830c16d56f8438cfa29ae7bcd836c947751d",
+      "output": "2811441c1ba5a6dbf0925bff4ea39529eda3e37f4be1155c433fb39a9908aab0"
+    },
+    "src/api/generated/clients/timeAttendance/searchWorkScheduleTemplates.ts": {
+      "source": "63564cdfce88339b96aee30d1a430a615a886afd356182223ba4070e1bc61b0f",
+      "output": "d7d78ea15ff5a4aee96c3275d8d5d2925531066db11e64851416f5f16f317fa1"
+    },
+    "src/api/generated/clients/timeAttendance/updateEmployeeScheduleAssignment.ts": {
+      "source": "a07a8ac1119352013c40f28338a8b70738ad46e6899d02a7711b1241896d6913",
+      "output": "cae17972f27c5ba444cf40ac68b3e74ae6730e17faba6225e10fac8d1658a7e2"
+    },
+    "src/api/generated/clients/timeAttendance/updateShiftDefinition.ts": {
+      "source": "3f0f82ea1438fd901d3e93db7bed731c666dfa05a082ead64fb0da9c01b1e550",
+      "output": "fe7f2bd16936e9d5940a724c86df1782dee98d87beb8de6be7df2f81d6b8bb85"
+    },
+    "src/api/generated/clients/timeAttendance/updateWorkScheduleTemplate.ts": {
+      "source": "d81ec97d9ff4b9e0d4894b78ea6441a59376a4a8bcb2ef117ed9bc62a7fa2da6",
+      "output": "dc5316f14baa4f0db3e702ea4dd3dc001746a715167ebbe0edda507ac1428c79"
+    },
+    "src/api/generated/clients/timeAttendance/upsertShiftRosterEntry.ts": {
+      "source": "17ff863ddee1bc58cf7db79d7d456aaa26509eecec4056a6698b5531ce01c1bf",
+      "output": "0f934ab421d0e12b65d46dc486efde7e4c52475417d4a31561e0b6ad1b7cba9e"
     },
     "src/api/generated/clients/villsourceBuzMagApi/getApiV1OidcClaims.ts": {
       "source": "8e940ef9455fa73c1f17422346274f4fad7b2bb5d9aa271ff71a12f60832b465",
@@ -3369,9 +3677,157 @@
       "source": "e26e944a34ac000c96d1fddfa10a9608e4a92d2c2ed4db775adc9dfaf8558a36",
       "output": "27df86c8f55b3925f29b6f254bd86aae8d737df3d198fa22590ddc54b02bc0b8"
     },
+    "src/api/generated/hooks/leave/useAccrueLeaveBalance.ts": {
+      "source": "6170afc69c82768532feb16bf36faeb9064d2bee34371d879484d43b01348e47",
+      "output": "f1910af84f7dd12be4234648ef84ee0c7b51e6e2716a250ad43f43dba3280cfe"
+    },
+    "src/api/generated/hooks/leave/useActivateLeavePolicy.ts": {
+      "source": "2c4eaac33e2846a92bd3ee5df9d9b844c5214b840bcb2ecd97003514ef1302f3",
+      "output": "a3ddad193b170308f8b42f4bf3fa9f34873ecf83ce315b63ca4c3bc9c21c3772"
+    },
+    "src/api/generated/hooks/leave/useActivateLeaveType.ts": {
+      "source": "2473688024d11c0e3170483858d1da344f1ba5fb3fb655f5955f4896cbf7a04a",
+      "output": "18077f5ee67f890077744b061892edea96eeb1f92306d17a3c300cb19518a145"
+    },
+    "src/api/generated/hooks/leave/useActivateLeaveWorkflowBinding.ts": {
+      "source": "a826b6c10885815d04847fa93217a114aacc427f5c045898e296dab7cc1fb46c",
+      "output": "938023da439f967a8b4bef412b09602ae21be51309aff13a1dbd9798a7e9bcb2"
+    },
+    "src/api/generated/hooks/leave/useAdjustLeaveBalance.ts": {
+      "source": "22749d16bd2a6786d56d636f368ea4055d31093136480fa05352380a6ae0968d",
+      "output": "f3b71ffa480f1c13285355c3328714b553da61baa15c12a5029b213b20c1427c"
+    },
+    "src/api/generated/hooks/leave/useApproveLeaveRequest.ts": {
+      "source": "1ad14597e277092eb58a7129b31e0025585472afa4e56b158fe0d6b8cda8e30e",
+      "output": "4854b55a2428a25bfac3c0dd16932142b66f3a9cb3a7398266a4064d59b69cfc"
+    },
+    "src/api/generated/hooks/leave/useCancelLeaveRequest.ts": {
+      "source": "66512efd40ffe75f6d125f823b1f582c974777802feb604975f6c5b8d5ef0143",
+      "output": "4cecdf6a70213eb4159cfd8980fc9ff36773620988133b4a843518c34c683498"
+    },
+    "src/api/generated/hooks/leave/useCreateLeavePolicy.ts": {
+      "source": "0e5aad62a6c5f090e903ffc846cf4c24aa33d06023086e6ed561590d2edbef67",
+      "output": "8e178a3a43bfd4deb4e7fc5bec9dde97c60b480533071e1f9f8302f243b90dfd"
+    },
+    "src/api/generated/hooks/leave/useCreateLeaveRequestDraft.ts": {
+      "source": "56b6eee091619706692037c42f5fd9bf7ffbdf2241380b1f7f5b810279b92134",
+      "output": "2d51c12eef1d81c3ceb7d8a8bed483e6d4ec5a10432362f30be05efc25e5d72b"
+    },
+    "src/api/generated/hooks/leave/useCreateLeaveType.ts": {
+      "source": "ca1b2ba36f4c18a0dd7609f5ae4b950975df86c0ba9c42969492590402a646a1",
+      "output": "f54f1d30812a67968346db4aa62795dcbe87b39ea6e7bc0eb9f6004c299a697a"
+    },
+    "src/api/generated/hooks/leave/useCreateLeaveWorkflowBinding.ts": {
+      "source": "cc857634af48276fd2090868b42406bc1f2e70321ba10985568197c366c9c881",
+      "output": "97e0ce5b0e2772d4ebe42a467c206190a5c857c8ddd1492f0345b307f7b328a3"
+    },
+    "src/api/generated/hooks/leave/useDeactivateLeavePolicy.ts": {
+      "source": "9a4a6bdbab41173bcb9a843a210831e1d9869e97cb3031a0a55cee13e517876b",
+      "output": "fd08e401f2d7b666413b19347b5d2804eb3cb70c8edd4543f5592e62ca79e456"
+    },
+    "src/api/generated/hooks/leave/useDeactivateLeaveType.ts": {
+      "source": "e529a24e1e233b38d0de53de3554a162bd5f1bbe64ead9f3a265a889e3a60abd",
+      "output": "c359a4eb006b69457b7d8106a9d080902df9ae357973766094fb364b40c5ec78"
+    },
+    "src/api/generated/hooks/leave/useDeactivateLeaveWorkflowBinding.ts": {
+      "source": "6d5bfdee01af74da0a0d92b3af4542e62b69f548cbaef56adf80ca7f91428c1d",
+      "output": "28d930907ff2242dbf2155bf4be5d2787d8f9dce8461f2ffe79edb0dd08416b0"
+    },
+    "src/api/generated/hooks/leave/useDeleteLeavePolicy.ts": {
+      "source": "f2755eecf3fc545a3861ed13d20041226cb3f2f727e44360b9c40b1f0861a2ca",
+      "output": "9023947786c8deb3f3bc9bcd7b4f45523c68fa05ca6708bd49ae95ed22102dd4"
+    },
+    "src/api/generated/hooks/leave/useDeleteLeaveType.ts": {
+      "source": "7307acc0836da7e0d3bb61de771fad4d7a9faeab32e6a9f8a7aa672c128bdbe1",
+      "output": "626082451a435ed1b1a1ab71fccabf44b819e4d65773f02e9a1dbea60ccfde4f"
+    },
+    "src/api/generated/hooks/leave/useDeleteLeaveWorkflowBinding.ts": {
+      "source": "3d4b535bd5701fa48c74ef3c02d8d7a3057f44ac20d80a7830e3fbbe7a902fc3",
+      "output": "70134ec8b85ffc85b1d1b7dee8d50ff6084856b5467ff9e1d984f12ab58b54aa"
+    },
+    "src/api/generated/hooks/leave/useGetLeaveBalancesByEmployeeAndYear.ts": {
+      "source": "5ef66be6ede4cd2c0d90407697842341e1bd01404237edab132dc7522877b8cb",
+      "output": "630fa1c22d15175b8f43203cb28a4170d145e71abca86c9f3ba32f2385f946c9"
+    },
+    "src/api/generated/hooks/leave/useGetLeaveLedgerEntries.ts": {
+      "source": "7066614d6b924d7e1c2d96ef57b57bdf3c74c585226af02cec92d036c6ba5334",
+      "output": "ff270f385434eb04a2391fdcafbcfe77cd77ec7cf011911261e6476637d037ae"
+    },
+    "src/api/generated/hooks/leave/useGetLeavePolicyById.ts": {
+      "source": "a9a4cc632b806efd594474456b70572ee63b4a95b1cc32ecddf0e5a93481278e",
+      "output": "4a8129ef8d953bdf88fb8e61343ad73f46473acec0e85c153c842f327bfdfd4c"
+    },
+    "src/api/generated/hooks/leave/useGetLeaveRequestById.ts": {
+      "source": "5027a084d014a5437946f9ebad15082f64e248d5779b3481437ee3b31865d3a6",
+      "output": "d121aaee8e538355a58315b2db8d1969525ad4b5a921f67c65f10452e61ebbee"
+    },
+    "src/api/generated/hooks/leave/useGetLeaveTypeById.ts": {
+      "source": "ec782fe6906dddb61dae6f6986d8b1c897526cf75f03332eabdd3502ff51015f",
+      "output": "8aca88d5aebc467840cae9d9ab952f5efa449ebf3a8349d09032e88c22559ed7"
+    },
+    "src/api/generated/hooks/leave/useGetLeaveWorkflowBindingById.ts": {
+      "source": "f3cedefbec6e7ae6de0d0123f1cdc9ae61eac4cd1907bdc6a157b5aa9eb58913",
+      "output": "9b56efa892af71dd4e67be99499372d8a184df4aefcd1c7de94418f05bb20e0e"
+    },
+    "src/api/generated/hooks/leave/usePreviewLeaveRequest.ts": {
+      "source": "d4233bcfc5369cd5ec3ed607f490e5057deea1c6fb6f261d8d3118e1f698f248",
+      "output": "b711da5f5b2326939b71b858d5088562244e7d1650cef60b577ae9cf19c5fb7b"
+    },
+    "src/api/generated/hooks/leave/useRejectLeaveRequest.ts": {
+      "source": "f21926eaa502c9f8ac43a68f49d5ca661e55b1ddfc056d7a5045ced1b9bef1fb",
+      "output": "e5c0ebc5ad2628214bdf2a20127fc899870e7def420076965b689b236436db90"
+    },
+    "src/api/generated/hooks/leave/useReplaceLeaveEntitlementRules.ts": {
+      "source": "181431a50f3832965ccb720f1c2f7905bda5f436734308c0c351f9efe3212db1",
+      "output": "9c433a42ac440c18f23b7c5721a0f97acfdf3d33478c752558f0465c47958703"
+    },
+    "src/api/generated/hooks/leave/useReturnLeaveRequest.ts": {
+      "source": "65469a175382052c5deacc96ed6ad448023a7f569a239ed24d5a4be9fdf01c05",
+      "output": "72d59e76c1125f17e97e6dd38eded366464c5ca1fab63521b28626778f80d9db"
+    },
+    "src/api/generated/hooks/leave/useSearchLeavePolicies.ts": {
+      "source": "2ebf2b9447f6e4b3d701d4b0292907521c7a312fd7f11c6c81934416b96170f2",
+      "output": "89ee264acd2734996ea947e7b5ab0868476f86f7e8ef274fdfb68a7b17e08452"
+    },
+    "src/api/generated/hooks/leave/useSearchLeaveRequests.ts": {
+      "source": "4aa628cb93a9b6e9acb37515af17f9b3229fba58adb74a2e9bd0b33e6691524b",
+      "output": "527f055024a63230461e98953821acdb31c65203110ce74b1e9b2109b6a19df7"
+    },
+    "src/api/generated/hooks/leave/useSearchLeaveTypes.ts": {
+      "source": "66fe568cac7ba4889b2a00ed02da678393ed38f8dd33f7588033cb1b4b6c03a3",
+      "output": "63e7be161bc698c010c5cf9a800cd9b454cf6f8e90358dcb6720e8dae343b409"
+    },
+    "src/api/generated/hooks/leave/useSearchLeaveWorkflowBindings.ts": {
+      "source": "45baac54883bdad31d198a371e3abc5124fcef38860cad5c2d1b5357b9d93424",
+      "output": "04e6cd7141478dad2582477e2aec29797f98a606aee356152d467595a9f58c9d"
+    },
+    "src/api/generated/hooks/leave/useSubmitLeaveRequest.ts": {
+      "source": "d8655a952df9d096964e5ceaeb29b5f25639fdc6bc86c7e9c074b93bd3e4868e",
+      "output": "72cf3db2fd1fa5083eeff3d6ca16195df388eb9b5232941c77178e7d7cc59018"
+    },
+    "src/api/generated/hooks/leave/useUpdateLeavePolicy.ts": {
+      "source": "a0572de7228b8bcef357ee652a3a8edd36415ad055b6fca25347a785915ebfc5",
+      "output": "7e442cf4c7f64f68422abdb2976798110f79f2c2121515869dfe669f50a09e21"
+    },
+    "src/api/generated/hooks/leave/useUpdateLeaveRequestDraft.ts": {
+      "source": "afb3b0ec2b7eb7ad4dcaac15ccf9e206d1c33b63f598d0bb3612467095def96a",
+      "output": "a25c3251ff1ce0abded78ee4fc170a25241d61666b18ad6738d70c489f3abc74"
+    },
+    "src/api/generated/hooks/leave/useUpdateLeaveType.ts": {
+      "source": "81cde1c270ea72657e1185c11cc8bd8a128030dd3ce42181f7f0d25e61752feb",
+      "output": "8b1dbfc5349e993faa345d8a74f49f5a696380d3de17a9975b42676921254075"
+    },
+    "src/api/generated/hooks/leave/useUpdateLeaveWorkflowBinding.ts": {
+      "source": "20bb25a7003516333f920b6030b03f897bde2cc6f8f01d187d8bdb6ee6bdf08b",
+      "output": "58e0b1e4d53702c9c654055046f036f18f6b9d9fd01b59264bc25a978b11d584"
+    },
     "src/api/generated/hooks/masterData/useActivateExchangeRate.ts": {
       "source": "a07222e51bb09779f79568191dc8c82688eef0038687e65c0ff230e94096d4c6",
       "output": "d7389e66ce4c6fd61af1f4cfeee4b3dd09e10593acba1bb79d0a3938d906ee75"
+    },
+    "src/api/generated/hooks/masterData/useActivateHolidayCalendar.ts": {
+      "source": "c3d06841c86242456032815dd89b72bd427d14cc71fb1b22d5fead4db5918c3d",
+      "output": "f49be62d5d8a75c49a58d46152a1cca1127dc0749c9a76fe84882f7ca9f180b2"
     },
     "src/api/generated/hooks/masterData/useActivateNumberSequenceRule.ts": {
       "source": "a11edf46395be70a40d34ac86c0f7cca5e31595673fc44e0fe5e5d994645b7aa",
@@ -3413,6 +3869,10 @@
       "source": "2529c84e37d6f2493b57c44f43c9b9adb36e0b361908a677d3f777cdeee24ecd",
       "output": "dfee5577c0dcef6575da605d3c6bf57106910186727a2be4674618f07592557b"
     },
+    "src/api/generated/hooks/masterData/useCloneHolidayCalendarYear.ts": {
+      "source": "d96cfabfd5184f28b811479c6eae5ab81f8458fa72ee09e58dfbdfe8858b720b",
+      "output": "1c4e9a6cd224ffb47d2971256d46b0444a1a58b64b531409d1f665a7ec7bb8fe"
+    },
     "src/api/generated/hooks/masterData/useConvertCurrency.ts": {
       "source": "3b890eb206f293b13c67a57187357e479be64521dfefbdfd40df04aec8f355f0",
       "output": "261a290c21c7a461d615486138ee67b7227a3695b2e3dd245f3d73791c690ad9"
@@ -3424,6 +3884,10 @@
     "src/api/generated/hooks/masterData/useCreateExchangeRate.ts": {
       "source": "ae51ccb706fbedbb037c355556b976fde3f8e95917c21889f3bf1e18f8a348ae",
       "output": "3e22dc7ee1c3322522272801f87cc39a0be23d5e7338560e854ab3edb96e6ec3"
+    },
+    "src/api/generated/hooks/masterData/useCreateHolidayCalendar.ts": {
+      "source": "1a5d6488111216eb944dd9d90bdfe151b29570a07d35b1feffca0b27c794d045",
+      "output": "5853bd4ee51594c4f2255b7e8afcb830fe25cdb34238cb37533f9752c69df2b0"
     },
     "src/api/generated/hooks/masterData/useCreateNumberSequenceRule.ts": {
       "source": "6a00c590591535208f2f55a112c7ede3d463f50ffcc9be02e7496dea2fb50af6",
@@ -3457,6 +3921,10 @@
       "source": "aad72638b9c3807e7149d3abe6c1a0947fdf64ccdee7a09614f5f0db6dc8cfef",
       "output": "379755df39bdf16548a9178f35f0e93295795212bccd53c1076e349ff3644ab7"
     },
+    "src/api/generated/hooks/masterData/useDeactivateHolidayCalendar.ts": {
+      "source": "a037728bc83c3f7ea4ed48f5be67605a514245010f2098f6df3a87e0b1a33100",
+      "output": "38c93e9265b449972d2478853937c045a6b2346369041679f970fd3fe8554647"
+    },
     "src/api/generated/hooks/masterData/useDeactivateNumberSequenceRule.ts": {
       "source": "7dae20be10613e3b9562aea8e04483f434aa14ba92ec482850caad74b37ca515",
       "output": "5d6985ccc51f650390a8746c5d1cc9c358252d7ecd2164b2317359072f9285c5"
@@ -3488,6 +3956,10 @@
     "src/api/generated/hooks/masterData/useDeleteExchangeRate.ts": {
       "source": "a7f147d2bcf49b59e87285ff1fbb56b9fa0db9deae688a8ffa8896a882ca6147",
       "output": "fa354583a411374310168ed740b81e3952fed26fe9c4e608fb7ed235fe1a8c9d"
+    },
+    "src/api/generated/hooks/masterData/useDeleteHolidayCalendar.ts": {
+      "source": "2c4b003f79b3d04d22d02a1c1887cf99aa62d312c16b71ef7cd502ffe7bd582d",
+      "output": "a957d88efc01efbbc82bf91e33a403e7a0d369281fed8f885b8960f544139997"
     },
     "src/api/generated/hooks/masterData/useDeleteNumberSequenceRule.ts": {
       "source": "0be26aa146be6d281cbc4d2e353d2710bf6fbfc06848017ffac39536526f5a9b",
@@ -3589,6 +4061,22 @@
       "source": "e072cdcd3aa5b253740ff1af8adc6174e31fc7b6527982b6f311db619f7b5840",
       "output": "b49725fed3efbf9d22a419399286eea52ed748bd00ec122b1fc97117811e0be3"
     },
+    "src/api/generated/hooks/masterData/useGetHolidayCalendarByCode.ts": {
+      "source": "61ffe9e789574565bbd7d78a082e297e31f62158a029dd119f400e1559aadb2d",
+      "output": "6649002cbd93d6a6bdffba689a6355bf9693d034624f2496c2e4c69e41312e25"
+    },
+    "src/api/generated/hooks/masterData/useGetHolidayCalendarById.ts": {
+      "source": "f44b3a232c5239c3e301fa288733239f61846b309128d1d6dd4242ec38d79a4f",
+      "output": "4f04db2afaf239bbdb96cdd3c55e08257bfbfcfc76353174672aa35c5ca36835"
+    },
+    "src/api/generated/hooks/masterData/useGetHolidayEntriesByYear.ts": {
+      "source": "58a07141cd263a00e9712fb9f3f98eca9b35ed7999617814849c7f88fd184049",
+      "output": "20a2244e88bdae01166b8c75af792a76a179d0b559f22cf6f474ddb0c657a581"
+    },
+    "src/api/generated/hooks/masterData/useGetHolidaysInRange.ts": {
+      "source": "ff0d83912a11c877acd80cefe53ea4e70145d24b9dca84953da2c243a32d7c73",
+      "output": "342537ba8efa7d4bbd81b6a037d4c3e3a6b2f73f62d4064335efac0e7b787143"
+    },
     "src/api/generated/hooks/masterData/useGetLanguage.ts": {
       "source": "c71219249400d6221f0607998d37e0be25d24241be002dc80ff11df042c38c56",
       "output": "9a7681926d2c959d410327897d8c579ceadcfc7e323a53ac95d7d16cfa6fe0b7"
@@ -3681,6 +4169,10 @@
       "source": "3d1befdf01e22a58b4423c3a6660797d183ce5ca4d34206ef8804aa83136d58e",
       "output": "3530c995d9f96c7d4738eb28cc88d20827d35745865c86f127091ea7af9226f6"
     },
+    "src/api/generated/hooks/masterData/useRemoveHolidayEntry.ts": {
+      "source": "c13ebffdc6a77328eab91452bded81aca4a568aea8c0ac3b11dba33353cab162",
+      "output": "c7a3d4d6cee977fcda7c0aeb2dbee20639d0670ac0bf5ee35eea7cf35c997632"
+    },
     "src/api/generated/hooks/masterData/useSearchCountries.ts": {
       "source": "417c66bcb22be0e03c57bca811da6010fa32c5740a452d60fa1696951f3a61e3",
       "output": "d1adb4b25a7448f0d09768b4fcc2013c49bd2244eb983c7792dc66625160877d"
@@ -3692,6 +4184,10 @@
     "src/api/generated/hooks/masterData/useSearchExchangeRates.ts": {
       "source": "80d4d81ec4c75b2e8c0dcda7c0b3edf1c1e39069d5515a5da9f2a3c6ab0b086b",
       "output": "aec45e11c1fe1ea44cc0013db5cd13c50b98c74222bdce82843a904567849f6d"
+    },
+    "src/api/generated/hooks/masterData/useSearchHolidayCalendars.ts": {
+      "source": "7182e0080481c2ab87ba8fcc325e0ea87e37739e78620efc8844c02a97d63ca7",
+      "output": "fc97c6520cfb7c6ec3a5b7c8f298a51f57ca7f517aad641a53edf6ad03378dcb"
     },
     "src/api/generated/hooks/masterData/useSearchLanguages.ts": {
       "source": "810091c2cda61a2802a62f3a887564f81973fdfd77affd0ef8de798c37141fb0",
@@ -3753,6 +4249,10 @@
       "source": "b4b909e5ae723d917cabbf30761ce709df76b4c46c09f1767010c3631e4dead9",
       "output": "fc62783b67b0b244d9929a9c3a02e06a70911162be8c15a9a9a59a3fbc95c80a"
     },
+    "src/api/generated/hooks/masterData/useUpdateHolidayCalendar.ts": {
+      "source": "3e18f47ce181c1b2118c6b05216add8aafb943f3d6f92cfc125826857a40e3aa",
+      "output": "238de274c3afdb58b333687c5638217137a39651d95cf6364073f33f26c27dc7"
+    },
     "src/api/generated/hooks/masterData/useUpdateNumberSequenceRule.ts": {
       "source": "299b2060ce6a48d48e043aad93840748bc0896b400d15305ab62990c04d99cf7",
       "output": "a4c67ce7b410ed78dfcd5c5a747615fb5d8a9543eae3422221b04d4b56a1bdce"
@@ -3780,6 +4280,10 @@
     "src/api/generated/hooks/masterData/useUpdateUomConversion.ts": {
       "source": "adc08b60274bf3cc305efb73e30ffed3da44adbbd7183db53eabf54f10ad1d14",
       "output": "5fed642c49369054c98ebc03e2bd148618cc2712a25e9c966749531d10f78dd6"
+    },
+    "src/api/generated/hooks/masterData/useUpsertHolidayEntry.ts": {
+      "source": "39f19415244e919e76b6222f9be3c784d82aaea0eafc392d2fd57267bc731222",
+      "output": "38b2a4500de1bce9f7a40e9c53774a46e0cd4ae2c0918d369b3f2a95fa905631"
     },
     "src/api/generated/hooks/notifications/useGetUnreadNotificationCount.ts": {
       "source": "33ba571fcc92814d6a08eb62a922524fb2234a13110461d193acae2b043e7934",
@@ -4144,6 +4648,14 @@
     "src/api/generated/hooks/organizations/useSearchPositions.ts": {
       "source": "ce0437fdec038670d9fd673105626794e9bb7acbdd144523ee2c98afe0e99fd7",
       "output": "9c1806486470dbcc88332f79a158f26918e6782265d81c3b36201c563dd527ff"
+    },
+    "src/api/generated/hooks/organizations/useSetLegalEntityHolidayCalendar.ts": {
+      "source": "dfa012a69c9b78167a420018baf10050b491d0c8125b512628104b009a207aef",
+      "output": "39e910355c341511afd71a437b1075899de7712fe3c81894c9b0111940113e99"
+    },
+    "src/api/generated/hooks/organizations/useSetTaxBranchHolidayCalendar.ts": {
+      "source": "88bea96b875fa8458ab10db79a9de93c63f0d1d6041e1adc70ba86f1bfd421b6",
+      "output": "a72e5d4e6bb926f1e830b85d6f266098e1a909815b11f0c12f6a648f922068f2"
     },
     "src/api/generated/hooks/organizations/useUnblockCostCenterPosting.ts": {
       "source": "4096e12ed42699e25d1942564251ee54e3b272169578362a15427b97316b7275",
@@ -4529,6 +5041,110 @@
       "source": "f6be88dbf61e85fa06a45d793861aaa7a9400c484f39438f2330191f4c5df4cc",
       "output": "c8c7c4a8e66ad0e9385af14067961645a16abf97dfc8c3c665cd2ac6afd73f70"
     },
+    "src/api/generated/hooks/timeAttendance/useActivateShiftDefinition.ts": {
+      "source": "540a7fb671ac5065e3894a91ef92f849b2366520007b75da6a6c8f438cb74c86",
+      "output": "d9c3bf17758f61d3fb4261045a9d3e288bb417a442104999a3557f9856cbcd2b"
+    },
+    "src/api/generated/hooks/timeAttendance/useActivateWorkScheduleTemplate.ts": {
+      "source": "707ab0aa1d2e684fe647bcd924ffb5f3a692bbd14b3fdbf18f6fe6f1c52a86ba",
+      "output": "668a05beb0b21ecc40e24214bd1e6464031fa23d60f13f0883c4cf197afabafa"
+    },
+    "src/api/generated/hooks/timeAttendance/useAssignEmployeeSchedule.ts": {
+      "source": "f493102a884b18dc19d677469f5783546ce76cb6d50353db292afadd8c2a4db8",
+      "output": "49e56d1c763a45da4de49b4df32cb7d5669f783569c32b8a0ca5730c1a7e16b0"
+    },
+    "src/api/generated/hooks/timeAttendance/useBulkPublishRosterEntries.ts": {
+      "source": "de82739b3dd43a1e8be36c03ee6addfc5f279b41093acd77fdba9ce13e00d197",
+      "output": "36580f88b177fb6ce0f5a3a7b0ab267af5c3461cfb12e61659231be90b45a8bb"
+    },
+    "src/api/generated/hooks/timeAttendance/useCreateShiftDefinition.ts": {
+      "source": "a0ba383a2d2ba8d24f43e3a25d239af0949c607caf442777e38654a22f6e0d4c",
+      "output": "edd9e8598280f11ced9a89f6b8596a0a05cc4bca6e8b84766d10fa19c2efd210"
+    },
+    "src/api/generated/hooks/timeAttendance/useCreateWorkScheduleTemplate.ts": {
+      "source": "03a6ada1480b006eae13759de933df9f5f1ff95374878897b65a520b745b1a98",
+      "output": "4bc79e13b6b9ba5c7705ecbfd494e915663ffed7b21b1cdc6220d3530752929d"
+    },
+    "src/api/generated/hooks/timeAttendance/useDeactivateShiftDefinition.ts": {
+      "source": "52b400bc4be97cd3cad3e6b14d6c21cda120130f19f4d89bd75013beaff9ea13",
+      "output": "d2bc005cb0560253355ddaaafbdda4094fe03ba2f9736f0a8b4eab73ffaba7af"
+    },
+    "src/api/generated/hooks/timeAttendance/useDeactivateWorkScheduleTemplate.ts": {
+      "source": "b482f798ddfc6ccfed004211781e96e790b09ecf20556386d5f4dcddc924ccd0",
+      "output": "db58438d079dbd9acc79d210597f170a226317cfd60079bc265cebd466298d45"
+    },
+    "src/api/generated/hooks/timeAttendance/useDeleteEmployeeScheduleAssignment.ts": {
+      "source": "2e669129bedc25b87cfe3f975ec17bbec3b687d72874c555aa65a9f1fc7afe50",
+      "output": "acc57f18c9c9febbe0e119345e42a8977df9c7bb652ba15e91f2efa5b44d716d"
+    },
+    "src/api/generated/hooks/timeAttendance/useDeleteShiftDefinition.ts": {
+      "source": "46b87d00d6b60689373517383a22fed224a2461d9799f08ea52124a50b52abfb",
+      "output": "b80f3dafaba0995ea3477e7c8b83c67c2ec949496eed621a5a6d3a68ac0ab9ff"
+    },
+    "src/api/generated/hooks/timeAttendance/useDeleteShiftRosterEntry.ts": {
+      "source": "8fb51c1a8d74629bfd4f13fd724de96c42ab91e83faa3a0b7084e60e64c41ec5",
+      "output": "48fdef92dbdc91be95423b185be6497a9ec4cba55d0e156c36745ec215eb0da9"
+    },
+    "src/api/generated/hooks/timeAttendance/useDeleteWorkScheduleTemplate.ts": {
+      "source": "92f56588a33e39eb238bfae31d04e12fad53ae7d342c7c14a96ff6d387f8766c",
+      "output": "ccc64eb2a44ee13f9e41536ffe3480ff0871a560f017e46902db6f5d0ee7592f"
+    },
+    "src/api/generated/hooks/timeAttendance/useGetEmployeeHolidayCalendarId.ts": {
+      "source": "78e958ab03dfe71e0689cc5a92647c4bf0825d467194f59678553a8b3ec7942a",
+      "output": "06fdd18c273a35e5ad898b52949788bb2f7ee1754ca229ac5da69f9dc1a79a4b"
+    },
+    "src/api/generated/hooks/timeAttendance/useGetEmployeeRosterRange.ts": {
+      "source": "099b516a2e476649781d26e283883828d317263189c42fc402a398a6d08f5a27",
+      "output": "f7b1382fc54191c1c3a8acac429fd924d4548ccda308683aee358bb99088f5e3"
+    },
+    "src/api/generated/hooks/timeAttendance/useGetEmployeeScheduleAssignments.ts": {
+      "source": "e364b2b451209ee4553ea7129ace4b68c0351ecc74b10b55bd68819c3af31ddc",
+      "output": "034075ecbd2f886a69c03869f8931693607c454a237fc8017c0d940a6f63e91f"
+    },
+    "src/api/generated/hooks/timeAttendance/useGetShiftDefinitionById.ts": {
+      "source": "1469809c92084da953ab631362a0b3b4928f80f054473b8e412c703eeafaa771",
+      "output": "ec184c284bdecb42c6314718869d428fcbb893b48177e6c900c8ecfd2d24f557"
+    },
+    "src/api/generated/hooks/timeAttendance/useGetWorkScheduleTemplateById.ts": {
+      "source": "3771a6d65f389a2867697b6fe83e8b79af7fb902de1688cfd00753108cbe114e",
+      "output": "a019c53d1ca3492ed8e058e039e13668a100b8a9a5f955cd5e0de592dbd529bb"
+    },
+    "src/api/generated/hooks/timeAttendance/usePublishShiftRosterEntry.ts": {
+      "source": "130e6a165067581f8377d5eed9e873795b53cbf7836de29fbcb637e2e1a87bde",
+      "output": "7340271b052fa8b4b0d61ee8c900f0efce5b28174825b1d5bbfa0b7c70e6fe8d"
+    },
+    "src/api/generated/hooks/timeAttendance/useReplaceSchedulePatternDays.ts": {
+      "source": "935bcd607ecb234010f29fc7a80297dabf75e36427e71b17280d6d90299a6f72",
+      "output": "58ef48ad83357fc8600c6ce222992d8f695a25ec565e1443b55961bfc7b8a612"
+    },
+    "src/api/generated/hooks/timeAttendance/useResolveEmployeeSchedule.ts": {
+      "source": "7af9b3bd40b24ebda6f253ac10e1d600b3d6ccf0f959471f640fee90ab103c55",
+      "output": "db24dff0b003c3926226feb673809f314604d8af82b3b1e81443f1da4e0f5046"
+    },
+    "src/api/generated/hooks/timeAttendance/useSearchShiftDefinitions.ts": {
+      "source": "32e47cc4f4d8dc32e23fd83c00272a8ac110981b34fea93b5d4e547536a818fd",
+      "output": "8c0d25c2f6f382d0ae50f5161b10d186cdf9af9d976e4e44d52a9334bf55c1a0"
+    },
+    "src/api/generated/hooks/timeAttendance/useSearchWorkScheduleTemplates.ts": {
+      "source": "a0d4a083d4affa56e3eef3511482ad6d4ed433caeca1fb59daa385e3447222b7",
+      "output": "edabd473eeef8280c3b7c2aba106ea7137dd29a00df3766e539a4c054b1dee47"
+    },
+    "src/api/generated/hooks/timeAttendance/useUpdateEmployeeScheduleAssignment.ts": {
+      "source": "c6dca0a883d52b7fa814a1e61bac6cd3ea7ca3b19b7a39decf49da070fb0d602",
+      "output": "07b6cac533cd7df03f8a2374eaeada54be7b1a98b1a7cd3dbb8c0820637c4f60"
+    },
+    "src/api/generated/hooks/timeAttendance/useUpdateShiftDefinition.ts": {
+      "source": "2facd8208fffcc48946fa005f1836634f6edd51b08e1fa86954d0453c3b0d351",
+      "output": "a57172191cf16ca603721a46668c7c7682c4039a70932f6897e4004d0109ca15"
+    },
+    "src/api/generated/hooks/timeAttendance/useUpdateWorkScheduleTemplate.ts": {
+      "source": "75f033d1980a02ecb968c262ea5e00b35cd7d725dcaf4962e8b8bd0121d2e940",
+      "output": "d30dc3cb96d91e7adc98e30923d6c821845094c02ff0de435f2200aec80fa59c"
+    },
+    "src/api/generated/hooks/timeAttendance/useUpsertShiftRosterEntry.ts": {
+      "source": "672cf8810137da69966220ade552f349740595c96837f0defca116643bbccf78",
+      "output": "89400e3dd48453464c523bbfa6db9047cf69d8ba4c47b90579d6b58cf1d146cd"
+    },
     "src/api/generated/hooks/villsourceBuzMagApi/useGetApiV1OidcClaims.ts": {
       "source": "4be3f82a105d3b94879d40163b2df4e3addb22ceb6f9333c5ea4105b4f860206",
       "output": "27a56ddcb059f6c8ad2b47da65a3457c17c7c1781710d7e00c55f5a529bec104"
@@ -4568,6 +5184,10 @@
     "src/api/generated/hooks/webhooks/useTestWebhookSubscription.ts": {
       "source": "f4eb101ae99de61d6ff6a950528b4bdab52b391ab8b8328737c6ba7908cff106",
       "output": "1c43d3ccbddbeb3eda37fa226808dc67ba896d0aff3b7db83308c09f9176525c"
+    },
+    "src/api/generated/types/AccrueLeaveBalanceCommand.ts": {
+      "source": "5059a8bee5a2587515f45bb53be672221790401bb5e6fc04daa015a1d6f5e7cb",
+      "output": "1fec7468af032a240e45655de715b089ed8a2c7e04cd12a46769010556b791c2"
     },
     "src/api/generated/types/ActivityDescriptor.ts": {
       "source": "788b48ce786e16ef6a7dea8f3bd3df82d60a1ffb5bf77e9c6f6ac331d19b6ec8",
@@ -4641,6 +5261,10 @@
       "source": "2517bf6d68bbe88e3c8953f32caedee68548561214ca1ba4ef4bd07bac897eaf",
       "output": "77a7884c568f137362bf65176e68b2ab6cf5c39d2bb5de71c9cfe6e7e332a6a6"
     },
+    "src/api/generated/types/AdjustLeaveBalanceCommand.ts": {
+      "source": "8b633089a4c56e4a525ccb60c4037c85d6951f53250ddb4cbeb04f698c59c5c1",
+      "output": "424652bfe595fea5ab60a4baeb75f737356ce4742ec5ff83906ce907b46976ab"
+    },
     "src/api/generated/types/AdjustProductStockCommand.ts": {
       "source": "d72393bc4a3ea751328321996914950f2e11d11dab86f2b0e83f2ef173e6700f",
       "output": "60104cfa25fc23f0d97dfbf3d791759f18037b1f254a6c5e29734568abc6fdb6"
@@ -4668,6 +5292,14 @@
     "src/api/generated/types/ApprovalNodeResponse.ts": {
       "source": "211bfcbf212aebcb23bc2646144cf47d7025c52fcb7a68f5b18a893d596e4fbe",
       "output": "e361b1060612216ddf7d4e84fafa9bbeec12c9adead1394fb7373de66e276b16"
+    },
+    "src/api/generated/types/ApproveLeaveRequestBody.ts": {
+      "source": "649db065ce026f8708f8714fecfee5b52903d356c4052f5241db6f0c7d2bc737",
+      "output": "e26f44dbc260e35cb4b7829a7d79cbd85035231026bedb128d9599ee1c2b73a2"
+    },
+    "src/api/generated/types/AssignEmployeeScheduleCommand.ts": {
+      "source": "48e5554dc937713becc68f625b2257953f01f68f7989ab760130d984ad19e971",
+      "output": "a7df8d5d59576314e2534408fd58d1618aadddee3256e7362f2867982516bb66"
     },
     "src/api/generated/types/AssignManagerPositionRequest.ts": {
       "source": "4d0774e6f0eb50f2736bd50ea800cce64a292d5070d5531fae43076f66dc3fa2",
@@ -4741,6 +5373,10 @@
       "source": "2254516675f2ec462abffcf4a37cbf2b5ea74080384406f21d0630192117264f",
       "output": "b362a57df9b701705206affa8051d6c841b06a205309fcef8fe75efcb318aa1a"
     },
+    "src/api/generated/types/BulkPublishRosterEntriesCommand.ts": {
+      "source": "392548fccf3459e57c2e3814fd89a235c9bc9c5bd21953db43219b2ebd1449dc",
+      "output": "18ac28351c2670c8dcf9b50255fbae33fabdf24e39aca3204786f4b5588349c9"
+    },
     "src/api/generated/types/BulkUpsertExchangeRatesCommand.ts": {
       "source": "a1d80261eb58a0e780babe5e61c7d32c4918610eaf4beed46f1ffffad0265eda",
       "output": "1df997ce6d92f51b39cb17dac8ddfed8f6edfd08bdaf757eec0637df8013f972"
@@ -4752,6 +5388,10 @@
     "src/api/generated/types/CalculateTaxQuery.ts": {
       "source": "06b72f2cf4fdfaf8e8891ec747de3ab96e56ff252eba085ebc0a94d1255e6431",
       "output": "a75ebddcd61e12931724e8c5bb08661eb41aa4e5d39a33d0ea622cbafca324c7"
+    },
+    "src/api/generated/types/CancelLeaveRequestBody.ts": {
+      "source": "abd8bef5754c920a6bbad46ce673a6b93722a8a3559f3b1e779e2d4efb3d0964",
+      "output": "a87cb5695a2eaef0c91713e10bd1e62309e4c2a53755e24e84cf69597ff9344c"
     },
     "src/api/generated/types/CaptureUsageSnapshotsCommand.ts": {
       "source": "1253bf9f545066160254496f487dcd66a3add53007b827b08d710cfc773fa062",
@@ -4800,6 +5440,14 @@
     "src/api/generated/types/ChatSummaryDto.ts": {
       "source": "fe537b53ffe0b9a357579186c9e560ba705247543b896339dd595fb396af8121",
       "output": "7dabff91419292c21fc116fd332550ed3db763c4a7061ffe4937427874db4be8"
+    },
+    "src/api/generated/types/CloneHolidayCalendarYearRequest.ts": {
+      "source": "4f22cebdbcb5c3c87680fd19f272b9594d683798eeaec0e2c3300623cba9d1f5",
+      "output": "7dda65cde8b788faaf8f70467eabd964093713b300f51bbe4f395c7241b25393"
+    },
+    "src/api/generated/types/CloneHolidayCalendarYearResultDto.ts": {
+      "source": "71a01aa6b0e3f867d4d3a7f371df528b435e6df2bd20f0156c6724d1867cd816",
+      "output": "f4e33ef591e96f8a64c279f98cb159ce86a60c7aa28994d3a8dee89fb96621f7"
     },
     "src/api/generated/types/CommitStrategyDescriptor.ts": {
       "source": "683e6e9a9f994907919d829ff390d2cf93bc454600fbfd79644d22ec9711c772",
@@ -4889,6 +5537,10 @@
       "source": "d77e05e8b9a35d85ba5075447f22b6d1f05b8ca513f1df290cdb29f6dd2a7976",
       "output": "4e3d4924ca447333e84b9c2d6b327b0298cdbf6343d1088259ca52f02ab445a1"
     },
+    "src/api/generated/types/CreateHolidayCalendarCommand.ts": {
+      "source": "f81064ecd721525c712c3facf335caf3c02578972f7908ae85384f0a4d04a27b",
+      "output": "eb973545a14fc13803091feb47ccfca6340de44def210e66eb2a246d378c5254"
+    },
     "src/api/generated/types/CreateJobFamilyRequest.ts": {
       "source": "f01697ab294d91cfb6fbbd3041af940eb99706463d4cd4cfde4bbdee5ce36d7c",
       "output": "f73fd3132881884fe229bcd75c42fbf089d3f352cb7569fc928758b7358ad27f"
@@ -4900,6 +5552,22 @@
     "src/api/generated/types/CreateJobRequest.ts": {
       "source": "21ac85912e135af18515eb40335a6abb6350c5b5f8e981a3c54f27a5ca2a8c6e",
       "output": "bd549841169421ef225127fd56eff87be8420c0268e5348eb085a58cd81569e6"
+    },
+    "src/api/generated/types/CreateLeavePolicyCommand.ts": {
+      "source": "21a6bbdc62bd52e22b5aaf116dc2e3c988a90d7aa1cb68875cde184bef5f25cb",
+      "output": "7d8f7626fd9ac9980e86a072fd6662f08005592f0951dc0682b93f2f0baca617"
+    },
+    "src/api/generated/types/CreateLeaveRequestDraftCommand.ts": {
+      "source": "6fc028136a740c4224bedd211b62905cf780874f353de4aebda6d10267da2b5e",
+      "output": "d4cabd72a3bc6a427f44cd950cb4b7506ef8753257a9abb7af3d599b18f9e74c"
+    },
+    "src/api/generated/types/CreateLeaveTypeCommand.ts": {
+      "source": "0810b3d8c487375d60addaf6f113e4aeef103f30bfaf84c04cbdf18f3db8c9b1",
+      "output": "b5c8009336a5ed628028e7cc0beb34dd721df037fe293fdf42316494b91bb408"
+    },
+    "src/api/generated/types/CreateLeaveWorkflowBindingCommand.ts": {
+      "source": "a758d6ca8186ecc1ade3c27ca0133f5eebac332c5a393f442ccd5e86f9665ae4",
+      "output": "d77ce2d521f8727621bba6d326dab4148c066470a8000ebbb1f7614aa8ff935b"
     },
     "src/api/generated/types/CreateLegalEntityRequest.ts": {
       "source": "3f901f88f53bedeb3a617070513665771832413745ccfab42aff7ca7cc6ebfd9",
@@ -4953,6 +5621,10 @@
       "source": "4bee60852c806f76416fe6296965f403d2204750461b5b01a0b10dbfc2adf2a4",
       "output": "0b10f88e09b21d81bed4450379babaed611f184d9ac21af23730c5ecb024be64"
     },
+    "src/api/generated/types/CreateShiftDefinitionCommand.ts": {
+      "source": "3582ca198e0fcfd7998abe41fda02bafda4b1ad60bc6aec8863b6bdd0734469d",
+      "output": "b8f806dfbeafd26bebc2571f8127c2d2e5c8bb489804aab8ee202f7950c84401"
+    },
     "src/api/generated/types/CreateTaxCodeCommand.ts": {
       "source": "64177e16b8b9ff6b7877b9af8fb7e9d50e5f18284acfedce05b12fe7e09e3134",
       "output": "40b05c1e8bcb7d21b19788997da137f6c5b820024e747af282a509e8719f23d4"
@@ -4980,6 +5652,10 @@
     "src/api/generated/types/CreateWebhookSubscriptionCommand.ts": {
       "source": "663ef8cfc083b5ef4a482899a741b74c68358ef83e8884096e367e7035e48167",
       "output": "e4cd89099a61cb894b0d1a3ae9487a3dadba984fb387d9798fc2fb62dae52b22"
+    },
+    "src/api/generated/types/CreateWorkScheduleTemplateCommand.ts": {
+      "source": "1006b73593921c0c050e0eae787d0488fe90aeb24fa151ee95add31cded5b7d2",
+      "output": "9ef8606d7c9cb58fb9bffed7e2366491eb34423a7a587ddd61341ddb65a72f70"
     },
     "src/api/generated/types/CurrencyConversionResultDto.ts": {
       "source": "d52f0a140a4e25e2d22181eaf952183f0c8fe0e276d0189f6f13586e6fe32dbd",
@@ -5097,6 +5773,10 @@
       "source": "66f36737ff4648a40f7ab3fd918aad9661f56fc982ba3dce82d75a345a340419",
       "output": "149c10280be49cd8970d2ee2589b17b39f81cd7785cbb282ed16902fc7d5e39f"
     },
+    "src/api/generated/types/EffectiveDayScheduleDto.ts": {
+      "source": "b4521d0d97f9902010575957e8e0ca28142cdfda445c6a48d0512ee092131dc7",
+      "output": "8e3fe4eae68cc0fb03032cf5f902f0f04252968e2b595598813fc8d46da144ea"
+    },
     "src/api/generated/types/EffectiveDelegationResponse.ts": {
       "source": "dd9801f3b3eeb657279ee75a768e81d650873eda2acd1074898ea39900dbd454",
       "output": "0110642f00b434b3d39e78cb73dac0a5b540d4d88225396a5ecc520148526ef8"
@@ -5108,6 +5788,10 @@
     "src/api/generated/types/EmergencyContactDto.ts": {
       "source": "a1fa1f064fa016becacc19f5362d1d60b5289cfe3d1cfbc4ab3895bcc7e6edae",
       "output": "7bc1b317db03fe13699ccc9b7fe6e8870828c14adc577d996b3363552dcd52aa"
+    },
+    "src/api/generated/types/EmployeeScheduleAssignmentDto.ts": {
+      "source": "6b206de520d6b46bb7aeb6f10c54411ad69fb4448d4b3b298561515d64d14c46",
+      "output": "4281f85fc4af5ec19f8bf41bde059ec0b8ee32e7dda442f024a194d4c5856c09"
     },
     "src/api/generated/types/EmptyRequest.ts": {
       "source": "9726969d355ca77bf4d9d0e331a71841bd0232d57812b7385367659d5ad815ee",
@@ -5204,6 +5888,22 @@
     "src/api/generated/types/HireWorkerCommand.ts": {
       "source": "0bb38564daf163af0b6b1f475976fc7c98f8ddbd935933c38fee280385bfcf0c",
       "output": "ee8de535c9bd500910cfd0b2b5087b92702237a08ba3a60c17652ea4a5630b0c"
+    },
+    "src/api/generated/types/HolidayCalendarDto.ts": {
+      "source": "b809e41616c88d0037bfafb18e3252dc33f7ccf62b836bd14b86ac753d751d31",
+      "output": "ca7c2121270249bc1777e542f5a4e49261fe7596dcd4478184bce6ade9567681"
+    },
+    "src/api/generated/types/HolidayCalendarSummaryDto.ts": {
+      "source": "c4c037da0468766a55b6b5892b17fe757f5e0825febebde0780c8a2a4826d75d",
+      "output": "187f9c64d8ff03fa27bb55548566d7002a03f5bc301f12965048b2de6aaa719b"
+    },
+    "src/api/generated/types/HolidayEntryDto.ts": {
+      "source": "139da21c038f758f669813d2090021ae23a3f434de207879ff0b4bfd2fc93183",
+      "output": "0b40a13c8cbe7eb430b8fad9e673571b0cc876acede8c4baad54979b468b2aee"
+    },
+    "src/api/generated/types/HolidayRangeItemDto.ts": {
+      "source": "720cca164950c23cd36991b95211f7fa8be77eba24be80d79fc11c4041358480",
+      "output": "7fd0e8f4879c54e7ffc9c829d5ba468b307a36774206a1ccc2e4ef657cd6d85b"
     },
     "src/api/generated/types/HttpValidationProblemDetails.ts": {
       "source": "aac44c138f28b046ce1951025fb499228cb0627a7ab0ae4a2590115135224ee6",
@@ -5325,13 +6025,65 @@
       "source": "5f5cfd55b918cf3fed6657d1bf6752a8ab69ab093446f1d0c6792e1ef8e6f93e",
       "output": "9d03a2b0f086ec508eb90d6046281f27cdc56e36d1c51666843292dfb973b553"
     },
+    "src/api/generated/types/LeaveBalanceDto.ts": {
+      "source": "e00f71f0eda8ad0c6a57f12a45fbe791eb1fc500e44c09942f54b2a5e9d95db5",
+      "output": "a9dc049f0f94eda94068d659a57535d7e0e1b66bc497d3a9a5c85f8e68026554"
+    },
+    "src/api/generated/types/LeaveCalculationDayDto.ts": {
+      "source": "7c92b9d442b81c3a42c63f532d1ea3810ab990129c6fb609adfa287fa0cfacb7",
+      "output": "0ed21cf620fa8592e2811a6a02906ad15fe54013dff33dfca9b2ecf79cc22501"
+    },
+    "src/api/generated/types/LeaveCalculationResultDto.ts": {
+      "source": "be891a83210447e93f346d5d1cfca438d989a6d25c65f2212c15564f71d150eb",
+      "output": "ef897292b69f05657b3e6fa4bcd9a6aa28cbed598f1f519fbeb07f9c53c5b093"
+    },
+    "src/api/generated/types/LeaveEntitlementRuleDto.ts": {
+      "source": "c5f9928ac81d406cbdb2a8e5c416214404588a3863a69a06a4df6fc691de68d8",
+      "output": "ace357d6b089ffaa4a455c96b5f294396ad5ff8e9c8c38af433a06b33bbd4f03"
+    },
+    "src/api/generated/types/LeaveEntitlementRuleInput.ts": {
+      "source": "ab0ae2e1d4f7b92d828544263e64450bc1878f80c0a0fea6870655f7cf588cd0",
+      "output": "ac9910a78c5a9d06fb43aeef2d64a7ed83748105502bbee46449e30ee266c125"
+    },
+    "src/api/generated/types/LeaveLedgerEntryDto.ts": {
+      "source": "dc1be0a7f8a05c55c2e5a1986a9a22718514339a8a39271a9d3dd4c0886283d9",
+      "output": "e17fe6fe016cfcd7e780d8a730e9332a99359026907f3e45f0ee032bbd4a738e"
+    },
+    "src/api/generated/types/LeaveOutcomeResultDto.ts": {
+      "source": "b7cd2085d4b182eec95231846bc0131003de3e44953c6ed1c608059f206dfaf3",
+      "output": "1b0054cabb232a41ae05fdacb502e37727d6176fdce89841cdb044d2d3d0703c"
+    },
+    "src/api/generated/types/LeavePolicyDto.ts": {
+      "source": "a39f9da25a6ef76ddf0594234b31af96cb23cd121bc2f868b92cb480976f919e",
+      "output": "e3776f4c71fd68b3197f3b6cc14c374d527a38dacc0c9db8153234a04e5e0b2a"
+    },
+    "src/api/generated/types/LeaveRequestDayDto.ts": {
+      "source": "6874636b266bdff8e03f2a5ece21f1e42d4b8521178c629e7be2ed1094ab1b57",
+      "output": "b435bf6c5ff8b746810674fc5328bb6383655a04dabe54057c086ba5b42fc22a"
+    },
+    "src/api/generated/types/LeaveRequestDto.ts": {
+      "source": "fb4dd64ff3ddf3934bfaa31790735c6354b2d9450498e52b1f951ea33e6ad69c",
+      "output": "5e18ba79a048fd6afdc31e5afa049c7f6e6fbf4bca9a606f56e7ebda572c96f9"
+    },
+    "src/api/generated/types/LeaveSubmissionResultDto.ts": {
+      "source": "243e3798c9e65e882e4a88f160b5bba382f3db4f8970052c8cd3427a606e5515",
+      "output": "68d57b616798ff50cef9183f58538589872038e086d3a3bd607458f40b2a7ca5"
+    },
+    "src/api/generated/types/LeaveTypeDto.ts": {
+      "source": "1c2d83db1663346ebdf2657ab45bca69e0ba430a6c8b448d986adede70f6a02e",
+      "output": "091ebe81843874d2b09ae1dfeeaad432628b588f01431c1f3ea0245b0655e728"
+    },
+    "src/api/generated/types/LeaveWorkflowBindingDto.ts": {
+      "source": "39f07c126a9b74cdd3a6dbbe6e13bfe821c622639c1c4ef4043efca926a6d283",
+      "output": "bcf5962a83f392d654d23653abf244f15ccb3e58350f54b80f054196d08115fc"
+    },
     "src/api/generated/types/LegalEntityDetailResponse.ts": {
-      "source": "bb3b16e07da290266e39fe8e9fb961ff9afc684d20ec9a63f975667e02fa06d1",
-      "output": "5ef476a9efb8918b2cc419f8a1872eb883b979796c1ddb74a8acdc652d330709"
+      "source": "6fac54373587a6af350d9d6315f159a5432832ca9690d320e458156db0e34791",
+      "output": "29b8edbd68a61a3e23ca82bc26ac6664ab5e8eb46daabfb29536a933ae99ccf6"
     },
     "src/api/generated/types/LegalEntitySummaryResponse.ts": {
-      "source": "b7a0f0d42e12fe6452fb4eef1d0dca85007ba41a4e124ba524387218815e14c8",
-      "output": "01885fd8dc801c8b1372843b8984c5166323599153cd18ea3e0e976685f26d7a"
+      "source": "155987dc24f33d70e3d352f1219b9b5f5ae6bb1578267aeb63eab5cafc210679",
+      "output": "a5226a0332127fa193ea0003aea2dc9d3413e0e673c186ee6d0e56b72387bb63"
     },
     "src/api/generated/types/Link.ts": {
       "source": "4a76dcbf454212f36c74d4b834cfa9946e9b303fd40c1f9b9d815f0bb01c89a2",
@@ -5517,6 +6269,10 @@
       "source": "547a3029d34881dfbc8252905b2c3a80cdf132d645b600678fa9fef111761d25",
       "output": "6ca4be4e15a5bf9fe8981911629df049c0352c5f8348438f57fec44db8f5434f"
     },
+    "src/api/generated/types/PagedResponseOfHolidayCalendarSummaryDto.ts": {
+      "source": "c93b768cbcd409886986d50004a7ea68875ff42a166a40240806efb511a17a5b",
+      "output": "38151da673951cd388c0458f168e782dae2578137c9823c431f507ac4c77dea2"
+    },
     "src/api/generated/types/PagedResponseOfInvoiceDto.ts": {
       "source": "4b3663612d59be966fbfce8c8de42968f4ebe28ed1ba6096e13ee5fc4f26e0b6",
       "output": "af2f8fffac53df0d8e73405088d3c40f470955343f022826ca2b762d28d936e4"
@@ -5536,6 +6292,26 @@
     "src/api/generated/types/PagedResponseOfLanguageDto.ts": {
       "source": "eebeac359dafdd9b0d6dd44d0512df749de113e2193bbd31744c5ebb0de33a22",
       "output": "ff01bcfddb00c166c79888af2b6ef3a463991b6015870886a2b9ad5b4500785d"
+    },
+    "src/api/generated/types/PagedResponseOfLeaveLedgerEntryDto.ts": {
+      "source": "2ae7f57a81145b6655fa55e3abbf615859f1dafd4cf3a7e37c8e95ebeca2b6ae",
+      "output": "b098f664469d73f2647dec90d3d7dabb2a0ec99e206f0b9c9fcd6baf96a3c914"
+    },
+    "src/api/generated/types/PagedResponseOfLeavePolicyDto.ts": {
+      "source": "ca469ed7a61a33706c4be73ca3caa6af8ffd2ac61b08912eb26c320674e9d49a",
+      "output": "341cbf06c442c278666f370edbf534a78a7239d56a70ad58365e339e50241ec4"
+    },
+    "src/api/generated/types/PagedResponseOfLeaveRequestDto.ts": {
+      "source": "556ff622ea13f71350650ad2914ea94f7236446b22325508ed1060d0b5ebdcd4",
+      "output": "978d6d6dc6dcfb467befca534c87337237a45a34a2167e030f36c0459f652c66"
+    },
+    "src/api/generated/types/PagedResponseOfLeaveTypeDto.ts": {
+      "source": "abb9ba6ab38252d21be8f77f9de6bf18e78baba82f1bc2d2976e4eb917f1e69a",
+      "output": "62a412f58c203290a2e93b4578b4c12b91abcd686cf644f475e5945cef943dac"
+    },
+    "src/api/generated/types/PagedResponseOfLeaveWorkflowBindingDto.ts": {
+      "source": "f0c40ffc157405a0ece7fdd2da9feb21469effa784834c90b4f1f169766b0a58",
+      "output": "785a6bb0f2c26ad578a0b2d9ef908be1b06dfacfe0e893d18997e3aa105d29ee"
     },
     "src/api/generated/types/PagedResponseOfLegalEntitySummaryResponse.ts": {
       "source": "5e0d0fc488d6192ffa0023ea7bcfc447fa2b9115880135e38039c6260e58b39c",
@@ -5589,6 +6365,10 @@
       "source": "026a4d2352bc5867600576a823e5b3d7854867c7a60277a6583607463d2f8be9",
       "output": "66f9fca994fab895b34439f56b9711ceb3a1e044bf5fc38498fe2061466d98db"
     },
+    "src/api/generated/types/PagedResponseOfShiftDefinitionDto.ts": {
+      "source": "d80d3276b0552d1547abc76665d1ee312689021a4cff73bb20286e8ee145445a",
+      "output": "07ff5fc089a96c675776ccc495d1a75f895d0e0b73b2632bf528a15bf78cff1e"
+    },
     "src/api/generated/types/PagedResponseOfTaxCodeDto.ts": {
       "source": "49e5ae9560a26f6f03a16ff56a5d83520e3acdf6dc85eb436acc69a5066940e7",
       "output": "db259d5026402f013eceafb16551d423fb86a1783e2a0325a12441098fdeea7a"
@@ -5633,6 +6413,10 @@
       "source": "a72adaa28511bf8e99801c00b21ccfffe755ef8d2510087665c7f093b3b8250d",
       "output": "781e4a090643c69a3e7f7b6675d1c4cd7102783b7f5152d166566b2856f2e45b"
     },
+    "src/api/generated/types/PagedResponseOfWorkScheduleTemplateSummaryDto.ts": {
+      "source": "a0e58b755d219ceda38ffa2b6bfb5b11355708312abd02eb0a058bdd4e0b1ddb",
+      "output": "69555e4fe59d4493c2049aefdb00db967c1c1f1e4e29155ac67de3ed1e4f8232"
+    },
     "src/api/generated/types/PagedResponseOfWorkforceTransactionSummaryDto.ts": {
       "source": "30af6019c7e5010c0257479cd9125591b6fc7f86a457f1ef951222ee4adbcdc0",
       "output": "84ec20d49233835013ef3d2ff44c606bec5967ce0d570be66b195a2044f53b60"
@@ -5640,6 +6424,10 @@
     "src/api/generated/types/PaletteDto.ts": {
       "source": "085ee9b7b9d482ae9837e1f7b1ded2b0edeee1d4c22297970f4c64262ac90d75",
       "output": "3b2564e3083cc744544ceb41ab7e2d2d4f100c8ba574a87cd91d5b52a6518d83"
+    },
+    "src/api/generated/types/PatternDayInput.ts": {
+      "source": "bc680561dc8d77849f0cd075866616676afa2ce14e4a2e21f5a138e752ba6c67",
+      "output": "b6914f6ecb0fd318b4a031013f3a01c36cddca1f3bac1082f2e4a2de1d5a4fea"
     },
     "src/api/generated/types/PauseRequest.ts": {
       "source": "3bd41db3bce4b3c5a72fcfa6f6e399bae3e5d3a1486c2a29281e09feda84aa65",
@@ -5741,6 +6529,10 @@
       "source": "887a4254b47032fca57ccfc474ae7641d0a85b63100534eea98807c3debae0ea",
       "output": "0d690cc63fefef78d7b4436e462e988d53ae8054895a7dfa96250d0d024c47c3"
     },
+    "src/api/generated/types/PreviewLeaveRequestQuery.ts": {
+      "source": "e1d551c4fedc8c21e924c83548e960235efaeb7c8476ba042ec1b544ea7e972a",
+      "output": "3ed863e04a4cc8fda9470b3923912d96ba51ee422807f1b1a53bd101650c3088"
+    },
     "src/api/generated/types/PreviewNumberSequenceQuery.ts": {
       "source": "ca4d3ac2db365f738363914880cbf162c9d180601d5ac1230e2fbacbb51e51e8",
       "output": "f9ff412d0dfb9bccd557edf82047bf2b9d9a0790dc37f7d72b639c060f98c3df"
@@ -5801,6 +6593,10 @@
       "source": "d6777dd032c70842f9cb735fa7261dff4f8aa0facbb535753b792baf6c2896f3",
       "output": "ceb0c40ec104c30d1242578e9d3d9a03c7978a88e9b22b49339671f78e5a5bef"
     },
+    "src/api/generated/types/RejectLeaveRequestBody.ts": {
+      "source": "6f7265d147983ae19847afc3b832238a9fec098206fb3ab180c626998336f7c4",
+      "output": "826082022366759f58778320a0241d197c699bbdf39cc8677fbb35d51dacef64"
+    },
     "src/api/generated/types/RenameChatRequest.ts": {
       "source": "fbbbbd3d2dfacf35aea189045ef2aca7ef952ffca793aa2fd397e6a464929f48",
       "output": "eb93b6d80146e1c57205033424c3d3d471bc8e9a782d63c6461c63bb67e8a210"
@@ -5816,6 +6612,14 @@
     "src/api/generated/types/ReorderBody.ts": {
       "source": "b748585e7b28b693598bb778cb496fcfced9a940e666f183cc7a28b6da996e5c",
       "output": "2e43eabc5cc62e786bbd7f5046f9a5ff6812406f409c5a041cc437184230d3cb"
+    },
+    "src/api/generated/types/ReplaceEntitlementRulesRequest.ts": {
+      "source": "c148d2f394119c6a36c0d0e5e5faaaaa811a1f54a1be827ca424ab8113d6d45e",
+      "output": "8c9b10962c549990547a5d9adada15f3337dee4581fb9981ce80eff8b37bb253"
+    },
+    "src/api/generated/types/ReplaceSchedulePatternDaysRequest.ts": {
+      "source": "8df91fb391d4a1aff5e1c5fb6ee79e46094fccb8727b3247c427d2248bef1273",
+      "output": "c6cb18d1f8d5154d4f1bfc7797e0e1708c504f4d581ddbc32186005329cb0c77"
     },
     "src/api/generated/types/ReplayResponse.ts": {
       "source": "e07063b9c27eef406784c3d913701cfec95ec318dfb20bb85cb598034769e81f",
@@ -5856,6 +6660,10 @@
     "src/api/generated/types/Response.ts": {
       "source": "706361f7e267f10be19484e346773861c6eba9b5e84095b475a0b2ffb4b94699",
       "output": "a96a85e782f4ff4d849e239d9d35d1caa401ed95fb0f56a5ec09c88339df67eb"
+    },
+    "src/api/generated/types/ReturnLeaveRequestBody.ts": {
+      "source": "d60b06796cf837b145edc39aa1c2b4b5ac313109225ef2c835b2a21a2d51afd5",
+      "output": "80ed90f8a8944a810096bcc46c723a5e74c09aa0d0c88d6c135d31c3e0b321ec"
     },
     "src/api/generated/types/RevokeAllSessionsCommand.ts": {
       "source": "8eb931c51ce8038f7067973589eb278a9350e3ccddb66448d72ba0024852cb8c",
@@ -5901,6 +6709,10 @@
       "source": "559debcdcff9e49e12d5080ba46401babb3a980921b86ac75df326327427e7ff",
       "output": "94f2fe1b6bc2fd9760663234dcc7bdd3868ddf41c4c8cc66181bee2ce7618723"
     },
+    "src/api/generated/types/SetHolidayCalendarRequest.ts": {
+      "source": "3d8e79e3a1977ec4f379d83edf28622ae91598c4bfdbdd59822e4c3ba0a0c536",
+      "output": "0f9206b404fccc2e4de92d1b69b175ec228d86d35767f1f9137d737f939704ee"
+    },
     "src/api/generated/types/SetProfileImageCommand.ts": {
       "source": "4070def6ebe7a10b93a09ce3d0b3edf11ff41282e2e7e5fdea831d855e23e216",
       "output": "f0cd7bb8fd8b4d05f1fdd4de488e4961355483713f0f5586a32e87f79bb83d22"
@@ -5908,6 +6720,14 @@
     "src/api/generated/types/SetProviderActiveRequest.ts": {
       "source": "555c66a4c3ee270ea7b949dc5c9b97b42a24d5948a9abee0dff3c5fc36efd408",
       "output": "6e9ed3c548f17129715e53a5476bd39629372ca51a451097314f7f2aab077c17"
+    },
+    "src/api/generated/types/ShiftDefinitionDto.ts": {
+      "source": "a154f8541f94ce9c070e93d9ab2846d374c971b5487b6efc5c091534a1006568",
+      "output": "fde1b8980c67621f815ab9464e1adfe7e77fb82ff1d12622480097d5a71af64d"
+    },
+    "src/api/generated/types/ShiftRosterEntryDto.ts": {
+      "source": "523c5c907e0541452c99e0e16f6cd9c2ba2eff93f84debeeb4752ecafcd527a1",
+      "output": "d19f53d1982a1de32d99759797f20e07dd6468e6810fbdda8ba53f76ce229d6a"
     },
     "src/api/generated/types/StartImpersonationCommand.ts": {
       "source": "d8afadc6f67132e78a52728a8cc55e00a432bbeba8531b9146f564a5e9408521",
@@ -5921,6 +6741,10 @@
       "source": "b9a32e96ff1584a0913c0e0a43cf1ddef20a20f28b85ab624d56fe802302430c",
       "output": "cd0993247658bc5a6dda09ce564de2d2168574fa932aa537782057ad9ee28fb4"
     },
+    "src/api/generated/types/SubmitLeaveRequestBody.ts": {
+      "source": "d439f56dcf8fd8073c03ccbd97736e02d30dedeb7a25aa1cf8fe314118a9fad7",
+      "output": "4ba7def9c98f36c132a82794215bcde1deb72b6846e8f0b58ae8c822325655c3"
+    },
     "src/api/generated/types/SubscriptionDto.ts": {
       "source": "1eb711b157cce02e85a01549c951950994a4639232b582bfef3691936722a741",
       "output": "64f0b817316ad2f3430390ab368c8b41d5324f400af538e430e2174f50b434ff"
@@ -5930,8 +6754,8 @@
       "output": "4176266109fd1c649f4afd331e06cb759b265aa0f37545a255f8fe206d33f94a"
     },
     "src/api/generated/types/TaxBranchResponse.ts": {
-      "source": "834aec5c2f70b7cb44eaa2d3b46d3ea09f8863a6cd7eb587a216ab452a7dc34a",
-      "output": "90b81c833d865af521fd3d2223da5c5cb98d779cedfc832f165c3b5634b5a9b4"
+      "source": "75b0335ceeabf13e5d34af4d7104d92f3b9c3d3533617acc2279c6d5ce36d570",
+      "output": "382e02d12984f89cff15e54b5ea5ffe5de9fc93cfc6b360751e8bc68b9356971"
     },
     "src/api/generated/types/TaxCalculationResultDto.ts": {
       "source": "5edcec3802fdd6adf3ca463fc6c46731911ace9ce2c8a00005e1bf119cc6e3f9",
@@ -6053,6 +6877,10 @@
       "source": "bb39e5d96a35728d746413d9c61b77738ce857d22edfe5b3aa200aa9b69c1949",
       "output": "9aa76071de1466f6769753f5b27e7b12a6469c1ca6b3ff806b8e0dd01a947ffe"
     },
+    "src/api/generated/types/UpdateEmployeeScheduleAssignmentRequest.ts": {
+      "source": "52b8bfc12cdb5c65c5b8e237d2d79e3eb559be5175325383c5c2ad5b7fe870f4",
+      "output": "de830692a61bc76312ec9eba777bd64c94289865eaaa0b95df79d3ad19c29267"
+    },
     "src/api/generated/types/UpdateExchangeRateRequest.ts": {
       "source": "44e512109ad7dde9ec38526fb31d1c3184ef2d7763ab8d4554dc16f3f3f8f850",
       "output": "df10f7ae9df80b6bd5d93525a61ca52212ca440c34d326e8d3c2b0176c6bd511"
@@ -6060,6 +6888,10 @@
     "src/api/generated/types/UpdateGroupRequest.ts": {
       "source": "7582505e737c2b5b6a7d5c6e1120ba94fb1ee396a9efdf640ccb05b126739c44",
       "output": "512119f1276adec46c333dde0a5c8b3e91e7fca3da579ad9de6a7bc17ab0a9d8"
+    },
+    "src/api/generated/types/UpdateHolidayCalendarRequest.ts": {
+      "source": "505321ee8e71f57a9cbd92d8c22de56a0c67b973f316275bb912721ea98fb4c8",
+      "output": "0cce159ed604fac1fe08affc1a3be65541ffa5844f8ddd90bf491f8df04d4d3a"
     },
     "src/api/generated/types/UpdateJobFamilyRequest.ts": {
       "source": "84df43821f3fb3e25f5d991c76af08f1a59383cb7252602c082e3ee6cdac81cf",
@@ -6072,6 +6904,22 @@
     "src/api/generated/types/UpdateJobRequest.ts": {
       "source": "ae22ab0ae4d07b97ce1d4e4ff95c189b3579e63d266dd85fdf94697d3164bb99",
       "output": "bc5c6a17b16624881358337aeaf39d7b0ee32f5a198cea9768217d4cf869c7bb"
+    },
+    "src/api/generated/types/UpdateLeavePolicyRequest.ts": {
+      "source": "35f896afc4814a4cbf78b1c3e65ddc55486db6dfd3492819de75d73fab33ce3a",
+      "output": "ddaf9bd6e7453adaab0e31e4c465900bb2a8b62c771290231adb6387287f470c"
+    },
+    "src/api/generated/types/UpdateLeaveRequestDraftRequest.ts": {
+      "source": "e04a3d709b234088ca680adbb8766012746fb410ae282ea706a0bd1c1df3ad7a",
+      "output": "6070a32a1b4f4fc9de732525f8072baf1307dd40a05775ee6e189d9176299075"
+    },
+    "src/api/generated/types/UpdateLeaveTypeRequest.ts": {
+      "source": "ae3b1ad754a4ea812bf2eb9c3d29529a0a422237ab8f94544adc39c83cdec958",
+      "output": "c7d52136e0dee672325a6941f0c52c735b74979e27f136c6fddfe501db3f71b8"
+    },
+    "src/api/generated/types/UpdateLeaveWorkflowBindingRequest.ts": {
+      "source": "91a507615dcadedeb858bedaa818b650c3f92e08de9dbd25bfde5324b3e889c1",
+      "output": "a6244837a1a3a82838be156e4ce04e53a311fea4f2212d1404321fc524515fc8"
     },
     "src/api/generated/types/UpdateLegalEntityProfileRequest.ts": {
       "source": "250ad4280b684e6843cb54a247eb3752eff52b076d1e9db8c2b1ff5b9e1899e7",
@@ -6141,6 +6989,10 @@
       "source": "c44285625a9e65d0917b94c7599ebc62b3acff52a3371a4876eb06c8bc7462f4",
       "output": "82fc5be4da1040639411c79f203573f489e774df049435b73a54c6ff7ec7881e"
     },
+    "src/api/generated/types/UpdateShiftDefinitionRequest.ts": {
+      "source": "4f5355ad7ec775e3541b5bc17cf6051a8cb5f38e5fb1c4f063fe695cdfc61426",
+      "output": "582162352c27b35072b0e04d465fabaf58534855fd4e2854b4d01fcc69956f52"
+    },
     "src/api/generated/types/UpdateTaxBranchRequest.ts": {
       "source": "e56ec30f001163dfc14819ff2bbbfd8ed0a0e51af06a606cd7c9f7ab6254f3b3",
       "output": "1cf2b22f51aaa5e24eae0f6d6b0e75ffb7fd98829b9113ef5915eebd43546eda"
@@ -6169,6 +7021,10 @@
       "source": "5cdf8595f33fbeed8a2166406dd4bc155b651aef76e6d2bbe86f00a0181c8df2",
       "output": "18d5766a5fd41c3d4dd3ce232e0f0234be8b91188ba4bbde9f77f0ead7ffa12d"
     },
+    "src/api/generated/types/UpdateWorkScheduleTemplateRequest.ts": {
+      "source": "7d0c4b276471cfe68bec12c80bc0d008d9541f679d978bd731c983ea4655a4df",
+      "output": "19f7caa70f6d66c392a8afe342305e626913a722a700149900c69736fb27d436"
+    },
     "src/api/generated/types/UpsertEmergencyContactRequest.ts": {
       "source": "3f6a46e549badafe768afa380080acb0f417b33f4ec7c192bae64e98b68c470f",
       "output": "f402c18a247559d20919106620f68f0644b03ff7321fd4eaa6062bca57b37b27"
@@ -6177,6 +7033,10 @@
       "source": "b4ab315d803d586dd5d509e4f2438b2a60caa3a05274e2a541eda7d2d5e085d3",
       "output": "6c37652f65707e89c2002650cfe0d1f84bcfdaeb7189d0a600864a811757839f"
     },
+    "src/api/generated/types/UpsertHolidayEntryRequest.ts": {
+      "source": "017120dfb056feb3cbac0851b26d1fc2d286124c1f6eea88f85d7a56c32ada66",
+      "output": "44edface25c41c9c1efd69d606a44d0bba0ecc501092daf9ec5a3e83ac22eefe"
+    },
     "src/api/generated/types/UpsertIdentificationRequest.ts": {
       "source": "2c1e0ca085126819476d8c85959dae9e13371061ee2e76d2a9d0d6bb728c492d",
       "output": "f027a601435814e96494e528a17e1507a88cda7f9a468a5df43ff7446f724b8f"
@@ -6184,6 +7044,10 @@
     "src/api/generated/types/UpsertRoleCommand.ts": {
       "source": "dcfa094fd882290882ce45e85da09ec63fa7f3635d3371f4b738449bca123c6d",
       "output": "ed3b05b3b8a80c9f548bb8abb7a14b36d41e40d1111705767b2752b5959a61c0"
+    },
+    "src/api/generated/types/UpsertShiftRosterEntryCommand.ts": {
+      "source": "160d10a558d118a27a230b79ec330ebf51df5548128c3006d97418ef0be199a3",
+      "output": "55b942fa56460de450f4590615b45e1ada08df96b480ef43e0e6b78571270e7a"
     },
     "src/api/generated/types/UsageSnapshotDto.ts": {
       "source": "a768245bf737955a505fa4b3c3e1e4cd616e476e2f9ea5293fe4933a77bfa534",
@@ -6249,6 +7113,18 @@
       "source": "a7deae992fc0dc689db25066f207029b992dfa99749a97137f11e878e15961d8",
       "output": "de9fa16b5e4fdb73ab34615022a4a522bc540ea93ae43319223cfeaa0e2ef4c9"
     },
+    "src/api/generated/types/WorkSchedulePatternDayDto.ts": {
+      "source": "6ce44e9ece5dd755c9513933c9ee6e1c47806f529502aed62750b6d29cfe61be",
+      "output": "e5fcc3cb7c6a0a856a644dcc4266e336fdaf7c52f02342f298388a94f00a8145"
+    },
+    "src/api/generated/types/WorkScheduleTemplateDto.ts": {
+      "source": "44330bf83ea2057f83477d5798803b883ebf21bc511d78b99c2920c89a6519dc",
+      "output": "8be9832e663c5ea46f34d1044e43a258bfed6a15d64aad6890239f53a73e05d2"
+    },
+    "src/api/generated/types/WorkScheduleTemplateSummaryDto.ts": {
+      "source": "8d1667ae10cd08db36af47e2705918082bf0c1176bcf91bb925c48db157e291a",
+      "output": "e046914fa8fbbdfacad5418505d8d8b62efc6947453f22d9bf3528bb9004e24b"
+    },
     "src/api/generated/types/WorkerDirectoryDto.ts": {
       "source": "a30a31b990979a4170627efd4df3efd3b403b4daadb398a058154bfa33986c41",
       "output": "2f3fd1ddd1d7109bd265b113c02d9d60ec4c8362ce1c95d618916139bdeddd5b"
@@ -6305,6 +7181,14 @@
       "source": "50526c212cc4fd4e0facf519d7845a64227d878fd51dcb89312fd19e6872ddd6",
       "output": "8cc6ba3d68548c8283da4c78b90dd3eb4ded44272c659bcaf2ac2609119f0146"
     },
+    "src/api/generated/zod/accrueLeaveBalanceCommandSchema.ts": {
+      "source": "7a712883b83dac23860e6c139a026662f74ae143173e200327070f7ab92f5fcf",
+      "output": "5c7f419d1894676e1354e6ed37a1b84c82dfe1b5f1289420f64f4f7f38d78ac8"
+    },
+    "src/api/generated/zod/accrueLeaveBalanceSchema.ts": {
+      "source": "beca83e0ed2f3ef16025770fa9b46419dfcfed40f6306328c342d841ee59c633",
+      "output": "cc4052b599073f6e8147dcc4a5eb907d262826485d5d50c2ee2428a1303acf0f"
+    },
     "src/api/generated/zod/activateCostCenterSchema.ts": {
       "source": "e0fa4ecba1da5c8794f41691f9790e2a563128dae99ae92c3dd544b67771a1b3",
       "output": "a709860063a6ef7ebec0c319151e896ddccd2d573f26be7160e06c0c11614323"
@@ -6312,6 +7196,10 @@
     "src/api/generated/zod/activateExchangeRateSchema.ts": {
       "source": "712bf02eda6b257a4c812ed01add6cf766090d7875b7f3f1e8bce6d40b7cbf15",
       "output": "de708730e211a8237c981bda6fd7d8a59b7796a2ecd0c5872ff3fe91b2147cdf"
+    },
+    "src/api/generated/zod/activateHolidayCalendarSchema.ts": {
+      "source": "7b4a7a91092bae47bf02f5ae7c77bee0e19bdb1d5531ea7b4e5056630b9e1af2",
+      "output": "d89dfdc2e08ecc3f63fef10490ab36366c153d0d49ac5c69b2937f088b340546"
     },
     "src/api/generated/zod/activateJobFamilySchema.ts": {
       "source": "9f95ba6fdb5c943fd5853e850d7c443da0a01a48259f0bcba03c9fb33c0e04ce",
@@ -6324,6 +7212,18 @@
     "src/api/generated/zod/activateJobSchema.ts": {
       "source": "9b3902c940808497ac49f073b0f3d9bc055d1ffb63d804c041c325dbfb978f24",
       "output": "fcc6c15ec2b80aa21cd594d80dfb2926c94f1b6e1c0f50ae96324fb69cc93540"
+    },
+    "src/api/generated/zod/activateLeavePolicySchema.ts": {
+      "source": "0e5adca538f57af97d1ff722a21ac9aa87405b8f4ef8a01349364ec23c4481aa",
+      "output": "f796114f766a0272d5f2a3c7e607f336ec3e50307ef40d57ac97afb3d8f75629"
+    },
+    "src/api/generated/zod/activateLeaveTypeSchema.ts": {
+      "source": "f6f373dd017cb35d02f1c26b6bc5b2a7ac6580d9b845b4c16fc0b28058801fde",
+      "output": "ab3a1a7b3f4549364e110eb8b619eebde908bc68a4d0f590d416daf78b10b0a9"
+    },
+    "src/api/generated/zod/activateLeaveWorkflowBindingSchema.ts": {
+      "source": "6dac74f5fe7a8769288c439f4407614f44677e112e4599bef9a93535c4622d2e",
+      "output": "4c2b241e83680a8b709a20739c38297e06ea4ec9f9e6c06cfb273147a0e0b591"
     },
     "src/api/generated/zod/activateNumberSequenceRuleSchema.ts": {
       "source": "a3491e447953c31adfeb506e6d46d60fb8ded7c484b67859a36f7108405c5990",
@@ -6357,6 +7257,10 @@
       "source": "0de923ba90ff58d6590bd8d04496fbab4add8b466a9d1556f810b9c9aa8b6620",
       "output": "3f31f179da611794014279292c3b6ec815151665fb8fa76f3c6be930842df6f5"
     },
+    "src/api/generated/zod/activateShiftDefinitionSchema.ts": {
+      "source": "9950e24ed51d6110977aff724b9fafa03244c11429c464e42d24641e73dccd29",
+      "output": "21554688421a98512537c260c4abe096d2b5769c48019ee456d775c637450954"
+    },
     "src/api/generated/zod/activateTaxBranchSchema.ts": {
       "source": "0f084eac64e0fdffd51a48f63fcae07ec8aad431353f3193839c20e16b91b14a",
       "output": "e8d0489696270036fcd8901f14b2b6dcb1be50193a2d3414809804b620bb1057"
@@ -6372,6 +7276,10 @@
     "src/api/generated/zod/activateUomConversionSchema.ts": {
       "source": "93b1ea4dfb6dce19abe4907b7537c0807251eea0397adab63e070b28768566fc",
       "output": "6af8775f81b9944173c73a3314b2da51682b1414d7f901f1371fae6d5bebc7f9"
+    },
+    "src/api/generated/zod/activateWorkScheduleTemplateSchema.ts": {
+      "source": "24f230dc9ea7ed2e0db2dfa01e587ed2cae0ca156abb03d6ff17dce30938a88b",
+      "output": "664b118dc4e93c01373cb51132c2bb0584eeee34ba1c8f18fafcb78704f0b2ec"
     },
     "src/api/generated/zod/activityDescriptorSchema.ts": {
       "source": "18fc1de05404e1cb9dc2755bf52fd9aea769d1cd2d37a3b4f1f08a86793be7dc",
@@ -6473,6 +7381,14 @@
       "source": "5b901e74dc321cf9b03a4f1ad8dc0b0fb3ed5125f4876ab1fa16650f7c5b6849",
       "output": "7356fd9fcefe83d94e79e89f98eea6e864fa34ac57c83fccbc2aa3700931f826"
     },
+    "src/api/generated/zod/adjustLeaveBalanceCommandSchema.ts": {
+      "source": "a3c416b5e7b137977e25fc780ff8f7aff92052c8c99406622f4e8c5604051cdf",
+      "output": "ad2fa1801d108d222dd547f2022faedff04f6be74552b0ae325836ef358d9d28"
+    },
+    "src/api/generated/zod/adjustLeaveBalanceSchema.ts": {
+      "source": "5c97cdacd87684004b250b01e00aeea9f9f200ffd79b4c0abcd3686cbdbbceba",
+      "output": "1e32c882d72271ec72ebf7ffdedf89a3c383969fb0fc7dd0d0feaf03287576e0"
+    },
     "src/api/generated/zod/adjustProductStockCommandSchema.ts": {
       "source": "4475615b6b3670aa69ed281988c4e75f299ad12e7301b41fb421e01601031c85",
       "output": "86b19dc1ceaabf88ed9baf24b113d1971285da804e84a27e1f3f6b3547e6dfb1"
@@ -6521,9 +7437,25 @@
       "source": "d306dfb2af4aba15ed6ad3fac190b40ef282c6a1194fa8ccf0000603617d0008",
       "output": "5251552bed3ed89ffc182d9d2e30d5ad8c8e9f4721c390503d4beeab9e96c87f"
     },
+    "src/api/generated/zod/approveLeaveRequestBodySchema.ts": {
+      "source": "e2d5d6c6feaf74ff3dd14cb433cf6465f89f33ee1be8de6959e26dc45170041d",
+      "output": "8f8f4f7c6c45cba4716dc534a42e37e197de93f4b4f15ffce4eda1c7789c80a4"
+    },
+    "src/api/generated/zod/approveLeaveRequestSchema.ts": {
+      "source": "decef365be40b42b9e221286eb558e66244b9da9ca3603c2e73ed87f3f523d76",
+      "output": "79d2ce9b98000def42e183eab5baa0bb3a24219903e34293356bbd1d8f0fcea1"
+    },
     "src/api/generated/zod/archiveChannelSchema.ts": {
       "source": "0182d34bf4220c2148718741223a3f31645f9fe8d3164947a6b8290fc21a5d0f",
       "output": "45b40bcbb56907e46ab47d4748c8d0b6e272448357c9ce12e4968e2428b4e608"
+    },
+    "src/api/generated/zod/assignEmployeeScheduleCommandSchema.ts": {
+      "source": "d58d853efdb7797ffd9a42edb3700b15168082e7e1513dfbe3a029acace1efac",
+      "output": "3e906b13b911f259448ecef8668a9c5ce991aebf7ad1ad323799bb38e9d2d079"
+    },
+    "src/api/generated/zod/assignEmployeeScheduleSchema.ts": {
+      "source": "26169612ca8d432874cffe800a6d03aea46f6e3a29a589f7aed502a77f3a3ed2",
+      "output": "db920ef5e82c92161636079e8654d15b34c661dc5ef27040200e1b15202b106f"
     },
     "src/api/generated/zod/assignManagerPositionRequestSchema.ts": {
       "source": "ea59e260c7ba57160e5c3e66bfd570ba75bdac639c537369b8826a377e01c84e",
@@ -6625,6 +7557,14 @@
       "source": "d8ed93e17cadeb3eece40e7bb38bd7963c90667c882d1e148b2e75d27634c36e",
       "output": "7c41553cf6390b56f3527bc558e6e582419e09c94220b1e2e7ed24762c1f356a"
     },
+    "src/api/generated/zod/bulkPublishRosterEntriesCommandSchema.ts": {
+      "source": "89c3707c30efbebc457549f2e748812f5f7f3ffa12aa634edf9aba14ef6781a4",
+      "output": "9976584ac5dceaec6b9d0cc61d8cb7002d13f7c591aaf2d2d708a317a0fdc268"
+    },
+    "src/api/generated/zod/bulkPublishRosterEntriesSchema.ts": {
+      "source": "4076a7b978086339bf1172afdbc24bb00d52faee6594df79a75f79c8f690a8fa",
+      "output": "42c2533947d661214a6fd40f5140bd2b65749528a94f759fbdc8862b80cfbd31"
+    },
     "src/api/generated/zod/bulkUpsertExchangeRatesCommandSchema.ts": {
       "source": "27eb1bc3daff1f2c6a1f127400bc9e3cabb2e7ea6bc5c9323dd74101ee5b2ea4",
       "output": "46edc79788e0030dc315648463e62fd5bd59aa409ddc2a540dfee178ebbf4826"
@@ -6648,6 +7588,14 @@
     "src/api/generated/zod/calculateTaxSchema.ts": {
       "source": "076f7f4d0d8eef7073fd63e1a3a82ab1670a70962b9f3c9fa3303e8f26091bac",
       "output": "1e736c6ac564b90d809c2afa02b096ddd5d3cad4bbbb2a07ca6c0ea87e428ed7"
+    },
+    "src/api/generated/zod/cancelLeaveRequestBodySchema.ts": {
+      "source": "46608c91f12ea25c167d11bdda40ebdedf69b149976df4e9cf4d0af9f72ad540",
+      "output": "c74d695b4e53d3e53fabe9d517f20d9c1eab6be412dd031f210f82b478fdfd55"
+    },
+    "src/api/generated/zod/cancelLeaveRequestSchema.ts": {
+      "source": "81a5e4df338b347c3e20b511132375d02c85ceee61a2d752d4ffd79c52209fc9",
+      "output": "7fc66881cda9736aa91ba970bb3dcdcc050cc2ccc8cf5dbf0f1d2b5c0bd6627c"
     },
     "src/api/generated/zod/cancelPreHireSchema.ts": {
       "source": "b82678fd755286535790544039abb1021b021b94272f6236d5f9d5b691594c4f",
@@ -6728,6 +7676,18 @@
     "src/api/generated/zod/chatSummaryDtoSchema.ts": {
       "source": "82528550dbf1df149d415d81c37b268ef617c29b919eb8697dbd75f47122d535",
       "output": "99d37a50fe2caa8a27996661876cf532b2e7e19e06d9c47e04d2d64ad769787b"
+    },
+    "src/api/generated/zod/cloneHolidayCalendarYearRequestSchema.ts": {
+      "source": "2a0d6108dee25bc76be4de5cfc9757f5dc2e6c83727b6bf9cbcab52f195ccfb4",
+      "output": "aaa9aa1136a06d298f2e3de93eb8100c1409686eba425cb138379b40fcf9becb"
+    },
+    "src/api/generated/zod/cloneHolidayCalendarYearResultDtoSchema.ts": {
+      "source": "f4209d945c5df1fcb99778eb06068d0199c972d59e046af1c3da2f2036f01d7d",
+      "output": "e905d479c3efaea678160f8e230cacbd281a71bd39eded3a8f8f64802b2c2d30"
+    },
+    "src/api/generated/zod/cloneHolidayCalendarYearSchema.ts": {
+      "source": "6acf4c7db2a22ea2d31150891df4cd5c6e951e42aa59cf5fde581950b95b9059",
+      "output": "0d080098430fcab9397c5e5bc7b17b1f1496d956eaec1599ad1a0c14477f2879"
     },
     "src/api/generated/zod/closeTaxBranchSchema.ts": {
       "source": "8ed0affe56ad35faae2d9563e41900730f9e4b32054678b9e8f1ce1050868789",
@@ -6873,6 +7833,14 @@
       "source": "ce4e5f11544e65fea869c290d4c917ab9580e254e02fbce5a529a0d852ad714d",
       "output": "1d8841744d897055b397aa3e6ff93226b59c700398c5ed38154c107845353fd2"
     },
+    "src/api/generated/zod/createHolidayCalendarCommandSchema.ts": {
+      "source": "3422cbe9fed7cc3dc52f8ad9bc4cfd32c77904c1de9976b64acce4d69b5aad8b",
+      "output": "2bb051e4adf93068b819f6cecf67b6c81eb93f8618cee68b5c3bc9616fbc2ebb"
+    },
+    "src/api/generated/zod/createHolidayCalendarSchema.ts": {
+      "source": "36c5b469dfb8de6f164e092c23fbbaa548c11eefa11e4ac494025813abf29308",
+      "output": "bb93fe479091b48d753737a32caff654850b88e2f4e32dfcce0f8d34736af49c"
+    },
     "src/api/generated/zod/createJobFamilyRequestSchema.ts": {
       "source": "98281e3f08bc6f5a1d513209c56b021b0bdaf51d803d1ed020c9d62ad866ed87",
       "output": "f34a8b28106e831aeacd5a74b728b4d20bf85c0cc04ff56f7d5c4a91e7785386"
@@ -6896,6 +7864,38 @@
     "src/api/generated/zod/createJobSchema.ts": {
       "source": "84f60b6f4d5c56ec8d9df2d514d481415b08a9812eba5843ff4565e166d5aec4",
       "output": "c12d6e1c816125a4250efc29a285002bb0a43b4f7ed21f947e6bc9871c85bf43"
+    },
+    "src/api/generated/zod/createLeavePolicyCommandSchema.ts": {
+      "source": "5daf236daadde9d91c25e896428a28e1f3e09b213bcc16707576d7f14243b3e9",
+      "output": "2fd1f6056ef6ef09e7fec80a718d2ba034c72a7bb432c88bf1f27187d6df7040"
+    },
+    "src/api/generated/zod/createLeavePolicySchema.ts": {
+      "source": "b6222cf80ebb7a650b346d99e65a6f9e8d1212e407a2524684a7df844741f73f",
+      "output": "caa86382a6b3b6016ffd7bfc12b24c44665aad52bfaef4f30207d76fb3ab8b5d"
+    },
+    "src/api/generated/zod/createLeaveRequestDraftCommandSchema.ts": {
+      "source": "b8efbc5dceba269845e892cb2cc4de10e1dcb6cbdc11098ec0bf263d6668a0c4",
+      "output": "e79e107acbe1c166ae91a88309da1ac4b029d32404a683c42073cc9236089b64"
+    },
+    "src/api/generated/zod/createLeaveRequestDraftSchema.ts": {
+      "source": "f983db9030ba4a11727e1c00723b8085ad1de6b8d29191c413565f771f411569",
+      "output": "97e3b54f749f739e740f348d617cebb6ccf145c58dd78f048dc0a3465c6c4a3d"
+    },
+    "src/api/generated/zod/createLeaveTypeCommandSchema.ts": {
+      "source": "a5c71317d9378fa0863771437354a2f703beb2f38089abcbf037f18ed53d362b",
+      "output": "6ee78f237ead352bf36597969493f464eed62ce1585d5d9c604f0878f4634212"
+    },
+    "src/api/generated/zod/createLeaveTypeSchema.ts": {
+      "source": "98c5c4002ee89749b26e802a50f9f617a9ad28b683c8d27fd5b23bc4c9aebd1a",
+      "output": "6545f7f5e8a8000740e93b5312b6d6ea9c505ad69104ed9906fe52311c31cd37"
+    },
+    "src/api/generated/zod/createLeaveWorkflowBindingCommandSchema.ts": {
+      "source": "4180cfdb093321d24575223ffc9fe589a3cf794cbc8711a3a039462850535b72",
+      "output": "80996e2bd3645fb7a79c632e2495bcbaac83a74b45a71978237b504c3190a9a2"
+    },
+    "src/api/generated/zod/createLeaveWorkflowBindingSchema.ts": {
+      "source": "460113ff5e31601f66db3a9f2294bca83b87ffa73fe06e81f8aa4ed8897461bc",
+      "output": "54d78caa0660425b6d9e6bcd63486956ad21d697c68b1367d3b39429b2f650d7"
     },
     "src/api/generated/zod/createLegalEntityRequestSchema.ts": {
       "source": "7512ffb2dffd7069d4471eae8b860a638fb33acf7e19b0f02d48daeebb8a7ae4",
@@ -7001,6 +8001,14 @@
       "source": "d868cacef72f939fff9133dd1254958f308ebc97f39e86c7bc4acaf62cf42f49",
       "output": "481fbfd5544d75712a3a9e795ad3a7f69617211780f2509ff53f48967c478946"
     },
+    "src/api/generated/zod/createShiftDefinitionCommandSchema.ts": {
+      "source": "039648f3a4307753865c86ee393abf1718d7849cd2eaca99eff2f81c4d05c4ee",
+      "output": "34b8588931d8cfc15cb28ea8faa17f701ab0c79740b85d771ce3f5a25fcb67ca"
+    },
+    "src/api/generated/zod/createShiftDefinitionSchema.ts": {
+      "source": "97598e8c9ec82861907da3c3ad065c14d76fca6ace9fdbc99965c5cdab9fb800",
+      "output": "5f83a59de6bf231cf011287e74ceb82226e7cbb4fb045654362fe6df8759cfcb"
+    },
     "src/api/generated/zod/createTaxCodeCommandSchema.ts": {
       "source": "443dd6552e0d0f5b9cce969aef833da4d0648b76aaaaf4c98778c90d01870d2d",
       "output": "982e4435fa4be19c83a69935dca55c17cc1df3e4271cc485ccedaadc7934d23b"
@@ -7052,6 +8060,14 @@
     "src/api/generated/zod/createWebhookSubscriptionSchema.ts": {
       "source": "7c276172acd8aab3eccfd749465c57ba7f4600981b734c95ac13871a4d5425dc",
       "output": "f7b4d8216d3431a0c9df78f9cb6778c05a9b472198cb347c1a3c116a4ea39755"
+    },
+    "src/api/generated/zod/createWorkScheduleTemplateCommandSchema.ts": {
+      "source": "c885ac0fb2084a1f92c80ef161915a752dd4ca1a3531c8a76978ba088af57ea4",
+      "output": "486d1f66db98c735b390121317493d51f73e2c09b00de39e078460737e2ce467"
+    },
+    "src/api/generated/zod/createWorkScheduleTemplateSchema.ts": {
+      "source": "7fc9a5fbd82512523250ff6c72c97671ef253b4af7902f11bd6abdd5512fbbdb",
+      "output": "11dda5b548bacbb807448c142880d35e069b0bfa9b9724bf86ad9dc8563a9358"
     },
     "src/api/generated/zod/currencyConversionResultDtoSchema.ts": {
       "source": "41262e2466fd9bf30905397a6d63e8aaf35d9f37d2fb6d02a2a62f13433229d3",
@@ -7149,6 +8165,10 @@
       "source": "47dd2316813363f1174720e34642bf5122415e0b167fc74d3030e32465533ecd",
       "output": "11190505b69a41b600e786d236ffb3414d7dd06eef92f61632e0cb8991d6069e"
     },
+    "src/api/generated/zod/deactivateHolidayCalendarSchema.ts": {
+      "source": "00ffd86a8265485032425c88071280d56e4de442d676a62fa686823994f2a573",
+      "output": "dcea9d2a525eef9f447746be167e44ac53758f17c21988753f9abffefe4c1441"
+    },
     "src/api/generated/zod/deactivateJobFamilySchema.ts": {
       "source": "b54265aebfcd2b9fb5b1a0a8502663de5f49d279d441662bb5756c553c0e580b",
       "output": "bbecdeca48d79838953de82102e5c364f9803f9d2527459f87a6bbd9d9c516fb"
@@ -7160,6 +8180,18 @@
     "src/api/generated/zod/deactivateJobSchema.ts": {
       "source": "b9191bb65483de5d7728af5871cfc3c99fec9a3f4b7dd98a26c5077e94acccfe",
       "output": "44b4cce8068d67430bd03012864641cb30f124e52b4edfcbcde58503c7e6d214"
+    },
+    "src/api/generated/zod/deactivateLeavePolicySchema.ts": {
+      "source": "cf30387f1990a7a8de5f771c4b0b17c2553531957ae5cd5a399afca48109071f",
+      "output": "9d596638fa81596c74f53a8f380db0065b008177052197fbc1000cbf90e7fa02"
+    },
+    "src/api/generated/zod/deactivateLeaveTypeSchema.ts": {
+      "source": "6c467c05db5c75c7023e89b3d07cb338449bec9abb76806848cba843cae2a9ca",
+      "output": "943e5a68a7399b94f0e5b3a795f9267ea95e4acdeda054138ac8672dc3a789da"
+    },
+    "src/api/generated/zod/deactivateLeaveWorkflowBindingSchema.ts": {
+      "source": "318b7eb6d409389bf62bdb87987a8ed7fd4a5777d88ddb4b1057d67f360656d5",
+      "output": "3eb77c7cce6b9a983dd95e07051ff6acc62d5e19cb80a3dd278dd54da23efde7"
     },
     "src/api/generated/zod/deactivateNumberSequenceRuleSchema.ts": {
       "source": "84c211e46473595baf43d2bc1502462fe0fbaa3fbf7a97b5be60156fb098273c",
@@ -7193,6 +8225,10 @@
       "source": "3bd7af34ed6c07f82517de363345aaffef1e4ed9b4c0e945dcef88972323affd",
       "output": "e28c35d426287eb4b16b72a780b0b2008e4e730e6e93e07f8b0fbf8e83f8410c"
     },
+    "src/api/generated/zod/deactivateShiftDefinitionSchema.ts": {
+      "source": "f7f0d699cc1bf583fbed82e88230a5019f67386d488531572f114807822e4ec8",
+      "output": "618ef78ef3a28ddd17a150414ea162aef0ead174531e645f584b2fa4ff1f5bec"
+    },
     "src/api/generated/zod/deactivateTaxCodeSchema.ts": {
       "source": "20f306c3a1638adffd0445851b4052925a94b0b49d83c4a1d8cb39bd38c89aa0",
       "output": "7b9869091235040b3a7919c983f3979aeed3abd8152e2600236db997b32a592c"
@@ -7204,6 +8240,10 @@
     "src/api/generated/zod/deactivateUomConversionSchema.ts": {
       "source": "e78b6d9dc1710dd67d5b0299c60177d4d9c45910f126151c54ede17d34d4bf2e",
       "output": "be0212a2f80b6cdcff0e565128ab512a0617c815ac081dded3747bf98168442e"
+    },
+    "src/api/generated/zod/deactivateWorkScheduleTemplateSchema.ts": {
+      "source": "d0c2130fda265c47a6cc7f9b58a745d5f5b328ff0a72a509f54bc3fc01261037",
+      "output": "02800dcd6967345d5140de55d1c4ca4d1ead14b58be02ee0d6df9fdb6791759d"
     },
     "src/api/generated/zod/delegationPositionResponseSchema.ts": {
       "source": "ca004d770ba8aeefee100254d466299f134b7c9946bfd387207e2361b50ecc1e",
@@ -7233,6 +8273,10 @@
       "source": "1e8b5105a798dc256b50a968f345f7a472863a41194a697f4d1576877b86211a",
       "output": "281038ae3ad38ee7e7f5e7310a43ec0788d3f7df0844930b7b2bda21f484a2b3"
     },
+    "src/api/generated/zod/deleteEmployeeScheduleAssignmentSchema.ts": {
+      "source": "238fe94eeaef827cb6b95700469b4d7724b016c94274d86cd5032a26029e21f6",
+      "output": "98d0f734937378f93f0e1ffda8322046aa5677301f0abe622744eaacd4152291"
+    },
     "src/api/generated/zod/deleteExchangeRateSchema.ts": {
       "source": "4e351455c9c66381175d7f38e29bcfcd35917905a81c1566cb937f3232102904",
       "output": "2ea50b78f933df3165a030848d8f2ebb066553ed25897074f00e9cc7bbf2b8d2"
@@ -7245,6 +8289,10 @@
       "source": "85ba3a9355b2efa2ee523ffa097acdf564d75f5baee2c39c67d647be5b4cdcd3",
       "output": "279373f68efb736460869c5feee394d58741371e5c66efcc3d710364b680ee8c"
     },
+    "src/api/generated/zod/deleteHolidayCalendarSchema.ts": {
+      "source": "858debdd93b2723738a21568f8a9e769c1d901712568eeb232ea4f0215fbdfbb",
+      "output": "e5baa4779fdfb38e64e9466759928ec813dd20e3784e3ae028ff742930041100"
+    },
     "src/api/generated/zod/deleteJobFamilySchema.ts": {
       "source": "6452106344b02810da0f14e0f814099859a00572663d78eb093dfc3b847b50fd",
       "output": "a40705c395658cabbb3997b5cbdfa0535c71100e115bbdaf0f0ac63d4c6f28e9"
@@ -7256,6 +8304,18 @@
     "src/api/generated/zod/deleteJobSchema.ts": {
       "source": "77f57e20bd353c3f96600d438ae26d7263f6115a4cd65bbd82bfeefa15bd95d8",
       "output": "6450f5c05e6c6c3bd8ec62c99cd86bacc1e0558e31a63f8560bfdda455000f82"
+    },
+    "src/api/generated/zod/deleteLeavePolicySchema.ts": {
+      "source": "7bcff23920d9031388de9fb1949e0886bfbf1ff271be049d3057206862707828",
+      "output": "f332663e57099757dd61faedb6e37e3afd3e1ca35e0e5bc19d776223dc6eccd3"
+    },
+    "src/api/generated/zod/deleteLeaveTypeSchema.ts": {
+      "source": "ff71af63b066e983ecef6302b4913717de6b03f320b8a0c57ad4837e52066ab5",
+      "output": "43b6ee72ee4e2adad303326c317c06083171c68f5b689d9407344a01dc35570a"
+    },
+    "src/api/generated/zod/deleteLeaveWorkflowBindingSchema.ts": {
+      "source": "2b40af65dc5f6ec67af8a0ddb02d382b282145efa22ca4253cfd35e62755c187",
+      "output": "0b534ee81c35dbce13ab6a921ab28d391abc9ab182072c606834a95f62970066"
     },
     "src/api/generated/zod/deleteLegalEntitySchema.ts": {
       "source": "8c6b11cb4cc233069f9ee84e1deb2b8b23cf97a054daa682bd5c5bb20d0fa29e",
@@ -7313,6 +8373,14 @@
       "source": "300b3a45c09eabc3ed5b0517330ac27e39a14078effe3c88bfd4d6bf0e5f2c65",
       "output": "f4b85f95c86486c459b0d62eaa5f487d0744c446c84c9855131e20ad44a5fa7c"
     },
+    "src/api/generated/zod/deleteShiftDefinitionSchema.ts": {
+      "source": "d26185dc4674d564059265a3efc2f16bdd54218fd2d8954fbb8cb7725383df60",
+      "output": "158bad7ffe83a0f531957e9fddbe04cf385182e17aebee149fc2b26f5b6dc5c5"
+    },
+    "src/api/generated/zod/deleteShiftRosterEntrySchema.ts": {
+      "source": "68dea4329ec7062f42aaa00b568e8ba9ee95522023de41bc4670c40d44d070db",
+      "output": "ce25e39168eef5a1e9210fd97bcbfddf7cc7eb944b7acaa22b63f777af08cbd8"
+    },
     "src/api/generated/zod/deleteTaxCodeSchema.ts": {
       "source": "790523b746dce6341a9ec2fa7074fc58ffeacb32a49191d2b7dd897bc9a21150",
       "output": "86bab367724b169361050a0874556a3dfc12991d3ae38b3e38979f18be81eb43"
@@ -7336,6 +8404,10 @@
     "src/api/generated/zod/deleteWebhookSubscriptionSchema.ts": {
       "source": "6884df23e47405897f4c2e4de5b480af4a61f27530d952a2ea3810075b64b80c",
       "output": "77b78cb0f643bb5be955d798d4ef45e57eaa59d7e0d6442299fc0c0b470174c8"
+    },
+    "src/api/generated/zod/deleteWorkScheduleTemplateSchema.ts": {
+      "source": "d8bc347152431f7f54bdc83366bd433e7c58b8169d0df91c16bbc25fbe279a6b",
+      "output": "a8e60e7bf1a83f298e881d0a72a3c957b9ba53882557e65c3450e10dcf0cb82a"
     },
     "src/api/generated/zod/disableTwoFactorCommandSchema.ts": {
       "source": "5866ca4ccf5cf20cc05caa72d406b35b743084151b9848bd154e271a52e1a0ca",
@@ -7364,6 +8436,10 @@
     "src/api/generated/zod/effectiveCostAllocationLineDtoSchema.ts": {
       "source": "08e9cdec9c71cafe855063acb3b6310a2ca83a03a1ab146a83da1cf319788ee9",
       "output": "b07cea16131335f8de47a723edaae475a9ebe4e57474fb0ddfaba979c4188239"
+    },
+    "src/api/generated/zod/effectiveDayScheduleDtoSchema.ts": {
+      "source": "8e411a68cf8e0315bbde590599e5bfc9d3fa950215c5867d37cffe4a2b0b3710",
+      "output": "4cc1c88fb7f09d6d1af96fc9f1a5d91557313c6637c3630c8120bede5955d163"
     },
     "src/api/generated/zod/effectiveDelegationResponseSchema.ts": {
       "source": "8b57f53b299fbfcba3de4097f9b6f809f7c9a554c1fd3dc525fe10f923dc2dfc",
@@ -7733,6 +8809,10 @@
       "source": "a57f0eba940b3adf4dd9d50c6ce6d85e823d3b8920f77cc13236640fc960c95c",
       "output": "4e6db8de0ad01a603216db054d048e57644690bbc1564bb7dc6ef88390087c31"
     },
+    "src/api/generated/zod/employeeScheduleAssignmentDtoSchema.ts": {
+      "source": "6274418348e007f241eef4f285b4406a187a6ca2474ea19eb151a85681bf1627",
+      "output": "11fa3fc92d3b19f8771c2dfb55fcf3c7d214ac90ad1f26ba2cfa84ce084b17bc"
+    },
     "src/api/generated/zod/emptyRequestSchema.ts": {
       "source": "671f987a4a19a1f2c0285adac980d375681d21a6cd5ed3d41a626c69d530bce8",
       "output": "a8529b8146ec397bd2464fd59c0b337946d2d5ddefb54bdc8ac0d175dc7bc6d2"
@@ -8017,6 +9097,18 @@
       "source": "e6cc0f730a2b42dd7964ec413c7d3cf7ecfc58ed52fcf091f83884b83f22a0a0",
       "output": "c32ab46e50e43b322a1a2c43ad9f4ec6824cfd16a1929466b1af7ba014920128"
     },
+    "src/api/generated/zod/getEmployeeHolidayCalendarIdSchema.ts": {
+      "source": "9e16c1cb53fc94e8853001653f066ff4a8a59b324f6e0d43cb3a11f172e9c462",
+      "output": "9de95463489d3b357f3be26556795d7ab6fb15bba64dbadc453357fd0aae3ae4"
+    },
+    "src/api/generated/zod/getEmployeeRosterRangeSchema.ts": {
+      "source": "30d03ccc0012d0d9f6cecec13588744cceaf5dcfe7365e5f482ac01c98d9d64e",
+      "output": "6d1bd7bdb32b1215f9d2697a1b91860ba0c0d4bc8e8c6974fe7fb31056f2705e"
+    },
+    "src/api/generated/zod/getEmployeeScheduleAssignmentsSchema.ts": {
+      "source": "0862d0b9c61625f4366b3d2c8c905d294da6f7055f71c9c5327b472c9a4b1a07",
+      "output": "60a3ec8cbaeb8512165b8265702f0d110afd7414ee8aedabf5a85129259844c9"
+    },
     "src/api/generated/zod/getExceptionAuditsSchema.ts": {
       "source": "927f71af25b11c32e3792cb34e4dc9794ab06179ee5b77d40a0861911bd28fcd",
       "output": "a7c8556393eb931701eab7e06ce233989451b340cde5cc5fd0c6f2f14a018014"
@@ -8040,6 +9132,22 @@
     "src/api/generated/zod/getGroupMembersSchema.ts": {
       "source": "96a560f35cffb25d146518d131aa20f26deab6aea56f96381dcc8bca19b8c6af",
       "output": "6a97402832d412eb25ef361e68890d34a3954b50027e219a8df5802fa26031e7"
+    },
+    "src/api/generated/zod/getHolidayCalendarByCodeSchema.ts": {
+      "source": "d66fe648149669c502466f212b7fcfc8c90e7ec292ab8bb0629acc4305b24442",
+      "output": "a145eaa5df9bec94ba7f3d77c10c69a68cb80a29c0605d1317fd333de175d0a0"
+    },
+    "src/api/generated/zod/getHolidayCalendarByIdSchema.ts": {
+      "source": "6579f1532fb20ee3616b577929aa460b4fae7980c251eec6be82cd2acd4dbdb2",
+      "output": "c976c93e69cc4ac7ae9416c0b8e33b2a8fda9b5722afabc7981d40a396f419e6"
+    },
+    "src/api/generated/zod/getHolidayEntriesByYearSchema.ts": {
+      "source": "bd20302faaf527bbb6d47d9d797f1884075913e4383edbb38b86488c93ec7fdb",
+      "output": "2bb5967742183a263ba1a6db609bbda4b021d7f9a69bc1575da15894a7089fb1"
+    },
+    "src/api/generated/zod/getHolidaysInRangeSchema.ts": {
+      "source": "0422afdf969055735f5686f61df771be5af46040d8cdc9b31edbce0f44e0cdd7",
+      "output": "555c2903b701ad51a802634a694e26019065b2d85af1d433da84dee104eb11e2"
     },
     "src/api/generated/zod/getImpersonationGrantsSchema.ts": {
       "source": "adeff2da3f068ad9e6e20bcce2b49bd16ed948975247d3998885965b6a7c953a",
@@ -8088,6 +9196,30 @@
     "src/api/generated/zod/getLanguageSchema.ts": {
       "source": "be297b0a34b432d600d311a132dccab83dda9128fc45a5a527dbf8b6b564416f",
       "output": "81029bf5e9c117a121014119e3a9cdc22d5873b30e5091e3ddb1889a4ceae31b"
+    },
+    "src/api/generated/zod/getLeaveBalancesByEmployeeAndYearSchema.ts": {
+      "source": "c322ff7e1477eb831a2f6d5d3ed43f0cd0dd4f0dcbfe2e6dd96eed6ed3197ea0",
+      "output": "66b550ab1510f8caed2967276c4a0224a14f2cc833bff20e377ceb34460074f1"
+    },
+    "src/api/generated/zod/getLeaveLedgerEntriesSchema.ts": {
+      "source": "aa2f45bb1d0630397d0b357e4567007c1e3b3d83a7da93364c034bc26f8ec628",
+      "output": "56d547b692e52355f2cad61c8803a57b95f983915c0ac31cd97703cb41b46613"
+    },
+    "src/api/generated/zod/getLeavePolicyByIdSchema.ts": {
+      "source": "59186dce05f7e1a05b16b746bdd06d6c0c10b1cba7ef373e44424fd8ac376558",
+      "output": "5916fcb851fb8a474e2c312c88e9c8ea1dadcc02ab397d0409717f2b82dbb646"
+    },
+    "src/api/generated/zod/getLeaveRequestByIdSchema.ts": {
+      "source": "a0f92bf8e5e56ade68a46eb8a69b74e200366e8e6f8fb2acf4117ff0d9fb9107",
+      "output": "d717565fd0cb038e2dca564b91df72b85324cb6fed4b244360c6af10b1bcb2e5"
+    },
+    "src/api/generated/zod/getLeaveTypeByIdSchema.ts": {
+      "source": "e1275fa958fcb56c3cd59f1faaa118b9feb52ba7a8b81f10957d0fb2b49fddac",
+      "output": "bd48c34a1dba4c12dc47b126e84f2414d9979ab8128bc5fbd4824d668b585604"
+    },
+    "src/api/generated/zod/getLeaveWorkflowBindingByIdSchema.ts": {
+      "source": "ace18edd3d375be2ed0efc616021eff76228fb33876150c9660767dbf7465292",
+      "output": "a002bc2c04c3dc0fde8b375c286718a451ca89543ea17934b4c651939877b290"
     },
     "src/api/generated/zod/getLegalEntitySchema.ts": {
       "source": "0f9feaa7c110bc0aca18526f0696c7198b4aeaff33f9fb5773a284d2e1cce1a2",
@@ -8273,6 +9405,10 @@
       "source": "506b9bed24527df6aedc9dcd5ac1a9c48cde03e6201f49144ba468039c62923d",
       "output": "49cba7d6b9d19bc8094f05ee6311f71b0d30c6c97629fbdab10f9aa812ae0cb8"
     },
+    "src/api/generated/zod/getShiftDefinitionByIdSchema.ts": {
+      "source": "f1af483bb861fcb56c751d95fb9847a75fccafcc250f04d8be7a4898a4375015",
+      "output": "aee03aafe337658cbe6d843a612e2e2a337844b45fc4c2ac3ad285b8b4e00698"
+    },
     "src/api/generated/zod/getSubscriptionSchema.ts": {
       "source": "ffe22fbacd8b81f97b6ac6622e851b5c78c18636b13d1b222b79a65ee1c80b44",
       "output": "7c52a1fd5397ae51b41a8a8b364666afc4af6a20c0015b4a619c792c4cd8f0dd"
@@ -8357,6 +9493,10 @@
       "source": "acf4c2277f3954efbc931f94a020020df8f88c585379fc8f9d19966d83acc8bd",
       "output": "a4bec680af8d3166c0c48f169746f975f199cc943fc930f95755327a809fbe39"
     },
+    "src/api/generated/zod/getWorkScheduleTemplateByIdSchema.ts": {
+      "source": "1acaa6dfe527fadbc147331206f0c6530290ca2254337ccc5cda7f1b6b969615",
+      "output": "896729b10172aefa8df5cf73095fdaa643b0f1f1438d996c79e51603d26a8b9e"
+    },
     "src/api/generated/zod/getWorkerCostAllocationHistorySchema.ts": {
       "source": "0599c2d408b86dd2e0ffd51481a586d50c803256b31de61a5aa210e9740d427c",
       "output": "a4eb463752fb1b3e42ec08e13003ee546ad01300b70c7529cec51fc6db6c9b5b"
@@ -8396,6 +9536,22 @@
     "src/api/generated/zod/hireWorkerSchema.ts": {
       "source": "9a2a9ff621c0dc25785558fa8fa7d045d8a320aafeb699197af307842b311dd0",
       "output": "9bdf24e83027b540f8b17f39268d09703923759b273550d7906b2df8f4910406"
+    },
+    "src/api/generated/zod/holidayCalendarDtoSchema.ts": {
+      "source": "0f30a463c0d6649dc48cbb661a3a765cac6926c49f63b18cc72f81cc110203ac",
+      "output": "90553f8b909a0a66dbcd6cf2c1aa4de40d113db55be84dce66123175f5aeace9"
+    },
+    "src/api/generated/zod/holidayCalendarSummaryDtoSchema.ts": {
+      "source": "5f69f8b08a73cbd1e56c76eb7f93456cfe0bef02fdf58f7f45f887c024f0d0a0",
+      "output": "1702c6d31313b5862844050d86c52ad4b9287aeaf69871d53cf625db44e91c9d"
+    },
+    "src/api/generated/zod/holidayEntryDtoSchema.ts": {
+      "source": "8ab6ed96af48de1b1b69eed734a474c60c805583a2b35d86ed5f43ac4673e4f0",
+      "output": "214a9026e2ab25c26bd3955f65b1b5c4d2be3b5176404feb676c5ee2e2ea11a4"
+    },
+    "src/api/generated/zod/holidayRangeItemDtoSchema.ts": {
+      "source": "88e112b36984c233eb75e347f81a456dc69f7667f2c7a7a2fc9e91304604b64d",
+      "output": "57d9874435720ceca2a9b7cee6a7958bfc0228f4621b8041fd04a1f54fe1d2fb"
     },
     "src/api/generated/zod/httpValidationProblemDetailsSchema.ts": {
       "source": "4cc5b8c20310ff56ecd58459973ca73db8183993c82afff26fa59db6aec9a07b",
@@ -8525,13 +9681,65 @@
       "source": "d1334af2fb5410f39f5e3e8cebb0369cfb1109a9659df798060d37cdffb31074",
       "output": "e1962b5f9fa0a6810f434c05ba8a4bf2005e40e72b6a0ae9ebd5570a4b92ec46"
     },
+    "src/api/generated/zod/leaveBalanceDtoSchema.ts": {
+      "source": "bdb4291cab94b7857895f7c567e777aef1146fa1841b901343c80a339a8030f1",
+      "output": "78259496dab2128d16db5ad5325f604a6d442319443a77eb6c3b5addfe54d6e1"
+    },
+    "src/api/generated/zod/leaveCalculationDayDtoSchema.ts": {
+      "source": "f22ed37f460d2162c135b9c04620e8bfe4b0dea63d1606209f02c790f66fce15",
+      "output": "9644da189660225890cc50a066babdeb9e1806225036bcd03f3c92db2c49b1bf"
+    },
+    "src/api/generated/zod/leaveCalculationResultDtoSchema.ts": {
+      "source": "fd80cea775876208385fe5dc0a094cca9994701afe4f262a45117493da6090c2",
+      "output": "33937f27f2b4e9f692e9d4623a14b6422a39320fcad302fdd8cdcde0a6c4778b"
+    },
+    "src/api/generated/zod/leaveEntitlementRuleDtoSchema.ts": {
+      "source": "af178be0adc2bbbe4e3a99601a6cfe34f98f1398f4eac15afbecba7a6759db73",
+      "output": "e379bf63a72d2b31be2c1f007fa0037eac25e1810e2831e81ef95681b95b8d8b"
+    },
+    "src/api/generated/zod/leaveEntitlementRuleInputSchema.ts": {
+      "source": "6dea3e4ef223ae791c443b4ca429679fc68f86cc2c8dfec0e466479cea5e8089",
+      "output": "cf62fdff153bec5e7f38c58f449f401f3c0eb9c04bed84168d460c4cab55a979"
+    },
+    "src/api/generated/zod/leaveLedgerEntryDtoSchema.ts": {
+      "source": "0b33043dc0079fca1b32423193a073c10f4b91a5b8bc41fa4146a968c1c69736",
+      "output": "f95b24f70aeefe43133f1e40926739d1dd23950417d4320e8c7b913026993942"
+    },
+    "src/api/generated/zod/leaveOutcomeResultDtoSchema.ts": {
+      "source": "be540fd4ea72189f3542fe11710e099de7553561f1573e4614df5f71925960be",
+      "output": "7eadae06fca7168f9dd408fefb1f544d26d7c00a70a0bdab9803a746a187130b"
+    },
+    "src/api/generated/zod/leavePolicyDtoSchema.ts": {
+      "source": "6a3720e7536244131c3fcbb927c436625cd24dfa3462d09f50c69ade79c6bd33",
+      "output": "008f2d3ea2679e60c6cbbc735db59947c8c65ec79034d1fdc51d650d2716ea4e"
+    },
+    "src/api/generated/zod/leaveRequestDayDtoSchema.ts": {
+      "source": "3e21ad776509ed920136742e778b8d6df2a4e4618b6db7d359886d30d96c1e85",
+      "output": "be944f8c9b1102947cb629e6e953072a263a6749e811bf498d9b0d0d678acf0f"
+    },
+    "src/api/generated/zod/leaveRequestDtoSchema.ts": {
+      "source": "c702fc38971038594253eac6fc1788192b7b6e217def58025983610027540c9d",
+      "output": "fb993c3f56cab65324da11cf822fd947cd89c9280e067ba3ddfb634b7032dbb6"
+    },
+    "src/api/generated/zod/leaveSubmissionResultDtoSchema.ts": {
+      "source": "4351a35d27e6a5abc6c92ef86bb6394267aab5422fbb3a3df9f9406621d02396",
+      "output": "13c00dc262177aba21bd505a367ceabb1e0db719c7857765ae98ac0e50b7ce2c"
+    },
+    "src/api/generated/zod/leaveTypeDtoSchema.ts": {
+      "source": "478fa54c55f71ead3f1e1fe1f8b9ad6da38444aea505c425ba5d4807688006c4",
+      "output": "1d5e2cfc82e9b416467776b4de23f234a5f3728dd0bc7ce19b1bed400b60f2ba"
+    },
+    "src/api/generated/zod/leaveWorkflowBindingDtoSchema.ts": {
+      "source": "e305a0b346f6b804b813b638eeeb7f78e8eae43967764f8bd46b563758bab550",
+      "output": "9448e4a00e05e61a018a3a190326375481ca721a28504f80f30b551053eee419"
+    },
     "src/api/generated/zod/legalEntityDetailResponseSchema.ts": {
-      "source": "e923f7917d5a9438b75e1363dd40c8aa7f8c88004c9c87b03e12ac294f8c1d37",
-      "output": "4279115fd2c9ee1ef7729811b6d84a9169233a1b450a0bee96e5cc36dd959575"
+      "source": "be81b49abacae82097ad9f5d8dcbf01dcaee0aa18206ae10cf7455c7a351f1e4",
+      "output": "5d4e1199bb5910c825906150723e18107e0184cefed5410ceedf621ae9a59edc"
     },
     "src/api/generated/zod/legalEntitySummaryResponseSchema.ts": {
-      "source": "a64778b4bcf5b3dce5b405750ae225a0e9fe56ba43efd455e666a3a502077422",
-      "output": "393ed5ea88296538ebf6c0dc8f2e783379bb254aa4482e489e71bb52154e25f7"
+      "source": "ede76f7f54c1ecd58805e6ef7c0deffe779f2ae42d8ed5f604a9095d4f6958e8",
+      "output": "039a579de1b0e3c5524bec2fcb00fead1857f4dbe9a090ef443e6069aa0c4a5c"
     },
     "src/api/generated/zod/linkSchema.ts": {
       "source": "a7ed34b1d9afa654b6eae4416334b117c27e758e4c533e6d66d88811012efda1",
@@ -8885,6 +10093,10 @@
       "source": "7b14b75cb0a9b31481366b3e53d574994595fad0248706c09156ee451c7398e6",
       "output": "61217aa42e737e8c495e6d3938b3ceb4f5348fa45329bfc144cce0648b49bda5"
     },
+    "src/api/generated/zod/pagedResponseOfHolidayCalendarSummaryDtoSchema.ts": {
+      "source": "032c623c7bad0d1c66213699d38c12cdc0dfc762d65b3d3e1f0fbf6272b90f5b",
+      "output": "71a3a122b800de6e1914ef7458fd073d5dce1aacc851e422f3a56ffb9eda9bd2"
+    },
     "src/api/generated/zod/pagedResponseOfInvoiceDtoSchema.ts": {
       "source": "ac0058ab9627983e34d71a053c04dada5874e2975ff203fc71d859ce600b149b",
       "output": "2f222ef7f017cbbbe5b47299bbaed675f983018faa5c0867ce5de0b94da54a78"
@@ -8904,6 +10116,26 @@
     "src/api/generated/zod/pagedResponseOfLanguageDtoSchema.ts": {
       "source": "e6c100e3052482b81bd0f0580c0c75f4ebecc3abeb9b10d786ca431e06f10498",
       "output": "c353bfaa1d764809b4dcd6745e46310ff16f694177b45c6eed8209e2f06d4b4e"
+    },
+    "src/api/generated/zod/pagedResponseOfLeaveLedgerEntryDtoSchema.ts": {
+      "source": "222d6952954a4f564049889eab947781dd71713b70728357f33cd27ebfe77e6c",
+      "output": "9102cc324108ee3364edec1d11f7900381e138bbd056b94fc99dd166ff259877"
+    },
+    "src/api/generated/zod/pagedResponseOfLeavePolicyDtoSchema.ts": {
+      "source": "2efc5d3e69941d241aa146001ef425c4c7399787532e0207725fecfcf6758413",
+      "output": "42133ffb3807b04bc8d9a273379075688507b13396ed0d057993849b0f4ccc14"
+    },
+    "src/api/generated/zod/pagedResponseOfLeaveRequestDtoSchema.ts": {
+      "source": "4060ac9090906a43c7df1c83053b858824b253aee077065c7d16a1ad22cbd759",
+      "output": "27f0c3a338cc786dcb26e475168774f4494bd86e7acb650826503d18eb54a1d1"
+    },
+    "src/api/generated/zod/pagedResponseOfLeaveTypeDtoSchema.ts": {
+      "source": "651a432b84d0a8a261e63ac67a620d812bd261d053acd9621a9207a5e1023314",
+      "output": "ff6a25d6658ab7bca00b9357d49c803bb40d53acc1000b87bdcd961062e40663"
+    },
+    "src/api/generated/zod/pagedResponseOfLeaveWorkflowBindingDtoSchema.ts": {
+      "source": "41f4d073fd2be4b4a73936a6fec4eb73c42b89264deb6dbe461775826c2142a0",
+      "output": "d56ea156334684608e0b016573ef319902263423eeabfc6a63aaa872b965129f"
     },
     "src/api/generated/zod/pagedResponseOfLegalEntitySummaryResponseSchema.ts": {
       "source": "d48301fbf8d4d6b2e302805c66409e4e323736dd983fa3b83448e104f085dae2",
@@ -8957,6 +10189,10 @@
       "source": "5b0df0d017408b9f6c685b0d2cb470dc5d4b891223430590cafbd557aa989c92",
       "output": "9a21c53614299ea9d81359c851fdd68b640c4a5fbc6169d6c912595fa546a334"
     },
+    "src/api/generated/zod/pagedResponseOfShiftDefinitionDtoSchema.ts": {
+      "source": "e7b76b155b4be18a87772b9f0edcde35df1d000850a7a4ba8e8bbf8ecd984729",
+      "output": "bd5e2afa5310578edb2702a71f7915fb1fd7aa79b4f09a34078cf5133a723ec8"
+    },
     "src/api/generated/zod/pagedResponseOfTaxCodeDtoSchema.ts": {
       "source": "110c07f206c693cb27278f0d253a9693bc8b35efa896536281718a12b7b29422",
       "output": "763fc9c5ae6e41dc5b12395521068905552b94042883aea4e51df34750d37ce5"
@@ -9001,6 +10237,10 @@
       "source": "7598095ea6a7a0a07167948c13a69eaeff318135d7940dd6db0926a9644f3327",
       "output": "c3e864678a293ca41445dc25c03436c30c8e714ab96be21c3f1b7d88d16c6d2c"
     },
+    "src/api/generated/zod/pagedResponseOfWorkScheduleTemplateSummaryDtoSchema.ts": {
+      "source": "6fadda94ffa98440771e94e02074f24005c948d3ffdd3a4e0e7d886d7d30784e",
+      "output": "1d220cc7df8b89819f87a4faafd549b81596c866bc3b69c260479f19477d7a2c"
+    },
     "src/api/generated/zod/pagedResponseOfWorkforceTransactionSummaryDtoSchema.ts": {
       "source": "722932d18fc555caf543419bca3bd141a6a09dae4dd1d6c6d51f259ea3b4076a",
       "output": "4a9cb7a17f0114bd9ecc94e7b247d163e6d80e35aef8a2e50d154f75a09ffeab"
@@ -9008,6 +10248,10 @@
     "src/api/generated/zod/paletteDtoSchema.ts": {
       "source": "5c76c51ef24bc065ab36b42fb08c2bbe22beaaaa3ac242085e01fc7cb70cbe95",
       "output": "15cf8d4542dc7f33d2f2b2cfa3a1ff09a51bb31b18efc10041c22c5e4a4362f3"
+    },
+    "src/api/generated/zod/patternDayInputSchema.ts": {
+      "source": "898ef37b413cf796dcf1f7252b1eb556c92da7a2eb8f858cd65eb9e0f8816eec",
+      "output": "3a2bd9ae3561b218816502ca53dca778bfafa14ae932ce63f8ad95c457291ca2"
     },
     "src/api/generated/zod/pauseRequestSchema.ts": {
       "source": "b6b4a721f9b34a31d25c73a526709a67bb3df1df59a1d50b52bf68e6f6516c4a",
@@ -9165,6 +10409,14 @@
       "source": "212869b993c6d1aa374a06fb471eaa34374dc6645fe00729aacd1231cdbc1fcd",
       "output": "2d6c27b85405b49e4edcdb0321ffb060f0dd4a44ca33839269338b1bcf57a140"
     },
+    "src/api/generated/zod/previewLeaveRequestQuerySchema.ts": {
+      "source": "ff6d6dd5e22013879fa0b76c9c8491134f3c40e19b3ca9dc9ec507e2b918821b",
+      "output": "fc8d1bf115f2bce356f3af5b625aca805aa58441581cdb3a6db8375a1766c8be"
+    },
+    "src/api/generated/zod/previewLeaveRequestSchema.ts": {
+      "source": "679fbfab43611489d02bb99a4ce6f94c82ae661d5d46ce3ba9cfdea4b8b5eb56",
+      "output": "9e1f5917205eea871364d550f7ed9545d6ea11866e89286ff5c12ff02aae9a82"
+    },
     "src/api/generated/zod/previewNumberSequenceQuerySchema.ts": {
       "source": "933a81b3f4b9b1d9ff75ff21772a260087fcab020068c3522eacfb512aef4cd9",
       "output": "4e680dd609df744fad6d4aeadb2ddf03124693667caa879e38eb761743eb6061"
@@ -9192,6 +10444,10 @@
     "src/api/generated/zod/providerSummaryDtoSchema.ts": {
       "source": "c87f441c83ae3b74336763e9d122993cd6714bee2d5a471d5402b841c38fa722",
       "output": "ec25036edd16ab2c647ffd41599a9ebd8fddb1994fa08877ad93d4294d130310"
+    },
+    "src/api/generated/zod/publishShiftRosterEntrySchema.ts": {
+      "source": "5f0409f4a3621bd1d88563eb60a8c52846a121b2cae7b98651a562faa2f0eb65",
+      "output": "aef2681032453ac58c18ddf90ff00b11fbc531af01cd9f56ee68abfec40c5767"
     },
     "src/api/generated/zod/putApiV1OidcApplicationsIdSchema.ts": {
       "source": "10466bc9e0f1106709a67b92a3d75fcb0052c6a3e8f9c621592c9acdcce8ea5e",
@@ -9261,9 +10517,21 @@
       "source": "ff3cec1290193d50f7a2d1e55ced99d7b183c8ab1a8c2960978ac96c1153f29c",
       "output": "84d16d90a4bbadbb10aea269d48d2bb23e185ae8060466a23b6effd756e330ec"
     },
+    "src/api/generated/zod/rejectLeaveRequestBodySchema.ts": {
+      "source": "100b802cc9ca5f82c9a8dc3ad831bbc3e203dada836f8f942f252db95a9ea287",
+      "output": "840f1296b67706a279677585d4c6ea877f1777e55abb852eec1bc1aa0c5c5cbb"
+    },
+    "src/api/generated/zod/rejectLeaveRequestSchema.ts": {
+      "source": "364513af87e4030b09d8b33fe8fc8f34b5aaa5a69c6fc91aa95714a4b3407a41",
+      "output": "669ed2bb4f62363f78b8d4c5f31eb4688a08260213340991ee0795aa0149391b"
+    },
     "src/api/generated/zod/removeChannelMemberSchema.ts": {
       "source": "c8500d98049cb045991508e60efd445b2d8ffdc04b95e5052797c6dab380fb79",
       "output": "4ad4327c809c2f8c1aee2ace2991c1b8dcbec2c2a7ca614ec44cdd1d5e27191c"
+    },
+    "src/api/generated/zod/removeHolidayEntrySchema.ts": {
+      "source": "4dbb7d37059fc36156fd4179fa61abd839ffc7c4595ad36e4ad9c8ac231ec730",
+      "output": "f650800d99a97fadab90d86c2187f8609edae5096ff1a62cf1d489a11c1652bf"
     },
     "src/api/generated/zod/removePersonEmergencyContactSchema.ts": {
       "source": "c4d83841710790ca90daad94de42b89057ad7b29626d5061f0f9b9333d9ee24f",
@@ -9325,6 +10593,22 @@
       "source": "da56a1b3673c57f5fd338ecc1d0cbaaa7471049f872e13cdcd29917d848c4e31",
       "output": "a7fd4f029ba9d16b291c9432dada44b97b274283fe51ba7ab85e070a590b4f32"
     },
+    "src/api/generated/zod/replaceEntitlementRulesRequestSchema.ts": {
+      "source": "c707bfd37df7ca28093917ade9d3003ec88017672912955af46cf3b9c1028af3",
+      "output": "c7a8b654247c69817f6c699bf83266ecff4b6ba0617e8cf2e5cf679cb6d2262d"
+    },
+    "src/api/generated/zod/replaceLeaveEntitlementRulesSchema.ts": {
+      "source": "338acc585154eff5559fc697caea9da1a07c25733ef2e7103b8724a161005768",
+      "output": "344a7b39986d80c0d681893195f891752130eb8b17893ace110d7a7888be10bf"
+    },
+    "src/api/generated/zod/replaceSchedulePatternDaysRequestSchema.ts": {
+      "source": "a345a9fb69edb804e9c6bbd095e95085ec6bbe5b5a999f168666956ab9059dd9",
+      "output": "51e15e9040a722a5d1297dc77b7e6b8c9da548a7f1e4ec249a7fd371b325fdae"
+    },
+    "src/api/generated/zod/replaceSchedulePatternDaysSchema.ts": {
+      "source": "c471d4b245db7eba894b767ed05bb780835d4f0b23d307a7db518d6797031b5a",
+      "output": "a75a7cbe54aad4e643cf8a201dcd634549f971e14e9f315e61e4ff5c84e7dfde"
+    },
     "src/api/generated/zod/replayResponseSchema.ts": {
       "source": "2c7619d4227cafbd97be8981a44691d87bd99af01562a6a2d9cfda2d434058e0",
       "output": "a7aaa3837a64030c639e701b087e47eb24322a3e6e27264008bb4347b326e1d9"
@@ -9372,6 +10656,10 @@
     "src/api/generated/zod/resolveEffectiveWorkerCostingSchema.ts": {
       "source": "5cb496934edef9b69d74a2e7e6a33c92579df74dc2127a1f374980b5b6f65ebc",
       "output": "ed8a7debcc60d501bfb08a573560733bdea77fc6f107bfccda558e69685e742b"
+    },
+    "src/api/generated/zod/resolveEmployeeScheduleSchema.ts": {
+      "source": "f6398637180a055ecc50001abeb53067334ea744f4fa6d1f0716b3bc3f9eefd6",
+      "output": "a85778f334cdbfc99fcca35c8136f61d05a282fb1e7b1312d1e0c7c2b6f26126"
     },
     "src/api/generated/zod/resolvePersonApprovalChainSchema.ts": {
       "source": "31dfef6e9548181a83b0be889c6901b3d4df38ec28d74e8d075948f39aaa486e",
@@ -9436,6 +10724,14 @@
     "src/api/generated/zod/retryTenantProvisioningSchema.ts": {
       "source": "9dd999e12ff9d0d4f8f83faa88c537ced52a69798cf94c95568b42624ff7c813",
       "output": "87065d2bbbaa86f5a48c2ccd59257a0f373b852647525596694f11d1136578e2"
+    },
+    "src/api/generated/zod/returnLeaveRequestBodySchema.ts": {
+      "source": "fc6e58739fab51504a18bb8e3fc04600eba6f5f89bc9060aa2283497be461902",
+      "output": "2caa4ef0dca70e758f3eda09eefe6f3734253a71ade2ab24aadc60defbed4bfc"
+    },
+    "src/api/generated/zod/returnLeaveRequestSchema.ts": {
+      "source": "fb62e440724f63c1e44108c803e3ac25ad603153d73b5d8cd91ac3d9ccbc8bb8",
+      "output": "5e3f532919259836f4f0c72181ab554836a8f655b3676d1b3968b258bd61019e"
     },
     "src/api/generated/zod/returnWorkerFromLeaveSchema.ts": {
       "source": "3f7562fc87c46dc798a8db30903974c9eb55ceca9a69754ad517d076197b9634",
@@ -9517,6 +10813,10 @@
       "source": "fd9f19f8fd66b96464ad870e53e7b79a1243a2440a5ad5bc59d9fd5e325f18ae",
       "output": "76db3feae4eb18f8a9753d0468cdbf9881cef7055d6f7dc1aefb228874b09474"
     },
+    "src/api/generated/zod/searchHolidayCalendarsSchema.ts": {
+      "source": "d49eebf29a363609a97466c43e26247097af6ecfc0b5d53f3e880de21e78e552",
+      "output": "40a10571975f39bd1f5da9af62e9f86c4949270def82f18e8efb1817960ded68"
+    },
     "src/api/generated/zod/searchJobFamiliesSchema.ts": {
       "source": "d0f035a9adb8b78f6cafbd4d7b39dc504be647c9e37cab77f95a514fe8c9b530",
       "output": "430f175ba39776e4ed4545d44a5af49c94f643a1994e8b2b90ffe1e5cfd94010"
@@ -9532,6 +10832,22 @@
     "src/api/generated/zod/searchLanguagesSchema.ts": {
       "source": "08dadb216894802c298278b7fd01fa190b101c30c3dcf392ea6d1c30a6d04136",
       "output": "35198eb1a0d47d2c4a10d676e46b264ed1a720acde34e9f37e68cef21c7fc0bf"
+    },
+    "src/api/generated/zod/searchLeavePoliciesSchema.ts": {
+      "source": "0760e0b724e87247484de745181ac4c64863358bc6362dad56220e9d1e698c23",
+      "output": "1ddaf5b5876cb33b3e8401532c692537c2d6e63f6dcb6f4ca9150a73d253aee1"
+    },
+    "src/api/generated/zod/searchLeaveRequestsSchema.ts": {
+      "source": "3e9e45dbf5cae7ebf88420da4088838ef49036ee21492524b6fc62ecea945ce3",
+      "output": "bdddc923d0289df6ae5519e6004ffc41a1fa7ebbcdfeb149377b5d953fe89ce6"
+    },
+    "src/api/generated/zod/searchLeaveTypesSchema.ts": {
+      "source": "b5596dda69bd004ce4e75fee8fd611eda7a465ca91b914aa3de9a7731d5492d1",
+      "output": "74ca3be6ede39a4b66fe614b8a355a01be808e7630e59705a93870a7fe9fb740"
+    },
+    "src/api/generated/zod/searchLeaveWorkflowBindingsSchema.ts": {
+      "source": "6c66d9819cb81bff63eb2feaed956ef6250725bd1effcc110ce3740a6c5b8e88",
+      "output": "e0d9718581d9a90c6be8b0c01526c9bd1b14543bc73103c4c381af9581a99ed2"
     },
     "src/api/generated/zod/searchLegalEntitiesSchema.ts": {
       "source": "5a9f743fb9153e8ae82c31bf0fec183edc9d8ecd6fe59822b76725845da2cf52",
@@ -9585,6 +10901,10 @@
       "source": "3d9f80e4b0f6073636add4d98b49325aae2b87edfc45cde088b84f9e4b8a9451",
       "output": "6dcf7ffb19972213b5a312507f66624c88bbdd5d6d1ac8a1927d51b97e403726"
     },
+    "src/api/generated/zod/searchShiftDefinitionsSchema.ts": {
+      "source": "854adcd0cb7e2c0b3d9b549a609e15f4a9021e5b6299679c2659432c4b369965",
+      "output": "57d412eaf4a22ad1270faa93ec4f832921f2ca63f2126facc4fd538304a7ba75"
+    },
     "src/api/generated/zod/searchTaxCodesSchema.ts": {
       "source": "30216df67fd12cc44b5c1174747d7526adb168b1ffee1f0301e089f351739c32",
       "output": "de8b4d51ba96b36a36ff7200e6362230538d2692fc8df3cabbcef0ce160392f0"
@@ -9612,6 +10932,10 @@
     "src/api/generated/zod/searchWorkRelationshipsSchema.ts": {
       "source": "619f51b337d96b539319e081b3b418da5ef42c8e05db9fc065df4812f1360ce4",
       "output": "da4a01cb70d82b0d2de76404cbd1cedb1cf0e358843f836481ebb29c7f484359"
+    },
+    "src/api/generated/zod/searchWorkScheduleTemplatesSchema.ts": {
+      "source": "a04dddbcec4e61655f8fd237c095b9206fd4818aedbe1bf033e9b663d1a5aeca",
+      "output": "18c4754ab2554957c745a177aa134db5f9f61e62a2e0f3c6bede22d68037dfa8"
     },
     "src/api/generated/zod/searchWorkforceTransactionsSchema.ts": {
       "source": "531cc9ad45851a2db715a8cb43df2992b9845f47b178c4cb58d24dd8755cc61d",
@@ -9665,6 +10989,14 @@
       "source": "fdaed91be41091fbfc65a0b3201b22da7f3c5248dcd5e779b5064ae950c2fbc1",
       "output": "6326e92dd3eb7aaecb9423ddd677ff6372145374fbc394b04d3b962d673e9858"
     },
+    "src/api/generated/zod/setHolidayCalendarRequestSchema.ts": {
+      "source": "3a1f8787aabe469f9d34e556cd5b0010b8b7c27d4120d7c7dfde76ee71552a17",
+      "output": "8e16671bcecf02d54aff13d17296abf139cba3978ed0d7d176700def97e28b5d"
+    },
+    "src/api/generated/zod/setLegalEntityHolidayCalendarSchema.ts": {
+      "source": "fb9714bbff5afced52809f7875c7b9c7ac0d6d3400f3f14ee54d427c9540665a",
+      "output": "a5eca79be4bc3d5e6843f159256ca03109640314a4cc71f45b0ab3b172acf856"
+    },
     "src/api/generated/zod/setProductThumbnailSchema.ts": {
       "source": "ab006f8cc94b03778d6dc4bf21dc2ef294891a2d67dff208201814543544b891",
       "output": "ec4c61ae443b584fdc5abf85eb450bb4eacd65fe8004817eb60d657200439dcb"
@@ -9684,6 +11016,18 @@
     "src/api/generated/zod/setProviderActiveSchema.ts": {
       "source": "b55563ebea928267d87353719e1b4dab6cb0596f509f77d70b9b52f1e14c211a",
       "output": "109b88c899eda70671b191f6c530dd0c8b8e98c0ce6ece8b3a8679401a827ec1"
+    },
+    "src/api/generated/zod/setTaxBranchHolidayCalendarSchema.ts": {
+      "source": "a5fac1bcd1edc06099e3d749d039d156f4eacade87e1d67799bcb46e29621f03",
+      "output": "3a502a8c3ff07f514f48488255f2ba20f81ce95925fbe51df53a86ce601ed7a5"
+    },
+    "src/api/generated/zod/shiftDefinitionDtoSchema.ts": {
+      "source": "5b01d49389cfb8e03e00642b42d4ece7f7643f16fab018d42d838c256e86d127",
+      "output": "c165dbb6fa0d9246e19b1034c23088b415b4cf08b202ce9d61eb142e643b642b"
+    },
+    "src/api/generated/zod/shiftRosterEntryDtoSchema.ts": {
+      "source": "fe3c10a23f2189e1f3d952729147d1bda30b726c5cce2f0bbf37619b0569ae7c",
+      "output": "2f59b747996f244bbf41ac0a9b1b09194d4df880826b3e1a66859b75dfb2a6be"
     },
     "src/api/generated/zod/sseTokenSchema.ts": {
       "source": "e149ea9bbff31da6f6cd34589cab4d633b67cac9700ba29917844a23552b4aa9",
@@ -9713,6 +11057,14 @@
       "source": "8d5c7a9ff9c35e7f9ac73d181fb9f186fdc04429f2c75967a721aa6fd04719a4",
       "output": "a661d2a5c5d5d3d94e09e1feac914bc6221c03d20d29d5cc620784cc923699c0"
     },
+    "src/api/generated/zod/submitLeaveRequestBodySchema.ts": {
+      "source": "d4c2eca32d0920b3114427a7ba240036946f16b6417aea9da5d0f11f94cd3c23",
+      "output": "0f2cad32ec3b20d48a7ddc3f28d4c9bfe62c9b6ac79d2aa7565539f19b8356c0"
+    },
+    "src/api/generated/zod/submitLeaveRequestSchema.ts": {
+      "source": "f2022e6c40666b3b8c5dbc35fa6187d1fdcc4caea937620f1686a161c0b86988",
+      "output": "5ec73f51c7b38e2d81ebe7c39e953304f559eb3dcec1c511b5aea9f7d10e154e"
+    },
     "src/api/generated/zod/subscriptionDtoSchema.ts": {
       "source": "c330b792eaec694d78fbe86fed98574bdac5c75cd8d91cfd47b30ac847b07169",
       "output": "7f4cf22314ac5ade679cfa845d2dd3dca7c728a83884ec789157ccd84aaca842"
@@ -9726,8 +11078,8 @@
       "output": "584786426c472b5fa782ffd5dc319fd3f4554093f8cc8e987d13d589c678855a"
     },
     "src/api/generated/zod/taxBranchResponseSchema.ts": {
-      "source": "c4e6e2c80f32b3df319db7b888493a6a050226a286b16e70d56040cf1e6c727c",
-      "output": "cd16a4b9d2a3efbfcbe4178b3fe5ffa5193744214b4100c88d6bae4e7af7f5a5"
+      "source": "54f7ee5ffd17df9981d48b90fa563e670991eab2e28d0ffaf1cde3f98e468866",
+      "output": "2611782c767a3913f64451f7c66efc73e0f5e3e067769c6f1f340c12c25b2e31"
     },
     "src/api/generated/zod/taxCalculationResultDtoSchema.ts": {
       "source": "7d27a74f61a1cbaad8b69b3247a7f68301119a8afc44b15f4c73a8918c6280f5",
@@ -9901,6 +11253,14 @@
       "source": "ec32b63938be92486f97d8d07db769267fae79396ecef937359903ea46272729",
       "output": "97ac6cb82adc7410e899f2338895b670a15b794ecf188ea19f20a85af88535c5"
     },
+    "src/api/generated/zod/updateEmployeeScheduleAssignmentRequestSchema.ts": {
+      "source": "8186bca08d9e82a7f7f8f29721622389d403ab66746cc8b19e6cc9723f470ece",
+      "output": "aa28b1d9eaf0d7fc23518c66cd7844d4a5ac23e232a83ce1dafe99a6135fcab7"
+    },
+    "src/api/generated/zod/updateEmployeeScheduleAssignmentSchema.ts": {
+      "source": "86086e2b3c47f37768d7246223871ce6cb5f58bc30baa1d8e440a34da4bbc2f7",
+      "output": "15cb43c78fdab67c35ddf0f6d762c8771c750c05c125d079167f5aad75ca7de8"
+    },
     "src/api/generated/zod/updateExchangeRateRequestSchema.ts": {
       "source": "584f1ded719d6557c58844adaef58047e10f5ea04d2f1749a7f7fdb78a785816",
       "output": "55d933787dfe8343a73adf0dc71a0cc74fac7c562d8c0afad6b4c06cd2dc7c64"
@@ -9916,6 +11276,14 @@
     "src/api/generated/zod/updateGroupSchema.ts": {
       "source": "8858a406355d584bf64c622a687af118b652c2d95dc9f2d12f29455b0df494d0",
       "output": "a8e5510a875cba3c81f8d877c600f887c45f2a3b9866f5633be3ce1ab6e9fcb2"
+    },
+    "src/api/generated/zod/updateHolidayCalendarRequestSchema.ts": {
+      "source": "c9c85597ce2c3ac2ff08aacb35b9a7aa49c7a98ce6511ddfd65bf691ef69a345",
+      "output": "c9dd74c88ece5b2a05a5b385369d7daf820f5e32e4b968f942a5beb2832b4fa5"
+    },
+    "src/api/generated/zod/updateHolidayCalendarSchema.ts": {
+      "source": "9d58e9748ab972c34a74c266ccc0a0b28af6eea8328ff02d2d312a01692c6660",
+      "output": "f9ac01e3197ca9b9705b0d179720060724d2c8bac16d684ba108122401b48e0c"
     },
     "src/api/generated/zod/updateJobFamilyRequestSchema.ts": {
       "source": "cd6ccd63843ccbebbd9512db3d9a52a416bf91701dfd693422d8554d8bc0a3fd",
@@ -9940,6 +11308,38 @@
     "src/api/generated/zod/updateJobSchema.ts": {
       "source": "6b6e9d7306bf94b92a548def21dd228c0f15b4f5ce6f1142465b65dcd3f08a8f",
       "output": "d1e700c4ba01c9aab16e52b45480df9f654779c2c18cd776f21858e17f7bf8d0"
+    },
+    "src/api/generated/zod/updateLeavePolicyRequestSchema.ts": {
+      "source": "8b6e8ab792ad80be372a6dd68527d130490e07d99a78b8da9f4a90308ef8d2f4",
+      "output": "18fc8e0bfae2fc249b9322486a0ab9ce964d115f929f90af0fc9c071538aa016"
+    },
+    "src/api/generated/zod/updateLeavePolicySchema.ts": {
+      "source": "2f4126a8b16237349d12a07c95302df977f9e4303086affa90a1e3a1293feb71",
+      "output": "93387346f06b2d03cbc8f1392af54fb7d871f90216358da6a199851bb6bd87e9"
+    },
+    "src/api/generated/zod/updateLeaveRequestDraftRequestSchema.ts": {
+      "source": "e79f301d7ff50d2bf0bf898743d28bcf661b251de29cd1b61d5f09afa9ba9f6b",
+      "output": "c68a1b972af52fec07bf6fd2f0b16b4eef6bb50bd3fb01f636b0033d210fc9eb"
+    },
+    "src/api/generated/zod/updateLeaveRequestDraftSchema.ts": {
+      "source": "07e012a3eb07f0c6ac45dc17c2986ed861880d70da1629cb7a519feaed5bd2d3",
+      "output": "edbf4e55089f07d71008db31882c38cc8fcb82d1054f61f1bc49d7f62bb3495e"
+    },
+    "src/api/generated/zod/updateLeaveTypeRequestSchema.ts": {
+      "source": "b703c15aa57dbe3daeccdc40ee1270168b6a8615f88eac24c64f5e5076e40e10",
+      "output": "b83d13aa131b7d2adbd46acc221f1980825f5d51eee7b60e3a4dac5ba4ba6863"
+    },
+    "src/api/generated/zod/updateLeaveTypeSchema.ts": {
+      "source": "e8829286f6dab97af3f16cc99455d4c2480670aedefbd7dd9e5d85e1853b9b68",
+      "output": "d82b71a082d180647207db636d28d0988b1b8d0654035ca93026166dc270b781"
+    },
+    "src/api/generated/zod/updateLeaveWorkflowBindingRequestSchema.ts": {
+      "source": "14333ea4aa752144a1ad714086d62d66f990403e233f5e12b39bec53130cdbb3",
+      "output": "2081c0fe00ea6d5a05e2d754cb6f82f2451bf618d82bc3c4300e80549f04de67"
+    },
+    "src/api/generated/zod/updateLeaveWorkflowBindingSchema.ts": {
+      "source": "53cb2f70cf7d2606b7890c94349250d86cfd02defecf87a51b56eabbe7a2139b",
+      "output": "6376a407679511700a704c9f7a953aa15e45411862ac7f828805d500752a9dcc"
     },
     "src/api/generated/zod/updateLegalEntityProfileRequestSchema.ts": {
       "source": "99b9f45fdf102edd68df7127c33e2b5bdb627d4a893a38ea879f5ed107acc9f0",
@@ -10081,6 +11481,14 @@
       "source": "36ebe6c37ebe8374382ceb2d3c6c5935882c22e192b451f7524328e77b754e09",
       "output": "544090cd7d0c54318a28d38865d6420ef688458596187b56b5495a99ea20ada2"
     },
+    "src/api/generated/zod/updateShiftDefinitionRequestSchema.ts": {
+      "source": "31970a8f99e2ba9358cc11915c8f29e7cbc14ae49de2902f6013bc98e7df68a5",
+      "output": "f5730caf1df1997401bd0e54883216acfa34519de91e7c4c7db394d19599b738"
+    },
+    "src/api/generated/zod/updateShiftDefinitionSchema.ts": {
+      "source": "55716d878291f99b94c5dbc4a8e571cc6cad154a9d27dc4790e312b6daf4a50d",
+      "output": "d09fa1b812d8b4c9f560462486e3784f19f8a6d3b9dee22a12b3b45bc1753891"
+    },
     "src/api/generated/zod/updateTaxBranchRequestSchema.ts": {
       "source": "df597d9926d8838c0c147580cddddf8e5e9e738acbf87b41f1a2f970ff3f063e",
       "output": "74ecf33335a72b03056e43a7f2aec1badad38b70720354d7b9eae604051f608f"
@@ -10141,6 +11549,14 @@
       "source": "c8dd758146ede5c640e2efdf44bc3d5fdd6c65e0fc4c91c36d6cbd72c0234f5e",
       "output": "1aed6250b094d290f496e97fce71b06378dd54c952a6e7c8f4a125567efb7902"
     },
+    "src/api/generated/zod/updateWorkScheduleTemplateRequestSchema.ts": {
+      "source": "f3fc30654bb39634f665995e3dfd5cf8a35401cfbe07d01ac06538375ba91904",
+      "output": "e890de7b4609c1353eaaa82891fc49065e83ea0d580a2793a8cd75715031cd10"
+    },
+    "src/api/generated/zod/updateWorkScheduleTemplateSchema.ts": {
+      "source": "a8e4985ab592a0753bc3adc032f9208e3726ac812e3840999e6c81870738e057",
+      "output": "65d751c80692c7ae622cc7724f9206043a29605e5e4149961faa506cfd1171e2"
+    },
     "src/api/generated/zod/upsertEmergencyContactRequestSchema.ts": {
       "source": "6903499bec1cadc1a7d1ee6459079cd081896584b8c177856e474d43ef04b5e8",
       "output": "667ab723f264e0ec0de0f6fe0cdba9c7763838921ca66369c4bcd5378ee9c966"
@@ -10148,6 +11564,14 @@
     "src/api/generated/zod/upsertExchangeRateItemSchema.ts": {
       "source": "24b330c370422d733d5fc9b4be20b4a27ab15513045bd93f3ea485187f9ff2ef",
       "output": "3b7877eb9ad26e792ac6e91bcc84cd12acfe8116288263864561f6c9900c074c"
+    },
+    "src/api/generated/zod/upsertHolidayEntryRequestSchema.ts": {
+      "source": "25963e1a0cd925f09db942d3efdf57d0fa251e306e300793087d92749eb477ed",
+      "output": "74bafd245fd5470b3911ae99c5805975a13b8e7e400d4e492306e81dc7e6998b"
+    },
+    "src/api/generated/zod/upsertHolidayEntrySchema.ts": {
+      "source": "d49ddb2979c12f891af878ae3e45c7ec92e2579c063b415644bd59a1dbbae54f",
+      "output": "d06b50cf273206d14f90f4b64fc443caad082722745f52a40cca82ee5774859c"
     },
     "src/api/generated/zod/upsertIdentificationRequestSchema.ts": {
       "source": "90162013c044c6816b8ed505f335a27f1f9e626bc3885df6c4f1b61c3b4075d2",
@@ -10164,6 +11588,14 @@
     "src/api/generated/zod/upsertRoleCommandSchema.ts": {
       "source": "da7d9571ef0c66cb51cace997b21084b9fc6296031c624da49d6d717f5a0b88d",
       "output": "af24b44506216c5eaba530557aa9f6d3e32f4b50a57ff9ebd4c8895346fc406d"
+    },
+    "src/api/generated/zod/upsertShiftRosterEntryCommandSchema.ts": {
+      "source": "ca2ebab14bdc3a6c8173cdd681c8b88ee4455fe41e817126f6517c9a58bc591a",
+      "output": "89e989649fcc036ab731ce5027039259f463ba77211142f6ebc39f3ffc024573"
+    },
+    "src/api/generated/zod/upsertShiftRosterEntrySchema.ts": {
+      "source": "f50017baceb0304177c2d169d2d2a90697f9e4698351281cf6b3cae19b4bbdd4",
+      "output": "5333b6f3b942e8ef546776de674833dd059e65ed04c11044cd16a1881ed089bc"
     },
     "src/api/generated/zod/usageSnapshotDtoSchema.ts": {
       "source": "b8f1e566ec13ad66a88ba2fa7cf100b3bff99a7e7b6533ad95fdc1d455f70bb5",
@@ -10236,6 +11668,18 @@
     "src/api/generated/zod/workRelationshipSummaryDtoSchema.ts": {
       "source": "da5ca71def7fd75576f233e7bf8c7ef761d0b5e180d0ddf057c285d7df1317e4",
       "output": "1216702cc68806ed8c9092d7c6d9c249530d73becc297fa6ea83decb2cb6e96a"
+    },
+    "src/api/generated/zod/workSchedulePatternDayDtoSchema.ts": {
+      "source": "e65ec02eacb542a22deae0e6f23931a9a7c4b790ca40cde3bc2931995c27682c",
+      "output": "85215ae348d7393d4f05c6fdc18f8fcdc6b2fa1fa13a152f350745449be347d3"
+    },
+    "src/api/generated/zod/workScheduleTemplateDtoSchema.ts": {
+      "source": "f359cc6480aff4e112b457cd75f2699790462451855756ce584a2dec9985fe4a",
+      "output": "3fad1f2b9801fe49fbf8edf34b1d089384e23bc009534e2af2feb7b31c0889f4"
+    },
+    "src/api/generated/zod/workScheduleTemplateSummaryDtoSchema.ts": {
+      "source": "6499373dbcb597fc4294f6f1fa763d079a9754aa810372749ed344696d0a603e",
+      "output": "50b3dee4ca6354588c3bf30f136470895a3367de0df1e46deb9e1ae07036b1e4"
     },
     "src/api/generated/zod/workerDirectoryDtoSchema.ts": {
       "source": "b07f3c2aff637ddb9b3340af02a80df06e27397d583ddfe9a46e963ad8dda0ed",

@@ -105,6 +105,6 @@
 ## UI Primitives (`src/components/ui/` — 63 files, DO NOT EDIT)
 `accordion`, `alert`, `alert-dialog`, `aspect-ratio`, `attachment`, `avatar`, `badge`, `breadcrumb`, `bubble`, `button`, `button-group`, `calendar`, `card`, `carousel`, `chart`, `checkbox`, `code-block`, `collapsible`, `combobox`, `command`, `context-menu`, `dialog`, `direction`, `drawer`, `dropdown-menu`, `empty`, `field`, `hover-card`, `input`, `input-group`, `input-otp`, `item`, `kbd`, `label`, `marker`, `menubar`, `message`, `message-scroller`, `native-select`, `navigation-menu`, `pagination`, `popover`, `progress`, `questionnaire`, `radio-group`, `resizable`, `scroll-area`, `select`, `separator`, `sheet`, `sidebar`, `skeleton`, `slider`, `spinner`, `switch`, `table`, `tabs`, `textarea`, `toast`, `toggle`, `toggle-group`, `tooltip`, `trace`
 
-## Kubb Generated API Tag Groups (`src/api/generated/` — 22 tags, DO NOT EDIT)
+## Kubb Generated API Tag Groups (`src/api/generated/` — 24 tags, DO NOT EDIT)
 - **Import pattern**: Hooks `@/api/generated/hooks/<tag>`, Fetch clients `@/api/generated/clients/<tag>`, Types `@/api/generated/types/...`, Zod `@/api/generated/zod/...`
-- **Tags**: `aiModelConfigs`, `assistants`, `audits`, `billing`, `catalog`, `chat`, `elsa`, `files`, `health`, `identity`, `masterData`, `notifications`, `oidc`, `oidcApplications`, `organizations`, `people`, `playGround`, `SSE`, `tenants`, `tickets`, `villsourceBuzMagApi`, `webhooks`
+- **Tags**: `aiModelConfigs`, `assistants`, `audits`, `billing`, `catalog`, `chat`, `elsa`, `files`, `health`, `identity`, `leave`, `masterData`, `notifications`, `oidc`, `oidcApplications`, `organizations`, `people`, `playGround`, `SSE`, `tenants`, `tickets`, `timeAttendance`, `villsourceBuzMagApi`, `webhooks`

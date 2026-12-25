@@ -25,4 +25,9 @@ export type TaxBranchResponse = {
    * Format: `date-time`
    */
   closedDate: string | null;
+  /**
+   * @description
+   * Format: `uuid`
+   */
+  holidayCalendarId?: string | null;
 }

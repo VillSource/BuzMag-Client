@@ -19,4 +19,9 @@ export type LegalEntitySummaryResponse = {
    * Format: `int32`
    */
   activeBranchCount: number | string;
+  /**
+   * @description
+   * Format: `uuid`
+   */
+  holidayCalendarId?: string | null;
 }
