@@ -28,6 +28,11 @@ export type SeedMasterDataResultDto = {
    * @description
    * Format: `int32`
    */
+  timeZonesAdded: number | string;
+  /**
+   * @description
+   * Format: `int32`
+   */
   unitsOfMeasureAdded: number | string;
   /**
    * @description

@@ -10,6 +10,7 @@ export const seedMasterDataResultDtoSchema = z.object({
   countriesAdded: z.union([z.int32(), z.string().regex(/^-?(?:0|[1-9]\d*)$/)]),
   regionsAdded: z.union([z.int32(), z.string().regex(/^-?(?:0|[1-9]\d*)$/)]),
   languagesAdded: z.union([z.int32(), z.string().regex(/^-?(?:0|[1-9]\d*)$/)]),
+  timeZonesAdded: z.union([z.int32(), z.string().regex(/^-?(?:0|[1-9]\d*)$/)]),
   unitsOfMeasureAdded: z.union([z.int32(), z.string().regex(/^-?(?:0|[1-9]\d*)$/)]),
   uomConversionsAdded: z.union([z.int32(), z.string().regex(/^-?(?:0|[1-9]\d*)$/)]),
   taxCodesAdded: z.union([z.int32(), z.string().regex(/^-?(?:0|[1-9]\d*)$/)]),

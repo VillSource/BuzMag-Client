@@ -2,7 +2,7 @@
   "lockfileVersion": 1,
   "inputs": {
     "src/api/generated": {
-      "hash": "7bc3f208f8bd5e7e6872025bd1d33f6e9102404575a0628941f579a95cbcf96e",
+      "hash": "4795e741527e84e51f7241242b4e021bb41ebca254e13106f88cc98591afff05",
       "sources": [
         "openapi/v1.json"
       ]
@@ -1369,6 +1369,10 @@
       "source": "76be90e26fe165c194bb47b04fe650d0e7ef69dee0636017884ddc9acadb4cb3",
       "output": "f5bf67ecc8bd65b79512a346ad6b158eabe8c10bbc88c67efbdb8b97207acd92"
     },
+    "src/api/generated/clients/masterData/getTimeZone.ts": {
+      "source": "13565b063d5cb1fb5785913fe5885b9928e1a6fa0ae4ebede8b6009a3640289f",
+      "output": "dd4d6a9e23be54d2d9bba8ad20b188cf95e5cbe62c692ec976c802f26682c31e"
+    },
     "src/api/generated/clients/masterData/getUnitOfMeasure.ts": {
       "source": "e5a5bd1cb2faeff5b5b56380636fcc25abbdd3fd1f58b20f27e0646073029068",
       "output": "607ba55a651b79029f04fb1ac6a4ebbc957cfed0c539c7be9a22e65962dd2505"
@@ -1413,6 +1417,10 @@
       "source": "df8fb924fdf8ea12d05aec32305841095f2bf256250bcc38166f8815ea585f6d",
       "output": "5374b639fea8f6dbce8c31d04da85d91c5ac4e25b2f18e3e714659bb6d458d47"
     },
+    "src/api/generated/clients/masterData/lookupTimeZones.ts": {
+      "source": "4830c0ec799da4724f9d423714c4fcbd195470a0b9d078216155fb6aad378aff",
+      "output": "42d24764cd8a8cefd9f1cc18992b0486c5a68f53f2c74bb360b5238532cf4925"
+    },
     "src/api/generated/clients/masterData/lookupUnitsOfMeasure.ts": {
       "source": "4070122066d096010a9a807dbab3fd1db9ba88954d3d231e8712d1b2e1e19310",
       "output": "0f93feb83d630e50adb00447f2b5b3b9812ba99a07525dd8ed0adeba405e7cbe"
@@ -1456,6 +1464,10 @@
     "src/api/generated/clients/masterData/searchTaxCodes.ts": {
       "source": "b7991cd84fa8111a5cfc8053d2ad55dded2822cf4aa214dce12605c241f0c08c",
       "output": "c5e1f71c63daccfd4652e08728b0dec8b2b42f22e4abb1a795d7674a2e97b2a3"
+    },
+    "src/api/generated/clients/masterData/searchTimeZones.ts": {
+      "source": "068639882776ed52bab1fed629d04e941d87606a0182cd2aff876874f15cf970",
+      "output": "4eda2b1a8530bdcf50069d725aa77d0e635502c325d5fd898327a0b8039c0189"
     },
     "src/api/generated/clients/masterData/searchUnitsOfMeasure.ts": {
       "source": "ce57c8b40cfe4726303e3e69e63d11aa39b38f0b92131e3a46e8bdd9d8cc90f5",
@@ -3609,6 +3621,10 @@
       "source": "f16c1f7e4a5fb52dd701fc046d93e9bdf56a8bd60df8b8db3d64992e10dfcc8e",
       "output": "2d8c0fd89c13c2e5932f7c9f1aa2fbcd803394bf5992dab009f2fb713d4cf09f"
     },
+    "src/api/generated/hooks/masterData/useGetTimeZone.ts": {
+      "source": "caca55d5f55e1ab7863dbf09ab74190809432ba9f5ea1143d6fcf09fbb01abaa",
+      "output": "e3af6e339e83334667fffb12915e149a2e81ee052a6a3f871f727eecd327f6f8"
+    },
     "src/api/generated/hooks/masterData/useGetUnitOfMeasure.ts": {
       "source": "d246873d5a08b429f24fba1e34e35d5d904bf5336c89c44d7c45075abacc14ab",
       "output": "2622b12b276e9ef1447adaf20e4c632b2796725db2e99b64fe3d4da847b55133"
@@ -3653,6 +3669,10 @@
       "source": "092a6933b85043abc775496527d150825c87c6b805c5ee9e51ab92462df2efc8",
       "output": "751cafcdcc738a5bc0df26626bf5b64fe972459dfd8566e2b2480df5f66adf4b"
     },
+    "src/api/generated/hooks/masterData/useLookupTimeZones.ts": {
+      "source": "8d80a1a37f29dc565441425d4afff9b818bd0532cd39a5e6da68f25d90248868",
+      "output": "2f7be85c0ad410413e7090e19d8aa2506b6c66dfedb4724f9d29a887e40c95f5"
+    },
     "src/api/generated/hooks/masterData/useLookupUnitsOfMeasure.ts": {
       "source": "ddb593736def3f97e4ccd03fa0537b1723ceb039e3bc0051c4086132b883e558",
       "output": "a7c14967bcca50b721f4349454f99901743b80f543e85f7e58447fd7c8525adc"
@@ -3696,6 +3716,10 @@
     "src/api/generated/hooks/masterData/useSearchTaxCodes.ts": {
       "source": "ce5915ebe49cf69a82f645b6b3d7df767d6d6fe9cb7bd48ac7116566e4da6c77",
       "output": "160b148670d01a01546b94b45c9564a80d1aabfb34074de81d46847d3647c232"
+    },
+    "src/api/generated/hooks/masterData/useSearchTimeZones.ts": {
+      "source": "c05b6ad81f06b120e591dda8540b15921c65e71857ae216954a115c0f41e9efc",
+      "output": "25a0a0efc655ee1cb781ea19b3392ec68b12a18bb88226aeee766193424bfd7c"
     },
     "src/api/generated/hooks/masterData/useSearchUnitsOfMeasure.ts": {
       "source": "cd6491e3153a3de9d7275015f69ac9b37844a009e05c42e0cc72b995c48b6d75",
@@ -5573,6 +5597,10 @@
       "source": "6629cf215e3f247882976c511f1bcde06c6503602356a207c3bb479508265042",
       "output": "900239c57f6d9f84767474329e5d77208b2ba9ed23a6016ed04369d693509a63"
     },
+    "src/api/generated/types/PagedResponseOfTimeZoneDto.ts": {
+      "source": "7ee31996bd62258aba270df9cc49de511a1bc600631faf038bb1a75727e559aa",
+      "output": "86642f294fb3244d2d63777fd660f49e6961d30de882f291356c7e39e90c0ccd"
+    },
     "src/api/generated/types/PagedResponseOfUnifiedOptionItemDto.ts": {
       "source": "00022f9316d074d58349af87fb817ecd669f0658cd7fd3119401f68ec561794d",
       "output": "ce0710573da87c9be34479046161f15f3b23787315329ec0fe6ed31aa117960b"
@@ -5858,8 +5886,8 @@
       "output": "d5338a6711db87cf7f90690bc7302f4fa50997ea7a84b6564d14a54e7bafe9bc"
     },
     "src/api/generated/types/SeedMasterDataResultDto.ts": {
-      "source": "e745017aef8c576cf94cc60a023e70c9f09ca1f3138a4f7845d73b9c56861764",
-      "output": "722d900fe91e8e8fd021edc0f3bfe95d4bf87a4c0d0783f4e61b7442b181201d"
+      "source": "d575a176561345150da36328bd825031a0ce38b0883e0bbb59f39742d6dc40b7",
+      "output": "4d1695b98562611f70c6ee69e67f4f87b4ee7efae7c9524b4dbced6522c27c36"
     },
     "src/api/generated/types/SeedNumberSequenceCounterRequest.ts": {
       "source": "a815b4fb65235974b5b9f8e4d063925f1c16f937240ce371247bc91f3e1cbfdc",
@@ -5952,6 +5980,10 @@
     "src/api/generated/types/TicketStatus.ts": {
       "source": "8ce5654f4b851908e43358cd5e230dbf25975cee1fbe48d01d661a0afa62553e",
       "output": "5f5b7b36609b5c9354c3743bfb276bded519375739910da47e939e8cd326d730"
+    },
+    "src/api/generated/types/TimeZoneDto.ts": {
+      "source": "627583890b6a121e29c9704931026b58b58b99dd352ec59c6d9159b75afb9e26",
+      "output": "96a756d0c9343936560598b245180ba9a10bf48520fd285b086eb6e7dc9ba2ac"
     },
     "src/api/generated/types/ToggleUserStatusCommand.ts": {
       "source": "c2b2a2a6276d8c1a3f19bdf9100b25e970e9b62f01c16311884c287f4334fff8",
@@ -8273,6 +8305,10 @@
       "source": "53b9739214797612b2805d0720ec618ebb9e7b6f300f3af21ad215fcd6e08681",
       "output": "ec82bb897624e4a30dd42add22dbb6ff54f58a2353ac2904f6d8f390fc19ebb9"
     },
+    "src/api/generated/zod/getTimeZoneSchema.ts": {
+      "source": "c89491ae97a07ab2759346e28358a7ea5b85f9cee100783b58d1b673659345da",
+      "output": "b98f81d068bd76ed717acd4697604fcd024b0803e1d805daa3bcf730bb699104"
+    },
     "src/api/generated/zod/getUnitOfMeasureSchema.ts": {
       "source": "8df3f58b46b0a61d75964363714d78220e8096e78e91ad1dd71dcd0a7ed1ee8f",
       "output": "3600cc3dea52be9cad8f2b5916c32403dab3fe71cbc6008fc9a0fccfbd70ab8b"
@@ -8701,6 +8737,10 @@
       "source": "424ee19a3b2b298d77d7c76671f9b800e7e0fa719422fb29cd8fc74299b60632",
       "output": "6572241ea13221638d9ac2ddfc9af1d0f677fd9e15d36e7d6be51e87887f063f"
     },
+    "src/api/generated/zod/lookupTimeZonesSchema.ts": {
+      "source": "982cea4ced808d1548bf97f905d63cbab7faed0c6b965d9557abde7c735ca84f",
+      "output": "19bcad50a2d14a8a45964aaa6bd2065aa15a09c0baabe2f64a903b5212ec858b"
+    },
     "src/api/generated/zod/lookupUnitsOfMeasureSchema.ts": {
       "source": "ac1a40fd68e5c1fd30df9b5d8b2a43df6b5404c87cb34ec13f79ecf8721d4766",
       "output": "4e0490d6f00f975a6eb9588b251c70e6855fc2f750fef3473f6873eba91fdd25"
@@ -8924,6 +8964,10 @@
     "src/api/generated/zod/pagedResponseOfTenantDtoSchema.ts": {
       "source": "eb53e79de9edfee199d25a285bbdef78ca5c58e6aeb162372e2dda92fc0ec7fe",
       "output": "f5a30f4b60071779d86ae4753147b90e07357230311112ec0e9451d506add6f0"
+    },
+    "src/api/generated/zod/pagedResponseOfTimeZoneDtoSchema.ts": {
+      "source": "70dcef60ef1d1202c2eddc526b6c7228eba53e09c23d804c3f013d9cb31bc6aa",
+      "output": "df4f80d7721812a0575f8af8667a5f5d68d758ab3c53e764998e744489da0cee"
     },
     "src/api/generated/zod/pagedResponseOfUnifiedOptionItemDtoSchema.ts": {
       "source": "ba365177839e653cbab08f5db2bccd6d8529a076c0ec8ac63a6de3e44031c2fe",
@@ -9549,6 +9593,10 @@
       "source": "3446dbcb77f7b0b5f845593f113c0236cf4f204276b0a22d0074922348ba8cca",
       "output": "369a20354b538baa377c493b12ea4faef0e2184b599982b29fb83124c7e725c7"
     },
+    "src/api/generated/zod/searchTimeZonesSchema.ts": {
+      "source": "0ffff3b2bb974dbcb7a942f1f16bb235b57c1b772d5178c9d818df1c2cb6ad64",
+      "output": "ef48c2329a015783a923999f9cffd8ec897366673e349a7674f1bea92e847727"
+    },
     "src/api/generated/zod/searchUnitsOfMeasureSchema.ts": {
       "source": "d7383ab03e25a7e2e0dd9842a9981e0bf57789444baa9928522740ac5b4fd4bd",
       "output": "55d0c0051a5497e4ffa9fe6823fa6bd009aca759f16dbacb70f1cf98e9aa2620"
@@ -9578,8 +9626,8 @@
       "output": "819a8084b9b4c4927be56a4de67aee4cf09894b2a982adc71b2adcd8a2ee4035"
     },
     "src/api/generated/zod/seedMasterDataResultDtoSchema.ts": {
-      "source": "80a324a5d78c0ad7b6fff34465d4f93aa62beb6ca1672710b78729b52a176879",
-      "output": "1e17f2ffdc286466a96cc3c064125f3a28e3ba2a57e932d0c201c75213d15949"
+      "source": "909f88de5cf0cb0b74cc7decf2603f82d4361112478cc6458c289694185bc016",
+      "output": "5391ac1f78fea4d52e80ccbd11f9fbd60c7f817c345b8dd395ab81358e4145ef"
     },
     "src/api/generated/zod/seedNumberSequenceCounterRequestSchema.ts": {
       "source": "8c51a34af77fe3d752aad4caf63c99ff72e6c49cfe2cf01afa22f0085288312b",
@@ -9736,6 +9784,10 @@
     "src/api/generated/zod/ticketStatusSchema.ts": {
       "source": "1df6eff810be14caad882110552bb3dcf852045b8626216a5d3ba8ef039e9fa9",
       "output": "3d17b780c4d8985fe529340267485a3dde7625bbb8d09f9526cef4a78f2fee35"
+    },
+    "src/api/generated/zod/timeZoneDtoSchema.ts": {
+      "source": "0d069cc66b592e93677c8d48afe6c649aaeb6fb1c6b3f8469d8a168e12e2ccac",
+      "output": "4bb740ddf25367d0a41a705eb8445fcb924d18ab7793b8b122a078ffcdf60320"
     },
     "src/api/generated/zod/toggleUserStatusCommandSchema.ts": {
       "source": "d03133c2e60c6f772c7a421c9ab5edc5119b8cfe568a658cefb1e6919c5cbd37",
