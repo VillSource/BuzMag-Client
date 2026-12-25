@@ -57,3 +57,8 @@
 - **Symptom**: Base UI `<Select>` triggers display raw UUIDs (`019dc31e-...`), raw enum codes (`UPFRONT_YEARLY`, `FIXED_WEEKLY`), or sentinel values (`__all__`) instead of human-readable option labels.
 - **Root Cause**: Unlike Radix Select (which reads `<SelectItem>` text content from the DOM), `@base-ui/react`'s `<SelectValue />` renders the raw `value` unless `<Select items={Record<value, label>} />` is passed or a custom render function is provided.
 - **Prevention**: Always use `LabeledSelect` (`src/components/shared/labeled-select.tsx`) for static/small option lists or `OrgLookupSelect` / `OptionSelect` for searchable entity lookups instead of raw `<Select>` + `<SelectValue />`.
+
+## LL-011: Elsa StateMachine Cancels Competing Transition Triggers (Do Not Treat Any Slot Record as Executed)
+- **Symptom**: On the workflow running view, an untaken competing transition (e.g., `Bypass`) renders green (`Executed`) alongside the real path (`Submit`).
+- **Root Cause**: Elsa schedules triggers for all outbound transitions of the active state concurrently and marks losing triggers `Canceled` when one transition fires. `resolveTransitionExecFlags` in `src/lib/workflows/elsa-statemachine-serializer.ts` checked `Boolean(trigExec) || Boolean(actExec)` (ignoring `status`) and fell back to `Boolean(srcExec && dstExec)` even when slots existed.
+- **Prevention**: When a transition has `trigger` or `action` slots, derive `isExecutedPath` strictly from `Completed`/`Faulted` slot status (and `isActiveRunningPath` from `Running`), never from mere record presence or `srcExec && dstExec`. Only fall back to endpoint execution state for slot-less transitions.

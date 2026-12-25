@@ -24,20 +24,39 @@ function lookupStateExec(
   return lookupExec(stateExecMap, stateName) ?? lookupExec(executionMap, stateName)
 }
 
+function lookupSlotExec(
+  executionMap: Map<string, ActivityExecutionOverlay> | undefined,
+  slot?: ElsaActivityJson | null
+): ActivityExecutionOverlay | undefined {
+  if (!slot) return undefined
+  return lookupExec(executionMap, slot.id) ?? lookupExec(executionMap, slot.nodeId)
+}
+
+const EXECUTED_SLOT_STATUSES = new Set(["Completed", "Faulted"])
+
+function isSlotExecuted(exec: ActivityExecutionOverlay | undefined): boolean {
+  return Boolean(exec && EXECUTED_SLOT_STATUSES.has(exec.status))
+}
+
 export function resolveTransitionExecFlags(
   transition: ElsaStateMachineTransitionJson,
   executionMap?: Map<string, ActivityExecutionOverlay>,
   stateExecMap?: Map<string, ActivityExecutionOverlay>
 ) {
+  if (transition.trigger || transition.action) {
+    const trigExec = lookupSlotExec(executionMap, transition.trigger)
+    const actExec = lookupSlotExec(executionMap, transition.action)
+    return {
+      isExecutedPath: isSlotExecuted(trigExec) || isSlotExecuted(actExec),
+      isActiveRunningPath:
+        trigExec?.status === "Running" || actExec?.status === "Running",
+    }
+  }
   const srcExec = lookupStateExec(stateExecMap, executionMap, transition.from)
   const dstExec = lookupStateExec(stateExecMap, executionMap, transition.to)
-  const trigExec = lookupExec(executionMap, transition.trigger?.id)
-  const actExec = lookupExec(executionMap, transition.action?.id)
-  const anySlot = Boolean(trigExec) || Boolean(actExec)
-  const slotRunning = [trigExec, actExec].some((e) => e?.status === "Running")
   return {
-    isExecutedPath: anySlot || Boolean(srcExec && dstExec),
-    isActiveRunningPath: slotRunning || Boolean(srcExec && dstExec?.status === "Running"),
+    isExecutedPath: Boolean(srcExec && dstExec),
+    isActiveRunningPath: Boolean(srcExec && dstExec?.status === "Running"),
   }
 }
 
