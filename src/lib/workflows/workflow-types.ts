@@ -99,7 +99,11 @@ export interface ActivityExecutionOverlay {
   activityNodeId?: string
   status: ActivityStatusKey
   executionCount: number
+  completedCount?: number
+  canceledCount?: number
+  runningCount?: number
   hasBookmarks: boolean
+  isActivelyBookmarked?: boolean
   faultCount: number
   startedAt?: string
   completedAt?: string | null
@@ -122,6 +126,7 @@ export interface ElsaCanvasNodeData extends Record<string, unknown> {
   canStartWorkflow: boolean
   readOnly: boolean
   execution?: ActivityExecutionOverlay
+  inspectMeta?: NodeInspectMeta
   isHighlightedStep?: boolean
   sequenceMeta?: ElsaSequenceStepMeta
   stateMeta?: ElsaStateNodeMeta
@@ -149,6 +154,7 @@ export interface ElsaCanvasEdgeData extends Record<string, unknown> {
   hasCondition?: boolean
   hasAction?: boolean
   hasFaultedSubflow?: boolean
+  inspectMeta?: EdgeInspectMeta
   onSelectEdge?: (edgeId: string) => void
   onDeleteEdge?: (edgeId: string) => void
 }
@@ -218,6 +224,19 @@ export interface WorkflowRunRequestPayload {
 }
 
 import type {
+  EdgeInspectMeta,
+  ExecutionStoryMilestone,
+  ExecutionStoryRunDetail,
+  InspectEdgeStatus,
+  InspectExecutionStatus,
+  InspectHoverTarget,
+  NodeInspectMeta,
+  WaitingActionSummary,
+  WorkflowExecutionSummary,
+  WorkflowInspectViewMode,
+  WorkflowJourneyStep,
+} from "@/lib/workflows/workflow-inspect-types"
+import type {
   ElsaSequenceStepMeta,
   ElsaStateMachineState,
   ElsaStateMachineStateJson,
@@ -228,6 +247,7 @@ import type {
 } from "@/lib/workflows/workflow-multi-kind-types"
 
 export type {
+  EdgeInspectMeta,
   ElsaSequenceStepMeta,
   ElsaStateMachineState,
   ElsaStateMachineStateJson,
@@ -235,6 +255,16 @@ export type {
   ElsaStateMachineTransitionJson,
   ElsaStateNodeMeta,
   ElsaWorkflowKind,
+  ExecutionStoryMilestone,
+  ExecutionStoryRunDetail,
+  InspectEdgeStatus,
+  InspectExecutionStatus,
+  InspectHoverTarget,
+  NodeInspectMeta,
+  WaitingActionSummary,
+  WorkflowExecutionSummary,
+  WorkflowInspectViewMode,
+  WorkflowJourneyStep,
 }
 
 export type StudioInspectorTab =

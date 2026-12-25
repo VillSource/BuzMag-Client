@@ -2,6 +2,7 @@ import { formatDistanceToNowStrict } from "date-fns"
 import type { ActivityExecutionRecord } from "@/api/generated/types/ActivityExecutionRecord"
 import type { ActivityExecutionRecordSummary } from "@/api/generated/types/ActivityExecutionRecordSummary"
 import type { ActivityStatusKey } from "@/api/generated/types/ActivityStatus"
+import type { Bookmark } from "@/api/generated/types/Bookmark"
 import type { ResolvedVariableModel } from "@/api/generated/types/ResolvedVariableModel"
 import type { WorkflowExecutionLogRecord } from "@/api/generated/types/WorkflowExecutionLogRecord"
 import type { WorkflowInstanceModel } from "@/api/generated/types/WorkflowInstanceModel"
@@ -51,6 +52,19 @@ export function parseActivityExecutions(
   return extractItemsArray<ActivityExecutionRecord>(raw)
 }
 
+export function filterActivityExecutionsForTarget(
+  records: ActivityExecutionRecord[],
+  selectedNodeId: string | null,
+  selectedActivityNodeId: string | null
+): ActivityExecutionRecord[] {
+  return records.filter((rec) => {
+    if (selectedActivityNodeId && rec.activityNodeId === selectedActivityNodeId) {
+      return true
+    }
+    return Boolean(selectedNodeId && rec.activityId === selectedNodeId)
+  })
+}
+
 export function parseJournalRecords(
   raw: unknown
 ): WorkflowExecutionLogRecord[] {
@@ -71,8 +85,8 @@ const STATUS_PRIORITY: Record<ActivityStatusKey, number> = {
   Faulted: 5,
   Running: 4,
   Pending: 3,
-  Canceled: 2,
-  Completed: 1,
+  Completed: 2,
+  Canceled: 1,
 }
 
 function computeDuration(
@@ -102,45 +116,97 @@ function pickHigherPriorityStatus(
     : current
 }
 
+function collectActiveBookmarkKeys(bookmarks?: Bookmark[] | null): Set<string> {
+  const keys = new Set<string>()
+  for (const bm of bookmarks ?? []) {
+    if (bm.activityId) keys.add(bm.activityId)
+    if (bm.activityNodeId) keys.add(bm.activityNodeId)
+  }
+  return keys
+}
+
+function isRecordBookmarked(
+  record: ActivityExecutionRecordSummary,
+  activeBookmarks: Set<string>
+): boolean {
+  const idMatch = Boolean(record.activityId && activeBookmarks.has(record.activityId))
+  const nodeMatch = Boolean(record.activityNodeId && activeBookmarks.has(record.activityNodeId))
+  if (activeBookmarks.size > 0) return idMatch || nodeMatch
+  return record.status === "Running" && Boolean(record.hasBookmarks)
+}
+
+function createInitialOverlay(
+  record: ActivityExecutionRecordSummary,
+  activityId: string,
+  activeBookmarks: Set<string>
+): ActivityExecutionOverlay {
+  const status = record.status ?? "Completed"
+  const isActivelyBookmarked = isRecordBookmarked(record, activeBookmarks)
+  return {
+    activityId,
+    activityNodeId: record.activityNodeId,
+    status,
+    executionCount: 1,
+    completedCount: status === "Completed" ? 1 : 0,
+    canceledCount: status === "Canceled" ? 1 : 0,
+    runningCount: status === "Running" ? 1 : 0,
+    hasBookmarks: isActivelyBookmarked,
+    isActivelyBookmarked,
+    faultCount: toSafeNumber(record.aggregateFaultCount, 0),
+    startedAt: record.startedAt,
+    completedAt: record.completedAt,
+    durationMs: computeDuration(record.startedAt, record.completedAt),
+  }
+}
+
+function incrementStatusCounters(
+  existing: ActivityExecutionOverlay,
+  status: ActivityStatusKey
+) {
+  if (status === "Completed") existing.completedCount = (existing.completedCount ?? 0) + 1
+  if (status === "Canceled") existing.canceledCount = (existing.canceledCount ?? 0) + 1
+  if (status === "Running") existing.runningCount = (existing.runningCount ?? 0) + 1
+}
+
+function mergeOverlayRecord(
+  existing: ActivityExecutionOverlay,
+  record: ActivityExecutionRecordSummary,
+  activeBookmarks: Set<string>
+) {
+  const status = record.status ?? "Completed"
+  const durationMs = computeDuration(record.startedAt, record.completedAt)
+  const bookmarked = isRecordBookmarked(record, activeBookmarks)
+  existing.executionCount += 1
+  incrementStatusCounters(existing, status)
+  existing.status = pickHigherPriorityStatus(existing.status, status)
+  existing.isActivelyBookmarked = Boolean(existing.isActivelyBookmarked || bookmarked)
+  existing.hasBookmarks = Boolean(existing.isActivelyBookmarked)
+  existing.faultCount += toSafeNumber(record.aggregateFaultCount, 0)
+  if (record.startedAt && (!existing.startedAt || record.startedAt < existing.startedAt)) {
+    existing.startedAt = record.startedAt
+  }
+  if (status !== "Canceled" && durationMs !== null) existing.durationMs = durationMs
+  existing.completedAt = record.completedAt ?? existing.completedAt
+}
+
 export function buildExecutionOverlayMap(
-  summaries: ActivityExecutionRecordSummary[]
+  summaries: ActivityExecutionRecordSummary[],
+  bookmarks?: Bookmark[] | null
 ): Map<string, ActivityExecutionOverlay> {
   const byActivityId = new Map<string, ActivityExecutionOverlay>()
+  const activeBookmarks = collectActiveBookmarkKeys(bookmarks)
 
   for (const record of summaries) {
     const activityId = record.activityId || record.activityNodeId
-    if (!activityId) {
-      continue
-    }
+    if (!activityId) continue
     const existing = byActivityId.get(activityId)
-    const faultCount = toSafeNumber(record.aggregateFaultCount, 0)
-    const durationMs = computeDuration(record.startedAt, record.completedAt)
-
     if (!existing) {
-      const overlay: ActivityExecutionOverlay = {
-        activityId,
-        activityNodeId: record.activityNodeId,
-        status: record.status ?? "Completed",
-        executionCount: 1,
-        hasBookmarks: Boolean(record.hasBookmarks),
-        faultCount,
-        startedAt: record.startedAt,
-        completedAt: record.completedAt,
-        durationMs,
-      }
+      const overlay = createInitialOverlay(record, activityId, activeBookmarks)
       byActivityId.set(activityId, overlay)
-      if (record.activityNodeId) {
-        byActivityId.set(record.activityNodeId, overlay)
-      }
+      if (record.activityNodeId) byActivityId.set(record.activityNodeId, overlay)
       continue
     }
-
-    existing.executionCount += 1
-    existing.status = pickHigherPriorityStatus(existing.status, record.status)
-    existing.hasBookmarks = existing.hasBookmarks || Boolean(record.hasBookmarks)
-    existing.faultCount += faultCount
-    existing.completedAt = record.completedAt ?? existing.completedAt
-    existing.durationMs = durationMs ?? existing.durationMs
+    mergeOverlayRecord(existing, record, activeBookmarks)
   }
 
   return byActivityId

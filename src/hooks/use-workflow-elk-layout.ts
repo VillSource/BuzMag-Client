@@ -12,8 +12,9 @@ export function scheduleElkHydration(options: {
   setNodes: React.Dispatch<React.SetStateAction<ElsaCanvasNode[]>>
   setEdges: React.Dispatch<React.SetStateAction<ElsaCanvasEdge[]>>
   attachEdgeCallbacks: (edges: ElsaCanvasEdge[]) => ElsaCanvasEdge[]
+  onLayoutComplete?: () => void
 }): (() => void) | undefined {
-  const { parsed, setNodes, setEdges, attachEdgeCallbacks } = options
+  const { parsed, setNodes, setEdges, attachEdgeCallbacks, onLayoutComplete } = options
   if (!parsed.needsAutoLayout || parsed.nodes.length === 0) return undefined
   let cancelled = false
   void applyElkLayout(parsed.nodes, parsed.edges, parsed.layoutDirection).then(
@@ -21,6 +22,7 @@ export function scheduleElkHydration(options: {
       if (cancelled) return
       setNodes(laidOut.nodes)
       setEdges(attachEdgeCallbacks(laidOut.edges))
+      onLayoutComplete?.()
     }
   )
   return () => {

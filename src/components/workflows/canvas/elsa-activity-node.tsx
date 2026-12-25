@@ -12,7 +12,12 @@ import {
   ActivityBottomPorts,
   HorizontalMultiPortList,
 } from "@/components/workflows/canvas/elsa-activity-ports"
+import {
+  InspectOrderChip,
+  InspectStatusPill,
+} from "@/components/workflows/canvas/elsa-inspect-node-parts"
 import { CategoryIcon } from "@/components/workflows/shared/workflow-status-badges"
+import { resolveInspectCardClass } from "@/lib/workflows/elsa-inspect-styles"
 import { formatDurationMs } from "@/lib/workflows/elsa-instance-parsers"
 import type {
   ActivityExecutionOverlay,
@@ -96,16 +101,21 @@ export const ElsaActivityNode = React.memo(function ElsaActivityNode({
     outputPorts,
     canStartWorkflow,
     execution,
+    inspectMeta,
     isHighlightedStep,
   } = data
 
   const isHorizontal = sourcePosition === Position.Right
+  const highlighted = Boolean(selected || isHighlightedStep)
+  const cardClass = inspectMeta
+    ? resolveInspectCardClass({ meta: inspectMeta, highlighted })
+    : resolveExecutionRingClass(execution, highlighted)
 
   return (
     <div
       className={cn(
         "group relative w-[256px] rounded-xl border bg-card text-card-foreground shadow-sm transition-all",
-        resolveExecutionRingClass(execution, selected || isHighlightedStep)
+        cardClass
       )}
     >
       {hasTargetPort && (
@@ -133,11 +143,21 @@ export const ElsaActivityNode = React.memo(function ElsaActivityNode({
             {categoryVisual.categoryLabel}
           </span>
         </div>
-        {canStartWorkflow && (
-          <span className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700 dark:text-emerald-300">
-            <ZapIcon className="size-2.5" />
-            Trigger
-          </span>
+        {inspectMeta ? (
+          <div className="flex shrink-0 items-center gap-1">
+            <InspectOrderChip
+              visitOrder={inspectMeta.visitOrder}
+              visitCount={inspectMeta.visitCount}
+            />
+            <InspectStatusPill status={inspectMeta.status} compact />
+          </div>
+        ) : (
+          canStartWorkflow && (
+            <span className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700 dark:text-emerald-300">
+              <ZapIcon className="size-2.5" />
+              Trigger
+            </span>
+          )
         )}
       </div>
 

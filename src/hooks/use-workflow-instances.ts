@@ -13,7 +13,7 @@ import { useIsMobile } from "@/hooks/use-mobile"
 import { useWorkflowCatalog } from "@/hooks/use-workflow-catalog"
 import { useElkLaidOutGraph } from "@/hooks/use-workflow-elk-layout"
 import {
-  applyNodeSelectionHighlight,
+  useInstanceDerivedInspectState,
   useInstanceSelectionState,
   useWorkflowInstanceSubflow,
 } from "@/hooks/use-workflow-instance-subflow"
@@ -22,6 +22,7 @@ import { parseWorkflowDefinitionModel } from "@/lib/workflows/elsa-api-parsers"
 import { deserializeDefinitionToFlow } from "@/lib/workflows/elsa-flowchart-codec"
 import {
   buildExecutionOverlayMap,
+  filterActivityExecutionsForTarget,
   parseActivityExecutions,
   parseExecutionSummaries,
   parseInstanceVariables,
@@ -29,12 +30,11 @@ import {
   parseWorkflowInstanceModel,
 } from "@/lib/workflows/elsa-instance-parsers"
 import { asElsaOptions } from "@/lib/workflows/elsa-request-helpers"
-import {
-  applyFaultMarkersToGraph,
-  collectFaultedActivityIds,
-  collectFaultedParentsAtPath,
-} from "@/lib/workflows/elsa-subworkflow-locate"
-import type { WorkflowLayoutDirection } from "@/lib/workflows/workflow-types"
+import type {
+  InspectHoverTarget,
+  WorkflowInspectViewMode,
+  WorkflowLayoutDirection,
+} from "@/lib/workflows/workflow-types"
 
 export {
   useWorkflowInstanceMutations,
@@ -152,19 +152,19 @@ export function useWorkflowActivityExecutions(params: {
     queryKey: ["elsa-node-activity-executions", instanceId, selectedActivityNodeId, selectedNodeId],
     enabled: Boolean(instanceId && selectedNodeId),
     refetchInterval: pollInterval,
-    queryFn: async ({ signal }) =>
-      parseActivityExecutions(
-        await elsaWorkflowsApiEndpointsActivityExecutionsListList(
-          asElsaOptions({
-            query: {
-              workflowInstanceId: instanceId,
-              activityNodeId: selectedActivityNodeId || undefined,
-              activityId: selectedActivityNodeId ? undefined : (selectedNodeId ?? undefined),
-            },
-            signal,
-          })
-        ).unwrap()
-      ),
+    queryFn: async ({ signal }) => {
+      const raw = await elsaWorkflowsApiEndpointsActivityExecutionsListList(
+        asElsaOptions({
+          query: {
+            workflowInstanceId: instanceId,
+            activityNodeId: selectedActivityNodeId || undefined,
+            activityId: selectedActivityNodeId ? undefined : (selectedNodeId ?? undefined),
+          },
+          signal,
+        })
+      ).unwrap()
+      return filterActivityExecutionsForTarget(parseActivityExecutions(raw), selectedNodeId, selectedActivityNodeId)
+    },
   })
 }
 
@@ -186,6 +186,8 @@ export function useWorkflowInstanceExecutionViewer(instanceId: string) {
 
   const [autoPoll, setAutoPoll] = React.useState(true)
   const [layoutOverride, setLayoutOverride] = React.useState<WorkflowLayoutDirection | null>(null)
+  const [viewMode, setViewMode] = React.useState<WorkflowInspectViewMode>("map")
+  const [hoverTarget, setHoverTarget] = React.useState<InspectHoverTarget | null>(null)
   const sel = useInstanceSelectionState()
   const subflow = useWorkflowInstanceSubflow(sel.clearSelection)
   const catalog = useWorkflowCatalog()
@@ -194,8 +196,12 @@ export function useWorkflowInstanceExecutionViewer(instanceId: string) {
   const telemetry = useInstanceTelemetryQueries(instanceId, core.pollInterval)
 
   const executionMap = React.useMemo(
-    () => buildExecutionOverlayMap(telemetry.summaries.data ?? []),
-    [telemetry.summaries.data]
+    () =>
+      buildExecutionOverlayMap(
+        telemetry.summaries.data ?? [],
+        core.instance?.workflowState?.bookmarks
+      ),
+    [core.instance?.workflowState?.bookmarks, telemetry.summaries.data]
   )
 
   const resolveEffectiveDefinition = subflow.resolveEffectiveDefinition
@@ -210,34 +216,27 @@ export function useWorkflowInstanceExecutionViewer(instanceId: string) {
   )
 
   const laidOutGraph = useElkLaidOutGraph(baseGraph, layoutOverride)
-
-  const faultedParents = React.useMemo(() => {
-    const faultedIds = collectFaultedActivityIds({
-      executionMap,
-      incidents: core.instance?.workflowState?.incidents,
-      journal: telemetry.journal.data,
-    })
-    return collectFaultedParentsAtPath({
-      root: core.definitionQuery.data?.root,
-      currentPath: subflow.subflowPath,
-      faultedIds,
-    })
-  }, [core.definitionQuery.data?.root, core.instance?.workflowState?.incidents, executionMap, subflow.subflowPath, telemetry.journal.data])
-
-  const graph = React.useMemo(() => {
-    const highlighted = applyNodeSelectionHighlight(laidOutGraph, sel.selectedNodeId, sel.selectedEdgeId, sel.selectEdge)
-    applyFaultMarkersToGraph(highlighted, faultedParents)
-    return highlighted
-  }, [faultedParents, laidOutGraph, sel.selectEdge, sel.selectedEdgeId, sel.selectedNodeId])
-  const selectedGraphNode = React.useMemo(
-    () => graph.nodes.find((n) => n.id === sel.selectedNodeId) ?? null,
-    [graph.nodes, sel.selectedNodeId]
+  const summaries = telemetry.summaries.data ?? []
+  const journal = telemetry.journal.data ?? []
+  const derived = useInstanceDerivedInspectState({
+    laidOutGraph,
+    definition: core.definitionQuery.data,
+    instance: core.instance,
+    executionMap,
+    summaries,
+    journal,
+    subflowPath: subflow.subflowPath,
+    selectedNodeId: sel.selectedNodeId,
+    selectedEdgeId: sel.selectedEdgeId,
+    selectEdge: sel.selectEdge,
+    viewMode,
+    hoverTarget,
+  })
+  const selectedActivityNodeId = resolveSelectedActivityNodeId(
+    derived.selectedGraphNode,
+    sel.selectedNodeId,
+    executionMap
   )
-  const selectedGraphEdge = React.useMemo(
-    () => graph.edges.find((e) => e.id === sel.selectedEdgeId) ?? null,
-    [graph.edges, sel.selectedEdgeId]
-  )
-  const selectedActivityNodeId = resolveSelectedActivityNodeId(selectedGraphNode, sel.selectedNodeId, executionMap)
   const nodeExecutionsQuery = useWorkflowActivityExecutions({
     instanceId,
     selectedNodeId: sel.selectedNodeId,
@@ -255,11 +254,12 @@ export function useWorkflowInstanceExecutionViewer(instanceId: string) {
 
   return {
     isMobile, instance: core.instance, definition: core.definitionQuery.data ?? null,
-    graph, setLayoutDirection: setLayoutOverride, executionMap,
-    journal: telemetry.journal.data ?? [], variables: telemetry.variables.data ?? [],
+    ...derived, viewMode, setViewMode,
+    hoverTarget, setHoverTarget, setLayoutDirection: setLayoutOverride, executionMap,
+    journal, variables: telemetry.variables.data ?? [],
     nodeExecutions: nodeExecutionsQuery.data ?? [], isLoadingNodeExecutions: nodeExecutionsQuery.isLoading,
-    selectedGraphNode, selectedNodeId: sel.selectedNodeId, setSelectedNodeId: sel.selectNode,
-    selectedGraphEdge, selectedEdgeId: sel.selectedEdgeId, setSelectedEdgeId: sel.selectEdge,
+    selectedNodeId: sel.selectedNodeId, setSelectedNodeId: sel.selectNode,
+    selectedEdgeId: sel.selectedEdgeId, setSelectedEdgeId: sel.selectEdge,
     subflowPath: subflow.subflowPath, openSubflow: subflow.openSubflow,
     navigateToSubflow: subflow.navigateToSubflow, setSubflowPath: subflow.setSubflowPath,
     autoPoll, setAutoPoll,

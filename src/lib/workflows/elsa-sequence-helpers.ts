@@ -89,6 +89,11 @@ export function layoutSequenceNodes(
   })
 }
 
+function isSeqExecDone(exec?: ActivityExecutionOverlay): boolean {
+  if (!exec) return false
+  return (exec.completedCount ?? 0) > 0 || exec.status === "Completed"
+}
+
 export function buildSequenceChainEdges(
   nodes: ElsaCanvasNode[],
   executionMap?: Map<string, ActivityExecutionOverlay>
@@ -97,10 +102,10 @@ export function buildSequenceChainEdges(
   for (let i = 0; i < nodes.length - 1; i += 1) {
     const prev = nodes[i]
     const curr = nodes[i + 1]
-    const srcExec = executionMap?.get(prev.id)
+    const srcDone = isSeqExecDone(executionMap?.get(prev.id))
     const dstExec = executionMap?.get(curr.id)
-    const isExecutedPath = Boolean(srcExec && dstExec)
-    const isActiveRunningPath = Boolean(srcExec && dstExec?.status === "Running")
+    const isExecutedPath = srcDone && Boolean(dstExec && dstExec.status !== "Canceled")
+    const isActiveRunningPath = srcDone && dstExec?.status === "Running"
     edges.push({
       id: `e:seq:${prev.id}->${curr.id}`,
       source: prev.id,

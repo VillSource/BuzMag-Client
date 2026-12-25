@@ -32,6 +32,45 @@ import type {
   WorkflowLayoutDirection,
 } from "@/lib/workflows/workflow-types"
 
+function useStudioAutoLayout(options: {
+  activeKind: ElsaWorkflowKind
+  nodes: ElsaCanvasNode[]
+  edges: ElsaCanvasEdge[]
+  layoutDirection: WorkflowLayoutDirection
+  history: ReturnType<typeof useWorkflowStudioHistory>
+  setLayoutDirection: React.Dispatch<React.SetStateAction<WorkflowLayoutDirection>>
+  setNodes: React.Dispatch<React.SetStateAction<ElsaCanvasNode[]>>
+  setEdges: React.Dispatch<React.SetStateAction<ElsaCanvasEdge[]>>
+  attachEdgeCallbacks: (edges: ElsaCanvasEdge[]) => ElsaCanvasEdge[]
+}) {
+  const {
+    activeKind, nodes, edges, layoutDirection, history,
+    setLayoutDirection, setNodes, setEdges, attachEdgeCallbacks,
+  } = options
+  const layoutReqIdRef = React.useRef(0)
+
+  return React.useCallback(
+    async (dir: WorkflowLayoutDirection = layoutDirection) => {
+      history.recordSnapshot({ nodes, edges })
+      setLayoutDirection(dir)
+      if (activeKind === "sequence") {
+        const laidOut = layoutSequenceNodes(nodes, dir)
+        setNodes(laidOut)
+        setEdges(buildSequenceChainEdges(laidOut))
+        return
+      }
+      const reqId = layoutReqIdRef.current + 1
+      layoutReqIdRef.current = reqId
+      const laidOut = await applyElkLayout(nodes, edges, dir)
+      if (layoutReqIdRef.current === reqId) {
+        setNodes(laidOut.nodes)
+        setEdges(attachEdgeCallbacks(laidOut.edges))
+      }
+    },
+    [activeKind, attachEdgeCallbacks, edges, history, layoutDirection, nodes, setEdges, setLayoutDirection, setNodes]
+  )
+}
+
 export function useWorkflowStudioGraph(options: {
   descriptorMap: Map<string, ActivityDescriptor>
   history: ReturnType<typeof useWorkflowStudioHistory>
@@ -46,7 +85,8 @@ export function useWorkflowStudioGraph(options: {
   const [selectedNodeId, setSelectedNodeId] = React.useState<string | null>(null)
   const [selectedEdgeId, setSelectedEdgeId] = React.useState<string | null>(null)
   const [layoutDirection, setLayoutDirection] = React.useState<WorkflowLayoutDirection>("LR")
-  const layoutReqIdRef = React.useRef(0)
+  const [elkLayoutTick, setElkLayoutTick] = React.useState(0)
+  const bumpElkLayoutTick = React.useCallback(() => setElkLayoutTick((t) => t + 1), [])
 
   const handleDeleteEdge = React.useCallback(
     (edgeId: string) => {
@@ -104,31 +144,16 @@ export function useWorkflowStudioGraph(options: {
     onDeleteNode: crud.deleteSelectedNode, onSetInitial: sm.setInitialState,
     onAddTransitionFrom: handleAddTransitionFrom,
   })
-  const runAutoLayout = React.useCallback(
-    async (dir: WorkflowLayoutDirection = layoutDirection) => {
-      history.recordSnapshot({ nodes, edges })
-      setLayoutDirection(dir)
-      if (activeKind === "sequence") {
-        const laidOut = layoutSequenceNodes(nodes, dir)
-        setNodes(laidOut)
-        setEdges(buildSequenceChainEdges(laidOut))
-        return
-      }
-      const reqId = layoutReqIdRef.current + 1
-      layoutReqIdRef.current = reqId
-      const laidOut = await applyElkLayout(nodes, edges, dir)
-      if (layoutReqIdRef.current === reqId) {
-        setNodes(laidOut.nodes)
-        setEdges(attachEdgeCallbacks(laidOut.edges))
-      }
-    },
-    [activeKind, attachEdgeCallbacks, edges, history, layoutDirection, nodes, setEdges, setNodes]
-  )
+  const runAutoLayout = useStudioAutoLayout({
+    activeKind, nodes, edges, layoutDirection, history,
+    setLayoutDirection, setNodes, setEdges, attachEdgeCallbacks,
+  })
 
   return {
     nodes: decoratedNodes, rawNodes: nodes, setNodes, edges, setEdges, viewport, setViewport,
     activeKind, setActiveKind, isEditableFlowchart, setIsEditableFlowchart, selectedNodeId,
     setSelectedNodeId, selectedEdgeId, setSelectedEdgeId, layoutDirection, setLayoutDirection,
+    elkLayoutTick, bumpElkLayoutTick,
     attachEdgeCallbacks, onNodesChange, onEdgesChange, onConnect, ...crud, seq, sm, runAutoLayout,
   }
 }

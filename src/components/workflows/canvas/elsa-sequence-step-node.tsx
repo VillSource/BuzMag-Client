@@ -12,10 +12,15 @@ import {
 } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { InspectStatusPill } from "@/components/workflows/canvas/elsa-inspect-node-parts"
 import {
   ActivityStatusBadge,
   CategoryIcon,
 } from "@/components/workflows/shared/workflow-status-badges"
+import {
+  resolveInspectAccentClass,
+  resolveInspectCardClass,
+} from "@/lib/workflows/elsa-inspect-styles"
 import { detectSubflowSlots } from "@/lib/workflows/elsa-subworkflow"
 import type {
   ElsaCanvasNode,
@@ -103,6 +108,42 @@ function SequenceStepActions({
   )
 }
 
+function resolveSequenceCardClass(
+  inspectMeta: ElsaCanvasNode["data"]["inspectMeta"],
+  highlighted: boolean
+): string {
+  if (inspectMeta) return resolveInspectCardClass({ meta: inspectMeta, highlighted })
+  return highlighted
+    ? "border-primary ring-2 ring-primary/30 shadow-md"
+    : "border-border hover:border-primary/45"
+}
+
+function SequenceStepBadges({
+  subflowCount,
+  inspectMeta,
+  execution,
+}: {
+  subflowCount: number
+  inspectMeta: ElsaCanvasNode["data"]["inspectMeta"]
+  execution: ElsaCanvasNode["data"]["execution"]
+}) {
+  return (
+    <div className="flex shrink-0 items-center gap-1">
+      {subflowCount > 0 && (
+        <Badge variant="outline" className="gap-0.5 px-1 text-[10px]">
+          <LayersIcon className="size-2.5 text-primary" />
+          {subflowCount}
+        </Badge>
+      )}
+      {inspectMeta ? (
+        <InspectStatusPill status={inspectMeta.status} compact />
+      ) : (
+        execution && <ActivityStatusBadge status={execution.status} />
+      )}
+    </div>
+  )
+}
+
 export const ElsaSequenceStepNode = React.memo(function ElsaSequenceStepNode({
   id,
   data,
@@ -112,19 +153,20 @@ export const ElsaSequenceStepNode = React.memo(function ElsaSequenceStepNode({
 }: NodeProps<ElsaCanvasNode>) {
   const meta = data.sequenceMeta
   const stepNumber = (meta?.stepIndex ?? 0) + 1
-  const isFirst = stepNumber === 1
   const subflowCount = detectSubflowSlots(data.activity, data.descriptor).length
-  const highlighted = Boolean(selected || data.isHighlightedStep)
+  const inspectMeta = data.inspectMeta
+  const cardClass = resolveSequenceCardClass(inspectMeta, Boolean(selected || data.isHighlightedStep))
 
   return (
     <div
       className={cn(
-        "group relative w-[296px] rounded-xl border bg-card text-card-foreground shadow-xs transition-all",
-        highlighted
-          ? "border-primary ring-2 ring-primary/30 shadow-md"
-          : "border-border hover:border-primary/45"
+        "group relative w-[296px] overflow-hidden rounded-xl border bg-card text-card-foreground shadow-xs transition-all",
+        cardClass
       )}
     >
+      {inspectMeta && (
+        <div className={cn("h-1 w-full", resolveInspectAccentClass(inspectMeta.status))} />
+      )}
       <Handle
         key={`In-${targetPosition}`}
         id="In"
@@ -142,7 +184,7 @@ export const ElsaSequenceStepNode = React.memo(function ElsaSequenceStepNode({
             iconKey={data.categoryVisual.iconKey}
             className={cn("size-3.5 shrink-0", data.categoryVisual.iconTextClass)}
           />
-          {isFirst && (
+          {stepNumber === 1 && (
             <Badge
               variant="outline"
               className="gap-0.5 border-emerald-500/40 bg-emerald-500/10 px-1.5 text-[10px] text-emerald-700 dark:text-emerald-300"
@@ -161,17 +203,11 @@ export const ElsaSequenceStepNode = React.memo(function ElsaSequenceStepNode({
           <span className="truncate font-mono text-[10px] text-muted-foreground">
             {data.subtitle}
           </span>
-          <div className="flex shrink-0 items-center gap-1">
-            {subflowCount > 0 && (
-              <Badge variant="outline" className="gap-0.5 px-1 text-[10px]">
-                <LayersIcon className="size-2.5 text-primary" />
-                {subflowCount}
-              </Badge>
-            )}
-            {data.execution && (
-              <ActivityStatusBadge status={data.execution.status} />
-            )}
-          </div>
+          <SequenceStepBadges
+            subflowCount={subflowCount}
+            inspectMeta={inspectMeta}
+            execution={data.execution}
+          />
         </div>
       </div>
 

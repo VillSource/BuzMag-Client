@@ -1,105 +1,38 @@
 import * as React from "react"
 import { useNavigate } from "@tanstack/react-router"
 import { ReactFlowProvider } from "@xyflow/react"
-import { WorkflowFlowCanvas } from "@/components/workflows/canvas/workflow-flow-canvas"
+import { InstanceDesktopSplitBody } from "@/components/workflows/running/instance-desktop-body"
 import { InstanceExecutionTopBar } from "@/components/workflows/running/instance-execution-top-bar"
-import { InstanceJournalTimeline } from "@/components/workflows/running/instance-journal-timeline"
 import { InstanceLiveIdleGuard } from "@/components/workflows/running/instance-live-idle-dialog"
 import {
-  InstanceInspectorContent,
   InstanceMobileExecutionOverlays,
+  type InspectorPanelTab,
 } from "@/components/workflows/running/instance-mobile-overlays"
-import { InstanceStateTrackerBar } from "@/components/workflows/running/instance-state-tracker-bar"
+import { InstanceStatusJourneyBar } from "@/components/workflows/running/instance-status-journey-bar"
 import {
   WorkflowCanvasSkeleton,
   WorkflowErrorState,
 } from "@/components/workflows/shared/workflow-list-primitives"
-import { StudioSubflowBreadcrumb } from "@/components/workflows/studio/studio-subflow-breadcrumb"
 import {
   useWorkflowInstanceExecutionViewer,
   useWorkflowInstanceMutations,
 } from "@/hooks/use-workflow-instances"
 import { locateActivityInWorkflowTree } from "@/lib/workflows/elsa-subworkflow-locate"
-
-import type { ElsaCanvasNode } from "@/lib/workflows/workflow-types"
+import type { ExecutionStoryMilestone } from "@/lib/workflows/workflow-types"
 
 type ViewerState = ReturnType<typeof useWorkflowInstanceExecutionViewer>
 
-function findCurrentStateNodeId(nodes: ElsaCanvasNode[]): string | null {
-  const running = nodes.find((n) => n.data.execution?.status === "Running")
-  if (running) return running.id
-  return nodes.find((n) => n.data.execution?.status === "Faulted")?.id ?? null
-}
-
-function useInstanceFocusState(kind: string, nodes: ElsaCanvasNode[]) {
+function useInstanceFocusState() {
   const [manualFocus, setManualFocus] = React.useState<{ id: string; key: number } | null>(null)
-  const autoFocusId = React.useMemo(
-    () => (kind === "statemachine" ? findCurrentStateNodeId(nodes) : null),
-    [kind, nodes]
-  )
   const focusStep = (activityId: string) =>
     setManualFocus((prev) => ({ id: activityId, key: (prev?.key ?? 0) + 1 }))
+  const clearFocus = () => setManualFocus(null)
   return {
-    focusNodeId: manualFocus?.id ?? autoFocusId,
+    focusNodeId: manualFocus?.id ?? null,
     focusKey: manualFocus?.key ?? 0,
     focusStep,
+    clearFocus,
   }
-}
-
-function InstanceDesktopSplitBody({
-  viewer,
-  showJournal,
-  showInspector,
-  focusNodeId,
-  focusKey,
-  onSelectJournalStep,
-  onSelectCanvasNode,
-  onSelectCanvasEdge,
-}: {
-  viewer: ViewerState
-  showJournal: boolean
-  showInspector: boolean
-  focusNodeId: string | null
-  focusKey: number
-  onSelectJournalStep: (activityId: string) => void
-  onSelectCanvasNode: (nodeId: string | null) => void
-  onSelectCanvasEdge: (edgeId: string | null) => void
-}) {
-  if (!viewer.instance) return null
-  return (
-    <>
-      {!viewer.isMobile && showJournal && (
-        <aside className="flex w-[296px] shrink-0 flex-col border-r">
-          <InstanceJournalTimeline
-            records={viewer.journal}
-            selectedNodeId={viewer.selectedNodeId}
-            onSelectActivityNode={onSelectJournalStep}
-          />
-        </aside>
-      )}
-
-      <WorkflowFlowCanvas
-        nodes={viewer.graph.nodes}
-        edges={viewer.graph.edges}
-        workflowKind={viewer.graph.kind}
-        readOnly
-        focusNodeId={focusNodeId}
-        focusKey={focusKey}
-        layoutDirection={viewer.graph.layoutDirection}
-        onChangeLayoutDirection={viewer.setLayoutDirection}
-        emptyTitle="No visual activities on this definition version"
-        emptyDescription="Use the Execution Journal and Variables panels to inspect step logs."
-        onSelectNode={onSelectCanvasNode}
-        onSelectEdge={onSelectCanvasEdge}
-      />
-
-      {!viewer.isMobile && showInspector && (
-        <aside className="flex w-[360px] shrink-0 flex-col border-l">
-          <InstanceInspectorContent viewer={viewer} />
-        </aside>
-      )}
-    </>
-  )
 }
 
 function applyJournalSelection(
@@ -112,6 +45,7 @@ function applyJournalSelection(
   if (!located) {
     viewer.setSelectedNodeId(activityId)
     focusStep(activityId)
+    openInspector()
     return
   }
   viewer.setSubflowPath(located.path)
@@ -122,26 +56,89 @@ function applyJournalSelection(
   }
   viewer.setSelectedNodeId(located.nodeId)
   focusStep(located.nodeId)
+  openInspector()
 }
 
-export function WorkflowInstanceExecutionWorkspace({
-  instanceId,
-}: {
-  instanceId: string
+function createWorkspaceSelectionHandlers(options: {
+  viewer: ViewerState
+  focusStep: (id: string) => void
+  clearFocus: () => void
+  openInspector: () => void
+  closeMobileJournal: () => void
 }) {
+  const { viewer, focusStep, clearFocus, openInspector, closeMobileJournal } = options
+
+  const selectStep = (activityId: string) => {
+    applyJournalSelection(viewer, activityId, focusStep, openInspector)
+    if (viewer.isMobile) closeMobileJournal()
+  }
+
+  const selectMilestone = (milestone: ExecutionStoryMilestone) => {
+    if (milestone.edgeId) {
+      viewer.setSelectedEdgeId(milestone.edgeId)
+      if (milestone.nodeId) focusStep(milestone.nodeId)
+      openInspector()
+    } else if (milestone.nodeId) {
+      viewer.setSelectedNodeId(milestone.nodeId)
+      focusStep(milestone.nodeId)
+      openInspector()
+    }
+    if (viewer.isMobile) closeMobileJournal()
+  }
+
+  const focusActive = () => {
+    const targetId = viewer.summary.faultedNodeId ?? viewer.summary.currentNodeId
+    if (!targetId) return
+    if (viewer.viewMode === "journey") viewer.setViewMode("map")
+    viewer.setSelectedNodeId(targetId)
+    focusStep(targetId)
+    openInspector()
+  }
+
+  const navigateSubflow = (targetIndex: number) => {
+    clearFocus()
+    viewer.navigateToSubflow(targetIndex)
+  }
+
+  return { selectStep, selectMilestone, focusActive, navigateSubflow }
+}
+
+function useWorkspacePanels(isMobile: boolean) {
+  const [showJournal, setShowJournal] = React.useState(true)
+  const [showInspector, setShowInspector] = React.useState(false)
+  const [inspectorTab, setInspectorTab] = React.useState<InspectorPanelTab>("details")
+  const [mobileJournalOpen, setMobileJournalOpen] = React.useState(false)
+  const [mobileInspectorOpen, setMobileInspectorOpen] = React.useState(false)
+
+  const openInspector = () => {
+    setInspectorTab("details")
+    if (isMobile) setMobileInspectorOpen(true)
+    else setShowInspector(true)
+  }
+  const toggleDataPanel = () => {
+    if (showInspector && inspectorTab === "data") {
+      setShowInspector(false)
+      return
+    }
+    setInspectorTab("data")
+    setShowInspector(true)
+  }
+
+  return {
+    showJournal, setShowJournal, showInspector, setShowInspector,
+    inspectorTab, setInspectorTab, mobileJournalOpen, setMobileJournalOpen,
+    mobileInspectorOpen, setMobileInspectorOpen, openInspector, toggleDataPanel,
+  }
+}
+
+export function WorkflowInstanceExecutionWorkspace({ instanceId }: { instanceId: string }) {
   const navigate = useNavigate()
   const viewer = useWorkflowInstanceExecutionViewer(instanceId)
   const mutations = useWorkflowInstanceMutations()
+  const panels = useWorkspacePanels(viewer.isMobile)
+  const focus = useInstanceFocusState()
 
-  const [showJournal, setShowJournal] = React.useState(true)
-  const [showInspector, setShowInspector] = React.useState(true)
-  const [mobileJournalOpen, setMobileJournalOpen] = React.useState(false)
-  const [mobileInspectorOpen, setMobileInspectorOpen] = React.useState(false)
-  const focus = useInstanceFocusState(viewer.graph.kind, viewer.graph.nodes)
-
-  if (viewer.isLoading) {
-    return <WorkflowCanvasSkeleton label="Loading workflow instance..." />
-  }
+  if (viewer.isLoading) return <WorkflowCanvasSkeleton label="Loading workflow instance..." />
   if (viewer.isError || !viewer.instance) {
     return (
       <WorkflowErrorState
@@ -153,18 +150,16 @@ export function WorkflowInstanceExecutionWorkspace({
   }
 
   const { instance, definition } = viewer
-  const defId = instance.definitionId
-  const openDefinition = defId
-    ? () => void navigate({ to: "/workflows/definitions/$definitionId", params: { definitionId: defId } })
+  const openDefinition = instance.definitionId
+    ? () => void navigate({ to: "/workflows/definitions/$definitionId", params: { definitionId: instance.definitionId as string } })
     : undefined
-
-  const openInspector = () =>
-    viewer.isMobile ? setMobileInspectorOpen(true) : setShowInspector(true)
-
-  const handleSelectStep = (activityId: string) => {
-    applyJournalSelection(viewer, activityId, focus.focusStep, openInspector)
-    if (viewer.isMobile) setMobileJournalOpen(false)
-  }
+  const handlers = createWorkspaceSelectionHandlers({
+    viewer,
+    focusStep: focus.focusStep,
+    clearFocus: focus.clearFocus,
+    openInspector: panels.openInspector,
+    closeMobileJournal: () => panels.setMobileJournalOpen(false),
+  })
 
   return (
     <ReactFlowProvider>
@@ -172,60 +167,69 @@ export function WorkflowInstanceExecutionWorkspace({
         <InstanceExecutionTopBar
           instance={instance}
           workflowName={definition?.name}
+          summary={viewer.summary}
+          subflowPath={viewer.subflowPath}
+          activeKind={viewer.graph.kind}
           isMobile={viewer.isMobile}
           autoPoll={viewer.autoPoll}
-          showJournal={showJournal}
-          showInspector={showInspector}
+          showJournal={panels.showJournal}
+          showInspector={panels.showInspector}
+          isDataTabActive={panels.inspectorTab === "data"}
           onBack={() => void navigate({ to: "/workflows/running" })}
+          onNavigateSubflow={handlers.navigateSubflow}
+          onFocusActive={handlers.focusActive}
           onToggleAutoPoll={viewer.setAutoPoll}
           onRefresh={viewer.refreshAll}
           onOpenDefinition={openDefinition}
           onCancel={() => void mutations.cancelInstance(instanceId)}
           onExport={() => void mutations.exportInstance(instanceId)}
-          onToggleJournal={() => setShowJournal((v) => !v)}
-          onToggleInspector={() => setShowInspector((v) => !v)}
+          onToggleJournal={() => panels.setShowJournal((v) => !v)}
+          onToggleInspector={() => panels.setShowInspector((v) => !v)}
+          onToggleData={panels.toggleDataPanel}
         />
-
-        <StudioSubflowBreadcrumb
-          rootLabel={definition?.name || instance.name || "Workflow"}
-          path={viewer.subflowPath}
-          activeKind={viewer.graph.kind}
-          onNavigate={viewer.navigateToSubflow}
-        />
-
-        <InstanceStateTrackerBar
-          kind={viewer.graph.kind}
-          nodes={viewer.graph.nodes}
+        <InstanceStatusJourneyBar
+          summary={viewer.summary}
           selectedNodeId={viewer.selectedNodeId}
-          onSelectState={handleSelectStep}
+          onSelectNode={(nodeId) => { viewer.setSelectedNodeId(nodeId); focus.focusStep(nodeId); panels.openInspector() }}
+          onHoverTarget={viewer.setHoverTarget}
         />
-
         <div className="relative flex min-h-0 flex-1 overflow-hidden">
           <InstanceDesktopSplitBody
             viewer={viewer}
-            showJournal={showJournal}
-            showInspector={showInspector}
+            showJournal={panels.showJournal}
+            showInspector={panels.showInspector}
+            inspectorTab={panels.inspectorTab}
+            onChangeInspectorTab={panels.setInspectorTab}
             focusNodeId={focus.focusNodeId}
             focusKey={focus.focusKey}
-            onSelectJournalStep={handleSelectStep}
-            onSelectCanvasNode={(id) => { viewer.setSelectedNodeId(id); if (id) openInspector() }}
-            onSelectCanvasEdge={(id) => { viewer.setSelectedEdgeId(id); if (id) openInspector() }}
+            onSelectMilestone={handlers.selectMilestone}
+            onSelectJournalStep={handlers.selectStep}
+            onSelectCanvasNode={(id) => { viewer.setSelectedNodeId(id); if (id) panels.openInspector() }}
+            onSelectCanvasEdge={(id) => { viewer.setSelectedEdgeId(id); if (id) panels.openInspector() }}
+            onCloseInspector={() => panels.setShowInspector(false)}
           />
-
           {viewer.isMobile && (
             <InstanceMobileExecutionOverlays
               viewer={viewer}
-              journalOpen={mobileJournalOpen}
-              inspectorOpen={mobileInspectorOpen}
-              onJournalOpenChange={setMobileJournalOpen}
-              onInspectorOpenChange={setMobileInspectorOpen}
-              onSelectStep={handleSelectStep}
+              journalOpen={panels.mobileJournalOpen}
+              inspectorOpen={panels.mobileInspectorOpen}
+              inspectorTab={panels.inspectorTab}
+              onJournalOpenChange={panels.setMobileJournalOpen}
+              onInspectorOpenChange={panels.setMobileInspectorOpen}
+              onChangeInspectorTab={panels.setInspectorTab}
+              onSelectMilestone={handlers.selectMilestone}
+              onSelectStep={handlers.selectStep}
+              onSelectEdge={(edgeId) => { viewer.setSelectedEdgeId(edgeId); panels.openInspector() }}
             />
           )}
         </div>
       </div>
-
-      <InstanceLiveIdleGuard autoPoll={viewer.autoPoll} status={instance.status} onPause={() => viewer.setAutoPoll(false)} onResume={() => { viewer.setAutoPoll(true); viewer.refreshAll() }} />
+      <InstanceLiveIdleGuard
+        autoPoll={viewer.autoPoll}
+        status={instance.status}
+        onPause={() => viewer.setAutoPoll(false)}
+        onResume={() => { viewer.setAutoPoll(true); viewer.refreshAll() }}
+      />
     </ReactFlowProvider>
   )
 }

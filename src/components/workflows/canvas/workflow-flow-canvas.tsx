@@ -51,6 +51,8 @@ const MAX_ZOOM = 2
 export interface WorkflowFlowCanvasProps {
   nodes: ElsaCanvasNode[]
   edges: ElsaCanvasEdge[]
+  canvasKey?: string
+  layoutSyncKey?: number
   workflowKind?: ElsaWorkflowKind
   readOnly?: boolean
   defaultViewport?: Viewport
@@ -63,6 +65,7 @@ export interface WorkflowFlowCanvasProps {
   descriptorMap?: Map<string, ActivityDescriptor>
   emptyTitle?: string
   emptyDescription?: string
+  canvasOverlay?: React.ReactNode
   onNodesChange?: OnNodesChange<ElsaCanvasNode>
   onEdgesChange?: OnEdgesChange<ElsaCanvasEdge>
   onNodeDragStop?: () => void
@@ -103,9 +106,11 @@ export function WorkflowFlowCanvas(props: WorkflowFlowCanvasProps) {
   const { readOnly, workflowKind, layoutDirection, hasFocusNode, shouldFitView, emptyCopy } =
     resolveCanvasFlags(props)
   const containerRef = React.useRef<HTMLDivElement>(null)
+  const viewportMemoryRef = React.useRef<Map<string, Viewport>>(new Map())
   const [showMiniMap, setShowMiniMap] = React.useState(Boolean(props.showMiniMapDefault))
   const [layoutTick, setLayoutTick] = React.useState(0)
   const bumpLayoutTick = () => setLayoutTick((tick) => tick + 1)
+  const resolvedCanvasKey = props.canvasKey ?? "__default__"
 
   useFlowWheelGestures({ containerRef, minZoom: MIN_ZOOM, maxZoom: MAX_ZOOM })
 
@@ -150,22 +155,24 @@ export function WorkflowFlowCanvas(props: WorkflowFlowCanvasProps) {
         onEdgesDelete={() => props.onNodeDragStop?.()}
         onConnect={props.onConnect}
         onNodeClick={(_, node) => props.onSelectNode?.(node.id)}
-        onEdgeClick={(_, edge) => {
-          if (props.onSelectEdge && !edge.data?.isSequenceLink) props.onSelectEdge(edge.id)
-        }}
-        onPaneClick={() => {
-          props.onSelectNode?.(null)
-          props.onSelectEdge?.(null)
-        }}
+        onEdgeClick={(_, edge) => { if (props.onSelectEdge && !edge.data?.isSequenceLink) props.onSelectEdge(edge.id) }}
+        onPaneClick={() => { props.onSelectNode?.(null); props.onSelectEdge?.(null) }}
         onDragOver={handleDragOver}
         onDrop={handleDrop}
-        onMoveEnd={(_, vp) => props.onViewportChange?.(vp)}
+        onMoveEnd={(_, vp) => { viewportMemoryRef.current.set(resolvedCanvasKey, vp); props.onViewportChange?.(vp) }}
         proOptions={{ hideAttribution: true }}
       >
         <Background variant={BackgroundVariant.Dots} gap={20} size={1.2} />
         <Controls showInteractive={!readOnly} fitViewOptions={FIT_VIEW_OPTIONS} className="!rounded-xl !shadow-xs" />
         {showMiniMap && <MiniMap pannable zoomable className="!rounded-xl !border !border-border !shadow-sm" />}
-        <LayoutInternalsSync syncKey={`${layoutDirection}:${layoutTick}`} nodeIdsKey={nodeIdsKey} skipInitialFit={hasFocusNode} fitView={fitView} />
+        <LayoutInternalsSync
+          canvasKey={resolvedCanvasKey}
+          syncKey={`${layoutDirection}:${layoutTick}:${props.layoutSyncKey ?? 0}`}
+          nodeIdsKey={nodeIdsKey}
+          skipInitialFit={hasFocusNode}
+          viewportMemoryRef={viewportMemoryRef}
+          onViewportChange={props.onViewportChange}
+        />
         <CanvasFloatingToolbar
           readOnly={readOnly}
           hasNodes={props.nodes.length > 0}
@@ -180,6 +187,7 @@ export function WorkflowFlowCanvas(props: WorkflowFlowCanvasProps) {
           onUndo={props.onUndo}
           onRedo={props.onRedo}
         />
+        {props.canvasOverlay}
       </ReactFlow>
       {props.nodes.length === 0 && (
         <CanvasEmptyOverlay

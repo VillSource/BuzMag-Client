@@ -61,6 +61,11 @@ function parseConnectionEndpoints(conn: ElsaConnectionJson) {
   }
 }
 
+function isExecCompleted(exec?: ActivityExecutionOverlay): boolean {
+  if (!exec) return false
+  return (exec.completedCount ?? 0) > 0 || exec.status === "Completed"
+}
+
 function buildCanvasEdge(options: {
   sourceId: string
   targetId: string
@@ -81,10 +86,10 @@ function buildCanvasEdge(options: {
     readOnly,
     executionMap,
   } = options
-  const srcExec = executionMap?.get(sourceId)
+  const srcCompleted = isExecCompleted(executionMap?.get(sourceId))
   const dstExec = executionMap?.get(targetId)
-  const isExecutedPath = Boolean(srcExec && dstExec)
-  const isActiveRunningPath = Boolean(srcExec && dstExec?.status === "Running")
+  const isExecutedPath = srcCompleted && Boolean(dstExec && dstExec.status !== "Canceled")
+  const isActiveRunningPath = srcCompleted && dstExec?.status === "Running"
 
   return {
     id: `e:${sourceId}:${sourcePort}->${targetId}:${targetPort}`,

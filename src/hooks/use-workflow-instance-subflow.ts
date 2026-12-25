@@ -1,10 +1,93 @@
 import * as React from "react"
+import type { ActivityExecutionRecordSummary } from "@/api/generated/types/ActivityExecutionRecordSummary"
 import type { LinkedWorkflowDefinitionModel } from "@/api/generated/types/LinkedWorkflowDefinitionModel"
+import type { WorkflowExecutionLogRecord } from "@/api/generated/types/WorkflowExecutionLogRecord"
+import type { WorkflowInstanceModel } from "@/api/generated/types/WorkflowInstanceModel"
+import {
+  applyInspectViewAndHover,
+  enrichGraphWithInspectMeta,
+} from "@/lib/workflows/elsa-execution-inference"
+import {
+  buildExecutionStory,
+  buildWorkflowExecutionSummary,
+} from "@/lib/workflows/elsa-execution-story"
 import {
   readContainerAtPath,
   type SubflowPathSegment,
 } from "@/lib/workflows/elsa-subworkflow"
-import type { DeserializedWorkflowGraph } from "@/lib/workflows/workflow-types"
+import {
+  applyFaultMarkersToGraph,
+  collectFaultedActivityIds,
+  collectFaultedParentsAtPath,
+} from "@/lib/workflows/elsa-subworkflow-locate"
+import type {
+  ActivityExecutionOverlay,
+  DeserializedWorkflowGraph,
+  InspectHoverTarget,
+  WorkflowInspectViewMode,
+} from "@/lib/workflows/workflow-types"
+
+export function useInstanceDerivedInspectState(options: {
+  laidOutGraph: DeserializedWorkflowGraph
+  definition: LinkedWorkflowDefinitionModel | null | undefined
+  instance: WorkflowInstanceModel | null
+  executionMap: Map<string, ActivityExecutionOverlay>
+  summaries: ActivityExecutionRecordSummary[]
+  journal: WorkflowExecutionLogRecord[]
+  subflowPath: SubflowPathSegment[]
+  selectedNodeId: string | null
+  selectedEdgeId: string | null
+  selectEdge: (id: string | null) => void
+  viewMode: WorkflowInspectViewMode
+  hoverTarget: InspectHoverTarget | null
+}) {
+  const {
+    laidOutGraph, definition, instance, executionMap, summaries, journal,
+    subflowPath, selectedNodeId, selectedEdgeId, selectEdge, viewMode, hoverTarget,
+  } = options
+
+  const faultedParents = React.useMemo(() => {
+    const faultedIds = collectFaultedActivityIds({
+      executionMap,
+      incidents: instance?.workflowState?.incidents,
+      journal,
+    })
+    return collectFaultedParentsAtPath({
+      root: definition?.root,
+      currentPath: subflowPath,
+      faultedIds,
+    })
+  }, [definition?.root, executionMap, instance?.workflowState?.incidents, journal, subflowPath])
+
+  const graph = React.useMemo(() => {
+    const highlighted = applyNodeSelectionHighlight(laidOutGraph, selectedNodeId, selectedEdgeId, selectEdge)
+    applyFaultMarkersToGraph(highlighted, faultedParents)
+    return enrichGraphWithInspectMeta({ graph: highlighted, instance, executionMap, summaries })
+  }, [executionMap, faultedParents, instance, laidOutGraph, selectEdge, selectedEdgeId, selectedNodeId, summaries])
+
+  const displayGraph = React.useMemo(
+    () => applyInspectViewAndHover({ graph, viewMode, hoverTarget }),
+    [graph, hoverTarget, viewMode]
+  )
+  const story = React.useMemo(
+    () => buildExecutionStory({ graph, summaries, instance }),
+    [graph, instance, summaries]
+  )
+  const summary = React.useMemo(
+    () => buildWorkflowExecutionSummary(graph, instance),
+    [graph, instance]
+  )
+  const selectedGraphNode = React.useMemo(
+    () => graph.nodes.find((n) => n.id === selectedNodeId) ?? null,
+    [graph.nodes, selectedNodeId]
+  )
+  const selectedGraphEdge = React.useMemo(
+    () => graph.edges.find((e) => e.id === selectedEdgeId) ?? null,
+    [graph.edges, selectedEdgeId]
+  )
+
+  return { graph, displayGraph, story, summary, selectedGraphNode, selectedGraphEdge }
+}
 
 export function applyNodeSelectionHighlight(
   base: DeserializedWorkflowGraph,

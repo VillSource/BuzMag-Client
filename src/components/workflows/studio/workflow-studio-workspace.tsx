@@ -17,6 +17,7 @@ import { StudioToolboxPanel } from "@/components/workflows/studio/studio-toolbox
 import { StudioTopBar } from "@/components/workflows/studio/studio-top-bar"
 import { WorkflowRunTestModal } from "@/components/workflows/studio/workflow-run-test-modal"
 import { useWorkflowStudio } from "@/hooks/use-workflow-studio"
+import { buildSubflowCanvasKey } from "@/lib/workflows/elsa-subworkflow"
 import type { StudioInspectorTab } from "@/lib/workflows/workflow-types"
 
 type StudioState = ReturnType<typeof useWorkflowStudio>
@@ -47,6 +48,7 @@ function resolveSelectedLabel(studio: StudioState): string | undefined {
 
 function StudioCanvasSplitArea(props: {
   studio: StudioState
+  definitionId: string
   canEdit: boolean
   showToolbox: boolean
   showInspector: boolean
@@ -56,7 +58,8 @@ function StudioCanvasSplitArea(props: {
   onOpenMobileInspector: () => void
   onOpenTestRun: () => void
 }) {
-  const { studio, canEdit } = props
+  const { studio, definitionId, canEdit } = props
+  const canvasKey = buildSubflowCanvasKey(definitionId, studio.subflowPath)
   const handleDragStop = () =>
     studio.activeKind === "sequence"
       ? studio.seq.handleSequenceDragStop()
@@ -81,9 +84,10 @@ function StudioCanvasSplitArea(props: {
       <WorkflowFlowCanvas
         nodes={studio.nodes}
         edges={studio.edges}
+        canvasKey={canvasKey}
+        layoutSyncKey={studio.elkLayoutTick}
         workflowKind={studio.activeKind}
         readOnly={!canEdit}
-        defaultViewport={studio.viewport}
         layoutDirection={studio.layoutDirection}
         canUndo={studio.history.canUndo}
         canRedo={studio.history.canRedo}
@@ -159,7 +163,7 @@ export function WorkflowStudioWorkspace({ definitionId }: { definitionId: string
       <WorkflowErrorState
         title="Workflow definition not found"
         description={`Could not load workflow "${definitionId}" from the Elsa server.`}
-        onRetry={() => studio.catalog.refetchCatalog()}
+        onRetry={studio.retryLoad}
       />
     )
   }
@@ -208,6 +212,7 @@ export function WorkflowStudioWorkspace({ definitionId }: { definitionId: string
         {!canEdit && <ReadOnlyCanvasNotice isReadonly={draftModel.isReadonly} />}
         <StudioCanvasSplitArea
           studio={studio}
+          definitionId={defId}
           canEdit={canEdit}
           showToolbox={showToolbox}
           showInspector={showInspector}
@@ -234,11 +239,7 @@ export function WorkflowStudioWorkspace({ definitionId }: { definitionId: string
           workflowName={draftModel.name}
           isPending={studio.mutations.isRunningWorkflow}
           onRun={(payload) => studio.mutations.runWorkflow(payload)}
-          onOpenRunning={(newId) =>
-            void navigate({
-              to: newId ? `/workflows/running/${newId}` : "/workflows/running",
-            })
-          }
+          onOpenRunning={(newId) => void navigate({ to: newId ? `/workflows/running/${newId}` : "/workflows/running" })}
         />
       </div>
     </ReactFlowProvider>

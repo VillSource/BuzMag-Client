@@ -26,6 +26,14 @@ export interface SubflowPathSegment {
   preferredContainerType?: "Elsa.Flowchart" | "Elsa.Sequence"
 }
 
+export function buildSubflowCanvasKey(
+  rootKey: string,
+  path: SubflowPathSegment[]
+): string {
+  if (path.length === 0) return `${rootKey}::__root__`
+  return `${rootKey}::${path.map((s) => `${s.nodeId}:${s.slotKey}`).join("/")}`
+}
+
 export function toPreferredContainerType(
   kind?: "flowchart" | "sequence"
 ): "Elsa.Flowchart" | "Elsa.Sequence" | undefined {

@@ -1,5 +1,10 @@
 import * as React from "react"
-import { useReactFlow, useUpdateNodeInternals } from "@xyflow/react"
+import {
+  useNodesInitialized,
+  useReactFlow,
+  useUpdateNodeInternals,
+  type Viewport,
+} from "@xyflow/react"
 import type { ActivityDescriptor } from "@/api/generated/types/ActivityDescriptor"
 import type {
   ElsaCanvasEdge,
@@ -117,36 +122,119 @@ export function useCanvasInteractions(options: {
   return { handleDragOver, handleDrop, fitView }
 }
 
-export function LayoutInternalsSync({
-  syncKey,
-  nodeIdsKey,
-  skipInitialFit,
-  fitView,
-}: {
+const DEFAULT_EMPTY_VIEWPORT: Viewport = { x: 0, y: 0, zoom: 1 }
+
+function areNodesMeasured(
+  reactFlow: ReturnType<typeof useReactFlow<ElsaCanvasNode, ElsaCanvasEdge>>,
+  ids: string[]
+): boolean {
+  return (
+    ids.length > 0 &&
+    ids.every((id) => {
+      const node = reactFlow.getNode(id)
+      return Boolean(node?.measured?.width && node?.measured?.height)
+    })
+  )
+}
+
+function runCanvasFitView(options: {
+  reactFlow: ReturnType<typeof useReactFlow<ElsaCanvasNode, ElsaCanvasEdge>>
+  canvasKey: string
+  duration: number
+  viewportMemoryRef: React.MutableRefObject<Map<string, Viewport>>
+  onViewportChange?: (viewport: Viewport) => void
+}) {
+  const { reactFlow, canvasKey, duration, viewportMemoryRef, onViewportChange } = options
+  void reactFlow.fitView({ ...FIT_VIEW_OPTIONS, duration }).then(() => {
+    const vp = reactFlow.getViewport()
+    viewportMemoryRef.current.set(canvasKey, vp)
+    onViewportChange?.(vp)
+  })
+}
+
+export function LayoutInternalsSync(props: {
+  canvasKey: string
   syncKey: string
   nodeIdsKey: string
   skipInitialFit?: boolean
-  fitView: () => void
+  viewportMemoryRef: React.MutableRefObject<Map<string, Viewport>>
+  onViewportChange?: (viewport: Viewport) => void
 }) {
+  const {
+    canvasKey,
+    syncKey,
+    nodeIdsKey,
+    skipInitialFit,
+    viewportMemoryRef,
+    onViewportChange,
+  } = props
+  const reactFlow = useReactFlow<ElsaCanvasNode, ElsaCanvasEdge>()
+  const nodesInitialized = useNodesInitialized()
   const updateNodeInternals = useUpdateNodeInternals()
+  const prevCanvasKeyRef = React.useRef<string | null>(null)
+  const pendingFitKeyRef = React.useRef<string | null>(null)
   const prevSyncKeyRef = React.useRef(syncKey)
-  const hadNodesRef = React.useRef(Boolean(nodeIdsKey))
 
   React.useEffect(() => {
-    const hasNodes = Boolean(nodeIdsKey)
-    const syncChanged = prevSyncKeyRef.current !== syncKey
-    const nodesHydrated = !hadNodesRef.current && hasNodes
+    if (prevCanvasKeyRef.current === canvasKey) return
+    if (prevCanvasKeyRef.current !== null) {
+      viewportMemoryRef.current.set(prevCanvasKeyRef.current, reactFlow.getViewport())
+    }
+    prevCanvasKeyRef.current = canvasKey
     prevSyncKeyRef.current = syncKey
-    hadNodesRef.current = hasNodes
-    if (!syncChanged && !nodesHydrated) return
-    const ids = nodeIdsKey ? nodeIdsKey.split("\0") : []
+    const remembered = viewportMemoryRef.current.get(canvasKey)
+    if (remembered) {
+      pendingFitKeyRef.current = null
+      void reactFlow.setViewport(remembered, { duration: 0 })
+      onViewportChange?.(remembered)
+      const ids = nodeIdsKey ? nodeIdsKey.split("\0") : []
+      const rafId = window.requestAnimationFrame(() => {
+        if (ids.length > 0) updateNodeInternals(ids)
+      })
+      return () => window.cancelAnimationFrame(rafId)
+    }
+    if (skipInitialFit) {
+      pendingFitKeyRef.current = null
+      return
+    }
+    if (!nodeIdsKey) {
+      pendingFitKeyRef.current = null
+      void reactFlow.setViewport(DEFAULT_EMPTY_VIEWPORT, { duration: 0 })
+      onViewportChange?.(DEFAULT_EMPTY_VIEWPORT)
+      return
+    }
+    pendingFitKeyRef.current = canvasKey
+  }, [canvasKey, nodeIdsKey, onViewportChange, reactFlow, skipInitialFit, syncKey, updateNodeInternals, viewportMemoryRef])
+
+  React.useEffect(() => {
+    if (pendingFitKeyRef.current !== canvasKey || !nodeIdsKey || !nodesInitialized) return
+    const ids = nodeIdsKey.split("\0")
     const rafId = window.requestAnimationFrame(() => {
-      if (ids.length > 0) updateNodeInternals(ids)
-      if (nodesHydrated && skipInitialFit) return
-      window.setTimeout(fitView, 60)
+      if (!areNodesMeasured(reactFlow, ids)) return
+      pendingFitKeyRef.current = null
+      updateNodeInternals(ids)
+      runCanvasFitView({ reactFlow, canvasKey, duration: 0, viewportMemoryRef, onViewportChange })
     })
     return () => window.cancelAnimationFrame(rafId)
-  }, [fitView, nodeIdsKey, skipInitialFit, syncKey, updateNodeInternals])
+  }, [canvasKey, nodeIdsKey, nodesInitialized, onViewportChange, reactFlow, updateNodeInternals, viewportMemoryRef])
+
+  React.useEffect(() => {
+    if (prevSyncKeyRef.current === syncKey) return
+    prevSyncKeyRef.current = syncKey
+    if (!nodeIdsKey) return
+    const ids = nodeIdsKey.split("\0")
+    let timerId: number | null = null
+    const rafId = window.requestAnimationFrame(() => {
+      updateNodeInternals(ids)
+      timerId = window.setTimeout(() => {
+        runCanvasFitView({ reactFlow, canvasKey, duration: 220, viewportMemoryRef, onViewportChange })
+      }, 60)
+    })
+    return () => {
+      window.cancelAnimationFrame(rafId)
+      if (timerId !== null) window.clearTimeout(timerId)
+    }
+  }, [canvasKey, nodeIdsKey, onViewportChange, reactFlow, syncKey, updateNodeInternals, viewportMemoryRef])
 
   return null
 }

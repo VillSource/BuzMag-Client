@@ -152,6 +152,9 @@ export function parseWorkflowDefinitionModel(
   if (isRecord(raw.model)) {
     return raw.model as unknown as LinkedWorkflowDefinitionModel
   }
+  if (isRecord(raw.workflowDefinition)) {
+    return raw.workflowDefinition as unknown as LinkedWorkflowDefinitionModel
+  }
   if ("definitionId" in raw || "root" in raw || "id" in raw) {
     return raw as unknown as LinkedWorkflowDefinitionModel
   }

@@ -35,7 +35,8 @@ function lookupSlotExec(
 const EXECUTED_SLOT_STATUSES = new Set(["Completed", "Faulted"])
 
 function isSlotExecuted(exec: ActivityExecutionOverlay | undefined): boolean {
-  return Boolean(exec && EXECUTED_SLOT_STATUSES.has(exec.status))
+  if (!exec) return false
+  return (exec.completedCount ?? 0) > 0 || EXECUTED_SLOT_STATUSES.has(exec.status)
 }
 
 export function resolveTransitionExecFlags(

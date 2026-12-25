@@ -46,6 +46,7 @@ function hydrateSubflowLevel(options: HydrateParams) {
     setNodes: graphState.setNodes,
     setEdges: graphState.setEdges,
     attachEdgeCallbacks: graphState.attachEdgeCallbacks,
+    onLayoutComplete: graphState.bumpElkLayoutTick,
   })
 }
 

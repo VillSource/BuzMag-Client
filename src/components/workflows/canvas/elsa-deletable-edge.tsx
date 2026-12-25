@@ -1,127 +1,145 @@
 import * as React from "react"
 import { BaseEdge, EdgeLabelRenderer, type EdgeProps } from "@xyflow/react"
 import { cn } from "cn"
-import { AlertTriangleIcon, HelpCircleIcon, XIcon, ZapIcon } from "lucide-react"
+import {
+  AlertTriangleIcon,
+  ClockIcon,
+  HelpCircleIcon,
+  XIcon,
+  ZapIcon,
+} from "lucide-react"
 import { buildWorkflowEdgePath } from "@/lib/workflows/elsa-edge-routing"
+import {
+  resolveEdgeBadgeTone,
+  resolveEdgeStrokeStyle,
+} from "@/lib/workflows/elsa-inspect-styles"
 import type { ElsaCanvasEdge } from "@/lib/workflows/workflow-types"
 
-function resolveEdgeStroke(
-  isRunning: boolean,
-  isExecuted: boolean,
-  selected?: boolean,
-  hasFault?: boolean
-): string | undefined {
-  if (hasFault) return "var(--destructive)"
-  if (isRunning) return "#0ea5e9"
-  if (isExecuted) return "#10b981"
-  return selected ? "var(--primary)" : undefined
+function resolveEdgeIconKind(
+  data: ElsaCanvasEdge["data"]
+): "fault" | "waiting" | "trigger" | "condition" | null {
+  if (!data) return null
+  const inspectStatus = data.inspectMeta?.status
+  if (data.hasFaultedSubflow || inspectStatus === "faulted") return "fault"
+  if (inspectStatus === "waiting") return "waiting"
+  if (!data.isStateTransition) return null
+  if (data.hasTrigger) return "trigger"
+  return data.hasCondition ? "condition" : null
 }
 
-function resolveBadgeClass(
-  selected: boolean | undefined,
-  isExecuted: boolean,
-  isStateTransition: boolean,
-  hasFault?: boolean
-): string {
-  const base = isStateTransition ? "cursor-pointer " : ""
-  if (hasFault) {
-    return `${base}border-destructive/60 bg-destructive/10 text-destructive`
-  }
-  if (selected) {
-    return `${base}border-primary bg-primary/10 text-primary ring-1 ring-primary/30`
-  }
-  if (isExecuted) {
-    return `${base}border-emerald-500/40 text-emerald-700 dark:text-emerald-300`
-  }
-  return `${base}border-border text-muted-foreground hover:border-primary/40 hover:text-foreground`
+function EdgeLeadingIcon({ data }: { data: ElsaCanvasEdge["data"] }) {
+  const kind = resolveEdgeIconKind(data)
+  if (kind === "fault") return <AlertTriangleIcon className="size-2.5 shrink-0 text-destructive" />
+  if (kind === "waiting") return <ClockIcon className="size-2.5 shrink-0 text-sky-600 dark:text-sky-400" />
+  if (kind === "trigger") return <ZapIcon className="size-2.5 shrink-0 text-emerald-500" />
+  if (kind === "condition") return <HelpCircleIcon className="size-2.5 shrink-0 text-amber-500" />
+  return null
+}
+
+function EdgeBadgeContent({
+  data,
+  label,
+}: {
+  data: ElsaCanvasEdge["data"]
+  label: string
+}) {
+  const stepOrder = data?.inspectMeta?.stepOrder
+  const firedCount = data?.inspectMeta?.firedCount ?? 0
+  return (
+    <>
+      {stepOrder !== undefined && (
+        <span className="rounded bg-emerald-500/20 px-1 font-mono text-[9px] font-bold">
+          #{stepOrder}
+        </span>
+      )}
+      <EdgeLeadingIcon data={data} />
+      <span className="truncate">{label}</span>
+      {firedCount > 1 && (
+        <span className="rounded bg-foreground/10 px-1 font-mono text-[9px] font-bold">
+          ×{firedCount}
+        </span>
+      )}
+    </>
+  )
+}
+
+function resolvePillClass(data: ElsaCanvasEdge["data"], selected: boolean): string {
+  const interactive = Boolean(data?.isStateTransition || data?.onSelectEdge)
+  const tone = resolveEdgeBadgeTone({
+    inspect: data?.inspectMeta,
+    selected,
+    isExecuted: Boolean(data?.isExecutedPath),
+    hasFault: Boolean(data?.hasFaultedSubflow),
+  })
+  return cn(
+    "inline-flex max-w-[184px] items-center gap-1 rounded-md border bg-card/95 px-1.5 py-0.5 text-[10px] font-semibold shadow-2xs backdrop-blur-xs transition-all",
+    interactive && "cursor-pointer",
+    tone
+  )
 }
 
 function EdgeBadgePill({
-  label,
+  id,
+  data,
   selected,
-  isExecuted,
-  isStateTransition,
-  hasTrigger,
-  hasCondition,
-  hasFault,
-  onClick,
 }: {
-  label?: string
-  selected?: boolean
-  isExecuted: boolean
-  isStateTransition: boolean
-  hasTrigger: boolean
-  hasCondition: boolean
-  hasFault?: boolean
-  onClick?: (e: React.MouseEvent) => void
+  id: string
+  data: ElsaCanvasEdge["data"]
+  selected: boolean
 }) {
-  const className = cn(
-    "inline-flex max-w-[148px] items-center gap-1 truncate rounded-md border bg-card/95 px-1.5 py-0.5 text-[10px] font-semibold shadow-2xs backdrop-blur-xs transition-colors",
-    resolveBadgeClass(selected, isExecuted, isStateTransition || Boolean(onClick), hasFault)
-  )
-  const content = (
-    <>
-      {hasFault && <AlertTriangleIcon className="size-2.5 shrink-0 text-destructive" />}
-      {isStateTransition && hasTrigger && !hasFault && (
-        <ZapIcon className="size-2.5 shrink-0 text-emerald-500" />
-      )}
-      {isStateTransition && hasCondition && !hasFault && (
-        <HelpCircleIcon className="size-2.5 shrink-0 text-amber-500" />
-      )}
-      <span className="truncate">{label}</span>
-    </>
-  )
-  if (onClick) {
+  const label = data?.inspectMeta?.displayLabel ?? data?.portLabel ?? ""
+  const onSelectEdge = data?.onSelectEdge
+  const className = resolvePillClass(data, selected)
+
+  if (!onSelectEdge) {
     return (
-      <button type="button" title={label} onClick={onClick} className={className}>
-        {content}
-      </button>
+      <span title={label} className={className}>
+        <EdgeBadgeContent data={data} label={label} />
+      </span>
     )
   }
   return (
-    <span title={label} className={className}>
-      {content}
-    </span>
+    <button
+      type="button"
+      title={label}
+      onClick={(e) => {
+        e.stopPropagation()
+        onSelectEdge(id)
+      }}
+      className={className}
+    >
+      <EdgeBadgeContent data={data} label={label} />
+    </button>
   )
 }
 
-function resolveBadgeProps(
-  id: string,
-  data: ElsaCanvasEdge["data"],
-  visual: ReturnType<typeof resolveEdgeVisualFlags>
-) {
-  const onSelectEdge = data?.onSelectEdge
+function resolveOverlayVisibility(data: ElsaCanvasEdge["data"], selected: boolean) {
+  if (!data) return { showLabel: false, showDelete: false, elevated: selected }
+  const hasLabel = Boolean(data.inspectMeta?.displayLabel || data.portLabel)
+  const canDelete = !data.readOnly && !data.isSequenceLink && Boolean(data.onDeleteEdge)
   return {
-    label: data?.portLabel,
-    selected: visual.selected,
-    isExecuted: visual.isExecuted,
-    isStateTransition: Boolean(data?.isStateTransition),
-    hasTrigger: Boolean(data?.hasTrigger),
-    hasCondition: Boolean(data?.hasCondition),
-    hasFault: Boolean(data?.hasFaultedSubflow),
-    onClick: onSelectEdge
-      ? (e: React.MouseEvent) => {
-          e.stopPropagation()
-          onSelectEdge(id)
-        }
-      : undefined,
+    showLabel: Boolean(data.showPortLabel && hasLabel),
+    showDelete: selected && canDelete,
+    elevated: selected || Boolean(data.inspectMeta?.isHovered),
   }
 }
 
-function EdgeFloatingOverlay({
+function EdgeOverlayContainer({
   id,
   labelX,
   labelY,
   data,
-  visual,
+  selected,
 }: {
   id: string
   labelX: number
   labelY: number
   data: ElsaCanvasEdge["data"]
-  visual: ReturnType<typeof resolveEdgeVisualFlags>
+  selected: boolean
 }) {
-  if (!visual.showLabel && !visual.showDelete) return null
+  const { showLabel, showDelete, elevated } = resolveOverlayVisibility(data, selected)
+  if (!showLabel && !showDelete) return null
+
   return (
     <EdgeLabelRenderer>
       <div
@@ -130,13 +148,10 @@ function EdgeFloatingOverlay({
           transform: `translate(-50%, -50%) translate(${labelX}px,${labelY}px)`,
           pointerEvents: "all",
         }}
-        className={cn(
-          "nodrag nopan flex items-center gap-1",
-          visual.selected ? "z-30" : "hover:z-20"
-        )}
+        className={cn("nodrag nopan flex items-center gap-1", elevated ? "z-30" : "hover:z-20")}
       >
-        {visual.showLabel && <EdgeBadgePill {...resolveBadgeProps(id, data, visual)} />}
-        {visual.showDelete && (
+        {showLabel && <EdgeBadgePill id={id} data={data} selected={selected} />}
+        {showDelete && (
           <button
             type="button"
             aria-label="Delete connection"
@@ -154,45 +169,6 @@ function EdgeFloatingOverlay({
   )
 }
 
-function resolveStrokeWidth(isRunning: boolean, isExecuted: boolean, selected: boolean): number {
-  if (isRunning) return 2.5
-  return selected || isExecuted ? 2.2 : 1.75
-}
-
-function isDimmedRunStateEdge(
-  edgeData: NonNullable<ElsaCanvasEdge["data"]>,
-  isSelected: boolean
-): boolean {
-  if (!edgeData.readOnly || !edgeData.isStateTransition) return false
-  return !(
-    edgeData.isExecutedPath ||
-    edgeData.isActiveRunningPath ||
-    edgeData.hasFaultedSubflow ||
-    isSelected
-  )
-}
-
-function resolveEdgeVisualFlags(
-  data: ElsaCanvasEdge["data"],
-  selected?: boolean
-) {
-  const edgeData = data ?? {}
-  const isSelected = Boolean(selected)
-  const isExecuted = Boolean(edgeData.isExecutedPath)
-  const isRunning = Boolean(edgeData.isActiveRunningPath)
-  const hasFault = Boolean(edgeData.hasFaultedSubflow)
-  const canDelete = !edgeData.readOnly && !edgeData.isSequenceLink && Boolean(edgeData.onDeleteEdge)
-  return {
-    selected: isSelected,
-    isExecuted,
-    isDimmedRunEdge: isDimmedRunStateEdge(edgeData, isSelected),
-    showLabel: Boolean(edgeData.showPortLabel && edgeData.portLabel),
-    showDelete: isSelected && canDelete,
-    strokeWidth: resolveStrokeWidth(isRunning, isExecuted || hasFault, isSelected),
-    stroke: resolveEdgeStroke(isRunning, isExecuted, isSelected, hasFault),
-  }
-}
-
 export const ElsaDeletableEdge = React.memo(function ElsaDeletableEdge({
   id,
   sourceX,
@@ -205,19 +181,14 @@ export const ElsaDeletableEdge = React.memo(function ElsaDeletableEdge({
   markerEnd,
   data,
 }: EdgeProps<ElsaCanvasEdge>) {
+  const isSelected = Boolean(selected)
   const { path: edgePath, labelX, labelY } = buildWorkflowEdgePath({
-    sourceX,
-    sourceY,
-    sourcePosition,
-    targetX,
-    targetY,
-    targetPosition,
+    sourceX, sourceY, sourcePosition, targetX, targetY, targetPosition,
     portIndex: data?.portIndex,
     portCount: data?.portCount,
     isStateTransition: Boolean(data?.isStateTransition),
     elkRoute: data?.elkRoute,
   })
-  const visual = resolveEdgeVisualFlags(data, selected)
 
   return (
     <>
@@ -225,19 +196,14 @@ export const ElsaDeletableEdge = React.memo(function ElsaDeletableEdge({
         id={id}
         path={edgePath}
         markerEnd={markerEnd}
-        style={{
-          strokeWidth: visual.strokeWidth,
-          stroke: visual.stroke,
-          strokeDasharray: visual.isDimmedRunEdge ? "5 4" : undefined,
-          opacity: visual.isDimmedRunEdge ? 0.45 : undefined,
-        }}
+        style={resolveEdgeStrokeStyle(data, isSelected)}
       />
-      <EdgeFloatingOverlay
+      <EdgeOverlayContainer
         id={id}
         labelX={labelX}
         labelY={labelY}
         data={data}
-        visual={visual}
+        selected={isSelected}
       />
     </>
   )

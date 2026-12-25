@@ -77,7 +77,7 @@ async function executeOrDispatchWorkflow(payload: WorkflowRunRequestPayload) {
 }
 
 function useDefinitionLifecycleMutations(
-  invalidate: (definitionId?: string) => void
+  invalidate: (definitionId?: string, options?: { includeDetail?: boolean }) => void
 ) {
   const save = useElsaWorkflowsApiEndpointsWorkflowDefinitionsPostPost({
     mutation: {
@@ -85,7 +85,7 @@ function useDefinitionLifecycleMutations(
         const targetId =
           (saved as { definitionId?: string } | null | undefined)?.definitionId ??
           vars.body.model?.definitionId
-        invalidate(targetId)
+        invalidate(targetId, { includeDetail: false })
         if (vars.body.publish) {
           toast.add({ type: "success", title: "Workflow saved & published" })
         }
@@ -206,13 +206,15 @@ export function useWorkflowDefinitionMutations() {
   const queryClient = useQueryClient()
 
   const invalidate = React.useCallback(
-    (definitionId?: string) => {
+    (definitionId?: string, options?: { includeDetail?: boolean }) => {
       void queryClient.invalidateQueries({
         queryKey: [{ url: "/api/v1/elsa/workflow-definitions" }],
       })
-      void queryClient.invalidateQueries({
-        queryKey: ["elsa-workflow-definition-detail"],
-      })
+      if (options?.includeDetail !== false) {
+        void queryClient.invalidateQueries({
+          queryKey: ["elsa-workflow-definition-detail"],
+        })
+      }
       if (definitionId) {
         void queryClient.invalidateQueries({
           queryKey: ["elsa-workflow-definition-versions", definitionId],
