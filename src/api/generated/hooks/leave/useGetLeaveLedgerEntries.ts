@@ -14,7 +14,7 @@ import { queryOptions, useQuery } from '@tanstack/react-query'
 type GetLeaveLedgerEntriesOptions = {
   body?: never;
   path: ({
-  leaveBalanceId: string;
+  refId: string;
 });
   query: ({
   pageNumber: number | string;
@@ -23,7 +23,7 @@ type GetLeaveLedgerEntriesOptions = {
   headers?: never;
 }
 
-export const getLeaveLedgerEntriesQueryKey = ({ path, query }: Omit<GetLeaveLedgerEntriesOptions, 'headers'>) => [{ url: '/api/v1/leave/balances/:leaveBalanceId/ledger', params: path }, ...(query ? [query] : [])] as const
+export const getLeaveLedgerEntriesQueryKey = ({ path, query }: Omit<GetLeaveLedgerEntriesOptions, 'headers'>) => [{ url: '/api/v1/leave/balances/:refId/ledger', params: path }, ...(query ? [query] : [])] as const
 
 type GetLeaveLedgerEntriesQueryKey = ReturnType<typeof getLeaveLedgerEntriesQueryKey>
 
@@ -38,7 +38,7 @@ export function getLeaveLedgerEntriesQueryOptions({ path, query }: GetLeaveLedge
 }
 
 /**
- * `GET /api/v1/leave/balances/{leaveBalanceId}/ledger`
+ * `GET /api/v1/leave/balances/{refId}/ledger`
  * @summary Get ledger entries for a leave balance
  */
 export function useGetLeaveLedgerEntries<TData = PagedResponseOfLeaveLedgerEntryDto, TQueryData = PagedResponseOfLeaveLedgerEntryDto, TQueryKey extends QueryKey = GetLeaveLedgerEntriesQueryKey>({ path, query }: { path: GetLeaveLedgerEntriesOptions['path'] | (() => GetLeaveLedgerEntriesOptions['path']); query: GetLeaveLedgerEntriesOptions['query'] | (() => GetLeaveLedgerEntriesOptions['query']) }, options: {

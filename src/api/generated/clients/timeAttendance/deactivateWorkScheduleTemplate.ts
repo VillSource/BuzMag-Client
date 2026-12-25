@@ -15,18 +15,18 @@ type DeactivateWorkScheduleTemplateResponses = {
 }
 
 /**
- * `POST /api/v1/time-attendance/schedule-templates/{id}/deactivate`
+ * `POST /api/v1/time-attendance/schedule-templates/{refId}/deactivate`
  * @summary Deactivate a work schedule template
  */
 export function deactivateWorkScheduleTemplate<ThrowOnError extends boolean = true>(options: Options<({
   body?: never;
   path: ({
-  id: string;
+  refId: string;
 });
   query?: never;
   headers?: never;
 }), ThrowOnError>): Unwrappable<RequestResult<DeactivateWorkScheduleTemplateResponses, ThrowOnError>> {
   const { client: apiClient = client, ...config } = options
 
-  return withUnwrap<RequestResult<DeactivateWorkScheduleTemplateResponses, ThrowOnError>>(apiClient<DeactivateWorkScheduleTemplateResponses, ThrowOnError>({ method: 'POST', url: '/api/v1/time-attendance/schedule-templates/{id}/deactivate', security: [securitySchemes.Bearer], ...config, validator: { response: deactivateWorkScheduleTemplateResponseSchema, error: { 401: deactivateWorkScheduleTemplateStatus401Schema, 403: deactivateWorkScheduleTemplateStatus403Schema }, ...config.validator }, throwOnError: resolveThrowOnError(config.throwOnError, true) }))
+  return withUnwrap<RequestResult<DeactivateWorkScheduleTemplateResponses, ThrowOnError>>(apiClient<DeactivateWorkScheduleTemplateResponses, ThrowOnError>({ method: 'POST', url: '/api/v1/time-attendance/schedule-templates/{refId}/deactivate', security: [securitySchemes.Bearer], ...config, validator: { response: deactivateWorkScheduleTemplateResponseSchema, error: { 401: deactivateWorkScheduleTemplateStatus401Schema, 403: deactivateWorkScheduleTemplateStatus403Schema }, ...config.validator }, throwOnError: resolveThrowOnError(config.throwOnError, true) }))
 }

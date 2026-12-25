@@ -15,18 +15,18 @@ type DeleteShiftDefinitionResponses = {
 }
 
 /**
- * `DELETE /api/v1/time-attendance/shifts/{id}`
+ * `DELETE /api/v1/time-attendance/shifts/{refId}`
  * @summary Soft-delete a shift definition
  */
 export function deleteShiftDefinition<ThrowOnError extends boolean = true>(options: Options<({
   body?: never;
   path: ({
-  id: string;
+  refId: string;
 });
   query?: never;
   headers?: never;
 }), ThrowOnError>): Unwrappable<RequestResult<DeleteShiftDefinitionResponses, ThrowOnError>> {
   const { client: apiClient = client, ...config } = options
 
-  return withUnwrap<RequestResult<DeleteShiftDefinitionResponses, ThrowOnError>>(apiClient<DeleteShiftDefinitionResponses, ThrowOnError>({ method: 'DELETE', url: '/api/v1/time-attendance/shifts/{id}', security: [securitySchemes.Bearer], ...config, validator: { response: deleteShiftDefinitionResponseSchema, error: { 401: deleteShiftDefinitionStatus401Schema, 403: deleteShiftDefinitionStatus403Schema }, ...config.validator }, throwOnError: resolveThrowOnError(config.throwOnError, true) }))
+  return withUnwrap<RequestResult<DeleteShiftDefinitionResponses, ThrowOnError>>(apiClient<DeleteShiftDefinitionResponses, ThrowOnError>({ method: 'DELETE', url: '/api/v1/time-attendance/shifts/{refId}', security: [securitySchemes.Bearer], ...config, validator: { response: deleteShiftDefinitionResponseSchema, error: { 401: deleteShiftDefinitionStatus401Schema, 403: deleteShiftDefinitionStatus403Schema }, ...config.validator }, throwOnError: resolveThrowOnError(config.throwOnError, true) }))
 }

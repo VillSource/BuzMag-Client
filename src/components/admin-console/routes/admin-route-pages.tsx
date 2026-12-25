@@ -5,6 +5,7 @@ import { UsersWorkspace } from "@/components/admin-console/identity/users-worksp
 import { CurrenciesWorkspace } from "@/components/admin-console/master-data/currencies/currencies-workspace"
 import { FinanceWorkspace } from "@/components/admin-console/master-data/finance/finance-workspace"
 import { GeographyWorkspace } from "@/components/admin-console/master-data/geography/geography-workspace"
+import { HolidayCalendarsWorkspace } from "@/components/admin-console/master-data/holiday-calendars/holiday-calendars-workspace"
 import { SequencesWorkspace } from "@/components/admin-console/master-data/sequences/sequences-workspace"
 import { TimeZonesWorkspace } from "@/components/admin-console/master-data/time-zones/time-zones-workspace"
 import { UomWorkspace } from "@/components/admin-console/master-data/uom/uom-workspace"
@@ -47,4 +48,8 @@ export function AdminSequencesRoute() {
 
 export function AdminTimeZonesRoute() {
   return <TimeZonesWorkspace />
+}
+
+export function AdminHolidayCalendarsRoute() {
+  return <HolidayCalendarsWorkspace />
 }

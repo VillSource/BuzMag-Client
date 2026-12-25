@@ -7,7 +7,7 @@ import * as z from 'zod'
 
 export const cloneHolidayCalendarYearRequestSchema = z.object({
   sourceYear: z.union([z.int32(), z.string().regex(/^-?(?:0|[1-9]\d*)$/)]),
-  targetHolidayCalendarId: z.guid(),
+  targetHolidayCalendarRefId: z.string(),
   targetYear: z.union([z.int32(), z.string().regex(/^-?(?:0|[1-9]\d*)$/)]),
   overwriteExisting: z.boolean().optional().default(false),
 })

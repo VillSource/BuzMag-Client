@@ -6,17 +6,8 @@
 import type { LeaveEntitlementRuleDto } from './LeaveEntitlementRuleDto'
 
 export type LeavePolicyDto = {
-  /**
-   * @description
-   * Format: `uuid`
-   */
-  id: string;
-  referenceId: string;
-  /**
-   * @description
-   * Format: `uuid`
-   */
-  leaveTypeId: string;
+  refId: string;
+  leaveTypeRefId: string;
   code: string;
   name: string;
   accrualType: string;

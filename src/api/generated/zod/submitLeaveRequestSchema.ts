@@ -8,7 +8,7 @@ import { leaveSubmissionResultDtoSchema } from './leaveSubmissionResultDtoSchema
 import { problemDetailsSchema } from './problemDetailsSchema'
 import { submitLeaveRequestBodySchema } from './submitLeaveRequestBodySchema'
 
-export const submitLeaveRequestPathIdSchema = z.guid()
+export const submitLeaveRequestPathRefIdSchema = z.string()
 
 export const submitLeaveRequestStatus200Schema = leaveSubmissionResultDtoSchema
 
@@ -31,5 +31,5 @@ export const submitLeaveRequestErrorSchema = z.union([submitLeaveRequestStatus40
 export const submitLeaveRequestBodySchema2 = z.union([z.null().nullable(), submitLeaveRequestBodySchema.strict()]).optional()
 
 export const submitLeaveRequestPathSchema = z.object({
-  id: submitLeaveRequestPathIdSchema,
+  refId: submitLeaveRequestPathRefIdSchema,
 })

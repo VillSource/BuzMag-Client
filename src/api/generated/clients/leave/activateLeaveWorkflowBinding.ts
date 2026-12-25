@@ -15,18 +15,18 @@ type ActivateLeaveWorkflowBindingResponses = {
 }
 
 /**
- * `POST /api/v1/leave/workflow-bindings/{id}/activate`
+ * `POST /api/v1/leave/workflow-bindings/{refId}/activate`
  * @summary Activate a leave workflow binding
  */
 export function activateLeaveWorkflowBinding<ThrowOnError extends boolean = true>(options: Options<({
   body?: never;
   path: ({
-  id: string;
+  refId: string;
 });
   query?: never;
   headers?: never;
 }), ThrowOnError>): Unwrappable<RequestResult<ActivateLeaveWorkflowBindingResponses, ThrowOnError>> {
   const { client: apiClient = client, ...config } = options
 
-  return withUnwrap<RequestResult<ActivateLeaveWorkflowBindingResponses, ThrowOnError>>(apiClient<ActivateLeaveWorkflowBindingResponses, ThrowOnError>({ method: 'POST', url: '/api/v1/leave/workflow-bindings/{id}/activate', security: [securitySchemes.Bearer], ...config, validator: { response: activateLeaveWorkflowBindingResponseSchema, error: { 401: activateLeaveWorkflowBindingStatus401Schema, 403: activateLeaveWorkflowBindingStatus403Schema }, ...config.validator }, throwOnError: resolveThrowOnError(config.throwOnError, true) }))
+  return withUnwrap<RequestResult<ActivateLeaveWorkflowBindingResponses, ThrowOnError>>(apiClient<ActivateLeaveWorkflowBindingResponses, ThrowOnError>({ method: 'POST', url: '/api/v1/leave/workflow-bindings/{refId}/activate', security: [securitySchemes.Bearer], ...config, validator: { response: activateLeaveWorkflowBindingResponseSchema, error: { 401: activateLeaveWorkflowBindingStatus401Schema, 403: activateLeaveWorkflowBindingStatus403Schema }, ...config.validator }, throwOnError: resolveThrowOnError(config.throwOnError, true) }))
 }

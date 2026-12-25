@@ -6,7 +6,7 @@
 import * as z from 'zod'
 import { problemDetailsSchema } from './problemDetailsSchema'
 
-export const deleteEmployeeScheduleAssignmentPathIdSchema = z.guid()
+export const deleteEmployeeScheduleAssignmentPathRefIdSchema = z.string()
 
 export const deleteEmployeeScheduleAssignmentStatus204Schema = z.unknown()
 
@@ -19,5 +19,5 @@ export const deleteEmployeeScheduleAssignmentResponseSchema = deleteEmployeeSche
 export const deleteEmployeeScheduleAssignmentErrorSchema = z.union([deleteEmployeeScheduleAssignmentStatus401Schema, deleteEmployeeScheduleAssignmentStatus403Schema])
 
 export const deleteEmployeeScheduleAssignmentPathSchema = z.object({
-  id: deleteEmployeeScheduleAssignmentPathIdSchema,
+  refId: deleteEmployeeScheduleAssignmentPathRefIdSchema,
 })

@@ -4,12 +4,7 @@
 */
 
 export type HolidayCalendarSummaryDto = {
-  /**
-   * @description
-   * Format: `uuid`
-   */
-  id: string;
-  referenceId: string;
+  refId: string;
   code: string;
   name: string;
   internationalName: string;

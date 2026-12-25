@@ -7,7 +7,7 @@ import * as z from 'zod'
 import { problemDetailsSchema } from './problemDetailsSchema'
 import { shiftRosterEntryDtoSchema } from './shiftRosterEntryDtoSchema'
 
-export const getEmployeeRosterRangePathEmployeeIdSchema = z.guid()
+export const getEmployeeRosterRangePathEmployeeRefIdSchema = z.string()
 
 export const getEmployeeRosterRangeQueryFromDateSchema = z.iso.date()
 
@@ -26,7 +26,7 @@ export const getEmployeeRosterRangeResponseSchema = getEmployeeRosterRangeStatus
 export const getEmployeeRosterRangeErrorSchema = z.union([getEmployeeRosterRangeStatus401Schema, getEmployeeRosterRangeStatus403Schema])
 
 export const getEmployeeRosterRangePathSchema = z.object({
-  employeeId: getEmployeeRosterRangePathEmployeeIdSchema,
+  employeeRefId: getEmployeeRosterRangePathEmployeeRefIdSchema,
 })
 
 export const getEmployeeRosterRangeQuerySchema = z.object({

@@ -8,7 +8,7 @@ import { createHolidayCalendarCommandSchema } from './createHolidayCalendarComma
 import { httpValidationProblemDetailsSchema } from './httpValidationProblemDetailsSchema'
 import { problemDetailsSchema } from './problemDetailsSchema'
 
-export const createHolidayCalendarStatus201Schema = z.guid()
+export const createHolidayCalendarStatus201Schema = z.string()
 
 export const createHolidayCalendarStatus400Schema = httpValidationProblemDetailsSchema
 

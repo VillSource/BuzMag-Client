@@ -9,11 +9,7 @@ export type CloneHolidayCalendarYearRequest = {
    * Format: `int32`
    */
   sourceYear: number | string;
-  /**
-   * @description
-   * Format: `uuid`
-   */
-  targetHolidayCalendarId: string;
+  targetHolidayCalendarRefId: string;
   /**
    * @description
    * Format: `int32`

@@ -14,13 +14,13 @@ import { mutationOptions, useMutation } from '@tanstack/react-query'
 type SubmitLeaveRequestOptions = {
   body?: (null | SubmitLeaveRequestBody);
   path: ({
-  id: string;
+  refId: string;
 });
   query?: never;
   headers?: never;
 }
 
-export const submitLeaveRequestMutationKey = () => [{ url: '/api/v1/leave/requests/:id/submit' }] as const
+export const submitLeaveRequestMutationKey = () => [{ url: '/api/v1/leave/requests/:refId/submit' }] as const
 
 export function submitLeaveRequestMutationOptions<TContext = unknown>(config: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>> = {}) {
   const mutationKey = submitLeaveRequestMutationKey()
@@ -33,7 +33,7 @@ export function submitLeaveRequestMutationOptions<TContext = unknown>(config: Pa
 }
 
 /**
- * `POST /api/v1/leave/requests/{id}/submit`
+ * `POST /api/v1/leave/requests/{refId}/submit`
  * @summary Submit a draft or returned leave request into Elsa approval workflow
  */
 export function useSubmitLeaveRequest<TContext>(options: {

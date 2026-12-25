@@ -10,6 +10,6 @@ export const leaveCalculationDayDtoSchema = z.object({
   portion: z.string(),
   deductedUnits: z.union([z.number(), z.string().regex(/^-?(?:0|[1-9]\d*)(?:\.\d+)?$/)]),
   resolvedDayType: z.string(),
-  shiftDefinitionId: z.guid().nullable(),
+  shiftDefinitionRefId: z.string().nullable(),
   wasCounted: z.boolean(),
 })

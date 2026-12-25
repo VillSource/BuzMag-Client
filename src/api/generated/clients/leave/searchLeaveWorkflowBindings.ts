@@ -24,8 +24,8 @@ export function searchLeaveWorkflowBindings<ThrowOnError extends boolean = true>
   path?: never;
   query?: ({
   TriggerKey?: string;
-  LeaveTypeId?: string;
-  BranchId?: string;
+  LeaveTypeRefId?: string;
+  BranchRefId?: string;
   IsActive?: boolean;
   PageNumber?: number | string;
   PageSize?: number | string;

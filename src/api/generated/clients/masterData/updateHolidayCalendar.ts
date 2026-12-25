@@ -19,19 +19,19 @@ type UpdateHolidayCalendarResponses = {
 }
 
 /**
- * `PUT /api/v1/master-data/holiday-calendars/{id}`
+ * `PUT /api/v1/master-data/holiday-calendars/{refId}`
  * @description Updates localized names, country code, and description for a holiday calendar.
  * @summary Update a holiday calendar
  */
 export function updateHolidayCalendar<ThrowOnError extends boolean = true>(options: Options<({
   body: UpdateHolidayCalendarRequest;
   path: ({
-  id: string;
+  refId: string;
 });
   query?: never;
   headers?: never;
 }), ThrowOnError>): Unwrappable<RequestResult<UpdateHolidayCalendarResponses, ThrowOnError>> {
   const { client: apiClient = client, ...config } = options
 
-  return withUnwrap<RequestResult<UpdateHolidayCalendarResponses, ThrowOnError>>(apiClient<UpdateHolidayCalendarResponses, ThrowOnError>({ method: 'PUT', url: '/api/v1/master-data/holiday-calendars/{id}', security: [securitySchemes.Bearer], contentType: { request: 'application/json' }, ...config, validator: { response: updateHolidayCalendarResponseSchema, error: { 400: updateHolidayCalendarStatus400Schema, 401: updateHolidayCalendarStatus401Schema, 403: updateHolidayCalendarStatus403Schema, 404: updateHolidayCalendarStatus404Schema }, ...config.validator }, throwOnError: resolveThrowOnError(config.throwOnError, true) }))
+  return withUnwrap<RequestResult<UpdateHolidayCalendarResponses, ThrowOnError>>(apiClient<UpdateHolidayCalendarResponses, ThrowOnError>({ method: 'PUT', url: '/api/v1/master-data/holiday-calendars/{refId}', security: [securitySchemes.Bearer], contentType: { request: 'application/json' }, ...config, validator: { response: updateHolidayCalendarResponseSchema, error: { 400: updateHolidayCalendarStatus400Schema, 401: updateHolidayCalendarStatus401Schema, 403: updateHolidayCalendarStatus403Schema, 404: updateHolidayCalendarStatus404Schema }, ...config.validator }, throwOnError: resolveThrowOnError(config.throwOnError, true) }))
 }

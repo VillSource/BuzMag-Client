@@ -12,13 +12,13 @@ import { mutationOptions, useMutation } from '@tanstack/react-query'
 type DeactivateShiftDefinitionOptions = {
   body?: never;
   path: ({
-  id: string;
+  refId: string;
 });
   query?: never;
   headers?: never;
 }
 
-export const deactivateShiftDefinitionMutationKey = () => [{ url: '/api/v1/time-attendance/shifts/:id/deactivate' }] as const
+export const deactivateShiftDefinitionMutationKey = () => [{ url: '/api/v1/time-attendance/shifts/:refId/deactivate' }] as const
 
 export function deactivateShiftDefinitionMutationOptions<TContext = unknown>(config: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>> = {}) {
   const mutationKey = deactivateShiftDefinitionMutationKey()
@@ -31,7 +31,7 @@ export function deactivateShiftDefinitionMutationOptions<TContext = unknown>(con
 }
 
 /**
- * `POST /api/v1/time-attendance/shifts/{id}/deactivate`
+ * `POST /api/v1/time-attendance/shifts/{refId}/deactivate`
  * @summary Deactivate a shift definition
  */
 export function useDeactivateShiftDefinition<TContext>(options: {

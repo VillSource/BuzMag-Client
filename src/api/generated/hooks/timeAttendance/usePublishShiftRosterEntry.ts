@@ -12,13 +12,13 @@ import { mutationOptions, useMutation } from '@tanstack/react-query'
 type PublishShiftRosterEntryOptions = {
   body?: never;
   path: ({
-  id: string;
+  refId: string;
 });
   query?: never;
   headers?: never;
 }
 
-export const publishShiftRosterEntryMutationKey = () => [{ url: '/api/v1/time-attendance/roster/:id/publish' }] as const
+export const publishShiftRosterEntryMutationKey = () => [{ url: '/api/v1/time-attendance/roster/:refId/publish' }] as const
 
 export function publishShiftRosterEntryMutationOptions<TContext = unknown>(config: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>> = {}) {
   const mutationKey = publishShiftRosterEntryMutationKey()
@@ -31,7 +31,7 @@ export function publishShiftRosterEntryMutationOptions<TContext = unknown>(confi
 }
 
 /**
- * `POST /api/v1/time-attendance/roster/{id}/publish`
+ * `POST /api/v1/time-attendance/roster/{refId}/publish`
  * @summary Publish a draft shift roster entry
  */
 export function usePublishShiftRosterEntry<TContext>(options: {

@@ -6,9 +6,9 @@
 import * as z from 'zod'
 
 export const upsertShiftRosterEntryCommandSchema = z.object({
-  employeeId: z.guid(),
+  employeeRefId: z.string(),
   workDate: z.iso.date(),
   entryType: z.string(),
-  shiftDefinitionId: z.guid().nullish(),
+  shiftDefinitionRefId: z.string().nullish(),
   note: z.string().nullish(),
 })

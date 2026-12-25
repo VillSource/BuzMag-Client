@@ -14,7 +14,7 @@ import { queryOptions, useQuery } from '@tanstack/react-query'
 type GetHolidayEntriesByYearOptions = {
   body?: never;
   path: ({
-  id: string;
+  refId: string;
   year: number;
 });
   query?: never;
@@ -23,7 +23,7 @@ type GetHolidayEntriesByYearOptions = {
 
 type GetHolidayEntriesByYearStatus200 = HolidayEntryDto[]
 
-export const getHolidayEntriesByYearQueryKey = ({ path }: Omit<GetHolidayEntriesByYearOptions, 'headers'>) => [{ url: '/api/v1/master-data/holiday-calendars/:id/years/:year/entries', params: path }] as const
+export const getHolidayEntriesByYearQueryKey = ({ path }: Omit<GetHolidayEntriesByYearOptions, 'headers'>) => [{ url: '/api/v1/master-data/holiday-calendars/:refId/years/:year/entries', params: path }] as const
 
 type GetHolidayEntriesByYearQueryKey = ReturnType<typeof getHolidayEntriesByYearQueryKey>
 
@@ -38,7 +38,7 @@ export function getHolidayEntriesByYearQueryOptions({ path }: GetHolidayEntriesB
 }
 
 /**
- * `GET /api/v1/master-data/holiday-calendars/{id}/years/{year}/entries`
+ * `GET /api/v1/master-data/holiday-calendars/{refId}/years/{year}/entries`
  * @description Lists all holiday entries for the specified calendar and year.
  * @summary Get holiday entries by year
  */

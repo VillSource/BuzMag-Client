@@ -4,22 +4,9 @@
 */
 
 export type LeaveBalanceDto = {
-  /**
-   * @description
-   * Format: `uuid`
-   */
-  id: string;
-  referenceId: string;
-  /**
-   * @description
-   * Format: `uuid`
-   */
-  employeeId: string;
-  /**
-   * @description
-   * Format: `uuid`
-   */
-  leaveTypeId: string;
+  refId: string;
+  employeeRefId: string;
+  leaveTypeRefId: string;
   /**
    * @description
    * Format: `int32`

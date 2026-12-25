@@ -6,7 +6,8 @@
 import * as z from 'zod'
 
 export const bulkPublishRosterEntriesCommandSchema = z.object({
-  employeeId: z.guid().nullable(),
+  employeeRefId: z.string().nullable(),
   fromDate: z.iso.date(),
   toDate: z.iso.date(),
+  entryRefIds: z.array(z.string()).nullish(),
 })

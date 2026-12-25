@@ -4,16 +4,8 @@
 */
 
 export type PreviewLeaveRequestQuery = {
-  /**
-   * @description
-   * Format: `uuid`
-   */
-  employeeId: string;
-  /**
-   * @description
-   * Format: `uuid`
-   */
-  leaveTypeId: string;
+  employeeRefId: string;
+  leaveTypeRefId: string;
   /**
    * @description
    * Format: `date`
@@ -33,9 +25,5 @@ export type PreviewLeaveRequestQuery = {
    * Format: `double`
    */
   requestedHoursPerDay?: (number | string) | null;
-  /**
-   * @description
-   * Format: `uuid`
-   */
-  excludeLeaveRequestId?: string | null;
+  excludeLeaveRequestRefId?: string | null;
 }

@@ -7,7 +7,7 @@ import * as z from 'zod'
 import { problemDetailsSchema } from './problemDetailsSchema'
 import { replaceEntitlementRulesRequestSchema } from './replaceEntitlementRulesRequestSchema'
 
-export const replaceLeaveEntitlementRulesPathIdSchema = z.guid()
+export const replaceLeaveEntitlementRulesPathRefIdSchema = z.string()
 
 export const replaceLeaveEntitlementRulesStatus204Schema = z.unknown()
 
@@ -24,5 +24,5 @@ export const replaceLeaveEntitlementRulesErrorSchema = z.union([replaceLeaveEnti
 export const replaceLeaveEntitlementRulesBodySchema = replaceEntitlementRulesRequestSchema
 
 export const replaceLeaveEntitlementRulesPathSchema = z.object({
-  id: replaceLeaveEntitlementRulesPathIdSchema,
+  refId: replaceLeaveEntitlementRulesPathRefIdSchema,
 })

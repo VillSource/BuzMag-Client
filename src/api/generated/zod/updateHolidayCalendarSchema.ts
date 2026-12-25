@@ -9,11 +9,11 @@ import { problemDetailsSchema } from './problemDetailsSchema'
 import { updateHolidayCalendarRequestSchema } from './updateHolidayCalendarRequestSchema'
 
 /**
- * Holiday calendar ID.
+ * Holiday calendar reference ID.
  */
-export const updateHolidayCalendarPathIdSchema = z.guid().describe('Holiday calendar ID.')
+export const updateHolidayCalendarPathRefIdSchema = z.string().describe('Holiday calendar reference ID.')
 
-export const updateHolidayCalendarStatus200Schema = z.guid()
+export const updateHolidayCalendarStatus200Schema = z.string()
 
 export const updateHolidayCalendarStatus400Schema = httpValidationProblemDetailsSchema
 
@@ -30,5 +30,5 @@ export const updateHolidayCalendarErrorSchema = z.union([updateHolidayCalendarSt
 export const updateHolidayCalendarBodySchema = updateHolidayCalendarRequestSchema
 
 export const updateHolidayCalendarPathSchema = z.object({
-  id: updateHolidayCalendarPathIdSchema,
+  refId: updateHolidayCalendarPathRefIdSchema,
 })

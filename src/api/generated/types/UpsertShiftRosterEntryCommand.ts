@@ -4,21 +4,13 @@
 */
 
 export type UpsertShiftRosterEntryCommand = {
-  /**
-   * @description
-   * Format: `uuid`
-   */
-  employeeId: string;
+  employeeRefId: string;
   /**
    * @description
    * Format: `date`
    */
   workDate: string;
   entryType: string;
-  /**
-   * @description
-   * Format: `uuid`
-   */
-  shiftDefinitionId?: string | null;
+  shiftDefinitionRefId?: string | null;
   note?: string | null;
 }

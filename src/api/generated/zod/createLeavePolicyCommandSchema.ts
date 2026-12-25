@@ -7,7 +7,7 @@ import * as z from 'zod'
 import { leaveEntitlementRuleInputSchema } from './leaveEntitlementRuleInputSchema'
 
 export const createLeavePolicyCommandSchema = z.object({
-  leaveTypeId: z.guid(),
+  leaveTypeRefId: z.string(),
   code: z.string(),
   name: z.string(),
   accrualType: z.string(),

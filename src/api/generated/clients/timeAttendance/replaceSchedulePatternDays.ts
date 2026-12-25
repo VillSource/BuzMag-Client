@@ -17,18 +17,18 @@ type ReplaceSchedulePatternDaysResponses = {
 }
 
 /**
- * `PUT /api/v1/time-attendance/schedule-templates/{id}/pattern-days`
+ * `PUT /api/v1/time-attendance/schedule-templates/{refId}/pattern-days`
  * @summary Replace pattern days for a work schedule template
  */
 export function replaceSchedulePatternDays<ThrowOnError extends boolean = true>(options: Options<({
   body: ReplaceSchedulePatternDaysRequest;
   path: ({
-  id: string;
+  refId: string;
 });
   query?: never;
   headers?: never;
 }), ThrowOnError>): Unwrappable<RequestResult<ReplaceSchedulePatternDaysResponses, ThrowOnError>> {
   const { client: apiClient = client, ...config } = options
 
-  return withUnwrap<RequestResult<ReplaceSchedulePatternDaysResponses, ThrowOnError>>(apiClient<ReplaceSchedulePatternDaysResponses, ThrowOnError>({ method: 'PUT', url: '/api/v1/time-attendance/schedule-templates/{id}/pattern-days', security: [securitySchemes.Bearer], contentType: { request: 'application/json' }, ...config, validator: { response: replaceSchedulePatternDaysResponseSchema, error: { 401: replaceSchedulePatternDaysStatus401Schema, 403: replaceSchedulePatternDaysStatus403Schema, 404: replaceSchedulePatternDaysStatus404Schema }, ...config.validator }, throwOnError: resolveThrowOnError(config.throwOnError, true) }))
+  return withUnwrap<RequestResult<ReplaceSchedulePatternDaysResponses, ThrowOnError>>(apiClient<ReplaceSchedulePatternDaysResponses, ThrowOnError>({ method: 'PUT', url: '/api/v1/time-attendance/schedule-templates/{refId}/pattern-days', security: [securitySchemes.Bearer], contentType: { request: 'application/json' }, ...config, validator: { response: replaceSchedulePatternDaysResponseSchema, error: { 401: replaceSchedulePatternDaysStatus401Schema, 403: replaceSchedulePatternDaysStatus403Schema, 404: replaceSchedulePatternDaysStatus404Schema }, ...config.validator }, throwOnError: resolveThrowOnError(config.throwOnError, true) }))
 }

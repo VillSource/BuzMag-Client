@@ -17,18 +17,18 @@ type UpdateLeaveTypeResponses = {
 }
 
 /**
- * `PUT /api/v1/leave/types/{id}`
+ * `PUT /api/v1/leave/types/{refId}`
  * @summary Update a leave type
  */
 export function updateLeaveType<ThrowOnError extends boolean = true>(options: Options<({
   body: UpdateLeaveTypeRequest;
   path: ({
-  id: string;
+  refId: string;
 });
   query?: never;
   headers?: never;
 }), ThrowOnError>): Unwrappable<RequestResult<UpdateLeaveTypeResponses, ThrowOnError>> {
   const { client: apiClient = client, ...config } = options
 
-  return withUnwrap<RequestResult<UpdateLeaveTypeResponses, ThrowOnError>>(apiClient<UpdateLeaveTypeResponses, ThrowOnError>({ method: 'PUT', url: '/api/v1/leave/types/{id}', security: [securitySchemes.Bearer], contentType: { request: 'application/json' }, ...config, validator: { response: updateLeaveTypeResponseSchema, error: { 401: updateLeaveTypeStatus401Schema, 403: updateLeaveTypeStatus403Schema, 404: updateLeaveTypeStatus404Schema }, ...config.validator }, throwOnError: resolveThrowOnError(config.throwOnError, true) }))
+  return withUnwrap<RequestResult<UpdateLeaveTypeResponses, ThrowOnError>>(apiClient<UpdateLeaveTypeResponses, ThrowOnError>({ method: 'PUT', url: '/api/v1/leave/types/{refId}', security: [securitySchemes.Bearer], contentType: { request: 'application/json' }, ...config, validator: { response: updateLeaveTypeResponseSchema, error: { 401: updateLeaveTypeStatus401Schema, 403: updateLeaveTypeStatus403Schema, 404: updateLeaveTypeStatus404Schema }, ...config.validator }, throwOnError: resolveThrowOnError(config.throwOnError, true) }))
 }

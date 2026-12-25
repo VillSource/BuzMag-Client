@@ -15,18 +15,18 @@ type DeleteEmployeeScheduleAssignmentResponses = {
 }
 
 /**
- * `DELETE /api/v1/time-attendance/assignments/{id}`
+ * `DELETE /api/v1/time-attendance/assignments/{refId}`
  * @summary Soft-delete an employee schedule assignment
  */
 export function deleteEmployeeScheduleAssignment<ThrowOnError extends boolean = true>(options: Options<({
   body?: never;
   path: ({
-  id: string;
+  refId: string;
 });
   query?: never;
   headers?: never;
 }), ThrowOnError>): Unwrappable<RequestResult<DeleteEmployeeScheduleAssignmentResponses, ThrowOnError>> {
   const { client: apiClient = client, ...config } = options
 
-  return withUnwrap<RequestResult<DeleteEmployeeScheduleAssignmentResponses, ThrowOnError>>(apiClient<DeleteEmployeeScheduleAssignmentResponses, ThrowOnError>({ method: 'DELETE', url: '/api/v1/time-attendance/assignments/{id}', security: [securitySchemes.Bearer], ...config, validator: { response: deleteEmployeeScheduleAssignmentResponseSchema, error: { 401: deleteEmployeeScheduleAssignmentStatus401Schema, 403: deleteEmployeeScheduleAssignmentStatus403Schema }, ...config.validator }, throwOnError: resolveThrowOnError(config.throwOnError, true) }))
+  return withUnwrap<RequestResult<DeleteEmployeeScheduleAssignmentResponses, ThrowOnError>>(apiClient<DeleteEmployeeScheduleAssignmentResponses, ThrowOnError>({ method: 'DELETE', url: '/api/v1/time-attendance/assignments/{refId}', security: [securitySchemes.Bearer], ...config, validator: { response: deleteEmployeeScheduleAssignmentResponseSchema, error: { 401: deleteEmployeeScheduleAssignmentStatus401Schema, 403: deleteEmployeeScheduleAssignmentStatus403Schema }, ...config.validator }, throwOnError: resolveThrowOnError(config.throwOnError, true) }))
 }

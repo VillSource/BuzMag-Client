@@ -15,18 +15,18 @@ type DeleteShiftRosterEntryResponses = {
 }
 
 /**
- * `DELETE /api/v1/time-attendance/roster/{id}`
+ * `DELETE /api/v1/time-attendance/roster/{refId}`
  * @summary Soft-delete a shift roster entry
  */
 export function deleteShiftRosterEntry<ThrowOnError extends boolean = true>(options: Options<({
   body?: never;
   path: ({
-  id: string;
+  refId: string;
 });
   query?: never;
   headers?: never;
 }), ThrowOnError>): Unwrappable<RequestResult<DeleteShiftRosterEntryResponses, ThrowOnError>> {
   const { client: apiClient = client, ...config } = options
 
-  return withUnwrap<RequestResult<DeleteShiftRosterEntryResponses, ThrowOnError>>(apiClient<DeleteShiftRosterEntryResponses, ThrowOnError>({ method: 'DELETE', url: '/api/v1/time-attendance/roster/{id}', security: [securitySchemes.Bearer], ...config, validator: { response: deleteShiftRosterEntryResponseSchema, error: { 401: deleteShiftRosterEntryStatus401Schema, 403: deleteShiftRosterEntryStatus403Schema }, ...config.validator }, throwOnError: resolveThrowOnError(config.throwOnError, true) }))
+  return withUnwrap<RequestResult<DeleteShiftRosterEntryResponses, ThrowOnError>>(apiClient<DeleteShiftRosterEntryResponses, ThrowOnError>({ method: 'DELETE', url: '/api/v1/time-attendance/roster/{refId}', security: [securitySchemes.Bearer], ...config, validator: { response: deleteShiftRosterEntryResponseSchema, error: { 401: deleteShiftRosterEntryStatus401Schema, 403: deleteShiftRosterEntryStatus403Schema }, ...config.validator }, throwOnError: resolveThrowOnError(config.throwOnError, true) }))
 }

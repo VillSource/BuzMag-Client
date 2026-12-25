@@ -15,18 +15,18 @@ type DeleteWorkScheduleTemplateResponses = {
 }
 
 /**
- * `DELETE /api/v1/time-attendance/schedule-templates/{id}`
+ * `DELETE /api/v1/time-attendance/schedule-templates/{refId}`
  * @summary Soft-delete a work schedule template
  */
 export function deleteWorkScheduleTemplate<ThrowOnError extends boolean = true>(options: Options<({
   body?: never;
   path: ({
-  id: string;
+  refId: string;
 });
   query?: never;
   headers?: never;
 }), ThrowOnError>): Unwrappable<RequestResult<DeleteWorkScheduleTemplateResponses, ThrowOnError>> {
   const { client: apiClient = client, ...config } = options
 
-  return withUnwrap<RequestResult<DeleteWorkScheduleTemplateResponses, ThrowOnError>>(apiClient<DeleteWorkScheduleTemplateResponses, ThrowOnError>({ method: 'DELETE', url: '/api/v1/time-attendance/schedule-templates/{id}', security: [securitySchemes.Bearer], ...config, validator: { response: deleteWorkScheduleTemplateResponseSchema, error: { 401: deleteWorkScheduleTemplateStatus401Schema, 403: deleteWorkScheduleTemplateStatus403Schema }, ...config.validator }, throwOnError: resolveThrowOnError(config.throwOnError, true) }))
+  return withUnwrap<RequestResult<DeleteWorkScheduleTemplateResponses, ThrowOnError>>(apiClient<DeleteWorkScheduleTemplateResponses, ThrowOnError>({ method: 'DELETE', url: '/api/v1/time-attendance/schedule-templates/{refId}', security: [securitySchemes.Bearer], ...config, validator: { response: deleteWorkScheduleTemplateResponseSchema, error: { 401: deleteWorkScheduleTemplateStatus401Schema, 403: deleteWorkScheduleTemplateStatus403Schema }, ...config.validator }, throwOnError: resolveThrowOnError(config.throwOnError, true) }))
 }

@@ -1,0 +1,181 @@
+import * as React from "react"
+import type { CreateLeavePolicyCommand } from "@/api/generated/types/CreateLeavePolicyCommand"
+import type { LeavePolicyDto } from "@/api/generated/types/LeavePolicyDto"
+import type { LeaveTypeDto } from "@/api/generated/types/LeaveTypeDto"
+import type { UpdateLeavePolicyRequest } from "@/api/generated/types/UpdateLeavePolicyRequest"
+import { OrgResponsiveModal } from "@/components/organization/shared/org-responsive-modal"
+import { LabeledSelect } from "@/components/shared/labeled-select"
+import { Button } from "@/components/ui/button"
+import { Field, FieldLabel } from "@/components/ui/field"
+import { Input } from "@/components/ui/input"
+import { Spinner } from "@/components/ui/spinner"
+import { Switch } from "@/components/ui/switch"
+import {
+  useAccrualTypeOptions,
+  useLeaveTypeLookupOptions,
+} from "@/hooks/use-leave-options"
+
+export interface LeavePolicyFormModalProps {
+  open: boolean
+  policy: LeavePolicyDto | null
+  leaveTypes: LeaveTypeDto[]
+  isPending: boolean
+  onOpenChange: (open: boolean) => void
+  onCreate: (body: CreateLeavePolicyCommand) => Promise<unknown>
+  onUpdate: (id: string, body: UpdateLeavePolicyRequest) => Promise<unknown>
+}
+
+interface PolicyState {
+  leaveTypeId: string | null
+  code: string
+  name: string
+  accrualType: string
+  maxCarryOverDays: string
+  carryOverExpiryMonths: string
+  blockOnUnscheduledDay: boolean
+}
+
+function initialPolicyState(policy: LeavePolicyDto | null, leaveTypes: LeaveTypeDto[]): PolicyState {
+  if (!policy) {
+    return {
+      leaveTypeId: leaveTypes[0]?.refId ?? null,
+      code: "",
+      name: "",
+      accrualType: "UPFRONT_YEARLY",
+      maxCarryOverDays: "0",
+      carryOverExpiryMonths: "",
+      blockOnUnscheduledDay: true,
+    }
+  }
+  const expiry = policy.carryOverExpiryMonths
+  return {
+    leaveTypeId: policy.leaveTypeRefId,
+    code: policy.code,
+    name: policy.name,
+    accrualType: policy.accrualType,
+    maxCarryOverDays: String(policy.maxCarryOverDays),
+    carryOverExpiryMonths: expiry !== null && expiry !== undefined ? String(expiry) : "",
+    blockOnUnscheduledDay: policy.blockOnUnscheduledDay,
+  }
+}
+
+function LeavePolicyFormBody({
+  policy,
+  leaveTypes,
+  onOpenChange,
+  onCreate,
+  onUpdate,
+}: Omit<LeavePolicyFormModalProps, "open" | "isPending">) {
+  const isEdit = Boolean(policy)
+  const [form, setForm] = React.useState(() => initialPolicyState(policy, leaveTypes))
+  const [error, setError] = React.useState<string | null>(null)
+  const leaveTypeLookup = useLeaveTypeLookupOptions({ isActive: true })
+  const accrualTypes = useAccrualTypeOptions()
+  const patch = (p: Partial<PolicyState>) => {
+    setError(null)
+    setForm((s) => ({ ...s, ...p }))
+  }
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!form.name.trim() || (!isEdit && (!form.leaveTypeId || !form.code.trim()))) {
+      setError("Please fill in all required policy fields.")
+      return
+    }
+    const base: UpdateLeavePolicyRequest = {
+      name: form.name.trim(),
+      accrualType: form.accrualType,
+      maxCarryOverDays: Number(form.maxCarryOverDays) || 0,
+      carryOverExpiryMonths: form.carryOverExpiryMonths ? Number(form.carryOverExpiryMonths) : null,
+      blockOnUnscheduledDay: form.blockOnUnscheduledDay,
+    }
+    try {
+      if (policy) {
+        await onUpdate(policy.refId, base)
+      } else if (form.leaveTypeId) {
+        await onCreate({ leaveTypeRefId: form.leaveTypeId, code: form.code.trim().toUpperCase(), ...base, entitlementRules: null })
+      }
+      onOpenChange(false)
+    } catch {
+      // Handled by toast.
+    }
+  }
+
+  return (
+    <form id="leave-policy-form" onSubmit={(e) => void handleSubmit(e)} className="flex flex-col gap-3.5">
+      {error && (
+        <div className="rounded-md border border-destructive/40 bg-destructive/5 px-3 py-2 text-xs text-destructive">
+          {error}
+        </div>
+      )}
+      {!isEdit && (
+        <Field>
+          <FieldLabel>Leave Type *</FieldLabel>
+          <LabeledSelect
+            value={form.leaveTypeId}
+            onValueChange={(v) => patch({ leaveTypeId: v })}
+            options={leaveTypeLookup.selectOptions}
+            placeholder="Select leave type..."
+            ariaLabel="Leave Type"
+          />
+        </Field>
+      )}
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <Field><FieldLabel>Code *</FieldLabel><Input value={form.code} disabled={isEdit} required placeholder="TH-ANNUAL-STD" onChange={(e) => patch({ code: e.target.value })} /></Field>
+        <Field><FieldLabel>Name *</FieldLabel><Input value={form.name} required placeholder="Thailand Annual Policy" onChange={(e) => patch({ name: e.target.value })} /></Field>
+      </div>
+      <Field>
+        <FieldLabel>Accrual Type *</FieldLabel>
+        <LabeledSelect
+          value={form.accrualType}
+          onValueChange={(v) => v && patch({ accrualType: v })}
+          options={accrualTypes.selectOptions}
+          ariaLabel="Accrual Type"
+        />
+      </Field>
+      <div className="grid grid-cols-2 gap-3">
+        <Field><FieldLabel>Max Carry-Over Days</FieldLabel><Input type="number" min={0} step="0.5" value={form.maxCarryOverDays} onChange={(e) => patch({ maxCarryOverDays: e.target.value })} /></Field>
+        <Field><FieldLabel>Carry-Over Expiry (months)</FieldLabel><Input type="number" min={1} placeholder="Never" value={form.carryOverExpiryMonths} onChange={(e) => patch({ carryOverExpiryMonths: e.target.value })} /></Field>
+      </div>
+      <label className="flex items-center justify-between gap-3 rounded-lg border p-3 text-sm">
+        <div>
+          <div className="font-medium">Block on unscheduled days</div>
+          <div className="text-xs text-muted-foreground">Prevent leave requests on days with no active work schedule</div>
+        </div>
+        <Switch checked={form.blockOnUnscheduledDay} onCheckedChange={(v) => patch({ blockOnUnscheduledDay: v })} />
+      </label>
+    </form>
+  )
+}
+
+export function LeavePolicyFormModal(props: LeavePolicyFormModalProps) {
+  const isEdit = Boolean(props.policy)
+  return (
+    <OrgResponsiveModal
+      open={props.open}
+      onOpenChange={props.onOpenChange}
+      title={isEdit ? "Edit Leave Policy" : "New Leave Policy"}
+      description="Configure accrual method, carry-over limits, and scheduling rules"
+      footer={
+        <>
+          <Button type="button" variant="outline" onClick={() => props.onOpenChange(false)}>Cancel</Button>
+          <Button type="submit" form="leave-policy-form" disabled={props.isPending}>
+            {props.isPending && <Spinner className="size-3.5" />}
+            {isEdit ? "Save policy" : "Create policy"}
+          </Button>
+        </>
+      }
+    >
+      {props.open && (
+        <LeavePolicyFormBody
+          key={props.policy?.refId ?? "new"}
+          policy={props.policy}
+          leaveTypes={props.leaveTypes}
+          onOpenChange={props.onOpenChange}
+          onCreate={props.onCreate}
+          onUpdate={props.onUpdate}
+        />
+      )}
+    </OrgResponsiveModal>
+  )
+}

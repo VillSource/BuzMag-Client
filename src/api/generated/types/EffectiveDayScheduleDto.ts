@@ -10,11 +10,7 @@ export type EffectiveDayScheduleDto = {
    */
   date: string;
   dayType: string;
-  /**
-   * @description
-   * Format: `uuid`
-   */
-  shiftDefinitionId: string | null;
+  shiftDefinitionRefId: string | null;
   /**
    * @description
    * Format: `time`

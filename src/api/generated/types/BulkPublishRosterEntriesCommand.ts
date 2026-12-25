@@ -4,11 +4,7 @@
 */
 
 export type BulkPublishRosterEntriesCommand = {
-  /**
-   * @description
-   * Format: `uuid`
-   */
-  employeeId: string | null;
+  employeeRefId: string | null;
   /**
    * @description
    * Format: `date`
@@ -19,4 +15,5 @@ export type BulkPublishRosterEntriesCommand = {
    * Format: `date`
    */
   toDate: string;
+  entryRefIds?: string[] | null;
 }

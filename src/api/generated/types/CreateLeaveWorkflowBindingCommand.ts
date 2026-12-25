@@ -9,16 +9,8 @@ export type CreateLeaveWorkflowBindingCommand = {
    * @default 'Leave.RequestSubmitted'
    */
   triggerKey?: string;
-  /**
-   * @description
-   * Format: `uuid`
-   */
-  leaveTypeId?: string | null;
-  /**
-   * @description
-   * Format: `uuid`
-   */
-  branchId?: string | null;
+  leaveTypeRefId?: string | null;
+  branchRefId?: string | null;
   /**
    * @description
    * Format: `int32`

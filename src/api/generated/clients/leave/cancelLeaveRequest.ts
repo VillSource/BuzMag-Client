@@ -19,18 +19,18 @@ type CancelLeaveRequestResponses = {
 }
 
 /**
- * `POST /api/v1/leave/requests/{id}/cancel`
+ * `POST /api/v1/leave/requests/{refId}/cancel`
  * @summary Cancel a leave request and release or refund leave balance
  */
 export function cancelLeaveRequest<ThrowOnError extends boolean = true>(options: Options<({
   body?: (null | CancelLeaveRequestBody);
   path: ({
-  id: string;
+  refId: string;
 });
   query?: never;
   headers?: never;
 }), ThrowOnError>): Unwrappable<RequestResult<CancelLeaveRequestResponses, ThrowOnError>> {
   const { client: apiClient = client, ...config } = options
 
-  return withUnwrap<RequestResult<CancelLeaveRequestResponses, ThrowOnError>>(apiClient<CancelLeaveRequestResponses, ThrowOnError>({ method: 'POST', url: '/api/v1/leave/requests/{id}/cancel', security: [securitySchemes.Bearer], contentType: { request: 'application/json' }, ...config, validator: { response: cancelLeaveRequestResponseSchema, error: { 401: cancelLeaveRequestStatus401Schema, 403: cancelLeaveRequestStatus403Schema, 404: cancelLeaveRequestStatus404Schema, 409: cancelLeaveRequestStatus409Schema }, ...config.validator }, throwOnError: resolveThrowOnError(config.throwOnError, true) }))
+  return withUnwrap<RequestResult<CancelLeaveRequestResponses, ThrowOnError>>(apiClient<CancelLeaveRequestResponses, ThrowOnError>({ method: 'POST', url: '/api/v1/leave/requests/{refId}/cancel', security: [securitySchemes.Bearer], contentType: { request: 'application/json' }, ...config, validator: { response: cancelLeaveRequestResponseSchema, error: { 401: cancelLeaveRequestStatus401Schema, 403: cancelLeaveRequestStatus403Schema, 404: cancelLeaveRequestStatus404Schema, 409: cancelLeaveRequestStatus409Schema }, ...config.validator }, throwOnError: resolveThrowOnError(config.throwOnError, true) }))
 }

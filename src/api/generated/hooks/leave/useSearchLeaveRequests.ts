@@ -15,8 +15,8 @@ type SearchLeaveRequestsOptions = {
   body?: never;
   path?: never;
   query?: ({
-  EmployeeId?: string;
-  LeaveTypeId?: string;
+  EmployeeRefId?: string;
+  LeaveTypeRefId?: string;
   Status?: string;
   PolicyYear?: number | string;
   FromDate?: string;

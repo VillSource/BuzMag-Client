@@ -14,13 +14,13 @@ import { mutationOptions, useMutation } from '@tanstack/react-query'
 type ApproveLeaveRequestOptions = {
   body: ApproveLeaveRequestBody;
   path: ({
-  id: string;
+  refId: string;
 });
   query?: never;
   headers?: never;
 }
 
-export const approveLeaveRequestMutationKey = () => [{ url: '/api/v1/leave/requests/:id/approve' }] as const
+export const approveLeaveRequestMutationKey = () => [{ url: '/api/v1/leave/requests/:refId/approve' }] as const
 
 export function approveLeaveRequestMutationOptions<TContext = unknown>(config: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>> = {}) {
   const mutationKey = approveLeaveRequestMutationKey()
@@ -33,7 +33,7 @@ export function approveLeaveRequestMutationOptions<TContext = unknown>(config: P
 }
 
 /**
- * `POST /api/v1/leave/requests/{id}/approve`
+ * `POST /api/v1/leave/requests/{refId}/approve`
  * @summary Idempotent Elsa workflow callback to approve a leave request
  */
 export function useApproveLeaveRequest<TContext>(options: {

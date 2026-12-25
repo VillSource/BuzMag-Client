@@ -7,7 +7,7 @@ import * as z from 'zod'
 import { pagedResponseOfLeaveLedgerEntryDtoSchema } from './pagedResponseOfLeaveLedgerEntryDtoSchema'
 import { problemDetailsSchema } from './problemDetailsSchema'
 
-export const getLeaveLedgerEntriesPathLeaveBalanceIdSchema = z.guid()
+export const getLeaveLedgerEntriesPathRefIdSchema = z.string()
 
 export const getLeaveLedgerEntriesQueryPageNumberSchema = z.union([z.int32(), z.string().regex(/^-?(?:0|[1-9]\d*)$/)])
 
@@ -24,7 +24,7 @@ export const getLeaveLedgerEntriesResponseSchema = getLeaveLedgerEntriesStatus20
 export const getLeaveLedgerEntriesErrorSchema = z.union([getLeaveLedgerEntriesStatus401Schema, getLeaveLedgerEntriesStatus403Schema])
 
 export const getLeaveLedgerEntriesPathSchema = z.object({
-  leaveBalanceId: getLeaveLedgerEntriesPathLeaveBalanceIdSchema,
+  refId: getLeaveLedgerEntriesPathRefIdSchema,
 })
 
 export const getLeaveLedgerEntriesQuerySchema = z.object({

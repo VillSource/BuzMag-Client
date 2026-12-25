@@ -13,13 +13,13 @@ import { mutationOptions, useMutation } from '@tanstack/react-query'
 type ReplaceLeaveEntitlementRulesOptions = {
   body: ReplaceEntitlementRulesRequest;
   path: ({
-  id: string;
+  refId: string;
 });
   query?: never;
   headers?: never;
 }
 
-export const replaceLeaveEntitlementRulesMutationKey = () => [{ url: '/api/v1/leave/policies/:id/entitlement-rules' }] as const
+export const replaceLeaveEntitlementRulesMutationKey = () => [{ url: '/api/v1/leave/policies/:refId/rules' }] as const
 
 export function replaceLeaveEntitlementRulesMutationOptions<TContext = unknown>(config: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>> = {}) {
   const mutationKey = replaceLeaveEntitlementRulesMutationKey()
@@ -32,7 +32,7 @@ export function replaceLeaveEntitlementRulesMutationOptions<TContext = unknown>(
 }
 
 /**
- * `PUT /api/v1/leave/policies/{id}/entitlement-rules`
+ * `PUT /api/v1/leave/policies/{refId}/rules`
  * @summary Replace entitlement rules for a leave policy
  */
 export function useReplaceLeaveEntitlementRules<TContext>(options: {

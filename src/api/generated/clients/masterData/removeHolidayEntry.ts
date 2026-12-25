@@ -16,20 +16,20 @@ type RemoveHolidayEntryResponses = {
 }
 
 /**
- * `DELETE /api/v1/master-data/holiday-calendars/{id}/entries/{entryId}`
+ * `DELETE /api/v1/master-data/holiday-calendars/{refId}/entries/{entryRefId}`
  * @description Soft-deletes a holiday entry from the specified calendar.
  * @summary Remove a holiday entry
  */
 export function removeHolidayEntry<ThrowOnError extends boolean = true>(options: Options<({
   body?: never;
   path: ({
-  id: string;
-  entryId: string;
+  refId: string;
+  entryRefId: string;
 });
   query?: never;
   headers?: never;
 }), ThrowOnError>): Unwrappable<RequestResult<RemoveHolidayEntryResponses, ThrowOnError>> {
   const { client: apiClient = client, ...config } = options
 
-  return withUnwrap<RequestResult<RemoveHolidayEntryResponses, ThrowOnError>>(apiClient<RemoveHolidayEntryResponses, ThrowOnError>({ method: 'DELETE', url: '/api/v1/master-data/holiday-calendars/{id}/entries/{entryId}', security: [securitySchemes.Bearer], ...config, validator: { response: removeHolidayEntryResponseSchema, error: { 401: removeHolidayEntryStatus401Schema, 403: removeHolidayEntryStatus403Schema, 404: removeHolidayEntryStatus404Schema }, ...config.validator }, throwOnError: resolveThrowOnError(config.throwOnError, true) }))
+  return withUnwrap<RequestResult<RemoveHolidayEntryResponses, ThrowOnError>>(apiClient<RemoveHolidayEntryResponses, ThrowOnError>({ method: 'DELETE', url: '/api/v1/master-data/holiday-calendars/{refId}/entries/{entryRefId}', security: [securitySchemes.Bearer], ...config, validator: { response: removeHolidayEntryResponseSchema, error: { 401: removeHolidayEntryStatus401Schema, 403: removeHolidayEntryStatus403Schema, 404: removeHolidayEntryStatus404Schema }, ...config.validator }, throwOnError: resolveThrowOnError(config.throwOnError, true) }))
 }

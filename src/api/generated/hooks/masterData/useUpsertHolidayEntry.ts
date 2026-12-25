@@ -14,13 +14,13 @@ import { mutationOptions, useMutation } from '@tanstack/react-query'
 type UpsertHolidayEntryOptions = {
   body: UpsertHolidayEntryRequest;
   path: ({
-  id: string;
+  refId: string;
 });
   query?: never;
   headers?: never;
 }
 
-export const upsertHolidayEntryMutationKey = () => [{ url: '/api/v1/master-data/holiday-calendars/:id/entries' }] as const
+export const upsertHolidayEntryMutationKey = () => [{ url: '/api/v1/master-data/holiday-calendars/:refId/entries' }] as const
 
 export function upsertHolidayEntryMutationOptions<TContext = unknown>(config: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>> = {}) {
   const mutationKey = upsertHolidayEntryMutationKey()
@@ -33,7 +33,7 @@ export function upsertHolidayEntryMutationOptions<TContext = unknown>(config: Pa
 }
 
 /**
- * `PUT /api/v1/master-data/holiday-calendars/{id}/entries`
+ * `PUT /api/v1/master-data/holiday-calendars/{refId}/entries`
  * @description Creates or updates a holiday entry for the specified calendar and date.
  * @summary Upsert a holiday entry
  */

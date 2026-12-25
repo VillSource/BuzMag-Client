@@ -12,13 +12,13 @@ import { mutationOptions, useMutation } from '@tanstack/react-query'
 type DeleteHolidayCalendarOptions = {
   body?: never;
   path: ({
-  id: string;
+  refId: string;
 });
   query?: never;
   headers?: never;
 }
 
-export const deleteHolidayCalendarMutationKey = () => [{ url: '/api/v1/master-data/holiday-calendars/:id' }] as const
+export const deleteHolidayCalendarMutationKey = () => [{ url: '/api/v1/master-data/holiday-calendars/:refId' }] as const
 
 export function deleteHolidayCalendarMutationOptions<TContext = unknown>(config: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>> = {}) {
   const mutationKey = deleteHolidayCalendarMutationKey()
@@ -31,7 +31,7 @@ export function deleteHolidayCalendarMutationOptions<TContext = unknown>(config:
 }
 
 /**
- * `DELETE /api/v1/master-data/holiday-calendars/{id}`
+ * `DELETE /api/v1/master-data/holiday-calendars/{refId}`
  * @description Soft-deletes a non-system-template holiday calendar.
  * @summary Soft-delete a holiday calendar
  */

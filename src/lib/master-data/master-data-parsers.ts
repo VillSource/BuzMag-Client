@@ -55,6 +55,23 @@ export function parseMasterDataPage<T>(
   }
 }
 
+function pickNestedError(record: Record<string, unknown>): string | null {
+  if (record.errors && typeof record.errors === "object") {
+    const first = Object.values(record.errors as Record<string, unknown>).find(
+      Array.isArray
+    )
+    if (Array.isArray(first) && typeof first[0] === "string") {
+      return first[0]
+    }
+  }
+  const candidates = [record.detail, record.title, record.message]
+  return (
+    candidates.find(
+      (c): c is string => typeof c === "string" && c.trim().length > 0
+    ) ?? null
+  )
+}
+
 export function extractMasterDataError(
   error: unknown,
   fallback = "An unexpected error occurred."
@@ -66,11 +83,13 @@ export function extractMasterDataError(
     return fallback
   }
   const err = error as Record<string, unknown>
-  const candidates = [err.detail, err.title, err.message]
-  const match = candidates.find(
-    (c): c is string => typeof c === "string" && c.trim().length > 0
-  )
-  return match ?? fallback
+  if (err.data && typeof err.data === "object") {
+    const nested = pickNestedError(err.data as Record<string, unknown>)
+    if (nested) {
+      return nested
+    }
+  }
+  return pickNestedError(err) ?? fallback
 }
 
 export function notifyMasterDataSuccess(title: string, description?: string) {

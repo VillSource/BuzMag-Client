@@ -15,7 +15,7 @@ type SearchLeavePoliciesOptions = {
   body?: never;
   path?: never;
   query?: ({
-  LeaveTypeId?: string;
+  LeaveTypeRefId?: string;
   Keyword?: string;
   IsActive?: boolean;
   PageNumber?: number | string;

@@ -52,3 +52,8 @@
 - **Symptom**: Clicking a custom component passed to Base UI `PopoverTrigger render={<MyTrigger />}` (or `MenuTrigger`/`DialogTrigger`) does nothing and the popup never opens.
 - **Root Cause**: `@base-ui/react` injects `ref`, `onClick`, `onPointerDown`, `aria-controls`, and data attributes into the element passed to `render={...}`. If the custom component does not spread `...rest` (including `ref`) onto its underlying DOM/Button element — or overwrites `onClick={undefined}` — Base UI's trigger handlers are dropped.
 - **Prevention**: Always extend the underlying element's props (e.g. `React.ComponentProps<typeof Button>`), spread `{...buttonProps}` onto the rendered element, and never pass `onClick={undefined}` when rendered via `PopoverTrigger`.
+
+## LL-010: Base UI `<Select>` Displays Raw `value` (UUIDs / Enum Keys) Without `items` Prop
+- **Symptom**: Base UI `<Select>` triggers display raw UUIDs (`019dc31e-...`), raw enum codes (`UPFRONT_YEARLY`, `FIXED_WEEKLY`), or sentinel values (`__all__`) instead of human-readable option labels.
+- **Root Cause**: Unlike Radix Select (which reads `<SelectItem>` text content from the DOM), `@base-ui/react`'s `<SelectValue />` renders the raw `value` unless `<Select items={Record<value, label>} />` is passed or a custom render function is provided.
+- **Prevention**: Always use `LabeledSelect` (`src/components/shared/labeled-select.tsx`) for static/small option lists or `OrgLookupSelect` / `OptionSelect` for searchable entity lookups instead of raw `<Select>` + `<SelectValue />`.

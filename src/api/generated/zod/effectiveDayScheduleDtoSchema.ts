@@ -8,7 +8,7 @@ import * as z from 'zod'
 export const effectiveDayScheduleDtoSchema = z.object({
   date: z.iso.date(),
   dayType: z.string(),
-  shiftDefinitionId: z.guid().nullable(),
+  shiftDefinitionRefId: z.string().nullable(),
   startTime: z.iso.time().nullable(),
   endTime: z.iso.time().nullable(),
   firstHalfEndTime: z.iso.time().nullable(),

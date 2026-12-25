@@ -16,19 +16,19 @@ type DeactivateHolidayCalendarResponses = {
 }
 
 /**
- * `PATCH /api/v1/master-data/holiday-calendars/{id}/deactivate`
+ * `PATCH /api/v1/master-data/holiday-calendars/{refId}/deactivate`
  * @description Deactivates an active holiday calendar.
  * @summary Deactivate a holiday calendar
  */
 export function deactivateHolidayCalendar<ThrowOnError extends boolean = true>(options: Options<({
   body?: never;
   path: ({
-  id: string;
+  refId: string;
 });
   query?: never;
   headers?: never;
 }), ThrowOnError>): Unwrappable<RequestResult<DeactivateHolidayCalendarResponses, ThrowOnError>> {
   const { client: apiClient = client, ...config } = options
 
-  return withUnwrap<RequestResult<DeactivateHolidayCalendarResponses, ThrowOnError>>(apiClient<DeactivateHolidayCalendarResponses, ThrowOnError>({ method: 'PATCH', url: '/api/v1/master-data/holiday-calendars/{id}/deactivate', security: [securitySchemes.Bearer], ...config, validator: { response: deactivateHolidayCalendarResponseSchema, error: { 401: deactivateHolidayCalendarStatus401Schema, 403: deactivateHolidayCalendarStatus403Schema, 404: deactivateHolidayCalendarStatus404Schema }, ...config.validator }, throwOnError: resolveThrowOnError(config.throwOnError, true) }))
+  return withUnwrap<RequestResult<DeactivateHolidayCalendarResponses, ThrowOnError>>(apiClient<DeactivateHolidayCalendarResponses, ThrowOnError>({ method: 'PATCH', url: '/api/v1/master-data/holiday-calendars/{refId}/deactivate', security: [securitySchemes.Bearer], ...config, validator: { response: deactivateHolidayCalendarResponseSchema, error: { 401: deactivateHolidayCalendarStatus401Schema, 403: deactivateHolidayCalendarStatus403Schema, 404: deactivateHolidayCalendarStatus404Schema }, ...config.validator }, throwOnError: resolveThrowOnError(config.throwOnError, true) }))
 }

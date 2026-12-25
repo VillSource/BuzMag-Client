@@ -15,7 +15,7 @@ type ResolveEmployeeScheduleOptions = {
   body?: never;
   path?: never;
   query: ({
-  EmployeeId: string;
+  EmployeeRefId: string;
   FromDate: string;
   ToDate: string;
 });

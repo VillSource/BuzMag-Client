@@ -7,7 +7,7 @@ import * as z from 'zod'
 import { employeeScheduleAssignmentDtoSchema } from './employeeScheduleAssignmentDtoSchema'
 import { problemDetailsSchema } from './problemDetailsSchema'
 
-export const getEmployeeScheduleAssignmentsPathEmployeeIdSchema = z.guid()
+export const getEmployeeScheduleAssignmentsPathEmployeeRefIdSchema = z.string()
 
 export const getEmployeeScheduleAssignmentsQueryFromDateSchema = z.iso.date().optional()
 
@@ -24,7 +24,7 @@ export const getEmployeeScheduleAssignmentsResponseSchema = getEmployeeScheduleA
 export const getEmployeeScheduleAssignmentsErrorSchema = z.union([getEmployeeScheduleAssignmentsStatus401Schema, getEmployeeScheduleAssignmentsStatus403Schema])
 
 export const getEmployeeScheduleAssignmentsPathSchema = z.object({
-  employeeId: getEmployeeScheduleAssignmentsPathEmployeeIdSchema,
+  employeeRefId: getEmployeeScheduleAssignmentsPathEmployeeRefIdSchema,
 })
 
 export const getEmployeeScheduleAssignmentsQuerySchema = z.object({

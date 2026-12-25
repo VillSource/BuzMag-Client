@@ -5,16 +5,8 @@
 
 export type UpdateLeaveWorkflowBindingRequest = {
   triggerKey: string;
-  /**
-   * @description
-   * Format: `uuid`
-   */
-  leaveTypeId: string | null;
-  /**
-   * @description
-   * Format: `uuid`
-   */
-  branchId: string | null;
+  leaveTypeRefId: string | null;
+  branchRefId: string | null;
   workflowDefinitionId: string;
   /**
    * @description

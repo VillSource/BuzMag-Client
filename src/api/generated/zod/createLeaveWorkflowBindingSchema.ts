@@ -7,7 +7,7 @@ import * as z from 'zod'
 import { createLeaveWorkflowBindingCommandSchema } from './createLeaveWorkflowBindingCommandSchema'
 import { problemDetailsSchema } from './problemDetailsSchema'
 
-export const createLeaveWorkflowBindingStatus201Schema = z.guid()
+export const createLeaveWorkflowBindingStatus201Schema = z.string()
 
 export const createLeaveWorkflowBindingStatus401Schema = problemDetailsSchema
 

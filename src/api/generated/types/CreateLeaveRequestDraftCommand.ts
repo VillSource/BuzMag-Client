@@ -4,16 +4,8 @@
 */
 
 export type CreateLeaveRequestDraftCommand = {
-  /**
-   * @description
-   * Format: `uuid`
-   */
-  employeeId: string;
-  /**
-   * @description
-   * Format: `uuid`
-   */
-  leaveTypeId: string;
+  employeeRefId: string;
+  leaveTypeRefId: string;
   /**
    * @description
    * Format: `date`

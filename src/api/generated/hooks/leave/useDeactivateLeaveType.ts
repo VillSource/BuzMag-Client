@@ -12,13 +12,13 @@ import { mutationOptions, useMutation } from '@tanstack/react-query'
 type DeactivateLeaveTypeOptions = {
   body?: never;
   path: ({
-  id: string;
+  refId: string;
 });
   query?: never;
   headers?: never;
 }
 
-export const deactivateLeaveTypeMutationKey = () => [{ url: '/api/v1/leave/types/:id/deactivate' }] as const
+export const deactivateLeaveTypeMutationKey = () => [{ url: '/api/v1/leave/types/:refId/deactivate' }] as const
 
 export function deactivateLeaveTypeMutationOptions<TContext = unknown>(config: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>> = {}) {
   const mutationKey = deactivateLeaveTypeMutationKey()
@@ -31,7 +31,7 @@ export function deactivateLeaveTypeMutationOptions<TContext = unknown>(config: P
 }
 
 /**
- * `POST /api/v1/leave/types/{id}/deactivate`
+ * `POST /api/v1/leave/types/{refId}/deactivate`
  * @summary Deactivate a leave type
  */
 export function useDeactivateLeaveType<TContext>(options: {

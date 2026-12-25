@@ -16,13 +16,13 @@ type GetLeaveLedgerEntriesResponses = {
 }
 
 /**
- * `GET /api/v1/leave/balances/{leaveBalanceId}/ledger`
+ * `GET /api/v1/leave/balances/{refId}/ledger`
  * @summary Get ledger entries for a leave balance
  */
 export function getLeaveLedgerEntries<ThrowOnError extends boolean = true>(options: Options<({
   body?: never;
   path: ({
-  leaveBalanceId: string;
+  refId: string;
 });
   query: ({
   pageNumber: number | string;
@@ -32,5 +32,5 @@ export function getLeaveLedgerEntries<ThrowOnError extends boolean = true>(optio
 }), ThrowOnError>): Unwrappable<RequestResult<GetLeaveLedgerEntriesResponses, ThrowOnError>> {
   const { client: apiClient = client, ...config } = options
 
-  return withUnwrap<RequestResult<GetLeaveLedgerEntriesResponses, ThrowOnError>>(apiClient<GetLeaveLedgerEntriesResponses, ThrowOnError>({ method: 'GET', url: '/api/v1/leave/balances/{leaveBalanceId}/ledger', security: [securitySchemes.Bearer], ...config, validator: { response: getLeaveLedgerEntriesResponseSchema, error: { 401: getLeaveLedgerEntriesStatus401Schema, 403: getLeaveLedgerEntriesStatus403Schema }, ...config.validator }, throwOnError: resolveThrowOnError(config.throwOnError, true) }))
+  return withUnwrap<RequestResult<GetLeaveLedgerEntriesResponses, ThrowOnError>>(apiClient<GetLeaveLedgerEntriesResponses, ThrowOnError>({ method: 'GET', url: '/api/v1/leave/balances/{refId}/ledger', security: [securitySchemes.Bearer], ...config, validator: { response: getLeaveLedgerEntriesResponseSchema, error: { 401: getLeaveLedgerEntriesStatus401Schema, 403: getLeaveLedgerEntriesStatus403Schema }, ...config.validator }, throwOnError: resolveThrowOnError(config.throwOnError, true) }))
 }

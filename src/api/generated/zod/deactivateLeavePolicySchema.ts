@@ -6,7 +6,7 @@
 import * as z from 'zod'
 import { problemDetailsSchema } from './problemDetailsSchema'
 
-export const deactivateLeavePolicyPathIdSchema = z.guid()
+export const deactivateLeavePolicyPathRefIdSchema = z.string()
 
 export const deactivateLeavePolicyStatus204Schema = z.unknown()
 
@@ -19,5 +19,5 @@ export const deactivateLeavePolicyResponseSchema = deactivateLeavePolicyStatus20
 export const deactivateLeavePolicyErrorSchema = z.union([deactivateLeavePolicyStatus401Schema, deactivateLeavePolicyStatus403Schema])
 
 export const deactivateLeavePolicyPathSchema = z.object({
-  id: deactivateLeavePolicyPathIdSchema,
+  refId: deactivateLeavePolicyPathRefIdSchema,
 })

@@ -6,8 +6,8 @@
 import * as z from 'zod'
 
 export const createLeaveRequestDraftCommandSchema = z.object({
-  employeeId: z.guid(),
-  leaveTypeId: z.guid(),
+  employeeRefId: z.string(),
+  leaveTypeRefId: z.string(),
   startDate: z.iso.date(),
   endDate: z.iso.date(),
   portion: z.string().optional().default('FULL_DAY'),

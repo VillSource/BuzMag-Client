@@ -6,11 +6,10 @@
 import * as z from 'zod'
 
 export const leaveWorkflowBindingDtoSchema = z.object({
-  id: z.guid(),
-  referenceId: z.string(),
+  refId: z.string(),
   triggerKey: z.string(),
-  leaveTypeId: z.guid().nullable(),
-  branchId: z.guid().nullable(),
+  leaveTypeRefId: z.string().nullable(),
+  branchRefId: z.string().nullable(),
   workflowDefinitionId: z.string(),
   isActive: z.boolean(),
   priority: z.union([z.int32(), z.string().regex(/^-?(?:0|[1-9]\d*)$/)]),

@@ -8,7 +8,7 @@ import { cancelLeaveRequestBodySchema } from './cancelLeaveRequestBodySchema'
 import { leaveOutcomeResultDtoSchema } from './leaveOutcomeResultDtoSchema'
 import { problemDetailsSchema } from './problemDetailsSchema'
 
-export const cancelLeaveRequestPathIdSchema = z.guid()
+export const cancelLeaveRequestPathRefIdSchema = z.string()
 
 export const cancelLeaveRequestStatus200Schema = leaveOutcomeResultDtoSchema
 
@@ -27,5 +27,5 @@ export const cancelLeaveRequestErrorSchema = z.union([cancelLeaveRequestStatus40
 export const cancelLeaveRequestBodySchema2 = z.union([z.null().nullable(), cancelLeaveRequestBodySchema.strict()]).optional()
 
 export const cancelLeaveRequestPathSchema = z.object({
-  id: cancelLeaveRequestPathIdSchema,
+  refId: cancelLeaveRequestPathRefIdSchema,
 })

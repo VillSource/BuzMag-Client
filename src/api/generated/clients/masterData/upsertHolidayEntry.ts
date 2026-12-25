@@ -19,19 +19,19 @@ type UpsertHolidayEntryResponses = {
 }
 
 /**
- * `PUT /api/v1/master-data/holiday-calendars/{id}/entries`
+ * `PUT /api/v1/master-data/holiday-calendars/{refId}/entries`
  * @description Creates or updates a holiday entry for the specified calendar and date.
  * @summary Upsert a holiday entry
  */
 export function upsertHolidayEntry<ThrowOnError extends boolean = true>(options: Options<({
   body: UpsertHolidayEntryRequest;
   path: ({
-  id: string;
+  refId: string;
 });
   query?: never;
   headers?: never;
 }), ThrowOnError>): Unwrappable<RequestResult<UpsertHolidayEntryResponses, ThrowOnError>> {
   const { client: apiClient = client, ...config } = options
 
-  return withUnwrap<RequestResult<UpsertHolidayEntryResponses, ThrowOnError>>(apiClient<UpsertHolidayEntryResponses, ThrowOnError>({ method: 'PUT', url: '/api/v1/master-data/holiday-calendars/{id}/entries', security: [securitySchemes.Bearer], contentType: { request: 'application/json' }, ...config, validator: { response: upsertHolidayEntryResponseSchema, error: { 400: upsertHolidayEntryStatus400Schema, 401: upsertHolidayEntryStatus401Schema, 403: upsertHolidayEntryStatus403Schema, 404: upsertHolidayEntryStatus404Schema }, ...config.validator }, throwOnError: resolveThrowOnError(config.throwOnError, true) }))
+  return withUnwrap<RequestResult<UpsertHolidayEntryResponses, ThrowOnError>>(apiClient<UpsertHolidayEntryResponses, ThrowOnError>({ method: 'PUT', url: '/api/v1/master-data/holiday-calendars/{refId}/entries', security: [securitySchemes.Bearer], contentType: { request: 'application/json' }, ...config, validator: { response: upsertHolidayEntryResponseSchema, error: { 400: upsertHolidayEntryStatus400Schema, 401: upsertHolidayEntryStatus401Schema, 403: upsertHolidayEntryStatus403Schema, 404: upsertHolidayEntryStatus404Schema }, ...config.validator }, throwOnError: resolveThrowOnError(config.throwOnError, true) }))
 }

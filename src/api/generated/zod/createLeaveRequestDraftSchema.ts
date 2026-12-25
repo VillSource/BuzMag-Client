@@ -7,7 +7,7 @@ import * as z from 'zod'
 import { createLeaveRequestDraftCommandSchema } from './createLeaveRequestDraftCommandSchema'
 import { problemDetailsSchema } from './problemDetailsSchema'
 
-export const createLeaveRequestDraftStatus201Schema = z.guid()
+export const createLeaveRequestDraftStatus201Schema = z.string()
 
 export const createLeaveRequestDraftStatus401Schema = problemDetailsSchema
 

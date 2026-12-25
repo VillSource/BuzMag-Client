@@ -6,11 +6,6 @@
 export type LeaveRequestDayDto = {
   /**
    * @description
-   * Format: `uuid`
-   */
-  id: string;
-  /**
-   * @description
    * Format: `date`
    */
   leaveDate: string;
@@ -21,10 +16,6 @@ export type LeaveRequestDayDto = {
    */
   deductedUnits: number | string;
   resolvedDayType: string;
-  /**
-   * @description
-   * Format: `uuid`
-   */
-  shiftDefinitionId: string | null;
+  shiftDefinitionRefId: string | null;
   wasCounted: boolean;
 }

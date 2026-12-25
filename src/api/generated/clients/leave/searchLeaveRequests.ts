@@ -23,8 +23,8 @@ export function searchLeaveRequests<ThrowOnError extends boolean = true>(options
   body?: never;
   path?: never;
   query?: ({
-  EmployeeId?: string;
-  LeaveTypeId?: string;
+  EmployeeRefId?: string;
+  LeaveTypeRefId?: string;
   Status?: string;
   PolicyYear?: number | string;
   FromDate?: string;

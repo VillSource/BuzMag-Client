@@ -13,13 +13,13 @@ import { mutationOptions, useMutation } from '@tanstack/react-query'
 type UpdateLeaveRequestDraftOptions = {
   body: UpdateLeaveRequestDraftRequest;
   path: ({
-  id: string;
+  refId: string;
 });
   query?: never;
   headers?: never;
 }
 
-export const updateLeaveRequestDraftMutationKey = () => [{ url: '/api/v1/leave/requests/:id' }] as const
+export const updateLeaveRequestDraftMutationKey = () => [{ url: '/api/v1/leave/requests/:refId' }] as const
 
 export function updateLeaveRequestDraftMutationOptions<TContext = unknown>(config: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>> = {}) {
   const mutationKey = updateLeaveRequestDraftMutationKey()
@@ -32,7 +32,7 @@ export function updateLeaveRequestDraftMutationOptions<TContext = unknown>(confi
 }
 
 /**
- * `PUT /api/v1/leave/requests/{id}`
+ * `PUT /api/v1/leave/requests/{refId}`
  * @summary Update a draft or returned leave request
  */
 export function useUpdateLeaveRequestDraft<TContext>(options: {

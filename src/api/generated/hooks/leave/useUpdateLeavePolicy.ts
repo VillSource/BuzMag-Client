@@ -13,13 +13,13 @@ import { mutationOptions, useMutation } from '@tanstack/react-query'
 type UpdateLeavePolicyOptions = {
   body: UpdateLeavePolicyRequest;
   path: ({
-  id: string;
+  refId: string;
 });
   query?: never;
   headers?: never;
 }
 
-export const updateLeavePolicyMutationKey = () => [{ url: '/api/v1/leave/policies/:id' }] as const
+export const updateLeavePolicyMutationKey = () => [{ url: '/api/v1/leave/policies/:refId' }] as const
 
 export function updateLeavePolicyMutationOptions<TContext = unknown>(config: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>> = {}) {
   const mutationKey = updateLeavePolicyMutationKey()
@@ -32,7 +32,7 @@ export function updateLeavePolicyMutationOptions<TContext = unknown>(config: Par
 }
 
 /**
- * `PUT /api/v1/leave/policies/{id}`
+ * `PUT /api/v1/leave/policies/{refId}`
  * @summary Update a leave policy
  */
 export function useUpdateLeavePolicy<TContext>(options: {

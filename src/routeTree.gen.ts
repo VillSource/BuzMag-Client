@@ -23,6 +23,7 @@ import { Route as AdminConsoleCurrenciesRouteImport } from './routes/admin-conso
 import { Route as AdminConsoleFinanceRouteImport } from './routes/admin-console/finance'
 import { Route as AdminConsoleGeographyRouteImport } from './routes/admin-console/geography'
 import { Route as AdminConsoleGroupsRouteImport } from './routes/admin-console/groups'
+import { Route as AdminConsoleHolidayCalendarsRouteImport } from './routes/admin-console/holiday-calendars'
 import { Route as AdminConsoleRolesRouteImport } from './routes/admin-console/roles'
 import { Route as AdminConsoleSequencesRouteImport } from './routes/admin-console/sequences'
 import { Route as AdminConsoleSessionsRouteImport } from './routes/admin-console/sessions'
@@ -54,8 +55,13 @@ import { Route as OrganizationUnitTypesIndexRouteImport } from './routes/organiz
 import { Route as OrganizationUnitTypesRefIdRouteImport } from './routes/organization/unit-types/$refId'
 import { Route as OrganizationUnitsIndexRouteImport } from './routes/organization/units/index'
 import { Route as OrganizationUnitsRefIdRouteImport } from './routes/organization/units/$refId'
+import { Route as PeopleLeaveBalancesIndexRouteImport } from './routes/people/leave-balances/index'
+import { Route as PeopleLeaveRequestsIndexRouteImport } from './routes/people/leave-requests/index'
+import { Route as PeopleLeaveSetupIndexRouteImport } from './routes/people/leave-setup/index'
 import { Route as PeoplePersonsIndexRouteImport } from './routes/people/persons/index'
 import { Route as PeoplePersonsRefIdRouteImport } from './routes/people/persons/$refId'
+import { Route as PeopleRosterIndexRouteImport } from './routes/people/roster/index'
+import { Route as PeopleShiftsSchedulesIndexRouteImport } from './routes/people/shifts-schedules/index'
 import { Route as PeopleTransactionsIndexRouteImport } from './routes/people/transactions/index'
 import { Route as PeopleWorkersIndexRouteImport } from './routes/people/workers/index'
 import { Route as PeopleWorkersRefIdRouteImport } from './routes/people/workers/$refId'
@@ -136,6 +142,12 @@ const AdminConsoleGroupsRoute = AdminConsoleGroupsRouteImport.update({
   path: '/admin-console/groups',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminConsoleHolidayCalendarsRoute =
+  AdminConsoleHolidayCalendarsRouteImport.update({
+    id: '/admin-console/holiday-calendars',
+    path: '/admin-console/holiday-calendars',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const AdminConsoleRolesRoute = AdminConsoleRolesRouteImport.update({
   id: '/admin-console/roles',
   path: '/admin-console/roles',
@@ -305,6 +317,23 @@ const OrganizationUnitsRefIdRoute = OrganizationUnitsRefIdRouteImport.update({
   path: '/units/$refId',
   getParentRoute: () => OrganizationRouteRoute,
 } as any)
+const PeopleLeaveBalancesIndexRoute =
+  PeopleLeaveBalancesIndexRouteImport.update({
+    id: '/leave-balances/',
+    path: '/leave-balances/',
+    getParentRoute: () => PeopleRouteRoute,
+  } as any)
+const PeopleLeaveRequestsIndexRoute =
+  PeopleLeaveRequestsIndexRouteImport.update({
+    id: '/leave-requests/',
+    path: '/leave-requests/',
+    getParentRoute: () => PeopleRouteRoute,
+  } as any)
+const PeopleLeaveSetupIndexRoute = PeopleLeaveSetupIndexRouteImport.update({
+  id: '/leave-setup/',
+  path: '/leave-setup/',
+  getParentRoute: () => PeopleRouteRoute,
+} as any)
 const PeoplePersonsIndexRoute = PeoplePersonsIndexRouteImport.update({
   id: '/persons/',
   path: '/persons/',
@@ -315,6 +344,17 @@ const PeoplePersonsRefIdRoute = PeoplePersonsRefIdRouteImport.update({
   path: '/persons/$refId',
   getParentRoute: () => PeopleRouteRoute,
 } as any)
+const PeopleRosterIndexRoute = PeopleRosterIndexRouteImport.update({
+  id: '/roster/',
+  path: '/roster/',
+  getParentRoute: () => PeopleRouteRoute,
+} as any)
+const PeopleShiftsSchedulesIndexRoute =
+  PeopleShiftsSchedulesIndexRouteImport.update({
+    id: '/shifts-schedules/',
+    path: '/shifts-schedules/',
+    getParentRoute: () => PeopleRouteRoute,
+  } as any)
 const PeopleTransactionsIndexRoute = PeopleTransactionsIndexRouteImport.update({
   id: '/transactions/',
   path: '/transactions/',
@@ -379,6 +419,7 @@ export interface FileRoutesByFullPath {
   '/admin-console/finance': typeof AdminConsoleFinanceRoute
   '/admin-console/geography': typeof AdminConsoleGeographyRoute
   '/admin-console/groups': typeof AdminConsoleGroupsRoute
+  '/admin-console/holiday-calendars': typeof AdminConsoleHolidayCalendarsRoute
   '/admin-console/roles': typeof AdminConsoleRolesRoute
   '/admin-console/sequences': typeof AdminConsoleSequencesRoute
   '/admin-console/sessions': typeof AdminConsoleSessionsRoute
@@ -415,7 +456,12 @@ export interface FileRoutesByFullPath {
   '/organization/reference-types/': typeof OrganizationReferenceTypesIndexRoute
   '/organization/unit-types/': typeof OrganizationUnitTypesIndexRoute
   '/organization/units/': typeof OrganizationUnitsIndexRoute
+  '/people/leave-balances/': typeof PeopleLeaveBalancesIndexRoute
+  '/people/leave-requests/': typeof PeopleLeaveRequestsIndexRoute
+  '/people/leave-setup/': typeof PeopleLeaveSetupIndexRoute
   '/people/persons/': typeof PeoplePersonsIndexRoute
+  '/people/roster/': typeof PeopleRosterIndexRoute
+  '/people/shifts-schedules/': typeof PeopleShiftsSchedulesIndexRoute
   '/people/transactions/': typeof PeopleTransactionsIndexRoute
   '/people/workers/': typeof PeopleWorkersIndexRoute
   '/workflows/definitions/': typeof WorkflowsDefinitionsIndexRoute
@@ -432,6 +478,7 @@ export interface FileRoutesByTo {
   '/admin-console/finance': typeof AdminConsoleFinanceRoute
   '/admin-console/geography': typeof AdminConsoleGeographyRoute
   '/admin-console/groups': typeof AdminConsoleGroupsRoute
+  '/admin-console/holiday-calendars': typeof AdminConsoleHolidayCalendarsRoute
   '/admin-console/roles': typeof AdminConsoleRolesRoute
   '/admin-console/sequences': typeof AdminConsoleSequencesRoute
   '/admin-console/sessions': typeof AdminConsoleSessionsRoute
@@ -468,7 +515,12 @@ export interface FileRoutesByTo {
   '/organization/reference-types': typeof OrganizationReferenceTypesIndexRoute
   '/organization/unit-types': typeof OrganizationUnitTypesIndexRoute
   '/organization/units': typeof OrganizationUnitsIndexRoute
+  '/people/leave-balances': typeof PeopleLeaveBalancesIndexRoute
+  '/people/leave-requests': typeof PeopleLeaveRequestsIndexRoute
+  '/people/leave-setup': typeof PeopleLeaveSetupIndexRoute
   '/people/persons': typeof PeoplePersonsIndexRoute
+  '/people/roster': typeof PeopleRosterIndexRoute
+  '/people/shifts-schedules': typeof PeopleShiftsSchedulesIndexRoute
   '/people/transactions': typeof PeopleTransactionsIndexRoute
   '/people/workers': typeof PeopleWorkersIndexRoute
   '/workflows/definitions': typeof WorkflowsDefinitionsIndexRoute
@@ -491,6 +543,7 @@ export interface FileRoutesById {
   '/admin-console/finance': typeof AdminConsoleFinanceRoute
   '/admin-console/geography': typeof AdminConsoleGeographyRoute
   '/admin-console/groups': typeof AdminConsoleGroupsRoute
+  '/admin-console/holiday-calendars': typeof AdminConsoleHolidayCalendarsRoute
   '/admin-console/roles': typeof AdminConsoleRolesRoute
   '/admin-console/sequences': typeof AdminConsoleSequencesRoute
   '/admin-console/sessions': typeof AdminConsoleSessionsRoute
@@ -527,7 +580,12 @@ export interface FileRoutesById {
   '/organization/reference-types/': typeof OrganizationReferenceTypesIndexRoute
   '/organization/unit-types/': typeof OrganizationUnitTypesIndexRoute
   '/organization/units/': typeof OrganizationUnitsIndexRoute
+  '/people/leave-balances/': typeof PeopleLeaveBalancesIndexRoute
+  '/people/leave-requests/': typeof PeopleLeaveRequestsIndexRoute
+  '/people/leave-setup/': typeof PeopleLeaveSetupIndexRoute
   '/people/persons/': typeof PeoplePersonsIndexRoute
+  '/people/roster/': typeof PeopleRosterIndexRoute
+  '/people/shifts-schedules/': typeof PeopleShiftsSchedulesIndexRoute
   '/people/transactions/': typeof PeopleTransactionsIndexRoute
   '/people/workers/': typeof PeopleWorkersIndexRoute
   '/workflows/definitions/': typeof WorkflowsDefinitionsIndexRoute
@@ -551,6 +609,7 @@ export interface FileRouteTypes {
     | '/admin-console/finance'
     | '/admin-console/geography'
     | '/admin-console/groups'
+    | '/admin-console/holiday-calendars'
     | '/admin-console/roles'
     | '/admin-console/sequences'
     | '/admin-console/sessions'
@@ -587,7 +646,12 @@ export interface FileRouteTypes {
     | '/organization/reference-types/'
     | '/organization/unit-types/'
     | '/organization/units/'
+    | '/people/leave-balances/'
+    | '/people/leave-requests/'
+    | '/people/leave-setup/'
     | '/people/persons/'
+    | '/people/roster/'
+    | '/people/shifts-schedules/'
     | '/people/transactions/'
     | '/people/workers/'
     | '/workflows/definitions/'
@@ -604,6 +668,7 @@ export interface FileRouteTypes {
     | '/admin-console/finance'
     | '/admin-console/geography'
     | '/admin-console/groups'
+    | '/admin-console/holiday-calendars'
     | '/admin-console/roles'
     | '/admin-console/sequences'
     | '/admin-console/sessions'
@@ -640,7 +705,12 @@ export interface FileRouteTypes {
     | '/organization/reference-types'
     | '/organization/unit-types'
     | '/organization/units'
+    | '/people/leave-balances'
+    | '/people/leave-requests'
+    | '/people/leave-setup'
     | '/people/persons'
+    | '/people/roster'
+    | '/people/shifts-schedules'
     | '/people/transactions'
     | '/people/workers'
     | '/workflows/definitions'
@@ -662,6 +732,7 @@ export interface FileRouteTypes {
     | '/admin-console/finance'
     | '/admin-console/geography'
     | '/admin-console/groups'
+    | '/admin-console/holiday-calendars'
     | '/admin-console/roles'
     | '/admin-console/sequences'
     | '/admin-console/sessions'
@@ -698,7 +769,12 @@ export interface FileRouteTypes {
     | '/organization/reference-types/'
     | '/organization/unit-types/'
     | '/organization/units/'
+    | '/people/leave-balances/'
+    | '/people/leave-requests/'
+    | '/people/leave-setup/'
     | '/people/persons/'
+    | '/people/roster/'
+    | '/people/shifts-schedules/'
     | '/people/transactions/'
     | '/people/workers/'
     | '/workflows/definitions/'
@@ -721,6 +797,7 @@ export interface RootRouteChildren {
   AdminConsoleFinanceRoute: typeof AdminConsoleFinanceRoute
   AdminConsoleGeographyRoute: typeof AdminConsoleGeographyRoute
   AdminConsoleGroupsRoute: typeof AdminConsoleGroupsRoute
+  AdminConsoleHolidayCalendarsRoute: typeof AdminConsoleHolidayCalendarsRoute
   AdminConsoleRolesRoute: typeof AdminConsoleRolesRoute
   AdminConsoleSequencesRoute: typeof AdminConsoleSequencesRoute
   AdminConsoleSessionsRoute: typeof AdminConsoleSessionsRoute
@@ -828,6 +905,13 @@ declare module '@tanstack/react-router' {
       path: '/admin-console/groups'
       fullPath: '/admin-console/groups'
       preLoaderRoute: typeof AdminConsoleGroupsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin-console/holiday-calendars': {
+      id: '/admin-console/holiday-calendars'
+      path: '/admin-console/holiday-calendars'
+      fullPath: '/admin-console/holiday-calendars'
+      preLoaderRoute: typeof AdminConsoleHolidayCalendarsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin-console/roles': {
@@ -1047,6 +1131,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OrganizationUnitsRefIdRouteImport
       parentRoute: typeof OrganizationRouteRoute
     }
+    '/people/leave-balances/': {
+      id: '/people/leave-balances/'
+      path: '/leave-balances'
+      fullPath: '/people/leave-balances/'
+      preLoaderRoute: typeof PeopleLeaveBalancesIndexRouteImport
+      parentRoute: typeof PeopleRouteRoute
+    }
+    '/people/leave-requests/': {
+      id: '/people/leave-requests/'
+      path: '/leave-requests'
+      fullPath: '/people/leave-requests/'
+      preLoaderRoute: typeof PeopleLeaveRequestsIndexRouteImport
+      parentRoute: typeof PeopleRouteRoute
+    }
+    '/people/leave-setup/': {
+      id: '/people/leave-setup/'
+      path: '/leave-setup'
+      fullPath: '/people/leave-setup/'
+      preLoaderRoute: typeof PeopleLeaveSetupIndexRouteImport
+      parentRoute: typeof PeopleRouteRoute
+    }
     '/people/persons/': {
       id: '/people/persons/'
       path: '/persons'
@@ -1059,6 +1164,20 @@ declare module '@tanstack/react-router' {
       path: '/persons/$refId'
       fullPath: '/people/persons/$refId'
       preLoaderRoute: typeof PeoplePersonsRefIdRouteImport
+      parentRoute: typeof PeopleRouteRoute
+    }
+    '/people/roster/': {
+      id: '/people/roster/'
+      path: '/roster'
+      fullPath: '/people/roster/'
+      preLoaderRoute: typeof PeopleRosterIndexRouteImport
+      parentRoute: typeof PeopleRouteRoute
+    }
+    '/people/shifts-schedules/': {
+      id: '/people/shifts-schedules/'
+      path: '/shifts-schedules'
+      fullPath: '/people/shifts-schedules/'
+      preLoaderRoute: typeof PeopleShiftsSchedulesIndexRouteImport
       parentRoute: typeof PeopleRouteRoute
     }
     '/people/transactions/': {
@@ -1209,7 +1328,12 @@ interface PeopleRouteRouteChildren {
   PeopleIndexRoute: typeof PeopleIndexRoute
   PeoplePersonsRefIdRoute: typeof PeoplePersonsRefIdRoute
   PeopleWorkersRefIdRoute: typeof PeopleWorkersRefIdRoute
+  PeopleLeaveBalancesIndexRoute: typeof PeopleLeaveBalancesIndexRoute
+  PeopleLeaveRequestsIndexRoute: typeof PeopleLeaveRequestsIndexRoute
+  PeopleLeaveSetupIndexRoute: typeof PeopleLeaveSetupIndexRoute
   PeoplePersonsIndexRoute: typeof PeoplePersonsIndexRoute
+  PeopleRosterIndexRoute: typeof PeopleRosterIndexRoute
+  PeopleShiftsSchedulesIndexRoute: typeof PeopleShiftsSchedulesIndexRoute
   PeopleTransactionsIndexRoute: typeof PeopleTransactionsIndexRoute
   PeopleWorkersIndexRoute: typeof PeopleWorkersIndexRoute
 }
@@ -1218,7 +1342,12 @@ const PeopleRouteRouteChildren: PeopleRouteRouteChildren = {
   PeopleIndexRoute: PeopleIndexRoute,
   PeoplePersonsRefIdRoute: PeoplePersonsRefIdRoute,
   PeopleWorkersRefIdRoute: PeopleWorkersRefIdRoute,
+  PeopleLeaveBalancesIndexRoute: PeopleLeaveBalancesIndexRoute,
+  PeopleLeaveRequestsIndexRoute: PeopleLeaveRequestsIndexRoute,
+  PeopleLeaveSetupIndexRoute: PeopleLeaveSetupIndexRoute,
   PeoplePersonsIndexRoute: PeoplePersonsIndexRoute,
+  PeopleRosterIndexRoute: PeopleRosterIndexRoute,
+  PeopleShiftsSchedulesIndexRoute: PeopleShiftsSchedulesIndexRoute,
   PeopleTransactionsIndexRoute: PeopleTransactionsIndexRoute,
   PeopleWorkersIndexRoute: PeopleWorkersIndexRoute,
 }
@@ -1263,6 +1392,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminConsoleFinanceRoute: AdminConsoleFinanceRoute,
   AdminConsoleGeographyRoute: AdminConsoleGeographyRoute,
   AdminConsoleGroupsRoute: AdminConsoleGroupsRoute,
+  AdminConsoleHolidayCalendarsRoute: AdminConsoleHolidayCalendarsRoute,
   AdminConsoleRolesRoute: AdminConsoleRolesRoute,
   AdminConsoleSequencesRoute: AdminConsoleSequencesRoute,
   AdminConsoleSessionsRoute: AdminConsoleSessionsRoute,

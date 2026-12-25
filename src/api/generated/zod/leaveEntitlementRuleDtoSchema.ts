@@ -6,7 +6,6 @@
 import * as z from 'zod'
 
 export const leaveEntitlementRuleDtoSchema = z.object({
-  id: z.guid(),
   minTenureMonths: z.union([z.int32(), z.string().regex(/^-?(?:0|[1-9]\d*)$/)]),
   maxTenureMonths: z.union([z.int32(), z.string().regex(/^-?(?:0|[1-9]\d*)$/)]).nullable(),
   entitlementUnits: z.union([z.number(), z.string().regex(/^-?(?:0|[1-9]\d*)(?:\.\d+)?$/)]),

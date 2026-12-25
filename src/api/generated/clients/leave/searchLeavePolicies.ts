@@ -23,7 +23,7 @@ export function searchLeavePolicies<ThrowOnError extends boolean = true>(options
   body?: never;
   path?: never;
   query?: ({
-  LeaveTypeId?: string;
+  LeaveTypeRefId?: string;
   Keyword?: string;
   IsActive?: boolean;
   PageNumber?: number | string;

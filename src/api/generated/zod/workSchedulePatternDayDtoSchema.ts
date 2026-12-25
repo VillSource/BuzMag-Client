@@ -6,8 +6,8 @@
 import * as z from 'zod'
 
 export const workSchedulePatternDayDtoSchema = z.object({
-  id: z.guid(),
+  refId: z.string(),
   dayIndex: z.union([z.int32(), z.string().regex(/^-?(?:0|[1-9]\d*)$/)]),
   isWeeklyOff: z.boolean(),
-  shiftDefinitionId: z.guid().nullable(),
+  shiftDefinitionRefId: z.string().nullable(),
 })

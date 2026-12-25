@@ -1,7 +1,12 @@
 import { Outlet, useParams, useSearch } from "@tanstack/react-router"
 import { OrganizationContextProvider } from "@/components/organization/shared/org-context-provider"
+import { LeaveBalancesWorkspace } from "@/components/people/leave/balances/leave-balances-workspace"
+import { LeaveRequestsWorkspace } from "@/components/people/leave/requests/leave-requests-workspace"
+import { LeaveSetupWorkspace } from "@/components/people/leave/setup/leave-setup-workspace"
 import { PersonDetailPage } from "@/components/people/persons/person-detail-page"
 import { PersonsWorkspace } from "@/components/people/persons/persons-workspace"
+import { RosterWorkspace } from "@/components/people/time-attendance/roster-workspace"
+import { ShiftsSchedulesWorkspace } from "@/components/people/time-attendance/shifts-schedules-workspace"
 import { TransactionsWorkspace } from "@/components/people/transactions/transactions-workspace"
 import { WorkerDetailPage } from "@/components/people/workers/worker-detail-page"
 import { WorkersWorkspace } from "@/components/people/workers/workers-workspace"
@@ -41,4 +46,37 @@ export function TransactionsRoute() {
       workRelationshipRefId={search.workRelationshipRefId}
     />
   )
+}
+
+export function ShiftsSchedulesRoute() {
+  return <ShiftsSchedulesWorkspace />
+}
+
+export function RosterRoute() {
+  const search = useSearch({ from: "/people/roster/" })
+  return <RosterWorkspace initialEmployeeId={search.employeeId} />
+}
+
+export function LeaveRequestsRoute() {
+  const search = useSearch({ from: "/people/leave-requests/" })
+  return (
+    <LeaveRequestsWorkspace
+      initialEmployeeId={search.employeeId}
+      initialStatus={search.status}
+    />
+  )
+}
+
+export function LeaveBalancesRoute() {
+  const search = useSearch({ from: "/people/leave-balances/" })
+  return (
+    <LeaveBalancesWorkspace
+      initialEmployeeId={search.employeeId}
+      initialYear={search.year}
+    />
+  )
+}
+
+export function LeaveSetupRoute() {
+  return <LeaveSetupWorkspace />
 }

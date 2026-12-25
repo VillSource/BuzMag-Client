@@ -20,19 +20,19 @@ type CloneHolidayCalendarYearResponses = {
 }
 
 /**
- * `POST /api/v1/master-data/holiday-calendars/{id}/clone-year`
+ * `POST /api/v1/master-data/holiday-calendars/{refId}/clone-year`
  * @description Copies holiday entries from a source calendar/year to a target calendar/year without mutating the source.
  * @summary Clone holiday calendar year
  */
 export function cloneHolidayCalendarYear<ThrowOnError extends boolean = true>(options: Options<({
   body: CloneHolidayCalendarYearRequest;
   path: ({
-  id: string;
+  refId: string;
 });
   query?: never;
   headers?: never;
 }), ThrowOnError>): Unwrappable<RequestResult<CloneHolidayCalendarYearResponses, ThrowOnError>> {
   const { client: apiClient = client, ...config } = options
 
-  return withUnwrap<RequestResult<CloneHolidayCalendarYearResponses, ThrowOnError>>(apiClient<CloneHolidayCalendarYearResponses, ThrowOnError>({ method: 'POST', url: '/api/v1/master-data/holiday-calendars/{id}/clone-year', security: [securitySchemes.Bearer], contentType: { request: 'application/json' }, ...config, validator: { response: cloneHolidayCalendarYearResponseSchema, error: { 400: cloneHolidayCalendarYearStatus400Schema, 401: cloneHolidayCalendarYearStatus401Schema, 403: cloneHolidayCalendarYearStatus403Schema, 404: cloneHolidayCalendarYearStatus404Schema }, ...config.validator }, throwOnError: resolveThrowOnError(config.throwOnError, true) }))
+  return withUnwrap<RequestResult<CloneHolidayCalendarYearResponses, ThrowOnError>>(apiClient<CloneHolidayCalendarYearResponses, ThrowOnError>({ method: 'POST', url: '/api/v1/master-data/holiday-calendars/{refId}/clone-year', security: [securitySchemes.Bearer], contentType: { request: 'application/json' }, ...config, validator: { response: cloneHolidayCalendarYearResponseSchema, error: { 400: cloneHolidayCalendarYearStatus400Schema, 401: cloneHolidayCalendarYearStatus401Schema, 403: cloneHolidayCalendarYearStatus403Schema, 404: cloneHolidayCalendarYearStatus404Schema }, ...config.validator }, throwOnError: resolveThrowOnError(config.throwOnError, true) }))
 }

@@ -14,7 +14,7 @@ import { queryOptions, useQuery } from '@tanstack/react-query'
 type GetEmployeeScheduleAssignmentsOptions = {
   body?: never;
   path: ({
-  employeeId: string;
+  employeeRefId: string;
 });
   query?: ({
   fromDate?: string;
@@ -25,7 +25,7 @@ type GetEmployeeScheduleAssignmentsOptions = {
 
 type GetEmployeeScheduleAssignmentsStatus200 = EmployeeScheduleAssignmentDto[]
 
-export const getEmployeeScheduleAssignmentsQueryKey = ({ path, query }: Omit<GetEmployeeScheduleAssignmentsOptions, 'headers'>) => [{ url: '/api/v1/time-attendance/assignments/employee/:employeeId', params: path }, ...(query ? [query] : [])] as const
+export const getEmployeeScheduleAssignmentsQueryKey = ({ path, query }: Omit<GetEmployeeScheduleAssignmentsOptions, 'headers'>) => [{ url: '/api/v1/time-attendance/assignments/employee/:employeeRefId', params: path }, ...(query ? [query] : [])] as const
 
 type GetEmployeeScheduleAssignmentsQueryKey = ReturnType<typeof getEmployeeScheduleAssignmentsQueryKey>
 
@@ -40,7 +40,7 @@ export function getEmployeeScheduleAssignmentsQueryOptions({ path, query }: GetE
 }
 
 /**
- * `GET /api/v1/time-attendance/assignments/employee/{employeeId}`
+ * `GET /api/v1/time-attendance/assignments/employee/{employeeRefId}`
  * @summary Get schedule assignments for an employee
  */
 export function useGetEmployeeScheduleAssignments<TData = GetEmployeeScheduleAssignmentsStatus200, TQueryData = GetEmployeeScheduleAssignmentsStatus200, TQueryKey extends QueryKey = GetEmployeeScheduleAssignmentsQueryKey>({ path, query }: { path: GetEmployeeScheduleAssignmentsOptions['path'] | (() => GetEmployeeScheduleAssignmentsOptions['path']); query?: GetEmployeeScheduleAssignmentsOptions['query'] | (() => GetEmployeeScheduleAssignmentsOptions['query']) }, options: {

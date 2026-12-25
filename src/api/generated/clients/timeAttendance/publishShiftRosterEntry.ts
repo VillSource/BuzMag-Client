@@ -15,18 +15,18 @@ type PublishShiftRosterEntryResponses = {
 }
 
 /**
- * `POST /api/v1/time-attendance/roster/{id}/publish`
+ * `POST /api/v1/time-attendance/roster/{refId}/publish`
  * @summary Publish a draft shift roster entry
  */
 export function publishShiftRosterEntry<ThrowOnError extends boolean = true>(options: Options<({
   body?: never;
   path: ({
-  id: string;
+  refId: string;
 });
   query?: never;
   headers?: never;
 }), ThrowOnError>): Unwrappable<RequestResult<PublishShiftRosterEntryResponses, ThrowOnError>> {
   const { client: apiClient = client, ...config } = options
 
-  return withUnwrap<RequestResult<PublishShiftRosterEntryResponses, ThrowOnError>>(apiClient<PublishShiftRosterEntryResponses, ThrowOnError>({ method: 'POST', url: '/api/v1/time-attendance/roster/{id}/publish', security: [securitySchemes.Bearer], ...config, validator: { response: publishShiftRosterEntryResponseSchema, error: { 401: publishShiftRosterEntryStatus401Schema, 403: publishShiftRosterEntryStatus403Schema }, ...config.validator }, throwOnError: resolveThrowOnError(config.throwOnError, true) }))
+  return withUnwrap<RequestResult<PublishShiftRosterEntryResponses, ThrowOnError>>(apiClient<PublishShiftRosterEntryResponses, ThrowOnError>({ method: 'POST', url: '/api/v1/time-attendance/roster/{refId}/publish', security: [securitySchemes.Bearer], ...config, validator: { response: publishShiftRosterEntryResponseSchema, error: { 401: publishShiftRosterEntryStatus401Schema, 403: publishShiftRosterEntryStatus403Schema }, ...config.validator }, throwOnError: resolveThrowOnError(config.throwOnError, true) }))
 }

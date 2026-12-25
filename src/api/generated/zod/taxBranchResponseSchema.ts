@@ -14,9 +14,9 @@ export const taxBranchResponseSchema = z.object({
   name: z.string(),
   intlName: z.string(),
   taxSubId: z.string().nullable(),
+  holidayCalendarRefId: z.string().nullable(),
   address: addressSchema,
   isActive: z.boolean(),
   registeredDate: z.iso.datetime({ offset: true }).nullable(),
   closedDate: z.iso.datetime({ offset: true }).nullable(),
-  holidayCalendarId: z.guid().nullish(),
 })

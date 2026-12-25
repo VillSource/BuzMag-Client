@@ -12,13 +12,13 @@ import { mutationOptions, useMutation } from '@tanstack/react-query'
 type DeleteShiftRosterEntryOptions = {
   body?: never;
   path: ({
-  id: string;
+  refId: string;
 });
   query?: never;
   headers?: never;
 }
 
-export const deleteShiftRosterEntryMutationKey = () => [{ url: '/api/v1/time-attendance/roster/:id' }] as const
+export const deleteShiftRosterEntryMutationKey = () => [{ url: '/api/v1/time-attendance/roster/:refId' }] as const
 
 export function deleteShiftRosterEntryMutationOptions<TContext = unknown>(config: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>> = {}) {
   const mutationKey = deleteShiftRosterEntryMutationKey()
@@ -31,7 +31,7 @@ export function deleteShiftRosterEntryMutationOptions<TContext = unknown>(config
 }
 
 /**
- * `DELETE /api/v1/time-attendance/roster/{id}`
+ * `DELETE /api/v1/time-attendance/roster/{refId}`
  * @summary Soft-delete a shift roster entry
  */
 export function useDeleteShiftRosterEntry<TContext>(options: {

@@ -10,9 +10,9 @@ import { httpValidationProblemDetailsSchema } from './httpValidationProblemDetai
 import { problemDetailsSchema } from './problemDetailsSchema'
 
 /**
- * Source holiday calendar ID.
+ * Source holiday calendar reference ID.
  */
-export const cloneHolidayCalendarYearPathIdSchema = z.guid().describe('Source holiday calendar ID.')
+export const cloneHolidayCalendarYearPathRefIdSchema = z.string().describe('Source holiday calendar reference ID.')
 
 export const cloneHolidayCalendarYearStatus200Schema = cloneHolidayCalendarYearResultDtoSchema
 
@@ -31,5 +31,5 @@ export const cloneHolidayCalendarYearErrorSchema = z.union([cloneHolidayCalendar
 export const cloneHolidayCalendarYearBodySchema = cloneHolidayCalendarYearRequestSchema
 
 export const cloneHolidayCalendarYearPathSchema = z.object({
-  id: cloneHolidayCalendarYearPathIdSchema,
+  refId: cloneHolidayCalendarYearPathRefIdSchema,
 })

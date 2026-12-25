@@ -14,13 +14,13 @@ import { mutationOptions, useMutation } from '@tanstack/react-query'
 type CancelLeaveRequestOptions = {
   body?: (null | CancelLeaveRequestBody);
   path: ({
-  id: string;
+  refId: string;
 });
   query?: never;
   headers?: never;
 }
 
-export const cancelLeaveRequestMutationKey = () => [{ url: '/api/v1/leave/requests/:id/cancel' }] as const
+export const cancelLeaveRequestMutationKey = () => [{ url: '/api/v1/leave/requests/:refId/cancel' }] as const
 
 export function cancelLeaveRequestMutationOptions<TContext = unknown>(config: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>> = {}) {
   const mutationKey = cancelLeaveRequestMutationKey()
@@ -33,7 +33,7 @@ export function cancelLeaveRequestMutationOptions<TContext = unknown>(config: Pa
 }
 
 /**
- * `POST /api/v1/leave/requests/{id}/cancel`
+ * `POST /api/v1/leave/requests/{refId}/cancel`
  * @summary Cancel a leave request and release or refund leave balance
  */
 export function useCancelLeaveRequest<TContext>(options: {

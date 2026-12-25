@@ -15,18 +15,18 @@ type DeleteLeaveWorkflowBindingResponses = {
 }
 
 /**
- * `DELETE /api/v1/leave/workflow-bindings/{id}`
+ * `DELETE /api/v1/leave/workflow-bindings/{refId}`
  * @summary Soft-delete a leave workflow binding
  */
 export function deleteLeaveWorkflowBinding<ThrowOnError extends boolean = true>(options: Options<({
   body?: never;
   path: ({
-  id: string;
+  refId: string;
 });
   query?: never;
   headers?: never;
 }), ThrowOnError>): Unwrappable<RequestResult<DeleteLeaveWorkflowBindingResponses, ThrowOnError>> {
   const { client: apiClient = client, ...config } = options
 
-  return withUnwrap<RequestResult<DeleteLeaveWorkflowBindingResponses, ThrowOnError>>(apiClient<DeleteLeaveWorkflowBindingResponses, ThrowOnError>({ method: 'DELETE', url: '/api/v1/leave/workflow-bindings/{id}', security: [securitySchemes.Bearer], ...config, validator: { response: deleteLeaveWorkflowBindingResponseSchema, error: { 401: deleteLeaveWorkflowBindingStatus401Schema, 403: deleteLeaveWorkflowBindingStatus403Schema }, ...config.validator }, throwOnError: resolveThrowOnError(config.throwOnError, true) }))
+  return withUnwrap<RequestResult<DeleteLeaveWorkflowBindingResponses, ThrowOnError>>(apiClient<DeleteLeaveWorkflowBindingResponses, ThrowOnError>({ method: 'DELETE', url: '/api/v1/leave/workflow-bindings/{refId}', security: [securitySchemes.Bearer], ...config, validator: { response: deleteLeaveWorkflowBindingResponseSchema, error: { 401: deleteLeaveWorkflowBindingStatus401Schema, 403: deleteLeaveWorkflowBindingStatus403Schema }, ...config.validator }, throwOnError: resolveThrowOnError(config.throwOnError, true) }))
 }

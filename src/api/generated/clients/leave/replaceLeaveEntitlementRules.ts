@@ -17,18 +17,18 @@ type ReplaceLeaveEntitlementRulesResponses = {
 }
 
 /**
- * `PUT /api/v1/leave/policies/{id}/entitlement-rules`
+ * `PUT /api/v1/leave/policies/{refId}/rules`
  * @summary Replace entitlement rules for a leave policy
  */
 export function replaceLeaveEntitlementRules<ThrowOnError extends boolean = true>(options: Options<({
   body: ReplaceEntitlementRulesRequest;
   path: ({
-  id: string;
+  refId: string;
 });
   query?: never;
   headers?: never;
 }), ThrowOnError>): Unwrappable<RequestResult<ReplaceLeaveEntitlementRulesResponses, ThrowOnError>> {
   const { client: apiClient = client, ...config } = options
 
-  return withUnwrap<RequestResult<ReplaceLeaveEntitlementRulesResponses, ThrowOnError>>(apiClient<ReplaceLeaveEntitlementRulesResponses, ThrowOnError>({ method: 'PUT', url: '/api/v1/leave/policies/{id}/entitlement-rules', security: [securitySchemes.Bearer], contentType: { request: 'application/json' }, ...config, validator: { response: replaceLeaveEntitlementRulesResponseSchema, error: { 401: replaceLeaveEntitlementRulesStatus401Schema, 403: replaceLeaveEntitlementRulesStatus403Schema, 404: replaceLeaveEntitlementRulesStatus404Schema }, ...config.validator }, throwOnError: resolveThrowOnError(config.throwOnError, true) }))
+  return withUnwrap<RequestResult<ReplaceLeaveEntitlementRulesResponses, ThrowOnError>>(apiClient<ReplaceLeaveEntitlementRulesResponses, ThrowOnError>({ method: 'PUT', url: '/api/v1/leave/policies/{refId}/rules', security: [securitySchemes.Bearer], contentType: { request: 'application/json' }, ...config, validator: { response: replaceLeaveEntitlementRulesResponseSchema, error: { 401: replaceLeaveEntitlementRulesStatus401Schema, 403: replaceLeaveEntitlementRulesStatus403Schema, 404: replaceLeaveEntitlementRulesStatus404Schema }, ...config.validator }, throwOnError: resolveThrowOnError(config.throwOnError, true) }))
 }

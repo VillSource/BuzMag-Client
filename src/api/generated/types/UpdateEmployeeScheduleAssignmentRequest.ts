@@ -4,11 +4,7 @@
 */
 
 export type UpdateEmployeeScheduleAssignmentRequest = {
-  /**
-   * @description
-   * Format: `uuid`
-   */
-  workScheduleTemplateId: string;
+  workScheduleTemplateRefId: string;
   /**
    * @description
    * Format: `date`
@@ -24,9 +20,5 @@ export type UpdateEmployeeScheduleAssignmentRequest = {
    * Format: `date`
    */
   cycleAnchorDate?: string | null;
-  /**
-   * @description
-   * Format: `uuid`
-   */
-  holidayCalendarOverrideId?: string | null;
+  holidayCalendarOverrideRefId?: string | null;
 }

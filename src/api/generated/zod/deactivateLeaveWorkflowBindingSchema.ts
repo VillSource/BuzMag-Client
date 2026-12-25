@@ -6,7 +6,7 @@
 import * as z from 'zod'
 import { problemDetailsSchema } from './problemDetailsSchema'
 
-export const deactivateLeaveWorkflowBindingPathIdSchema = z.guid()
+export const deactivateLeaveWorkflowBindingPathRefIdSchema = z.string()
 
 export const deactivateLeaveWorkflowBindingStatus204Schema = z.unknown()
 
@@ -19,5 +19,5 @@ export const deactivateLeaveWorkflowBindingResponseSchema = deactivateLeaveWorkf
 export const deactivateLeaveWorkflowBindingErrorSchema = z.union([deactivateLeaveWorkflowBindingStatus401Schema, deactivateLeaveWorkflowBindingStatus403Schema])
 
 export const deactivateLeaveWorkflowBindingPathSchema = z.object({
-  id: deactivateLeaveWorkflowBindingPathIdSchema,
+  refId: deactivateLeaveWorkflowBindingPathRefIdSchema,
 })

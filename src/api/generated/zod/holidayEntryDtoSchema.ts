@@ -6,9 +6,8 @@
 import * as z from 'zod'
 
 export const holidayEntryDtoSchema = z.object({
-  id: z.guid(),
-  referenceId: z.string(),
-  holidayCalendarId: z.guid(),
+  refId: z.string(),
+  holidayCalendarRefId: z.string(),
   holidayDate: z.iso.date(),
   year: z.union([z.int32(), z.string().regex(/^-?(?:0|[1-9]\d*)$/)]),
   name: z.string(),

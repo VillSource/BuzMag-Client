@@ -6,23 +6,10 @@
 import type { LeaveRequestDayDto } from './LeaveRequestDayDto'
 
 export type LeaveRequestDto = {
-  /**
-   * @description
-   * Format: `uuid`
-   */
-  id: string;
-  referenceId: string;
+  refId: string;
   requestNo: string;
-  /**
-   * @description
-   * Format: `uuid`
-   */
-  employeeId: string;
-  /**
-   * @description
-   * Format: `uuid`
-   */
-  leaveTypeId: string;
+  employeeRefId: string;
+  leaveTypeRefId: string;
   /**
    * @description
    * Format: `int32`

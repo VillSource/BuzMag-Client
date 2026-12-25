@@ -10,9 +10,5 @@ export type PatternDayInput = {
    */
   dayIndex: number | string;
   isWeeklyOff: boolean;
-  /**
-   * @description
-   * Format: `uuid`
-   */
-  shiftDefinitionId: string | null;
+  shiftDefinitionRefId: string | null;
 }

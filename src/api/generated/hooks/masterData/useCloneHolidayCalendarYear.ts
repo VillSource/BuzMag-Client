@@ -15,13 +15,13 @@ import { mutationOptions, useMutation } from '@tanstack/react-query'
 type CloneHolidayCalendarYearOptions = {
   body: CloneHolidayCalendarYearRequest;
   path: ({
-  id: string;
+  refId: string;
 });
   query?: never;
   headers?: never;
 }
 
-export const cloneHolidayCalendarYearMutationKey = () => [{ url: '/api/v1/master-data/holiday-calendars/:id/clone-year' }] as const
+export const cloneHolidayCalendarYearMutationKey = () => [{ url: '/api/v1/master-data/holiday-calendars/:refId/clone-year' }] as const
 
 export function cloneHolidayCalendarYearMutationOptions<TContext = unknown>(config: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>> = {}) {
   const mutationKey = cloneHolidayCalendarYearMutationKey()
@@ -34,7 +34,7 @@ export function cloneHolidayCalendarYearMutationOptions<TContext = unknown>(conf
 }
 
 /**
- * `POST /api/v1/master-data/holiday-calendars/{id}/clone-year`
+ * `POST /api/v1/master-data/holiday-calendars/{refId}/clone-year`
  * @description Copies holiday entries from a source calendar/year to a target calendar/year without mutating the source.
  * @summary Clone holiday calendar year
  */

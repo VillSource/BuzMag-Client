@@ -18,18 +18,18 @@ type UpdateLeaveRequestDraftResponses = {
 }
 
 /**
- * `PUT /api/v1/leave/requests/{id}`
+ * `PUT /api/v1/leave/requests/{refId}`
  * @summary Update a draft or returned leave request
  */
 export function updateLeaveRequestDraft<ThrowOnError extends boolean = true>(options: Options<({
   body: UpdateLeaveRequestDraftRequest;
   path: ({
-  id: string;
+  refId: string;
 });
   query?: never;
   headers?: never;
 }), ThrowOnError>): Unwrappable<RequestResult<UpdateLeaveRequestDraftResponses, ThrowOnError>> {
   const { client: apiClient = client, ...config } = options
 
-  return withUnwrap<RequestResult<UpdateLeaveRequestDraftResponses, ThrowOnError>>(apiClient<UpdateLeaveRequestDraftResponses, ThrowOnError>({ method: 'PUT', url: '/api/v1/leave/requests/{id}', security: [securitySchemes.Bearer], contentType: { request: 'application/json' }, ...config, validator: { response: updateLeaveRequestDraftResponseSchema, error: { 401: updateLeaveRequestDraftStatus401Schema, 403: updateLeaveRequestDraftStatus403Schema, 404: updateLeaveRequestDraftStatus404Schema, 409: updateLeaveRequestDraftStatus409Schema }, ...config.validator }, throwOnError: resolveThrowOnError(config.throwOnError, true) }))
+  return withUnwrap<RequestResult<UpdateLeaveRequestDraftResponses, ThrowOnError>>(apiClient<UpdateLeaveRequestDraftResponses, ThrowOnError>({ method: 'PUT', url: '/api/v1/leave/requests/{refId}', security: [securitySchemes.Bearer], contentType: { request: 'application/json' }, ...config, validator: { response: updateLeaveRequestDraftResponseSchema, error: { 401: updateLeaveRequestDraftStatus401Schema, 403: updateLeaveRequestDraftStatus403Schema, 404: updateLeaveRequestDraftStatus404Schema, 409: updateLeaveRequestDraftStatus409Schema }, ...config.validator }, throwOnError: resolveThrowOnError(config.throwOnError, true) }))
 }

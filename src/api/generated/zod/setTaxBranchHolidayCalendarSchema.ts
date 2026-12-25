@@ -16,7 +16,7 @@ export const setTaxBranchHolidayCalendarPathLegalEntityRefIdSchema = z.string().
 /**
  * Unique reference ID of the tax branch.
  */
-export const setTaxBranchHolidayCalendarPathBranchRefIdSchema = z.string().describe('Unique reference ID of the tax branch.')
+export const setTaxBranchHolidayCalendarPathRefIdSchema = z.string().describe('Unique reference ID of the tax branch.')
 
 export const setTaxBranchHolidayCalendarStatus200Schema = z.string()
 
@@ -36,5 +36,5 @@ export const setTaxBranchHolidayCalendarBodySchema = setHolidayCalendarRequestSc
 
 export const setTaxBranchHolidayCalendarPathSchema = z.object({
   legalEntityRefId: setTaxBranchHolidayCalendarPathLegalEntityRefIdSchema,
-  branchRefId: setTaxBranchHolidayCalendarPathBranchRefIdSchema,
+  refId: setTaxBranchHolidayCalendarPathRefIdSchema,
 })

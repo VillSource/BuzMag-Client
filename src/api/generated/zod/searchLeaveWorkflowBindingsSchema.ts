@@ -9,9 +9,9 @@ import { problemDetailsSchema } from './problemDetailsSchema'
 
 export const searchLeaveWorkflowBindingsQueryTriggerKeySchema = z.string().optional()
 
-export const searchLeaveWorkflowBindingsQueryLeaveTypeIdSchema = z.guid().optional()
+export const searchLeaveWorkflowBindingsQueryLeaveTypeRefIdSchema = z.string().optional()
 
-export const searchLeaveWorkflowBindingsQueryBranchIdSchema = z.guid().optional()
+export const searchLeaveWorkflowBindingsQueryBranchRefIdSchema = z.string().optional()
 
 export const searchLeaveWorkflowBindingsQueryIsActiveSchema = z.boolean().optional()
 
@@ -31,8 +31,8 @@ export const searchLeaveWorkflowBindingsErrorSchema = z.union([searchLeaveWorkfl
 
 export const searchLeaveWorkflowBindingsQuerySchema = z.object({
   TriggerKey: searchLeaveWorkflowBindingsQueryTriggerKeySchema,
-  LeaveTypeId: searchLeaveWorkflowBindingsQueryLeaveTypeIdSchema,
-  BranchId: searchLeaveWorkflowBindingsQueryBranchIdSchema,
+  LeaveTypeRefId: searchLeaveWorkflowBindingsQueryLeaveTypeRefIdSchema,
+  BranchRefId: searchLeaveWorkflowBindingsQueryBranchRefIdSchema,
   IsActive: searchLeaveWorkflowBindingsQueryIsActiveSchema,
   PageNumber: searchLeaveWorkflowBindingsQueryPageNumberSchema,
   PageSize: searchLeaveWorkflowBindingsQueryPageSizeSchema,

@@ -12,13 +12,13 @@ import { mutationOptions, useMutation } from '@tanstack/react-query'
 type ActivateLeaveWorkflowBindingOptions = {
   body?: never;
   path: ({
-  id: string;
+  refId: string;
 });
   query?: never;
   headers?: never;
 }
 
-export const activateLeaveWorkflowBindingMutationKey = () => [{ url: '/api/v1/leave/workflow-bindings/:id/activate' }] as const
+export const activateLeaveWorkflowBindingMutationKey = () => [{ url: '/api/v1/leave/workflow-bindings/:refId/activate' }] as const
 
 export function activateLeaveWorkflowBindingMutationOptions<TContext = unknown>(config: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>> = {}) {
   const mutationKey = activateLeaveWorkflowBindingMutationKey()
@@ -31,7 +31,7 @@ export function activateLeaveWorkflowBindingMutationOptions<TContext = unknown>(
 }
 
 /**
- * `POST /api/v1/leave/workflow-bindings/{id}/activate`
+ * `POST /api/v1/leave/workflow-bindings/{refId}/activate`
  * @summary Activate a leave workflow binding
  */
 export function useActivateLeaveWorkflowBinding<TContext>(options: {

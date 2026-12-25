@@ -14,13 +14,13 @@ import { mutationOptions, useMutation } from '@tanstack/react-query'
 type RejectLeaveRequestOptions = {
   body: RejectLeaveRequestBody;
   path: ({
-  id: string;
+  refId: string;
 });
   query?: never;
   headers?: never;
 }
 
-export const rejectLeaveRequestMutationKey = () => [{ url: '/api/v1/leave/requests/:id/reject' }] as const
+export const rejectLeaveRequestMutationKey = () => [{ url: '/api/v1/leave/requests/:refId/reject' }] as const
 
 export function rejectLeaveRequestMutationOptions<TContext = unknown>(config: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>> = {}) {
   const mutationKey = rejectLeaveRequestMutationKey()
@@ -33,7 +33,7 @@ export function rejectLeaveRequestMutationOptions<TContext = unknown>(config: Pa
 }
 
 /**
- * `POST /api/v1/leave/requests/{id}/reject`
+ * `POST /api/v1/leave/requests/{refId}/reject`
  * @summary Idempotent Elsa workflow callback to reject a leave request
  */
 export function useRejectLeaveRequest<TContext>(options: {

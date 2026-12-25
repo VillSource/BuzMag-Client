@@ -86,6 +86,12 @@ export const ADMIN_CONSOLE_MODULE: ModuleConfig = {
           icon: "clock",
           description: "Canonical IANA time zones and UTC offsets",
         },
+        {
+          id: "holiday-calendars",
+          label: "Holiday Calendars",
+          icon: "calendar",
+          description: "Country & company holiday calendars and yearly entries",
+        },
       ],
     },
   ],

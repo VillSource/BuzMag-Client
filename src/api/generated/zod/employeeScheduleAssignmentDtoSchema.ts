@@ -6,13 +6,12 @@
 import * as z from 'zod'
 
 export const employeeScheduleAssignmentDtoSchema = z.object({
-  id: z.guid(),
-  referenceId: z.string(),
-  employeeId: z.guid(),
-  workScheduleTemplateId: z.guid(),
+  refId: z.string(),
+  employeeRefId: z.string(),
+  workScheduleTemplateRefId: z.string(),
   workScheduleTemplateCode: z.string().nullable(),
   workScheduleTemplateName: z.string().nullable(),
-  holidayCalendarOverrideId: z.guid().nullable(),
+  holidayCalendarOverrideRefId: z.string().nullable(),
   cycleAnchorDate: z.iso.date().nullable(),
   effectiveFrom: z.iso.date(),
   effectiveTo: z.iso.date().nullable(),

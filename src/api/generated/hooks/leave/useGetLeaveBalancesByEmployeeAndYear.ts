@@ -15,7 +15,7 @@ type GetLeaveBalancesByEmployeeAndYearOptions = {
   body?: never;
   path?: never;
   query: ({
-  employeeId: string;
+  employeeRefId: string;
   policyYear: number | string;
 });
   headers?: never;

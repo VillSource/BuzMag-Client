@@ -17,18 +17,18 @@ type UpdateShiftDefinitionResponses = {
 }
 
 /**
- * `PUT /api/v1/time-attendance/shifts/{id}`
+ * `PUT /api/v1/time-attendance/shifts/{refId}`
  * @summary Update a shift definition
  */
 export function updateShiftDefinition<ThrowOnError extends boolean = true>(options: Options<({
   body: UpdateShiftDefinitionRequest;
   path: ({
-  id: string;
+  refId: string;
 });
   query?: never;
   headers?: never;
 }), ThrowOnError>): Unwrappable<RequestResult<UpdateShiftDefinitionResponses, ThrowOnError>> {
   const { client: apiClient = client, ...config } = options
 
-  return withUnwrap<RequestResult<UpdateShiftDefinitionResponses, ThrowOnError>>(apiClient<UpdateShiftDefinitionResponses, ThrowOnError>({ method: 'PUT', url: '/api/v1/time-attendance/shifts/{id}', security: [securitySchemes.Bearer], contentType: { request: 'application/json' }, ...config, validator: { response: updateShiftDefinitionResponseSchema, error: { 401: updateShiftDefinitionStatus401Schema, 403: updateShiftDefinitionStatus403Schema, 404: updateShiftDefinitionStatus404Schema }, ...config.validator }, throwOnError: resolveThrowOnError(config.throwOnError, true) }))
+  return withUnwrap<RequestResult<UpdateShiftDefinitionResponses, ThrowOnError>>(apiClient<UpdateShiftDefinitionResponses, ThrowOnError>({ method: 'PUT', url: '/api/v1/time-attendance/shifts/{refId}', security: [securitySchemes.Bearer], contentType: { request: 'application/json' }, ...config, validator: { response: updateShiftDefinitionResponseSchema, error: { 401: updateShiftDefinitionStatus401Schema, 403: updateShiftDefinitionStatus403Schema, 404: updateShiftDefinitionStatus404Schema }, ...config.validator }, throwOnError: resolveThrowOnError(config.throwOnError, true) }))
 }

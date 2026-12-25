@@ -21,6 +21,7 @@ export type LegalEntityDetailResponse = {
    */
   fiscalYearStartMonth: (number | string) | null;
   timeZoneId: string | null;
+  holidayCalendarRefId: string | null;
   profile: CompanyProfileResponse;
   branches: TaxBranchResponse[];
   /**
@@ -33,9 +34,4 @@ export type LegalEntityDetailResponse = {
    * Format: `date-time`
    */
   lastModifiedOnUtc: string | null;
-  /**
-   * @description
-   * Format: `uuid`
-   */
-  holidayCalendarId?: string | null;
 }

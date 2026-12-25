@@ -12,13 +12,13 @@ import { mutationOptions, useMutation } from '@tanstack/react-query'
 type DeleteWorkScheduleTemplateOptions = {
   body?: never;
   path: ({
-  id: string;
+  refId: string;
 });
   query?: never;
   headers?: never;
 }
 
-export const deleteWorkScheduleTemplateMutationKey = () => [{ url: '/api/v1/time-attendance/schedule-templates/:id' }] as const
+export const deleteWorkScheduleTemplateMutationKey = () => [{ url: '/api/v1/time-attendance/schedule-templates/:refId' }] as const
 
 export function deleteWorkScheduleTemplateMutationOptions<TContext = unknown>(config: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>> = {}) {
   const mutationKey = deleteWorkScheduleTemplateMutationKey()
@@ -31,7 +31,7 @@ export function deleteWorkScheduleTemplateMutationOptions<TContext = unknown>(co
 }
 
 /**
- * `DELETE /api/v1/time-attendance/schedule-templates/{id}`
+ * `DELETE /api/v1/time-attendance/schedule-templates/{refId}`
  * @summary Soft-delete a work schedule template
  */
 export function useDeleteWorkScheduleTemplate<TContext>(options: {

@@ -6,7 +6,7 @@
 import * as z from 'zod'
 
 export const leaveOutcomeResultDtoSchema = z.object({
-  leaveRequestId: z.guid(),
+  leaveRequestRefId: z.string(),
   status: z.string(),
   applied: z.boolean(),
   message: z.string().nullish(),

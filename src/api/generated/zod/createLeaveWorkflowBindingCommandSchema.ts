@@ -8,7 +8,7 @@ import * as z from 'zod'
 export const createLeaveWorkflowBindingCommandSchema = z.object({
   workflowDefinitionId: z.string(),
   triggerKey: z.string().optional().default('Leave.RequestSubmitted'),
-  leaveTypeId: z.guid().nullish(),
-  branchId: z.guid().nullish(),
+  leaveTypeRefId: z.string().nullish(),
+  branchRefId: z.string().nullish(),
   priority: z.union([z.int32(), z.string().regex(/^-?(?:0|[1-9]\d*)$/)]).optional().default(0),
 })

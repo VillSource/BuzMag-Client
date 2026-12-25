@@ -8,7 +8,7 @@ import { leaveOutcomeResultDtoSchema } from './leaveOutcomeResultDtoSchema'
 import { problemDetailsSchema } from './problemDetailsSchema'
 import { rejectLeaveRequestBodySchema } from './rejectLeaveRequestBodySchema'
 
-export const rejectLeaveRequestPathIdSchema = z.guid()
+export const rejectLeaveRequestPathRefIdSchema = z.string()
 
 export const rejectLeaveRequestStatus200Schema = leaveOutcomeResultDtoSchema
 
@@ -27,5 +27,5 @@ export const rejectLeaveRequestErrorSchema = z.union([rejectLeaveRequestStatus40
 export const rejectLeaveRequestBodySchema2 = rejectLeaveRequestBodySchema
 
 export const rejectLeaveRequestPathSchema = z.object({
-  id: rejectLeaveRequestPathIdSchema,
+  refId: rejectLeaveRequestPathRefIdSchema,
 })

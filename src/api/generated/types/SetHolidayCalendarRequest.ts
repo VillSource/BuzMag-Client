@@ -4,9 +4,5 @@
 */
 
 export type SetHolidayCalendarRequest = {
-  /**
-   * @description
-   * Format: `uuid`
-   */
-  holidayCalendarId: string | null;
+  holidayCalendarRefId: string | null;
 }

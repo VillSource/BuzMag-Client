@@ -7,7 +7,7 @@ import * as z from 'zod'
 import { leaveBalanceDtoSchema } from './leaveBalanceDtoSchema'
 import { problemDetailsSchema } from './problemDetailsSchema'
 
-export const getLeaveBalancesByEmployeeAndYearQueryEmployeeIdSchema = z.guid()
+export const getLeaveBalancesByEmployeeAndYearQueryEmployeeRefIdSchema = z.string()
 
 export const getLeaveBalancesByEmployeeAndYearQueryPolicyYearSchema = z.union([z.int32(), z.string().regex(/^-?(?:0|[1-9]\d*)$/)])
 
@@ -22,6 +22,6 @@ export const getLeaveBalancesByEmployeeAndYearResponseSchema = getLeaveBalancesB
 export const getLeaveBalancesByEmployeeAndYearErrorSchema = z.union([getLeaveBalancesByEmployeeAndYearStatus401Schema, getLeaveBalancesByEmployeeAndYearStatus403Schema])
 
 export const getLeaveBalancesByEmployeeAndYearQuerySchema = z.object({
-  employeeId: getLeaveBalancesByEmployeeAndYearQueryEmployeeIdSchema,
+  employeeRefId: getLeaveBalancesByEmployeeAndYearQueryEmployeeRefIdSchema,
   policyYear: getLeaveBalancesByEmployeeAndYearQueryPolicyYearSchema,
 })

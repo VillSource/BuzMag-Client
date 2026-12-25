@@ -6,7 +6,7 @@
 import * as z from 'zod'
 
 export const leaveSubmissionResultDtoSchema = z.object({
-  leaveRequestId: z.guid(),
+  leaveRequestRefId: z.string(),
   requestNo: z.string(),
   attemptNumber: z.union([z.int32(), z.string().regex(/^-?(?:0|[1-9]\d*)$/)]),
   workflowDefinitionId: z.string(),

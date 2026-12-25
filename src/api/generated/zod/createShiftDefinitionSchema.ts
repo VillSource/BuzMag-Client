@@ -7,7 +7,7 @@ import * as z from 'zod'
 import { createShiftDefinitionCommandSchema } from './createShiftDefinitionCommandSchema'
 import { problemDetailsSchema } from './problemDetailsSchema'
 
-export const createShiftDefinitionStatus201Schema = z.guid()
+export const createShiftDefinitionStatus201Schema = z.string()
 
 export const createShiftDefinitionStatus401Schema = problemDetailsSchema
 

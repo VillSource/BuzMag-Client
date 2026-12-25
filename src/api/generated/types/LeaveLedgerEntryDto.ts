@@ -4,28 +4,15 @@
 */
 
 export type LeaveLedgerEntryDto = {
-  /**
-   * @description
-   * Format: `uuid`
-   */
-  id: string;
-  referenceId: string;
-  /**
-   * @description
-   * Format: `uuid`
-   */
-  leaveBalanceId: string;
+  refId: string;
+  leaveBalanceRefId: string;
   transactionType: string;
   /**
    * @description
    * Format: `double`
    */
   amount: number | string;
-  /**
-   * @description
-   * Format: `uuid`
-   */
-  referenceEntityId: string | null;
+  referenceEntityRefId: string | null;
   /**
    * @description
    * Format: `date`

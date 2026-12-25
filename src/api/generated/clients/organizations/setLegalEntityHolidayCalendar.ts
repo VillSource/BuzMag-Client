@@ -19,19 +19,19 @@ type SetLegalEntityHolidayCalendarResponses = {
 }
 
 /**
- * `PATCH /api/v1/organizations/legal-entities/{legalEntityRefId}/holiday-calendar`
+ * `PATCH /api/v1/organizations/legal-entities/{refId}/holiday-calendar`
  * @description Assigns or clears the default holiday calendar for a legal entity.
  * @summary Set legal entity holiday calendar
  */
 export function setLegalEntityHolidayCalendar<ThrowOnError extends boolean = true>(options: Options<({
   body: SetHolidayCalendarRequest;
   path: ({
-  legalEntityRefId: string;
+  refId: string;
 });
   query?: never;
   headers?: never;
 }), ThrowOnError>): Unwrappable<RequestResult<SetLegalEntityHolidayCalendarResponses, ThrowOnError>> {
   const { client: apiClient = client, ...config } = options
 
-  return withUnwrap<RequestResult<SetLegalEntityHolidayCalendarResponses, ThrowOnError>>(apiClient<SetLegalEntityHolidayCalendarResponses, ThrowOnError>({ method: 'PATCH', url: '/api/v1/organizations/legal-entities/{legalEntityRefId}/holiday-calendar', security: [securitySchemes.Bearer], contentType: { request: 'application/json' }, ...config, validator: { response: setLegalEntityHolidayCalendarResponseSchema, error: { 400: setLegalEntityHolidayCalendarStatus400Schema, 401: setLegalEntityHolidayCalendarStatus401Schema, 403: setLegalEntityHolidayCalendarStatus403Schema, 404: setLegalEntityHolidayCalendarStatus404Schema }, ...config.validator }, throwOnError: resolveThrowOnError(config.throwOnError, true) }))
+  return withUnwrap<RequestResult<SetLegalEntityHolidayCalendarResponses, ThrowOnError>>(apiClient<SetLegalEntityHolidayCalendarResponses, ThrowOnError>({ method: 'PATCH', url: '/api/v1/organizations/legal-entities/{refId}/holiday-calendar', security: [securitySchemes.Bearer], contentType: { request: 'application/json' }, ...config, validator: { response: setLegalEntityHolidayCalendarResponseSchema, error: { 400: setLegalEntityHolidayCalendarStatus400Schema, 401: setLegalEntityHolidayCalendarStatus401Schema, 403: setLegalEntityHolidayCalendarStatus403Schema, 404: setLegalEntityHolidayCalendarStatus404Schema }, ...config.validator }, throwOnError: resolveThrowOnError(config.throwOnError, true) }))
 }

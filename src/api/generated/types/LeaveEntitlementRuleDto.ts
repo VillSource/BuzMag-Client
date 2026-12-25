@@ -6,11 +6,6 @@
 export type LeaveEntitlementRuleDto = {
   /**
    * @description
-   * Format: `uuid`
-   */
-  id: string;
-  /**
-   * @description
    * Format: `int32`
    */
   minTenureMonths: number | string;

@@ -1,5 +1,6 @@
 import { enumDocumentTypes } from "@/api/generated/clients/masterData/enumDocumentTypes"
 import { enumExchangeRateTypes } from "@/api/generated/clients/masterData/enumExchangeRateTypes"
+import { enumHolidayTypes } from "@/api/generated/clients/masterData/enumHolidayTypes"
 import { enumPaymentMethodCategories } from "@/api/generated/clients/masterData/enumPaymentMethodCategories"
 import { enumRegionTypes } from "@/api/generated/clients/masterData/enumRegionTypes"
 import { enumRoundingModes } from "@/api/generated/clients/masterData/enumRoundingModes"
@@ -10,6 +11,7 @@ import { enumTaxTypes } from "@/api/generated/clients/masterData/enumTaxTypes"
 import { enumUomDimensions } from "@/api/generated/clients/masterData/enumUomDimensions"
 import { lookupCountries } from "@/api/generated/clients/masterData/lookupCountries"
 import { lookupCurrencies } from "@/api/generated/clients/masterData/lookupCurrencies"
+import { lookupHolidayCalendars } from "@/api/generated/clients/masterData/lookupHolidayCalendars"
 import { lookupLanguages } from "@/api/generated/clients/masterData/lookupLanguages"
 import { lookupMasterDataDocumentTypes } from "@/api/generated/clients/masterData/lookupMasterDataDocumentTypes"
 import { lookupNumberSequences } from "@/api/generated/clients/masterData/lookupNumberSequences"
@@ -30,6 +32,7 @@ export const MASTER_DATA_LOOKUP_PAGE_SIZE = 30
 export type MasterDataEnumKey =
   | "documentTypes"
   | "exchangeRateTypes"
+  | "holidayTypes"
   | "paymentMethodCategories"
   | "regionTypes"
   | "roundingModes"
@@ -42,6 +45,7 @@ export type MasterDataEnumKey =
 export type MasterDataLookupKey =
   | "countries"
   | "currencies"
+  | "holidayCalendars"
   | "languages"
   | "documentTypes"
   | "numberSequences"
@@ -55,6 +59,12 @@ export type MasterDataLookupKey =
 export interface MasterDataLookupFilterMap {
   countries: { IsActive?: boolean; Alpha2Code?: string; Sort?: string }
   currencies: { IsActive?: boolean; Sort?: string }
+  holidayCalendars: {
+    IsActive?: boolean
+    CountryCode?: string
+    IsSystemTemplate?: boolean
+    Sort?: string
+  }
   languages: { IsActive?: boolean; IsRightToLeft?: boolean; Sort?: string }
   documentTypes: {
     ModuleName?: string
@@ -118,6 +128,7 @@ export const MASTER_DATA_ENUM_FETCHERS: Record<MasterDataEnumKey, EnumFetcher> =
   {
     documentTypes: (opts) => enumDocumentTypes(opts).unwrap(),
     exchangeRateTypes: (opts) => enumExchangeRateTypes(opts).unwrap(),
+    holidayTypes: (opts) => enumHolidayTypes(opts).unwrap(),
     paymentMethodCategories: (opts) =>
       enumPaymentMethodCategories(opts).unwrap(),
     regionTypes: (opts) => enumRegionTypes(opts).unwrap(),
@@ -144,6 +155,7 @@ export const MASTER_DATA_LOOKUP_FETCHERS: {
 } = {
   countries: (opts) => lookupCountries(opts).unwrap(),
   currencies: (opts) => lookupCurrencies(opts).unwrap(),
+  holidayCalendars: (opts) => lookupHolidayCalendars(opts).unwrap(),
   languages: (opts) => lookupLanguages(opts).unwrap(),
   documentTypes: (opts) => lookupMasterDataDocumentTypes(opts).unwrap(),
   numberSequences: (opts) => lookupNumberSequences(opts).unwrap(),

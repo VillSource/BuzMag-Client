@@ -12,13 +12,13 @@ import { mutationOptions, useMutation } from '@tanstack/react-query'
 type DeactivateWorkScheduleTemplateOptions = {
   body?: never;
   path: ({
-  id: string;
+  refId: string;
 });
   query?: never;
   headers?: never;
 }
 
-export const deactivateWorkScheduleTemplateMutationKey = () => [{ url: '/api/v1/time-attendance/schedule-templates/:id/deactivate' }] as const
+export const deactivateWorkScheduleTemplateMutationKey = () => [{ url: '/api/v1/time-attendance/schedule-templates/:refId/deactivate' }] as const
 
 export function deactivateWorkScheduleTemplateMutationOptions<TContext = unknown>(config: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>> = {}) {
   const mutationKey = deactivateWorkScheduleTemplateMutationKey()
@@ -31,7 +31,7 @@ export function deactivateWorkScheduleTemplateMutationOptions<TContext = unknown
 }
 
 /**
- * `POST /api/v1/time-attendance/schedule-templates/{id}/deactivate`
+ * `POST /api/v1/time-attendance/schedule-templates/{refId}/deactivate`
  * @summary Deactivate a work schedule template
  */
 export function useDeactivateWorkScheduleTemplate<TContext>(options: {

@@ -4,11 +4,7 @@
 */
 
 export type LeaveSubmissionResultDto = {
-  /**
-   * @description
-   * Format: `uuid`
-   */
-  leaveRequestId: string;
+  leaveRequestRefId: string;
   requestNo: string;
   /**
    * @description

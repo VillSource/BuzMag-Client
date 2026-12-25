@@ -6,12 +6,7 @@
 import type { WorkSchedulePatternDayDto } from './WorkSchedulePatternDayDto'
 
 export type WorkScheduleTemplateDto = {
-  /**
-   * @description
-   * Format: `uuid`
-   */
-  id: string;
-  referenceId: string;
+  refId: string;
   code: string;
   name: string;
   scheduleMode: string;

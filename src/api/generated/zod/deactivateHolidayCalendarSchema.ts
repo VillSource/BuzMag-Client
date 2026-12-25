@@ -7,11 +7,11 @@ import * as z from 'zod'
 import { problemDetailsSchema } from './problemDetailsSchema'
 
 /**
- * Holiday calendar ID.
+ * Holiday calendar reference ID.
  */
-export const deactivateHolidayCalendarPathIdSchema = z.guid().describe('Holiday calendar ID.')
+export const deactivateHolidayCalendarPathRefIdSchema = z.string().describe('Holiday calendar reference ID.')
 
-export const deactivateHolidayCalendarStatus200Schema = z.guid()
+export const deactivateHolidayCalendarStatus200Schema = z.string()
 
 export const deactivateHolidayCalendarStatus401Schema = problemDetailsSchema
 
@@ -24,5 +24,5 @@ export const deactivateHolidayCalendarResponseSchema = deactivateHolidayCalendar
 export const deactivateHolidayCalendarErrorSchema = z.union([deactivateHolidayCalendarStatus401Schema, deactivateHolidayCalendarStatus403Schema, deactivateHolidayCalendarStatus404Schema])
 
 export const deactivateHolidayCalendarPathSchema = z.object({
-  id: deactivateHolidayCalendarPathIdSchema,
+  refId: deactivateHolidayCalendarPathRefIdSchema,
 })

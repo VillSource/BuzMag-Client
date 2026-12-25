@@ -6,7 +6,7 @@
 import * as z from 'zod'
 import { problemDetailsSchema } from './problemDetailsSchema'
 
-export const publishShiftRosterEntryPathIdSchema = z.guid()
+export const publishShiftRosterEntryPathRefIdSchema = z.string()
 
 export const publishShiftRosterEntryStatus204Schema = z.unknown()
 
@@ -19,5 +19,5 @@ export const publishShiftRosterEntryResponseSchema = publishShiftRosterEntryStat
 export const publishShiftRosterEntryErrorSchema = z.union([publishShiftRosterEntryStatus401Schema, publishShiftRosterEntryStatus403Schema])
 
 export const publishShiftRosterEntryPathSchema = z.object({
-  id: publishShiftRosterEntryPathIdSchema,
+  refId: publishShiftRosterEntryPathRefIdSchema,
 })

@@ -6,8 +6,8 @@
 import * as z from 'zod'
 
 export const adjustLeaveBalanceCommandSchema = z.object({
-  employeeId: z.guid(),
-  leaveTypeId: z.guid(),
+  employeeRefId: z.string(),
+  leaveTypeRefId: z.string(),
   policyYear: z.union([z.int32(), z.string().regex(/^-?(?:0|[1-9]\d*)$/)]),
   deltaUnits: z.union([z.number(), z.string().regex(/^-?(?:0|[1-9]\d*)(?:\.\d+)?$/)]),
   remark: z.string().nullish(),

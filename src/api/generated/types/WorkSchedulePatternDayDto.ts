@@ -4,20 +4,12 @@
 */
 
 export type WorkSchedulePatternDayDto = {
-  /**
-   * @description
-   * Format: `uuid`
-   */
-  id: string;
+  refId: string;
   /**
    * @description
    * Format: `int32`
    */
   dayIndex: number | string;
   isWeeklyOff: boolean;
-  /**
-   * @description
-   * Format: `uuid`
-   */
-  shiftDefinitionId: string | null;
+  shiftDefinitionRefId: string | null;
 }

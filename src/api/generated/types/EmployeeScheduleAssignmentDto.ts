@@ -4,29 +4,12 @@
 */
 
 export type EmployeeScheduleAssignmentDto = {
-  /**
-   * @description
-   * Format: `uuid`
-   */
-  id: string;
-  referenceId: string;
-  /**
-   * @description
-   * Format: `uuid`
-   */
-  employeeId: string;
-  /**
-   * @description
-   * Format: `uuid`
-   */
-  workScheduleTemplateId: string;
+  refId: string;
+  employeeRefId: string;
+  workScheduleTemplateRefId: string;
   workScheduleTemplateCode: string | null;
   workScheduleTemplateName: string | null;
-  /**
-   * @description
-   * Format: `uuid`
-   */
-  holidayCalendarOverrideId: string | null;
+  holidayCalendarOverrideRefId: string | null;
   /**
    * @description
    * Format: `date`

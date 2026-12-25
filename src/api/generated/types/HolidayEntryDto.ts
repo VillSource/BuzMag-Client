@@ -4,17 +4,8 @@
 */
 
 export type HolidayEntryDto = {
-  /**
-   * @description
-   * Format: `uuid`
-   */
-  id: string;
-  referenceId: string;
-  /**
-   * @description
-   * Format: `uuid`
-   */
-  holidayCalendarId: string;
+  refId: string;
+  holidayCalendarRefId: string;
   /**
    * @description
    * Format: `date`

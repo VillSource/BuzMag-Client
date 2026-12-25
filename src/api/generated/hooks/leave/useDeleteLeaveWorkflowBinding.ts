@@ -12,13 +12,13 @@ import { mutationOptions, useMutation } from '@tanstack/react-query'
 type DeleteLeaveWorkflowBindingOptions = {
   body?: never;
   path: ({
-  id: string;
+  refId: string;
 });
   query?: never;
   headers?: never;
 }
 
-export const deleteLeaveWorkflowBindingMutationKey = () => [{ url: '/api/v1/leave/workflow-bindings/:id' }] as const
+export const deleteLeaveWorkflowBindingMutationKey = () => [{ url: '/api/v1/leave/workflow-bindings/:refId' }] as const
 
 export function deleteLeaveWorkflowBindingMutationOptions<TContext = unknown>(config: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>> = {}) {
   const mutationKey = deleteLeaveWorkflowBindingMutationKey()
@@ -31,7 +31,7 @@ export function deleteLeaveWorkflowBindingMutationOptions<TContext = unknown>(co
 }
 
 /**
- * `DELETE /api/v1/leave/workflow-bindings/{id}`
+ * `DELETE /api/v1/leave/workflow-bindings/{refId}`
  * @summary Soft-delete a leave workflow binding
  */
 export function useDeleteLeaveWorkflowBinding<TContext>(options: {

@@ -16,13 +16,13 @@ type GetEmployeeRosterRangeResponses = {
 }
 
 /**
- * `GET /api/v1/time-attendance/roster/employee/{employeeId}`
+ * `GET /api/v1/time-attendance/roster/employee/{employeeRefId}`
  * @summary Get shift roster entries for an employee over a date range
  */
 export function getEmployeeRosterRange<ThrowOnError extends boolean = true>(options: Options<({
   body?: never;
   path: ({
-  employeeId: string;
+  employeeRefId: string;
 });
   query: ({
   fromDate: string;
@@ -33,5 +33,5 @@ export function getEmployeeRosterRange<ThrowOnError extends boolean = true>(opti
 }), ThrowOnError>): Unwrappable<RequestResult<GetEmployeeRosterRangeResponses, ThrowOnError>> {
   const { client: apiClient = client, ...config } = options
 
-  return withUnwrap<RequestResult<GetEmployeeRosterRangeResponses, ThrowOnError>>(apiClient<GetEmployeeRosterRangeResponses, ThrowOnError>({ method: 'GET', url: '/api/v1/time-attendance/roster/employee/{employeeId}', security: [securitySchemes.Bearer], ...config, validator: { response: getEmployeeRosterRangeResponseSchema, error: { 401: getEmployeeRosterRangeStatus401Schema, 403: getEmployeeRosterRangeStatus403Schema }, ...config.validator }, throwOnError: resolveThrowOnError(config.throwOnError, true) }))
+  return withUnwrap<RequestResult<GetEmployeeRosterRangeResponses, ThrowOnError>>(apiClient<GetEmployeeRosterRangeResponses, ThrowOnError>({ method: 'GET', url: '/api/v1/time-attendance/roster/employee/{employeeRefId}', security: [securitySchemes.Bearer], ...config, validator: { response: getEmployeeRosterRangeResponseSchema, error: { 401: getEmployeeRosterRangeStatus401Schema, 403: getEmployeeRosterRangeStatus403Schema }, ...config.validator }, throwOnError: resolveThrowOnError(config.throwOnError, true) }))
 }

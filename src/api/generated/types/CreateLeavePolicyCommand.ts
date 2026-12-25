@@ -6,11 +6,7 @@
 import type { LeaveEntitlementRuleInput } from './LeaveEntitlementRuleInput'
 
 export type CreateLeavePolicyCommand = {
-  /**
-   * @description
-   * Format: `uuid`
-   */
-  leaveTypeId: string;
+  leaveTypeRefId: string;
   code: string;
   name: string;
   accrualType: string;

@@ -3,7 +3,7 @@
 * Do not edit manually.
 */
 
-import type { HolidayRangeItemDto } from '../../types/HolidayRangeItemDto'
+import type { HolidayEntryDto } from '../../types/HolidayEntryDto'
 import type { HttpValidationProblemDetails } from '../../types/HttpValidationProblemDetails'
 import type { ProblemDetails } from '../../types/ProblemDetails'
 import type { RequestConfig, ResponseErrorConfig } from '@/api/client'
@@ -15,7 +15,7 @@ import { queryOptions, useQuery } from '@tanstack/react-query'
 type GetHolidaysInRangeOptions = {
   body?: never;
   path: ({
-  id: string;
+  refId: string;
 });
   query: ({
   fromDate: string;
@@ -24,15 +24,15 @@ type GetHolidaysInRangeOptions = {
   headers?: never;
 }
 
-type GetHolidaysInRangeStatus200 = HolidayRangeItemDto[]
+type GetHolidaysInRangeStatus200 = HolidayEntryDto[]
 
-export const getHolidaysInRangeQueryKey = ({ path, query }: Omit<GetHolidaysInRangeOptions, 'headers'>) => [{ url: '/api/v1/master-data/holiday-calendars/:id/holidays-in-range', params: path }, ...(query ? [query] : [])] as const
+export const getHolidaysInRangeQueryKey = ({ path, query }: Omit<GetHolidaysInRangeOptions, 'headers'>) => [{ url: '/api/v1/master-data/holiday-calendars/:refId/holidays-in-range', params: path }, ...(query ? [query] : [])] as const
 
 type GetHolidaysInRangeQueryKey = ReturnType<typeof getHolidaysInRangeQueryKey>
 
 export function getHolidaysInRangeQueryOptions({ path, query }: GetHolidaysInRangeOptions, config: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>> = {}) {
   const queryKey = getHolidaysInRangeQueryKey({ path, query })
-  return queryOptions<GetHolidaysInRangeStatus200, ResponseErrorConfig<HttpValidationProblemDetails | ProblemDetails | ProblemDetails>, GetHolidaysInRangeStatus200, typeof queryKey>({
+  return queryOptions<GetHolidaysInRangeStatus200, ResponseErrorConfig<HttpValidationProblemDetails | ProblemDetails | ProblemDetails | ProblemDetails>, GetHolidaysInRangeStatus200, typeof queryKey>({
    queryKey,
    queryFn: async ({ signal }) => {
       return getHolidaysInRange({ ...config, path, query, signal: config.signal ?? signal, throwOnError: true }).unwrap()
@@ -41,12 +41,12 @@ export function getHolidaysInRangeQueryOptions({ path, query }: GetHolidaysInRan
 }
 
 /**
- * `GET /api/v1/master-data/holiday-calendars/{id}/holidays-in-range`
+ * `GET /api/v1/master-data/holiday-calendars/{refId}/holidays-in-range`
  * @description Returns holiday entries falling within the inclusive date range.
  * @summary Get holidays in date range
  */
 export function useGetHolidaysInRange<TData = GetHolidaysInRangeStatus200, TQueryData = GetHolidaysInRangeStatus200, TQueryKey extends QueryKey = GetHolidaysInRangeQueryKey>({ path, query }: { path: GetHolidaysInRangeOptions['path'] | (() => GetHolidaysInRangeOptions['path']); query: GetHolidaysInRangeOptions['query'] | (() => GetHolidaysInRangeOptions['query']) }, options: {
-  query?: Partial<QueryObserverOptions<GetHolidaysInRangeStatus200, ResponseErrorConfig<HttpValidationProblemDetails | ProblemDetails | ProblemDetails>, TData, TQueryData, TQueryKey>> & { client?: QueryClient },
+  query?: Partial<QueryObserverOptions<GetHolidaysInRangeStatus200, ResponseErrorConfig<HttpValidationProblemDetails | ProblemDetails | ProblemDetails | ProblemDetails>, TData, TQueryData, TQueryKey>> & { client?: QueryClient },
   client?: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>>
 } = {}) {
   const { query: queryConfig = {}, client: config = {} } = options ?? {}
@@ -58,7 +58,7 @@ export function useGetHolidaysInRange<TData = GetHolidaysInRangeStatus200, TQuer
    ...getHolidaysInRangeQueryOptions(resolvedParams, config),
    ...resolvedOptions,
    queryKey,
-  } as unknown as QueryObserverOptions, queryClient) as UseQueryResult<TData, ResponseErrorConfig<HttpValidationProblemDetails | ProblemDetails | ProblemDetails>> & { queryKey: TQueryKey }
+  } as unknown as QueryObserverOptions, queryClient) as UseQueryResult<TData, ResponseErrorConfig<HttpValidationProblemDetails | ProblemDetails | ProblemDetails | ProblemDetails>> & { queryKey: TQueryKey }
 
   return withQueryKey(queryResult, queryKey as TQueryKey)
 }

@@ -35,5 +35,50 @@ export const PEOPLE_MODULE: ModuleConfig = {
         },
       ],
     },
+    {
+      id: "time-attendance",
+      label: "Time & Attendance",
+      defaultOpen: true,
+      items: [
+        {
+          id: "shifts-schedules",
+          label: "Shifts & Schedules",
+          icon: "clock",
+          description: "Shift definitions and work schedule pattern templates",
+        },
+        {
+          id: "roster",
+          label: "Roster & Assignments",
+          icon: "calendar",
+          description:
+            "Worker schedule assignments, resolved calendar, and team shift roster",
+        },
+      ],
+    },
+    {
+      id: "leave",
+      label: "Leave",
+      defaultOpen: true,
+      items: [
+        {
+          id: "leave-requests",
+          label: "Leave Requests",
+          icon: "inbox",
+          description: "Submit, preview, approve, and track employee leave",
+        },
+        {
+          id: "leave-balances",
+          label: "Leave Balances",
+          icon: "wallet",
+          description: "Employee leave entitlements, accruals, adjustments & ledger",
+        },
+        {
+          id: "leave-setup",
+          label: "Leave Setup",
+          icon: "settings",
+          description: "Leave types, accrual policies, tenure rules & workflows",
+        },
+      ],
+    },
   ],
 }

@@ -4,20 +4,20 @@
 */
 
 import * as z from 'zod'
-import { holidayRangeItemDtoSchema } from './holidayRangeItemDtoSchema'
+import { holidayEntryDtoSchema } from './holidayEntryDtoSchema'
 import { httpValidationProblemDetailsSchema } from './httpValidationProblemDetailsSchema'
 import { problemDetailsSchema } from './problemDetailsSchema'
 
 /**
- * Holiday calendar ID.
+ * Holiday calendar reference ID.
  */
-export const getHolidaysInRangePathIdSchema = z.guid().describe('Holiday calendar ID.')
+export const getHolidaysInRangePathRefIdSchema = z.string().describe('Holiday calendar reference ID.')
 
 export const getHolidaysInRangeQueryFromDateSchema = z.iso.date()
 
 export const getHolidaysInRangeQueryToDateSchema = z.iso.date()
 
-export const getHolidaysInRangeStatus200Schema = z.array(holidayRangeItemDtoSchema)
+export const getHolidaysInRangeStatus200Schema = z.array(holidayEntryDtoSchema)
 
 export const getHolidaysInRangeStatus400Schema = httpValidationProblemDetailsSchema
 
@@ -25,12 +25,14 @@ export const getHolidaysInRangeStatus401Schema = problemDetailsSchema
 
 export const getHolidaysInRangeStatus403Schema = problemDetailsSchema
 
+export const getHolidaysInRangeStatus404Schema = problemDetailsSchema
+
 export const getHolidaysInRangeResponseSchema = getHolidaysInRangeStatus200Schema
 
-export const getHolidaysInRangeErrorSchema = z.union([getHolidaysInRangeStatus400Schema, getHolidaysInRangeStatus401Schema, getHolidaysInRangeStatus403Schema])
+export const getHolidaysInRangeErrorSchema = z.union([getHolidaysInRangeStatus400Schema, getHolidaysInRangeStatus401Schema, getHolidaysInRangeStatus403Schema, getHolidaysInRangeStatus404Schema])
 
 export const getHolidaysInRangePathSchema = z.object({
-  id: getHolidaysInRangePathIdSchema,
+  refId: getHolidaysInRangePathRefIdSchema,
 })
 
 export const getHolidaysInRangeQuerySchema = z.object({

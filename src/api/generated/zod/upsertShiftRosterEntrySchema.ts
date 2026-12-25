@@ -7,7 +7,7 @@ import * as z from 'zod'
 import { problemDetailsSchema } from './problemDetailsSchema'
 import { upsertShiftRosterEntryCommandSchema } from './upsertShiftRosterEntryCommandSchema'
 
-export const upsertShiftRosterEntryStatus200Schema = z.guid()
+export const upsertShiftRosterEntryStatus200Schema = z.string()
 
 export const upsertShiftRosterEntryStatus401Schema = problemDetailsSchema
 

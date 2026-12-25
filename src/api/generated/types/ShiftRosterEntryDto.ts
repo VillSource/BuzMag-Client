@@ -4,28 +4,15 @@
 */
 
 export type ShiftRosterEntryDto = {
-  /**
-   * @description
-   * Format: `uuid`
-   */
-  id: string;
-  referenceId: string;
-  /**
-   * @description
-   * Format: `uuid`
-   */
-  employeeId: string;
+  refId: string;
+  employeeRefId: string;
   /**
    * @description
    * Format: `date`
    */
   workDate: string;
   entryType: string;
-  /**
-   * @description
-   * Format: `uuid`
-   */
-  shiftDefinitionId: string | null;
+  shiftDefinitionRefId: string | null;
   status: string;
   note: string | null;
 }

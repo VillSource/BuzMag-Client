@@ -7,7 +7,7 @@ import * as z from 'zod'
 import { problemDetailsSchema } from './problemDetailsSchema'
 import { updateWorkScheduleTemplateRequestSchema } from './updateWorkScheduleTemplateRequestSchema'
 
-export const updateWorkScheduleTemplatePathIdSchema = z.guid()
+export const updateWorkScheduleTemplatePathRefIdSchema = z.string()
 
 export const updateWorkScheduleTemplateStatus204Schema = z.unknown()
 
@@ -24,5 +24,5 @@ export const updateWorkScheduleTemplateErrorSchema = z.union([updateWorkSchedule
 export const updateWorkScheduleTemplateBodySchema = updateWorkScheduleTemplateRequestSchema
 
 export const updateWorkScheduleTemplatePathSchema = z.object({
-  id: updateWorkScheduleTemplatePathIdSchema,
+  refId: updateWorkScheduleTemplatePathRefIdSchema,
 })

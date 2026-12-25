@@ -7,7 +7,7 @@ import * as z from 'zod'
 import { effectiveDayScheduleDtoSchema } from './effectiveDayScheduleDtoSchema'
 import { problemDetailsSchema } from './problemDetailsSchema'
 
-export const resolveEmployeeScheduleQueryEmployeeIdSchema = z.guid()
+export const resolveEmployeeScheduleQueryEmployeeRefIdSchema = z.string()
 
 export const resolveEmployeeScheduleQueryFromDateSchema = z.iso.date()
 
@@ -26,7 +26,7 @@ export const resolveEmployeeScheduleResponseSchema = resolveEmployeeScheduleStat
 export const resolveEmployeeScheduleErrorSchema = z.union([resolveEmployeeScheduleStatus400Schema, resolveEmployeeScheduleStatus401Schema, resolveEmployeeScheduleStatus403Schema])
 
 export const resolveEmployeeScheduleQuerySchema = z.object({
-  EmployeeId: resolveEmployeeScheduleQueryEmployeeIdSchema,
+  EmployeeRefId: resolveEmployeeScheduleQueryEmployeeRefIdSchema,
   FromDate: resolveEmployeeScheduleQueryFromDateSchema,
   ToDate: resolveEmployeeScheduleQueryToDateSchema,
 })

@@ -11,7 +11,7 @@ import { setHolidayCalendarRequestSchema } from './setHolidayCalendarRequestSche
 /**
  * Unique reference ID of the legal entity.
  */
-export const setLegalEntityHolidayCalendarPathLegalEntityRefIdSchema = z.string().describe('Unique reference ID of the legal entity.')
+export const setLegalEntityHolidayCalendarPathRefIdSchema = z.string().describe('Unique reference ID of the legal entity.')
 
 export const setLegalEntityHolidayCalendarStatus200Schema = z.string()
 
@@ -30,5 +30,5 @@ export const setLegalEntityHolidayCalendarErrorSchema = z.union([setLegalEntityH
 export const setLegalEntityHolidayCalendarBodySchema = setHolidayCalendarRequestSchema
 
 export const setLegalEntityHolidayCalendarPathSchema = z.object({
-  legalEntityRefId: setLegalEntityHolidayCalendarPathLegalEntityRefIdSchema,
+  refId: setLegalEntityHolidayCalendarPathRefIdSchema,
 })

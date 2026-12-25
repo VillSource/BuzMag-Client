@@ -9,7 +9,9 @@ import {
 } from "@/components/organization/shared/org-list-primitives"
 import { WorkerStatusBadge } from "@/components/people/shared/people-primitives"
 import { WorkerCostingTab } from "@/components/people/workers/worker-costing-tab"
+import { WorkerLeaveTab } from "@/components/people/workers/worker-leave-tab"
 import { WorkerPositionsTab } from "@/components/people/workers/worker-positions-tab"
+import { WorkerScheduleTab } from "@/components/people/workers/worker-schedule-tab"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { ScrollArea } from "@/components/ui/scroll-area"
@@ -205,6 +207,8 @@ export function WorkerDetailContent(props: WorkerDetailContentProps) {
           <TabsTrigger value="overview">Overview</TabsTrigger>
           <TabsTrigger value="positions">Positions</TabsTrigger>
           <TabsTrigger value="costing">Costing</TabsTrigger>
+          <TabsTrigger value="schedule">Schedule</TabsTrigger>
+          <TabsTrigger value="leave">Leave</TabsTrigger>
         </TabsList>
       </div>
       <TabsContent value="overview" className="flex min-h-0 flex-1 flex-col">
@@ -225,6 +229,12 @@ export function WorkerDetailContent(props: WorkerDetailContentProps) {
           workRelationshipRefId={item.referenceId}
           legalEntityRefId={item.legalEntityRefId}
         />
+      </TabsContent>
+      <TabsContent value="schedule" className="flex min-h-0 flex-1 flex-col">
+        <WorkerScheduleTab workRelationshipRefId={item.referenceId} />
+      </TabsContent>
+      <TabsContent value="leave" className="flex min-h-0 flex-1 flex-col">
+        <WorkerLeaveTab workRelationshipRefId={item.referenceId} />
       </TabsContent>
     </Tabs>
   )

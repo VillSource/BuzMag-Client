@@ -12,13 +12,13 @@ import { mutationOptions, useMutation } from '@tanstack/react-query'
 type DeleteEmployeeScheduleAssignmentOptions = {
   body?: never;
   path: ({
-  id: string;
+  refId: string;
 });
   query?: never;
   headers?: never;
 }
 
-export const deleteEmployeeScheduleAssignmentMutationKey = () => [{ url: '/api/v1/time-attendance/assignments/:id' }] as const
+export const deleteEmployeeScheduleAssignmentMutationKey = () => [{ url: '/api/v1/time-attendance/assignments/:refId' }] as const
 
 export function deleteEmployeeScheduleAssignmentMutationOptions<TContext = unknown>(config: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>> = {}) {
   const mutationKey = deleteEmployeeScheduleAssignmentMutationKey()
@@ -31,7 +31,7 @@ export function deleteEmployeeScheduleAssignmentMutationOptions<TContext = unkno
 }
 
 /**
- * `DELETE /api/v1/time-attendance/assignments/{id}`
+ * `DELETE /api/v1/time-attendance/assignments/{refId}`
  * @summary Soft-delete an employee schedule assignment
  */
 export function useDeleteEmployeeScheduleAssignment<TContext>(options: {

@@ -6,5 +6,5 @@
 import * as z from 'zod'
 
 export const setHolidayCalendarRequestSchema = z.object({
-  holidayCalendarId: z.guid().nullable(),
+  holidayCalendarRefId: z.string().nullable(),
 })

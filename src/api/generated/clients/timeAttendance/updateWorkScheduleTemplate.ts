@@ -17,18 +17,18 @@ type UpdateWorkScheduleTemplateResponses = {
 }
 
 /**
- * `PUT /api/v1/time-attendance/schedule-templates/{id}`
+ * `PUT /api/v1/time-attendance/schedule-templates/{refId}`
  * @summary Update a work schedule template
  */
 export function updateWorkScheduleTemplate<ThrowOnError extends boolean = true>(options: Options<({
   body: UpdateWorkScheduleTemplateRequest;
   path: ({
-  id: string;
+  refId: string;
 });
   query?: never;
   headers?: never;
 }), ThrowOnError>): Unwrappable<RequestResult<UpdateWorkScheduleTemplateResponses, ThrowOnError>> {
   const { client: apiClient = client, ...config } = options
 
-  return withUnwrap<RequestResult<UpdateWorkScheduleTemplateResponses, ThrowOnError>>(apiClient<UpdateWorkScheduleTemplateResponses, ThrowOnError>({ method: 'PUT', url: '/api/v1/time-attendance/schedule-templates/{id}', security: [securitySchemes.Bearer], contentType: { request: 'application/json' }, ...config, validator: { response: updateWorkScheduleTemplateResponseSchema, error: { 401: updateWorkScheduleTemplateStatus401Schema, 403: updateWorkScheduleTemplateStatus403Schema, 404: updateWorkScheduleTemplateStatus404Schema }, ...config.validator }, throwOnError: resolveThrowOnError(config.throwOnError, true) }))
+  return withUnwrap<RequestResult<UpdateWorkScheduleTemplateResponses, ThrowOnError>>(apiClient<UpdateWorkScheduleTemplateResponses, ThrowOnError>({ method: 'PUT', url: '/api/v1/time-attendance/schedule-templates/{refId}', security: [securitySchemes.Bearer], contentType: { request: 'application/json' }, ...config, validator: { response: updateWorkScheduleTemplateResponseSchema, error: { 401: updateWorkScheduleTemplateStatus401Schema, 403: updateWorkScheduleTemplateStatus403Schema, 404: updateWorkScheduleTemplateStatus404Schema }, ...config.validator }, throwOnError: resolveThrowOnError(config.throwOnError, true) }))
 }

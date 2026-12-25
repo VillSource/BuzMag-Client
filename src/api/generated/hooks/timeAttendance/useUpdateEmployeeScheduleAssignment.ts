@@ -13,13 +13,13 @@ import { mutationOptions, useMutation } from '@tanstack/react-query'
 type UpdateEmployeeScheduleAssignmentOptions = {
   body: UpdateEmployeeScheduleAssignmentRequest;
   path: ({
-  id: string;
+  refId: string;
 });
   query?: never;
   headers?: never;
 }
 
-export const updateEmployeeScheduleAssignmentMutationKey = () => [{ url: '/api/v1/time-attendance/assignments/:id' }] as const
+export const updateEmployeeScheduleAssignmentMutationKey = () => [{ url: '/api/v1/time-attendance/assignments/:refId' }] as const
 
 export function updateEmployeeScheduleAssignmentMutationOptions<TContext = unknown>(config: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>> = {}) {
   const mutationKey = updateEmployeeScheduleAssignmentMutationKey()
@@ -32,7 +32,7 @@ export function updateEmployeeScheduleAssignmentMutationOptions<TContext = unkno
 }
 
 /**
- * `PUT /api/v1/time-attendance/assignments/{id}`
+ * `PUT /api/v1/time-attendance/assignments/{refId}`
  * @summary Update an employee schedule assignment
  */
 export function useUpdateEmployeeScheduleAssignment<TContext>(options: {

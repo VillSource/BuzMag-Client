@@ -19,18 +19,18 @@ type ReturnLeaveRequestResponses = {
 }
 
 /**
- * `POST /api/v1/leave/requests/{id}/return`
+ * `POST /api/v1/leave/requests/{refId}/return`
  * @summary Idempotent Elsa workflow callback to return a leave request for revision
  */
 export function returnLeaveRequest<ThrowOnError extends boolean = true>(options: Options<({
   body: ReturnLeaveRequestBody;
   path: ({
-  id: string;
+  refId: string;
 });
   query?: never;
   headers?: never;
 }), ThrowOnError>): Unwrappable<RequestResult<ReturnLeaveRequestResponses, ThrowOnError>> {
   const { client: apiClient = client, ...config } = options
 
-  return withUnwrap<RequestResult<ReturnLeaveRequestResponses, ThrowOnError>>(apiClient<ReturnLeaveRequestResponses, ThrowOnError>({ method: 'POST', url: '/api/v1/leave/requests/{id}/return', security: [securitySchemes.Bearer], contentType: { request: 'application/json' }, ...config, validator: { response: returnLeaveRequestResponseSchema, error: { 401: returnLeaveRequestStatus401Schema, 403: returnLeaveRequestStatus403Schema, 404: returnLeaveRequestStatus404Schema, 409: returnLeaveRequestStatus409Schema }, ...config.validator }, throwOnError: resolveThrowOnError(config.throwOnError, true) }))
+  return withUnwrap<RequestResult<ReturnLeaveRequestResponses, ThrowOnError>>(apiClient<ReturnLeaveRequestResponses, ThrowOnError>({ method: 'POST', url: '/api/v1/leave/requests/{refId}/return', security: [securitySchemes.Bearer], contentType: { request: 'application/json' }, ...config, validator: { response: returnLeaveRequestResponseSchema, error: { 401: returnLeaveRequestStatus401Schema, 403: returnLeaveRequestStatus403Schema, 404: returnLeaveRequestStatus404Schema, 409: returnLeaveRequestStatus409Schema }, ...config.validator }, throwOnError: resolveThrowOnError(config.throwOnError, true) }))
 }

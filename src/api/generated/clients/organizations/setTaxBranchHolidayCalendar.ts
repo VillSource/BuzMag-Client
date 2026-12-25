@@ -19,7 +19,7 @@ type SetTaxBranchHolidayCalendarResponses = {
 }
 
 /**
- * `PATCH /api/v1/organizations/legal-entities/{legalEntityRefId}/branches/{branchRefId}/holiday-calendar`
+ * `PATCH /api/v1/organizations/legal-entities/{legalEntityRefId}/branches/{refId}/holiday-calendar`
  * @description Assigns or clears the holiday calendar override for a tax branch.
  * @summary Set tax branch holiday calendar
  */
@@ -27,12 +27,12 @@ export function setTaxBranchHolidayCalendar<ThrowOnError extends boolean = true>
   body: SetHolidayCalendarRequest;
   path: ({
   legalEntityRefId: string;
-  branchRefId: string;
+  refId: string;
 });
   query?: never;
   headers?: never;
 }), ThrowOnError>): Unwrappable<RequestResult<SetTaxBranchHolidayCalendarResponses, ThrowOnError>> {
   const { client: apiClient = client, ...config } = options
 
-  return withUnwrap<RequestResult<SetTaxBranchHolidayCalendarResponses, ThrowOnError>>(apiClient<SetTaxBranchHolidayCalendarResponses, ThrowOnError>({ method: 'PATCH', url: '/api/v1/organizations/legal-entities/{legalEntityRefId}/branches/{branchRefId}/holiday-calendar', security: [securitySchemes.Bearer], contentType: { request: 'application/json' }, ...config, validator: { response: setTaxBranchHolidayCalendarResponseSchema, error: { 400: setTaxBranchHolidayCalendarStatus400Schema, 401: setTaxBranchHolidayCalendarStatus401Schema, 403: setTaxBranchHolidayCalendarStatus403Schema, 404: setTaxBranchHolidayCalendarStatus404Schema }, ...config.validator }, throwOnError: resolveThrowOnError(config.throwOnError, true) }))
+  return withUnwrap<RequestResult<SetTaxBranchHolidayCalendarResponses, ThrowOnError>>(apiClient<SetTaxBranchHolidayCalendarResponses, ThrowOnError>({ method: 'PATCH', url: '/api/v1/organizations/legal-entities/{legalEntityRefId}/branches/{refId}/holiday-calendar', security: [securitySchemes.Bearer], contentType: { request: 'application/json' }, ...config, validator: { response: setTaxBranchHolidayCalendarResponseSchema, error: { 400: setTaxBranchHolidayCalendarStatus400Schema, 401: setTaxBranchHolidayCalendarStatus401Schema, 403: setTaxBranchHolidayCalendarStatus403Schema, 404: setTaxBranchHolidayCalendarStatus404Schema }, ...config.validator }, throwOnError: resolveThrowOnError(config.throwOnError, true) }))
 }

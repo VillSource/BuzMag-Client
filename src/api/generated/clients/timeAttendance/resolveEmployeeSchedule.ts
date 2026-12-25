@@ -24,7 +24,7 @@ export function resolveEmployeeSchedule<ThrowOnError extends boolean = true>(opt
   body?: never;
   path?: never;
   query: ({
-  EmployeeId: string;
+  EmployeeRefId: string;
   FromDate: string;
   ToDate: string;
 });

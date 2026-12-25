@@ -15,18 +15,18 @@ type ActivateWorkScheduleTemplateResponses = {
 }
 
 /**
- * `POST /api/v1/time-attendance/schedule-templates/{id}/activate`
+ * `POST /api/v1/time-attendance/schedule-templates/{refId}/activate`
  * @summary Activate a work schedule template
  */
 export function activateWorkScheduleTemplate<ThrowOnError extends boolean = true>(options: Options<({
   body?: never;
   path: ({
-  id: string;
+  refId: string;
 });
   query?: never;
   headers?: never;
 }), ThrowOnError>): Unwrappable<RequestResult<ActivateWorkScheduleTemplateResponses, ThrowOnError>> {
   const { client: apiClient = client, ...config } = options
 
-  return withUnwrap<RequestResult<ActivateWorkScheduleTemplateResponses, ThrowOnError>>(apiClient<ActivateWorkScheduleTemplateResponses, ThrowOnError>({ method: 'POST', url: '/api/v1/time-attendance/schedule-templates/{id}/activate', security: [securitySchemes.Bearer], ...config, validator: { response: activateWorkScheduleTemplateResponseSchema, error: { 401: activateWorkScheduleTemplateStatus401Schema, 403: activateWorkScheduleTemplateStatus403Schema }, ...config.validator }, throwOnError: resolveThrowOnError(config.throwOnError, true) }))
+  return withUnwrap<RequestResult<ActivateWorkScheduleTemplateResponses, ThrowOnError>>(apiClient<ActivateWorkScheduleTemplateResponses, ThrowOnError>({ method: 'POST', url: '/api/v1/time-attendance/schedule-templates/{refId}/activate', security: [securitySchemes.Bearer], ...config, validator: { response: activateWorkScheduleTemplateResponseSchema, error: { 401: activateWorkScheduleTemplateStatus401Schema, 403: activateWorkScheduleTemplateStatus403Schema }, ...config.validator }, throwOnError: resolveThrowOnError(config.throwOnError, true) }))
 }

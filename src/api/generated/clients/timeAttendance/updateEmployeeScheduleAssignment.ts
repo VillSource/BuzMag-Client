@@ -18,18 +18,18 @@ type UpdateEmployeeScheduleAssignmentResponses = {
 }
 
 /**
- * `PUT /api/v1/time-attendance/assignments/{id}`
+ * `PUT /api/v1/time-attendance/assignments/{refId}`
  * @summary Update an employee schedule assignment
  */
 export function updateEmployeeScheduleAssignment<ThrowOnError extends boolean = true>(options: Options<({
   body: UpdateEmployeeScheduleAssignmentRequest;
   path: ({
-  id: string;
+  refId: string;
 });
   query?: never;
   headers?: never;
 }), ThrowOnError>): Unwrappable<RequestResult<UpdateEmployeeScheduleAssignmentResponses, ThrowOnError>> {
   const { client: apiClient = client, ...config } = options
 
-  return withUnwrap<RequestResult<UpdateEmployeeScheduleAssignmentResponses, ThrowOnError>>(apiClient<UpdateEmployeeScheduleAssignmentResponses, ThrowOnError>({ method: 'PUT', url: '/api/v1/time-attendance/assignments/{id}', security: [securitySchemes.Bearer], contentType: { request: 'application/json' }, ...config, validator: { response: updateEmployeeScheduleAssignmentResponseSchema, error: { 401: updateEmployeeScheduleAssignmentStatus401Schema, 403: updateEmployeeScheduleAssignmentStatus403Schema, 404: updateEmployeeScheduleAssignmentStatus404Schema, 409: updateEmployeeScheduleAssignmentStatus409Schema }, ...config.validator }, throwOnError: resolveThrowOnError(config.throwOnError, true) }))
+  return withUnwrap<RequestResult<UpdateEmployeeScheduleAssignmentResponses, ThrowOnError>>(apiClient<UpdateEmployeeScheduleAssignmentResponses, ThrowOnError>({ method: 'PUT', url: '/api/v1/time-attendance/assignments/{refId}', security: [securitySchemes.Bearer], contentType: { request: 'application/json' }, ...config, validator: { response: updateEmployeeScheduleAssignmentResponseSchema, error: { 401: updateEmployeeScheduleAssignmentStatus401Schema, 403: updateEmployeeScheduleAssignmentStatus403Schema, 404: updateEmployeeScheduleAssignmentStatus404Schema, 409: updateEmployeeScheduleAssignmentStatus409Schema }, ...config.validator }, throwOnError: resolveThrowOnError(config.throwOnError, true) }))
 }

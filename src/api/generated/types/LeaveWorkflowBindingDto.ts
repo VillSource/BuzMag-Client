@@ -4,23 +4,10 @@
 */
 
 export type LeaveWorkflowBindingDto = {
-  /**
-   * @description
-   * Format: `uuid`
-   */
-  id: string;
-  referenceId: string;
+  refId: string;
   triggerKey: string;
-  /**
-   * @description
-   * Format: `uuid`
-   */
-  leaveTypeId: string | null;
-  /**
-   * @description
-   * Format: `uuid`
-   */
-  branchId: string | null;
+  leaveTypeRefId: string | null;
+  branchRefId: string | null;
   workflowDefinitionId: string;
   isActive: boolean;
   /**

@@ -7,9 +7,8 @@ import * as z from 'zod'
 import { leaveEntitlementRuleDtoSchema } from './leaveEntitlementRuleDtoSchema'
 
 export const leavePolicyDtoSchema = z.object({
-  id: z.guid(),
-  referenceId: z.string(),
-  leaveTypeId: z.guid(),
+  refId: z.string(),
+  leaveTypeRefId: z.string(),
   code: z.string(),
   name: z.string(),
   accrualType: z.string(),

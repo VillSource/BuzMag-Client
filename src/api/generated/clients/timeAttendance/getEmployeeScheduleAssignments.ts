@@ -16,13 +16,13 @@ type GetEmployeeScheduleAssignmentsResponses = {
 }
 
 /**
- * `GET /api/v1/time-attendance/assignments/employee/{employeeId}`
+ * `GET /api/v1/time-attendance/assignments/employee/{employeeRefId}`
  * @summary Get schedule assignments for an employee
  */
 export function getEmployeeScheduleAssignments<ThrowOnError extends boolean = true>(options: Options<({
   body?: never;
   path: ({
-  employeeId: string;
+  employeeRefId: string;
 });
   query?: ({
   fromDate?: string;
@@ -32,5 +32,5 @@ export function getEmployeeScheduleAssignments<ThrowOnError extends boolean = tr
 }), ThrowOnError>): Unwrappable<RequestResult<GetEmployeeScheduleAssignmentsResponses, ThrowOnError>> {
   const { client: apiClient = client, ...config } = options
 
-  return withUnwrap<RequestResult<GetEmployeeScheduleAssignmentsResponses, ThrowOnError>>(apiClient<GetEmployeeScheduleAssignmentsResponses, ThrowOnError>({ method: 'GET', url: '/api/v1/time-attendance/assignments/employee/{employeeId}', security: [securitySchemes.Bearer], ...config, validator: { response: getEmployeeScheduleAssignmentsResponseSchema, error: { 401: getEmployeeScheduleAssignmentsStatus401Schema, 403: getEmployeeScheduleAssignmentsStatus403Schema }, ...config.validator }, throwOnError: resolveThrowOnError(config.throwOnError, true) }))
+  return withUnwrap<RequestResult<GetEmployeeScheduleAssignmentsResponses, ThrowOnError>>(apiClient<GetEmployeeScheduleAssignmentsResponses, ThrowOnError>({ method: 'GET', url: '/api/v1/time-attendance/assignments/employee/{employeeRefId}', security: [securitySchemes.Bearer], ...config, validator: { response: getEmployeeScheduleAssignmentsResponseSchema, error: { 401: getEmployeeScheduleAssignmentsStatus401Schema, 403: getEmployeeScheduleAssignmentsStatus403Schema }, ...config.validator }, throwOnError: resolveThrowOnError(config.throwOnError, true) }))
 }

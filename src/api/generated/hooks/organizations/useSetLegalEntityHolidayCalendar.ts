@@ -14,13 +14,13 @@ import { mutationOptions, useMutation } from '@tanstack/react-query'
 type SetLegalEntityHolidayCalendarOptions = {
   body: SetHolidayCalendarRequest;
   path: ({
-  legalEntityRefId: string;
+  refId: string;
 });
   query?: never;
   headers?: never;
 }
 
-export const setLegalEntityHolidayCalendarMutationKey = () => [{ url: '/api/v1/organizations/legal-entities/:legalEntityRefId/holiday-calendar' }] as const
+export const setLegalEntityHolidayCalendarMutationKey = () => [{ url: '/api/v1/organizations/legal-entities/:refId/holiday-calendar' }] as const
 
 export function setLegalEntityHolidayCalendarMutationOptions<TContext = unknown>(config: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>> = {}) {
   const mutationKey = setLegalEntityHolidayCalendarMutationKey()
@@ -33,7 +33,7 @@ export function setLegalEntityHolidayCalendarMutationOptions<TContext = unknown>
 }
 
 /**
- * `PATCH /api/v1/organizations/legal-entities/{legalEntityRefId}/holiday-calendar`
+ * `PATCH /api/v1/organizations/legal-entities/{refId}/holiday-calendar`
  * @description Assigns or clears the default holiday calendar for a legal entity.
  * @summary Set legal entity holiday calendar
  */

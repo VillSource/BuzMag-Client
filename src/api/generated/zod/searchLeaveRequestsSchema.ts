@@ -7,9 +7,9 @@ import * as z from 'zod'
 import { pagedResponseOfLeaveRequestDtoSchema } from './pagedResponseOfLeaveRequestDtoSchema'
 import { problemDetailsSchema } from './problemDetailsSchema'
 
-export const searchLeaveRequestsQueryEmployeeIdSchema = z.guid().optional()
+export const searchLeaveRequestsQueryEmployeeRefIdSchema = z.string().optional()
 
-export const searchLeaveRequestsQueryLeaveTypeIdSchema = z.guid().optional()
+export const searchLeaveRequestsQueryLeaveTypeRefIdSchema = z.string().optional()
 
 export const searchLeaveRequestsQueryStatusSchema = z.string().optional()
 
@@ -34,8 +34,8 @@ export const searchLeaveRequestsResponseSchema = searchLeaveRequestsStatus200Sch
 export const searchLeaveRequestsErrorSchema = z.union([searchLeaveRequestsStatus401Schema, searchLeaveRequestsStatus403Schema])
 
 export const searchLeaveRequestsQuerySchema = z.object({
-  EmployeeId: searchLeaveRequestsQueryEmployeeIdSchema,
-  LeaveTypeId: searchLeaveRequestsQueryLeaveTypeIdSchema,
+  EmployeeRefId: searchLeaveRequestsQueryEmployeeRefIdSchema,
+  LeaveTypeRefId: searchLeaveRequestsQueryLeaveTypeRefIdSchema,
   Status: searchLeaveRequestsQueryStatusSchema,
   PolicyYear: searchLeaveRequestsQueryPolicyYearSchema,
   FromDate: searchLeaveRequestsQueryFromDateSchema,

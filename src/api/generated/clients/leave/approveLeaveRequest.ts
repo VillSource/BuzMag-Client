@@ -19,18 +19,18 @@ type ApproveLeaveRequestResponses = {
 }
 
 /**
- * `POST /api/v1/leave/requests/{id}/approve`
+ * `POST /api/v1/leave/requests/{refId}/approve`
  * @summary Idempotent Elsa workflow callback to approve a leave request
  */
 export function approveLeaveRequest<ThrowOnError extends boolean = true>(options: Options<({
   body: ApproveLeaveRequestBody;
   path: ({
-  id: string;
+  refId: string;
 });
   query?: never;
   headers?: never;
 }), ThrowOnError>): Unwrappable<RequestResult<ApproveLeaveRequestResponses, ThrowOnError>> {
   const { client: apiClient = client, ...config } = options
 
-  return withUnwrap<RequestResult<ApproveLeaveRequestResponses, ThrowOnError>>(apiClient<ApproveLeaveRequestResponses, ThrowOnError>({ method: 'POST', url: '/api/v1/leave/requests/{id}/approve', security: [securitySchemes.Bearer], contentType: { request: 'application/json' }, ...config, validator: { response: approveLeaveRequestResponseSchema, error: { 401: approveLeaveRequestStatus401Schema, 403: approveLeaveRequestStatus403Schema, 404: approveLeaveRequestStatus404Schema, 409: approveLeaveRequestStatus409Schema }, ...config.validator }, throwOnError: resolveThrowOnError(config.throwOnError, true) }))
+  return withUnwrap<RequestResult<ApproveLeaveRequestResponses, ThrowOnError>>(apiClient<ApproveLeaveRequestResponses, ThrowOnError>({ method: 'POST', url: '/api/v1/leave/requests/{refId}/approve', security: [securitySchemes.Bearer], contentType: { request: 'application/json' }, ...config, validator: { response: approveLeaveRequestResponseSchema, error: { 401: approveLeaveRequestStatus401Schema, 403: approveLeaveRequestStatus403Schema, 404: approveLeaveRequestStatus404Schema, 409: approveLeaveRequestStatus409Schema }, ...config.validator }, throwOnError: resolveThrowOnError(config.throwOnError, true) }))
 }

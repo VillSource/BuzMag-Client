@@ -15,18 +15,18 @@ type DeactivateLeaveTypeResponses = {
 }
 
 /**
- * `POST /api/v1/leave/types/{id}/deactivate`
+ * `POST /api/v1/leave/types/{refId}/deactivate`
  * @summary Deactivate a leave type
  */
 export function deactivateLeaveType<ThrowOnError extends boolean = true>(options: Options<({
   body?: never;
   path: ({
-  id: string;
+  refId: string;
 });
   query?: never;
   headers?: never;
 }), ThrowOnError>): Unwrappable<RequestResult<DeactivateLeaveTypeResponses, ThrowOnError>> {
   const { client: apiClient = client, ...config } = options
 
-  return withUnwrap<RequestResult<DeactivateLeaveTypeResponses, ThrowOnError>>(apiClient<DeactivateLeaveTypeResponses, ThrowOnError>({ method: 'POST', url: '/api/v1/leave/types/{id}/deactivate', security: [securitySchemes.Bearer], ...config, validator: { response: deactivateLeaveTypeResponseSchema, error: { 401: deactivateLeaveTypeStatus401Schema, 403: deactivateLeaveTypeStatus403Schema }, ...config.validator }, throwOnError: resolveThrowOnError(config.throwOnError, true) }))
+  return withUnwrap<RequestResult<DeactivateLeaveTypeResponses, ThrowOnError>>(apiClient<DeactivateLeaveTypeResponses, ThrowOnError>({ method: 'POST', url: '/api/v1/leave/types/{refId}/deactivate', security: [securitySchemes.Bearer], ...config, validator: { response: deactivateLeaveTypeResponseSchema, error: { 401: deactivateLeaveTypeStatus401Schema, 403: deactivateLeaveTypeStatus403Schema }, ...config.validator }, throwOnError: resolveThrowOnError(config.throwOnError, true) }))
 }

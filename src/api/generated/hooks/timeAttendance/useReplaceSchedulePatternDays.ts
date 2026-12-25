@@ -13,13 +13,13 @@ import { mutationOptions, useMutation } from '@tanstack/react-query'
 type ReplaceSchedulePatternDaysOptions = {
   body: ReplaceSchedulePatternDaysRequest;
   path: ({
-  id: string;
+  refId: string;
 });
   query?: never;
   headers?: never;
 }
 
-export const replaceSchedulePatternDaysMutationKey = () => [{ url: '/api/v1/time-attendance/schedule-templates/:id/pattern-days' }] as const
+export const replaceSchedulePatternDaysMutationKey = () => [{ url: '/api/v1/time-attendance/schedule-templates/:refId/pattern-days' }] as const
 
 export function replaceSchedulePatternDaysMutationOptions<TContext = unknown>(config: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>> = {}) {
   const mutationKey = replaceSchedulePatternDaysMutationKey()
@@ -32,7 +32,7 @@ export function replaceSchedulePatternDaysMutationOptions<TContext = unknown>(co
 }
 
 /**
- * `PUT /api/v1/time-attendance/schedule-templates/{id}/pattern-days`
+ * `PUT /api/v1/time-attendance/schedule-templates/{refId}/pattern-days`
  * @summary Replace pattern days for a work schedule template
  */
 export function useReplaceSchedulePatternDays<TContext>(options: {

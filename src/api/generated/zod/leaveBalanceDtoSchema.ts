@@ -6,10 +6,9 @@
 import * as z from 'zod'
 
 export const leaveBalanceDtoSchema = z.object({
-  id: z.guid(),
-  referenceId: z.string(),
-  employeeId: z.guid(),
-  leaveTypeId: z.guid(),
+  refId: z.string(),
+  employeeRefId: z.string(),
+  leaveTypeRefId: z.string(),
   policyYear: z.union([z.int32(), z.string().regex(/^-?(?:0|[1-9]\d*)$/)]),
   entitled: z.union([z.number(), z.string().regex(/^-?(?:0|[1-9]\d*)(?:\.\d+)?$/)]),
   carriedOver: z.union([z.number(), z.string().regex(/^-?(?:0|[1-9]\d*)(?:\.\d+)?$/)]),

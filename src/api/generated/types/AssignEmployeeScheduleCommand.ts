@@ -4,16 +4,8 @@
 */
 
 export type AssignEmployeeScheduleCommand = {
-  /**
-   * @description
-   * Format: `uuid`
-   */
-  employeeId: string;
-  /**
-   * @description
-   * Format: `uuid`
-   */
-  workScheduleTemplateId: string;
+  employeeRefId: string;
+  workScheduleTemplateRefId: string;
   /**
    * @description
    * Format: `date`
@@ -29,9 +21,5 @@ export type AssignEmployeeScheduleCommand = {
    * Format: `date`
    */
   cycleAnchorDate?: string | null;
-  /**
-   * @description
-   * Format: `uuid`
-   */
-  holidayCalendarOverrideId?: string | null;
+  holidayCalendarOverrideRefId?: string | null;
 }

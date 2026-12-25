@@ -17,14 +17,14 @@ type GetHolidayEntriesByYearResponses = {
 }
 
 /**
- * `GET /api/v1/master-data/holiday-calendars/{id}/years/{year}/entries`
+ * `GET /api/v1/master-data/holiday-calendars/{refId}/years/{year}/entries`
  * @description Lists all holiday entries for the specified calendar and year.
  * @summary Get holiday entries by year
  */
 export function getHolidayEntriesByYear<ThrowOnError extends boolean = true>(options: Options<({
   body?: never;
   path: ({
-  id: string;
+  refId: string;
   year: number;
 });
   query?: never;
@@ -32,5 +32,5 @@ export function getHolidayEntriesByYear<ThrowOnError extends boolean = true>(opt
 }), ThrowOnError>): Unwrappable<RequestResult<GetHolidayEntriesByYearResponses, ThrowOnError>> {
   const { client: apiClient = client, ...config } = options
 
-  return withUnwrap<RequestResult<GetHolidayEntriesByYearResponses, ThrowOnError>>(apiClient<GetHolidayEntriesByYearResponses, ThrowOnError>({ method: 'GET', url: '/api/v1/master-data/holiday-calendars/{id}/years/{year}/entries', security: [securitySchemes.Bearer], ...config, validator: { response: getHolidayEntriesByYearResponseSchema, error: { 401: getHolidayEntriesByYearStatus401Schema, 403: getHolidayEntriesByYearStatus403Schema, 404: getHolidayEntriesByYearStatus404Schema }, ...config.validator }, throwOnError: resolveThrowOnError(config.throwOnError, true) }))
+  return withUnwrap<RequestResult<GetHolidayEntriesByYearResponses, ThrowOnError>>(apiClient<GetHolidayEntriesByYearResponses, ThrowOnError>({ method: 'GET', url: '/api/v1/master-data/holiday-calendars/{refId}/years/{year}/entries', security: [securitySchemes.Bearer], ...config, validator: { response: getHolidayEntriesByYearResponseSchema, error: { 401: getHolidayEntriesByYearStatus401Schema, 403: getHolidayEntriesByYearStatus403Schema, 404: getHolidayEntriesByYearStatus404Schema }, ...config.validator }, throwOnError: resolveThrowOnError(config.throwOnError, true) }))
 }

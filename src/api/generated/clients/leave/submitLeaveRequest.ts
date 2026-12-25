@@ -21,18 +21,18 @@ type SubmitLeaveRequestResponses = {
 }
 
 /**
- * `POST /api/v1/leave/requests/{id}/submit`
+ * `POST /api/v1/leave/requests/{refId}/submit`
  * @summary Submit a draft or returned leave request into Elsa approval workflow
  */
 export function submitLeaveRequest<ThrowOnError extends boolean = true>(options: Options<({
   body?: (null | SubmitLeaveRequestBody);
   path: ({
-  id: string;
+  refId: string;
 });
   query?: never;
   headers?: never;
 }), ThrowOnError>): Unwrappable<RequestResult<SubmitLeaveRequestResponses, ThrowOnError>> {
   const { client: apiClient = client, ...config } = options
 
-  return withUnwrap<RequestResult<SubmitLeaveRequestResponses, ThrowOnError>>(apiClient<SubmitLeaveRequestResponses, ThrowOnError>({ method: 'POST', url: '/api/v1/leave/requests/{id}/submit', security: [securitySchemes.Bearer], contentType: { request: 'application/json' }, ...config, validator: { response: submitLeaveRequestResponseSchema, error: { 401: submitLeaveRequestStatus401Schema, 403: submitLeaveRequestStatus403Schema, 404: submitLeaveRequestStatus404Schema, 409: submitLeaveRequestStatus409Schema, 422: submitLeaveRequestStatus422Schema, 502: submitLeaveRequestStatus502Schema }, ...config.validator }, throwOnError: resolveThrowOnError(config.throwOnError, true) }))
+  return withUnwrap<RequestResult<SubmitLeaveRequestResponses, ThrowOnError>>(apiClient<SubmitLeaveRequestResponses, ThrowOnError>({ method: 'POST', url: '/api/v1/leave/requests/{refId}/submit', security: [securitySchemes.Bearer], contentType: { request: 'application/json' }, ...config, validator: { response: submitLeaveRequestResponseSchema, error: { 401: submitLeaveRequestStatus401Schema, 403: submitLeaveRequestStatus403Schema, 404: submitLeaveRequestStatus404Schema, 409: submitLeaveRequestStatus409Schema, 422: submitLeaveRequestStatus422Schema, 502: submitLeaveRequestStatus502Schema }, ...config.validator }, throwOnError: resolveThrowOnError(config.throwOnError, true) }))
 }

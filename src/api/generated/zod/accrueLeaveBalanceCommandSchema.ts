@@ -6,8 +6,8 @@
 import * as z from 'zod'
 
 export const accrueLeaveBalanceCommandSchema = z.object({
-  employeeId: z.guid(),
-  leaveTypeId: z.guid(),
+  employeeRefId: z.string(),
+  leaveTypeRefId: z.string(),
   policyYear: z.union([z.int32(), z.string().regex(/^-?(?:0|[1-9]\d*)$/)]),
   units: z.union([z.number(), z.string().regex(/^-?(?:0|[1-9]\d*)(?:\.\d+)?$/)]),
   carryOverUnits: z.union([z.number(), z.string().regex(/^-?(?:0|[1-9]\d*)(?:\.\d+)?$/)]).optional().default(0),

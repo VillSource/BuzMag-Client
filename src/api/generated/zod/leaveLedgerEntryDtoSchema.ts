@@ -6,12 +6,11 @@
 import * as z from 'zod'
 
 export const leaveLedgerEntryDtoSchema = z.object({
-  id: z.guid(),
-  referenceId: z.string(),
-  leaveBalanceId: z.guid(),
+  refId: z.string(),
+  leaveBalanceRefId: z.string(),
   transactionType: z.string(),
   amount: z.union([z.number(), z.string().regex(/^-?(?:0|[1-9]\d*)(?:\.\d+)?$/)]),
-  referenceEntityId: z.guid().nullable(),
+  referenceEntityRefId: z.string().nullable(),
   expiresAt: z.iso.date().nullable(),
   remark: z.string().nullable(),
   createdAt: z.iso.datetime({ offset: true }),

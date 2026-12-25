@@ -4,11 +4,7 @@
 */
 
 export type UpdateLeaveRequestDraftRequest = {
-  /**
-   * @description
-   * Format: `uuid`
-   */
-  leaveTypeId: string;
+  leaveTypeRefId: string;
   /**
    * @description
    * Format: `date`

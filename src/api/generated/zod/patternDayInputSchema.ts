@@ -8,5 +8,5 @@ import * as z from 'zod'
 export const patternDayInputSchema = z.object({
   dayIndex: z.union([z.int32(), z.string().regex(/^-?(?:0|[1-9]\d*)$/)]),
   isWeeklyOff: z.boolean(),
-  shiftDefinitionId: z.guid().nullable(),
+  shiftDefinitionRefId: z.string().nullable(),
 })

@@ -32,7 +32,7 @@ export function createHolidayCalendarMutationOptions<TContext = unknown>(config:
 
 /**
  * `POST /api/v1/master-data/holiday-calendars`
- * @description Creates a new holiday calendar and returns its ID.
+ * @description Creates a new holiday calendar and returns its reference ID.
  * @summary Create a holiday calendar
  */
 export function useCreateHolidayCalendar<TContext>(options: {

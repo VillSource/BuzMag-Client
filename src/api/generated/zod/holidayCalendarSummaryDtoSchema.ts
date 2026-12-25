@@ -6,8 +6,7 @@
 import * as z from 'zod'
 
 export const holidayCalendarSummaryDtoSchema = z.object({
-  id: z.guid(),
-  referenceId: z.string(),
+  refId: z.string(),
   code: z.string(),
   name: z.string(),
   internationalName: z.string(),

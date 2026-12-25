@@ -15,13 +15,13 @@ type SetTaxBranchHolidayCalendarOptions = {
   body: SetHolidayCalendarRequest;
   path: ({
   legalEntityRefId: string;
-  branchRefId: string;
+  refId: string;
 });
   query?: never;
   headers?: never;
 }
 
-export const setTaxBranchHolidayCalendarMutationKey = () => [{ url: '/api/v1/organizations/legal-entities/:legalEntityRefId/branches/:branchRefId/holiday-calendar' }] as const
+export const setTaxBranchHolidayCalendarMutationKey = () => [{ url: '/api/v1/organizations/legal-entities/:legalEntityRefId/branches/:refId/holiday-calendar' }] as const
 
 export function setTaxBranchHolidayCalendarMutationOptions<TContext = unknown>(config: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>> = {}) {
   const mutationKey = setTaxBranchHolidayCalendarMutationKey()
@@ -34,7 +34,7 @@ export function setTaxBranchHolidayCalendarMutationOptions<TContext = unknown>(c
 }
 
 /**
- * `PATCH /api/v1/organizations/legal-entities/{legalEntityRefId}/branches/{branchRefId}/holiday-calendar`
+ * `PATCH /api/v1/organizations/legal-entities/{legalEntityRefId}/branches/{refId}/holiday-calendar`
  * @description Assigns or clears the holiday calendar override for a tax branch.
  * @summary Set tax branch holiday calendar
  */

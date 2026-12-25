@@ -12,13 +12,13 @@ import { mutationOptions, useMutation } from '@tanstack/react-query'
 type DeactivateHolidayCalendarOptions = {
   body?: never;
   path: ({
-  id: string;
+  refId: string;
 });
   query?: never;
   headers?: never;
 }
 
-export const deactivateHolidayCalendarMutationKey = () => [{ url: '/api/v1/master-data/holiday-calendars/:id/deactivate' }] as const
+export const deactivateHolidayCalendarMutationKey = () => [{ url: '/api/v1/master-data/holiday-calendars/:refId/deactivate' }] as const
 
 export function deactivateHolidayCalendarMutationOptions<TContext = unknown>(config: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>> = {}) {
   const mutationKey = deactivateHolidayCalendarMutationKey()
@@ -31,7 +31,7 @@ export function deactivateHolidayCalendarMutationOptions<TContext = unknown>(con
 }
 
 /**
- * `PATCH /api/v1/master-data/holiday-calendars/{id}/deactivate`
+ * `PATCH /api/v1/master-data/holiday-calendars/{refId}/deactivate`
  * @description Deactivates an active holiday calendar.
  * @summary Deactivate a holiday calendar
  */

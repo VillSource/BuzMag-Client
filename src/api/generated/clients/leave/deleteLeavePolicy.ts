@@ -15,18 +15,18 @@ type DeleteLeavePolicyResponses = {
 }
 
 /**
- * `DELETE /api/v1/leave/policies/{id}`
+ * `DELETE /api/v1/leave/policies/{refId}`
  * @summary Soft-delete a leave policy
  */
 export function deleteLeavePolicy<ThrowOnError extends boolean = true>(options: Options<({
   body?: never;
   path: ({
-  id: string;
+  refId: string;
 });
   query?: never;
   headers?: never;
 }), ThrowOnError>): Unwrappable<RequestResult<DeleteLeavePolicyResponses, ThrowOnError>> {
   const { client: apiClient = client, ...config } = options
 
-  return withUnwrap<RequestResult<DeleteLeavePolicyResponses, ThrowOnError>>(apiClient<DeleteLeavePolicyResponses, ThrowOnError>({ method: 'DELETE', url: '/api/v1/leave/policies/{id}', security: [securitySchemes.Bearer], ...config, validator: { response: deleteLeavePolicyResponseSchema, error: { 401: deleteLeavePolicyStatus401Schema, 403: deleteLeavePolicyStatus403Schema }, ...config.validator }, throwOnError: resolveThrowOnError(config.throwOnError, true) }))
+  return withUnwrap<RequestResult<DeleteLeavePolicyResponses, ThrowOnError>>(apiClient<DeleteLeavePolicyResponses, ThrowOnError>({ method: 'DELETE', url: '/api/v1/leave/policies/{refId}', security: [securitySchemes.Bearer], ...config, validator: { response: deleteLeavePolicyResponseSchema, error: { 401: deleteLeavePolicyStatus401Schema, 403: deleteLeavePolicyStatus403Schema }, ...config.validator }, throwOnError: resolveThrowOnError(config.throwOnError, true) }))
 }

@@ -12,13 +12,13 @@ import { mutationOptions, useMutation } from '@tanstack/react-query'
 type ActivateWorkScheduleTemplateOptions = {
   body?: never;
   path: ({
-  id: string;
+  refId: string;
 });
   query?: never;
   headers?: never;
 }
 
-export const activateWorkScheduleTemplateMutationKey = () => [{ url: '/api/v1/time-attendance/schedule-templates/:id/activate' }] as const
+export const activateWorkScheduleTemplateMutationKey = () => [{ url: '/api/v1/time-attendance/schedule-templates/:refId/activate' }] as const
 
 export function activateWorkScheduleTemplateMutationOptions<TContext = unknown>(config: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>> = {}) {
   const mutationKey = activateWorkScheduleTemplateMutationKey()
@@ -31,7 +31,7 @@ export function activateWorkScheduleTemplateMutationOptions<TContext = unknown>(
 }
 
 /**
- * `POST /api/v1/time-attendance/schedule-templates/{id}/activate`
+ * `POST /api/v1/time-attendance/schedule-templates/{refId}/activate`
  * @summary Activate a work schedule template
  */
 export function useActivateWorkScheduleTemplate<TContext>(options: {

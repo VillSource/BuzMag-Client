@@ -15613,7 +15613,7 @@
           "MasterData"
         ],
         "summary": "Create a holiday calendar",
-        "description": "Creates a new holiday calendar and returns its ID.",
+        "description": "Creates a new holiday calendar and returns its reference ID.",
         "operationId": "CreateHolidayCalendar",
         "requestBody": {
           "content": {
@@ -15631,8 +15631,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "string",
-                  "format": "uuid"
+                  "type": "string"
                 }
               }
             }
@@ -15685,23 +15684,22 @@
         ]
       }
     },
-    "/api/v1/master-data/holiday-calendars/{id}": {
+    "/api/v1/master-data/holiday-calendars/{refId}": {
       "get": {
         "tags": [
           "MasterData"
         ],
-        "summary": "Get holiday calendar by ID",
+        "summary": "Get holiday calendar by reference ID",
         "description": "Retrieves a holiday calendar and all its entries.",
-        "operationId": "GetHolidayCalendarById",
+        "operationId": "GetHolidayCalendarByRefId",
         "parameters": [
           {
-            "name": "id",
+            "name": "refId",
             "in": "path",
-            "description": "Holiday calendar ID.",
+            "description": "Holiday calendar reference ID.",
             "required": true,
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             }
           }
         ],
@@ -15762,13 +15760,12 @@
         "operationId": "UpdateHolidayCalendar",
         "parameters": [
           {
-            "name": "id",
+            "name": "refId",
             "in": "path",
-            "description": "Holiday calendar ID.",
+            "description": "Holiday calendar reference ID.",
             "required": true,
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             }
           }
         ],
@@ -15788,8 +15785,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "string",
-                  "format": "uuid"
+                  "type": "string"
                 }
               }
             }
@@ -15850,13 +15846,12 @@
         "operationId": "DeleteHolidayCalendar",
         "parameters": [
           {
-            "name": "id",
+            "name": "refId",
             "in": "path",
-            "description": "Holiday calendar ID.",
+            "description": "Holiday calendar reference ID.",
             "required": true,
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             }
           }
         ],
@@ -15866,8 +15861,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "string",
-                  "format": "uuid"
+                  "type": "string"
                 }
               }
             }
@@ -15988,7 +15982,7 @@
         ]
       }
     },
-    "/api/v1/master-data/holiday-calendars/{id}/activate": {
+    "/api/v1/master-data/holiday-calendars/{refId}/activate": {
       "patch": {
         "tags": [
           "MasterData"
@@ -15998,13 +15992,12 @@
         "operationId": "ActivateHolidayCalendar",
         "parameters": [
           {
-            "name": "id",
+            "name": "refId",
             "in": "path",
-            "description": "Holiday calendar ID.",
+            "description": "Holiday calendar reference ID.",
             "required": true,
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             }
           }
         ],
@@ -16014,8 +16007,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "string",
-                  "format": "uuid"
+                  "type": "string"
                 }
               }
             }
@@ -16058,7 +16050,7 @@
         ]
       }
     },
-    "/api/v1/master-data/holiday-calendars/{id}/deactivate": {
+    "/api/v1/master-data/holiday-calendars/{refId}/deactivate": {
       "patch": {
         "tags": [
           "MasterData"
@@ -16068,13 +16060,12 @@
         "operationId": "DeactivateHolidayCalendar",
         "parameters": [
           {
-            "name": "id",
+            "name": "refId",
             "in": "path",
-            "description": "Holiday calendar ID.",
+            "description": "Holiday calendar reference ID.",
             "required": true,
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             }
           }
         ],
@@ -16084,8 +16075,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "string",
-                  "format": "uuid"
+                  "type": "string"
                 }
               }
             }
@@ -16128,7 +16118,7 @@
         ]
       }
     },
-    "/api/v1/master-data/holiday-calendars/{id}/entries": {
+    "/api/v1/master-data/holiday-calendars/{refId}/entries": {
       "put": {
         "tags": [
           "MasterData"
@@ -16138,13 +16128,12 @@
         "operationId": "UpsertHolidayEntry",
         "parameters": [
           {
-            "name": "id",
+            "name": "refId",
             "in": "path",
-            "description": "Holiday calendar ID.",
+            "description": "Holiday calendar reference ID.",
             "required": true,
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             }
           }
         ],
@@ -16164,8 +16153,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "string",
-                  "format": "uuid"
+                  "type": "string"
                 }
               }
             }
@@ -16218,7 +16206,7 @@
         ]
       }
     },
-    "/api/v1/master-data/holiday-calendars/{id}/entries/{entryId}": {
+    "/api/v1/master-data/holiday-calendars/{refId}/entries/{entryRefId}": {
       "delete": {
         "tags": [
           "MasterData"
@@ -16228,23 +16216,21 @@
         "operationId": "RemoveHolidayEntry",
         "parameters": [
           {
-            "name": "id",
+            "name": "refId",
             "in": "path",
-            "description": "Holiday calendar ID.",
+            "description": "Holiday calendar reference ID.",
             "required": true,
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             }
           },
           {
-            "name": "entryId",
+            "name": "entryRefId",
             "in": "path",
-            "description": "Holiday entry ID.",
+            "description": "Holiday entry reference ID.",
             "required": true,
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             }
           }
         ],
@@ -16254,8 +16240,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "string",
-                  "format": "uuid"
+                  "type": "string"
                 }
               }
             }
@@ -16298,7 +16283,7 @@
         ]
       }
     },
-    "/api/v1/master-data/holiday-calendars/{id}/years/{year}/entries": {
+    "/api/v1/master-data/holiday-calendars/{refId}/years/{year}/entries": {
       "get": {
         "tags": [
           "MasterData"
@@ -16308,13 +16293,12 @@
         "operationId": "GetHolidayEntriesByYear",
         "parameters": [
           {
-            "name": "id",
+            "name": "refId",
             "in": "path",
-            "description": "Holiday calendar ID.",
+            "description": "Holiday calendar reference ID.",
             "required": true,
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             }
           },
           {
@@ -16381,7 +16365,7 @@
         ]
       }
     },
-    "/api/v1/master-data/holiday-calendars/{id}/clone-year": {
+    "/api/v1/master-data/holiday-calendars/{refId}/clone-year": {
       "post": {
         "tags": [
           "MasterData"
@@ -16391,13 +16375,12 @@
         "operationId": "CloneHolidayCalendarYear",
         "parameters": [
           {
-            "name": "id",
+            "name": "refId",
             "in": "path",
-            "description": "Source holiday calendar ID.",
+            "description": "Source holiday calendar reference ID.",
             "required": true,
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             }
           }
         ],
@@ -16470,7 +16453,7 @@
         ]
       }
     },
-    "/api/v1/master-data/holiday-calendars/{id}/holidays-in-range": {
+    "/api/v1/master-data/holiday-calendars/{refId}/holidays-in-range": {
       "get": {
         "tags": [
           "MasterData"
@@ -16480,13 +16463,12 @@
         "operationId": "GetHolidaysInRange",
         "parameters": [
           {
-            "name": "id",
+            "name": "refId",
             "in": "path",
-            "description": "Holiday calendar ID.",
+            "description": "Holiday calendar reference ID.",
             "required": true,
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             }
           },
           {
@@ -16516,7 +16498,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/HolidayRangeItemDto"
+                    "$ref": "#/components/schemas/HolidayEntryDto"
                   }
                 }
               }
@@ -16544,6 +16526,16 @@
           },
           "403": {
             "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -17288,6 +17280,66 @@
         "summary": "Enum cost center function types",
         "description": "Retrieves unified option items for CostCenterFunctionType SmartEnum values including IAS 1 / TFRS 1 financial statement mapping metadata.",
         "operationId": "EnumCostCenterFunctionTypes",
+        "parameters": [
+          {
+            "name": "keyword",
+            "in": "query",
+            "description": "Optional case-insensitive keyword filter.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/UnifiedOptionItemDto"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/master-data/enum/holiday-types": {
+      "get": {
+        "tags": [
+          "MasterData"
+        ],
+        "summary": "Enum holiday types",
+        "description": "Retrieves unified option items for HolidayType SmartEnum values.",
+        "operationId": "EnumHolidayTypes",
         "parameters": [
           {
             "name": "keyword",
@@ -18604,6 +18656,126 @@
           },
           {
             "name": "HasDefaultSequence",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedResponseOfUnifiedOptionItemDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/master-data/lookup/holiday-calendars": {
+      "get": {
+        "tags": [
+          "MasterData"
+        ],
+        "summary": "Lookup holiday calendars",
+        "description": "Retrieves paginated unified option items for holiday calendars keyed by reference ID (refId).",
+        "operationId": "LookupHolidayCalendars",
+        "parameters": [
+          {
+            "name": "PageNumber",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32",
+              "default": 1
+            }
+          },
+          {
+            "name": "PageSize",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32",
+              "default": 20
+            }
+          },
+          {
+            "name": "Keyword",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Sort",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "IsActive",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "CountryCode",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "IsSystemTemplate",
             "in": "query",
             "schema": {
               "type": "boolean"
@@ -20642,7 +20814,7 @@
         ]
       }
     },
-    "/api/v1/organizations/legal-entities/{legalEntityRefId}/holiday-calendar": {
+    "/api/v1/organizations/legal-entities/{refId}/holiday-calendar": {
       "patch": {
         "tags": [
           "Organizations"
@@ -20652,7 +20824,7 @@
         "operationId": "SetLegalEntityHolidayCalendar",
         "parameters": [
           {
-            "name": "legalEntityRefId",
+            "name": "refId",
             "in": "path",
             "description": "Unique reference ID of the legal entity.",
             "required": true,
@@ -21183,7 +21355,7 @@
         ]
       }
     },
-    "/api/v1/organizations/legal-entities/{legalEntityRefId}/branches/{branchRefId}/holiday-calendar": {
+    "/api/v1/organizations/legal-entities/{legalEntityRefId}/branches/{refId}/holiday-calendar": {
       "patch": {
         "tags": [
           "Organizations"
@@ -21202,7 +21374,7 @@
             }
           },
           {
-            "name": "branchRefId",
+            "name": "refId",
             "in": "path",
             "description": "Unique reference ID of the tax branch.",
             "required": true,
@@ -30724,8 +30896,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "string",
-                  "format": "uuid"
+                  "type": "string"
                 }
               }
             }
@@ -30768,21 +30939,20 @@
         ]
       }
     },
-    "/api/v1/time-attendance/shifts/{id}": {
+    "/api/v1/time-attendance/shifts/{refId}": {
       "get": {
         "tags": [
           "TimeAttendance"
         ],
-        "summary": "Get shift definition by ID",
-        "operationId": "GetShiftDefinitionById",
+        "summary": "Get shift definition by reference ID",
+        "operationId": "GetShiftDefinitionByRefId",
         "parameters": [
           {
-            "name": "id",
+            "name": "refId",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             }
           }
         ],
@@ -30842,12 +31012,11 @@
         "operationId": "UpdateShiftDefinition",
         "parameters": [
           {
-            "name": "id",
+            "name": "refId",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             }
           }
         ],
@@ -30910,12 +31079,11 @@
         "operationId": "DeleteShiftDefinition",
         "parameters": [
           {
-            "name": "id",
+            "name": "refId",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             }
           }
         ],
@@ -30951,7 +31119,7 @@
         ]
       }
     },
-    "/api/v1/time-attendance/shifts/{id}/activate": {
+    "/api/v1/time-attendance/shifts/{refId}/activate": {
       "post": {
         "tags": [
           "TimeAttendance"
@@ -30960,12 +31128,11 @@
         "operationId": "ActivateShiftDefinition",
         "parameters": [
           {
-            "name": "id",
+            "name": "refId",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             }
           }
         ],
@@ -31001,7 +31168,7 @@
         ]
       }
     },
-    "/api/v1/time-attendance/shifts/{id}/deactivate": {
+    "/api/v1/time-attendance/shifts/{refId}/deactivate": {
       "post": {
         "tags": [
           "TimeAttendance"
@@ -31010,12 +31177,11 @@
         "operationId": "DeactivateShiftDefinition",
         "parameters": [
           {
-            "name": "id",
+            "name": "refId",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             }
           }
         ],
@@ -31172,8 +31338,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "string",
-                  "format": "uuid"
+                  "type": "string"
                 }
               }
             }
@@ -31216,21 +31381,20 @@
         ]
       }
     },
-    "/api/v1/time-attendance/schedule-templates/{id}": {
+    "/api/v1/time-attendance/schedule-templates/{refId}": {
       "get": {
         "tags": [
           "TimeAttendance"
         ],
-        "summary": "Get work schedule template by ID including pattern days",
-        "operationId": "GetWorkScheduleTemplateById",
+        "summary": "Get work schedule template by reference ID including pattern days",
+        "operationId": "GetWorkScheduleTemplateByRefId",
         "parameters": [
           {
-            "name": "id",
+            "name": "refId",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             }
           }
         ],
@@ -31290,12 +31454,11 @@
         "operationId": "UpdateWorkScheduleTemplate",
         "parameters": [
           {
-            "name": "id",
+            "name": "refId",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             }
           }
         ],
@@ -31358,12 +31521,11 @@
         "operationId": "DeleteWorkScheduleTemplate",
         "parameters": [
           {
-            "name": "id",
+            "name": "refId",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             }
           }
         ],
@@ -31399,7 +31561,7 @@
         ]
       }
     },
-    "/api/v1/time-attendance/schedule-templates/{id}/pattern-days": {
+    "/api/v1/time-attendance/schedule-templates/{refId}/pattern-days": {
       "put": {
         "tags": [
           "TimeAttendance"
@@ -31408,12 +31570,11 @@
         "operationId": "ReplaceSchedulePatternDays",
         "parameters": [
           {
-            "name": "id",
+            "name": "refId",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             }
           }
         ],
@@ -31469,7 +31630,7 @@
         ]
       }
     },
-    "/api/v1/time-attendance/schedule-templates/{id}/activate": {
+    "/api/v1/time-attendance/schedule-templates/{refId}/activate": {
       "post": {
         "tags": [
           "TimeAttendance"
@@ -31478,12 +31639,11 @@
         "operationId": "ActivateWorkScheduleTemplate",
         "parameters": [
           {
-            "name": "id",
+            "name": "refId",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             }
           }
         ],
@@ -31519,7 +31679,7 @@
         ]
       }
     },
-    "/api/v1/time-attendance/schedule-templates/{id}/deactivate": {
+    "/api/v1/time-attendance/schedule-templates/{refId}/deactivate": {
       "post": {
         "tags": [
           "TimeAttendance"
@@ -31528,12 +31688,11 @@
         "operationId": "DeactivateWorkScheduleTemplate",
         "parameters": [
           {
-            "name": "id",
+            "name": "refId",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             }
           }
         ],
@@ -31569,7 +31728,7 @@
         ]
       }
     },
-    "/api/v1/time-attendance/assignments/employee/{employeeId}": {
+    "/api/v1/time-attendance/assignments/employee/{employeeRefId}": {
       "get": {
         "tags": [
           "TimeAttendance"
@@ -31578,12 +31737,11 @@
         "operationId": "GetEmployeeScheduleAssignments",
         "parameters": [
           {
-            "name": "employeeId",
+            "name": "employeeRefId",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             }
           },
           {
@@ -31668,8 +31826,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "string",
-                  "format": "uuid"
+                  "type": "string"
                 }
               }
             }
@@ -31712,7 +31869,7 @@
         ]
       }
     },
-    "/api/v1/time-attendance/assignments/{id}": {
+    "/api/v1/time-attendance/assignments/{refId}": {
       "put": {
         "tags": [
           "TimeAttendance"
@@ -31721,12 +31878,11 @@
         "operationId": "UpdateEmployeeScheduleAssignment",
         "parameters": [
           {
-            "name": "id",
+            "name": "refId",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             }
           }
         ],
@@ -31799,12 +31955,11 @@
         "operationId": "DeleteEmployeeScheduleAssignment",
         "parameters": [
           {
-            "name": "id",
+            "name": "refId",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             }
           }
         ],
@@ -31840,7 +31995,7 @@
         ]
       }
     },
-    "/api/v1/time-attendance/roster/employee/{employeeId}": {
+    "/api/v1/time-attendance/roster/employee/{employeeRefId}": {
       "get": {
         "tags": [
           "TimeAttendance"
@@ -31849,12 +32004,11 @@
         "operationId": "GetEmployeeRosterRange",
         "parameters": [
           {
-            "name": "employeeId",
+            "name": "employeeRefId",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             }
           },
           {
@@ -31948,8 +32102,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "string",
-                  "format": "uuid"
+                  "type": "string"
                 }
               }
             }
@@ -31982,7 +32135,7 @@
         ]
       }
     },
-    "/api/v1/time-attendance/roster/{id}/publish": {
+    "/api/v1/time-attendance/roster/{refId}/publish": {
       "post": {
         "tags": [
           "TimeAttendance"
@@ -31991,12 +32144,11 @@
         "operationId": "PublishShiftRosterEntry",
         "parameters": [
           {
-            "name": "id",
+            "name": "refId",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             }
           }
         ],
@@ -32093,7 +32245,7 @@
         ]
       }
     },
-    "/api/v1/time-attendance/roster/{id}": {
+    "/api/v1/time-attendance/roster/{refId}": {
       "delete": {
         "tags": [
           "TimeAttendance"
@@ -32102,12 +32254,11 @@
         "operationId": "DeleteShiftRosterEntry",
         "parameters": [
           {
-            "name": "id",
+            "name": "refId",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             }
           }
         ],
@@ -32152,12 +32303,11 @@
         "operationId": "ResolveEmployeeSchedule",
         "parameters": [
           {
-            "name": "EmployeeId",
+            "name": "EmployeeRefId",
             "in": "query",
             "required": true,
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             }
           },
           {
@@ -32236,16 +32386,15 @@
         "tags": [
           "TimeAttendance"
         ],
-        "summary": "Resolve the effective holiday calendar ID for an employee",
-        "operationId": "GetEmployeeHolidayCalendarId",
+        "summary": "Resolve the effective holiday calendar reference ID for an employee",
+        "operationId": "GetEmployeeHolidayCalendarRefId",
         "parameters": [
           {
-            "name": "EmployeeId",
+            "name": "EmployeeRefId",
             "in": "query",
             "required": true,
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             }
           },
           {
@@ -32263,11 +32412,572 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": [
-                    "null",
-                    "string"
-                  ],
-                  "format": "uuid"
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/time-attendance/enum/schedule-modes": {
+      "get": {
+        "tags": [
+          "TimeAttendance"
+        ],
+        "summary": "Enum schedule modes",
+        "description": "Retrieves unified option items for ScheduleMode SmartEnum values.",
+        "operationId": "EnumScheduleModes",
+        "parameters": [
+          {
+            "name": "keyword",
+            "in": "query",
+            "description": "Optional case-insensitive keyword filter.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/UnifiedOptionItemDto"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/time-attendance/enum/holiday-behaviors": {
+      "get": {
+        "tags": [
+          "TimeAttendance"
+        ],
+        "summary": "Enum holiday behaviors",
+        "description": "Retrieves unified option items for HolidayBehavior SmartEnum values.",
+        "operationId": "EnumHolidayBehaviors",
+        "parameters": [
+          {
+            "name": "keyword",
+            "in": "query",
+            "description": "Optional case-insensitive keyword filter.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/UnifiedOptionItemDto"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/time-attendance/enum/roster-entry-types": {
+      "get": {
+        "tags": [
+          "TimeAttendance"
+        ],
+        "summary": "Enum roster entry types",
+        "description": "Retrieves unified option items for RosterEntryType SmartEnum values.",
+        "operationId": "EnumRosterEntryTypes",
+        "parameters": [
+          {
+            "name": "keyword",
+            "in": "query",
+            "description": "Optional case-insensitive keyword filter.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/UnifiedOptionItemDto"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/time-attendance/enum/roster-statuses": {
+      "get": {
+        "tags": [
+          "TimeAttendance"
+        ],
+        "summary": "Enum roster statuses",
+        "description": "Retrieves unified option items for RosterStatus SmartEnum values.",
+        "operationId": "EnumRosterStatuses",
+        "parameters": [
+          {
+            "name": "keyword",
+            "in": "query",
+            "description": "Optional case-insensitive keyword filter.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/UnifiedOptionItemDto"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/time-attendance/enum/effective-day-types": {
+      "get": {
+        "tags": [
+          "TimeAttendance"
+        ],
+        "summary": "Enum effective day types",
+        "description": "Retrieves unified option items for EffectiveDayType SmartEnum values.",
+        "operationId": "EnumEffectiveDayTypes",
+        "parameters": [
+          {
+            "name": "keyword",
+            "in": "query",
+            "description": "Optional case-insensitive keyword filter.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/UnifiedOptionItemDto"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/time-attendance/enum/schedule-resolution-sources": {
+      "get": {
+        "tags": [
+          "TimeAttendance"
+        ],
+        "summary": "Enum schedule resolution sources",
+        "description": "Retrieves unified option items for ScheduleResolutionSource SmartEnum values.",
+        "operationId": "EnumScheduleResolutionSources",
+        "parameters": [
+          {
+            "name": "keyword",
+            "in": "query",
+            "description": "Optional case-insensitive keyword filter.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/UnifiedOptionItemDto"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/time-attendance/lookup/shifts": {
+      "get": {
+        "tags": [
+          "TimeAttendance"
+        ],
+        "summary": "Lookup shift definitions",
+        "description": "Retrieves paginated unified option items for shift definitions keyed by reference ID (refId).",
+        "operationId": "LookupShifts",
+        "parameters": [
+          {
+            "name": "PageNumber",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32",
+              "default": 1
+            }
+          },
+          {
+            "name": "PageSize",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32",
+              "default": 20
+            }
+          },
+          {
+            "name": "Keyword",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "IsActive",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedResponseOfUnifiedOptionItemDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/time-attendance/lookup/schedule-templates": {
+      "get": {
+        "tags": [
+          "TimeAttendance"
+        ],
+        "summary": "Lookup work schedule templates",
+        "description": "Retrieves paginated unified option items for work schedule templates keyed by reference ID (refId).",
+        "operationId": "LookupScheduleTemplates",
+        "parameters": [
+          {
+            "name": "PageNumber",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32",
+              "default": 1
+            }
+          },
+          {
+            "name": "PageSize",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32",
+              "default": 20
+            }
+          },
+          {
+            "name": "Keyword",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ScheduleMode",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "IsActive",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedResponseOfUnifiedOptionItemDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
                 }
               }
             }
@@ -32409,8 +33119,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "string",
-                  "format": "uuid"
+                  "type": "string"
                 }
               }
             }
@@ -32453,21 +33162,20 @@
         ]
       }
     },
-    "/api/v1/leave/types/{id}": {
+    "/api/v1/leave/types/{refId}": {
       "get": {
         "tags": [
           "Leave"
         ],
-        "summary": "Get leave type by ID",
-        "operationId": "GetLeaveTypeById",
+        "summary": "Get leave type by reference ID",
+        "operationId": "GetLeaveTypeByRefId",
         "parameters": [
           {
-            "name": "id",
+            "name": "refId",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             }
           }
         ],
@@ -32527,12 +33235,11 @@
         "operationId": "UpdateLeaveType",
         "parameters": [
           {
-            "name": "id",
+            "name": "refId",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             }
           }
         ],
@@ -32595,12 +33302,11 @@
         "operationId": "DeleteLeaveType",
         "parameters": [
           {
-            "name": "id",
+            "name": "refId",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             }
           }
         ],
@@ -32636,7 +33342,7 @@
         ]
       }
     },
-    "/api/v1/leave/types/{id}/activate": {
+    "/api/v1/leave/types/{refId}/activate": {
       "post": {
         "tags": [
           "Leave"
@@ -32645,12 +33351,11 @@
         "operationId": "ActivateLeaveType",
         "parameters": [
           {
-            "name": "id",
+            "name": "refId",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             }
           }
         ],
@@ -32686,7 +33391,7 @@
         ]
       }
     },
-    "/api/v1/leave/types/{id}/deactivate": {
+    "/api/v1/leave/types/{refId}/deactivate": {
       "post": {
         "tags": [
           "Leave"
@@ -32695,12 +33400,11 @@
         "operationId": "DeactivateLeaveType",
         "parameters": [
           {
-            "name": "id",
+            "name": "refId",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             }
           }
         ],
@@ -32745,11 +33449,10 @@
         "operationId": "SearchLeavePolicies",
         "parameters": [
           {
-            "name": "LeaveTypeId",
+            "name": "LeaveTypeRefId",
             "in": "query",
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             }
           },
           {
@@ -32853,8 +33556,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "string",
-                  "format": "uuid"
+                  "type": "string"
                 }
               }
             }
@@ -32897,21 +33599,20 @@
         ]
       }
     },
-    "/api/v1/leave/policies/{id}": {
+    "/api/v1/leave/policies/{refId}": {
       "get": {
         "tags": [
           "Leave"
         ],
-        "summary": "Get leave policy by ID",
-        "operationId": "GetLeavePolicyById",
+        "summary": "Get leave policy by reference ID",
+        "operationId": "GetLeavePolicyByRefId",
         "parameters": [
           {
-            "name": "id",
+            "name": "refId",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             }
           }
         ],
@@ -32971,12 +33672,11 @@
         "operationId": "UpdateLeavePolicy",
         "parameters": [
           {
-            "name": "id",
+            "name": "refId",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             }
           }
         ],
@@ -33039,12 +33739,11 @@
         "operationId": "DeleteLeavePolicy",
         "parameters": [
           {
-            "name": "id",
+            "name": "refId",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             }
           }
         ],
@@ -33080,7 +33779,7 @@
         ]
       }
     },
-    "/api/v1/leave/policies/{id}/entitlement-rules": {
+    "/api/v1/leave/policies/{refId}/rules": {
       "put": {
         "tags": [
           "Leave"
@@ -33089,12 +33788,11 @@
         "operationId": "ReplaceLeaveEntitlementRules",
         "parameters": [
           {
-            "name": "id",
+            "name": "refId",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             }
           }
         ],
@@ -33150,7 +33848,7 @@
         ]
       }
     },
-    "/api/v1/leave/policies/{id}/activate": {
+    "/api/v1/leave/policies/{refId}/activate": {
       "post": {
         "tags": [
           "Leave"
@@ -33159,12 +33857,11 @@
         "operationId": "ActivateLeavePolicy",
         "parameters": [
           {
-            "name": "id",
+            "name": "refId",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             }
           }
         ],
@@ -33200,7 +33897,7 @@
         ]
       }
     },
-    "/api/v1/leave/policies/{id}/deactivate": {
+    "/api/v1/leave/policies/{refId}/deactivate": {
       "post": {
         "tags": [
           "Leave"
@@ -33209,12 +33906,11 @@
         "operationId": "DeactivateLeavePolicy",
         "parameters": [
           {
-            "name": "id",
+            "name": "refId",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             }
           }
         ],
@@ -33259,12 +33955,11 @@
         "operationId": "GetLeaveBalancesByEmployeeAndYear",
         "parameters": [
           {
-            "name": "employeeId",
+            "name": "employeeRefId",
             "in": "query",
             "required": true,
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             }
           },
           {
@@ -33323,7 +34018,7 @@
         ]
       }
     },
-    "/api/v1/leave/balances/{leaveBalanceId}/ledger": {
+    "/api/v1/leave/balances/{refId}/ledger": {
       "get": {
         "tags": [
           "Leave"
@@ -33332,12 +34027,11 @@
         "operationId": "GetLeaveLedgerEntries",
         "parameters": [
           {
-            "name": "leaveBalanceId",
+            "name": "refId",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             }
           },
           {
@@ -33564,19 +34258,17 @@
             }
           },
           {
-            "name": "LeaveTypeId",
+            "name": "LeaveTypeRefId",
             "in": "query",
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             }
           },
           {
-            "name": "BranchId",
+            "name": "BranchRefId",
             "in": "query",
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             }
           },
           {
@@ -33673,8 +34365,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "string",
-                  "format": "uuid"
+                  "type": "string"
                 }
               }
             }
@@ -33707,21 +34398,20 @@
         ]
       }
     },
-    "/api/v1/leave/workflow-bindings/{id}": {
+    "/api/v1/leave/workflow-bindings/{refId}": {
       "get": {
         "tags": [
           "Leave"
         ],
-        "summary": "Get leave workflow binding by ID",
-        "operationId": "GetLeaveWorkflowBindingById",
+        "summary": "Get leave workflow binding by reference ID",
+        "operationId": "GetLeaveWorkflowBindingByRefId",
         "parameters": [
           {
-            "name": "id",
+            "name": "refId",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             }
           }
         ],
@@ -33781,12 +34471,11 @@
         "operationId": "UpdateLeaveWorkflowBinding",
         "parameters": [
           {
-            "name": "id",
+            "name": "refId",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             }
           }
         ],
@@ -33849,12 +34538,11 @@
         "operationId": "DeleteLeaveWorkflowBinding",
         "parameters": [
           {
-            "name": "id",
+            "name": "refId",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             }
           }
         ],
@@ -33890,7 +34578,7 @@
         ]
       }
     },
-    "/api/v1/leave/workflow-bindings/{id}/activate": {
+    "/api/v1/leave/workflow-bindings/{refId}/activate": {
       "post": {
         "tags": [
           "Leave"
@@ -33899,12 +34587,11 @@
         "operationId": "ActivateLeaveWorkflowBinding",
         "parameters": [
           {
-            "name": "id",
+            "name": "refId",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             }
           }
         ],
@@ -33940,7 +34627,7 @@
         ]
       }
     },
-    "/api/v1/leave/workflow-bindings/{id}/deactivate": {
+    "/api/v1/leave/workflow-bindings/{refId}/deactivate": {
       "post": {
         "tags": [
           "Leave"
@@ -33949,12 +34636,11 @@
         "operationId": "DeactivateLeaveWorkflowBinding",
         "parameters": [
           {
-            "name": "id",
+            "name": "refId",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             }
           }
         ],
@@ -33999,19 +34685,17 @@
         "operationId": "SearchLeaveRequests",
         "parameters": [
           {
-            "name": "EmployeeId",
+            "name": "EmployeeRefId",
             "in": "query",
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             }
           },
           {
-            "name": "LeaveTypeId",
+            "name": "LeaveTypeRefId",
             "in": "query",
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             }
           },
           {
@@ -34136,8 +34820,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "string",
-                  "format": "uuid"
+                  "type": "string"
                 }
               }
             }
@@ -34180,21 +34863,20 @@
         ]
       }
     },
-    "/api/v1/leave/requests/{id}": {
+    "/api/v1/leave/requests/{refId}": {
       "get": {
         "tags": [
           "Leave"
         ],
-        "summary": "Get leave request by ID",
-        "operationId": "GetLeaveRequestById",
+        "summary": "Get leave request by reference ID",
+        "operationId": "GetLeaveRequestByRefId",
         "parameters": [
           {
-            "name": "id",
+            "name": "refId",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             }
           }
         ],
@@ -34254,12 +34936,11 @@
         "operationId": "UpdateLeaveRequestDraft",
         "parameters": [
           {
-            "name": "id",
+            "name": "refId",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             }
           }
         ],
@@ -34401,7 +35082,7 @@
         ]
       }
     },
-    "/api/v1/leave/requests/{id}/submit": {
+    "/api/v1/leave/requests/{refId}/submit": {
       "post": {
         "tags": [
           "Leave"
@@ -34410,12 +35091,11 @@
         "operationId": "SubmitLeaveRequest",
         "parameters": [
           {
-            "name": "id",
+            "name": "refId",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             }
           }
         ],
@@ -34514,7 +35194,7 @@
         ]
       }
     },
-    "/api/v1/leave/requests/{id}/cancel": {
+    "/api/v1/leave/requests/{refId}/cancel": {
       "post": {
         "tags": [
           "Leave"
@@ -34523,12 +35203,11 @@
         "operationId": "CancelLeaveRequest",
         "parameters": [
           {
-            "name": "id",
+            "name": "refId",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             }
           }
         ],
@@ -34607,7 +35286,7 @@
         ]
       }
     },
-    "/api/v1/leave/requests/{id}/approve": {
+    "/api/v1/leave/requests/{refId}/approve": {
       "post": {
         "tags": [
           "Leave"
@@ -34616,12 +35295,11 @@
         "operationId": "ApproveLeaveRequest",
         "parameters": [
           {
-            "name": "id",
+            "name": "refId",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             }
           }
         ],
@@ -34694,7 +35372,7 @@
         ]
       }
     },
-    "/api/v1/leave/requests/{id}/reject": {
+    "/api/v1/leave/requests/{refId}/reject": {
       "post": {
         "tags": [
           "Leave"
@@ -34703,12 +35381,11 @@
         "operationId": "RejectLeaveRequest",
         "parameters": [
           {
-            "name": "id",
+            "name": "refId",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             }
           }
         ],
@@ -34781,7 +35458,7 @@
         ]
       }
     },
-    "/api/v1/leave/requests/{id}/return": {
+    "/api/v1/leave/requests/{refId}/return": {
       "post": {
         "tags": [
           "Leave"
@@ -34790,12 +35467,11 @@
         "operationId": "ReturnLeaveRequest",
         "parameters": [
           {
-            "name": "id",
+            "name": "refId",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             }
           }
         ],
@@ -34852,6 +35528,571 @@
           },
           "409": {
             "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/leave/enum/leave-unit-types": {
+      "get": {
+        "tags": [
+          "Leave"
+        ],
+        "summary": "Enum leave unit types",
+        "description": "Retrieves unified option items for LeaveUnitType SmartEnum values.",
+        "operationId": "EnumLeaveUnitTypes",
+        "parameters": [
+          {
+            "name": "keyword",
+            "in": "query",
+            "description": "Optional case-insensitive keyword filter.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/UnifiedOptionItemDto"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/leave/enum/leave-day-portions": {
+      "get": {
+        "tags": [
+          "Leave"
+        ],
+        "summary": "Enum leave day portions",
+        "description": "Retrieves unified option items for LeaveDayPortion SmartEnum values.",
+        "operationId": "EnumLeaveDayPortions",
+        "parameters": [
+          {
+            "name": "keyword",
+            "in": "query",
+            "description": "Optional case-insensitive keyword filter.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/UnifiedOptionItemDto"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/leave/enum/accrual-types": {
+      "get": {
+        "tags": [
+          "Leave"
+        ],
+        "summary": "Enum accrual types",
+        "description": "Retrieves unified option items for AccrualType SmartEnum values.",
+        "operationId": "EnumAccrualTypes",
+        "parameters": [
+          {
+            "name": "keyword",
+            "in": "query",
+            "description": "Optional case-insensitive keyword filter.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/UnifiedOptionItemDto"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/leave/enum/leave-ledger-transaction-types": {
+      "get": {
+        "tags": [
+          "Leave"
+        ],
+        "summary": "Enum leave ledger transaction types",
+        "description": "Retrieves unified option items for LeaveLedgerTransactionType SmartEnum values.",
+        "operationId": "EnumLeaveLedgerTransactionTypes",
+        "parameters": [
+          {
+            "name": "keyword",
+            "in": "query",
+            "description": "Optional case-insensitive keyword filter.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/UnifiedOptionItemDto"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/leave/enum/leave-request-statuses": {
+      "get": {
+        "tags": [
+          "Leave"
+        ],
+        "summary": "Enum leave request statuses",
+        "description": "Retrieves unified option items for LeaveRequestStatus SmartEnum values.",
+        "operationId": "EnumLeaveRequestStatuses",
+        "parameters": [
+          {
+            "name": "keyword",
+            "in": "query",
+            "description": "Optional case-insensitive keyword filter.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/UnifiedOptionItemDto"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/leave/enum/workflow-dispatch-statuses": {
+      "get": {
+        "tags": [
+          "Leave"
+        ],
+        "summary": "Enum workflow dispatch statuses",
+        "description": "Retrieves unified option items for WorkflowDispatchStatus SmartEnum values.",
+        "operationId": "EnumWorkflowDispatchStatuses",
+        "parameters": [
+          {
+            "name": "keyword",
+            "in": "query",
+            "description": "Optional case-insensitive keyword filter.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/UnifiedOptionItemDto"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/leave/lookup/leave-types": {
+      "get": {
+        "tags": [
+          "Leave"
+        ],
+        "summary": "Lookup leave types",
+        "description": "Retrieves paginated unified option items for leave types keyed by reference ID (refId).",
+        "operationId": "LookupLeaveTypes",
+        "parameters": [
+          {
+            "name": "PageNumber",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32",
+              "default": 1
+            }
+          },
+          {
+            "name": "PageSize",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32",
+              "default": 20
+            }
+          },
+          {
+            "name": "Keyword",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "IsActive",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedResponseOfUnifiedOptionItemDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/leave/lookup/leave-policies": {
+      "get": {
+        "tags": [
+          "Leave"
+        ],
+        "summary": "Lookup leave policies",
+        "description": "Retrieves paginated unified option items for leave policies keyed by reference ID (refId).",
+        "operationId": "LookupLeavePolicies",
+        "parameters": [
+          {
+            "name": "PageNumber",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32",
+              "default": 1
+            }
+          },
+          {
+            "name": "PageSize",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32",
+              "default": 20
+            }
+          },
+          {
+            "name": "Keyword",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "LeaveTypeRefId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "IsActive",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedResponseOfUnifiedOptionItemDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -38513,20 +39754,18 @@
     "schemas": {
       "AccrueLeaveBalanceCommand": {
         "required": [
-          "employeeId",
-          "leaveTypeId",
+          "employeeRefId",
+          "leaveTypeRefId",
           "policyYear",
           "units"
         ],
         "type": "object",
         "properties": {
-          "employeeId": {
-            "type": "string",
-            "format": "uuid"
+          "employeeRefId": {
+            "type": "string"
           },
-          "leaveTypeId": {
-            "type": "string",
-            "format": "uuid"
+          "leaveTypeRefId": {
+            "type": "string"
           },
           "policyYear": {
             "pattern": "^-?(?:0|[1-9]\\d*)$",
@@ -39309,20 +40548,18 @@
       },
       "AdjustLeaveBalanceCommand": {
         "required": [
-          "employeeId",
-          "leaveTypeId",
+          "employeeRefId",
+          "leaveTypeRefId",
           "policyYear",
           "deltaUnits"
         ],
         "type": "object",
         "properties": {
-          "employeeId": {
-            "type": "string",
-            "format": "uuid"
+          "employeeRefId": {
+            "type": "string"
           },
-          "leaveTypeId": {
-            "type": "string",
-            "format": "uuid"
+          "leaveTypeRefId": {
+            "type": "string"
           },
           "policyYear": {
             "pattern": "^-?(?:0|[1-9]\\d*)$",
@@ -39564,19 +40801,17 @@
       },
       "AssignEmployeeScheduleCommand": {
         "required": [
-          "employeeId",
-          "workScheduleTemplateId",
+          "employeeRefId",
+          "workScheduleTemplateRefId",
           "effectiveFrom"
         ],
         "type": "object",
         "properties": {
-          "employeeId": {
-            "type": "string",
-            "format": "uuid"
+          "employeeRefId": {
+            "type": "string"
           },
-          "workScheduleTemplateId": {
-            "type": "string",
-            "format": "uuid"
+          "workScheduleTemplateRefId": {
+            "type": "string"
           },
           "effectiveFrom": {
             "type": "string",
@@ -39596,12 +40831,11 @@
             ],
             "format": "date"
           },
-          "holidayCalendarOverrideId": {
+          "holidayCalendarOverrideRefId": {
             "type": [
               "null",
               "string"
-            ],
-            "format": "uuid"
+            ]
           }
         }
       },
@@ -40334,18 +41568,17 @@
       },
       "BulkPublishRosterEntriesCommand": {
         "required": [
-          "employeeId",
+          "employeeRefId",
           "fromDate",
           "toDate"
         ],
         "type": "object",
         "properties": {
-          "employeeId": {
+          "employeeRefId": {
             "type": [
               "null",
               "string"
-            ],
-            "format": "uuid"
+            ]
           },
           "fromDate": {
             "type": "string",
@@ -40354,6 +41587,15 @@
           "toDate": {
             "type": "string",
             "format": "date"
+          },
+          "entryRefIds": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
           }
         }
       },
@@ -40887,7 +42129,7 @@
       "CloneHolidayCalendarYearRequest": {
         "required": [
           "sourceYear",
-          "targetHolidayCalendarId",
+          "targetHolidayCalendarRefId",
           "targetYear"
         ],
         "type": "object",
@@ -40900,9 +42142,8 @@
             ],
             "format": "int32"
           },
-          "targetHolidayCalendarId": {
-            "type": "string",
-            "format": "uuid"
+          "targetHolidayCalendarRefId": {
+            "type": "string"
           },
           "targetYear": {
             "pattern": "^-?(?:0|[1-9]\\d*)$",
@@ -42047,16 +43288,15 @@
       },
       "CreateLeavePolicyCommand": {
         "required": [
-          "leaveTypeId",
+          "leaveTypeRefId",
           "code",
           "name",
           "accrualType"
         ],
         "type": "object",
         "properties": {
-          "leaveTypeId": {
-            "type": "string",
-            "format": "uuid"
+          "leaveTypeRefId": {
+            "type": "string"
           },
           "code": {
             "type": "string"
@@ -42102,20 +43342,18 @@
       },
       "CreateLeaveRequestDraftCommand": {
         "required": [
-          "employeeId",
-          "leaveTypeId",
+          "employeeRefId",
+          "leaveTypeRefId",
           "startDate",
           "endDate"
         ],
         "type": "object",
         "properties": {
-          "employeeId": {
-            "type": "string",
-            "format": "uuid"
+          "employeeRefId": {
+            "type": "string"
           },
-          "leaveTypeId": {
-            "type": "string",
-            "format": "uuid"
+          "leaveTypeRefId": {
+            "type": "string"
           },
           "startDate": {
             "type": "string",
@@ -42225,19 +43463,17 @@
             "type": "string",
             "default": "Leave.RequestSubmitted"
           },
-          "leaveTypeId": {
+          "leaveTypeRefId": {
             "type": [
               "null",
               "string"
-            ],
-            "format": "uuid"
+            ]
           },
-          "branchId": {
+          "branchRefId": {
             "type": [
               "null",
               "string"
-            ],
-            "format": "uuid"
+            ]
           },
           "priority": {
             "pattern": "^-?(?:0|[1-9]\\d*)$",
@@ -44625,7 +45861,7 @@
         "required": [
           "date",
           "dayType",
-          "shiftDefinitionId",
+          "shiftDefinitionRefId",
           "startTime",
           "endTime",
           "firstHalfEndTime",
@@ -44645,12 +45881,11 @@
           "dayType": {
             "type": "string"
           },
-          "shiftDefinitionId": {
+          "shiftDefinitionRefId": {
             "type": [
               "null",
               "string"
-            ],
-            "format": "uuid"
+            ]
           },
           "startTime": {
             "type": [
@@ -44818,33 +46053,26 @@
       },
       "EmployeeScheduleAssignmentDto": {
         "required": [
-          "id",
-          "referenceId",
-          "employeeId",
-          "workScheduleTemplateId",
+          "refId",
+          "employeeRefId",
+          "workScheduleTemplateRefId",
           "workScheduleTemplateCode",
           "workScheduleTemplateName",
-          "holidayCalendarOverrideId",
+          "holidayCalendarOverrideRefId",
           "cycleAnchorDate",
           "effectiveFrom",
           "effectiveTo"
         ],
         "type": "object",
         "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "referenceId": {
+          "refId": {
             "type": "string"
           },
-          "employeeId": {
-            "type": "string",
-            "format": "uuid"
+          "employeeRefId": {
+            "type": "string"
           },
-          "workScheduleTemplateId": {
-            "type": "string",
-            "format": "uuid"
+          "workScheduleTemplateRefId": {
+            "type": "string"
           },
           "workScheduleTemplateCode": {
             "type": [
@@ -44858,12 +46086,11 @@
               "string"
             ]
           },
-          "holidayCalendarOverrideId": {
+          "holidayCalendarOverrideRefId": {
             "type": [
               "null",
               "string"
-            ],
-            "format": "uuid"
+            ]
           },
           "cycleAnchorDate": {
             "type": [
@@ -45643,8 +46870,7 @@
       },
       "HolidayCalendarDto": {
         "required": [
-          "id",
-          "referenceId",
+          "refId",
           "code",
           "name",
           "internationalName",
@@ -45656,11 +46882,7 @@
         ],
         "type": "object",
         "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "referenceId": {
+          "refId": {
             "type": "string"
           },
           "code": {
@@ -45697,8 +46919,7 @@
       },
       "HolidayCalendarSummaryDto": {
         "required": [
-          "id",
-          "referenceId",
+          "refId",
           "code",
           "name",
           "internationalName",
@@ -45709,11 +46930,7 @@
         ],
         "type": "object",
         "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "referenceId": {
+          "refId": {
             "type": "string"
           },
           "code": {
@@ -45744,9 +46961,8 @@
       },
       "HolidayEntryDto": {
         "required": [
-          "id",
-          "referenceId",
-          "holidayCalendarId",
+          "refId",
+          "holidayCalendarRefId",
           "holidayDate",
           "year",
           "name",
@@ -45757,71 +46973,11 @@
         ],
         "type": "object",
         "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "referenceId": {
+          "refId": {
             "type": "string"
           },
-          "holidayCalendarId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "holidayDate": {
-            "type": "string",
-            "format": "date"
-          },
-          "year": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "format": "int32"
-          },
-          "name": {
+          "holidayCalendarRefId": {
             "type": "string"
-          },
-          "internationalName": {
-            "type": "string"
-          },
-          "holidayType": {
-            "type": "string"
-          },
-          "substituteForDate": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "date"
-          },
-          "isPaidByDefault": {
-            "type": "boolean"
-          }
-        }
-      },
-      "HolidayRangeItemDto": {
-        "required": [
-          "holidayEntryId",
-          "holidayCalendarId",
-          "holidayDate",
-          "year",
-          "name",
-          "internationalName",
-          "holidayType",
-          "substituteForDate",
-          "isPaidByDefault"
-        ],
-        "type": "object",
-        "properties": {
-          "holidayEntryId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "holidayCalendarId": {
-            "type": "string",
-            "format": "uuid"
           },
           "holidayDate": {
             "type": "string",
@@ -47057,10 +48213,9 @@
       },
       "LeaveBalanceDto": {
         "required": [
-          "id",
-          "referenceId",
-          "employeeId",
-          "leaveTypeId",
+          "refId",
+          "employeeRefId",
+          "leaveTypeRefId",
           "policyYear",
           "entitled",
           "carriedOver",
@@ -47072,20 +48227,14 @@
         ],
         "type": "object",
         "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "referenceId": {
+          "refId": {
             "type": "string"
           },
-          "employeeId": {
-            "type": "string",
-            "format": "uuid"
+          "employeeRefId": {
+            "type": "string"
           },
-          "leaveTypeId": {
-            "type": "string",
-            "format": "uuid"
+          "leaveTypeRefId": {
+            "type": "string"
           },
           "policyYear": {
             "pattern": "^-?(?:0|[1-9]\\d*)$",
@@ -47159,7 +48308,7 @@
           "portion",
           "deductedUnits",
           "resolvedDayType",
-          "shiftDefinitionId",
+          "shiftDefinitionRefId",
           "wasCounted"
         ],
         "type": "object",
@@ -47182,12 +48331,11 @@
           "resolvedDayType": {
             "type": "string"
           },
-          "shiftDefinitionId": {
+          "shiftDefinitionRefId": {
             "type": [
               "null",
               "string"
-            ],
-            "format": "uuid"
+            ]
           },
           "wasCounted": {
             "type": "boolean"
@@ -47196,8 +48344,8 @@
       },
       "LeaveCalculationResultDto": {
         "required": [
-          "employeeId",
-          "leaveTypeId",
+          "employeeRefId",
+          "leaveTypeRefId",
           "policyYear",
           "startDate",
           "endDate",
@@ -47212,13 +48360,11 @@
         ],
         "type": "object",
         "properties": {
-          "employeeId": {
-            "type": "string",
-            "format": "uuid"
+          "employeeRefId": {
+            "type": "string"
           },
-          "leaveTypeId": {
-            "type": "string",
-            "format": "uuid"
+          "leaveTypeRefId": {
+            "type": "string"
           },
           "policyYear": {
             "pattern": "^-?(?:0|[1-9]\\d*)$",
@@ -47280,17 +48426,12 @@
       },
       "LeaveEntitlementRuleDto": {
         "required": [
-          "id",
           "minTenureMonths",
           "maxTenureMonths",
           "entitlementUnits"
         ],
         "type": "object",
         "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
           "minTenureMonths": {
             "pattern": "^-?(?:0|[1-9]\\d*)$",
             "type": [
@@ -47355,12 +48496,11 @@
       },
       "LeaveLedgerEntryDto": {
         "required": [
-          "id",
-          "referenceId",
-          "leaveBalanceId",
+          "refId",
+          "leaveBalanceRefId",
           "transactionType",
           "amount",
-          "referenceEntityId",
+          "referenceEntityRefId",
           "expiresAt",
           "remark",
           "createdAt",
@@ -47368,16 +48508,11 @@
         ],
         "type": "object",
         "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "referenceId": {
+          "refId": {
             "type": "string"
           },
-          "leaveBalanceId": {
-            "type": "string",
-            "format": "uuid"
+          "leaveBalanceRefId": {
+            "type": "string"
           },
           "transactionType": {
             "type": "string"
@@ -47390,12 +48525,11 @@
             ],
             "format": "double"
           },
-          "referenceEntityId": {
+          "referenceEntityRefId": {
             "type": [
               "null",
               "string"
-            ],
-            "format": "uuid"
+            ]
           },
           "expiresAt": {
             "type": [
@@ -47424,15 +48558,14 @@
       },
       "LeaveOutcomeResultDto": {
         "required": [
-          "leaveRequestId",
+          "leaveRequestRefId",
           "status",
           "applied"
         ],
         "type": "object",
         "properties": {
-          "leaveRequestId": {
-            "type": "string",
-            "format": "uuid"
+          "leaveRequestRefId": {
+            "type": "string"
           },
           "status": {
             "type": "string"
@@ -47450,9 +48583,8 @@
       },
       "LeavePolicyDto": {
         "required": [
-          "id",
-          "referenceId",
-          "leaveTypeId",
+          "refId",
+          "leaveTypeRefId",
           "code",
           "name",
           "accrualType",
@@ -47464,16 +48596,11 @@
         ],
         "type": "object",
         "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "referenceId": {
+          "refId": {
             "type": "string"
           },
-          "leaveTypeId": {
-            "type": "string",
-            "format": "uuid"
+          "leaveTypeRefId": {
+            "type": "string"
           },
           "code": {
             "type": "string"
@@ -47517,20 +48644,15 @@
       },
       "LeaveRequestDayDto": {
         "required": [
-          "id",
           "leaveDate",
           "portion",
           "deductedUnits",
           "resolvedDayType",
-          "shiftDefinitionId",
+          "shiftDefinitionRefId",
           "wasCounted"
         ],
         "type": "object",
         "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
           "leaveDate": {
             "type": "string",
             "format": "date"
@@ -47549,12 +48671,11 @@
           "resolvedDayType": {
             "type": "string"
           },
-          "shiftDefinitionId": {
+          "shiftDefinitionRefId": {
             "type": [
               "null",
               "string"
-            ],
-            "format": "uuid"
+            ]
           },
           "wasCounted": {
             "type": "boolean"
@@ -47563,11 +48684,10 @@
       },
       "LeaveRequestDto": {
         "required": [
-          "id",
-          "referenceId",
+          "refId",
           "requestNo",
-          "employeeId",
-          "leaveTypeId",
+          "employeeRefId",
+          "leaveTypeRefId",
           "policyYear",
           "startDate",
           "endDate",
@@ -47585,23 +48705,17 @@
         ],
         "type": "object",
         "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "referenceId": {
+          "refId": {
             "type": "string"
           },
           "requestNo": {
             "type": "string"
           },
-          "employeeId": {
-            "type": "string",
-            "format": "uuid"
+          "employeeRefId": {
+            "type": "string"
           },
-          "leaveTypeId": {
-            "type": "string",
-            "format": "uuid"
+          "leaveTypeRefId": {
+            "type": "string"
           },
           "policyYear": {
             "pattern": "^-?(?:0|[1-9]\\d*)$",
@@ -47686,7 +48800,7 @@
       },
       "LeaveSubmissionResultDto": {
         "required": [
-          "leaveRequestId",
+          "leaveRequestRefId",
           "requestNo",
           "attemptNumber",
           "workflowDefinitionId",
@@ -47698,9 +48812,8 @@
         ],
         "type": "object",
         "properties": {
-          "leaveRequestId": {
-            "type": "string",
-            "format": "uuid"
+          "leaveRequestRefId": {
+            "type": "string"
           },
           "requestNo": {
             "type": "string"
@@ -47751,8 +48864,7 @@
       },
       "LeaveTypeDto": {
         "required": [
-          "id",
-          "referenceId",
+          "refId",
           "code",
           "name",
           "internationalName",
@@ -47769,11 +48881,7 @@
         ],
         "type": "object",
         "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "referenceId": {
+          "refId": {
             "type": "string"
           },
           "code": {
@@ -47822,40 +48930,33 @@
       },
       "LeaveWorkflowBindingDto": {
         "required": [
-          "id",
-          "referenceId",
+          "refId",
           "triggerKey",
-          "leaveTypeId",
-          "branchId",
+          "leaveTypeRefId",
+          "branchRefId",
           "workflowDefinitionId",
           "isActive",
           "priority"
         ],
         "type": "object",
         "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "referenceId": {
+          "refId": {
             "type": "string"
           },
           "triggerKey": {
             "type": "string"
           },
-          "leaveTypeId": {
+          "leaveTypeRefId": {
             "type": [
               "null",
               "string"
-            ],
-            "format": "uuid"
+            ]
           },
-          "branchId": {
+          "branchRefId": {
             "type": [
               "null",
               "string"
-            ],
-            "format": "uuid"
+            ]
           },
           "workflowDefinitionId": {
             "type": "string"
@@ -47885,6 +48986,7 @@
           "baseCurrency",
           "fiscalYearStartMonth",
           "timeZoneId",
+          "holidayCalendarRefId",
           "profile",
           "branches",
           "createdOnUtc",
@@ -47934,6 +49036,12 @@
               "string"
             ]
           },
+          "holidayCalendarRefId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
           "profile": {
             "$ref": "#/components/schemas/CompanyProfileResponse"
           },
@@ -47953,13 +49061,6 @@
               "string"
             ],
             "format": "date-time"
-          },
-          "holidayCalendarId": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "uuid"
           }
         }
       },
@@ -48025,13 +49126,6 @@
               "string"
             ],
             "format": "int32"
-          },
-          "holidayCalendarId": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "uuid"
           }
         }
       },
@@ -51957,7 +53051,7 @@
         "required": [
           "dayIndex",
           "isWeeklyOff",
-          "shiftDefinitionId"
+          "shiftDefinitionRefId"
         ],
         "type": "object",
         "properties": {
@@ -51972,12 +53066,11 @@
           "isWeeklyOff": {
             "type": "boolean"
           },
-          "shiftDefinitionId": {
+          "shiftDefinitionRefId": {
             "type": [
               "null",
               "string"
-            ],
-            "format": "uuid"
+            ]
           }
         }
       },
@@ -53515,20 +54608,18 @@
       },
       "PreviewLeaveRequestQuery": {
         "required": [
-          "employeeId",
-          "leaveTypeId",
+          "employeeRefId",
+          "leaveTypeRefId",
           "startDate",
           "endDate"
         ],
         "type": "object",
         "properties": {
-          "employeeId": {
-            "type": "string",
-            "format": "uuid"
+          "employeeRefId": {
+            "type": "string"
           },
-          "leaveTypeId": {
-            "type": "string",
-            "format": "uuid"
+          "leaveTypeRefId": {
+            "type": "string"
           },
           "startDate": {
             "type": "string",
@@ -53551,12 +54642,11 @@
             ],
             "format": "double"
           },
-          "excludeLeaveRequestId": {
+          "excludeLeaveRequestRefId": {
             "type": [
               "null",
               "string"
-            ],
-            "format": "uuid"
+            ]
           }
         }
       },
@@ -54986,16 +56076,15 @@
       },
       "SetHolidayCalendarRequest": {
         "required": [
-          "holidayCalendarId"
+          "holidayCalendarRefId"
         ],
         "type": "object",
         "properties": {
-          "holidayCalendarId": {
+          "holidayCalendarRefId": {
             "type": [
               "null",
               "string"
-            ],
-            "format": "uuid"
+            ]
           }
         }
       },
@@ -55026,8 +56115,7 @@
       },
       "ShiftDefinitionDto": {
         "required": [
-          "id",
-          "referenceId",
+          "refId",
           "code",
           "name",
           "startTime",
@@ -55042,11 +56130,7 @@
         ],
         "type": "object",
         "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "referenceId": {
+          "refId": {
             "type": "string"
           },
           "code": {
@@ -55109,27 +56193,21 @@
       },
       "ShiftRosterEntryDto": {
         "required": [
-          "id",
-          "referenceId",
-          "employeeId",
+          "refId",
+          "employeeRefId",
           "workDate",
           "entryType",
-          "shiftDefinitionId",
+          "shiftDefinitionRefId",
           "status",
           "note"
         ],
         "type": "object",
         "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "referenceId": {
+          "refId": {
             "type": "string"
           },
-          "employeeId": {
-            "type": "string",
-            "format": "uuid"
+          "employeeRefId": {
+            "type": "string"
           },
           "workDate": {
             "type": "string",
@@ -55138,12 +56216,11 @@
           "entryType": {
             "type": "string"
           },
-          "shiftDefinitionId": {
+          "shiftDefinitionRefId": {
             "type": [
               "null",
               "string"
-            ],
-            "format": "uuid"
+            ]
           },
           "status": {
             "type": "string"
@@ -55310,6 +56387,7 @@
           "name",
           "intlName",
           "taxSubId",
+          "holidayCalendarRefId",
           "address",
           "isActive",
           "registeredDate",
@@ -55341,6 +56419,12 @@
               "string"
             ]
           },
+          "holidayCalendarRefId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
           "address": {
             "$ref": "#/components/schemas/Address"
           },
@@ -55360,13 +56444,6 @@
               "string"
             ],
             "format": "date-time"
-          },
-          "holidayCalendarId": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "uuid"
           }
         }
       },
@@ -56508,14 +57585,13 @@
       },
       "UpdateEmployeeScheduleAssignmentRequest": {
         "required": [
-          "workScheduleTemplateId",
+          "workScheduleTemplateRefId",
           "effectiveFrom"
         ],
         "type": "object",
         "properties": {
-          "workScheduleTemplateId": {
-            "type": "string",
-            "format": "uuid"
+          "workScheduleTemplateRefId": {
+            "type": "string"
           },
           "effectiveFrom": {
             "type": "string",
@@ -56535,12 +57611,11 @@
             ],
             "format": "date"
           },
-          "holidayCalendarOverrideId": {
+          "holidayCalendarOverrideRefId": {
             "type": [
               "null",
               "string"
-            ],
-            "format": "uuid"
+            ]
           }
         }
       },
@@ -56779,7 +57854,7 @@
       },
       "UpdateLeaveRequestDraftRequest": {
         "required": [
-          "leaveTypeId",
+          "leaveTypeRefId",
           "startDate",
           "endDate",
           "portion",
@@ -56789,9 +57864,8 @@
         ],
         "type": "object",
         "properties": {
-          "leaveTypeId": {
-            "type": "string",
-            "format": "uuid"
+          "leaveTypeRefId": {
+            "type": "string"
           },
           "startDate": {
             "type": "string",
@@ -56887,8 +57961,8 @@
       "UpdateLeaveWorkflowBindingRequest": {
         "required": [
           "triggerKey",
-          "leaveTypeId",
-          "branchId",
+          "leaveTypeRefId",
+          "branchRefId",
           "workflowDefinitionId",
           "priority"
         ],
@@ -56897,19 +57971,17 @@
           "triggerKey": {
             "type": "string"
           },
-          "leaveTypeId": {
+          "leaveTypeRefId": {
             "type": [
               "null",
               "string"
-            ],
-            "format": "uuid"
+            ]
           },
-          "branchId": {
+          "branchRefId": {
             "type": [
               "null",
               "string"
-            ],
-            "format": "uuid"
+            ]
           },
           "workflowDefinitionId": {
             "type": "string"
@@ -58347,15 +59419,14 @@
       },
       "UpsertShiftRosterEntryCommand": {
         "required": [
-          "employeeId",
+          "employeeRefId",
           "workDate",
           "entryType"
         ],
         "type": "object",
         "properties": {
-          "employeeId": {
-            "type": "string",
-            "format": "uuid"
+          "employeeRefId": {
+            "type": "string"
           },
           "workDate": {
             "type": "string",
@@ -58364,12 +59435,11 @@
           "entryType": {
             "type": "string"
           },
-          "shiftDefinitionId": {
+          "shiftDefinitionRefId": {
             "type": [
               "null",
               "string"
-            ],
-            "format": "uuid"
+            ]
           },
           "note": {
             "type": [
@@ -60101,16 +61171,15 @@
       },
       "WorkSchedulePatternDayDto": {
         "required": [
-          "id",
+          "refId",
           "dayIndex",
           "isWeeklyOff",
-          "shiftDefinitionId"
+          "shiftDefinitionRefId"
         ],
         "type": "object",
         "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
+          "refId": {
+            "type": "string"
           },
           "dayIndex": {
             "pattern": "^-?(?:0|[1-9]\\d*)$",
@@ -60123,19 +61192,17 @@
           "isWeeklyOff": {
             "type": "boolean"
           },
-          "shiftDefinitionId": {
+          "shiftDefinitionRefId": {
             "type": [
               "null",
               "string"
-            ],
-            "format": "uuid"
+            ]
           }
         }
       },
       "WorkScheduleTemplateDto": {
         "required": [
-          "id",
-          "referenceId",
+          "refId",
           "code",
           "name",
           "scheduleMode",
@@ -60146,11 +61213,7 @@
         ],
         "type": "object",
         "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "referenceId": {
+          "refId": {
             "type": "string"
           },
           "code": {
@@ -60187,8 +61250,7 @@
       },
       "WorkScheduleTemplateSummaryDto": {
         "required": [
-          "id",
-          "referenceId",
+          "refId",
           "code",
           "name",
           "scheduleMode",
@@ -60198,11 +61260,7 @@
         ],
         "type": "object",
         "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "referenceId": {
+          "refId": {
             "type": "string"
           },
           "code": {

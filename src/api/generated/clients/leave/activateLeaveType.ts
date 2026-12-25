@@ -15,18 +15,18 @@ type ActivateLeaveTypeResponses = {
 }
 
 /**
- * `POST /api/v1/leave/types/{id}/activate`
+ * `POST /api/v1/leave/types/{refId}/activate`
  * @summary Activate a leave type
  */
 export function activateLeaveType<ThrowOnError extends boolean = true>(options: Options<({
   body?: never;
   path: ({
-  id: string;
+  refId: string;
 });
   query?: never;
   headers?: never;
 }), ThrowOnError>): Unwrappable<RequestResult<ActivateLeaveTypeResponses, ThrowOnError>> {
   const { client: apiClient = client, ...config } = options
 
-  return withUnwrap<RequestResult<ActivateLeaveTypeResponses, ThrowOnError>>(apiClient<ActivateLeaveTypeResponses, ThrowOnError>({ method: 'POST', url: '/api/v1/leave/types/{id}/activate', security: [securitySchemes.Bearer], ...config, validator: { response: activateLeaveTypeResponseSchema, error: { 401: activateLeaveTypeStatus401Schema, 403: activateLeaveTypeStatus403Schema }, ...config.validator }, throwOnError: resolveThrowOnError(config.throwOnError, true) }))
+  return withUnwrap<RequestResult<ActivateLeaveTypeResponses, ThrowOnError>>(apiClient<ActivateLeaveTypeResponses, ThrowOnError>({ method: 'POST', url: '/api/v1/leave/types/{refId}/activate', security: [securitySchemes.Bearer], ...config, validator: { response: activateLeaveTypeResponseSchema, error: { 401: activateLeaveTypeStatus401Schema, 403: activateLeaveTypeStatus403Schema }, ...config.validator }, throwOnError: resolveThrowOnError(config.throwOnError, true) }))
 }

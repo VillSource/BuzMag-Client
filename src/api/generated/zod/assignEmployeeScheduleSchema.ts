@@ -7,7 +7,7 @@ import * as z from 'zod'
 import { assignEmployeeScheduleCommandSchema } from './assignEmployeeScheduleCommandSchema'
 import { problemDetailsSchema } from './problemDetailsSchema'
 
-export const assignEmployeeScheduleStatus201Schema = z.guid()
+export const assignEmployeeScheduleStatus201Schema = z.string()
 
 export const assignEmployeeScheduleStatus401Schema = problemDetailsSchema
 

@@ -17,18 +17,18 @@ type UpdateLeaveWorkflowBindingResponses = {
 }
 
 /**
- * `PUT /api/v1/leave/workflow-bindings/{id}`
+ * `PUT /api/v1/leave/workflow-bindings/{refId}`
  * @summary Update a leave workflow binding
  */
 export function updateLeaveWorkflowBinding<ThrowOnError extends boolean = true>(options: Options<({
   body: UpdateLeaveWorkflowBindingRequest;
   path: ({
-  id: string;
+  refId: string;
 });
   query?: never;
   headers?: never;
 }), ThrowOnError>): Unwrappable<RequestResult<UpdateLeaveWorkflowBindingResponses, ThrowOnError>> {
   const { client: apiClient = client, ...config } = options
 
-  return withUnwrap<RequestResult<UpdateLeaveWorkflowBindingResponses, ThrowOnError>>(apiClient<UpdateLeaveWorkflowBindingResponses, ThrowOnError>({ method: 'PUT', url: '/api/v1/leave/workflow-bindings/{id}', security: [securitySchemes.Bearer], contentType: { request: 'application/json' }, ...config, validator: { response: updateLeaveWorkflowBindingResponseSchema, error: { 401: updateLeaveWorkflowBindingStatus401Schema, 403: updateLeaveWorkflowBindingStatus403Schema, 404: updateLeaveWorkflowBindingStatus404Schema }, ...config.validator }, throwOnError: resolveThrowOnError(config.throwOnError, true) }))
+  return withUnwrap<RequestResult<UpdateLeaveWorkflowBindingResponses, ThrowOnError>>(apiClient<UpdateLeaveWorkflowBindingResponses, ThrowOnError>({ method: 'PUT', url: '/api/v1/leave/workflow-bindings/{refId}', security: [securitySchemes.Bearer], contentType: { request: 'application/json' }, ...config, validator: { response: updateLeaveWorkflowBindingResponseSchema, error: { 401: updateLeaveWorkflowBindingStatus401Schema, 403: updateLeaveWorkflowBindingStatus403Schema, 404: updateLeaveWorkflowBindingStatus404Schema }, ...config.validator }, throwOnError: resolveThrowOnError(config.throwOnError, true) }))
 }

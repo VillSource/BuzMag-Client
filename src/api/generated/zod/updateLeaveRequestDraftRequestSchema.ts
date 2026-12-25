@@ -6,7 +6,7 @@
 import * as z from 'zod'
 
 export const updateLeaveRequestDraftRequestSchema = z.object({
-  leaveTypeId: z.guid(),
+  leaveTypeRefId: z.string(),
   startDate: z.iso.date(),
   endDate: z.iso.date(),
   portion: z.string(),

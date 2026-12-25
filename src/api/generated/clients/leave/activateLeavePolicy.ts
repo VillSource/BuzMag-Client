@@ -15,18 +15,18 @@ type ActivateLeavePolicyResponses = {
 }
 
 /**
- * `POST /api/v1/leave/policies/{id}/activate`
+ * `POST /api/v1/leave/policies/{refId}/activate`
  * @summary Activate a leave policy
  */
 export function activateLeavePolicy<ThrowOnError extends boolean = true>(options: Options<({
   body?: never;
   path: ({
-  id: string;
+  refId: string;
 });
   query?: never;
   headers?: never;
 }), ThrowOnError>): Unwrappable<RequestResult<ActivateLeavePolicyResponses, ThrowOnError>> {
   const { client: apiClient = client, ...config } = options
 
-  return withUnwrap<RequestResult<ActivateLeavePolicyResponses, ThrowOnError>>(apiClient<ActivateLeavePolicyResponses, ThrowOnError>({ method: 'POST', url: '/api/v1/leave/policies/{id}/activate', security: [securitySchemes.Bearer], ...config, validator: { response: activateLeavePolicyResponseSchema, error: { 401: activateLeavePolicyStatus401Schema, 403: activateLeavePolicyStatus403Schema }, ...config.validator }, throwOnError: resolveThrowOnError(config.throwOnError, true) }))
+  return withUnwrap<RequestResult<ActivateLeavePolicyResponses, ThrowOnError>>(apiClient<ActivateLeavePolicyResponses, ThrowOnError>({ method: 'POST', url: '/api/v1/leave/policies/{refId}/activate', security: [securitySchemes.Bearer], ...config, validator: { response: activateLeavePolicyResponseSchema, error: { 401: activateLeavePolicyStatus401Schema, 403: activateLeavePolicyStatus403Schema }, ...config.validator }, throwOnError: resolveThrowOnError(config.throwOnError, true) }))
 }

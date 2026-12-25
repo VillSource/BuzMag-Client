@@ -15,18 +15,18 @@ type DeactivateShiftDefinitionResponses = {
 }
 
 /**
- * `POST /api/v1/time-attendance/shifts/{id}/deactivate`
+ * `POST /api/v1/time-attendance/shifts/{refId}/deactivate`
  * @summary Deactivate a shift definition
  */
 export function deactivateShiftDefinition<ThrowOnError extends boolean = true>(options: Options<({
   body?: never;
   path: ({
-  id: string;
+  refId: string;
 });
   query?: never;
   headers?: never;
 }), ThrowOnError>): Unwrappable<RequestResult<DeactivateShiftDefinitionResponses, ThrowOnError>> {
   const { client: apiClient = client, ...config } = options
 
-  return withUnwrap<RequestResult<DeactivateShiftDefinitionResponses, ThrowOnError>>(apiClient<DeactivateShiftDefinitionResponses, ThrowOnError>({ method: 'POST', url: '/api/v1/time-attendance/shifts/{id}/deactivate', security: [securitySchemes.Bearer], ...config, validator: { response: deactivateShiftDefinitionResponseSchema, error: { 401: deactivateShiftDefinitionStatus401Schema, 403: deactivateShiftDefinitionStatus403Schema }, ...config.validator }, throwOnError: resolveThrowOnError(config.throwOnError, true) }))
+  return withUnwrap<RequestResult<DeactivateShiftDefinitionResponses, ThrowOnError>>(apiClient<DeactivateShiftDefinitionResponses, ThrowOnError>({ method: 'POST', url: '/api/v1/time-attendance/shifts/{refId}/deactivate', security: [securitySchemes.Bearer], ...config, validator: { response: deactivateShiftDefinitionResponseSchema, error: { 401: deactivateShiftDefinitionStatus401Schema, 403: deactivateShiftDefinitionStatus403Schema }, ...config.validator }, throwOnError: resolveThrowOnError(config.throwOnError, true) }))
 }

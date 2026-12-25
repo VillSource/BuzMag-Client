@@ -3,29 +3,30 @@
 * Do not edit manually.
 */
 
-import type { HolidayRangeItemDto } from '../../types/HolidayRangeItemDto'
+import type { HolidayEntryDto } from '../../types/HolidayEntryDto'
 import type { HttpValidationProblemDetails } from '../../types/HttpValidationProblemDetails'
 import type { ProblemDetails } from '../../types/ProblemDetails'
 import type { Options, Unwrappable, RequestResult } from '@/api/client'
-import { getHolidaysInRangeResponseSchema, getHolidaysInRangeStatus400Schema, getHolidaysInRangeStatus401Schema, getHolidaysInRangeStatus403Schema } from '../../zod/getHolidaysInRangeSchema'
+import { getHolidaysInRangeResponseSchema, getHolidaysInRangeStatus400Schema, getHolidaysInRangeStatus401Schema, getHolidaysInRangeStatus403Schema, getHolidaysInRangeStatus404Schema } from '../../zod/getHolidaysInRangeSchema'
 import { client, withUnwrap, resolveThrowOnError, securitySchemes } from '@/api/client'
 
 type GetHolidaysInRangeResponses = {
-  '200': (HolidayRangeItemDto[]);
+  '200': (HolidayEntryDto[]);
   '400': HttpValidationProblemDetails;
   '401': ProblemDetails;
   '403': ProblemDetails;
+  '404': ProblemDetails;
 }
 
 /**
- * `GET /api/v1/master-data/holiday-calendars/{id}/holidays-in-range`
+ * `GET /api/v1/master-data/holiday-calendars/{refId}/holidays-in-range`
  * @description Returns holiday entries falling within the inclusive date range.
  * @summary Get holidays in date range
  */
 export function getHolidaysInRange<ThrowOnError extends boolean = true>(options: Options<({
   body?: never;
   path: ({
-  id: string;
+  refId: string;
 });
   query: ({
   fromDate: string;
@@ -35,5 +36,5 @@ export function getHolidaysInRange<ThrowOnError extends boolean = true>(options:
 }), ThrowOnError>): Unwrappable<RequestResult<GetHolidaysInRangeResponses, ThrowOnError>> {
   const { client: apiClient = client, ...config } = options
 
-  return withUnwrap<RequestResult<GetHolidaysInRangeResponses, ThrowOnError>>(apiClient<GetHolidaysInRangeResponses, ThrowOnError>({ method: 'GET', url: '/api/v1/master-data/holiday-calendars/{id}/holidays-in-range', security: [securitySchemes.Bearer], ...config, validator: { response: getHolidaysInRangeResponseSchema, error: { 400: getHolidaysInRangeStatus400Schema, 401: getHolidaysInRangeStatus401Schema, 403: getHolidaysInRangeStatus403Schema }, ...config.validator }, throwOnError: resolveThrowOnError(config.throwOnError, true) }))
+  return withUnwrap<RequestResult<GetHolidaysInRangeResponses, ThrowOnError>>(apiClient<GetHolidaysInRangeResponses, ThrowOnError>({ method: 'GET', url: '/api/v1/master-data/holiday-calendars/{refId}/holidays-in-range', security: [securitySchemes.Bearer], ...config, validator: { response: getHolidaysInRangeResponseSchema, error: { 400: getHolidaysInRangeStatus400Schema, 401: getHolidaysInRangeStatus401Schema, 403: getHolidaysInRangeStatus403Schema, 404: getHolidaysInRangeStatus404Schema }, ...config.validator }, throwOnError: resolveThrowOnError(config.throwOnError, true) }))
 }

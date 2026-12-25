@@ -6,12 +6,7 @@
 import type { HolidayEntryDto } from './HolidayEntryDto'
 
 export type HolidayCalendarDto = {
-  /**
-   * @description
-   * Format: `uuid`
-   */
-  id: string;
-  referenceId: string;
+  refId: string;
   code: string;
   name: string;
   internationalName: string;

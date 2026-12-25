@@ -16,10 +16,6 @@ export type LeaveCalculationDayDto = {
    */
   deductedUnits: number | string;
   resolvedDayType: string;
-  /**
-   * @description
-   * Format: `uuid`
-   */
-  shiftDefinitionId: string | null;
+  shiftDefinitionRefId: string | null;
   wasCounted: boolean;
 }

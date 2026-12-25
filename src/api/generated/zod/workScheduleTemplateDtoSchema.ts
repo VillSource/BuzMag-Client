@@ -7,8 +7,7 @@ import * as z from 'zod'
 import { workSchedulePatternDayDtoSchema } from './workSchedulePatternDayDtoSchema'
 
 export const workScheduleTemplateDtoSchema = z.object({
-  id: z.guid(),
-  referenceId: z.string(),
+  refId: z.string(),
   code: z.string(),
   name: z.string(),
   scheduleMode: z.string(),

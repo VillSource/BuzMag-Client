@@ -12,14 +12,14 @@ import { mutationOptions, useMutation } from '@tanstack/react-query'
 type RemoveHolidayEntryOptions = {
   body?: never;
   path: ({
-  id: string;
-  entryId: string;
+  refId: string;
+  entryRefId: string;
 });
   query?: never;
   headers?: never;
 }
 
-export const removeHolidayEntryMutationKey = () => [{ url: '/api/v1/master-data/holiday-calendars/:id/entries/:entryId' }] as const
+export const removeHolidayEntryMutationKey = () => [{ url: '/api/v1/master-data/holiday-calendars/:refId/entries/:entryRefId' }] as const
 
 export function removeHolidayEntryMutationOptions<TContext = unknown>(config: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>> = {}) {
   const mutationKey = removeHolidayEntryMutationKey()
@@ -32,7 +32,7 @@ export function removeHolidayEntryMutationOptions<TContext = unknown>(config: Pa
 }
 
 /**
- * `DELETE /api/v1/master-data/holiday-calendars/{id}/entries/{entryId}`
+ * `DELETE /api/v1/master-data/holiday-calendars/{refId}/entries/{entryRefId}`
  * @description Soft-deletes a holiday entry from the specified calendar.
  * @summary Remove a holiday entry
  */

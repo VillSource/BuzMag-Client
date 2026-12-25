@@ -18,9 +18,9 @@ export const legalEntityDetailResponseSchema = z.object({
   baseCurrency: z.string(),
   fiscalYearStartMonth: z.union([z.int32(), z.string().regex(/^-?(?:0|[1-9]\d*)$/)]).nullable(),
   timeZoneId: z.string().nullable(),
+  holidayCalendarRefId: z.string().nullable(),
   profile: companyProfileResponseSchema,
   branches: z.array(taxBranchResponseSchema),
   createdOnUtc: z.iso.datetime({ offset: true }),
   lastModifiedOnUtc: z.iso.datetime({ offset: true }).nullable(),
-  holidayCalendarId: z.guid().nullish(),
 })

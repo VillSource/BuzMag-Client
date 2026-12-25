@@ -1,0 +1,120 @@
+import * as React from "react"
+import { OrgResponsiveModal } from "@/components/organization/shared/org-responsive-modal"
+import { HolidayCalendarSelect } from "@/components/shared/holiday-calendar-select"
+import { Button } from "@/components/ui/button"
+import { Field, FieldLabel } from "@/components/ui/field"
+import { Spinner } from "@/components/ui/spinner"
+import { useHolidayCalendarDetail } from "@/hooks/use-master-data-holiday-calendars"
+
+export interface OrgHolidayCalendarModalProps {
+  open: boolean
+  title: string
+  description: string
+  countryCode?: string
+  initialCalendarId: string | null | undefined
+  isPending: boolean
+  onOpenChange: (open: boolean) => void
+  onSave: (holidayCalendarId: string | null) => Promise<unknown>
+}
+
+function OrgHolidayCalendarForm({
+  countryCode,
+  initialCalendarId,
+  onOpenChange,
+  onSave,
+}: {
+  countryCode?: string
+  initialCalendarId: string | null | undefined
+  onOpenChange: (open: boolean) => void
+  onSave: (holidayCalendarId: string | null) => Promise<unknown>
+}) {
+  const [calendarId, setCalendarId] = React.useState<string | null>(
+    initialCalendarId ?? null
+  )
+  const detail = useHolidayCalendarDetail(initialCalendarId ?? null)
+  const selectedLabels = React.useMemo(() => {
+    if (!detail.data) return undefined
+    return {
+      [detail.data.refId]: `${detail.data.code} — ${detail.data.name}`,
+    }
+  }, [detail.data])
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    try {
+      await onSave(calendarId)
+      onOpenChange(false)
+    } catch {
+      // Handled by toast.
+    }
+  }
+
+  return (
+    <form
+      id="org-holiday-calendar-form"
+      onSubmit={(e) => void handleSubmit(e)}
+      className="flex flex-col gap-3"
+    >
+      <Field>
+        <FieldLabel>Holiday Calendar</FieldLabel>
+        <HolidayCalendarSelect
+          value={calendarId}
+          onChange={(v) => setCalendarId(v)}
+          countryCode={countryCode}
+          selectedLabels={selectedLabels}
+          placeholder="None (clear assignment)"
+          clearable
+        />
+      </Field>
+    </form>
+  )
+}
+
+export function OrgHolidayCalendarModal({
+  open,
+  title,
+  description,
+  countryCode,
+  initialCalendarId,
+  isPending,
+  onOpenChange,
+  onSave,
+}: OrgHolidayCalendarModalProps) {
+  return (
+    <OrgResponsiveModal
+      open={open}
+      onOpenChange={onOpenChange}
+      title={title}
+      description={description}
+      footer={
+        <>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => onOpenChange(false)}
+          >
+            Cancel
+          </Button>
+          <Button
+            type="submit"
+            form="org-holiday-calendar-form"
+            disabled={isPending}
+          >
+            {isPending && <Spinner className="size-3.5" />}
+            Save
+          </Button>
+        </>
+      }
+    >
+      {open && (
+        <OrgHolidayCalendarForm
+          key={initialCalendarId ?? "none"}
+          countryCode={countryCode}
+          initialCalendarId={initialCalendarId}
+          onOpenChange={onOpenChange}
+          onSave={onSave}
+        />
+      )}
+    </OrgResponsiveModal>
+  )
+}

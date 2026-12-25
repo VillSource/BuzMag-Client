@@ -6,12 +6,11 @@
 import * as z from 'zod'
 
 export const shiftRosterEntryDtoSchema = z.object({
-  id: z.guid(),
-  referenceId: z.string(),
-  employeeId: z.guid(),
+  refId: z.string(),
+  employeeRefId: z.string(),
   workDate: z.iso.date(),
   entryType: z.string(),
-  shiftDefinitionId: z.guid().nullable(),
+  shiftDefinitionRefId: z.string().nullable(),
   status: z.string(),
   note: z.string().nullable(),
 })

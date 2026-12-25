@@ -8,9 +8,9 @@ import { holidayEntryDtoSchema } from './holidayEntryDtoSchema'
 import { problemDetailsSchema } from './problemDetailsSchema'
 
 /**
- * Holiday calendar ID.
+ * Holiday calendar reference ID.
  */
-export const getHolidayEntriesByYearPathIdSchema = z.guid().describe('Holiday calendar ID.')
+export const getHolidayEntriesByYearPathRefIdSchema = z.string().describe('Holiday calendar reference ID.')
 
 /**
  * Calendar year.
@@ -30,6 +30,6 @@ export const getHolidayEntriesByYearResponseSchema = getHolidayEntriesByYearStat
 export const getHolidayEntriesByYearErrorSchema = z.union([getHolidayEntriesByYearStatus401Schema, getHolidayEntriesByYearStatus403Schema, getHolidayEntriesByYearStatus404Schema])
 
 export const getHolidayEntriesByYearPathSchema = z.object({
-  id: getHolidayEntriesByYearPathIdSchema,
+  refId: getHolidayEntriesByYearPathRefIdSchema,
   year: getHolidayEntriesByYearPathYearSchema,
 })

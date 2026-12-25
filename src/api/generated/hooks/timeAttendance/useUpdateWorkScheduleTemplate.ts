@@ -13,13 +13,13 @@ import { mutationOptions, useMutation } from '@tanstack/react-query'
 type UpdateWorkScheduleTemplateOptions = {
   body: UpdateWorkScheduleTemplateRequest;
   path: ({
-  id: string;
+  refId: string;
 });
   query?: never;
   headers?: never;
 }
 
-export const updateWorkScheduleTemplateMutationKey = () => [{ url: '/api/v1/time-attendance/schedule-templates/:id' }] as const
+export const updateWorkScheduleTemplateMutationKey = () => [{ url: '/api/v1/time-attendance/schedule-templates/:refId' }] as const
 
 export function updateWorkScheduleTemplateMutationOptions<TContext = unknown>(config: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>> = {}) {
   const mutationKey = updateWorkScheduleTemplateMutationKey()
@@ -32,7 +32,7 @@ export function updateWorkScheduleTemplateMutationOptions<TContext = unknown>(co
 }
 
 /**
- * `PUT /api/v1/time-attendance/schedule-templates/{id}`
+ * `PUT /api/v1/time-attendance/schedule-templates/{refId}`
  * @summary Update a work schedule template
  */
 export function useUpdateWorkScheduleTemplate<TContext>(options: {

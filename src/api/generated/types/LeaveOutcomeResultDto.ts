@@ -4,11 +4,7 @@
 */
 
 export type LeaveOutcomeResultDto = {
-  /**
-   * @description
-   * Format: `uuid`
-   */
-  leaveRequestId: string;
+  leaveRequestRefId: string;
   status: string;
   applied: boolean;
   message?: string | null;

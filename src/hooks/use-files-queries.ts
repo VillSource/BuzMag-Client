@@ -255,7 +255,7 @@ export function useFilesRestoreMutation() {
 
 export function useFilesDownloadMutation() {
   return useMutation({
-    mutationFn: async (file: NormalizedFileAsset) => {
+    mutationFn: async (file: Pick<NormalizedFileAsset, "id" | "originalFileName" | "publicUrl">) => {
       const raw = await getFileDownloadUrl({
         path: { id: file.id },
         query: { inline: false },

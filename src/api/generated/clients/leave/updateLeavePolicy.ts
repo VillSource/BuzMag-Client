@@ -17,18 +17,18 @@ type UpdateLeavePolicyResponses = {
 }
 
 /**
- * `PUT /api/v1/leave/policies/{id}`
+ * `PUT /api/v1/leave/policies/{refId}`
  * @summary Update a leave policy
  */
 export function updateLeavePolicy<ThrowOnError extends boolean = true>(options: Options<({
   body: UpdateLeavePolicyRequest;
   path: ({
-  id: string;
+  refId: string;
 });
   query?: never;
   headers?: never;
 }), ThrowOnError>): Unwrappable<RequestResult<UpdateLeavePolicyResponses, ThrowOnError>> {
   const { client: apiClient = client, ...config } = options
 
-  return withUnwrap<RequestResult<UpdateLeavePolicyResponses, ThrowOnError>>(apiClient<UpdateLeavePolicyResponses, ThrowOnError>({ method: 'PUT', url: '/api/v1/leave/policies/{id}', security: [securitySchemes.Bearer], contentType: { request: 'application/json' }, ...config, validator: { response: updateLeavePolicyResponseSchema, error: { 401: updateLeavePolicyStatus401Schema, 403: updateLeavePolicyStatus403Schema, 404: updateLeavePolicyStatus404Schema }, ...config.validator }, throwOnError: resolveThrowOnError(config.throwOnError, true) }))
+  return withUnwrap<RequestResult<UpdateLeavePolicyResponses, ThrowOnError>>(apiClient<UpdateLeavePolicyResponses, ThrowOnError>({ method: 'PUT', url: '/api/v1/leave/policies/{refId}', security: [securitySchemes.Bearer], contentType: { request: 'application/json' }, ...config, validator: { response: updateLeavePolicyResponseSchema, error: { 401: updateLeavePolicyStatus401Schema, 403: updateLeavePolicyStatus403Schema, 404: updateLeavePolicyStatus404Schema }, ...config.validator }, throwOnError: resolveThrowOnError(config.throwOnError, true) }))
 }

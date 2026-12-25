@@ -14,13 +14,13 @@ import { mutationOptions, useMutation } from '@tanstack/react-query'
 type UpdateHolidayCalendarOptions = {
   body: UpdateHolidayCalendarRequest;
   path: ({
-  id: string;
+  refId: string;
 });
   query?: never;
   headers?: never;
 }
 
-export const updateHolidayCalendarMutationKey = () => [{ url: '/api/v1/master-data/holiday-calendars/:id' }] as const
+export const updateHolidayCalendarMutationKey = () => [{ url: '/api/v1/master-data/holiday-calendars/:refId' }] as const
 
 export function updateHolidayCalendarMutationOptions<TContext = unknown>(config: Partial<Omit<RequestConfig, 'path' | 'query' | 'body' | 'headers' | 'cookies' | 'url' | 'throwOnError'>> = {}) {
   const mutationKey = updateHolidayCalendarMutationKey()
@@ -33,7 +33,7 @@ export function updateHolidayCalendarMutationOptions<TContext = unknown>(config:
 }
 
 /**
- * `PUT /api/v1/master-data/holiday-calendars/{id}`
+ * `PUT /api/v1/master-data/holiday-calendars/{refId}`
  * @description Updates localized names, country code, and description for a holiday calendar.
  * @summary Update a holiday calendar
  */

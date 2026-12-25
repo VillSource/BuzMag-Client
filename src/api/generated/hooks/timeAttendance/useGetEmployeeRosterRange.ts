@@ -14,7 +14,7 @@ import { queryOptions, useQuery } from '@tanstack/react-query'
 type GetEmployeeRosterRangeOptions = {
   body?: never;
   path: ({
-  employeeId: string;
+  employeeRefId: string;
 });
   query: ({
   fromDate: string;
@@ -26,7 +26,7 @@ type GetEmployeeRosterRangeOptions = {
 
 type GetEmployeeRosterRangeStatus200 = ShiftRosterEntryDto[]
 
-export const getEmployeeRosterRangeQueryKey = ({ path, query }: Omit<GetEmployeeRosterRangeOptions, 'headers'>) => [{ url: '/api/v1/time-attendance/roster/employee/:employeeId', params: path }, ...(query ? [query] : [])] as const
+export const getEmployeeRosterRangeQueryKey = ({ path, query }: Omit<GetEmployeeRosterRangeOptions, 'headers'>) => [{ url: '/api/v1/time-attendance/roster/employee/:employeeRefId', params: path }, ...(query ? [query] : [])] as const
 
 type GetEmployeeRosterRangeQueryKey = ReturnType<typeof getEmployeeRosterRangeQueryKey>
 
@@ -41,7 +41,7 @@ export function getEmployeeRosterRangeQueryOptions({ path, query }: GetEmployeeR
 }
 
 /**
- * `GET /api/v1/time-attendance/roster/employee/{employeeId}`
+ * `GET /api/v1/time-attendance/roster/employee/{employeeRefId}`
  * @summary Get shift roster entries for an employee over a date range
  */
 export function useGetEmployeeRosterRange<TData = GetEmployeeRosterRangeStatus200, TQueryData = GetEmployeeRosterRangeStatus200, TQueryKey extends QueryKey = GetEmployeeRosterRangeQueryKey>({ path, query }: { path: GetEmployeeRosterRangeOptions['path'] | (() => GetEmployeeRosterRangeOptions['path']); query: GetEmployeeRosterRangeOptions['query'] | (() => GetEmployeeRosterRangeOptions['query']) }, options: {
