@@ -106,7 +106,9 @@ function SlotAssignedBody({
   if (CONTAINER_TYPES.has(activity.type)) {
     return <ContainerSlotBody activity={activity} readOnly={props.readOnly} onChangeActivity={props.onChangeActivity} onOpenSubflow={props.onOpenSubflow} />
   }
-  const browsableInputs = (descriptor?.inputs ?? []).filter((inp) => inp.isBrowsable !== false && Boolean(inp.name))
+  const browsableInputs = (descriptor?.inputs ?? [])
+    .filter((inp) => inp.isBrowsable !== false && Boolean(inp.name))
+    .toSorted((a, b) => Number(a.order ?? 0) - Number(b.order ?? 0))
   return (
     <div className="flex flex-col gap-2">
       {browsableInputs.map((inputDesc) => (

@@ -1,0 +1,204 @@
+import * as React from "react"
+import { PlusIcon, Trash2Icon } from "lucide-react"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Textarea } from "@/components/ui/textarea"
+
+type DictEntry = { key: string; value: string }
+
+function parseDictionaryEntries(value: unknown): DictEntry[] | null {
+  if (typeof value === "object" && value !== null && !Array.isArray(value)) {
+    return Object.entries(value as Record<string, unknown>).map(([k, v]) => ({
+      key: k,
+      value: v === null || v === undefined ? "" : String(v),
+    }))
+  }
+  if (typeof value === "string") {
+    const trimmed = value.trim()
+    if (!trimmed) return []
+    try {
+      const parsed: unknown = JSON.parse(trimmed)
+      if (
+        typeof parsed === "object" &&
+        parsed !== null &&
+        !Array.isArray(parsed)
+      ) {
+        return Object.entries(parsed as Record<string, unknown>).map(
+          ([k, v]) => ({
+            key: k,
+            value: v === null || v === undefined ? "" : String(v),
+          })
+        )
+      }
+    } catch {
+      return null
+    }
+  }
+  return []
+}
+
+function entriesToObject(entries: DictEntry[]): Record<string, string> {
+  const result: Record<string, string> = {}
+  for (const entry of entries) {
+    const key = entry.key.trim()
+    if (key) result[key] = entry.value
+  }
+  return result
+}
+
+function DictionaryRawEditor({
+  value,
+  disabled,
+  canSwitchBack,
+  onChange,
+  onSwitchBack,
+}: {
+  value: unknown
+  disabled?: boolean
+  canSwitchBack: boolean
+  onChange: (nextValue: string) => void
+  onSwitchBack: () => void
+}) {
+  const str =
+    typeof value === "object" && value !== null
+      ? JSON.stringify(value, null, 2)
+      : String(value ?? "")
+
+  return (
+    <div className="flex flex-col gap-1">
+      <Textarea
+        rows={4}
+        value={str}
+        disabled={disabled}
+        onChange={(e) => onChange(e.target.value)}
+        className="font-mono text-xs"
+      />
+      {canSwitchBack && (
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          className="h-6 self-start px-1.5 text-[11px]"
+          onClick={onSwitchBack}
+        >
+          Switch to key-value view
+        </Button>
+      )}
+    </div>
+  )
+}
+
+function DictionaryEntryRow({
+  entry,
+  disabled,
+  onChange,
+  onRemove,
+}: {
+  entry: DictEntry
+  disabled?: boolean
+  onChange: (patch: Partial<DictEntry>) => void
+  onRemove: () => void
+}) {
+  return (
+    <div className="flex items-center gap-1">
+      <Input
+        value={entry.key}
+        placeholder="Key"
+        disabled={disabled}
+        onChange={(e) => onChange({ key: e.target.value })}
+        className="h-7 flex-1 font-mono text-xs"
+      />
+      <Input
+        value={entry.value}
+        placeholder="Value"
+        disabled={disabled}
+        onChange={(e) => onChange({ value: e.target.value })}
+        className="h-7 flex-1 text-xs"
+      />
+      {!disabled && (
+        <Button type="button" variant="ghost" size="icon-xs" onClick={onRemove}>
+          <Trash2Icon className="size-3 text-destructive" />
+        </Button>
+      )}
+    </div>
+  )
+}
+
+export function DictionaryInputControl({
+  value,
+  disabled,
+  onChange,
+}: {
+  value: unknown
+  disabled?: boolean
+  onChange: (nextValue: Record<string, string> | string) => void
+}) {
+  const parsed = parseDictionaryEntries(value)
+  const [rawMode, setRawMode] = React.useState(parsed === null)
+  const entries = parsed ?? []
+
+  if (rawMode || parsed === null) {
+    return (
+      <DictionaryRawEditor
+        value={value}
+        disabled={disabled}
+        canSwitchBack={parsed !== null}
+        onChange={onChange}
+        onSwitchBack={() => setRawMode(false)}
+      />
+    )
+  }
+
+  const updateRow = (index: number, patch: Partial<DictEntry>) => {
+    const next = entries.map((row, idx) =>
+      idx === index ? { ...row, ...patch } : row
+    )
+    onChange(entriesToObject(next))
+  }
+
+  return (
+    <div className="flex flex-col gap-1.5">
+      {entries.map((entry, idx) => (
+        <DictionaryEntryRow
+          key={`dict-${idx + 1}`}
+          entry={entry}
+          disabled={disabled}
+          onChange={(patch) => updateRow(idx, patch)}
+          onRemove={() =>
+            onChange(entriesToObject(entries.filter((_, i) => i !== idx)))
+          }
+        />
+      ))}
+      <div className="flex items-center justify-between gap-2">
+        {!disabled && (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="h-6 text-[11px]"
+            onClick={() =>
+              onChange(
+                entriesToObject([
+                  ...entries,
+                  { key: `key${entries.length + 1}`, value: "" },
+                ])
+              )
+            }
+          >
+            <PlusIcon className="size-3" />
+            Add Entry
+          </Button>
+        )}
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          className="h-6 px-1.5 text-[11px] text-muted-foreground"
+          onClick={() => setRawMode(true)}
+        >
+          Raw JSON
+        </Button>
+      </div>
+    </div>
+  )
+}

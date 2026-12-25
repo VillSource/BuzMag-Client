@@ -122,6 +122,31 @@ export function useWorkflowCatalog() {
   }
 }
 
+function alternatePropertyCasing(name: string): string | null {
+  if (!name) return null
+  const first = name.charAt(0)
+  const flipped =
+    first === first.toUpperCase()
+      ? first.toLowerCase() + name.slice(1)
+      : first.toUpperCase() + name.slice(1)
+  return flipped !== name ? flipped : null
+}
+
+async function fetchActivityPropertyOptions(
+  activityTypeName: string,
+  propertyName: string,
+  signal: AbortSignal
+) {
+  const raw = await elsaWorkflowsApiEndpointsActivityDescriptorOptionsGetGet(
+    asElsaOptions({
+      path: { activityTypeName, propertyName },
+      body: { activityTypeName, propertyName, context: {} },
+      signal,
+    })
+  ).unwrap()
+  return parsePropertyOptions(raw)
+}
+
 export function useActivityPropertyOptions(params: {
   activityTypeName?: string
   propertyName?: string
@@ -139,17 +164,17 @@ export function useActivityPropertyOptions(params: {
     enabled: canFetch,
     staleTime: CATALOG_STALE_MS,
     queryFn: async ({ signal }) => {
-      const raw = await elsaWorkflowsApiEndpointsActivityDescriptorOptionsGetGet(
-        asElsaOptions({
-          path: {
-            activityTypeName: activityTypeName ?? "",
-            propertyName: propertyName ?? "",
-          },
-          body: {},
-          signal,
-        })
-      ).unwrap()
-      return parsePropertyOptions(raw)
+      const typeName = activityTypeName ?? ""
+      const propName = propertyName ?? ""
+      try {
+        const items = await fetchActivityPropertyOptions(typeName, propName, signal)
+        if (items.length > 0) return items
+      } catch {
+        // Fallback to alternate property casing below
+      }
+      const alt = alternatePropertyCasing(propName)
+      if (!alt) return []
+      return fetchActivityPropertyOptions(typeName, alt, signal)
     },
   })
 }

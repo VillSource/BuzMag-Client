@@ -161,13 +161,15 @@ export function StudioNodeInspector(props: StudioNodeInspectorProps) {
 
   const browsableInputs = React.useMemo(
     () =>
-      (descriptor?.inputs ?? []).filter(
-        (inp) =>
-          inp.isBrowsable !== false &&
-          Boolean(inp.name) &&
-          !(isSwitchNode && inp.name?.toLowerCase() === "cases") &&
-          !(isForkNode && inp.name?.toLowerCase() === "branches")
-      ),
+      (descriptor?.inputs ?? [])
+        .filter(
+          (inp) =>
+            inp.isBrowsable !== false &&
+            Boolean(inp.name) &&
+            !(isSwitchNode && inp.name?.toLowerCase() === "cases") &&
+            !(isForkNode && inp.name?.toLowerCase() === "branches")
+        )
+        .toSorted((a, b) => Number(a.order ?? 0) - Number(b.order ?? 0)),
     [descriptor?.inputs, isForkNode, isSwitchNode]
   )
 

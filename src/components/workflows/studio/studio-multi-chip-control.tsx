@@ -3,6 +3,7 @@ import { PlusIcon, XIcon } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { normalizeStringList } from "@/lib/workflows/elsa-ui-value-codec"
 import type { SelectOptionItem } from "@/lib/workflows/workflow-types"
 
 export function StudioMultiChipControl({
@@ -17,9 +18,7 @@ export function StudioMultiChipControl({
   onChange: (next: string[]) => void
 }) {
   const [draft, setDraft] = React.useState("")
-  const items = Array.isArray(value)
-    ? value.map((v) => String(v)).filter(Boolean)
-    : []
+  const items = normalizeStringList(value)
 
   const toggleItem = (target: string) => {
     const next = items.includes(target)

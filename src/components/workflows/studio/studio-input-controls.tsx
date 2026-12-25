@@ -1,3 +1,5 @@
+import type * as React from "react"
+import { Loader2Icon } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import {
   Select,
@@ -8,35 +10,31 @@ import {
 } from "@/components/ui/select"
 import { Switch } from "@/components/ui/switch"
 import { Textarea } from "@/components/ui/textarea"
+import { DictionaryInputControl } from "@/components/workflows/studio/studio-dictionary-control"
 import { StudioMultiChipControl } from "@/components/workflows/studio/studio-multi-chip-control"
+import {
+  CheckListInputControl,
+  CodeInputControl,
+  PasswordInputControl,
+  RadioListInputControl,
+} from "@/components/workflows/studio/studio-ui-hint-controls"
+import type { UiHintKind, UiSpecMeta } from "@/lib/workflows/elsa-ui-hints"
+import {
+  normalizeDateInputValue,
+  normalizeDropdownValue,
+  resolveOptionLabel,
+} from "@/lib/workflows/elsa-ui-value-codec"
 import type { SelectOptionItem } from "@/lib/workflows/workflow-types"
 
-const MULTI_CHIP_HINTS = new Set([
-  "check-list",
-  "checklist",
+const MULTI_CHIP_KINDS = new Set<UiHintKind>([
   "multi-text",
-  "multitext",
   "outcome-picker",
+  "dynamic-outcomes",
+  "http-status-codes",
 ])
 
-const TEXTAREA_HINTS = new Set([
-  "multiline",
-  "code-editor",
-  "json-editor",
-  "dictionary",
-])
-
-const SELECT_HINTS = new Set(["dropdown", "radiolist"])
-const NUMERIC_TYPE_RE = /^(Int16|Int32|Int64|Double|Single|Decimal|Number)$/i
-
-function BooleanInputControl({
-  value,
-  disabled,
-  onChange,
-}: {
-  value: unknown
-  disabled?: boolean
-  onChange: (nextValue: boolean) => void
+function BooleanInputControl({ value, disabled, onChange }: {
+  value: unknown; disabled?: boolean; onChange: (nextValue: boolean) => void
 }) {
   const checked = value === true || value === "true" || value === "True"
   return (
@@ -44,164 +42,208 @@ function BooleanInputControl({
       <span className="text-xs text-muted-foreground">
         {checked ? "Enabled (true)" : "Disabled (false)"}
       </span>
-      <Switch
-        checked={checked}
-        disabled={disabled}
-        onCheckedChange={(next) => onChange(Boolean(next))}
-      />
+      <Switch checked={checked} disabled={disabled} onCheckedChange={(n) => onChange(Boolean(n))} />
     </div>
   )
 }
 
-function DropdownSelectControl({
-  value,
-  options,
-  disabled,
-  onChange,
-}: {
-  value: unknown
-  options: SelectOptionItem[]
-  disabled?: boolean
-  onChange: (nextValue: string) => void
+function DropdownSelectControl({ value, options, placeholder, disabled, onChange }: {
+  value: unknown; options: SelectOptionItem[]; placeholder?: string; disabled?: boolean; onChange: (next: string) => void
 }) {
-  const selected = typeof value === "string" && value ? value : null
+  const selected = normalizeDropdownValue(value, options)
+  const hasCurrent = selected !== null && options.some((opt) => opt.value === selected)
+  const displayOptions =
+    selected !== null && !hasCurrent
+      ? [{ label: selected, value: selected }, ...options]
+      : options
+  const selectedLabel = resolveOptionLabel(selected, displayOptions)
+
   return (
-    <Select
-      value={selected}
-      disabled={disabled}
-      onValueChange={(next) => onChange(next ?? "")}
-    >
+    <Select value={selected} disabled={disabled} onValueChange={(next) => onChange(next ?? "")}>
       <SelectTrigger className="w-full text-xs">
-        <SelectValue placeholder="Select option..." />
+        <SelectValue placeholder={placeholder ?? "Select option..."}>{selectedLabel}</SelectValue>
       </SelectTrigger>
       <SelectContent>
-        {options.map((opt) => (
-          <SelectItem key={opt.value} value={opt.value}>
-            {opt.label}
-          </SelectItem>
-        ))}
+        {displayOptions.length === 0 ? (
+          <div className="px-2 py-1.5 text-xs text-muted-foreground">No options available</div>
+        ) : (
+          displayOptions.map((opt) => (
+            <SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>
+          ))
+        )}
       </SelectContent>
     </Select>
   )
 }
 
-function TextareaInputControl({
-  hint,
-  value,
-  disabled,
-  onChange,
-}: {
-  hint: string
-  value: unknown
-  disabled?: boolean
-  onChange: (nextValue: string) => void
-}) {
-  const str =
-    typeof value === "object" && value !== null
-      ? JSON.stringify(value, null, 2)
-      : String(value ?? "")
-  const isPlain = hint === "multiline"
+function OptionsLoadingState() {
   return (
-    <Textarea
-      rows={isPlain ? 3 : 4}
-      value={str}
-      disabled={disabled}
-      onChange={(e) => onChange(e.target.value)}
-      className={isPlain ? "text-xs" : "font-mono text-xs"}
-    />
+    <div className="flex h-8 items-center gap-1.5 rounded-lg border bg-muted/20 px-2.5 text-xs text-muted-foreground">
+      <Loader2Icon className="size-3.5 animate-spin" />
+      <span>Loading options...</span>
+    </div>
   )
 }
 
-function ScalarTextControl({
-  typeName,
-  value,
-  disabled,
-  onChange,
-}: {
-  typeName: string
-  value: unknown
-  disabled?: boolean
-  onChange: (nextValue: unknown) => void
+function ColorPickerControl({ value, disabled, onChange }: {
+  value: unknown; disabled?: boolean; onChange: (next: string) => void
 }) {
-  const isNumeric = NUMERIC_TYPE_RE.test(typeName)
+  const textVal = value === null || value === undefined ? "" : String(value)
+  const swatch = /^#[0-9a-f]{6}$/i.test(textVal) ? textVal : "#3b82f6"
+  return (
+    <div className="flex items-center gap-1.5">
+      <input
+        type="color"
+        value={swatch}
+        disabled={disabled}
+        onChange={(e) => onChange(e.target.value)}
+        className="h-8 w-10 shrink-0 cursor-pointer rounded border bg-card p-0.5 disabled:opacity-50"
+      />
+      <Input type="text" value={textVal} disabled={disabled} placeholder="#3b82f6" onChange={(e) => onChange(e.target.value)} className="h-8 flex-1 font-mono text-xs" />
+    </div>
+  )
+}
+
+function NumberScalarControl({ value, meta, disabled, onChange }: {
+  value: unknown; meta?: UiSpecMeta; disabled?: boolean; onChange: (next: unknown) => void
+}) {
   const textVal = value === null || value === undefined ? "" : String(value)
   return (
     <Input
-      type={isNumeric ? "number" : "text"}
+      type="number"
+      min={meta?.min}
+      max={meta?.max}
+      step={meta?.step}
       value={textVal}
+      placeholder={meta?.placeholder}
       disabled={disabled}
-      onChange={(e) => {
-        const raw = e.target.value
-        onChange(isNumeric && raw !== "" ? Number(raw) : raw)
-      }}
+      onChange={(e) => onChange(e.target.value !== "" ? Number(e.target.value) : e.target.value)}
       className="h-8 text-xs"
     />
   )
 }
 
+const TEXT_INPUT_TYPES: Partial<Record<UiHintKind, string>> = {
+  "date-picker": "date",
+  "datetime-picker": "datetime-local",
+}
+
+const MONO_PLACEHOLDERS: Partial<Record<UiHintKind, string>> = {
+  timespan: "00:00:05",
+  "cron-expression": "0 */5 * * *",
+}
+
+function ScalarTextOrNumberControl({ kind, value, meta, disabled, onChange }: {
+  kind: UiHintKind; value: unknown; meta?: UiSpecMeta; disabled?: boolean; onChange: (next: unknown) => void
+}) {
+  if (kind === "number") {
+    return <NumberScalarControl value={value} meta={meta} disabled={disabled} onChange={onChange} />
+  }
+  const isDateKind = kind === "date-picker" || kind === "datetime-picker"
+  const rawText = value === null || value === undefined ? "" : String(value)
+  const textVal = isDateKind ? normalizeDateInputValue(value, kind) : rawText
+  const fallbackPlaceholder = MONO_PLACEHOLDERS[kind]
+  return (
+    <Input
+      type={TEXT_INPUT_TYPES[kind] ?? "text"}
+      value={textVal}
+      placeholder={meta?.placeholder ?? fallbackPlaceholder}
+      disabled={disabled}
+      onChange={(e) => onChange(e.target.value)}
+      className={fallbackPlaceholder ? "h-8 font-mono text-xs" : "h-8 text-xs"}
+    />
+  )
+}
+
 export interface StudioLiteralInputControlProps {
-  uiHint: string
-  typeName: string
+  uiHintKind: UiHintKind
+  label?: string
   value: unknown
   options: SelectOptionItem[]
+  isLoadingOptions?: boolean
+  meta?: UiSpecMeta
   disabled?: boolean
   onChange: (nextValue: unknown) => void
 }
 
-export function StudioLiteralInputControl({
-  uiHint,
-  typeName,
-  value,
-  options,
-  disabled,
-  onChange,
-}: StudioLiteralInputControlProps) {
-  const hint = uiHint.toLowerCase()
-  if (hint === "checkbox" || typeName === "Boolean") {
-    return (
-      <BooleanInputControl
-        value={value}
-        disabled={disabled}
-        onChange={onChange}
-      />
-    )
+function renderCheckListControl(props: StudioLiteralInputControlProps) {
+  const { value, options, disabled, onChange } = props
+  if (options.length > 0) {
+    return <CheckListInputControl value={value} options={options} disabled={disabled} onChange={onChange} />
   }
-  if (SELECT_HINTS.has(hint) && options.length > 0) {
+  return <StudioMultiChipControl value={value} options={options} disabled={disabled} onChange={onChange} />
+}
+
+function renderOptionControl(props: StudioLiteralInputControlProps) {
+  const { uiHintKind, value, options, meta, disabled, onChange } = props
+  if (uiHintKind === "drop-down") {
     return (
       <DropdownSelectControl
         value={value}
         options={options}
+        placeholder={meta?.placeholder}
         disabled={disabled}
         onChange={onChange}
       />
     )
   }
-  if (MULTI_CHIP_HINTS.has(hint)) {
-    return (
-      <StudioMultiChipControl
-        value={value}
-        options={options}
-        disabled={disabled}
-        onChange={onChange}
-      />
-    )
+  if (uiHintKind === "radio-list" && options.length > 0) {
+    return <RadioListInputControl value={value} options={options} disabled={disabled} onChange={onChange} />
   }
-  if (TEXTAREA_HINTS.has(hint)) {
-    return (
-      <TextareaInputControl
-        hint={hint}
-        value={value}
-        disabled={disabled}
-        onChange={onChange}
-      />
-    )
+  if (uiHintKind === "check-list") return renderCheckListControl(props)
+  if (MULTI_CHIP_KINDS.has(uiHintKind)) {
+    return <StudioMultiChipControl value={value} options={options} disabled={disabled} onChange={onChange} />
+  }
+  return null
+}
+
+type ControlRenderer = (props: StudioLiteralInputControlProps) => React.ReactNode
+
+const STRUCTURED_RENDERERS: Partial<Record<UiHintKind, ControlRenderer>> = {
+  "code-editor": ({ label, value, meta, disabled, onChange }) => (
+    <CodeInputControl value={value} label={label} language={meta?.codeLanguage || "javascript"} disabled={disabled} onChange={onChange} />
+  ),
+  "json-editor": ({ label, value, disabled, onChange }) => (
+    <CodeInputControl value={value} label={label} language="json" disabled={disabled} onChange={onChange} />
+  ),
+  dictionary: ({ value, disabled, onChange }) => (
+    <DictionaryInputControl value={value} disabled={disabled} onChange={onChange} />
+  ),
+  "multi-line": ({ value, meta, disabled, onChange }) => (
+    <Textarea
+      rows={meta?.rows ?? 3}
+      value={String(value ?? "")}
+      placeholder={meta?.placeholder}
+      disabled={disabled}
+      onChange={(e) => onChange(e.target.value)}
+      className="text-xs"
+    />
+  ),
+  "color-picker": ({ value, disabled, onChange }) => (
+    <ColorPickerControl value={value} disabled={disabled} onChange={onChange} />
+  ),
+}
+
+function renderStructuredControl(props: StudioLiteralInputControlProps) {
+  const renderer = STRUCTURED_RENDERERS[props.uiHintKind]
+  return renderer ? renderer(props) : null
+}
+
+export function StudioLiteralInputControl(props: StudioLiteralInputControlProps) {
+  const { uiHintKind, value, options, isLoadingOptions, meta, disabled, onChange } = props
+  if (uiHintKind === "checkbox") {
+    return <BooleanInputControl value={value} disabled={disabled} onChange={onChange} />
+  }
+  if (uiHintKind === "password") {
+    return <PasswordInputControl value={value} placeholder={meta?.placeholder} disabled={disabled} onChange={onChange} />
+  }
+  if (isLoadingOptions && options.length === 0) {
+    return <OptionsLoadingState />
   }
   return (
-    <ScalarTextControl
-      typeName={typeName}
-      value={value}
-      disabled={disabled}
-      onChange={onChange}
-    />
+    renderOptionControl(props) ??
+    renderStructuredControl(props) ?? (
+      <ScalarTextOrNumberControl kind={uiHintKind} value={value} meta={meta} disabled={disabled} onChange={onChange} />
+    )
   )
 }

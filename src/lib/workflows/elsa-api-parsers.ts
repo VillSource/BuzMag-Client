@@ -4,6 +4,10 @@ import type { InputDescriptor } from "@/api/generated/types/InputDescriptor"
 import type { LinkedWorkflowDefinitionModel } from "@/api/generated/types/LinkedWorkflowDefinitionModel"
 import type { LinkedWorkflowDefinitionSummary } from "@/api/generated/types/LinkedWorkflowDefinitionSummary"
 import { mergeSyntheticContainerDescriptors } from "@/lib/workflows/elsa-sequence-helpers"
+import {
+  extractStaticUiOptionsFromDescriptor,
+  parsePropertyOptionsFromResponse,
+} from "@/lib/workflows/elsa-options-parser"
 import type {
   PagedWorkflowDefinitions,
   SelectOptionItem,
@@ -121,50 +125,14 @@ function firstStringProp(
   return ""
 }
 
-function parseSingleOptionItem(item: unknown): SelectOptionItem | null {
-  if (typeof item === "string" || typeof item === "number") {
-    return { label: String(item), value: String(item) }
-  }
-  if (!isRecord(item)) {
-    return null
-  }
-  const value = firstStringProp(item, ["value", "id", "name"])
-  if (!value) {
-    return null
-  }
-  const label =
-    firstStringProp(item, ["text", "label", "displayName"]) || value
-  return { label, value }
-}
-
 export function parsePropertyOptions(raw: unknown): SelectOptionItem[] {
-  const source = extractItemsArray<unknown>(raw)
-  return source.flatMap((item) => {
-    const parsed = parseSingleOptionItem(item)
-    return parsed ? [parsed] : []
-  })
+  return parsePropertyOptionsFromResponse(raw, extractItemsArray<unknown>(raw))
 }
 
 export function extractStaticUiOptions(
   descriptor: InputDescriptor
 ): SelectOptionItem[] {
-  const specs = descriptor.uiSpecifications
-  if (!isRecord(specs)) {
-    return []
-  }
-  const props = isRecord(specs.props) ? specs.props : specs
-  const rawOptions =
-    props.options ?? props.items ?? specs.dropdownProperties ?? specs.options
-  const items = isRecord(rawOptions)
-    ? (rawOptions.staticItems ?? rawOptions.items)
-    : rawOptions
-  if (!Array.isArray(items)) {
-    return []
-  }
-  return items.flatMap((entry) => {
-    const parsed = parseSingleOptionItem(entry)
-    return parsed ? [parsed] : []
-  })
+  return extractStaticUiOptionsFromDescriptor(descriptor)
 }
 
 export function parsePagedDefinitions(raw: unknown): PagedWorkflowDefinitions {

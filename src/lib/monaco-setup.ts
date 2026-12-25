@@ -7,11 +7,13 @@ import "monaco-editor/editor/contrib/parameterHints/browser/parameterHints"
 import "monaco-editor/editor/contrib/snippet/browser/snippetController2"
 import "monaco-editor/editor/contrib/suggest/browser/suggestController"
 import "monaco-editor/languages/definitions/javascript/register"
+import "monaco-editor/languages/features/json/register"
 import {
   javascriptDefaults,
   ScriptTarget,
 } from "monaco-editor/languages/features/typescript/register"
 import EditorWorker from "monaco-editor/editor/editor.worker?worker"
+import JsonWorker from "monaco-editor/languages/features/json/json.worker?worker"
 import TsWorker from "monaco-editor/languages/features/typescript/ts.worker?worker"
 
 export interface MonacoExtraLib {
@@ -79,6 +81,9 @@ export function ensureMonacoSetup() {
   const g = globalThis as MonacoEnvGlobal
   g.MonacoEnvironment = {
     getWorker(_moduleId: string, label: string) {
+      if (label === "json") {
+        return new JsonWorker()
+      }
       if (label === "typescript" || label === "javascript") {
         return new TsWorker()
       }
