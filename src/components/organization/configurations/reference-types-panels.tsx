@@ -172,7 +172,7 @@ export function DocumentTypesPanel() {
     () =>
       Array.from(
         new Set(allQuery.items.map((item) => item.moduleName))
-      ).toSorted(),
+      ).toSorted((a, b) => a.localeCompare(b)),
     [allQuery.items]
   )
 

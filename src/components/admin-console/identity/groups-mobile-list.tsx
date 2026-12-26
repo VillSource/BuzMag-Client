@@ -108,10 +108,13 @@ export function GroupsMobileList({
         {groups.map((group) => (
           <div
             key={group.id}
-            onClick={() => onSelectGroup(group)}
-            className="flex cursor-pointer items-center justify-between gap-3 px-4 py-3 active:bg-muted/50"
+            className="flex items-center justify-between gap-3 px-4 py-3 active:bg-muted/50"
           >
-            <div className="flex min-w-0 flex-col gap-0.5">
+            <button
+              type="button"
+              onClick={() => onSelectGroup(group)}
+              className="flex min-w-0 flex-1 cursor-pointer flex-col gap-0.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
               <div className="flex items-center gap-1.5">
                 <span className="truncate text-sm font-medium">{group.name}</span>
                 {group.isDefault && <Badge variant="secondary">Default</Badge>}
@@ -119,7 +122,7 @@ export function GroupsMobileList({
               <span className="truncate text-xs text-muted-foreground">
                 {group.description || `${group.memberCount} members`}
               </span>
-            </div>
+            </button>
             <div className="flex shrink-0 items-center gap-1.5">
               <Badge variant="outline" className="tabular-nums">
                 {group.memberCount}

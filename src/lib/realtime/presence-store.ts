@@ -109,7 +109,10 @@ export function usePresenceSnapshot(
   userIds: readonly string[]
 ): Record<string, boolean> {
   const uniqueIds = React.useMemo(
-    () => [...new Set(userIds.filter(Boolean))].toSorted(),
+    () =>
+      [...new Set(userIds.filter(Boolean))].toSorted((a, b) =>
+        a.localeCompare(b)
+      ),
     [userIds]
   )
 

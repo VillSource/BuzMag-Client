@@ -25,10 +25,13 @@ export function DefinitionsMobileList({
         return (
           <div
             key={item.id ?? defId}
-            onClick={() => onPreviewRow(item)}
-            className="flex cursor-pointer flex-col gap-2.5 rounded-2xl border bg-card p-3.5 shadow-2xs transition-colors active:bg-accent/40"
+            className="flex flex-col gap-2.5 rounded-2xl border bg-card p-3.5 shadow-2xs transition-colors active:bg-accent/40"
           >
-            <div className="flex items-start justify-between gap-2">
+            <button
+              type="button"
+              onClick={() => onPreviewRow(item)}
+              className="flex w-full cursor-pointer items-start justify-between gap-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
               <div className="min-w-0 flex-1">
                 <div className="truncate text-sm font-semibold">
                   {item.name || "Untitled Workflow"}
@@ -43,7 +46,7 @@ export function DefinitionsMobileList({
                   isReadonly={item.isReadonly}
                 />
               </div>
-            </div>
+            </button>
 
             <div className="flex items-center justify-between gap-2 border-t pt-2.5">
               <div className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground">
@@ -55,10 +58,7 @@ export function DefinitionsMobileList({
                 </span>
               </div>
 
-              <div
-                className="flex shrink-0 items-center gap-1.5"
-                onClick={(e) => e.stopPropagation()}
-              >
+              <div className="flex shrink-0 items-center gap-1.5">
                 <Button
                   type="button"
                   variant="ghost"

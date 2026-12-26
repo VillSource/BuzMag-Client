@@ -124,6 +124,6 @@ export function buildWorkflowExecutionSummary(
     currentNodeId: resolveCurrentNodeId(waitingNode, runningNode, lastVisited),
     faultedNodeId: faultedNode?.id ?? null,
     waitingActions: waitingNode?.data.inspectMeta?.waitingActions ?? [],
-    journeySteps: visitedNodes.map(toJourneyStep),
+    journeySteps: visitedNodes.map((node, index) => toJourneyStep(node, index)),
   }
 }

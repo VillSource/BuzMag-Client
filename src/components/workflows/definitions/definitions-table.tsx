@@ -63,10 +63,7 @@ function DefinitionRowActions({
   onDelete: (item: LinkedWorkflowDefinitionSummary) => void
 }) {
   return (
-    <div
-      className="flex items-center justify-end gap-1"
-      onClick={(e) => e.stopPropagation()}
-    >
+    <div className="flex items-center justify-end gap-1">
       <Button
         type="button"
         variant="outline"
@@ -130,6 +127,13 @@ function DefinitionRowActions({
   )
 }
 
+function isInteractiveRowTarget(target: EventTarget | null): boolean {
+  return (
+    target instanceof HTMLElement &&
+    Boolean(target.closest('button, [role="menuitem"], [data-slot="checkbox"], input, label'))
+  )
+}
+
 export function DefinitionsTable({
   items,
   selectedIds,
@@ -176,7 +180,9 @@ export function DefinitionsTable({
             <TableRow
               key={item.id ?? defId}
               className="cursor-pointer"
-              onClick={() => onPreviewRow(item)}
+              onClick={(e) => {
+                if (!isInteractiveRowTarget(e.target)) onPreviewRow(item)
+              }}
             >
               <TableCell onClick={(e) => e.stopPropagation()}>
                 <Checkbox

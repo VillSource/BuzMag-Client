@@ -45,7 +45,9 @@ function matchesFilter(desc: ActivityDescriptor, query: string, kindFilter: Kind
 function AddStateToolboxCard({ readOnly, onAddState }: { readOnly?: boolean; onAddState?: () => void }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <div
+      <button
+        type="button"
+        disabled={readOnly}
         draggable={!readOnly}
         onDragStart={(event) => {
           event.dataTransfer.setData(ELSA_STATE_DRAG_MIME, "Elsa.State")
@@ -53,7 +55,7 @@ function AddStateToolboxCard({ readOnly, onAddState }: { readOnly?: boolean; onA
         }}
         onClick={() => !readOnly && onAddState?.()}
         className={cn(
-          "flex cursor-pointer items-center gap-2.5 rounded-xl border border-primary/40 bg-primary/5 p-2.5 text-left transition-all hover:border-primary hover:bg-primary/10",
+          "flex w-full cursor-pointer items-center gap-2.5 rounded-xl border border-primary/40 bg-primary/5 p-2.5 text-left transition-all hover:border-primary hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
           readOnly && "pointer-events-none opacity-60"
         )}
       >
@@ -65,7 +67,7 @@ function AddStateToolboxCard({ readOnly, onAddState }: { readOnly?: boolean; onA
           <p className="truncate text-[10px] text-muted-foreground">Drag or click to add a state</p>
         </div>
         <PlusIcon className="size-4 shrink-0 text-primary" />
-      </div>
+      </button>
       <p className="px-1 text-[10px] leading-snug text-muted-foreground">
         Select a state or transition to assign Entry, Exit, WHEN trigger, or THEN action slots.
       </p>
@@ -114,7 +116,9 @@ function ToolboxActivityCard({
   const interactive = !readOnly && !isStateMachine
 
   return (
-    <div
+    <button
+      type="button"
+      disabled={!interactive}
       draggable={interactive}
       onDragStart={(e) => {
         if (!descriptor.typeName || !interactive) return
@@ -123,7 +127,7 @@ function ToolboxActivityCard({
       }}
       onClick={() => interactive && onAddActivity(descriptor)}
       className={cn(
-        "group flex items-start gap-2 rounded-xl border bg-card p-2.5 text-left transition-all",
+        "group flex w-full items-start gap-2 rounded-xl border bg-card p-2.5 text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
         interactive ? "cursor-pointer hover:border-primary/40 hover:shadow-xs" : "opacity-75",
         readOnly && "pointer-events-none opacity-60"
       )}
@@ -131,7 +135,7 @@ function ToolboxActivityCard({
       {!isStateMachine && <GripVerticalIcon className="mt-0.5 hidden size-3.5 shrink-0 text-muted-foreground/50 md:block" />}
       <ToolboxCardMeta descriptor={descriptor} title={title} visual={visual} />
       {!isStateMachine && <PlusIcon className="mt-0.5 size-3.5 shrink-0 text-muted-foreground opacity-70 group-hover:text-primary group-hover:opacity-100" />}
-    </div>
+    </button>
   )
 }
 

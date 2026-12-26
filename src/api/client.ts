@@ -7,9 +7,17 @@ import { getAccessToken, oidcConfig } from "@/lib/auth"
 
 export * from "@/api/generated/.kubb/client"
 
-export const API_BASE_URL = (
+export function stripTrailingSlashes(value: string): string {
+  let end = value.length
+  while (end > 0 && value[end - 1] === "/") {
+    end -= 1
+  }
+  return value.slice(0, end)
+}
+
+export const API_BASE_URL = stripTrailingSlashes(
   import.meta.env.VITE_API_BASE_URL || oidcConfig.authority
-).replace(/\/+$/, "")
+)
 
 async function resolveBearerToken(): Promise<string | undefined> {
   const token = await getAccessToken()

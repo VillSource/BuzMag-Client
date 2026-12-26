@@ -109,6 +109,17 @@ export function createRootContainerByKind(
   }
 }
 
+const DEFAULT_CLONE_OFFSET = { x: 40, y: 40 }
+const DEFAULT_STATE_POSITION = { x: 160, y: 140 }
+
+export function stripTrailingDigits(value: string): string {
+  let end = value.length
+  while (end > 0 && value[end - 1] >= "0" && value[end - 1] <= "9") {
+    end -= 1
+  }
+  return value.slice(0, end)
+}
+
 export function makeUniqueId(base: string, existingIds: Set<string>): string {
   const clean = base.replace(/[^a-zA-Z0-9_]/g, "") || "Item"
   let index = 1
@@ -119,10 +130,11 @@ export function makeUniqueId(base: string, existingIds: Set<string>): string {
 export function cloneActivityJson(
   source: ElsaActivityJson,
   existingIds: Set<string>,
-  offset = { x: 40, y: 40 }
+  offset = DEFAULT_CLONE_OFFSET
 ): ElsaActivityJson {
   const clone = structuredClone(source)
-  const base = source.id.replace(/\d+$/, "") || source.type.split(".").pop() || "Step"
+  const base =
+    stripTrailingDigits(source.id) || source.type.split(".").pop() || "Step"
   clone.id = makeUniqueId(base, existingIds)
   delete clone.nodeId
   if (clone.name) clone.name = `${clone.name} (Copy)`
@@ -166,7 +178,7 @@ export function moveArrayItem<T>(items: T[], index: number, direction: "up" | "d
 
 export function createStateJson(
   existingNames: Set<string>,
-  position = { x: 160, y: 140 }
+  position = DEFAULT_STATE_POSITION
 ): ElsaStateMachineStateJson {
   return {
     name: makeUniqueId("State", existingNames),
@@ -207,7 +219,7 @@ export function ensureUniqueActivityTreeIds(
   const clone = structuredClone(activity)
   const rawId = typeof clone.id === "string" && clone.id.trim() ? clone.id.trim() : ""
   if (!rawId || usedIds.has(rawId)) {
-    const base = (rawId || clone.type.split(".").pop() || "Act").replace(/\d+$/, "")
+    const base = stripTrailingDigits(rawId || clone.type.split(".").pop() || "Act")
     clone.id = makeUniqueId(base, usedIds)
   }
   usedIds.add(clone.id)

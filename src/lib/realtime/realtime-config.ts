@@ -4,7 +4,7 @@ import {
   type IRetryPolicy,
   LogLevel,
 } from "@microsoft/signalr"
-import { API_BASE_URL } from "@/api/client"
+import { API_BASE_URL, stripTrailingSlashes } from "@/api/client"
 
 export const DEFAULT_REALTIME_HUB_PATH = "/api/v1/realtime/hub"
 
@@ -19,7 +19,7 @@ export function resolveRealtimeHubUrl(
   if (/^https?:\/\//i.test(hubPath)) {
     return hubPath
   }
-  const normalizedBase = baseUrl.replace(/\/+$/, "")
+  const normalizedBase = stripTrailingSlashes(baseUrl)
   const normalizedPath = hubPath.startsWith("/") ? hubPath : `/${hubPath}`
   return `${normalizedBase}${normalizedPath}`
 }

@@ -162,26 +162,24 @@ export function RolesTable({
   onRequestDelete,
 }: RolesTableProps) {
   const isMobile = useIsMobile()
-  const [mobileMenuRole, setMobileMenuRole] = React.useState<IdentityRole | null>(
-    null
-  )
+  const [mobileMenuRole, setMobileMenuRole] = React.useState<IdentityRole | null>(null)
 
   if (isMobile) {
     return (
       <>
         <div className="flex flex-col divide-y">
           {roles.map((role) => (
-            <div
-              key={role.id}
-              onClick={() => onManagePermissions(role)}
-              className="flex cursor-pointer items-center justify-between gap-3 px-4 py-3 active:bg-muted/50"
-            >
-              <div className="flex min-w-0 flex-col gap-0.5">
+            <div key={role.id} className="flex items-center justify-between gap-3 px-4 py-3 active:bg-muted/50">
+              <button
+                type="button"
+                onClick={() => onManagePermissions(role)}
+                className="flex min-w-0 flex-1 cursor-pointer flex-col gap-0.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
                 <span className="truncate text-sm font-medium">{role.name}</span>
                 <span className="truncate text-xs text-muted-foreground">
                   {role.description || "No description"}
                 </span>
-              </div>
+              </button>
               <div className="flex shrink-0 items-center gap-1.5">
                 <Badge variant="secondary" className="tabular-nums">
                   {role.permissions.length}

@@ -2,7 +2,7 @@ import * as React from "react"
 import type { ActivityDescriptor } from "@/api/generated/types/ActivityDescriptor"
 import type { useWorkflowStudioHistory } from "@/hooks/use-workflow-studio-history"
 import { orientNode } from "@/lib/workflows/elsa-elk-layout"
-import { createStateJson, makeUniqueId } from "@/lib/workflows/elsa-multi-kind"
+import { createStateJson, makeUniqueId, stripTrailingDigits } from "@/lib/workflows/elsa-multi-kind"
 import { resolveCategoryVisual } from "@/lib/workflows/elsa-port-resolver"
 import type {
   ElsaActivityJson,
@@ -162,7 +162,7 @@ export function useStateNodeCrud(p: StateMachineActionsParams) {
       if (!target) return
       p.history.recordSnapshot({ nodes: p.nodes, edges: p.edges })
       const nextName = makeUniqueId(
-        stateId.replace(/\d+$/, "") || "State",
+        stripTrailingDigits(stateId) || "State",
         new Set(p.nodes.map((n) => n.id))
       )
       const cloned = buildStateNode({

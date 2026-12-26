@@ -90,7 +90,7 @@ export function formatLeaveUnits(
   if (Number.isFinite(num)) {
     formatted = Number.isInteger(num)
       ? String(num)
-      : num.toFixed(2).replace(/\.?0+$/, "")
+      : String(Number(num.toFixed(2)))
   }
   if (!unitType) {
     return formatted

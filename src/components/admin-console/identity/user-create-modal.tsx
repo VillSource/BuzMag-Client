@@ -27,25 +27,19 @@ const EMPTY_FORM: UserCreateFormState = {
   confirmPassword: "",
 }
 
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+function isValidEmail(value: string): boolean {
+  const at = value.indexOf("@")
+  if (!value || /\s/.test(value) || at <= 0 || at !== value.lastIndexOf("@")) return false
+  const dot = value.indexOf(".", at + 2)
+  return dot > at + 1 && dot < value.length - 1
+}
 
 function validateUserForm(form: UserCreateFormState): string | null {
-  if (!form.firstName.trim() || !form.lastName.trim()) {
-    return "First name and last name are required."
-  }
-  if (!form.userName.trim()) {
-    return "Username is required."
-  }
-  if (!EMAIL_PATTERN.test(form.email.trim())) {
-    return "Enter a valid email address."
-  }
-  if (form.password.length < 6) {
-    return "Password must be at least 6 characters."
-  }
-  if (form.password !== form.confirmPassword) {
-    return "Passwords do not match."
-  }
-  return null
+  if (!form.firstName.trim() || !form.lastName.trim()) return "First name and last name are required."
+  if (!form.userName.trim()) return "Username is required."
+  if (!isValidEmail(form.email.trim())) return "Enter a valid email address."
+  if (form.password.length < 6) return "Password must be at least 6 characters."
+  return form.password === form.confirmPassword ? null : "Passwords do not match."
 }
 
 function UserPasswordFields({

@@ -43,10 +43,13 @@ export function InstancesMobileList({
         return (
           <div
             key={id}
-            onClick={() => onPreviewRow(item)}
-            className="flex cursor-pointer flex-col gap-2.5 rounded-2xl border bg-card p-3.5 shadow-2xs active:bg-accent/40"
+            className="flex flex-col gap-2.5 rounded-2xl border bg-card p-3.5 shadow-2xs active:bg-accent/40"
           >
-            <div className="flex items-start justify-between gap-2">
+            <button
+              type="button"
+              onClick={() => onPreviewRow(item)}
+              className="flex w-full cursor-pointer items-start justify-between gap-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
               <div className="min-w-0 flex-1">
                 <div className="truncate text-sm font-semibold">{defTitle}</div>
                 <p className="mt-0.5 truncate font-mono text-[11px] text-muted-foreground">
@@ -59,7 +62,7 @@ export function InstancesMobileList({
                   subStatus={item.subStatus}
                 />
               </div>
-            </div>
+            </button>
 
             <div className="flex items-center justify-between gap-2 border-t pt-2.5">
               <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">

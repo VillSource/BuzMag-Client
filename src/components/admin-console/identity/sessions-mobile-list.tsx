@@ -140,10 +140,13 @@ export function SessionsMobileList({
         {sessions.map((session) => (
           <div
             key={session.id}
-            onClick={() => onSelectSession(session)}
-            className="flex min-h-16 cursor-pointer items-center justify-between gap-2.5 px-3.5 py-2.5 active:bg-muted/50"
+            className="flex min-h-16 items-center justify-between gap-2.5 px-3.5 py-2.5 active:bg-muted/50"
           >
-            <div className="flex min-w-0 items-center gap-3">
+            <button
+              type="button"
+              onClick={() => onSelectSession(session)}
+              className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
               <div className="flex size-8 shrink-0 items-center justify-center rounded-full border bg-muted/50">
                 <SessionDeviceIcon deviceType={session.deviceType} />
               </div>
@@ -165,7 +168,7 @@ export function SessionsMobileList({
                   {formatSessionRelativeTime(session.lastActivityAt)}
                 </span>
               </div>
-            </div>
+            </button>
             <div className="flex shrink-0 items-center gap-1">
               <Badge variant={session.isActive ? "default" : "secondary"}>
                 {session.isActive ? "Active" : "Ended"}
