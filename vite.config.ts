@@ -2,7 +2,7 @@ import path from "node:path"
 import tailwindcss from "@tailwindcss/vite"
 import { tanstackRouter } from "@tanstack/router-plugin/vite"
 import react from "@vitejs/plugin-react"
-import { defineConfig } from "vite"
+import { defineConfig } from "vitest/config"
 
 // https://vite.dev/config/
 export default defineConfig({
@@ -19,5 +19,36 @@ export default defineConfig({
   server: {
     port: 3000,
     strictPort: true,
+  },
+  test: {
+    include: ["tests/**/*.test.{ts,tsx}"],
+    reporters: [
+      "default",
+      [
+        path.resolve(import.meta.dirname, "./scripts/vitest-sonar-reporter.mjs"),
+        { outputFile: "coverage/sonar-test-report.xml" },
+      ],
+    ],
+    coverage: {
+      provider: "v8",
+      reporter: ["text-summary", "lcov"],
+      reportsDirectory: "coverage",
+      include: ["src/**/*.{ts,tsx}"],
+      exclude: [
+        "dist/**",
+        ".vite/**",
+        ".tanstack/**",
+        "**/routeTree.gen.ts",
+        "**/*.gen.ts",
+        "**/*.gen.tsx",
+        "**/*.generated.ts",
+        "**/*.generated.tsx",
+        "src/**/*.d.ts",
+        "src/gen/**",
+        "src/api/generated/**",
+        "src/components/ui/**",
+        "src/hooks/use-mobile.ts",
+      ],
+    },
   },
 })
