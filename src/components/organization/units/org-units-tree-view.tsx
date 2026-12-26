@@ -91,9 +91,11 @@ function buildTreeNodeActions(
 }
 
 function TreeNodeLabel({ node }: { node: OrganizationTreeNodeResponse }) {
-  const managerText = node.managerTitle
-    ? `Manager: ${node.managerTitle}${node.managerCode ? ` (${node.managerCode})` : ""}`
-    : null
+  let managerText: string | null = null
+  if (node.managerTitle) {
+    const codeSuffix = node.managerCode ? ` (${node.managerCode})` : ""
+    managerText = `Manager: ${node.managerTitle}${codeSuffix}`
+  }
 
   return (
     <div className="flex min-w-0 flex-1 flex-col gap-0.5">
@@ -137,15 +139,6 @@ function TreeNodeRow({
   return (
     <div className="flex flex-col">
       <div
-        role="button"
-        tabIndex={0}
-        onClick={() => props.onInspect(node.refId)}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" || e.key === " ") {
-            e.preventDefault()
-            props.onInspect(node.refId)
-          }
-        }}
         style={{ paddingLeft: `${Math.min(level, 6) * 20 + 12}px` }}
         className="flex items-center justify-between gap-2 border-b py-2.5 pr-3 transition-colors hover:bg-muted/40 md:pr-6"
       >
@@ -166,7 +159,13 @@ function TreeNodeRow({
           ) : (
             <span className="inline-block w-6 shrink-0" />
           )}
-          <TreeNodeLabel node={node} />
+          <button
+            type="button"
+            onClick={() => props.onInspect(node.refId)}
+            className="flex min-w-0 flex-1 text-left"
+          >
+            <TreeNodeLabel node={node} />
+          </button>
         </div>
 
         <div className="flex shrink-0 items-center gap-1">

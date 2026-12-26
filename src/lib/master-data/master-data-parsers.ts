@@ -139,5 +139,6 @@ export function formatSeedSummary(result: SeedMasterDataResultDto): string {
   if (added.length === 0) {
     return "All default master data is already up to date."
   }
-  return `Added ${added.map(([label, count]) => `${count} ${label}`).join(", ")}.`
+  const summary = added.map(([label, count]) => `${count} ${label}`).join(", ")
+  return `Added ${summary}.`
 }

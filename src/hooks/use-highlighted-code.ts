@@ -33,7 +33,9 @@ export function useHighlightedCode(value: string, language: string) {
     highlighter: typeof highlighter
     text: string
     lines: React.ReactNode[]
-    state?: Parameters<NonNullable<typeof highlighter>["highlight"]>[1]
+    state?: NonNullable<
+      Parameters<NonNullable<typeof highlighter>["highlight"]>[1]
+    >
   }>({ highlighter: null, text: "", lines: [] })
 
   let next = done

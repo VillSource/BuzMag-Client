@@ -100,18 +100,13 @@ function OrgUnitsMobileList(props: OrgUnitsTableProps) {
       {props.units.map((unit) => (
         <div
           key={unit.refId}
-          role="button"
-          tabIndex={0}
-          onClick={() => props.onInspect(unit.refId)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === " ") {
-              e.preventDefault()
-              props.onInspect(unit.refId)
-            }
-          }}
           className="flex items-start justify-between gap-3 px-3.5 py-3"
         >
-          <div className="flex min-w-0 flex-1 flex-col gap-1">
+          <button
+            type="button"
+            onClick={() => props.onInspect(unit.refId)}
+            className="flex min-w-0 flex-1 flex-col gap-1 text-left"
+          >
             <div className="flex flex-wrap items-center gap-1.5">
               <Badge variant="outline" className="font-mono text-[11px]">
                 {unit.code}
@@ -130,7 +125,7 @@ function OrgUnitsMobileList(props: OrgUnitsTableProps) {
                 ? `Manager: ${unit.managerTitle}`
                 : "Vacant manager"}
             </span>
-          </div>
+          </button>
           <OrgRowActions
             title={unit.name}
             subtitle={unit.code}

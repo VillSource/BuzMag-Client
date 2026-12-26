@@ -31,7 +31,8 @@ export function buildSubflowCanvasKey(
   path: SubflowPathSegment[]
 ): string {
   if (path.length === 0) return `${rootKey}::__root__`
-  return `${rootKey}::${path.map((s) => `${s.nodeId}:${s.slotKey}`).join("/")}`
+  const pathKey = path.map((s) => `${s.nodeId}:${s.slotKey}`).join("/")
+  return `${rootKey}::${pathKey}`
 }
 
 export function toPreferredContainerType(
@@ -74,8 +75,10 @@ const KNOWN_SLOTS_BY_TYPE: Record<string, Array<{ key: string; label: string }>>
 
 const FALLBACK_SLOT_KEYS = ["then", "else", "body", "entry", "exit", "catch"]
 
-const countChildren = (value: unknown) =>
-  isPlainObject(value) ? (Array.isArray(value.activities) ? value.activities.length : 1) : 0
+const countChildren = (value: unknown) => {
+  if (!isPlainObject(value)) return 0
+  return Array.isArray(value.activities) ? value.activities.length : 1
+}
 const toSlotKey = (name: string) => name.charAt(0).toLowerCase() + name.slice(1)
 const toDisplayLabel = (key: string) => key.charAt(0).toUpperCase() + key.slice(1)
 

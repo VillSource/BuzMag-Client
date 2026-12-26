@@ -15,7 +15,7 @@ export function OrganizationContextProvider({
   )
 
   const setActiveLegalEntityRefId = React.useCallback((value: string) => {
-    const next = value || "all"
+    const next = value.length > 0 ? value : "all"
     setState(next)
     try {
       window.sessionStorage.setItem(ORG_LE_STORAGE_KEY, next)

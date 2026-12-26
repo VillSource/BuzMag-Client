@@ -58,7 +58,7 @@ function useVisiblePageObserver({
         if (!best) {
           return
         }
-        const page = Number(best.target.getAttribute("data-page-number"))
+        const page = Number((best.target as HTMLElement).dataset.pageNumber)
         if (Number.isInteger(page) && page >= 1) {
           onPageVisible(page)
         }

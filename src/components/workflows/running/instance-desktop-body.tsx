@@ -44,9 +44,7 @@ export function InstanceDesktopSplitBody({
   const canvasEdges = viewer.displayGraph.edges.map((edge) =>
     edge.data?.isSequenceLink
       ? edge
-      : Object.assign({}, edge, {
-          data: Object.assign({}, edge.data, { onSelectEdge: onSelectCanvasEdge }),
-        })
+      : { ...edge, data: { ...edge.data, onSelectEdge: onSelectCanvasEdge } }
   )
 
   return (
