@@ -1,66 +1,22 @@
 import * as React from "react"
 import { cn } from "cn"
-import { CheckIcon, CopyIcon, SearchIcon } from "lucide-react"
+import { SearchIcon } from "lucide-react"
 import type { ResolvedVariableModel } from "@/api/generated/types/ResolvedVariableModel"
 import type { WorkflowInstanceModel } from "@/api/generated/types/WorkflowInstanceModel"
 import { Input } from "@/components/ui/input"
 import { ScrollArea } from "@/components/ui/scroll-area"
+import {
+  CopyValueButton,
+  ValueDisplay,
+} from "@/components/workflows/running/instance-data-primitives"
+import { InstancePropertiesTab } from "@/components/workflows/running/instance-properties-tab"
+import {
+  countPayloadEntries,
+  formatCopyText,
+  isEmptyRecord,
+} from "@/lib/workflows/elsa-instance-data-helpers"
 
-type DataSectionTab = "variables" | "input" | "output"
-
-function isEmptyRecord(value: unknown): boolean {
-  if (value === null || value === undefined || value === "") return true
-  if (Array.isArray(value)) return value.length === 0
-  if (typeof value === "object") return Object.keys(value as object).length === 0
-  return false
-}
-
-function countPayloadEntries(payload: unknown): number {
-  if (!payload || typeof payload !== "object") return 0
-  return Array.isArray(payload) ? payload.length : Object.keys(payload).length
-}
-
-function formatCopyText(value: unknown): string {
-  if (typeof value === "string") return value
-  return JSON.stringify(value ?? null, null, 2)
-}
-
-function CopyValueButton({ value }: { value: unknown }) {
-  const [copied, setCopied] = React.useState(false)
-  const handleCopy = () => {
-    void navigator.clipboard?.writeText(formatCopyText(value))
-    setCopied(true)
-    window.setTimeout(() => setCopied(false), 1400)
-  }
-  return (
-    <button
-      type="button"
-      title="Copy value"
-      onClick={handleCopy}
-      className="inline-flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-    >
-      {copied ? <CheckIcon className="size-3 text-emerald-500" /> : <CopyIcon className="size-3" />}
-    </button>
-  )
-}
-
-function ValueDisplay({ value }: { value: unknown }) {
-  if (value === null || value === undefined) {
-    return <span className="font-mono text-[11px] italic text-muted-foreground">null</span>
-  }
-  if (typeof value !== "object") {
-    return (
-      <span className="break-all font-mono text-[11px] text-foreground">
-        {String(value)}
-      </span>
-    )
-  }
-  return (
-    <pre className="mt-1 max-h-52 overflow-auto rounded-lg border bg-muted/40 p-2 font-mono text-[11px] leading-relaxed text-foreground">
-      {JSON.stringify(value, null, 2)}
-    </pre>
-  )
-}
+type DataSectionTab = "variables" | "properties" | "input" | "output"
 
 function VariablesTabBody({ variables }: { variables: ResolvedVariableModel[] }) {
   const [query, setQuery] = React.useState("")
@@ -180,6 +136,40 @@ function PayloadEntriesTabBody({
   )
 }
 
+function formatCountTabLabel(base: string, count: number): string {
+  return count > 0 ? `${base} (${count})` : base
+}
+
+function buildDataTabs(counts: {
+  variables: number
+  properties: number
+  input: number
+  output: number
+}): Array<{ id: DataSectionTab; label: string; title: string }> {
+  return [
+    {
+      id: "variables",
+      label: `Vars (${counts.variables})`,
+      title: `Workflow Variables (${counts.variables})`,
+    },
+    {
+      id: "properties",
+      label: formatCountTabLabel("Props", counts.properties),
+      title: `Workflow Properties (${counts.properties})`,
+    },
+    {
+      id: "input",
+      label: formatCountTabLabel("Input", counts.input),
+      title: `Workflow Input (${counts.input})`,
+    },
+    {
+      id: "output",
+      label: formatCountTabLabel("Output", counts.output),
+      title: `Workflow Output (${counts.output})`,
+    },
+  ]
+}
+
 export function InstanceDataView({
   instance,
   variables,
@@ -190,26 +180,25 @@ export function InstanceDataView({
   const [section, setSection] = React.useState<DataSectionTab>("variables")
   const inputPayload = instance.workflowState?.input
   const outputPayload = instance.workflowState?.output
-  const inputCount = countPayloadEntries(inputPayload)
-  const outputCount = countPayloadEntries(outputPayload)
-
-  const tabs: Array<{ id: DataSectionTab; label: string }> = [
-    { id: "variables", label: `Variables (${variables.length})` },
-    { id: "input", label: inputCount > 0 ? `Input (${inputCount})` : "Input" },
-    { id: "output", label: outputCount > 0 ? `Output (${outputCount})` : "Output" },
-  ]
+  const tabs = buildDataTabs({
+    variables: variables.length,
+    properties: countPayloadEntries(instance.workflowState?.properties),
+    input: countPayloadEntries(inputPayload),
+    output: countPayloadEntries(outputPayload),
+  })
 
   return (
     <div className="flex h-full min-h-0 flex-col bg-background">
       <div className="border-b px-3 py-2">
-        <div className="grid grid-cols-3 rounded-lg bg-muted p-0.5 text-[11px]">
+        <div className="grid grid-cols-4 rounded-lg bg-muted p-0.5 text-[11px]">
           {tabs.map((item) => (
             <button
               key={item.id}
               type="button"
+              title={item.title}
               onClick={() => setSection(item.id)}
               className={cn(
-                "truncate rounded-md px-2 py-1 font-medium transition-colors",
+                "truncate rounded-md px-1.5 py-1 font-medium transition-colors",
                 section === item.id
                   ? "bg-background text-foreground shadow-2xs"
                   : "text-muted-foreground hover:text-foreground"
@@ -223,6 +212,7 @@ export function InstanceDataView({
 
       <ScrollArea className="min-h-0 flex-1 overflow-y-auto">
         {section === "variables" && <VariablesTabBody variables={variables} />}
+        {section === "properties" && <InstancePropertiesTab instance={instance} />}
         {section === "input" && (
           <PayloadEntriesTabBody
             title="Workflow Input"

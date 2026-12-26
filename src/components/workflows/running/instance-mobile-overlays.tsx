@@ -13,6 +13,7 @@ import {
   DrawerHeader,
   DrawerTitle,
 } from "@/components/ui/drawer"
+import { countPayloadEntries } from "@/lib/workflows/elsa-instance-data-helpers"
 import { InstanceDataView } from "@/components/workflows/running/instance-data-view"
 import { InstanceExecutionStory } from "@/components/workflows/running/instance-execution-story"
 import { InstanceFriendlyInspector } from "@/components/workflows/running/instance-friendly-inspector"
@@ -76,7 +77,7 @@ function InspectorTabBody({
 }
 
 function resolveDrawerTitle(tab: InspectorPanelTab, detailsLabel: string): string {
-  if (tab === "data") return "Variables, Input & Output"
+  if (tab === "data") return "Variables, Properties & I/O"
   return detailsLabel === "Summary" ? "Run Summary & Details" : detailsLabel
 }
 
@@ -94,7 +95,9 @@ export function InstanceInspectorContent({
   onClose?: () => void
 }) {
   if (!viewer.instance) return null
-  const varCount = viewer.variables.length
+  const dataCount =
+    viewer.variables.length +
+    countPayloadEntries(viewer.instance.workflowState?.properties)
 
   return (
     <div className="flex h-full min-h-0 flex-col bg-background">
@@ -122,7 +125,7 @@ export function InstanceInspectorContent({
                 : "text-muted-foreground hover:text-foreground"
             )}
           >
-            Data ({varCount})
+            Data ({dataCount})
           </button>
         </div>
         {onClose && (

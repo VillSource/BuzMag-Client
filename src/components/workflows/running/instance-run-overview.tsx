@@ -8,6 +8,10 @@ import type { ResolvedVariableModel } from "@/api/generated/types/ResolvedVariab
 import type { WorkflowInstanceModel } from "@/api/generated/types/WorkflowInstanceModel"
 import { InspectStatusPill } from "@/components/workflows/canvas/elsa-inspect-node-parts"
 import {
+  extractPropertyEntries,
+  isEmptyRecord,
+} from "@/lib/workflows/elsa-instance-data-helpers"
+import {
   computeInstanceDurationMs,
   formatDurationMs,
 } from "@/lib/workflows/elsa-instance-parsers"
@@ -111,6 +115,52 @@ function VariablesListSection({ variables }: { variables: ResolvedVariableModel[
   )
 }
 
+function PropertiesListSection({ properties }: { properties: unknown }) {
+  const [hideEmptyProps, setHideEmptyProps] = React.useState(true)
+  const entries = React.useMemo(
+    () => extractPropertyEntries(properties),
+    [properties]
+  )
+  const visibleProps = hideEmptyProps
+    ? entries.filter(([, val]) => !isEmptyRecord(val))
+    : entries
+
+  return (
+    <div className="flex flex-col gap-2">
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-xs font-semibold">
+          Workflow Properties ({visibleProps.length}/{entries.length})
+        </span>
+        {entries.length > 0 && (
+          <button
+            type="button"
+            onClick={() => setHideEmptyProps((v) => !v)}
+            className="text-[11px] font-medium text-primary hover:underline"
+          >
+            {hideEmptyProps ? "Show empty" : "Hide empty"}
+          </button>
+        )}
+      </div>
+      {visibleProps.length === 0 ? (
+        <p className="text-xs text-muted-foreground">
+          No populated workflow properties yet.
+        </p>
+      ) : (
+        visibleProps.map(([key, val]) => (
+          <div key={key} className="rounded-xl border bg-card p-2.5 text-xs">
+            <div className="font-semibold">{key}</div>
+            <pre className="mt-1 max-h-36 overflow-auto font-mono text-[11px] text-muted-foreground">
+              {typeof val === "object"
+                ? JSON.stringify(val, null, 2)
+                : String(val ?? "null")}
+            </pre>
+          </div>
+        ))
+      )}
+    </div>
+  )
+}
+
 export function RunOverviewSection({
   instance,
   summary,
@@ -162,6 +212,8 @@ export function RunOverviewSection({
       )}
 
       <VariablesListSection variables={variables} />
+
+      <PropertiesListSection properties={instance.workflowState?.properties} />
 
       <div className="rounded-xl border bg-muted/15">
         <button

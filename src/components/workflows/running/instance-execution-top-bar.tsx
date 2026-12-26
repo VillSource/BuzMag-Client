@@ -138,7 +138,7 @@ function DataPanelButton({
   return (
     <Button
       type="button" variant={active ? "secondary" : "outline"}
-      size="sm" title="Variables, Input & Output" onClick={onToggleData}
+      size="sm" title="Variables, Properties, Input & Output" onClick={onToggleData}
     >
       <BracesIcon className="size-3.5" />
       <span className="hidden md:inline">Data</span>
