@@ -42,7 +42,6 @@ export function LeaveRequestComposerFields({
   isEdit: boolean
   form: ComposerFormState
   workerOptions: UnifiedOptionItemDto[]
-  leaveTypes: LeaveTypeDto[]
   selectedLeaveType: LeaveTypeDto | null
   preview: LeaveCalculationResultDto | null
   previewLoading: boolean

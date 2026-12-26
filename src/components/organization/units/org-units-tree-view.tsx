@@ -31,9 +31,11 @@ export interface OrgUnitsTreeViewProps {
   onDelete: (node: OrganizationTreeNodeResponse) => void
 }
 
+type TreeNodeRowCallbacks = Omit<OrgUnitsTreeViewProps, "nodes">
+
 function buildTreeNodeActions(
   node: OrganizationTreeNodeResponse,
-  props: OrgUnitsTreeViewProps
+  props: TreeNodeRowCallbacks
 ) {
   return [
     {
@@ -127,14 +129,13 @@ function TreeNodeLabel({ node }: { node: OrganizationTreeNodeResponse }) {
 function TreeNodeRow({
   node,
   level,
-  props,
-}: {
+  ...rowProps
+}: TreeNodeRowCallbacks & {
   node: OrganizationTreeNodeResponse
   level: number
-  props: OrgUnitsTreeViewProps
 }) {
   const hasChildren = node.children.length > 0
-  const isExpanded = props.expandedIds.has(node.refId)
+  const isExpanded = rowProps.expandedIds.has(node.refId)
 
   return (
     <div className="flex flex-col">
@@ -151,7 +152,7 @@ function TreeNodeRow({
               aria-label={isExpanded ? "Collapse" : "Expand"}
               onClick={(e) => {
                 e.stopPropagation()
-                props.onToggleExpand(node.refId)
+                rowProps.onToggleExpand(node.refId)
               }}
             >
               {isExpanded ? <ChevronDownIcon /> : <ChevronRightIcon />}
@@ -161,7 +162,7 @@ function TreeNodeRow({
           )}
           <button
             type="button"
-            onClick={() => props.onInspect(node.refId)}
+            onClick={() => rowProps.onInspect(node.refId)}
             className="flex min-w-0 flex-1 text-left"
           >
             <TreeNodeLabel node={node} />
@@ -177,7 +178,7 @@ function TreeNodeRow({
           <OrgRowActions
             title={node.name}
             subtitle={`${node.code} · ${node.typeName}`}
-            items={buildTreeNodeActions(node, props)}
+            items={buildTreeNodeActions(node, rowProps)}
           />
         </div>
       </div>
@@ -189,7 +190,7 @@ function TreeNodeRow({
               key={child.refId}
               node={child}
               level={level + 1}
-              props={props}
+              {...rowProps}
             />
           ))}
         </div>
@@ -198,11 +199,11 @@ function TreeNodeRow({
   )
 }
 
-export function OrgUnitsTreeView(props: OrgUnitsTreeViewProps) {
+export function OrgUnitsTreeView({ nodes, ...rowProps }: OrgUnitsTreeViewProps) {
   return (
     <div className="flex flex-col">
-      {props.nodes.map((node) => (
-        <TreeNodeRow key={node.refId} node={node} level={0} props={props} />
+      {nodes.map((node) => (
+        <TreeNodeRow key={node.refId} node={node} level={0} {...rowProps} />
       ))}
     </div>
   )

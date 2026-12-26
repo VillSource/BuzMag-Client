@@ -26,7 +26,6 @@ import {
 } from "@/lib/files/file-categories"
 
 export interface FilePreviewDialogProps {
-  isMobile?: boolean
   file: NormalizedFileAsset | null
   subtitle?: string
   isDownloading?: boolean

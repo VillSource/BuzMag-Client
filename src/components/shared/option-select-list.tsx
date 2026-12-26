@@ -33,21 +33,13 @@ export interface OptionSelectListProps {
   listClassName?: string
 }
 
-function OptionCheckIndicator({
-  selected,
-  multiple,
-}: {
-  selected: boolean
-  multiple: boolean
-}) {
+function OptionCheckIndicator({ selected, multiple }: { selected: boolean; multiple: boolean }) {
   return (
     <span
       className={cn(
         "mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-sm border",
         multiple ? "border-input" : "border-transparent",
-        selected &&
-          multiple &&
-          "border-primary bg-primary text-primary-foreground",
+        selected && multiple && "border-primary bg-primary text-primary-foreground",
         selected && !multiple && "text-primary"
       )}
     >
@@ -139,7 +131,12 @@ function LoadMoreSentinel({
   )
 }
 
-function OptionSelectListBody(props: OptionSelectListProps) {
+type OptionSelectListBodyProps = Omit<
+  OptionSelectListProps,
+  "searchValue" | "onSearchChange" | "searchPlaceholder" | "isFetching" | "totalCount" | "listClassName"
+>
+
+function OptionSelectListBody(props: OptionSelectListBodyProps) {
   if (props.isError) {
     return (
       <div className="flex flex-col items-center gap-2 py-6 text-center text-xs text-muted-foreground">
@@ -230,32 +227,34 @@ function SearchHeader({
   )
 }
 
-export function OptionSelectList(props: OptionSelectListProps) {
+export function OptionSelectList({
+  searchValue, onSearchChange, searchPlaceholder, isFetching, totalCount, listClassName, ...bodyProps
+}: OptionSelectListProps) {
   const showSpinner = Boolean(
-    props.isLoading || (props.isFetching && !props.isLoadingMore)
+    bodyProps.isLoading || (isFetching && !bodyProps.isLoadingMore)
   )
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <SearchHeader
-        searchValue={props.searchValue}
-        onSearchChange={props.onSearchChange}
-        placeholder={props.searchPlaceholder ?? "Search options…"}
+        searchValue={searchValue}
+        onSearchChange={onSearchChange}
+        placeholder={searchPlaceholder ?? "Search options…"}
         showSpinner={showSpinner}
       />
 
       <div
         className={cn(
           "min-h-0 flex-1 overflow-y-auto p-1",
-          props.listClassName ?? "max-h-64"
+          listClassName ?? "max-h-64"
         )}
       >
-        <OptionSelectListBody {...props} />
+        <OptionSelectListBody {...bodyProps} />
       </div>
 
-      {typeof props.totalCount === "number" && props.options.length > 0 && (
+      {typeof totalCount === "number" && bodyProps.options.length > 0 && (
         <div className="border-t px-2.5 py-1.5 text-[11px] text-muted-foreground tabular-nums">
-          Showing {props.options.length} of {props.totalCount}
+          Showing {bodyProps.options.length} of {totalCount}
         </div>
       )}
     </div>

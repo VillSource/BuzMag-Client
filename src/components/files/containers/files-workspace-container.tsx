@@ -63,7 +63,6 @@ function FilesWorkspaceOverlays({
       />
 
       <FilePreviewDialog
-        isMobile={isMobile}
         file={state.previewFile}
         isDownloading={
           Boolean(state.previewFile) &&

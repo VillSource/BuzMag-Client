@@ -185,7 +185,6 @@ export function WorkflowStudioWorkspace({ definitionId }: { definitionId: string
           isMobile={studio.isMobile}
           saveStatus={studio.saveStatus}
           lastSavedAt={studio.lastSavedAt}
-          isSaving={studio.mutations.isSaving}
           isPublishing={studio.isPublishing}
           isEditableFlowchart={studio.isEditableFlowchart}
           showToolbox={showToolbox}

@@ -36,7 +36,6 @@ export interface StudioTopBarProps {
   isMobile: boolean
   saveStatus: StudioAutoSaveStatus
   lastSavedAt: Date | null
-  isSaving: boolean
   isPublishing?: boolean
   isEditableFlowchart: boolean
   showToolbox?: boolean

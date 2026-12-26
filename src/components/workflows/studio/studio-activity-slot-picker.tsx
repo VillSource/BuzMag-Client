@@ -94,15 +94,25 @@ function ContainerSlotBody({
   )
 }
 
-function SlotAssignedBody({
-  activity,
-  descriptor,
-  props,
-}: {
+type SlotAssignedBodyProps = Pick<
+  StudioActivitySlotCardProps,
+  | "expressionDescriptors"
+  | "definitionId"
+  | "variables"
+  | "workflowInputs"
+  | "workflowOutputs"
+  | "storageDriverOptions"
+  | "readOnly"
+  | "onChangeActivity"
+  | "onCreateVariable"
+  | "onOpenSubflow"
+> & {
   activity: ElsaActivityJson
   descriptor?: ActivityDescriptor
-  props: StudioActivitySlotCardProps
-}) {
+}
+
+function SlotAssignedBody(props: SlotAssignedBodyProps) {
+  const { activity, descriptor } = props
   if (CONTAINER_TYPES.has(activity.type)) {
     return <ContainerSlotBody activity={activity} readOnly={props.readOnly} onChangeActivity={props.onChangeActivity} onOpenSubflow={props.onOpenSubflow} />
   }
@@ -189,9 +199,17 @@ function SlotHeader({
   )
 }
 
-export function StudioActivitySlotCard(props: StudioActivitySlotCardProps) {
+export function StudioActivitySlotCard({
+  title: slotTitle,
+  hint,
+  activity,
+  preferTriggers,
+  descriptorMap,
+  categorizedDescriptors,
+  ...slotBodyProps
+}: StudioActivitySlotCardProps) {
   const [pickerOpen, setPickerOpen] = React.useState(false)
-  const { activity, descriptorMap, readOnly } = props
+  const { readOnly } = slotBodyProps
   const descriptor = activity ? descriptorMap.get(activity.type) : undefined
   const visual = resolveCategoryVisual(descriptor?.category, descriptor?.kind)
   const title = activity ? activity.name || descriptor?.displayName || shortActivityTypeName(activity.type) : ""
@@ -203,28 +221,28 @@ export function StudioActivitySlotCard(props: StudioActivitySlotCardProps) {
       existingIds: new Set([activity?.id ?? ""]),
       descriptorMap,
     })
-    props.onChangeActivity(created.data.activity)
+    slotBodyProps.onChangeActivity(created.data.activity)
   }
 
   return (
     <div className="flex flex-col gap-2 rounded-xl border bg-muted/15 p-2.5">
-      <SlotHeader title={props.title} hint={props.hint} canEdit={Boolean(!readOnly && activity)} onReplace={() => setPickerOpen(true)} onClear={() => props.onChangeActivity(null)} />
+      <SlotHeader title={slotTitle} hint={hint} canEdit={Boolean(!readOnly && activity)} onReplace={() => setPickerOpen(true)} onClear={() => slotBodyProps.onChangeActivity(null)} />
       {activity ? (
         <div className="flex flex-col gap-2 rounded-lg border bg-card p-2">
           <div className="flex items-center gap-1.5 text-xs">
             <CategoryIcon iconKey={visual.iconKey} className={`size-3.5 shrink-0 ${visual.iconTextClass}`} />
             <span className="truncate font-semibold">{title}</span>
           </div>
-          <SlotAssignedBody activity={activity} descriptor={descriptor} props={props} />
+          <SlotAssignedBody activity={activity} descriptor={descriptor} {...slotBodyProps} />
         </div>
       ) : (
-        <EmptySlotButtons readOnly={readOnly} onPickClick={() => setPickerOpen(true)} onOpenSubflow={props.onOpenSubflow} />
+        <EmptySlotButtons readOnly={readOnly} onPickClick={() => setPickerOpen(true)} onOpenSubflow={slotBodyProps.onOpenSubflow} />
       )}
       <ActivityPickerDialog
         open={pickerOpen}
-        title={props.title}
-        preferTriggers={props.preferTriggers}
-        categorizedDescriptors={props.categorizedDescriptors}
+        title={slotTitle}
+        preferTriggers={preferTriggers}
+        categorizedDescriptors={categorizedDescriptors}
         onOpenChange={setPickerOpen}
         onPick={handlePick}
       />

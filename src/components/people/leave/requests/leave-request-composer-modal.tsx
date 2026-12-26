@@ -237,7 +237,6 @@ function ComposerInner(props: LeaveRequestComposerModalProps) {
         isEdit={Boolean(props.draft)}
         form={form}
         workerOptions={props.workerOptions}
-        leaveTypes={props.leaveTypes}
         selectedLeaveType={selectedLeaveType}
         preview={live.preview}
         previewLoading={live.loading}

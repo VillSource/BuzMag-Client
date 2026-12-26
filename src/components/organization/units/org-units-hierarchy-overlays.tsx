@@ -44,7 +44,12 @@ export interface OrgUnitsHierarchyOverlaysProps {
   onConfirmDelete: () => void
 }
 
-function OrgUnitInspectPanel(props: OrgUnitsHierarchyOverlaysProps) {
+type OrgUnitInspectPanelProps = Pick<
+  OrgUnitsHierarchyOverlaysProps,
+  "inspectRefId" | "detail" | "isLoadingDetail" | "isDetailError" | "mutations" | "treeLegalEntityRefId" | "onRefetchDetail" | "onCloseInspect" | "onSelectInspect" | "onOpenFullPage" | "onSetEditRefId" | "onSetMoveTarget" | "onSetManagerTarget" | "onSetDeleteTarget"
+>
+
+function OrgUnitInspectPanel(props: OrgUnitInspectPanelProps) {
   const { inspectRefId, detail, mutations, treeLegalEntityRefId } = props
   return (
     <OrgResponsivePanel
@@ -174,7 +179,12 @@ function OrgUnitManagerOverlay({
   )
 }
 
-function OrgUnitFormOverlay(props: OrgUnitsHierarchyOverlaysProps) {
+type OrgUnitFormOverlayProps = Pick<
+  OrgUnitsHierarchyOverlaysProps,
+  "mutations" | "createOpen" | "editRefId" | "detail" | "createParent" | "treeLegalEntityRefId" | "onCloseForm"
+>
+
+function OrgUnitFormOverlay(props: OrgUnitFormOverlayProps) {
   const { mutations, createOpen, editRefId, detail, createParent } = props
   const editEntity = editRefId ? (detail ?? null) : null
   return (
@@ -199,8 +209,19 @@ export function OrgUnitsHierarchyOverlays(
   const { mutations } = props
   return (
     <>
-      <OrgUnitInspectPanel {...props} />
-      <OrgUnitFormOverlay {...props} />
+      <OrgUnitInspectPanel
+        inspectRefId={props.inspectRefId} detail={props.detail} isLoadingDetail={props.isLoadingDetail}
+        isDetailError={props.isDetailError} mutations={mutations} treeLegalEntityRefId={props.treeLegalEntityRefId}
+        onRefetchDetail={props.onRefetchDetail} onCloseInspect={props.onCloseInspect}
+        onSelectInspect={props.onSelectInspect} onOpenFullPage={props.onOpenFullPage}
+        onSetEditRefId={props.onSetEditRefId} onSetMoveTarget={props.onSetMoveTarget}
+        onSetManagerTarget={props.onSetManagerTarget} onSetDeleteTarget={props.onSetDeleteTarget}
+      />
+      <OrgUnitFormOverlay
+        mutations={mutations} createOpen={props.createOpen} editRefId={props.editRefId}
+        detail={props.detail} createParent={props.createParent}
+        treeLegalEntityRefId={props.treeLegalEntityRefId} onCloseForm={props.onCloseForm}
+      />
       <OrgUnitMoveOverlay
         target={props.moveTarget}
         fallbackLeRefId={props.treeLegalEntityRefId}

@@ -57,18 +57,27 @@ function resolveDefinitionCounts(
   return { kind, summaryText: `${activityCount} ${unit}`, varCount }
 }
 
+type DefinitionPreviewActionProps = Pick<
+  DefinitionPreviewPanelProps,
+  "onOpenStudio" | "onRunTest" | "onPublish" | "onRetract" | "onExport" | "onDelete"
+>
+
 function DefinitionPreviewScrollContent({
   summary,
   defId,
   detail,
   versions,
-  props,
-}: {
+  onOpenStudio,
+  onRunTest,
+  onPublish,
+  onRetract,
+  onExport,
+  onDelete,
+}: DefinitionPreviewActionProps & {
   summary: LinkedWorkflowDefinitionSummary
   defId: string
   detail: LinkedWorkflowDefinitionModel | null | undefined
   versions: LinkedWorkflowDefinitionSummary[]
-  props: DefinitionPreviewPanelProps
 }) {
   const { kind, summaryText, varCount } = resolveDefinitionCounts(detail)
 
@@ -94,11 +103,11 @@ function DefinitionPreviewScrollContent({
         <DefinitionPreviewActions
           summary={summary}
           defId={defId}
-          onOpenStudio={props.onOpenStudio}
-          onRunTest={props.onRunTest}
-          onPublish={props.onPublish}
-          onRetract={props.onRetract}
-          onExport={props.onExport}
+          onOpenStudio={onOpenStudio}
+          onRunTest={onRunTest}
+          onPublish={onPublish}
+          onRetract={onRetract}
+          onExport={onExport}
         />
 
         <div className="grid grid-cols-2 gap-2.5 rounded-xl border bg-muted/20 p-3 text-xs">
@@ -137,7 +146,7 @@ function DefinitionPreviewScrollContent({
               variant="outline"
               size="sm"
               className="text-destructive hover:bg-destructive/10"
-              onClick={() => props.onDelete(summary)}
+              onClick={() => onDelete(summary)}
             >
               <Trash2Icon className="size-3.5" />
               Delete Workflow Definition
@@ -149,8 +158,12 @@ function DefinitionPreviewScrollContent({
   )
 }
 
-export function DefinitionPreviewPanel(props: DefinitionPreviewPanelProps) {
-  const { summary, open } = props
+export function DefinitionPreviewPanel({
+  summary,
+  open,
+  onOpenChange,
+  ...actionProps
+}: DefinitionPreviewPanelProps) {
   const defId = summary ? (summary.definitionId ?? summary.id ?? null) : null
   const activeId = open ? defId : null
   const detailQuery = useWorkflowDefinitionDetail(activeId)
@@ -161,18 +174,18 @@ export function DefinitionPreviewPanel(props: DefinitionPreviewPanelProps) {
   return (
     <WorkflowResponsivePanel
       open={open}
-      onOpenChange={props.onOpenChange}
+      onOpenChange={onOpenChange}
       title={summary.name || "Untitled Workflow"}
       description={summary.description || defId}
       fullPageLabel="Edit in Studio"
-      onOpenFullPage={() => props.onOpenStudio(defId)}
+      onOpenFullPage={() => actionProps.onOpenStudio(defId)}
     >
       <DefinitionPreviewScrollContent
         summary={summary}
         defId={defId}
         detail={detailQuery.data}
         versions={versionsQuery.data ?? []}
-        props={props}
+        {...actionProps}
       />
     </WorkflowResponsivePanel>
   )

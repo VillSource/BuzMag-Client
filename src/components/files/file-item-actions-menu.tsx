@@ -42,14 +42,10 @@ export interface FileItemActionsMenuProps {
   onRestore: (file: NormalizedFileAsset) => void
 }
 
-function DesktopFileMenuItems({
-  props,
-  nextVisibility,
-}: {
-  props: FileItemActionsMenuProps
-  nextVisibility: VisibilityKey
-}) {
-  const { file } = props
+function DesktopFileMenuItems(
+  props: FileItemActionsMenuProps & { nextVisibility: VisibilityKey }
+) {
+  const { file, nextVisibility } = props
   if (props.isTrashView) {
     return (
       <>
@@ -166,7 +162,7 @@ export function FileItemActionsMenu(props: FileItemActionsMenuProps) {
         className="w-48"
         onClick={(event) => event.stopPropagation()}
       >
-        <DesktopFileMenuItems props={props} nextVisibility={nextVisibility} />
+        <DesktopFileMenuItems {...props} nextVisibility={nextVisibility} />
       </DropdownMenuContent>
     </DropdownMenu>
   )

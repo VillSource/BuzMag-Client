@@ -95,17 +95,23 @@ function NodeInspectorHeader({
   )
 }
 
-function NodeInputsTabContent({
-  activity,
-  browsableInputs,
-  flags,
-  props,
-}: {
+type NodeInputsTabContentProps = Pick<
+  StudioNodeInspectorProps,
+  | "expressionDescriptors"
+  | "definitionId"
+  | "variables"
+  | "workflowInputs"
+  | "workflowOutputs"
+  | "readOnly"
+  | "onUpdateActivity"
+> & {
   activity: ElsaActivityJson
   browsableInputs: InputDescriptor[]
   flags: { isSwitchNode: boolean; isForkNode: boolean; inputCount: number }
-  props: StudioNodeInspectorProps
-}) {
+}
+
+function NodeInputsTabContent(props: NodeInputsTabContentProps) {
+  const { activity, browsableInputs, flags } = props
   const handleReplace = (next: ElsaActivityJson) =>
     props.onUpdateActivity(() => next)
 
@@ -213,7 +219,13 @@ export function StudioNodeInspector(props: StudioNodeInspectorProps) {
             activity={activity}
             browsableInputs={browsableInputs}
             flags={{ isSwitchNode, isForkNode, inputCount }}
-            props={props}
+            expressionDescriptors={props.expressionDescriptors}
+            definitionId={props.definitionId}
+            variables={variables}
+            workflowInputs={props.workflowInputs}
+            workflowOutputs={props.workflowOutputs}
+            readOnly={readOnly}
+            onUpdateActivity={onUpdateActivity}
           />
           <TabsContent value="outputs" className="m-0 p-3.5">
             <NodeOutputsTab
