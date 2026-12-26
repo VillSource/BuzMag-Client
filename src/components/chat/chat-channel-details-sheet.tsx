@@ -35,7 +35,7 @@ function ChannelSettingsEditor({
     description.trim() !== initialDescription.trim() ||
     isPrivate !== initialPrivate
 
-  const handleSave = (event: React.FormEvent) => {
+  const handleSave = (event: React.SyntheticEvent) => {
     event.preventDefault()
     if (!name.trim() || !isDirty || updateMutation.isPending) {
       return

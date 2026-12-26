@@ -114,7 +114,7 @@ function PaymentMethodFormBody({
   const patch = (next: Partial<PaymentMethodFormState>) => setForm((prev) => ({ ...prev, ...next }))
   const isEditing = Boolean(editing)
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = (e: React.SyntheticEvent) => {
     e.preventDefault()
     const valid =
       Boolean(form.name.trim()) &&

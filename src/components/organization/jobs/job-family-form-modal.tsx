@@ -61,7 +61,7 @@ function JobFamilyFormInner({
     (v) => v.trim().length > 0
   )
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.SyntheticEvent) => {
     e.preventDefault()
     if (!canSubmit || isPending) {
       return

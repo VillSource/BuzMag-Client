@@ -175,7 +175,7 @@ export function useStudioSerializationActions(options: {
   graphState: ReturnType<typeof useWorkflowStudioGraph>
   history: ReturnType<typeof useWorkflowStudioHistory>
   mutations: ReturnType<typeof useWorkflowDefinitionMutations>
-  hydratedKeyRef: React.MutableRefObject<string>
+  hydratedKeyRef: React.RefObject<string>
   resetSubflowPath: () => void
 }) {
   const {

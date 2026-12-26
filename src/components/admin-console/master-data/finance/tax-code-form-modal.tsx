@@ -138,7 +138,7 @@ function TaxCodeFormBody({
   const patch = (next: Partial<TaxCodeFormState>) => setForm((prev) => ({ ...prev, ...next }))
   const isEditing = Boolean(editing)
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = (e: React.SyntheticEvent) => {
     e.preventDefault()
     if (!isValidTaxForm(form, isEditing) || isPending) {
       return

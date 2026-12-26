@@ -30,7 +30,7 @@ function RevokeAllFormBody({
 }) {
   const [reason, setReason] = React.useState("")
 
-  const handleSubmit = async (event: React.FormEvent) => {
+  const handleSubmit = async (event: React.SyntheticEvent) => {
     event.preventDefault()
     try {
       await onConfirm(target.userId, reason.trim() || null)

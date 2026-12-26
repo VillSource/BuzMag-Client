@@ -157,7 +157,7 @@ export function TransactionDetailPanel({
   const [reason, setReason] = React.useState("")
   const tx = query.data
 
-  const handleCancelScheduled = async (e: React.FormEvent) => {
+  const handleCancelScheduled = async (e: React.SyntheticEvent) => {
     e.preventDefault()
     if (!tx || mutations.isCancelling) {
       return

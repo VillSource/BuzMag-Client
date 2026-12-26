@@ -155,7 +155,7 @@ function ScheduleCostInner({
     Math.abs(totalPct - 100) < 0.01 &&
     Boolean(effFrom)
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.SyntheticEvent) => {
     e.preventDefault()
     const effFromUtc = fromDateInputValue(effFrom)
     if (!allValid || !effFromUtc || isPending) {

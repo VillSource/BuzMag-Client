@@ -31,7 +31,7 @@ function ProfilePublicForm({
   const [email, setEmail] = React.useState(identity.email)
   const [phoneNumber, setPhoneNumber] = React.useState(identity.phoneNumber)
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.SyntheticEvent) => {
     e.preventDefault()
     await onSave({
       id: identity.id || undefined,

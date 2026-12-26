@@ -106,7 +106,7 @@ function UserCreateFormFields({
   isPending: boolean
   error: string | null
   onFieldChange: (field: keyof UserCreateFormState, value: string) => void
-  onSubmit: (event: React.FormEvent) => void
+  onSubmit: (event: React.SyntheticEvent) => void
 }) {
   return (
     <form
@@ -205,7 +205,7 @@ export function UserCreateModal({
     setError(null)
   }
 
-  const handleSubmit = async (event: React.FormEvent) => {
+  const handleSubmit = async (event: React.SyntheticEvent) => {
     event.preventDefault()
     const validationError = validateUserForm(form)
     if (validationError) {

@@ -111,7 +111,7 @@ function ComposerInputBox({
           onClick={(e) => mentions.syncCaret(e.currentTarget.selectionStart)}
           onSelect={(e) => mentions.syncCaret(e.currentTarget.selectionStart)}
           onKeyDown={(event) => {
-            if (event.nativeEvent.isComposing || event.keyCode === 229) {
+            if (event.nativeEvent.isComposing || event.key === "Process") {
               return
             }
             if (mentions.handleKeyDown(event)) {

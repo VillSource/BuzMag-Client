@@ -141,7 +141,7 @@ function runCanvasFitView(options: {
   reactFlow: ReturnType<typeof useReactFlow<ElsaCanvasNode, ElsaCanvasEdge>>
   canvasKey: string
   duration: number
-  viewportMemoryRef: React.MutableRefObject<Map<string, Viewport>>
+  viewportMemoryRef: React.RefObject<Map<string, Viewport>>
   onViewportChange?: (viewport: Viewport) => void
 }) {
   const { reactFlow, canvasKey, duration, viewportMemoryRef, onViewportChange } = options
@@ -157,7 +157,7 @@ export function LayoutInternalsSync(props: {
   syncKey: string
   nodeIdsKey: string
   skipInitialFit?: boolean
-  viewportMemoryRef: React.MutableRefObject<Map<string, Viewport>>
+  viewportMemoryRef: React.RefObject<Map<string, Viewport>>
   onViewportChange?: (viewport: Viewport) => void
 }) {
   const {

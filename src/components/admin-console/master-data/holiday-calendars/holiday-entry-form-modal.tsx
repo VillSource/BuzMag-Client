@@ -71,7 +71,7 @@ function HolidayEntryFormBody({
     setForm((s) => ({ ...s, ...p }))
   }
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.SyntheticEvent) => {
     e.preventDefault()
     if (!form.holidayDate || !form.name.trim()) {
       setError("Holiday date and name are required.")

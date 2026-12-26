@@ -134,7 +134,7 @@ function ExchangeRateFormBody({
 
   const isEditing = Boolean(editing)
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = (e: React.SyntheticEvent) => {
     e.preventDefault()
     if (!isValidRateForm(form, isEditing) || isPending) {
       return

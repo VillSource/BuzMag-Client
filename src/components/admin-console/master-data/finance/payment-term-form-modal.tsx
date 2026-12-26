@@ -113,7 +113,7 @@ function PaymentTermFormBody({
   const patch = (next: Partial<PaymentTermFormState>) => setForm((prev) => ({ ...prev, ...next }))
   const isEditing = Boolean(editing)
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = (e: React.SyntheticEvent) => {
     e.preventDefault()
     if (!form.name.trim() || !form.internationalName.trim() || (!isEditing && !form.code.trim()) || isPending) {
       return

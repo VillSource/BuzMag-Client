@@ -70,7 +70,7 @@ function TransferPrimaryInner({
 
   const canSubmit = Boolean(newPosId && effDate)
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.SyntheticEvent) => {
     e.preventDefault()
     const effUtc = fromDateInputValue(effDate)
     if (!canSubmit || !effUtc || isPending) {

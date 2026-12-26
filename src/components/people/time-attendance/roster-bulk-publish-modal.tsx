@@ -36,7 +36,7 @@ function BulkPublishFormBody({
   })
   const [error, setError] = React.useState<string | null>(null)
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.SyntheticEvent) => {
     e.preventDefault()
     if (!range.fromDate || !range.toDate || range.fromDate > range.toDate) {
       setError("Please select a valid date range.")

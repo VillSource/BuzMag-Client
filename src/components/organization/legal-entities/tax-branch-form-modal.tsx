@@ -77,7 +77,7 @@ function TaxBranchFormInner({
     Boolean(form.intlName.trim()) &&
     (isEdit || Boolean(form.branchCode.trim()))
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.SyntheticEvent) => {
     e.preventDefault()
     if (!canSubmit || isPending) {
       return

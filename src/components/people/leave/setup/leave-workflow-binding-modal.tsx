@@ -81,7 +81,7 @@ function WorkflowBindingFormBody({
     setForm((s) => ({ ...s, ...p }))
   }
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.SyntheticEvent) => {
     e.preventDefault()
     if (!form.workflowDefinitionId || !form.triggerKey.trim()) {
       setError("Workflow Definition and Trigger Key are required.")

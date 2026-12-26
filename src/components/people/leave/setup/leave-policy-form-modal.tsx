@@ -76,7 +76,7 @@ function LeavePolicyFormBody({
     setForm((s) => ({ ...s, ...p }))
   }
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.SyntheticEvent) => {
     e.preventDefault()
     if (!form.name.trim() || (!isEdit && (!form.leaveTypeId || !form.code.trim()))) {
       setError("Please fill in all required policy fields.")

@@ -150,11 +150,13 @@ async function resolveRawThumbnailUrl(options: {
   if (cached) {
     return cached
   }
+  const baseOptions = getFileDownloadUrlQueryOptions(
+    { path: { id: file.id }, query: { inline: true } },
+    { signal }
+  )
   const raw = await queryClient.fetchQuery({
-    ...getFileDownloadUrlQueryOptions(
-      { path: { id: file.id }, query: { inline: true } },
-      { signal }
-    ),
+    queryKey: baseOptions.queryKey,
+    queryFn: baseOptions.queryFn,
     staleTime: THUMBNAIL_URL_STALE_MS,
     retry: false,
   })

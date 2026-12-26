@@ -29,7 +29,7 @@ function ChangePasswordForm({
     null
   )
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.SyntheticEvent) => {
     e.preventDefault()
     if (newPassword !== confirmNewPassword) {
       setValidationError("New password and confirmation do not match.")

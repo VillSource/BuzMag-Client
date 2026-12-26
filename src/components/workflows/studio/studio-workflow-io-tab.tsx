@@ -41,7 +41,7 @@ function IoAddForm({
     typeOptions[0]?.value || "String"
   )
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = (e: React.SyntheticEvent) => {
     e.preventDefault()
     const trimmed = name.trim()
     if (!trimmed) return

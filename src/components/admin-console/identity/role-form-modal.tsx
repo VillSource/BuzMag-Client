@@ -33,7 +33,7 @@ function RoleFormBody({
   )
   const [error, setError] = React.useState<string | null>(null)
 
-  const handleSubmit = async (event: React.FormEvent) => {
+  const handleSubmit = async (event: React.SyntheticEvent) => {
     event.preventDefault()
     if (!name.trim()) {
       setError("Role name is required.")

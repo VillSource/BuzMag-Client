@@ -109,7 +109,7 @@ function CreateDefinitionFormBody({
   const [description, setDescription] = React.useState("")
   const [error, setError] = React.useState<string | null>(null)
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.SyntheticEvent) => {
     e.preventDefault()
     if (!name.trim()) return
     setError(null)

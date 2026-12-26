@@ -70,7 +70,7 @@ function WorkerTermsInner({
 
   const canSubmit = Boolean(category.trim() && effectiveDate.trim())
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.SyntheticEvent) => {
     e.preventDefault()
     const effUtc = fromDateInputValue(effectiveDate)
     if (!canSubmit || !effUtc || isPending) {

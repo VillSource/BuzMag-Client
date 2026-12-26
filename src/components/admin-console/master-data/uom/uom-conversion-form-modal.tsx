@@ -123,7 +123,7 @@ function UomConversionFormBody({
     setForm((prev) => ({ ...prev, ...next }))
   const isEditing = Boolean(editing)
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = (e: React.SyntheticEvent) => {
     e.preventDefault()
     if (!isValidConversion(form, isEditing) || isPending) {
       return

@@ -57,7 +57,7 @@ function ScheduleTemplateFormBody({
   const patch = (p: Partial<typeof form>) => setForm((s) => ({ ...s, ...p }))
   const needsCycle = form.scheduleMode === "ROTATING_CYCLE"
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.SyntheticEvent) => {
     e.preventDefault()
     if (!form.name.trim()) return
     const payload = {

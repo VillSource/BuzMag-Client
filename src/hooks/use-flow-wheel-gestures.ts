@@ -64,7 +64,7 @@ function computeZoomExponent(event: LegacyWheelEvent, isPinch: boolean): number 
 
 function shouldZoomEvent(
   event: LegacyWheelEvent,
-  gestureRef: React.MutableRefObject<GestureState>
+  gestureRef: React.RefObject<GestureState>
 ): { zoom: boolean; isPinch: boolean } {
   const isPinch = event.ctrlKey || event.metaKey
   if (isPinch) return { zoom: true, isPinch: true }

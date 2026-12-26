@@ -88,7 +88,7 @@ function LeaveTypeFormBody({
   const [form, setForm] = React.useState(() => initialLtState(leaveType))
   const patch = (p: Partial<LtState>) => setForm((s) => ({ ...s, ...p }))
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.SyntheticEvent) => {
     e.preventDefault()
     if (!form.name.trim()) return
     const { code, ...rest } = form

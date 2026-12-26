@@ -89,7 +89,7 @@ function EmployeeAssignmentFormBody({
     (selectedTemplateOpt?.metadata as Record<string, unknown> | undefined)
       ?.scheduleMode === "ROTATING_CYCLE"
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.SyntheticEvent) => {
     e.preventDefault()
     const validationErr = validateAssignmentForm(form, employeeId, isRotating)
     if (validationErr || !form.templateId) {

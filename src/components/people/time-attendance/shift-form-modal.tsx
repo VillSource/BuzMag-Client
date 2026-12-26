@@ -109,7 +109,7 @@ function ShiftFormBody({
     })
   }
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.SyntheticEvent) => {
     e.preventDefault()
     if (!form.name.trim() || !form.startTime || !form.endTime) return
     const payload = buildShiftPayload(form)

@@ -30,7 +30,7 @@ export function LegalEntityProfileTab({
   const [email, setEmail] = React.useState(safeStr(entity.profile.email))
   const [phone, setPhone] = React.useState(safeStr(entity.profile.phone))
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.SyntheticEvent) => {
     e.preventDefault()
     try {
       await onSave(entity.refId, {

@@ -31,7 +31,7 @@ function LabelFormFields({
   )
   const [color, setColor] = React.useState(initial?.color ?? "#3b82f6")
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.SyntheticEvent) => {
     e.preventDefault()
     if (!name.trim()) return
     await onSave({ name, description, color })

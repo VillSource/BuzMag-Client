@@ -54,7 +54,7 @@ function EndCostInner({
   const [effTo, setEffTo] = React.useState(todayDateInputValue)
   const [reason, setReason] = React.useState("")
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.SyntheticEvent) => {
     e.preventDefault()
     const effToUtc = fromDateInputValue(effTo)
     if (!effToUtc || isPending) {

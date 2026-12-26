@@ -123,7 +123,7 @@ function UomFormBody({
   const patch = (next: Partial<UomFormState>) => setForm((prev) => ({ ...prev, ...next }))
   const isEditing = Boolean(editing)
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = (e: React.SyntheticEvent) => {
     e.preventDefault()
     if (!isValidUomForm(form, isEditing) || isPending) {
       return

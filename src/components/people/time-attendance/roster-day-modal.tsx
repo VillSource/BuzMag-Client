@@ -97,7 +97,7 @@ function RosterDayFormBody({
   }
   const needsShift = form.entryType === "WORKING_SHIFT"
 
-  const handleSave = async (e: React.FormEvent) => {
+  const handleSave = async (e: React.SyntheticEvent) => {
     e.preventDefault()
     if (!employeeId || !workDate || (needsShift && !form.shiftId)) {
       setError("Please select a shift definition for a working day.")

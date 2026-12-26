@@ -182,7 +182,7 @@ function RegionFormBody({
 
   const isEditing = Boolean(editing)
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = (e: React.SyntheticEvent) => {
     e.preventDefault()
     if (!isValidRegionForm(form, isEditing) || isPending) {
       return

@@ -76,7 +76,7 @@ function HolidayCalendarFormBody({
     setForm((s) => ({ ...s, ...p }))
   }
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.SyntheticEvent) => {
     e.preventDefault()
     const validationErr = validateCalForm(form, isEdit)
     if (validationErr || !form.countryCode) {

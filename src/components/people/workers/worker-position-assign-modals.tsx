@@ -144,7 +144,7 @@ function AssignSeatInner({
 
   const canSubmit = Boolean(state.positionRefId && state.assignmentType && state.effectiveFrom)
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.SyntheticEvent) => {
     e.preventDefault()
     const effFromUtc = fromDateInputValue(state.effectiveFrom)
     if (!canSubmit || !effFromUtc || isPending) {

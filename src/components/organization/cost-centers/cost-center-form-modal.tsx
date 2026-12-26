@@ -84,7 +84,7 @@ function CostCenterFormInner({
 
   const canSubmit = isCostCenterValid(form, isEdit)
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.SyntheticEvent) => {
     e.preventDefault()
     if (!canSubmit || isPending) {
       return

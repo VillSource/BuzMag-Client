@@ -132,7 +132,7 @@ function GroupFormBody({
     })
   }
 
-  const handleSubmit = async (event: React.FormEvent) => {
+  const handleSubmit = async (event: React.SyntheticEvent) => {
     event.preventDefault()
     if (!name.trim()) {
       setError("Group name is required.")

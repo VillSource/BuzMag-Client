@@ -106,7 +106,7 @@ export function ChannelMemberInviteBox({
           value={inviteQuery}
           onChange={(e) => setInviteQuery(e.target.value)}
           onKeyDown={(e) => {
-            if (e.nativeEvent.isComposing || e.keyCode === 229) {
+            if (e.nativeEvent.isComposing || e.key === "Process") {
               return
             }
             if (e.key === "Enter" && directInviteTargetId) {

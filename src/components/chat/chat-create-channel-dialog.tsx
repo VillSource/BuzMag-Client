@@ -32,7 +32,7 @@ function CreateChannelFormFields({
   onNameChange: (val: string) => void
   onDescriptionChange: (val: string) => void
   onPrivateChange: (val: boolean) => void
-  onSubmit: (event: React.FormEvent) => void
+  onSubmit: (event: React.SyntheticEvent) => void
 }) {
   return (
     <form
@@ -118,7 +118,7 @@ export function ChatCreateChannelDialog({
     onChannelCreated(channelId)
   })
 
-  const handleSubmit = (event: React.FormEvent) => {
+  const handleSubmit = (event: React.SyntheticEvent) => {
     event.preventDefault()
     const trimmedName = name.trim()
     if (!trimmedName || createMutation.isPending) {

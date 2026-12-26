@@ -32,7 +32,7 @@ function HolidayCloneYearFormBody({
   const [targetYear, setTargetYear] = React.useState(String(sourceYear + 1))
   const [overwriteExisting, setOverwriteExisting] = React.useState(false)
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.SyntheticEvent) => {
     e.preventDefault()
     const parsedSource = Number(fromYear)
     const parsedTarget = Number(targetYear)

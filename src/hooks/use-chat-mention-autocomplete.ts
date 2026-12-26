@@ -56,7 +56,7 @@ function dispatchMentionKeyDown(options: {
   onSelect: (user: ChatUserSummary) => void
 }): boolean {
   const { event, isMenuOpen, activeKey, filteredUsers, selectedIndex } = options
-  if (!isMenuOpen || event.nativeEvent.isComposing || event.keyCode === 229) {
+  if (!isMenuOpen || event.nativeEvent.isComposing || event.key === "Process") {
     return false
   }
   if (event.key === "Escape") {

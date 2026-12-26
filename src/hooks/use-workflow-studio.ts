@@ -43,7 +43,7 @@ function useStudioInitialHydration(options: {
   catalog: ReturnType<typeof useWorkflowCatalog>
   graphState: ReturnType<typeof useWorkflowStudioGraph>
   history: ReturnType<typeof useWorkflowStudioHistory>
-  hydratedKeyRef: React.MutableRefObject<string>
+  hydratedKeyRef: React.RefObject<string>
   setDraftModel: (model: LinkedWorkflowDefinitionModel) => void
   onHydrate?: () => void
 }) {

@@ -40,7 +40,7 @@ function AccrueFormBody({
   const [error, setError] = React.useState<string | null>(null)
   const leaveTypeLookup = useLeaveTypeLookupOptions({ isActive: true })
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.SyntheticEvent) => {
     e.preventDefault()
     if (!employeeId || !leaveTypeId) {
       setError("Please select a leave type.")

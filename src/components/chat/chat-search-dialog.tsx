@@ -24,7 +24,7 @@ function handleSearchInputKeyDown(options: {
   const { event, results, selectedIndex, setSelectedIndex, onPick } = options
   if (
     event.nativeEvent.isComposing ||
-    event.keyCode === 229 ||
+    event.key === "Process" ||
     results.length === 0
   ) {
     return

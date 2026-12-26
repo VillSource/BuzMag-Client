@@ -115,7 +115,7 @@ function WorkerHireInner({
 
   const canSubmit = isHireValid(form)
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.SyntheticEvent) => {
     e.preventDefault()
     const hireDateUtc = fromDateInputValue(form.hireDate)
     if (!canSubmit || !hireDateUtc || isPending) {

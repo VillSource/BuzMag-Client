@@ -86,7 +86,7 @@ function RunTestFormFields({
   onChangeVersion: (next: "Latest" | "Published") => void
   onChangeCorrelationId: (next: string) => void
   onChangeInputJson: (next: string) => void
-  onSubmit: (event: React.FormEvent) => void
+  onSubmit: (event: React.SyntheticEvent) => void
 }) {
   return (
     <form
@@ -182,7 +182,7 @@ export function WorkflowRunTestModal({
     onOpenRunning?.(instanceId)
   }
 
-  const handleSubmit = async (event: React.FormEvent) => {
+  const handleSubmit = async (event: React.SyntheticEvent) => {
     event.preventDefault()
     const parsed = parseOptionalInputJson(inputJson)
     if (!parsed.valid) return

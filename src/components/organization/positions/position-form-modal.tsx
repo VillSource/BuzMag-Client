@@ -121,7 +121,7 @@ function PositionFormInner({
 
   const canSubmit = isPositionValid(form, isEdit)
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.SyntheticEvent) => {
     e.preventDefault()
     if (!canSubmit || isPending) {
       return

@@ -36,7 +36,7 @@ function ActionFormBody({
   onConfirm: (note: string | null) => Promise<unknown>
 }) {
   const [note, setNote] = React.useState("")
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.SyntheticEvent) => {
     e.preventDefault()
     try {
       await onConfirm(note.trim() || null)

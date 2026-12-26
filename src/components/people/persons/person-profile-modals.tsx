@@ -61,7 +61,7 @@ function PersonContactInner({
   const [reason, setReason] = React.useState("")
   const canSubmit = email.trim().length > 0
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.SyntheticEvent) => {
     e.preventDefault()
     if (!canSubmit || isPending) {
       return
@@ -165,7 +165,7 @@ function PersonLegalNameInner({
     (v) => v.trim().length > 0
   )
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.SyntheticEvent) => {
     e.preventDefault()
     const effUtc = fromDateInputValue(effectiveDate)
     if (!canSubmit || !effUtc || isPending) {

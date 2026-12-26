@@ -48,7 +48,7 @@ function OrgUnitMoveInner({
     [blockedIds, unitOptions.options]
   )
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.SyntheticEvent) => {
     e.preventDefault()
     if (!unitRefId || isPending) {
       return
@@ -136,7 +136,7 @@ function OrgUnitManagerInner({
   const [allowExternal, setAllowExternal] = React.useState(false)
   const positions = useOrgPositionLookupOptions(legalEntityRefId, true)
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.SyntheticEvent) => {
     e.preventDefault()
     if (!unitRefId || isPending) {
       return

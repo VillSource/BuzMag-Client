@@ -51,7 +51,7 @@ function SequenceRuleFormBody({
     setForm((prev) => ({ ...prev, ...next }))
   const isEditing = Boolean(editing)
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = (e: React.SyntheticEvent) => {
     e.preventDefault()
     if (!isValidRuleForm(form, isEditing) || isPending) {
       return

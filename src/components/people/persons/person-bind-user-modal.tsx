@@ -75,7 +75,7 @@ function PersonBindUserInner({
   const [userId, setUserId] = React.useState("")
   const [reason, setReason] = React.useState("")
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.SyntheticEvent) => {
     e.preventDefault()
     if (!userId.trim() || isPending) {
       return

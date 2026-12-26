@@ -187,7 +187,7 @@ function WorkerLifecycleInner({
   const canSubmit = !needsDate || dateVal.trim().length > 0
   const isDestructive = kind === "terminate" || kind === "cancel-pre-hire"
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.SyntheticEvent) => {
     e.preventDefault()
     if (!canSubmit || mutations.isTransitionPending) {
       return

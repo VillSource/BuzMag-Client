@@ -125,7 +125,7 @@ function BulkUpsertFormBody({
       Number(r.rate) > 0
   )
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = (e: React.SyntheticEvent) => {
     e.preventDefault()
     if (!baseCurrency || !rateType || !effectiveDate || validRows.length === 0) {
       return
