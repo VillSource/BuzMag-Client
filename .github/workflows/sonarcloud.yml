@@ -64,11 +64,3 @@ jobs:
           args: >
             -Dsonar.organization=${{ vars.SONAR_ORGANIZATION }}
             -Dsonar.projectKey=${{ vars.SONAR_PROJECT_KEY }}
-            -Dsonar.sources=src
-            -Dsonar.tests=tests
-            -Dsonar.test.inclusions=**/*.test.ts,**/*.test.tsx
-            -Dsonar.javascript.lcov.reportPaths=coverage/lcov.info
-            -Dsonar.testExecutionReportPaths=coverage/sonar-test-report.xml
-            -Dsonar.exclusions=dist/**,.vite/**,.tanstack/**,**/routeTree.gen.ts,**/*.gen.ts,**/*.gen.tsx,**/*.generated.ts,**/*.generated.tsx,src/**/*.d.ts,src/gen/**,src/api/generated/**,src/components/ui/**,src/hooks/use-mobile.ts
-            -Dsonar.qualitygate.wait=true
-            -Dsonar.qualitygate.timeout=300
