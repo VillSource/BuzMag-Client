@@ -103,7 +103,8 @@ export function WorkflowPaginationBar({
   return (
     <div className="flex items-center justify-between gap-3 border-t bg-background px-4 py-2.5 text-xs text-muted-foreground md:px-6">
       <span>
-        Showing <strong className="text-foreground">{startItem}</strong>–
+        Showing <strong className="text-foreground">{startItem}</strong>
+        {"–"}
         <strong className="text-foreground">{endItem}</strong> of{" "}
         <strong className="text-foreground">{totalCount}</strong>
       </span>

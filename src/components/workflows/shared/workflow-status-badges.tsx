@@ -79,7 +79,7 @@ export function DefinitionPublishBadge({
         className="gap-1 border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
       >
         <span className="size-1.5 rounded-full bg-emerald-500" />
-        Published
+        {"Published"}
       </Badge>
     )
   }
@@ -89,7 +89,7 @@ export function DefinitionPublishBadge({
       className="gap-1 border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300"
     >
       <span className="size-1.5 rounded-full bg-amber-500" />
-      Draft
+      {"Draft"}
     </Badge>
   )
 }
