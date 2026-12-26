@@ -22,6 +22,13 @@ export default defineConfig({
   },
   test: {
     include: ["tests/**/*.test.{ts,tsx}"],
+    reporters: [
+      "default",
+      [
+        path.resolve(import.meta.dirname, "./scripts/vitest-sonar-reporter.mjs"),
+        { outputFile: "coverage/sonar-test-report.xml" },
+      ],
+    ],
     coverage: {
       provider: "v8",
       reporter: ["text-summary", "lcov"],
@@ -36,6 +43,7 @@ export default defineConfig({
         "**/*.gen.tsx",
         "**/*.generated.ts",
         "**/*.generated.tsx",
+        "src/**/*.d.ts",
         "src/gen/**",
         "src/api/generated/**",
         "src/components/ui/**",
