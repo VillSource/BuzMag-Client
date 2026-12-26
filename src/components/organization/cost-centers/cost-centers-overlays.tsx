@@ -48,16 +48,12 @@ function CostCenterInspectPanel({
         isError={isDetailError}
         onRetry={onRefetchDetail}
         onEdit={(item) => onEdit(item.refId)}
-        onTogglePosting={(item) =>
-          void (item.isPostingBlocked
-            ? mutations.unblockPosting(item.refId)
-            : mutations.blockPosting(item.refId))
-        }
-        onToggleActive={(item) =>
-          void (item.isActive
-            ? mutations.deactivateCostCenter(item.refId)
-            : mutations.activateCostCenter(item.refId))
-        }
+        onTogglePosting={(item) => {
+          if (item.isPostingBlocked) { mutations.unblockPosting(item.refId) } else { mutations.blockPosting(item.refId) }
+        }}
+        onToggleActive={(item) => {
+          if (item.isActive) { mutations.deactivateCostCenter(item.refId) } else { mutations.activateCostCenter(item.refId) }
+        }}
         onDelete={(item) =>
           onSetDeleteTarget({ refId: item.refId, label: `${item.code} — ${item.name}` })
         }

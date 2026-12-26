@@ -147,7 +147,7 @@ export function ShiftsTab() {
             key={shift.refId}
             shift={shift}
             onEdit={(s) => { setEditing(s); setFormOpen(true) }}
-            onToggle={(s) => void (s.isActive ? mutations.deactivateShift(s.refId) : mutations.activateShift(s.refId))}
+            onToggle={(s) => { if (s.isActive) { mutations.deactivateShift(s.refId) } else { mutations.activateShift(s.refId) } }}
             onDelete={setDeleteTarget}
           />
         ))}

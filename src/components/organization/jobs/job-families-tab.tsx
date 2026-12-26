@@ -159,7 +159,7 @@ export function JobFamiliesTab() {
           onInspect={setInspectRefId}
           onOpenFullPage={openFullPage}
           onEdit={openEdit}
-          onToggleActive={(i) => void (i.isActive ? mutations.deactivateFamily(i.refId) : mutations.activateFamily(i.refId))}
+          onToggleActive={(i) => { if (i.isActive) { mutations.deactivateFamily(i.refId) } else { mutations.activateFamily(i.refId) } }}
           onDelete={setDeleteTarget}
         />
       </div>

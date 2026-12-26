@@ -60,11 +60,9 @@ export function PositionDetailPage({ refId }: Readonly<{ refId: string }>) {
           isError={detailQuery.isError}
           onRetry={() => void detailQuery.refetch()}
           onEdit={() => setEditOpen(true)}
-          onToggleActive={(target) =>
-            void (target.isActive
-              ? mutations.deactivatePosition(target.refId)
-              : mutations.activatePosition(target.refId))
-          }
+          onToggleActive={(target) => {
+            if (target.isActive) { mutations.deactivatePosition(target.refId) } else { mutations.activatePosition(target.refId) }
+          }}
           onDelete={() => setDeleteOpen(true)}
           onNavigatePosition={(posId) =>
             void navigate({

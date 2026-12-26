@@ -58,11 +58,7 @@ function ExecutionRecordList({ records }: Readonly<{ records: ActivityExecutionR
                 <span className="break-words font-mono">
                   {typeof rec.exception.message === "string"
                     ? rec.exception.message
-                    : String(
-                        typeof rec.exception.type === "string"
-                          ? rec.exception.type
-                          : "Error"
-                      )}
+                    : String(rec.exception.type || "Error")}
                 </span>
               </div>
             )}

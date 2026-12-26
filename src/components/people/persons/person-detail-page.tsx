@@ -74,11 +74,9 @@ export function PersonDetailPage({ refId }: Readonly<{ refId: string }>) {
           onChangeLegalName={() => setNameOpen(true)}
           onBindUser={() => setBindOpen(true)}
           onUnbindUser={(t) => void mutations.unbindUser(t.referenceId)}
-          onToggleActive={(t) =>
-            void (t.isActive
-              ? mutations.deactivatePerson(t.referenceId)
-              : mutations.activatePerson(t.referenceId))
-          }
+          onToggleActive={(t) => {
+            if (t.isActive) { mutations.deactivatePerson(t.referenceId) } else { mutations.activatePerson(t.referenceId) }
+          }}
           onDelete={() => setDeleteOpen(true)}
         />
       </div>

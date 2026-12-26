@@ -54,11 +54,8 @@ export function JobDetailView({ refId }: Readonly<{ refId: string }>) {
         onRetry={() => void query.refetch()}
         onEdit={() => setEditOpen(true)}
         onToggleActive={() => {
-          if (item) {
-            void (item.isActive
-              ? mut.deactivateJob(refId)
-              : mut.activateJob(refId))
-          }
+          if (!item) return
+          if (item.isActive) { mut.deactivateJob(refId) } else { mut.activateJob(refId) }
         }}
         onDelete={() => setDelOpen(true)}
         rows={buildJobRows(item)}

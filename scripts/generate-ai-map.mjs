@@ -121,7 +121,7 @@ function buildMarkdown(sections) {
     "",
     `## Kubb Generated API Tag Groups (\`src/api/generated/\` — ${sections.apiTags.length} tags, DO NOT EDIT)`,
     "- **Import pattern**: Hooks `@/api/generated/hooks/<tag>`, Fetch clients `@/api/generated/clients/<tag>`, Types `@/api/generated/types/...`, Zod `@/api/generated/zod/...`",
-    `- **Tags**: ${sections.apiTags.map((tag) => `\`${tag}\``).join(", ")}`,
+    `- **Tags**: ${sections.apiTags.map((tag) => "`" + tag + "`").join(", ")}`,
     "",
   ].join("\n")
 }

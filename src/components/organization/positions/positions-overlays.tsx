@@ -48,11 +48,9 @@ function PositionInspectPanel({
         isError={isDetailError}
         onRetry={onRefetchDetail}
         onEdit={(item) => onEdit(item.refId)}
-        onToggleActive={(item) =>
-          void (item.isActive
-            ? mutations.deactivatePosition(item.refId)
-            : mutations.activatePosition(item.refId))
-        }
+        onToggleActive={(item) => {
+          if (item.isActive) { mutations.deactivatePosition(item.refId) } else { mutations.activatePosition(item.refId) }
+        }}
         onDelete={(item) =>
           onSetDeleteTarget({ refId: item.refId, label: `${item.code} — ${item.title}` })
         }

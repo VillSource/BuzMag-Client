@@ -81,8 +81,9 @@ function usePersonsWorkspaceState() {
     }
   }
 
-  const toggleActive = (id: string, isActive: boolean) =>
-    void (isActive ? mutations.deactivatePerson(id) : mutations.activatePerson(id))
+  const toggleActive = (id: string, isActive: boolean) => {
+    if (isActive) { mutations.deactivatePerson(id) } else { mutations.activatePerson(id) }
+  }
 
   return {
     navigate,

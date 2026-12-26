@@ -72,10 +72,9 @@ export function UnitTypesTab() {
     setEditing(item)
     setFormOpen(true)
   }
-  const toggleActive = (item: OrganizationUnitTypeSummaryResponse) =>
-    void (item.isActive
-      ? mutations.deactivateUnitType(item.refId)
-      : mutations.activateUnitType(item.refId))
+  const toggleActive = (item: OrganizationUnitTypeSummaryResponse) => {
+    if (item.isActive) { mutations.deactivateUnitType(item.refId) } else { mutations.activateUnitType(item.refId) }
+  }
 
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
