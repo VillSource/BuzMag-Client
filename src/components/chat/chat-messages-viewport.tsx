@@ -180,7 +180,7 @@ export function ChatMessagesViewport(props: ChatMessagesViewportProps) {
   const isJumpingToUnloadedTarget =
     hasTarget && !isTargetPresent && !isJumpExhausted &&
     (props.hasMoreMessages || props.isLoadingOlder)
-  const latestMessage = props.messages[props.messages.length - 1]
+  const latestMessage = props.messages.at(-1)
   const { onLoadOlder } = props
   const handleLoadOlderForScroll = React.useCallback(() => onLoadOlder(), [onLoadOlder])
   const history = useChatInfiniteHistory({

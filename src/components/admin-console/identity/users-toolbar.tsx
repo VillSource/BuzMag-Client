@@ -21,15 +21,18 @@ import {
 import { useIsMobile } from "@/hooks/use-mobile"
 import type { IdentityRole } from "@/lib/identity/identity-api-parsers"
 
+export type UserStatusFilter = "all" | "active" | "inactive"
+export type UserEmailFilter = "all" | "verified" | "unverified"
+
 export interface UsersToolbarProps {
   search: string
-  statusFilter: "all" | "active" | "inactive"
-  emailFilter: "all" | "verified" | "unverified"
+  statusFilter: UserStatusFilter
+  emailFilter: UserEmailFilter
   roleId: string
   roles: IdentityRole[]
   onSearchChange: (value: string) => void
-  onStatusChange: (value: "all" | "active" | "inactive") => void
-  onEmailChange: (value: "all" | "verified" | "unverified") => void
+  onStatusChange: (value: UserStatusFilter) => void
+  onEmailChange: (value: UserEmailFilter) => void
   onRoleChange: (value: string) => void
   onResetFilters: () => void
   onOpenCreate: () => void
@@ -45,13 +48,13 @@ function FilterSelects({
   onEmailChange,
   onRoleChange,
 }: {
-  statusFilter: "all" | "active" | "inactive"
-  emailFilter: "all" | "verified" | "unverified"
+  statusFilter: UserStatusFilter
+  emailFilter: UserEmailFilter
   roleId: string
   roles: IdentityRole[]
   fullWidth?: boolean
-  onStatusChange: (value: "all" | "active" | "inactive") => void
-  onEmailChange: (value: "all" | "verified" | "unverified") => void
+  onStatusChange: (value: UserStatusFilter) => void
+  onEmailChange: (value: UserEmailFilter) => void
   onRoleChange: (value: string) => void
 }) {
   const triggerClass = fullWidth ? "w-full" : undefined

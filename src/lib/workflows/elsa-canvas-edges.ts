@@ -24,7 +24,7 @@ export function createConnectedEdge(
   const ports = srcNode?.data.outputPorts ?? []
   const portCount = ports.length || 1
   const foundIdx = ports.findIndex((p) => p.name === sourcePort)
-  const portIndex = foundIdx >= 0 ? foundIdx : 0
+  const portIndex = Math.max(0, foundIdx)
   return {
     id: `e:${connection.source}:${sourcePort}->${connection.target}:${targetPort}`,
     source: connection.source,

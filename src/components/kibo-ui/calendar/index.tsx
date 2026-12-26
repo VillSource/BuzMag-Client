@@ -3,19 +3,9 @@
 import * as React from "react"
 import { getDay, getDaysInMonth, isSameDay } from "date-fns"
 import {
-  CalendarProvider,
   useCalendarContext,
-  type CalendarState,
   type Feature,
-  type Status,
 } from "@/components/kibo-ui/calendar/calendar-context"
-import {
-  CalendarDate,
-  CalendarDatePagination,
-  CalendarDatePicker,
-  CalendarMonthPicker,
-  CalendarYearPicker,
-} from "@/components/kibo-ui/calendar/calendar-controls"
 import { cn } from "@/lib/utils"
 
 export type CalendarHeaderProps = {
@@ -243,13 +233,15 @@ export const CalendarBody = ({
 }
 
 export {
+  CalendarProvider,
+  type CalendarState,
+  type Feature,
+  type Status,
+} from "@/components/kibo-ui/calendar/calendar-context"
+export {
   CalendarDate,
   CalendarDatePagination,
   CalendarDatePicker,
   CalendarMonthPicker,
-  CalendarProvider,
   CalendarYearPicker,
-  type CalendarState,
-  type Feature,
-  type Status,
-}
+} from "@/components/kibo-ui/calendar/calendar-controls"

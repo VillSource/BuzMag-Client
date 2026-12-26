@@ -6,11 +6,18 @@ import { Textarea } from "@/components/ui/textarea"
 
 type DictEntry = { key: string; value: string }
 
+function toDictValueString(v: unknown): string {
+  if (v === null || v === undefined) return ""
+  return typeof v === "string" || typeof v === "number" || typeof v === "boolean"
+    ? String(v)
+    : JSON.stringify(v)
+}
+
 function parseDictionaryEntries(value: unknown): DictEntry[] | null {
   if (typeof value === "object" && value !== null && !Array.isArray(value)) {
     return Object.entries(value as Record<string, unknown>).map(([k, v]) => ({
       key: k,
-      value: v === null || v === undefined ? "" : String(v),
+      value: toDictValueString(v),
     }))
   }
   if (typeof value === "string") {
@@ -26,7 +33,7 @@ function parseDictionaryEntries(value: unknown): DictEntry[] | null {
         return Object.entries(parsed as Record<string, unknown>).map(
           ([k, v]) => ({
             key: k,
-            value: v === null || v === undefined ? "" : String(v),
+            value: toDictValueString(v),
           })
         )
       }
@@ -60,9 +67,9 @@ function DictionaryRawEditor({
   onSwitchBack: () => void
 }) {
   const str =
-    typeof value === "object" && value !== null
-      ? JSON.stringify(value, null, 2)
-      : String(value ?? "")
+    value === null || value === undefined
+      ? ""
+      : toDictValueString(value)
 
   return (
     <div className="flex flex-col gap-1">

@@ -55,7 +55,7 @@ export function isOverlayWaiting(
   overlay: ActivityExecutionOverlay | undefined,
   instance?: WorkflowInstanceModel | null
 ): boolean {
-  if (!overlay || overlay.status !== "Running") return false
+  if (overlay?.status !== "Running") return false
   return Boolean(
     overlay.isActivelyBookmarked ||
       overlay.hasBookmarks ||

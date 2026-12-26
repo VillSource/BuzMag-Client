@@ -17,8 +17,6 @@ import { ElsaDeletableEdge } from "@/components/workflows/canvas/elsa-deletable-
 import { ElsaSequenceStepNode } from "@/components/workflows/canvas/elsa-sequence-step-node"
 import { ElsaStateNode } from "@/components/workflows/canvas/elsa-state-node"
 import {
-  ELSA_ACTIVITY_DRAG_MIME,
-  ELSA_STATE_DRAG_MIME,
   EMPTY_COPY_BY_KIND,
   FIT_VIEW_OPTIONS,
   LayoutInternalsSync,
@@ -37,7 +35,10 @@ import type {
   WorkflowLayoutDirection,
 } from "@/lib/workflows/workflow-types"
 
-export { ELSA_ACTIVITY_DRAG_MIME, ELSA_STATE_DRAG_MIME }
+export {
+  ELSA_ACTIVITY_DRAG_MIME,
+  ELSA_STATE_DRAG_MIME,
+} from "@/components/workflows/canvas/workflow-flow-canvas-helpers"
 
 const NODE_TYPES = {
   elsaActivity: ElsaActivityNode,

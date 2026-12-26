@@ -18,6 +18,8 @@ import {
   useOrgUnitMutations,
 } from "@/hooks/use-org-units"
 
+type OrgUnitModal = "edit" | "move" | "manager" | "delete" | null
+
 function OrgUnitMoveManagerModals({
   unit,
   label,
@@ -27,7 +29,7 @@ function OrgUnitMoveManagerModals({
 }: {
   unit: OrganizationUnitDetailResponse | undefined
   label: string
-  modal: "edit" | "move" | "manager" | "delete" | null
+  modal: OrgUnitModal
   mutations: ReturnType<typeof useOrgUnitMutations>
   onClose: () => void
 }) {
@@ -79,7 +81,7 @@ function OrgUnitDetailModals({
 }: {
   refId: string
   unit: OrganizationUnitDetailResponse | undefined
-  modal: "edit" | "move" | "manager" | "delete" | null
+  modal: OrgUnitModal
   mutations: ReturnType<typeof useOrgUnitMutations>
   onClose: () => void
   onConfirmDelete: () => void
@@ -125,9 +127,7 @@ export function OrgUnitDetailPage({ refId }: { refId: string }) {
   const navigate = useNavigate()
   const detailQuery = useOrgUnitDetailQuery(refId)
   const mutations = useOrgUnitMutations()
-  const [modal, setModal] = React.useState<
-    "edit" | "move" | "manager" | "delete" | null
-  >(null)
+  const [modal, setModal] = React.useState<OrgUnitModal>(null)
 
   const unit = detailQuery.data
 

@@ -81,7 +81,7 @@ export function useWorkflowSubflowNavigation(options: {
     (nextPath: SubflowPathSegment[]) => {
       if (!draftModel) return
       let nextModel = commitCurrentLevel(draftModel, subflowPath, graphState)
-      const leaf = nextPath[nextPath.length - 1]
+      const leaf = nextPath.at(-1)
       if (leaf?.preferredContainerType) {
         const initialized = readContainerAtPath(nextModel.root, nextPath)
         if (initialized) {

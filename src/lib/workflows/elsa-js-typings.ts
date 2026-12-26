@@ -4,7 +4,7 @@ import type { VariableDefinition } from "@/api/generated/types/VariableDefinitio
 import { formatClrTypeShortName } from "@/lib/workflows/elsa-expression-codec"
 
 export function escapeJsStringLiteral(value: string): string {
-  return value.replaceAll("\\", "\\\\").replaceAll("'", "\\'")
+  return value.replaceAll("\\", String.raw`\\`).replaceAll("'", String.raw`\'`)
 }
 
 export function buildGetInputExpression(inputName: string): string {
@@ -12,9 +12,9 @@ export function buildGetInputExpression(inputName: string): string {
 }
 
 export function parseGetInputExpression(expr: string): string | null {
-  const match = expr.trim().match(/^getInput\(\s*(['"])(.*?)\1\s*\)$/)
+  const match = /^getInput\(\s*(['"])(.*?)\1\s*\)$/.exec(expr.trim())
   if (!match) return null
-  return match[2].replaceAll("\\'", "'").replaceAll("\\\\", "\\")
+  return match[2].replaceAll(String.raw`\'`, "'").replaceAll(String.raw`\\`, "\\")
 }
 
 const TS_TYPE_MAP: Record<string, string> = {

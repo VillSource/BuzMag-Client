@@ -102,7 +102,7 @@ export function getFreshCachedInlineUrl(
     query: { inline: true },
   })
   const queryState = queryClient.getQueryState(queryKey)
-  if (!queryState || queryState.data === undefined) {
+  if (queryState?.data === undefined) {
     return null
   }
   if (Date.now() - queryState.dataUpdatedAt >= THUMBNAIL_URL_STALE_MS) {

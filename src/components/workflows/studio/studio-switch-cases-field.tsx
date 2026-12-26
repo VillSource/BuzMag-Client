@@ -62,7 +62,13 @@ function SwitchCaseRow({
         </Button>
       </div>
       <StudioJsExpressionEditor
-        value={String(switchCase.condition.value ?? "")}
+        value={
+          typeof switchCase.condition.value === "string" ||
+          typeof switchCase.condition.value === "number" ||
+          typeof switchCase.condition.value === "boolean"
+            ? String(switchCase.condition.value)
+            : ""
+        }
         label={switchCase.label || `Case ${index + 1}`}
         definitionId={ctx.definitionId}
         variables={ctx.variables}

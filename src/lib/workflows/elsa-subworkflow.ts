@@ -6,7 +6,6 @@ import { isPlainObject } from "@/lib/workflows/elsa-flowchart-helpers"
 import { serializeFlowToDefinition } from "@/lib/workflows/elsa-flowchart-serializer"
 import {
   readStateMachineSlot,
-  switchContainerKind,
   writeStateMachineSlot,
 } from "@/lib/workflows/elsa-subworkflow-sm"
 import type {
@@ -16,7 +15,7 @@ import type {
   WorkflowLayoutDirection,
 } from "@/lib/workflows/workflow-types"
 
-export { switchContainerKind }
+export { switchContainerKind } from "@/lib/workflows/elsa-subworkflow-sm"
 
 export interface SubflowPathSegment {
   nodeId: string
@@ -162,7 +161,7 @@ export function ensureEditableContainer(
   if (!isPlainObject(rawSlot)) {
     return createEmptyContainerForSlot(parentNodeId, slotKey, preferredType)
   }
-  const type = String(rawSlot.type ?? "")
+  const type = typeof rawSlot.type === "string" ? rawSlot.type : ""
   if (type === "Elsa.Flowchart" || type === "Elsa.Sequence" || type === "Elsa.StateMachine") {
     return rawSlot
   }

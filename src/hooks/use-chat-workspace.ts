@@ -203,7 +203,7 @@ export function useChatWorkspace(options: {
 
   useAutoMarkChannelRead(
     resolved.activeConversation,
-    thread.messages[thread.messages.length - 1]?.id
+    thread.messages.at(-1)?.id
   )
 
   const selectConversation = React.useCallback(

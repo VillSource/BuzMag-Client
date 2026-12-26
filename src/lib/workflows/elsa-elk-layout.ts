@@ -28,12 +28,10 @@ export interface ElkLayoutResult {
 let elkInstancePromise: Promise<ELK> | null = null
 
 async function getElkInstance(): Promise<ELK> {
-  if (!elkInstancePromise) {
-    elkInstancePromise = import("elkjs/lib/elk.bundled.js").then((mod) => {
-      const ElkCtor = mod.default as unknown as new () => ELK
-      return new ElkCtor()
-    })
-  }
+  elkInstancePromise ??= import("elkjs/lib/elk.bundled.js").then((mod) => {
+    const ElkCtor = mod.default as unknown as new () => ELK
+    return new ElkCtor()
+  })
   return elkInstancePromise
 }
 

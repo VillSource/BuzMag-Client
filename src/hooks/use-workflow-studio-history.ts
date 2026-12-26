@@ -99,7 +99,7 @@ export function useWorkflowStudioHistory() {
       apply: (next: StudioHistorySnapshot) => void
     ) => {
       setPast((prev) => {
-        const previous = prev[prev.length - 1]
+        const previous = prev.at(-1)
         if (!previous) return prev
         setFuture((f) => [cloneSnapshot(current), ...f])
         apply(cloneSnapshot(previous))

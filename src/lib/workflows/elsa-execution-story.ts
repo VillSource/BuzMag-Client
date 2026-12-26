@@ -8,7 +8,6 @@ import {
   isContainerSlot,
   resolveEdgeFriendlyLabel,
 } from "@/lib/workflows/elsa-execution-helpers"
-import { buildWorkflowExecutionSummary } from "@/lib/workflows/elsa-execution-summary"
 import { computeInstanceDurationMs } from "@/lib/workflows/elsa-instance-parsers"
 import type {
   DeserializedWorkflowGraph,
@@ -19,7 +18,7 @@ import type {
   InspectExecutionStatus,
 } from "@/lib/workflows/workflow-types"
 
-export { buildWorkflowExecutionSummary }
+export { buildWorkflowExecutionSummary } from "@/lib/workflows/elsa-execution-summary"
 
 interface RawTransitionEvent {
   edge: ElsaCanvasEdge
@@ -73,7 +72,7 @@ function collectEventsForSingleEdge(options: {
 
 function buildGroupedEdgeMilestone(group: RawTransitionEvent[], order: number, startIdx: number): ExecutionStoryMilestone {
   const first = group[0]
-  const last = group[group.length - 1]
+  const last = group.at(-1) ?? first
   const count = group.length
   const runs: ExecutionStoryRunDetail[] = group.map((ev, rIdx) => ({
     id: `${ev.edge.id}:run:${rIdx}`, runNumber: rIdx + 1, status: ev.status,
@@ -193,7 +192,7 @@ function buildGenericMilestoneGroup(options: {
 }): ExecutionStoryMilestone {
   const { group, node, order, startIdx, isSuspended } = options
   const first = group[0]
-  const last = group[group.length - 1]
+  const last = group.at(-1) as ActivityExecutionRecordSummary
   const actId = first.activityId as string
   const inspectMeta = node?.data.inspectMeta
   const status = inspectMeta?.status ?? mapSummaryRecordStatus(last.status, isSuspended)

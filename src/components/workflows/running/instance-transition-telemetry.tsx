@@ -56,7 +56,13 @@ function ExecutionRecordList({ records }: { records: ActivityExecutionRecord[] }
               <div className="flex items-start gap-1.5 rounded border border-destructive/40 bg-destructive/10 p-1.5 text-[10px] text-destructive">
                 <AlertTriangleIcon className="mt-0.5 size-3 shrink-0" />
                 <span className="break-words font-mono">
-                  {String(rec.exception.message ?? rec.exception.type ?? "Error")}
+                  {typeof rec.exception.message === "string"
+                    ? rec.exception.message
+                    : String(
+                        typeof rec.exception.type === "string"
+                          ? rec.exception.type
+                          : "Error"
+                      )}
                 </span>
               </div>
             )}

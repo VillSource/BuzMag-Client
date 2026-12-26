@@ -94,10 +94,7 @@ function ShiftFormBody({
   const patchTiming = (p: Partial<ShiftFormState>) => {
     setForm((prev) => {
       const next = { ...prev, ...p }
-      const overnight =
-        p.crossesMidnight !== undefined
-          ? p.crossesMidnight
-          : next.endTime < next.startTime
+      const overnight = p.crossesMidnight ?? next.endTime < next.startTime
       const expected = computeExpectedWorkMinutes(
         next.startTime,
         next.endTime,

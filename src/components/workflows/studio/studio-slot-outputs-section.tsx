@@ -87,7 +87,7 @@ function buildSuggestedVarName(activity: ElsaActivityJson, outName: string): str
     typeof activity.eventName === "string"
       ? activity.eventName
       : activity.name || outName
-  const cleaned = rawBase.replace(/[^a-zA-Z0-9_]/g, "")
+  const cleaned = rawBase.replace(/\W/g, "")
   return cleaned ? `${cleaned}Input` : "EventInput"
 }
 

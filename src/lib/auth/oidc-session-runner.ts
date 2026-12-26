@@ -75,14 +75,12 @@ export function startSignInRedirectOnce(
 }
 
 export function runSilentRefreshOnce(): Promise<User | null> {
-  if (!pendingRefreshPromise) {
-    pendingRefreshPromise = userManager
-      .signinSilent()
-      .catch(() => null)
-      .finally(() => {
-        pendingRefreshPromise = null
-      })
-  }
+  pendingRefreshPromise ??= userManager
+    .signinSilent()
+    .catch(() => null)
+    .finally(() => {
+      pendingRefreshPromise = null
+    })
   return pendingRefreshPromise
 }
 

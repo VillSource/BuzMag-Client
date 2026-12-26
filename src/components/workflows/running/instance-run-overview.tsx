@@ -106,7 +106,11 @@ function VariablesListSection({ variables }: { variables: ResolvedVariableModel[
           <div key={v.id ?? v.name ?? idx} className="rounded-xl border bg-card p-2.5 text-xs">
             <div className="font-semibold">{v.name || v.id}</div>
             <pre className="mt-1 max-h-36 overflow-auto font-mono text-[11px] text-muted-foreground">
-              {typeof v.value === "object" ? JSON.stringify(v.value, null, 2) : String(v.value ?? "null")}
+              {typeof v.value === "string" ||
+              typeof v.value === "number" ||
+              typeof v.value === "boolean"
+                ? String(v.value)
+                : JSON.stringify(v.value ?? null, null, 2)}
             </pre>
           </div>
         ))
@@ -150,9 +154,11 @@ function PropertiesListSection({ properties }: { properties: unknown }) {
           <div key={key} className="rounded-xl border bg-card p-2.5 text-xs">
             <div className="font-semibold">{key}</div>
             <pre className="mt-1 max-h-36 overflow-auto font-mono text-[11px] text-muted-foreground">
-              {typeof val === "object"
-                ? JSON.stringify(val, null, 2)
-                : String(val ?? "null")}
+              {typeof val === "string" ||
+              typeof val === "number" ||
+              typeof val === "boolean"
+                ? String(val)
+                : JSON.stringify(val ?? null, null, 2)}
             </pre>
           </div>
         ))

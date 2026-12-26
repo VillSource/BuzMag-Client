@@ -98,6 +98,17 @@ function TransitionIdentityFields({
   )
 }
 
+function formatConditionValue(raw: unknown): string {
+  if (
+    typeof raw === "string" ||
+    typeof raw === "number" ||
+    typeof raw === "boolean"
+  ) {
+    return String(raw)
+  }
+  return "true"
+}
+
 function TransitionConditionSection({
   condition,
   props,
@@ -109,7 +120,7 @@ function TransitionConditionSection({
 }) {
   const enabled = Boolean(condition)
   const syntax = condition?.expression?.type || "JavaScript"
-  const valueStr = String(condition?.expression?.value ?? "true")
+  const valueStr = formatConditionValue(condition?.expression?.value)
 
   return (
     <div className="flex flex-col gap-2 rounded-xl border bg-muted/15 p-2.5">

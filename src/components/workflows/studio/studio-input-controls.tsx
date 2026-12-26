@@ -85,10 +85,19 @@ function OptionsLoadingState() {
   )
 }
 
+function toScalarString(value: unknown): string {
+  if (value === null || value === undefined) return ""
+  return typeof value === "string" ||
+    typeof value === "number" ||
+    typeof value === "boolean"
+    ? String(value)
+    : JSON.stringify(value)
+}
+
 function ColorPickerControl({ value, disabled, onChange }: {
   value: unknown; disabled?: boolean; onChange: (next: string) => void
 }) {
-  const textVal = value === null || value === undefined ? "" : String(value)
+  const textVal = toScalarString(value)
   const swatch = /^#[0-9a-f]{6}$/i.test(textVal) ? textVal : "#3b82f6"
   return (
     <div className="flex items-center gap-1.5">
@@ -107,7 +116,7 @@ function ColorPickerControl({ value, disabled, onChange }: {
 function NumberScalarControl({ value, meta, disabled, onChange }: {
   value: unknown; meta?: UiSpecMeta; disabled?: boolean; onChange: (next: unknown) => void
 }) {
-  const textVal = value === null || value === undefined ? "" : String(value)
+  const textVal = toScalarString(value)
   return (
     <Input
       type="number"
@@ -140,7 +149,7 @@ function ScalarTextOrNumberControl({ kind, value, meta, disabled, onChange }: {
     return <NumberScalarControl value={value} meta={meta} disabled={disabled} onChange={onChange} />
   }
   const isDateKind = kind === "date-picker" || kind === "datetime-picker"
-  const rawText = value === null || value === undefined ? "" : String(value)
+  const rawText = toScalarString(value)
   const textVal = isDateKind ? normalizeDateInputValue(value, kind) : rawText
   const fallbackPlaceholder = MONO_PLACEHOLDERS[kind]
   return (
@@ -212,7 +221,7 @@ const STRUCTURED_RENDERERS: Partial<Record<UiHintKind, ControlRenderer>> = {
   "multi-line": ({ value, meta, disabled, onChange }) => (
     <Textarea
       rows={meta?.rows ?? 3}
-      value={String(value ?? "")}
+      value={toScalarString(value)}
       placeholder={meta?.placeholder}
       disabled={disabled}
       onChange={(e) => onChange(e.target.value)}

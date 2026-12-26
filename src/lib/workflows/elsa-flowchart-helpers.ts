@@ -22,7 +22,7 @@ export function isPlainObject(
 
 export function shortActivityTypeName(typeName: string): string {
   const parts = typeName.split(".")
-  return parts[parts.length - 1] || typeName
+  return parts.at(-1) || typeName
 }
 
 export function resolveDesignerPosition(
@@ -140,13 +140,21 @@ function appendProjectedBranches(
   }
 }
 
+function resolveProjectedNodeId(rawId: unknown, nextIndex: number): string {
+  if (typeof rawId === "string" || typeof rawId === "number") {
+    return String(rawId)
+  }
+  return `Node_${nextIndex}`
+}
+
 export function collectProjectedTree(
   rawNode: Record<string, unknown>,
   accNodes: ElsaActivityJson[],
   accConns: ElsaConnectionJson[]
 ): string | null {
-  const id = String(rawNode.id ?? `Node_${accNodes.length + 1}`)
-  const type = String(rawNode.type ?? "Elsa.Activity")
+  const id = resolveProjectedNodeId(rawNode.id, accNodes.length + 1)
+  const type =
+    typeof rawNode.type === "string" ? rawNode.type : "Elsa.Activity"
 
   if (type === "Elsa.Sequence" && Array.isArray(rawNode.activities)) {
     let prevId: string | null = null

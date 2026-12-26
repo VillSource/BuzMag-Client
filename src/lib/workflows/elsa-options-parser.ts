@@ -57,7 +57,11 @@ function firstStringProp(
 ): string {
   for (const key of keys) {
     const val = record[key]
-    if (val !== undefined && val !== null) {
+    if (
+      typeof val === "string" ||
+      typeof val === "number" ||
+      typeof val === "boolean"
+    ) {
       const str = String(val).trim()
       if (str) return str
     }

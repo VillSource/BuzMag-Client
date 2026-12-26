@@ -28,7 +28,7 @@ export function formatClrTypeShortName(rawType: unknown): string {
   if (typeof rawType === "string" && rawType.trim()) {
     const firstPart = rawType.split(",")[0]?.trim() ?? "Object"
     const segments = firstPart.split(".")
-    return segments[segments.length - 1] || "Object"
+    return segments.at(-1) || "Object"
   }
   if (isRecord(rawType) && typeof rawType.name === "string") {
     return rawType.name

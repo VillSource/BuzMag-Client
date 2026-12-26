@@ -18,6 +18,8 @@ import type {
   ResolvedChatConversation,
 } from "@/lib/chat/chat-types"
 
+type MessageMutationResult = Promise<boolean> | boolean | void
+
 export interface ChatThreadViewProps {
   conversation: ResolvedChatConversation
   messages: NormalizedChatMessage[]
@@ -50,7 +52,7 @@ export interface ChatThreadViewProps {
     body: string | null
     parentMessageId: string | null
     attachments: SendMessageAttachmentInput[] | null
-  }) => Promise<boolean> | boolean | void
+  }) => MessageMutationResult
   onToggleReaction: (
     messageId: string,
     emoji: string,
@@ -59,8 +61,8 @@ export interface ChatThreadViewProps {
   onEditMessage: (
     messageId: string,
     body: string
-  ) => Promise<boolean> | boolean | void
-  onDeleteMessage: (messageId: string) => Promise<boolean> | boolean | void
+  ) => MessageMutationResult
+  onDeleteMessage: (messageId: string) => MessageMutationResult
   onTogglePin: (message: NormalizedChatMessage) => void
   onOpenPinned: () => void
   onOpenSearch: () => void

@@ -113,7 +113,7 @@ export function buildWorkflowExecutionSummary(
   const faultedNode = findNodeByStatus(graph.nodes, "faulted")
   const waitingNode = findNodeByStatus(graph.nodes, "waiting")
   const runningNode = findNodeByStatus(graph.nodes, "running")
-  const lastVisited = visitedNodes[visitedNodes.length - 1]
+  const lastVisited = visitedNodes.at(-1)
   const copy = resolveHeadlineCopy(graph, lastVisited, instance)
 
   return {

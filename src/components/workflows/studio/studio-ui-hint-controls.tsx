@@ -25,7 +25,12 @@ export function PasswordInputControl({
   onChange: (nextValue: string) => void
 }) {
   const [visible, setVisible] = React.useState(false)
-  const textVal = value === null || value === undefined ? "" : String(value)
+  const textVal =
+    typeof value === "string" ||
+    typeof value === "number" ||
+    typeof value === "boolean"
+      ? String(value)
+      : ""
 
   return (
     <div className="flex items-center gap-1">

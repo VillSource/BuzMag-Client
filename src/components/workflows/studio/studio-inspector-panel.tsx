@@ -33,7 +33,7 @@ export function StudioInspectorBody({ studio }: { studio: StudioState }) {
   if (!draftModel) return null
 
   const readOnly = Boolean(!studio.isEditableFlowchart || draftModel.isReadonly)
-  const hasSelection = Boolean(selectedNode || selectedEdge)
+  const hasSelection = Boolean(selectedNode ?? selectedEdge)
   const activeTab: StudioInspectorTab =
     inspectorTab === "node" && !hasSelection ? "properties" : inspectorTab
   const firstTabLabel = resolveFirstTabLabel(

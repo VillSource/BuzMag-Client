@@ -143,7 +143,11 @@ function isCorrelationInput(descriptor: InputDescriptor): boolean {
 
 function isEmptyCorrelation(decoded: ReturnType<typeof readActivityInputValue>): boolean {
   if (decoded.memoryReferenceId) return false
-  return decoded.value === null || decoded.value === undefined || String(decoded.value).trim() === ""
+  return (
+    decoded.value === null ||
+    decoded.value === undefined ||
+    (typeof decoded.value === "string" && decoded.value.trim() === "")
+  )
 }
 
 function CorrelationIdHint({ showWarning, disabled, onUseCurrent }: {

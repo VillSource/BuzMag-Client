@@ -108,7 +108,9 @@ function SelectedStepExecutions({
                 <div className="flex min-w-0 items-center gap-1.5 font-semibold">
                   <AlertTriangleIcon className="size-3.5 shrink-0" />
                   <span className="min-w-0 break-words">
-                    {String(rec.exception.type || "Exception")}
+                    {typeof rec.exception.type === "string" && rec.exception.type
+                      ? rec.exception.type
+                      : "Exception"}
                   </span>
                 </div>
                 <p className="mt-1 font-mono text-[11px] break-words">
@@ -218,9 +220,11 @@ export function InstanceNodeExecutionPanel(props: InstanceNodeExecutionPanelProp
                     {v.name || v.id}
                   </div>
                   <pre className="mt-1 max-h-44 overflow-auto font-mono text-[11px] text-muted-foreground">
-                    {typeof v.value === "object"
-                      ? JSON.stringify(v.value, null, 2)
-                      : String(v.value ?? "null")}
+                    {typeof v.value === "string" ||
+                    typeof v.value === "number" ||
+                    typeof v.value === "boolean"
+                      ? String(v.value)
+                      : JSON.stringify(v.value ?? null, null, 2)}
                   </pre>
                 </div>
               ))

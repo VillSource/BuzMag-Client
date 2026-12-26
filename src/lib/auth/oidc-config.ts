@@ -93,15 +93,13 @@ export async function getAccessToken(): Promise<string | null> {
     return user.expired ? null : user.access_token
   }
 
-  if (!inFlightTokenRefresh) {
-    inFlightTokenRefresh = userManager
-      .signinSilent()
-      .then((refreshed) => refreshed?.access_token ?? null)
-      .catch(() => (user.expired ? null : user.access_token))
-      .finally(() => {
-        inFlightTokenRefresh = null
-      })
-  }
+  inFlightTokenRefresh ??= userManager
+    .signinSilent()
+    .then((refreshed) => refreshed?.access_token ?? null)
+    .catch(() => (user.expired ? null : user.access_token))
+    .finally(() => {
+      inFlightTokenRefresh = null
+    })
 
   return inFlightTokenRefresh
 }

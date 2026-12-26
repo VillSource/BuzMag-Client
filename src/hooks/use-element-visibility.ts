@@ -9,16 +9,14 @@ function getSharedObserver(): IntersectionObserver | null {
   if (typeof IntersectionObserver === "undefined") {
     return null
   }
-  if (!sharedObserver) {
-    sharedObserver = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          visibilityListeners.get(entry.target)?.(entry.isIntersecting)
-        }
-      },
-      { rootMargin: "400px 0px", threshold: 0.01 }
-    )
-  }
+  sharedObserver ??= new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        visibilityListeners.get(entry.target)?.(entry.isIntersecting)
+      }
+    },
+    { rootMargin: "400px 0px", threshold: 0.01 }
+  )
   return sharedObserver
 }
 

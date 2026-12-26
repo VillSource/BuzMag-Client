@@ -46,10 +46,16 @@ export function CodeInputControl({
   onChange: (nextValue: string) => void
 }) {
   const [expanded, setExpanded] = React.useState(false)
-  const text =
-    typeof value === "object" && value !== null
-      ? JSON.stringify(value, null, 2)
-      : String(value ?? "")
+  let text = ""
+  if (
+    typeof value === "string" ||
+    typeof value === "number" ||
+    typeof value === "boolean"
+  ) {
+    text = String(value)
+  } else if (value !== null && value !== undefined) {
+    text = JSON.stringify(value, null, 2)
+  }
   const isJson = language.toLowerCase() === "json"
 
   return (

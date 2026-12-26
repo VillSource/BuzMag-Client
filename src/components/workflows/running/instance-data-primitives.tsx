@@ -39,7 +39,11 @@ export function ValueDisplay({ value }: { value: unknown }) {
       </span>
     )
   }
-  if (typeof value !== "object") {
+  if (
+    typeof value === "string" ||
+    typeof value === "number" ||
+    typeof value === "boolean"
+  ) {
     return (
       <span className="break-all font-mono text-[11px] text-foreground">
         {String(value)}
