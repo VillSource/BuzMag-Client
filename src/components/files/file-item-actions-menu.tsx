@@ -43,7 +43,7 @@ export interface FileItemActionsMenuProps {
 }
 
 function DesktopFileMenuItems(
-  props: FileItemActionsMenuProps & { nextVisibility: VisibilityKey }
+  props: Readonly<FileItemActionsMenuProps & { nextVisibility: VisibilityKey }>
 ) {
   const { file, nextVisibility } = props
   if (props.isTrashView) {
@@ -111,7 +111,7 @@ function DesktopFileMenuItems(
   )
 }
 
-export function FileItemActionsMenu(props: FileItemActionsMenuProps) {
+export function FileItemActionsMenu(props: Readonly<FileItemActionsMenuProps>) {
   const isMobile = useIsMobile()
   const [drawerOpen, setDrawerOpen] = React.useState(false)
   const { file } = props

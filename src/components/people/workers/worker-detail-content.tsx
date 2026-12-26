@@ -38,14 +38,14 @@ function WorkerActionButtons({
   item,
   onEditTerms,
   onTriggerLifecycle,
-}: {
+}: Readonly<{
   item: WorkRelationshipDetailDto
   onEditTerms: (item: WorkRelationshipDetailDto) => void
   onTriggerLifecycle: (
     item: WorkRelationshipDetailDto,
     kind: WorkerLifecycleKind
   ) => void
-}) {
+}>) {
   const navigate = useNavigate()
   const actions = getWorkerLifecycleActions(
     item.currentStatus,
@@ -100,9 +100,9 @@ function WorkerActionButtons({
 
 function WorkerStatusPeriodsList({
   periods,
-}: {
+}: Readonly<{
   periods: WorkRelationshipPeriodDto[]
-}) {
+}>) {
   if (periods.length === 0) {
     return null
   }
@@ -138,14 +138,14 @@ function WorkerOverviewTab({
   item,
   onEditTerms,
   onTriggerLifecycle,
-}: {
+}: Readonly<{
   item: WorkRelationshipDetailDto
   onEditTerms: (item: WorkRelationshipDetailDto) => void
   onTriggerLifecycle: (
     item: WorkRelationshipDetailDto,
     kind: WorkerLifecycleKind
   ) => void
-}) {
+}>) {
   return (
     <ScrollArea className="min-h-0 flex-1">
       <div className="flex flex-col gap-4 p-4">
@@ -185,7 +185,7 @@ function WorkerOverviewTab({
   )
 }
 
-export function WorkerDetailContent(props: WorkerDetailContentProps) {
+export function WorkerDetailContent(props: Readonly<WorkerDetailContentProps>) {
   const { item, isLoading, isError, onRetry } = props
   if (isLoading) {
     return <OrgDetailSkeleton tabs={3} rows={9} />

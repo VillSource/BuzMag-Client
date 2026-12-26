@@ -22,7 +22,7 @@ export function UsersListRegion({
   onToggleStatus,
   onConfirmEmail,
   onRequestDelete,
-}: {
+}: Readonly<{
   isLoading: boolean
   isError: boolean
   users: IdentityUser[]
@@ -32,7 +32,7 @@ export function UsersListRegion({
   onToggleStatus: (user: IdentityUser) => void
   onConfirmEmail: (userId: string) => void
   onRequestDelete: (user: IdentityUser) => void
-}) {
+}>) {
   if (isLoading) {
     return <AdminListSkeleton />
   }
@@ -81,7 +81,7 @@ export function UsersOverlays({
   onRequestDelete,
   onCancelDelete,
   onConfirmDelete,
-}: {
+}: Readonly<{
   createOpen: boolean
   selectedUser: IdentityUser | null
   deleteTarget: IdentityUser | null
@@ -91,7 +91,7 @@ export function UsersOverlays({
   onRequestDelete: (user: IdentityUser) => void
   onCancelDelete: () => void
   onConfirmDelete: () => void
-}) {
+}>) {
   return (
     <>
       <UserCreateModal

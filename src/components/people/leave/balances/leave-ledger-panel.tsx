@@ -16,7 +16,7 @@ export interface LeaveLedgerPanelProps {
   onOpenChange: (open: boolean) => void
 }
 
-function LedgerBody({ balanceId }: { balanceId: string }) {
+function LedgerBody({ balanceId }: Readonly<{ balanceId: string }>) {
   const [pageNumber, setPageNumber] = React.useState(1)
   const query = useLeaveLedgerQuery(balanceId, pageNumber)
   const txTypes = useLeaveLedgerTransactionTypeOptions()
@@ -75,7 +75,7 @@ export function LeaveLedgerPanel({
   balance,
   leaveTypeName,
   onOpenChange,
-}: LeaveLedgerPanelProps) {
+}: Readonly<LeaveLedgerPanelProps>) {
   return (
     <OrgResponsivePanel
       open={Boolean(balance)}

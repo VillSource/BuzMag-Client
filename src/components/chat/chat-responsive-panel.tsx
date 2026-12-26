@@ -29,7 +29,7 @@ export function ChatResponsivePanel({
   title,
   description,
   children,
-}: ChatResponsivePanelProps) {
+}: Readonly<ChatResponsivePanelProps>) {
   const isMobile = useIsMobile()
 
   if (isMobile) {

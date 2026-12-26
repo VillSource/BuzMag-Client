@@ -3,7 +3,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 const SKELETON_ROWS = ["r1", "r2", "r3", "r4", "r5", "r6"]
 const DETAIL_ROWS = ["d1", "d2", "d3", "d4", "d5", "d6", "d7", "d8"]
 
-export function OrgListSkeleton({ rows = 6 }: { rows?: number }) {
+export function OrgListSkeleton({ rows = 6 }: Readonly<{ rows?: number }>) {
   const items = SKELETON_ROWS.slice(0, rows)
   return (
     <div role="status" aria-live="polite" aria-label="Loading records">
@@ -55,11 +55,11 @@ export function OrgDetailSkeleton({
   tabs = 3,
   rows = 8,
   showActions = true,
-}: {
+}: Readonly<{
   tabs?: number
   rows?: number
   showActions?: boolean
-}) {
+}>) {
   return (
     <div
       role="status"
@@ -101,7 +101,7 @@ export function OrgDetailSkeleton({
   )
 }
 
-export function OrgNodeListSkeleton({ rows = 3 }: { rows?: number }) {
+export function OrgNodeListSkeleton({ rows = 3 }: Readonly<{ rows?: number }>) {
   return (
     <div className="flex flex-col divide-y px-4">
       {SKELETON_ROWS.slice(0, rows).map((key) => (

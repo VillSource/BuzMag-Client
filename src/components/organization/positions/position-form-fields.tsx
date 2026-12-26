@@ -36,13 +36,13 @@ export interface PositionFormState {
 function PositionExtraFields({
   form,
   onChange,
-}: {
+}: Readonly<{
   form: PositionFormState
   onChange: <K extends keyof PositionFormState>(
     key: K,
     val: PositionFormState[K]
   ) => void
-}) {
+}>) {
   const ccOptions = useOrgCostCenterOptions(form.legalEntityRefId, true)
 
   return (
@@ -92,7 +92,7 @@ export function PositionFormFields({
   isEdit,
   excludeSelfRefId,
   onChange,
-}: {
+}: Readonly<{
   form: PositionFormState
   isEdit: boolean
   excludeSelfRefId?: string
@@ -100,7 +100,7 @@ export function PositionFormFields({
     key: K,
     val: PositionFormState[K]
   ) => void
-}) {
+}>) {
   const leOptions = useOrgLegalEntityOptions(true)
   const unitOptions = useOrgUnitOptions(form.legalEntityRefId, true)
   const jobOptions = useOrgJobOptions(true)

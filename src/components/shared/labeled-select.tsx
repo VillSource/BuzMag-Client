@@ -49,7 +49,7 @@ export function LabeledSelect({
   triggerClassName,
   ariaLabel,
   formatFallbackLabel = defaultFallback,
-}: LabeledSelectProps) {
+}: Readonly<LabeledSelectProps>) {
   const { itemsMap, resolvedOptions } = React.useMemo(() => {
     const map: Record<string, string> = {}
     const list: LabeledSelectOption[] = [...options]

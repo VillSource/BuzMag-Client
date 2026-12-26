@@ -59,13 +59,13 @@ function DictionaryRawEditor({
   canSwitchBack,
   onChange,
   onSwitchBack,
-}: {
+}: Readonly<{
   value: unknown
   disabled?: boolean
   canSwitchBack: boolean
   onChange: (nextValue: string) => void
   onSwitchBack: () => void
-}) {
+}>) {
   const str =
     value === null || value === undefined
       ? ""
@@ -100,12 +100,12 @@ function DictionaryEntryRow({
   disabled,
   onChange,
   onRemove,
-}: {
+}: Readonly<{
   entry: DictEntry
   disabled?: boolean
   onChange: (patch: Partial<DictEntry>) => void
   onRemove: () => void
-}) {
+}>) {
   return (
     <div className="flex items-center gap-1">
       <Input
@@ -135,11 +135,11 @@ export function DictionaryInputControl({
   value,
   disabled,
   onChange,
-}: {
+}: Readonly<{
   value: unknown
   disabled?: boolean
   onChange: (nextValue: Record<string, string> | string) => void
-}) {
+}>) {
   const parsed = parseDictionaryEntries(value)
   const [rawMode, setRawMode] = React.useState(parsed === null)
   const entries = parsed ?? []

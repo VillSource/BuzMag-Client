@@ -73,7 +73,7 @@ function EmployeeAssignmentFormBody({
   onOpenChange,
   onCreate,
   onUpdate,
-}: Omit<EmployeeAssignmentModalProps, "open" | "isPending">) {
+}: Readonly<Omit<EmployeeAssignmentModalProps, "open" | "isPending">>) {
   const [form, setForm] = React.useState(() => initialAssignmentState(assignment, templates))
   const [error, setError] = React.useState<string | null>(null)
   const templateLookup = useScheduleTemplateLookupOptions({ isActive: true })
@@ -155,7 +155,7 @@ function EmployeeAssignmentFormBody({
   )
 }
 
-export function EmployeeAssignmentModal(props: EmployeeAssignmentModalProps) {
+export function EmployeeAssignmentModal(props: Readonly<EmployeeAssignmentModalProps>) {
   const isEdit = Boolean(props.assignment)
   return (
     <OrgResponsiveModal

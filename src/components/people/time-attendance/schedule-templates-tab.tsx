@@ -46,12 +46,12 @@ const STATUS_OPTIONS = [
 
 function TemplateRow({
   tpl, scheduleModeLabels, holidayBehaviorLabels, onInspect, onEdit, onToggle, onDelete,
-}: {
+}: Readonly<{
   tpl: WorkScheduleTemplateSummaryDto
   scheduleModeLabels: Record<string, string>
   holidayBehaviorLabels: Record<string, string>
   onInspect: () => void; onEdit: () => void; onToggle: () => void; onDelete: () => void
-}) {
+}>) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 hover:bg-muted/40">
       <button
@@ -91,12 +91,12 @@ function TemplateRow({
 
 function TemplatesListViewport({
   query, scheduleModeLabels, holidayBehaviorLabels, onCreate, onInspect, onEdit, onToggle, onDelete,
-}: {
+}: Readonly<{
   query: ReturnType<typeof useWorkScheduleTemplatesQuery>
   scheduleModeLabels: Record<string, string>
   holidayBehaviorLabels: Record<string, string>
   onCreate: () => void; onInspect: (id: string) => void; onEdit: (tpl: WorkScheduleTemplateSummaryDto) => void; onToggle: (tpl: WorkScheduleTemplateSummaryDto) => void; onDelete: (tpl: WorkScheduleTemplateSummaryDto) => void
-}) {
+}>) {
   if (query.isLoading) {
     return (
       <div className="flex flex-col gap-2">
@@ -140,12 +140,12 @@ function PatternPanelBody({
   shifts,
   isSaving,
   onSave,
-}: {
+}: Readonly<{
   detailQuery: ReturnType<typeof useWorkScheduleTemplateDetailQuery>
   shifts: ReturnType<typeof useShiftDefinitionsQuery>["paged"]["items"]
   isSaving: boolean
   onSave: (id: string, patternDays: Parameters<ReturnType<typeof useWorkScheduleTemplateMutations>["replacePatternDays"]>[1]) => Promise<unknown>
-}) {
+}>) {
   if (detailQuery.isLoading) {
     return <Skeleton className="h-64 w-full rounded-lg" />
   }

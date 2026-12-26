@@ -12,10 +12,10 @@ import {
 export function PreviewCenteredState({
   fullScreen,
   children,
-}: {
+}: Readonly<{
   fullScreen?: boolean
   children: React.ReactNode
-}) {
+}>) {
   if (!fullScreen) {
     return children
   }
@@ -31,12 +31,12 @@ export function UnsupportedPreviewState({
   isDownloading,
   fullScreen,
   onDownload,
-}: {
+}: Readonly<{
   file: NormalizedFileAsset
   isDownloading?: boolean
   fullScreen?: boolean
   onDownload: (file: NormalizedFileAsset) => void
-}) {
+}>) {
   return (
     <PreviewCenteredState fullScreen={fullScreen}>
       <div className="flex min-h-60 flex-col items-center justify-center gap-3 rounded-xl border bg-muted/30 p-6 text-center">
@@ -74,11 +74,11 @@ export function PreviewUnavailableState({
   error,
   fullScreen,
   onRetry,
-}: {
+}: Readonly<{
   error: unknown
   fullScreen?: boolean
   onRetry: () => void
-}) {
+}>) {
   return (
     <PreviewCenteredState fullScreen={fullScreen}>
       <Alert
@@ -105,7 +105,7 @@ export function PreviewUnavailableState({
   )
 }
 
-export function PreviewLoadingState({ fullScreen }: { fullScreen?: boolean }) {
+export function PreviewLoadingState({ fullScreen }: Readonly<{ fullScreen?: boolean }>) {
   const loadingClass = fullScreen
     ? "flex h-full w-full flex-col items-center justify-center gap-2 bg-muted/20"
     : "flex min-h-64 flex-col items-center justify-center gap-2 rounded-xl border bg-muted/20"

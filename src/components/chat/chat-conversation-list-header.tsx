@@ -29,12 +29,12 @@ function HeaderActionIconButton({
   isMobile,
   onClick,
   children,
-}: {
+}: Readonly<{
   label: string
   isMobile: boolean
   onClick: () => void
   children: React.ReactNode
-}) {
+}>) {
   return (
     <Tooltip>
       <TooltipTrigger
@@ -74,7 +74,7 @@ export interface ChatConversationListHeaderProps {
 }
 
 export function ChatConversationListHeader(
-  props: ChatConversationListHeaderProps
+  props: Readonly<ChatConversationListHeaderProps>
 ) {
   const isMobile = useIsMobile()
 

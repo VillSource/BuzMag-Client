@@ -62,12 +62,12 @@ function SlotCardHeader({
   title,
   activity,
   overlay,
-}: {
+}: Readonly<{
   slotKey: "trigger" | "action"
   title: string
   activity: ElsaActivityJson
   overlay?: ActivityExecutionOverlay
-}) {
+}>) {
   const isContainer = CONTAINER_TYPES.has(activity.type)
   const displayName = activity.name?.trim() || shortActivityTypeName(activity.type)
   const kindLabel = activity.type === "Elsa.Sequence" ? "Sequence" : "Flowchart"
@@ -95,7 +95,7 @@ function SlotCardHeader({
   )
 }
 
-function SlotRunSummaryLine({ overlay }: { overlay?: ActivityExecutionOverlay }) {
+function SlotRunSummaryLine({ overlay }: Readonly<{ overlay?: ActivityExecutionOverlay }>) {
   if (!overlay) return null
   const completed = overlay.completedCount ?? 0
   const canceled = overlay.canceledCount ?? 0
@@ -112,7 +112,7 @@ function SlotRunSummaryLine({ overlay }: { overlay?: ActivityExecutionOverlay })
   )
 }
 
-function TransitionSlotCard(props: {
+function TransitionSlotCard(props: Readonly<{
   instanceId: string
   edgeId: string
   slotKey: "trigger" | "action"
@@ -120,7 +120,7 @@ function TransitionSlotCard(props: {
   activity: ElsaActivityJson
   overlay?: ActivityExecutionOverlay
   onOpenSubflow?: (segment: SubflowPathSegment) => void
-}) {
+}>) {
   const { instanceId, edgeId, slotKey, title, activity, overlay, onOpenSubflow } = props
   const [expanded, setExpanded] = React.useState(false)
   const displayName = activity.name?.trim() || shortActivityTypeName(activity.type)
@@ -155,14 +155,14 @@ function TransitionSlotCard(props: {
   )
 }
 
-function TransitionPanelHeader(props: {
+function TransitionPanelHeader(props: Readonly<{
   friendlyName: string
   inspectStatus: InspectExecutionStatus
   from: string
   to: string
   firedCount: number
   onClose?: () => void
-}) {
+}>) {
   const { friendlyName, inspectStatus, from, to, firedCount, onClose } = props
   return (
     <div className="flex flex-col gap-1 border-b px-3.5 py-2.5">
@@ -195,13 +195,13 @@ export function InstanceTransitionPanel({
   executionMap,
   onOpenSubflow,
   onClose,
-}: {
+}: Readonly<{
   instanceId: string
   edge: ElsaCanvasEdge
   executionMap: Map<string, ActivityExecutionOverlay>
   onOpenSubflow?: (segment: SubflowPathSegment) => void
   onClose?: () => void
-}) {
+}>) {
   const transition = edge.data?.transition
   if (!transition) return null
   const hasAnySlot = Boolean(transition.trigger || transition.action)

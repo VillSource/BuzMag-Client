@@ -55,7 +55,7 @@ function PersonOverviewTab({
   onUnbindUser,
   onToggleActive,
   onDelete,
-}: PersonOverviewTabProps) {
+}: Readonly<PersonOverviewTabProps>) {
   return (
     <ScrollArea className="min-h-0 flex-1">
       <div className="flex flex-col gap-4 p-4">
@@ -149,7 +149,7 @@ export function PersonDetailContent({
   isError,
   onRetry,
   ...actionProps
-}: PersonDetailContentProps) {
+}: Readonly<PersonDetailContentProps>) {
   if (isLoading) {
     return <OrgDetailSkeleton tabs={3} rows={8} />
   }

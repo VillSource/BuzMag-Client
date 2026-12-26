@@ -69,7 +69,7 @@ function buildPersonActions(item: PersonSummaryDto, props: PersonsTableProps) {
   ]
 }
 
-function PersonsMobileList(props: PersonsTableProps) {
+function PersonsMobileList(props: Readonly<PersonsTableProps>) {
   return (
     <div className="flex flex-col divide-y">
       {props.items.map((item) => (
@@ -116,7 +116,7 @@ function PersonsMobileList(props: PersonsTableProps) {
   )
 }
 
-export function PersonsTable(props: PersonsTableProps) {
+export function PersonsTable(props: Readonly<PersonsTableProps>) {
   const isMobile = useIsMobile()
   if (isMobile) {
     return <PersonsMobileList {...props} />

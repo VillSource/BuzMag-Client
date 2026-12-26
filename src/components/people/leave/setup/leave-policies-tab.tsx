@@ -44,7 +44,7 @@ function PolicyRow({
   onEdit,
   onToggle,
   onDelete,
-}: {
+}: Readonly<{
   pol: LeavePolicyDto
   leaveTypeLabel: string
   accrualTypeLabel: string
@@ -52,7 +52,7 @@ function PolicyRow({
   onEdit: () => void
   onToggle: () => void
   onDelete: () => void
-}) {
+}>) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
       <div className="flex min-w-0 flex-1 flex-col gap-1">

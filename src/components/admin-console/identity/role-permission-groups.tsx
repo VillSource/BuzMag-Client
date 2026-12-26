@@ -10,13 +10,13 @@ function PermissionGroupSection({
   disabled,
   onToggleEntry,
   onToggleGroup,
-}: {
+}: Readonly<{
   group: PermissionResourceGroup
   selected: Set<string>
   disabled: boolean
   onToggleEntry: (name: string, checked: boolean) => void
   onToggleGroup: (names: string[], checked: boolean) => void
-}) {
+}>) {
   const names = group.entries.map((entry) => entry.name)
   const selectedCount = names.filter((name) => selected.has(name)).length
   const allSelected = names.length > 0 && selectedCount === names.length
@@ -78,14 +78,14 @@ export function PermissionListContent({
   isSaving,
   onToggleEntry,
   onToggleGroup,
-}: {
+}: Readonly<{
   isLoading: boolean
   groups: PermissionResourceGroup[]
   selected: Set<string>
   isSaving: boolean
   onToggleEntry: (name: string, checked: boolean) => void
   onToggleGroup: (names: string[], checked: boolean) => void
-}) {
+}>) {
   if (isLoading) {
     return (
       <div className="flex flex-col divide-y px-4">

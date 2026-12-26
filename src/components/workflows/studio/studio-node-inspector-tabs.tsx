@@ -21,7 +21,7 @@ export function NodeOutputsTab({
   workflowOutputs,
   readOnly,
   onUpdateActivity,
-}: {
+}: Readonly<{
   node: ElsaCanvasNode
   variables: VariableDefinition[]
   workflowOutputs: OutputDefinition[]
@@ -29,7 +29,7 @@ export function NodeOutputsTab({
   onUpdateActivity: (
     updater: (prev: ElsaActivityJson) => ElsaActivityJson
   ) => void
-}) {
+}>) {
   const outputs = (node.data.descriptor?.outputs ?? []).filter(
     (o) => o.isBrowsable !== false && Boolean(o.name)
   )
@@ -83,14 +83,14 @@ export function NodeCommonTab({
   fallbackName,
   readOnly,
   onUpdateActivity,
-}: {
+}: Readonly<{
   activity: ElsaActivityJson
   fallbackName: string
   readOnly?: boolean
   onUpdateActivity: (
     updater: (prev: ElsaActivityJson) => ElsaActivityJson
   ) => void
-}) {
+}>) {
   const canStart = Boolean(activity.customProperties?.canStartWorkflow)
 
   return (

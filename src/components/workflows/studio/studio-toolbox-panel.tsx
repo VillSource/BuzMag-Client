@@ -42,7 +42,7 @@ function matchesFilter(desc: ActivityDescriptor, query: string, kindFilter: Kind
     .includes(query)
 }
 
-function AddStateToolboxCard({ readOnly, onAddState }: { readOnly?: boolean; onAddState?: () => void }) {
+function AddStateToolboxCard({ readOnly, onAddState }: Readonly<{ readOnly?: boolean; onAddState?: () => void }>) {
   return (
     <div className="flex flex-col gap-1.5">
       <button
@@ -79,11 +79,11 @@ function ToolboxCardMeta({
   descriptor,
   title,
   visual,
-}: {
+}: Readonly<{
   descriptor: ActivityDescriptor
   title: string
   visual: ReturnType<typeof resolveCategoryVisual>
-}) {
+}>) {
   return (
     <div className="min-w-0 flex-1">
       <div className="flex items-center gap-1.5">
@@ -105,12 +105,12 @@ function ToolboxActivityCard({
   readOnly,
   isStateMachine,
   onAddActivity,
-}: {
+}: Readonly<{
   descriptor: ActivityDescriptor
   readOnly?: boolean
   isStateMachine?: boolean
   onAddActivity: (descriptor: ActivityDescriptor) => void
-}) {
+}>) {
   const visual = resolveCategoryVisual(descriptor.category, descriptor.kind)
   const title = descriptor.displayName || descriptor.name || descriptor.typeName || "Step"
   const interactive = !readOnly && !isStateMachine
@@ -145,13 +145,13 @@ function ToolboxDescriptorGroups({
   readOnly,
   isStateMachine,
   onAddActivity,
-}: {
+}: Readonly<{
   groups: Array<{ category: string; items: ActivityDescriptor[] }>
   isLoading?: boolean
   readOnly?: boolean
   isStateMachine: boolean
   onAddActivity: (descriptor: ActivityDescriptor) => void
-}) {
+}>) {
   if (isLoading) return <p className="py-6 text-center text-xs text-muted-foreground">Loading activity descriptors...</p>
   if (groups.length === 0) return <p className="py-6 text-center text-xs text-muted-foreground">No matching activities found.</p>
 
@@ -180,7 +180,7 @@ function ToolboxDescriptorGroups({
   })
 }
 
-export function StudioToolboxPanel(props: StudioToolboxPanelProps) {
+export function StudioToolboxPanel(props: Readonly<StudioToolboxPanelProps>) {
   const { activeKind = "flowchart", categorizedDescriptors, readOnly } = props
   const [search, setSearch] = React.useState("")
   const [kindFilter, setKindFilter] = React.useState<KindFilter>("all")

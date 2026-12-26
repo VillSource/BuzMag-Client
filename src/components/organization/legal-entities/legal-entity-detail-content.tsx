@@ -45,11 +45,11 @@ function LegalEntityOverviewTab({
   entity,
   onEdit,
   onDelete,
-}: {
+}: Readonly<{
   entity: LegalEntityDetailResponse
   onEdit: (entity: LegalEntityDetailResponse) => void
   onDelete: (entity: LegalEntityDetailResponse) => void
-}) {
+}>) {
   const [calendarModalOpen, setCalendarModalOpen] = React.useState(false)
   const calendarMutations = useOrgHolidayCalendarMutations(entity.refId)
   const currentCalendarRefId = getHolidayCalendarRefId(entity)
@@ -152,7 +152,7 @@ export function LegalEntityDetailContent({
   onEdit,
   onDelete,
   onSaveProfile,
-}: LegalEntityDetailContentProps) {
+}: Readonly<LegalEntityDetailContentProps>) {
   if (isLoading) {
     return <OrgDetailSkeleton tabs={3} rows={8} />
   }

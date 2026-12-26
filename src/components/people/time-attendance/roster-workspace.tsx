@@ -38,11 +38,11 @@ function RosterHeaderActions({
   viewMode,
   onViewModeChange,
   onOpenBulk,
-}: {
+}: Readonly<{
   viewMode: "calendar" | "matrix"
   onViewModeChange: (m: "calendar" | "matrix") => void
   onOpenBulk: () => void
-}) {
+}>) {
   return (
     <div className="flex flex-wrap items-center gap-2">
       <div className="flex items-center rounded-md border bg-background p-0.5">
@@ -62,7 +62,7 @@ function resolveWorkerId(picked: string | null, options: Array<{ value: string }
   return picked ?? options[0]?.value ?? null
 }
 
-export function RosterWorkspace({ initialEmployeeId }: RosterWorkspaceProps) {
+export function RosterWorkspace({ initialEmployeeId }: Readonly<RosterWorkspaceProps>) {
   const isMobile = useIsMobile()
   const { activeLegalEntityRefId } = useOrganizationContext()
   const [viewMode, setViewMode] = React.useState<"calendar" | "matrix">("calendar")

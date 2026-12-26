@@ -60,7 +60,7 @@ function buildRowActions(
   ]
 }
 
-function LegalEntitiesMobileList(props: LegalEntitiesTableProps) {
+function LegalEntitiesMobileList(props: Readonly<LegalEntitiesTableProps>) {
   return (
     <div className="flex flex-col divide-y">
       {props.entities.map((entity) => (
@@ -103,7 +103,7 @@ function LegalEntitiesMobileList(props: LegalEntitiesTableProps) {
   )
 }
 
-export function LegalEntitiesTable(props: LegalEntitiesTableProps) {
+export function LegalEntitiesTable(props: Readonly<LegalEntitiesTableProps>) {
   const isMobile = useIsMobile()
   if (isMobile) {
     return <LegalEntitiesMobileList {...props} />

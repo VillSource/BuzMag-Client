@@ -83,7 +83,7 @@ function LeaveTypeFormBody({
   onOpenChange,
   onCreate,
   onUpdate,
-}: Omit<LeaveTypeFormModalProps, "open" | "isPending">) {
+}: Readonly<Omit<LeaveTypeFormModalProps, "open" | "isPending">>) {
   const isEdit = Boolean(leaveType)
   const [form, setForm] = React.useState(() => initialLtState(leaveType))
   const patch = (p: Partial<LtState>) => setForm((s) => ({ ...s, ...p }))
@@ -128,7 +128,7 @@ function LeaveTypeFormBody({
   )
 }
 
-export function LeaveTypeFormModal(props: LeaveTypeFormModalProps) {
+export function LeaveTypeFormModal(props: Readonly<LeaveTypeFormModalProps>) {
   const isEdit = Boolean(props.leaveType)
   return (
     <OrgResponsiveModal

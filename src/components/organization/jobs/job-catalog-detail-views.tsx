@@ -68,7 +68,7 @@ function buildUnitTypeRows(item: OrganizationUnitTypeDetailResponse | undefined)
   ]
 }
 
-export function FamilyDetailView({ refId }: { refId: string }) {
+export function FamilyDetailView({ refId }: Readonly<{ refId: string }>) {
   const navigate = useNavigate()
   const query = useOrgJobFamilyDetailQuery(refId)
   const mut = useOrgJobFamilyMutations()
@@ -126,7 +126,7 @@ export function FamilyDetailView({ refId }: { refId: string }) {
   )
 }
 
-export function GradeDetailView({ refId }: { refId: string }) {
+export function GradeDetailView({ refId }: Readonly<{ refId: string }>) {
   const navigate = useNavigate()
   const query = useOrgJobGradeDetailQuery(refId)
   const mut = useOrgJobGradeMutations()
@@ -184,7 +184,7 @@ export function GradeDetailView({ refId }: { refId: string }) {
   )
 }
 
-export function UnitTypeDetailView({ refId }: { refId: string }) {
+export function UnitTypeDetailView({ refId }: Readonly<{ refId: string }>) {
   const navigate = useNavigate()
   const query = useOrgUnitTypeDetailQuery(refId)
   const mut = useOrgUnitTypeMutations()

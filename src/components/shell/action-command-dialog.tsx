@@ -43,7 +43,7 @@ function MobileCommandDrawer({
   onSearchQueryChange,
   onOpenChange,
   children,
-}: MobileCommandDrawerProps) {
+}: Readonly<MobileCommandDrawerProps>) {
   return (
     <Drawer open={open} onOpenChange={onOpenChange} swipeDirection="right">
       <DrawerContent className="bg-background data-[swipe-axis=x]:[--drawer-content-width:100vw] data-[swipe-axis=x]:sm:[--drawer-content-width:100vw] data-[swipe-direction=right]:rounded-none data-[swipe-direction=right]:border-l-0">
@@ -104,7 +104,7 @@ export function ActionCommandDialog({
   onSelectModule,
   onSelectMenu,
   onSelectAction,
-}: ActionCommandDialogProps) {
+}: Readonly<ActionCommandDialogProps>) {
   const [searchQuery, setSearchQuery] = React.useState("")
 
   const handleOpenChange = React.useCallback(

@@ -13,10 +13,10 @@ import {
 export function SequenceCountersSection({
   ruleCode,
   onOpenSeed,
-}: {
+}: Readonly<{
   ruleCode: string
   onOpenSeed: () => void
-}) {
+}>) {
   const countersQuery = useNumberSequenceCountersQuery(ruleCode)
   const counters = countersQuery.data ?? []
 
@@ -69,13 +69,13 @@ export function SeedCounterModal({
   defaultScope,
   defaultPeriod,
   onOpenChange,
-}: {
+}: Readonly<{
   open: boolean
   ruleCode: string
   defaultScope: string
   defaultPeriod: string
   onOpenChange: (open: boolean) => void
-}) {
+}>) {
   const { seedCounter } = useNumberSequenceMutations()
   const [scopeBucket, setScopeBucket] = React.useState(defaultScope)
   const [periodBucket, setPeriodBucket] = React.useState(defaultPeriod)

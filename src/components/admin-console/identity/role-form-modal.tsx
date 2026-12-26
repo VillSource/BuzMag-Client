@@ -21,12 +21,12 @@ function RoleFormBody({
   isPending,
   onClose,
   onSubmit,
-}: {
+}: Readonly<{
   editingRole: IdentityRole | null
   isPending: boolean
   onClose: () => void
   onSubmit: (payload: UpsertRoleCommand) => Promise<unknown>
-}) {
+}>) {
   const [name, setName] = React.useState(editingRole?.name ?? "")
   const [description, setDescription] = React.useState(
     editingRole?.description ?? ""
@@ -96,7 +96,7 @@ export function RoleFormModal({
   isPending,
   onOpenChange,
   onSubmit,
-}: RoleFormModalProps) {
+}: Readonly<RoleFormModalProps>) {
   return (
     <AdminResponsiveModal
       open={open}

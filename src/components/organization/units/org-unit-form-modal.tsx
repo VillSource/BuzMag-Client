@@ -75,7 +75,7 @@ function OrgUnitFormInner({
   onOpenChange,
   onCreate,
   onUpdate,
-}: Omit<OrgUnitFormModalProps, "open">) {
+}: Readonly<Omit<OrgUnitFormModalProps, "open">>) {
   const isEdit = Boolean(unit)
   const [form, setForm] = React.useState(() =>
     buildInitialUnit(unit, defaultLegalEntityRefId, defaultParentRefId)
@@ -147,7 +147,7 @@ function OrgUnitFormInner({
   )
 }
 
-export function OrgUnitFormModal({ open, ...rest }: OrgUnitFormModalProps) {
+export function OrgUnitFormModal({ open, ...rest }: Readonly<OrgUnitFormModalProps>) {
   if (!open) {
     return null
   }

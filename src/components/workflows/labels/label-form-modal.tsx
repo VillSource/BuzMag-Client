@@ -21,10 +21,10 @@ const PRESET_COLORS = [
 function LabelFormFields({
   initial,
   onSave,
-}: {
+}: Readonly<{
   initial: WorkflowLabelModel | null
   onSave: (input: SaveWorkflowLabelInput) => Promise<void>
-}) {
+}>) {
   const [name, setName] = React.useState(initial?.name ?? "")
   const [description, setDescription] = React.useState(
     initial?.description ?? ""
@@ -93,13 +93,13 @@ export function LabelFormModal({
   initial,
   isPending,
   onSave,
-}: {
+}: Readonly<{
   open: boolean
   onOpenChange: (open: boolean) => void
   initial: WorkflowLabelModel | null
   isPending?: boolean
   onSave: (input: SaveWorkflowLabelInput) => Promise<void>
-}) {
+}>) {
   return (
     <WorkflowResponsiveModal
       open={open}

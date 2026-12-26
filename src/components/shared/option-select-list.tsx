@@ -33,7 +33,7 @@ export interface OptionSelectListProps {
   listClassName?: string
 }
 
-function OptionCheckIndicator({ selected, multiple }: { selected: boolean; multiple: boolean }) {
+function OptionCheckIndicator({ selected, multiple }: Readonly<{ selected: boolean; multiple: boolean }>) {
   return (
     <span
       className={cn(
@@ -54,13 +54,13 @@ function OptionRow({
   multiple,
   prefix,
   onSelect,
-}: {
+}: Readonly<{
   item: UnifiedOptionItemDto
   selected: boolean
   multiple: boolean
   prefix?: React.ReactNode
   onSelect: (item: UnifiedOptionItemDto) => void
-}) {
+}>) {
   return (
     <button
       type="button"
@@ -91,11 +91,11 @@ function LoadMoreSentinel({
   hasMore,
   isLoadingMore,
   onLoadMore,
-}: {
+}: Readonly<{
   hasMore: boolean
   isLoadingMore: boolean
   onLoadMore?: () => void
-}) {
+}>) {
   const { ref, isVisible } = useElementVisibility<HTMLDivElement>()
 
   React.useEffect(() => {
@@ -136,7 +136,7 @@ type OptionSelectListBodyProps = Omit<
   "searchValue" | "onSearchChange" | "searchPlaceholder" | "isFetching" | "totalCount" | "listClassName"
 >
 
-function OptionSelectListBody(props: OptionSelectListBodyProps) {
+function OptionSelectListBody(props: Readonly<OptionSelectListBodyProps>) {
   if (props.isError) {
     return (
       <div className="flex flex-col items-center gap-2 py-6 text-center text-xs text-muted-foreground">
@@ -194,12 +194,12 @@ function SearchHeader({
   onSearchChange,
   placeholder,
   showSpinner,
-}: {
+}: Readonly<{
   searchValue: string
   onSearchChange: (v: string) => void
   placeholder: string
   showSpinner: boolean
-}) {
+}>) {
   return (
     <div className="relative border-b p-2">
       <SearchIcon className="pointer-events-none absolute top-1/2 left-4.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
@@ -229,7 +229,7 @@ function SearchHeader({
 
 export function OptionSelectList({
   searchValue, onSearchChange, searchPlaceholder, isFetching, totalCount, listClassName, ...bodyProps
-}: OptionSelectListProps) {
+}: Readonly<OptionSelectListProps>) {
   const showSpinner = Boolean(
     bodyProps.isLoading || (isFetching && !bodyProps.isLoadingMore)
   )

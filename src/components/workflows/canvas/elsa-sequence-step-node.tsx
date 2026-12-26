@@ -31,11 +31,11 @@ function SequenceStepActions({
   id,
   meta,
   readOnly,
-}: {
+}: Readonly<{
   id: string
   meta?: ElsaSequenceStepMeta
   readOnly: boolean
-}) {
+}>) {
   if (readOnly || !meta) return null
   const isFirst = meta.stepIndex <= 0
   const isLast = meta.stepIndex >= meta.totalSteps - 1
@@ -122,11 +122,11 @@ function SequenceStepBadges({
   subflowCount,
   inspectMeta,
   execution,
-}: {
+}: Readonly<{
   subflowCount: number
   inspectMeta: ElsaCanvasNode["data"]["inspectMeta"]
   execution: ElsaCanvasNode["data"]["execution"]
-}) {
+}>) {
   return (
     <div className="flex shrink-0 items-center gap-1">
       {subflowCount > 0 && (

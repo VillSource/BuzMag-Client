@@ -71,7 +71,7 @@ function buildActions(
   ]
 }
 
-function PositionsMobileList(props: PositionsTableProps) {
+function PositionsMobileList(props: Readonly<PositionsTableProps>) {
   return (
     <div className="flex flex-col divide-y">
       {props.items.map((item) => (
@@ -115,7 +115,7 @@ function PositionsMobileList(props: PositionsTableProps) {
   )
 }
 
-export function PositionsTable(props: PositionsTableProps) {
+export function PositionsTable(props: Readonly<PositionsTableProps>) {
   const isMobile = useIsMobile()
   if (isMobile) {
     return <PositionsMobileList {...props} />

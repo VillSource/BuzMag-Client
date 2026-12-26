@@ -37,7 +37,7 @@ export function PositionsDirectoryTab({
   onOpenCreate,
   onDelete,
   mutations,
-}: {
+}: Readonly<{
   onCountChange: (count: number) => void
   onInspect: (refId: string) => void
   onOpenFullPage: (refId: string) => void
@@ -45,7 +45,7 @@ export function PositionsDirectoryTab({
   onOpenCreate: () => void
   onDelete: (t: { refId: string; label: string }) => void
   mutations: ReturnType<typeof useOrgPositionMutations>
-}) {
+}>) {
   const { activeLegalEntityRefId, setActiveLegalEntityRefId } =
     useOrganizationContext()
   const [filters, setFilters] = React.useState(INITIAL_FILTERS)

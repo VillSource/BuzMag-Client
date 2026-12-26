@@ -30,13 +30,13 @@ function AssignmentsList({
   isError,
   error,
   onRetry,
-}: {
+}: Readonly<{
   items: EmployeeScheduleAssignmentDto[]
   isLoading: boolean
   isError: boolean
   error: unknown
   onRetry: () => void
-}) {
+}>) {
   if (isLoading) return <Skeleton className="h-16 w-full rounded-lg" />
   if (isError) {
     return (
@@ -70,13 +70,13 @@ function UpcomingDaysList({
   isError,
   error,
   onRetry,
-}: {
+}: Readonly<{
   days: EffectiveDayScheduleDto[]
   isLoading: boolean
   isError: boolean
   error: unknown
   onRetry: () => void
-}) {
+}>) {
   const dayTypes = useEffectiveDayTypeOptions()
   if (isLoading) return <Skeleton className="h-24 w-full rounded-lg" />
   if (isError) {
@@ -108,7 +108,7 @@ function UpcomingDaysList({
   )
 }
 
-export function WorkerScheduleTab({ workRelationshipRefId }: { workRelationshipRefId: string }) {
+export function WorkerScheduleTab({ workRelationshipRefId }: Readonly<{ workRelationshipRefId: string }>) {
   const navigate = useNavigate()
   const [range] = React.useState(() => {
     const d = new Date()

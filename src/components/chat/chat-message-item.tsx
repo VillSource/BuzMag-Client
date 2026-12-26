@@ -48,7 +48,7 @@ function resolveSwipeStyle(
   }
 }
 
-function SeenIndicatorFooter({ show }: { show: boolean }) {
+function SeenIndicatorFooter({ show }: Readonly<{ show: boolean }>) {
   if (!show) {
     return null
   }

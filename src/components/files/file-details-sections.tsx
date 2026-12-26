@@ -20,10 +20,10 @@ import { formatFileDateTime } from "@/lib/files/file-view-helpers"
 function DetailPropertyRow({
   label,
   value,
-}: {
+}: Readonly<{
   label: string
   value: React.ReactNode
-}) {
+}>) {
   return (
     <div className="flex flex-col gap-0.5">
       <span className="text-xs text-muted-foreground">{label}</span>
@@ -35,10 +35,10 @@ function DetailPropertyRow({
 export function FileDetailsProperties({
   file,
   isLoading,
-}: {
+}: Readonly<{
   file: NormalizedFileAsset
   isLoading: boolean
-}) {
+}>) {
   if (isLoading) {
     return (
       <div className="flex flex-col gap-3">
@@ -91,13 +91,13 @@ export function FileDetailsQuickActions({
   onPreview,
   onDownload,
   onCopyPublicUrl,
-}: {
+}: Readonly<{
   file: NormalizedFileAsset
   isDownloading?: boolean
   onPreview: (file: NormalizedFileAsset) => void
   onDownload: (file: NormalizedFileAsset) => void
   onCopyPublicUrl: (file: NormalizedFileAsset) => void
-}) {
+}>) {
   return (
     <div className="flex flex-wrap gap-2">
       <Button size="sm" variant="outline" onClick={() => onPreview(file)}>
@@ -135,11 +135,11 @@ function VisibilityToggleButton({
   nextVisibility,
   isUpdating,
   onClick,
-}: {
+}: Readonly<{
   nextVisibility: VisibilityKey
   isUpdating: boolean
   onClick: () => void
-}) {
+}>) {
   let icon: React.ReactNode = <LockIcon className="size-4" />
   if (isUpdating) {
     icon = <Spinner className="size-4" />
@@ -170,7 +170,7 @@ export function FileDetailsFooter({
   onToggleVisibility,
   onRequestDelete,
   onRestore,
-}: {
+}: Readonly<{
   file: NormalizedFileAsset
   isTrashView: boolean
   canMutate: boolean
@@ -183,7 +183,7 @@ export function FileDetailsFooter({
   ) => void
   onRequestDelete: (file: NormalizedFileAsset) => void
   onRestore: (file: NormalizedFileAsset) => void
-}) {
+}>) {
   const nextVisibility: VisibilityKey =
     file.visibility === "Public" ? "Private" : "Public"
   const Footer = variant === "drawer" ? DrawerFooter : SheetFooter

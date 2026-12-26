@@ -9,9 +9,9 @@ const LazyMonacoEditor = React.lazy(
 
 function CodeEditorFallback({
   heightClass = "h-[120px]",
-}: {
+}: Readonly<{
   heightClass?: string
-}) {
+}>) {
   return (
     <div
       className={`flex ${heightClass} w-full items-center justify-center gap-1.5 rounded-lg border bg-muted/20 text-[11px] text-muted-foreground`}
@@ -38,13 +38,13 @@ export function CodeInputControl({
   label,
   disabled,
   onChange,
-}: {
+}: Readonly<{
   value: unknown
   language: string
   label?: string
   disabled?: boolean
   onChange: (nextValue: string) => void
-}) {
+}>) {
   const [expanded, setExpanded] = React.useState(false)
   let text = ""
   if (

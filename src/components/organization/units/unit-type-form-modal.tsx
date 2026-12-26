@@ -54,7 +54,7 @@ function UnitTypeFormInner({
   onOpenChange,
   onCreate,
   onUpdate,
-}: Omit<UnitTypeFormModalProps, "open">) {
+}: Readonly<Omit<UnitTypeFormModalProps, "open">>) {
   const isEdit = Boolean(item)
   const [form, setForm] = React.useState(() => buildInitialType(item))
   const setField = <K extends keyof UnitTypeFormState>(
@@ -141,7 +141,7 @@ function UnitTypeFormInner({
   )
 }
 
-export function UnitTypeFormModal({ open, ...rest }: UnitTypeFormModalProps) {
+export function UnitTypeFormModal({ open, ...rest }: Readonly<UnitTypeFormModalProps>) {
   if (!open) {
     return null
   }

@@ -72,7 +72,7 @@ function CostCenterFormInner({
   onOpenChange,
   onCreate,
   onUpdate,
-}: Omit<CostCenterFormModalProps, "open">) {
+}: Readonly<Omit<CostCenterFormModalProps, "open">>) {
   const isEdit = Boolean(item)
   const [form, setForm] = React.useState(() =>
     buildInitial(item, defaultLegalEntityRefId)
@@ -153,7 +153,7 @@ function CostCenterFormInner({
   )
 }
 
-export function CostCenterFormModal({ open, ...rest }: CostCenterFormModalProps) {
+export function CostCenterFormModal({ open, ...rest }: Readonly<CostCenterFormModalProps>) {
   if (!open) {
     return null
   }

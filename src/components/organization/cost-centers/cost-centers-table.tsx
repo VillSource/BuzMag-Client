@@ -79,7 +79,7 @@ function buildActions(
   ]
 }
 
-function CostCentersMobileList(props: CostCentersTableProps) {
+function CostCentersMobileList(props: Readonly<CostCentersTableProps>) {
   return (
     <div className="flex flex-col divide-y">
       {props.items.map((item) => (
@@ -119,7 +119,7 @@ function CostCentersMobileList(props: CostCentersTableProps) {
   )
 }
 
-export function CostCentersTable(props: CostCentersTableProps) {
+export function CostCentersTable(props: Readonly<CostCentersTableProps>) {
   const isMobile = useIsMobile()
   if (isMobile) {
     return <CostCentersMobileList {...props} />

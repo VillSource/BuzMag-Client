@@ -28,7 +28,7 @@ function BalancesGrid({
   year,
   leaveTypeNameById,
   onRetry,
-}: {
+}: Readonly<{
   balances: LeaveBalanceDto[]
   isLoading: boolean
   isError: boolean
@@ -36,7 +36,7 @@ function BalancesGrid({
   year: number
   leaveTypeNameById: Map<string, string>
   onRetry: () => void
-}) {
+}>) {
   if (isLoading) return <Skeleton className="h-20 w-full rounded-lg" />
   if (isError) {
     return (
@@ -75,14 +75,14 @@ function RecentRequestsList({
   error,
   leaveTypeNameById,
   onRetry,
-}: {
+}: Readonly<{
   requests: LeaveRequestDto[]
   isLoading: boolean
   isError: boolean
   error: unknown
   leaveTypeNameById: Map<string, string>
   onRetry: () => void
-}) {
+}>) {
   const statusEnum = useLeaveRequestStatusOptions()
   if (isLoading) return <Skeleton className="h-20 w-full rounded-lg" />
   if (isError) {
@@ -118,7 +118,7 @@ function RecentRequestsList({
   )
 }
 
-export function WorkerLeaveTab({ workRelationshipRefId }: { workRelationshipRefId: string }) {
+export function WorkerLeaveTab({ workRelationshipRefId }: Readonly<{ workRelationshipRefId: string }>) {
   const navigate = useNavigate()
   const [year] = React.useState(() => new Date().getFullYear())
   const leaveTypesQuery = useLeaveTypesQuery()

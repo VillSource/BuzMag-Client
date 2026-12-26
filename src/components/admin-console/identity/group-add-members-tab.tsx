@@ -20,7 +20,7 @@ function AvailableUsersBody({
   isAdding,
   onRetry,
   onToggleUser,
-}: {
+}: Readonly<{
   isLoading: boolean
   isError: boolean
   users: IdentityUser[]
@@ -28,7 +28,7 @@ function AvailableUsersBody({
   isAdding: boolean
   onRetry: () => void
   onToggleUser: (userId: string, checked: boolean) => void
-}) {
+}>) {
   if (isLoading) {
     return (
       <div className="flex flex-col divide-y px-4">
@@ -92,12 +92,12 @@ export function GroupAddMembersTab({
   existingMemberIds,
   isAdding,
   onAddMembers,
-}: {
+}: Readonly<{
   groupId: string
   existingMemberIds: Set<string>
   isAdding: boolean
   onAddMembers: (groupId: string, userIds: string[]) => Promise<unknown>
-}) {
+}>) {
   const [search, setSearch] = React.useState("")
   const [selectedIds, setSelectedIds] = React.useState<Set<string>>(new Set())
   const debouncedSearch = useDebouncedValue(search, 250)

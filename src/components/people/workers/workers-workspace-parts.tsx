@@ -29,13 +29,13 @@ export function WorkersToolbar({
   onPatch,
   onReset,
   onOpenHire,
-}: {
+}: Readonly<{
   isMobile: boolean
   state: WorkersToolbarState
   onPatch: (patch: Partial<WorkersToolbarState>) => void
   onReset: () => void
   onOpenHire: () => void
-}) {
+}>) {
   const workerTypes = usePeopleWorkerTypeOptions()
   const statusOptions = usePeopleRelationshipStatusOptions()
   const hasFilters = Boolean(
@@ -109,7 +109,7 @@ export function WorkersListBody({
   onInspect,
   onOpenFullPage,
   onOpenPerson,
-}: {
+}: Readonly<{
   isLoading: boolean
   isError: boolean
   items: WorkRelationshipSummaryDto[]
@@ -118,7 +118,7 @@ export function WorkersListBody({
   onInspect: (refId: string) => void
   onOpenFullPage: (refId: string) => void
   onOpenPerson: (personRefId: string) => void
-}) {
+}>) {
   if (isLoading) {
     return <OrgListSkeleton />
   }

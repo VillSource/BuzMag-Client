@@ -18,7 +18,7 @@ function OutboundTransitionRow({
   readOnly,
   onSelectTransition,
   onReorderTransition,
-}: {
+}: Readonly<{
   nodeId: string
   edge: ElsaCanvasEdge
   idx: number
@@ -26,7 +26,7 @@ function OutboundTransitionRow({
   readOnly?: boolean
   onSelectTransition: (edgeId: string) => void
   onReorderTransition: (fromId: string, edgeId: string, dir: "up" | "down") => void
-}) {
+}>) {
   return (
     <div className="flex items-center gap-1 rounded-lg border bg-card px-2 py-1.5 text-xs">
       <button
@@ -76,7 +76,7 @@ export function StateOutboundSection({
   onAddTransition,
   onSelectTransition,
   onReorderTransition,
-}: {
+}: Readonly<{
   nodeId: string
   allStates: ElsaCanvasNode[]
   outboundEdges: ElsaCanvasEdge[]
@@ -84,7 +84,7 @@ export function StateOutboundSection({
   onAddTransition: (fromId: string, toId: string) => void
   onSelectTransition: (edgeId: string) => void
   onReorderTransition: (fromId: string, edgeId: string, dir: "up" | "down") => void
-}) {
+}>) {
   const defaultTarget =
     allStates.find((s) => s.id !== nodeId)?.id ?? allStates[0]?.id ?? null
   const [targetId, setTargetId] = React.useState<string | null>(defaultTarget)

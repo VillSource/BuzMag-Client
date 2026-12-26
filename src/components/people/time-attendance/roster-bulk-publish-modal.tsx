@@ -26,7 +26,7 @@ function BulkPublishFormBody({
   workerOptions,
   onOpenChange,
   onBulkPublish,
-}: Omit<RosterBulkPublishModalProps, "open" | "isPending">) {
+}: Readonly<Omit<RosterBulkPublishModalProps, "open" | "isPending">>) {
   const [employeeId, setEmployeeId] = React.useState<string | null>(
     defaultEmployeeId ?? null
   )
@@ -90,7 +90,7 @@ function BulkPublishFormBody({
   )
 }
 
-export function RosterBulkPublishModal(props: RosterBulkPublishModalProps) {
+export function RosterBulkPublishModal(props: Readonly<RosterBulkPublishModalProps>) {
   return (
     <OrgResponsiveModal
       open={props.open}

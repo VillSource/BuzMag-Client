@@ -40,13 +40,13 @@ function TaxBranchRow({
   onSetCalendar,
   onToggle,
   onRemove,
-}: {
+}: Readonly<{
   branch: TaxBranchResponse
   onEdit: (branch: TaxBranchResponse) => void
   onSetCalendar: (branch: TaxBranchResponse) => void
   onToggle: (branch: TaxBranchResponse) => void
   onRemove: (branch: TaxBranchResponse) => void
-}) {
+}>) {
   const branchCalendarRefId = getBranchHolidayCalendarRefId(branch)
   return (
     <div className="flex items-start justify-between gap-3 p-3">
@@ -123,7 +123,7 @@ function BranchOverlays({
   onClearCalendarBranch,
   onClearRemoveTarget,
   onConfirmRemove,
-}: {
+}: Readonly<{
   entity: LegalEntityDetailResponse
   formOpen: boolean
   editing: TaxBranchResponse | null
@@ -135,7 +135,7 @@ function BranchOverlays({
   onClearCalendarBranch: () => void
   onClearRemoveTarget: () => void
   onConfirmRemove: () => Promise<void>
-}) {
+}>) {
   return (
     <>
       <TaxBranchFormModal
@@ -179,9 +179,9 @@ function BranchOverlays({
 
 export function LegalEntityBranchesTab({
   entity,
-}: {
+}: Readonly<{
   entity: LegalEntityDetailResponse
-}) {
+}>) {
   const mutations = useOrgTaxBranchMutations(entity.refId)
   const calendarMutations = useOrgHolidayCalendarMutations(entity.refId)
   const [formOpen, setFormOpen] = React.useState(false)

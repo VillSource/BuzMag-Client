@@ -17,7 +17,7 @@ function CostCenterInspectPanel({
   onOpenFullPage,
   onEdit,
   onSetDeleteTarget,
-}: {
+}: Readonly<{
   inspectRefId: string | null
   detail: CostCenterDetailResponse | undefined
   isLoadingDetail: boolean
@@ -29,7 +29,7 @@ function CostCenterInspectPanel({
   onOpenFullPage: (refId: string) => void
   onEdit: (refId: string) => void
   onSetDeleteTarget: (t: { refId: string; label: string } | null) => void
-}) {
+}>) {
   return (
     <OrgResponsivePanel
       open={Boolean(inspectRefId)}
@@ -85,7 +85,7 @@ export function CostCentersOverlays({
   onCloseForm,
   onSetDeleteTarget,
   onConfirmDelete,
-}: {
+}: Readonly<{
   inspectRefId: string | null
   editRefId: string | null
   createOpen: boolean
@@ -103,7 +103,7 @@ export function CostCentersOverlays({
   onCloseForm: () => void
   onSetDeleteTarget: (t: { refId: string; label: string } | null) => void
   onConfirmDelete: () => void
-}) {
+}>) {
   const formEntity = editRefId ? (detail ?? null) : null
   return (
     <>

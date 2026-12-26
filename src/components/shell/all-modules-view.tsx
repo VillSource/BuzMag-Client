@@ -79,7 +79,7 @@ function ModuleCategoryGroup({
   showSeparator,
   activeModuleId,
   onSelectModule,
-}: ModuleCategoryGroupProps) {
+}: Readonly<ModuleCategoryGroupProps>) {
   return (
     <div className="flex flex-col gap-2.5">
       {showSeparator && <Separator />}
@@ -108,11 +108,11 @@ function AllModulesHeader({
   tenant,
   moduleCount,
   onClose,
-}: {
+}: Readonly<{
   tenant: TenantInfo
   moduleCount: number
   onClose?: () => void
-}) {
+}>) {
   return (
     <div className="flex shrink-0 items-start justify-between gap-2 px-4 pt-3 pb-3">
       <div className="flex min-w-0 flex-col gap-1">
@@ -147,7 +147,7 @@ export function AllModulesView({
   compact = false,
   isExpanded = true,
   onRequestExpand,
-}: AllModulesViewProps) {
+}: Readonly<AllModulesViewProps>) {
   const [query, setQuery] = React.useState("")
   const lastScrollTopRef = React.useRef(0)
 

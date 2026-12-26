@@ -41,12 +41,12 @@ function DesktopSessionMenu({
   onSelectSession,
   onRevokeSession,
   onRevokeAllForUser,
-}: {
+}: Readonly<{
   session: IdentitySession
   onSelectSession: (session: IdentitySession) => void
   onRevokeSession: (session: IdentitySession) => void
   onRevokeAllForUser: (session: IdentitySession) => void
-}) {
+}>) {
   const canRevokeOne = Boolean(session.userId) && session.isActive
 
   return (
@@ -94,7 +94,7 @@ function DesktopSessionMenu({
   )
 }
 
-export function SessionsTable(props: SessionsTableProps) {
+export function SessionsTable(props: Readonly<SessionsTableProps>) {
   const isMobile = useIsMobile()
 
   if (isMobile) {

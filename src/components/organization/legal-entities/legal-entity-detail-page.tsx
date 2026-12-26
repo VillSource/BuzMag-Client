@@ -12,7 +12,7 @@ import {
   useOrgLegalEntityMutations,
 } from "@/hooks/use-org-legal-entities"
 
-export function LegalEntityDetailPage({ refId }: { refId: string }) {
+export function LegalEntityDetailPage({ refId }: Readonly<{ refId: string }>) {
   const navigate = useNavigate()
   const detailQuery = useOrgLegalEntityDetailQuery(refId)
   const mutations = useOrgLegalEntityMutations()

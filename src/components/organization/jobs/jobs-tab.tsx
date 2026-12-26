@@ -42,7 +42,7 @@ function JobsBody({
   onEdit,
   onToggleActive,
   onDelete,
-}: {
+}: Readonly<{
   isLoading: boolean
   isError: boolean
   items: JobSummaryResponse[]
@@ -53,7 +53,7 @@ function JobsBody({
   onEdit: (refId: string) => void
   onToggleActive: (item: JobSummaryResponse) => void
   onDelete: (item: JobSummaryResponse) => void
-}) {
+}>) {
   if (isLoading) {
     return <OrgListSkeleton />
   }

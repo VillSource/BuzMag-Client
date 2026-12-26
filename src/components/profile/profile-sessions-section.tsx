@@ -24,11 +24,11 @@ function SessionRow({
   session,
   isRevokingSession,
   onRevokeSession,
-}: {
+}: Readonly<{
   session: UserSessionDto
   isRevokingSession: boolean
   onRevokeSession: (sessionId: string) => void
-}) {
+}>) {
   return (
     <div className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex min-w-0 items-center gap-3">
@@ -73,12 +73,12 @@ function SessionsListBody({
   isLoading,
   isRevokingSession,
   onRevokeSession,
-}: {
+}: Readonly<{
   sessions: UserSessionDto[]
   isLoading: boolean
   isRevokingSession: boolean
   onRevokeSession: (sessionId: string) => void
-}) {
+}>) {
   if (isLoading) {
     return (
       <div className="rounded-lg border px-4">
@@ -134,14 +134,14 @@ export function ProfileSessionsSection({
   isRevokingAll,
   onRevokeSession,
   onRequestRevokeAll,
-}: {
+}: Readonly<{
   sessions: UserSessionDto[]
   isLoading: boolean
   isRevokingSession: boolean
   isRevokingAll: boolean
   onRevokeSession: (sessionId: string) => void
   onRequestRevokeAll: () => void
-}) {
+}>) {
   const hasOtherSessions = sessions.some((s) => !s.isCurrentSession)
 
   return (

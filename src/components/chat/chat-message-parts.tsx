@@ -15,12 +15,12 @@ export function ChatMessageHeaderRow({
   authorName,
   isGrouped,
   isDeleted,
-}: {
+}: Readonly<{
   message: NormalizedChatMessage
   authorName: string
   isGrouped: boolean
   isDeleted: boolean
-}) {
+}>) {
   const showEdited = Boolean(message.editedAtUtc) && !isDeleted
   const showPinned = message.isPinned && !isDeleted
 
@@ -65,11 +65,11 @@ export function MessageAuthorSlot({
   author,
   isMe,
   isGrouped,
-}: {
+}: Readonly<{
   author: ChatUserSummary
   isMe: boolean
   isGrouped: boolean
-}) {
+}>) {
   if (isMe) {
     return null
   }
@@ -90,10 +90,10 @@ export function MessageAuthorSlot({
 export function SwipeReplyBackdrop({
   swipeOffsetX,
   isReplyReady,
-}: {
+}: Readonly<{
   swipeOffsetX: number
   isReplyReady: boolean
-}) {
+}>) {
   if (Math.abs(swipeOffsetX) < 8) {
     return null
   }
@@ -119,14 +119,14 @@ export function MessageReplyQuoteSlot({
   isDeleted,
   isMe,
   onJumpToMessage,
-}: {
+}: Readonly<{
   message: NormalizedChatMessage
   parentMessage?: NormalizedChatMessage
   parentAuthorName?: string
   isDeleted: boolean
   isMe: boolean
   onJumpToMessage: (messageId: string) => void
-}) {
+}>) {
   if (!message.parentMessageId || isDeleted) {
     return null
   }
@@ -153,7 +153,7 @@ export function MessageDesktopActionsSlot({
   onEdit,
   onDelete,
   onTogglePin,
-}: {
+}: Readonly<{
   visible: boolean
   message: NormalizedChatMessage
   isMe: boolean
@@ -169,7 +169,7 @@ export function MessageDesktopActionsSlot({
   onEdit: () => void
   onDelete: () => void
   onTogglePin: () => void
-}) {
+}>) {
   if (!visible) {
     return null
   }

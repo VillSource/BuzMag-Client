@@ -73,12 +73,12 @@ function DefinitionPreviewScrollContent({
   onRetract,
   onExport,
   onDelete,
-}: DefinitionPreviewActionProps & {
+}: Readonly<DefinitionPreviewActionProps & {
   summary: LinkedWorkflowDefinitionSummary
   defId: string
   detail: LinkedWorkflowDefinitionModel | null | undefined
   versions: LinkedWorkflowDefinitionSummary[]
-}) {
+}>) {
   const { kind, summaryText, varCount } = resolveDefinitionCounts(detail)
 
   return (
@@ -163,7 +163,7 @@ export function DefinitionPreviewPanel({
   open,
   onOpenChange,
   ...actionProps
-}: DefinitionPreviewPanelProps) {
+}: Readonly<DefinitionPreviewPanelProps>) {
   const defId = summary ? (summary.definitionId ?? summary.id ?? null) : null
   const activeId = open ? defId : null
   const detailQuery = useWorkflowDefinitionDetail(activeId)

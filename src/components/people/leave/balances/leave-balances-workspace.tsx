@@ -47,7 +47,7 @@ function BalancesViewport({
   onOpenLedger,
   onAccrue,
   onAdjust,
-}: {
+}: Readonly<{
   employeeId: string | null
   isLoading: boolean
   isError: boolean
@@ -58,7 +58,7 @@ function BalancesViewport({
   onOpenLedger: (b: LeaveBalanceDto) => void
   onAccrue: (ltId: string) => void
   onAdjust: (ltId: string) => void
-}) {
+}>) {
   if (!employeeId) {
     return <div className="rounded-xl border border-dashed p-10 text-center text-sm text-muted-foreground">Select a worker above to view their leave balances.</div>
   }
@@ -92,10 +92,10 @@ function BalancesViewport({
 function BalanceActionButtons({
   onAdjust,
   onAccrue,
-}: {
+}: Readonly<{
   onAdjust: () => void
   onAccrue: () => void
-}) {
+}>) {
   return (
     <div className="flex items-center gap-2">
       <Button size="sm" variant="outline" onClick={onAdjust}><SlidersHorizontalIcon />Adjust</Button>
@@ -107,7 +107,7 @@ function BalanceActionButtons({
 export function LeaveBalancesWorkspace({
   initialEmployeeId,
   initialYear,
-}: LeaveBalancesWorkspaceProps) {
+}: Readonly<LeaveBalancesWorkspaceProps>) {
   const isMobile = useIsMobile()
   const { activeLegalEntityRefId } = useOrganizationContext()
   const [pickedEmployeeId, setPickedEmployeeId] = React.useState<string | null>(initialEmployeeId ?? null)

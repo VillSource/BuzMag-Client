@@ -26,13 +26,13 @@ function OrgUnitMoveManagerModals({
   modal,
   mutations,
   onClose,
-}: {
+}: Readonly<{
   unit: OrganizationUnitDetailResponse | undefined
   label: string
   modal: OrgUnitModal
   mutations: ReturnType<typeof useOrgUnitMutations>
   onClose: () => void
-}) {
+}>) {
   const leRefId = unit?.legalEntityRefId ?? ""
   const unitId = unit?.refId ?? null
   return (
@@ -78,14 +78,14 @@ function OrgUnitDetailModals({
   mutations,
   onClose,
   onConfirmDelete,
-}: {
+}: Readonly<{
   refId: string
   unit: OrganizationUnitDetailResponse | undefined
   modal: OrgUnitModal
   mutations: ReturnType<typeof useOrgUnitMutations>
   onClose: () => void
   onConfirmDelete: () => void
-}) {
+}>) {
   const label = unit ? `${unit.code} — ${unit.name}` : refId
   const closeIfFalse = (open: boolean) => {
     if (!open) {
@@ -123,7 +123,7 @@ function OrgUnitDetailModals({
   )
 }
 
-export function OrgUnitDetailPage({ refId }: { refId: string }) {
+export function OrgUnitDetailPage({ refId }: Readonly<{ refId: string }>) {
   const navigate = useNavigate()
   const detailQuery = useOrgUnitDetailQuery(refId)
   const mutations = useOrgUnitMutations()

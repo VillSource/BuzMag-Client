@@ -32,14 +32,14 @@ function GroupMembersList({
   isRemoving,
   onRetry,
   onRemove,
-}: {
+}: Readonly<{
   members: IdentityGroupMember[]
   isLoading: boolean
   isError: boolean
   isRemoving: boolean
   onRetry: () => void
   onRemove: (userId: string) => void
-}) {
+}>) {
   if (isLoading) {
     return (
       <div className="flex flex-col divide-y px-4">
@@ -120,14 +120,14 @@ function GroupPanelContent({
   onEditGroup,
   onAddMembers,
   onRemoveMember,
-}: {
+}: Readonly<{
   group: IdentityGroup
   isAddingMembers: boolean
   isRemovingMember: boolean
   onEditGroup: (group: IdentityGroup) => void
   onAddMembers: (groupId: string, userIds: string[]) => Promise<unknown>
   onRemoveMember: (groupId: string, userId: string) => Promise<unknown>
-}) {
+}>) {
   const detail = useIdentityGroupDetail(group.id)
   const resolved = detail.group ?? group
   const existingIds = React.useMemo(
@@ -195,7 +195,7 @@ export function GroupMembersPanel({
   onEditGroup,
   onAddMembers,
   onRemoveMember,
-}: GroupMembersPanelProps) {
+}: Readonly<GroupMembersPanelProps>) {
   return (
     <AdminResponsivePanel
       open={Boolean(group)}

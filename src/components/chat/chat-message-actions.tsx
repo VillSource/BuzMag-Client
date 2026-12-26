@@ -30,11 +30,11 @@ function QuickEmojiPopover({
   open,
   onOpenChange,
   onPick,
-}: {
+}: Readonly<{
   open: boolean
   onOpenChange: (open: boolean) => void
   onPick: (emoji: string) => void
-}) {
+}>) {
   const [mounted, setMounted] = React.useState(false)
 
   if (!mounted && !open) {
@@ -107,7 +107,7 @@ function MessageActionsDropdown({
   onTogglePin,
   onEdit,
   onDelete,
-}: {
+}: Readonly<{
   message: NormalizedChatMessage
   isMe: boolean
   canDelete: boolean
@@ -117,7 +117,7 @@ function MessageActionsDropdown({
   onTogglePin: () => void
   onEdit: () => void
   onDelete: () => void
-}) {
+}>) {
   const [mounted, setMounted] = React.useState(false)
 
   if (!mounted && !open) {
@@ -181,7 +181,7 @@ export function ChatMessageActions({
   onEdit,
   onDelete,
   onTogglePin,
-}: ChatMessageActionsProps) {
+}: Readonly<ChatMessageActionsProps>) {
   const [emojiOpen, setEmojiOpen] = React.useState(false)
   const [menuOpen, setMenuOpen] = React.useState(false)
   const keepVisible = emojiOpen || menuOpen

@@ -36,7 +36,7 @@ function tokenizeBodyMentions(body: string): BodyToken[] {
   return tokens
 }
 
-function MentionHighlightedBody({ body }: { body: string }) {
+function MentionHighlightedBody({ body }: Readonly<{ body: string }>) {
   const tokens = React.useMemo(() => tokenizeBodyMentions(body), [body])
   return (
     <>
@@ -61,12 +61,12 @@ export function InlineMessageEditor({
   isSaving = false,
   onSave,
   onCancel,
-}: {
+}: Readonly<{
   initialBody: string
   isSaving?: boolean
   onSave: (body: string) => void
   onCancel: () => void
-}) {
+}>) {
   const [text, setText] = React.useState(initialBody)
   const textareaRef = React.useRef<HTMLTextAreaElement>(null)
 
@@ -133,7 +133,7 @@ function TextMessageBubble({
   isMe,
   reactions,
   onToggleReaction,
-}: {
+}: Readonly<{
   message: NormalizedChatMessage
   isMe: boolean
   reactions: GroupedChatReaction[]
@@ -142,7 +142,7 @@ function TextMessageBubble({
     emoji: string,
     alreadyReacted: boolean
   ) => void
-}) {
+}>) {
   if (!message.body) {
     return null
   }
@@ -165,7 +165,7 @@ function TextMessageBubble({
   )
 }
 
-export function ChatMessageBubbleStack(props: {
+export function ChatMessageBubbleStack(props: Readonly<{
   message: NormalizedChatMessage
   isMe: boolean
   isDeleted: boolean
@@ -182,7 +182,7 @@ export function ChatMessageBubbleStack(props: {
     alreadyReacted: boolean
   ) => void
   onPreviewAttachment: (attachment: NormalizedChatAttachment) => void
-}) {
+}>) {
   const { message, isMe, reactions } = props
   const align = isMe ? "end" : "start"
   const groupAlignClass = isMe

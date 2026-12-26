@@ -44,10 +44,10 @@ function resolveNodeStatusSentence(meta: NodeInspectMeta): string {
 function TelemetryRecordsBody({
   executions,
   isLoading,
-}: {
+}: Readonly<{
   executions: ActivityExecutionRecord[]
   isLoading?: boolean
-}) {
+}>) {
   if (isLoading) return <p className="text-[11px] text-muted-foreground">Loading telemetry...</p>
   if (executions.length === 0) {
     return (
@@ -82,11 +82,11 @@ function TechnicalNodeTelemetry({
   node,
   executions,
   isLoading,
-}: {
+}: Readonly<{
   node: ElsaCanvasNode
   executions: ActivityExecutionRecord[]
   isLoading?: boolean
-}) {
+}>) {
   const [open, setOpen] = React.useState(false)
   return (
     <div className="rounded-xl border bg-muted/15">
@@ -117,13 +117,13 @@ function SelectedNodeFriendlyBody({
   isLoadingExecutions,
   onOpenSubflow,
   onSelectEdge,
-}: {
+}: Readonly<{
   node: ElsaCanvasNode
   executions: ActivityExecutionRecord[]
   isLoadingExecutions?: boolean
   onOpenSubflow?: (segment: SubflowPathSegment) => void
   onSelectEdge?: (edgeId: string) => void
-}) {
+}>) {
   const inspect = node.data.inspectMeta
   const hasConfiguredSubflows = detectSubflowSlots(
     node.data.activity,
@@ -183,7 +183,7 @@ export interface InstanceFriendlyInspectorProps {
   onClose?: () => void
 }
 
-export function InstanceFriendlyInspector(props: InstanceFriendlyInspectorProps) {
+export function InstanceFriendlyInspector(props: Readonly<InstanceFriendlyInspectorProps>) {
   const {
     instance, summary, selectedNode, executions, variables,
     isLoadingExecutions, onOpenSubflow, onSelectEdge, onClose,

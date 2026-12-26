@@ -32,13 +32,13 @@ function MobileSessionActionsContent({
   onSelectSession,
   onRevokeSession,
   onRevokeAllForUser,
-}: {
+}: Readonly<{
   session: IdentitySession
   onClose: () => void
   onSelectSession: (session: IdentitySession) => void
   onRevokeSession: (session: IdentitySession) => void
   onRevokeAllForUser: (session: IdentitySession) => void
-}) {
+}>) {
   const canRevoke = Boolean(session.userId) && session.isActive
 
   return (
@@ -90,13 +90,13 @@ function MobileSessionActionsDrawer({
   onSelectSession,
   onRevokeSession,
   onRevokeAllForUser,
-}: {
+}: Readonly<{
   session: IdentitySession | null
   onClose: () => void
   onSelectSession: (session: IdentitySession) => void
   onRevokeSession: (session: IdentitySession) => void
   onRevokeAllForUser: (session: IdentitySession) => void
-}) {
+}>) {
   const title = session?.userName || session?.userEmail || "Session"
 
   return (
@@ -129,7 +129,7 @@ export function SessionsMobileList({
   onSelectSession,
   onRevokeSession,
   onRevokeAllForUser,
-}: SessionsMobileListProps) {
+}: Readonly<SessionsMobileListProps>) {
   const [menuSession, setMenuSession] = React.useState<IdentitySession | null>(
     null
   )

@@ -89,7 +89,7 @@ type ThreadComposerProps = Pick<
   "conversation" | "isSending" | "mentionableUsers" | "getUserSummary" | "onTyping" | "onSendMessage"
 > & { replyingTo: NormalizedChatMessage | null; onClearReply: () => void }
 
-function ThreadComposerSection(props: ThreadComposerProps) {
+function ThreadComposerSection(props: Readonly<ThreadComposerProps>) {
   const { conversation, getUserSummary, replyingTo, onClearReply } = props
   return (
     <ChatComposer
@@ -115,7 +115,7 @@ type ThreadHeaderProps = Pick<
   "conversation" | "typingLabel" | "showBackButton" | "isLoadingMessages" | "isFetchingMessages" | "isRestoring" | "onBack" | "onOpenPinned" | "onOpenSearch" | "onOpenDetails" | "onRestoreChannel"
 >
 
-function ThreadHeaderSection(props: ThreadHeaderProps) {
+function ThreadHeaderSection(props: Readonly<ThreadHeaderProps>) {
   const isLoading = Boolean(props.isLoadingMessages || props.isFetchingMessages)
   const loadingLabel = props.isLoadingMessages ? "Loading messages..." : "Syncing messages..."
   return (
@@ -135,7 +135,7 @@ function ThreadHeaderSection(props: ThreadHeaderProps) {
   )
 }
 
-export function ChatThreadView(props: ChatThreadViewProps) {
+export function ChatThreadView(props: Readonly<ChatThreadViewProps>) {
   const { conversation, currentUserId, messagesById, replyParentsById } = props
   const isMobile = useIsMobile()
   const attachmentDownloadMutation = useDownloadChatAttachmentMutation()

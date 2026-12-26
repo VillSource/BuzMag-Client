@@ -21,9 +21,9 @@ import type { ResolvedChatConversation } from "@/lib/chat/chat-types"
 
 function HeaderConversationAvatar({
   conversation,
-}: {
+}: Readonly<{
   conversation: ResolvedChatConversation
-}) {
+}>) {
   let avatarContent: React.ReactNode = <HashIcon className="size-4" />
   if (conversation.kind === "direct") {
     avatarContent = conversation.initials
@@ -48,14 +48,14 @@ function HeaderActionsCluster({
   onOpenSearch,
   onOpenDetails,
   onRestoreChannel,
-}: {
+}: Readonly<{
   conversation: ResolvedChatConversation
   isRestoring?: boolean
   onOpenPinned: () => void
   onOpenSearch: () => void
   onOpenDetails: () => void
   onRestoreChannel?: () => void
-}) {
+}>) {
   return (
     <div className="flex shrink-0 items-center gap-1">
       {conversation.isArchived && onRestoreChannel && (
@@ -144,12 +144,12 @@ function HeaderSubtitle({
   isLoading,
   loadingLabel,
   subtitle,
-}: {
+}: Readonly<{
   typingLabel: string | null
   isLoading?: boolean
   loadingLabel?: string
   subtitle: string
-}) {
+}>) {
   if (typingLabel) {
     return (
       <span className="truncate text-xs font-medium text-primary">
@@ -168,7 +168,7 @@ function HeaderSubtitle({
   return <span className="truncate text-xs text-muted-foreground">{subtitle}</span>
 }
 
-export function ChatThreadHeader(props: ChatThreadHeaderProps) {
+export function ChatThreadHeader(props: Readonly<ChatThreadHeaderProps>) {
   const { conversation, typingLabel, showBackButton, onBack } = props
 
   return (

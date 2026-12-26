@@ -31,11 +31,11 @@ function IoAddForm({
   label,
   typeOptions,
   onAdd,
-}: {
+}: Readonly<{
   label: string
   typeOptions: SelectOptionItem[]
   onAdd: (name: string, type: string) => void
-}) {
+}>) {
   const [name, setName] = React.useState("")
   const [selectedType, setSelectedType] = React.useState(
     typeOptions[0]?.value || "String"
@@ -104,7 +104,7 @@ function IoSection<T extends IoItem>({
   readOnly,
   onAdd,
   onRemove,
-}: {
+}: Readonly<{
   title: string
   icon: React.ReactNode
   items: T[]
@@ -112,7 +112,7 @@ function IoSection<T extends IoItem>({
   readOnly?: boolean
   onAdd: (name: string, type: string) => void
   onRemove: (name: string) => void
-}) {
+}>) {
   return (
     <div className="flex flex-col gap-2.5 rounded-xl border bg-muted/15 p-3">
       <div className="flex items-center justify-between">
@@ -176,14 +176,14 @@ export function StudioWorkflowIoTab({
   readOnly,
   onChangeInputs,
   onChangeOutputs,
-}: {
+}: Readonly<{
   inputs: InputDefinition[]
   outputs: OutputDefinition[]
   typeOptions: SelectOptionItem[]
   readOnly?: boolean
   onChangeInputs: (next: InputDefinition[]) => void
   onChangeOutputs: (next: OutputDefinition[]) => void
-}) {
+}>) {
   return (
     <div className="flex flex-col gap-3 p-3.5">
       <IoSection

@@ -17,10 +17,10 @@ import {
 export function PaymentTermsMobileList({
   items,
   onSelect,
-}: {
+}: Readonly<{
   items: PaymentTermDto[]
   onSelect: (item: PaymentTermDto) => void
-}) {
+}>) {
   return (
     <>
       {items.map((item) => (
@@ -49,10 +49,10 @@ export function PaymentTermsMobileList({
 export function PaymentTermsTable({
   items,
   onSelect,
-}: {
+}: Readonly<{
   items: PaymentTermDto[]
   onSelect: (item: PaymentTermDto) => void
-}) {
+}>) {
   return (
     <Table>
       <TableHeader>
@@ -106,7 +106,7 @@ export function PaymentTermDetailPanel({
   onEdit,
   onToggleActive,
   onDelete,
-}: {
+}: Readonly<{
   selected: PaymentTermDto | null
   isSettingDefault: boolean
   onClose: () => void
@@ -114,7 +114,7 @@ export function PaymentTermDetailPanel({
   onEdit: (item: PaymentTermDto) => void
   onToggleActive: (item: PaymentTermDto) => void
   onDelete: (item: PaymentTermDto) => void
-}) {
+}>) {
   return (
     <AdminResponsivePanel
       open={Boolean(selected)}

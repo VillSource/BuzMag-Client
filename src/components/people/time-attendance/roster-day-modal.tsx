@@ -35,7 +35,7 @@ export interface RosterDayModalProps {
   onDelete: (refId: string) => Promise<unknown>
 }
 
-function ResolvedDayBanner({ resolvedDay }: { resolvedDay: EffectiveDayScheduleDto }) {
+function ResolvedDayBanner({ resolvedDay }: Readonly<{ resolvedDay: EffectiveDayScheduleDto }>) {
   const dayTypes = useEffectiveDayTypeOptions()
   const sources = useScheduleResolutionSourceOptions()
   return (
@@ -83,10 +83,10 @@ function RosterDayFormBody({
   shifts,
   onOpenChange,
   onUpsert,
-}: Pick<
+}: Readonly<Pick<
   RosterDayModalProps,
   "employeeId" | "workDate" | "resolvedDay" | "rosterEntry" | "shifts" | "onOpenChange" | "onUpsert"
->) {
+>>) {
   const [form, setForm] = React.useState(() => initialRosterState(rosterEntry, resolvedDay, shifts))
   const [error, setError] = React.useState<string | null>(null)
   const entryTypes = useRosterEntryTypeOptions()
@@ -156,7 +156,7 @@ function RosterDayFormBody({
   )
 }
 
-export function RosterDayModal(props: RosterDayModalProps) {
+export function RosterDayModal(props: Readonly<RosterDayModalProps>) {
   const { rosterEntry, isPending, onOpenChange, onDelete, onPublish } = props
   return (
     <OrgResponsiveModal

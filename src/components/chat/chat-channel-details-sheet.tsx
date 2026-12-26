@@ -18,9 +18,9 @@ import type {
 
 function ChannelSettingsEditor({
   conversation,
-}: {
+}: Readonly<{
   conversation: ResolvedChatConversation
-}) {
+}>) {
   const initialName = conversation.raw.name ?? ""
   const initialDescription = conversation.raw.description ?? ""
   const initialPrivate = conversation.isPrivate
@@ -115,7 +115,7 @@ export interface ChatChannelDetailsSheetProps {
   onLeftOrArchived: () => void
 }
 
-export function ChatChannelDetailsSheet(props: ChatChannelDetailsSheetProps) {
+export function ChatChannelDetailsSheet(props: Readonly<ChatChannelDetailsSheetProps>) {
   const { conversation } = props
   if (!conversation) {
     return null

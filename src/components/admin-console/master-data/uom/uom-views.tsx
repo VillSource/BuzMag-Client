@@ -18,10 +18,10 @@ import {
 export function UomMobileList({
   items,
   onSelect,
-}: {
+}: Readonly<{
   items: UnitOfMeasureDto[]
   onSelect: (item: UnitOfMeasureDto) => void
-}) {
+}>) {
   return (
     <>
       {items.map((item) => (
@@ -52,10 +52,10 @@ export function UomMobileList({
 export function UomTable({
   items,
   onSelect,
-}: {
+}: Readonly<{
   items: UnitOfMeasureDto[]
   onSelect: (item: UnitOfMeasureDto) => void
-}) {
+}>) {
   return (
     <Table>
       <TableHeader>
@@ -103,13 +103,13 @@ export function UomDetailPanel({
   onEdit,
   onToggleActive,
   onDelete,
-}: {
+}: Readonly<{
   selected: UnitOfMeasureDto | null
   onClose: () => void
   onEdit: (item: UnitOfMeasureDto) => void
   onToggleActive: (item: UnitOfMeasureDto) => void
   onDelete: (item: UnitOfMeasureDto) => void
-}) {
+}>) {
   return (
     <AdminResponsivePanel
       open={Boolean(selected)}

@@ -14,7 +14,7 @@ export function AdminPageHeader({
   description,
   count,
   action,
-}: AdminPageHeaderProps) {
+}: Readonly<AdminPageHeaderProps>) {
   const isMobile = useIsMobile()
 
   if (isMobile) {

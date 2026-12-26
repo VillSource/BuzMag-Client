@@ -38,7 +38,7 @@ function InstancesWorkspaceOverlays({
   definitionNameById,
   onInspectInstance,
   onOpenDefinition,
-}: {
+}: Readonly<{
   mutations: ReturnType<typeof useWorkflowInstanceMutations>
   previewItem: WorkflowInstanceSummary | null
   setPreviewItem: (item: WorkflowInstanceSummary | null) => void
@@ -51,7 +51,7 @@ function InstancesWorkspaceOverlays({
   definitionNameById: Map<string, string>
   onInspectInstance: (instanceId: string) => void
   onOpenDefinition: (definitionId: string) => void
-}) {
+}>) {
   return (
     <>
       <InstancePreviewPanel

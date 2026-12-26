@@ -67,7 +67,7 @@ function HolidayCalendarFormBody({
   onOpenChange,
   onCreate,
   onUpdate,
-}: Omit<HolidayCalendarFormModalProps, "open" | "isPending">) {
+}: Readonly<Omit<HolidayCalendarFormModalProps, "open" | "isPending">>) {
   const isEdit = Boolean(calendar)
   const [form, setForm] = React.useState(() => initialCalState(calendar))
   const [error, setError] = React.useState<string | null>(null)
@@ -154,7 +154,7 @@ function HolidayCalendarFormBody({
   )
 }
 
-export function HolidayCalendarFormModal(props: HolidayCalendarFormModalProps) {
+export function HolidayCalendarFormModal(props: Readonly<HolidayCalendarFormModalProps>) {
   const isEdit = Boolean(props.calendar)
   return (
     <AdminResponsiveModal

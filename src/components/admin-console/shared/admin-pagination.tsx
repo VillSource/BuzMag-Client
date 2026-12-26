@@ -19,7 +19,7 @@ export function AdminPagination({
   hasPrevious,
   hasNext,
   onPageChange,
-}: AdminPaginationProps) {
+}: Readonly<AdminPaginationProps>) {
   if (totalCount === 0) {
     return null
   }

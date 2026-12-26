@@ -14,11 +14,11 @@ export function ProfileSettingsTopBar({
   viewModel,
   isRefreshing,
   onRefresh,
-}: {
+}: Readonly<{
   viewModel: ProfileViewModel
   isRefreshing: boolean
   onRefresh: () => void
-}) {
+}>) {
   const { identity, erpMock } = viewModel
 
   return (
@@ -67,10 +67,10 @@ export function ProfileSettingsTopBar({
 export function ProfileSettingsSidebar({
   activeSection,
   onSelectSection,
-}: {
+}: Readonly<{
   activeSection: ProfileSectionId
   onSelectSection: (id: ProfileSectionId) => void
-}) {
+}>) {
   return (
     <>
       <nav

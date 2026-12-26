@@ -20,13 +20,13 @@ function BalanceCard({
   onOpenLedger,
   onAccrue,
   onAdjust,
-}: {
+}: Readonly<{
   bal: LeaveBalanceDto
   lt?: LeaveTypeDto
   onOpenLedger: () => void
   onAccrue: () => void
   onAdjust: () => void
-}) {
+}>) {
   const total = Number(bal.entitled) + Number(bal.carriedOver)
   const consumed = Number(bal.used) + Number(bal.pending)
   const pct = total > 0 ? Math.min(100, Math.round((consumed / total) * 100)) : 0
@@ -70,7 +70,7 @@ export function LeaveBalanceCards({
   onOpenLedger,
   onAccrue,
   onAdjust,
-}: LeaveBalanceCardsProps) {
+}: Readonly<LeaveBalanceCardsProps>) {
   if (balances.length === 0) {
     return (
       <div className="rounded-xl border border-dashed p-10 text-center text-sm text-muted-foreground">

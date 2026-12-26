@@ -72,9 +72,9 @@ const SORT_OPTIONS: readonly { value: FilesSortKey; label: string }[] = [
 
 function ToolbarSelect<T extends string>({
   value, ariaLabel, options, onChange,
-}: {
+}: Readonly<{
   value: T; ariaLabel: string; options: readonly { value: T; label: string }[]; onChange: (next: T) => void
-}) {
+}>) {
   const currentLabel = options.find((opt) => opt.value === value)?.label ?? value
 
   return (
@@ -105,7 +105,7 @@ type FilesToolbarHeaderProps = Pick<
   "activeView" | "visibleCount" | "viewMode" | "isFetching" | "showMobileMenuButton" | "onOpenMobileSidebar" | "onViewModeChange" | "onRefresh" | "onOpenUpload"
 >
 
-function FilesToolbarHeader(props: FilesToolbarHeaderProps) {
+function FilesToolbarHeader(props: Readonly<FilesToolbarHeaderProps>) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-2">
       <div className="flex min-w-0 items-center gap-2">
@@ -193,7 +193,7 @@ function FilesToolbarHeader(props: FilesToolbarHeaderProps) {
   )
 }
 
-export function FilesToolbar(props: FilesToolbarProps) {
+export function FilesToolbar(props: Readonly<FilesToolbarProps>) {
   return (
     <div className="flex shrink-0 flex-col gap-3 border-b bg-background px-4 py-3">
       <FilesToolbarHeader

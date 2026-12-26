@@ -34,7 +34,7 @@ function getImageGridCellClass(index: number, total: number): string {
   return "aspect-square"
 }
 
-function ImageLoadError({ onRetry }: { onRetry: () => void }) {
+function ImageLoadError({ onRetry }: Readonly<{ onRetry: () => void }>) {
   return (
     <div className="flex size-full flex-col items-center justify-center gap-1.5 px-3 text-center text-xs text-muted-foreground">
       <span className="max-w-full truncate">Image failed to load</span>
@@ -54,11 +54,11 @@ function ImageDownloadButton({
   fileName,
   isDownloading,
   onClick,
-}: {
+}: Readonly<{
   fileName: string
   isDownloading: boolean
   onClick: () => void
-}) {
+}>) {
   return (
     <button
       type="button"
@@ -135,13 +135,13 @@ function ImageAttachmentTile({
   gridClassName,
   onPreview,
   onDownload,
-}: {
+}: Readonly<{
   attachment: NormalizedChatAttachment
   isDownloading: boolean
   gridClassName?: string
   onPreview: (att: NormalizedChatAttachment) => void
   onDownload: (att: NormalizedChatAttachment) => void
-}) {
+}>) {
   const { url, isLoading } = useChatAttachmentInlineUrl(attachment, true)
   const [loaded, setLoaded] = React.useState(false)
   const [failed, setFailed] = React.useState(false)
@@ -223,12 +223,12 @@ export function ImageAttachmentGrid({
   downloadingId,
   onPreview,
   onDownload,
-}: {
+}: Readonly<{
   images: NormalizedChatAttachment[]
   downloadingId: string | null
   onPreview: (att: NormalizedChatAttachment) => void
   onDownload: (att: NormalizedChatAttachment) => void
-}) {
+}>) {
   if (images.length === 0) {
     return null
   }

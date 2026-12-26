@@ -26,10 +26,10 @@ type FieldChange = <K extends keyof LegalEntityFormState>(
 function LegalEntityHqFields({
   form,
   onChange,
-}: {
+}: Readonly<{
   form: LegalEntityFormState
   onChange: FieldChange
-}) {
+}>) {
   return (
     <div className="flex flex-col gap-3 rounded-lg border p-3">
       <span className="text-xs font-medium text-muted-foreground">
@@ -67,11 +67,11 @@ export function LegalEntityFormFields({
   form,
   isEdit,
   onChange,
-}: {
+}: Readonly<{
   form: LegalEntityFormState
   isEdit: boolean
   onChange: FieldChange
-}) {
+}>) {
   return (
     <>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">

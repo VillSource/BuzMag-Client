@@ -39,7 +39,7 @@ function MobileSectionDropdown({
   activeSection,
   activeMenu,
   onSelectMenu,
-}: MobileSectionDropdownProps) {
+}: Readonly<MobileSectionDropdownProps>) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
@@ -107,7 +107,7 @@ function MobileTopActions({
   onOpenSearch,
   onOpenNotifications,
   onOpenProfile,
-}: MobileTopActionsProps) {
+}: Readonly<MobileTopActionsProps>) {
   return (
     <div className="flex shrink-0 items-center gap-1">
       {isLoading && (
@@ -192,7 +192,7 @@ export function MobileTopActionBar({
   onOpenSearch,
   onOpenNotifications,
   onOpenProfile,
-}: MobileTopActionBarProps) {
+}: Readonly<MobileTopActionBarProps>) {
   const canShowSectionMenu =
     !isNotificationsPage &&
     activeModule !== undefined &&

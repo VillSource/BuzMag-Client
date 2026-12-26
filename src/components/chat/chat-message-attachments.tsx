@@ -32,12 +32,12 @@ function FileAttachmentChip({
   isDownloading,
   onPreview,
   onDownload,
-}: {
+}: Readonly<{
   attachment: NormalizedChatAttachment
   isDownloading: boolean
   onPreview: (att: NormalizedChatAttachment) => void
   onDownload: (att: NormalizedChatAttachment) => void
-}) {
+}>) {
   const { data: serverAsset } = useChatFileMetadata(attachment.fileAssetId)
   const meta = resolveAttachmentMetadata(attachment, serverAsset)
   const category = resolveFileCategory(meta.fileName, meta.contentType)
@@ -94,10 +94,10 @@ function FileAttachmentChip({
 function ChatMessageAttachmentsBody({
   attachments,
   onPreviewAttachment,
-}: {
+}: Readonly<{
   attachments: NormalizedChatAttachment[]
   onPreviewAttachment: (attachment: NormalizedChatAttachment) => void
-}) {
+}>) {
   const downloadMutation = useDownloadChatAttachmentMutation()
   const [downloadingId, setDownloadingId] = React.useState<string | null>(null)
 
@@ -156,10 +156,10 @@ function ChatMessageAttachmentsBody({
 export function ChatMessageAttachments({
   attachments,
   onPreviewAttachment,
-}: {
+}: Readonly<{
   attachments: NormalizedChatAttachment[]
   onPreviewAttachment: (attachment: NormalizedChatAttachment) => void
-}) {
+}>) {
   if (attachments.length === 0) {
     return null
   }

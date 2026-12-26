@@ -25,14 +25,14 @@ export function StorageDriverSelect({
   placeholder = "Storage driver",
   showSelectedDescription = false,
   onChange,
-}: {
+}: Readonly<{
   value: string
   options: SelectOptionItem[]
   triggerClassName?: string
   placeholder?: string
   showSelectedDescription?: boolean
   onChange: (value: string) => void
-}) {
+}>) {
   const selectedOption = options.find((opt) => opt.value === value)
 
   return (

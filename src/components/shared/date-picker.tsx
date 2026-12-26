@@ -37,10 +37,10 @@ function parseIsoDate(value: string): Date | undefined {
 function DateClearButton({
   visible,
   onClear,
-}: {
+}: Readonly<{
   visible: boolean
   onClear: () => void
-}) {
+}>) {
   if (!visible) return null
   return (
     <button
@@ -59,12 +59,12 @@ function SingleCalendarPanel({
   defaultMonth,
   clearable,
   onSelect,
-}: {
+}: Readonly<{
   selected: Date | undefined
   defaultMonth: Date | undefined
   clearable: boolean
   onSelect: (date: Date | undefined) => void
-}) {
+}>) {
   return (
     <div className="flex flex-col">
       <Calendar
@@ -103,7 +103,7 @@ export function DatePicker({
   disabled,
   className,
   defaultMonthYear,
-}: DatePickerProps) {
+}: Readonly<DatePickerProps>) {
   const isMobile = useIsMobile()
   const [open, setOpen] = React.useState(false)
   const selected = React.useMemo(() => parseIsoDate(value), [value])

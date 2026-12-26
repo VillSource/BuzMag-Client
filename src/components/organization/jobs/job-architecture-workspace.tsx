@@ -9,9 +9,9 @@ export type JobArchitectureTab = "jobs" | "families" | "grades"
 
 export function JobArchitectureWorkspace({
   initialTab = "jobs",
-}: {
+}: Readonly<{
   initialTab?: JobArchitectureTab
-}) {
+}>) {
   const [tab, setTab] = React.useState<JobArchitectureTab>(initialTab)
 
   return (

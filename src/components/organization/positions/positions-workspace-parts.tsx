@@ -42,7 +42,7 @@ export function PositionsToolbar({
   onLeadershipChange,
   onStatusChange,
   onClear,
-}: {
+}: Readonly<{
   legalEntityRefId: string
   legalEntityOptions: UnifiedOptionItemDto[]
   keyword: string
@@ -63,7 +63,7 @@ export function PositionsToolbar({
   onLeadershipChange: (v: PositionFilters["leadershipFilter"]) => void
   onStatusChange: (v: PositionFilters["statusFilter"]) => void
   onClear: () => void
-}) {
+}>) {
   return (
     <div className="flex flex-wrap items-center gap-2 border-b px-3 py-2.5 md:px-6">
       <OrgLookupSelect value={legalEntityRefId} options={legalEntityOptions} placeholder="All legal entities" emptyOptionValue="all" emptyOptionLabel="All legal entities" className="w-44" ariaLabel="Legal entity filter" onValueChange={onLegalEntityChange} />
@@ -112,7 +112,7 @@ export function PositionsBody({
   onEdit,
   onToggleActive,
   onDelete,
-}: {
+}: Readonly<{
   isLoading: boolean
   isError: boolean
   items: PositionSummaryResponse[]
@@ -123,7 +123,7 @@ export function PositionsBody({
   onEdit: (refId: string) => void
   onToggleActive: (item: PositionSummaryResponse) => void
   onDelete: (item: PositionSummaryResponse) => void
-}) {
+}>) {
   if (isLoading) {
     return <OrgListSkeleton />
   }

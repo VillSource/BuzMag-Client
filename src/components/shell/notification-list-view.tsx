@@ -37,7 +37,7 @@ interface NotificationRowProps {
   onSelect: (notification: NotificationItem) => void
 }
 
-function NotificationRow({ notification, onSelect }: NotificationRowProps) {
+function NotificationRow({ notification, onSelect }: Readonly<NotificationRowProps>) {
   return (
     <Item
       variant={notification.read ? "outline" : "muted"}
@@ -83,7 +83,7 @@ function NotificationHeader({
   onMarkAllRead,
   onClose,
   onBack,
-}: NotificationHeaderProps) {
+}: Readonly<NotificationHeaderProps>) {
   return (
     <div className="flex shrink-0 items-center justify-between gap-2 px-4 py-3">
       <div className="flex min-w-0 items-center gap-2">
@@ -129,7 +129,7 @@ export function NotificationListView({
   onMarkAllRead,
   onClose,
   onBack,
-}: NotificationListViewProps) {
+}: Readonly<NotificationListViewProps>) {
   const [filter, setFilter] = React.useState<"all" | "unread">("all")
 
   const unreadCount = React.useMemo(

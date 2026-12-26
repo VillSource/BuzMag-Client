@@ -29,7 +29,7 @@ function AccrueFormBody({
   leaveTypes,
   onOpenChange,
   onAccrue,
-}: AccrueFormProps) {
+}: Readonly<AccrueFormProps>) {
   const [leaveTypeId, setLeaveTypeId] = React.useState<string | null>(
     defaultLeaveTypeId ?? leaveTypes[0]?.refId ?? null
   )
@@ -93,7 +93,7 @@ function AccrueFormBody({
 }
 
 export function LeaveAccrueModal(
-  props: AccrueFormProps & { open: boolean; isPending: boolean }
+  props: Readonly<AccrueFormProps & { open: boolean; isPending: boolean }>
 ) {
   return (
     <OrgResponsiveModal

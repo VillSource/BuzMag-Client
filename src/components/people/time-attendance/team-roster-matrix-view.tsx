@@ -38,12 +38,12 @@ function RosterMatrixCell({
   shift,
   entryTypeLabels,
   onClick,
-}: {
+}: Readonly<{
   entry?: ShiftRosterEntryDto
   shift?: ShiftDefinitionDto
   entryTypeLabels: Record<string, string>
   onClick: () => void
-}) {
+}>) {
   let content: React.ReactNode = (
     <span className="text-[10px] text-muted-foreground/40">+</span>
   )
@@ -89,7 +89,7 @@ export function TeamRosterMatrixView({
   workerOptions,
   shiftsById,
   onSelectCell,
-}: TeamRosterMatrixViewProps) {
+}: Readonly<TeamRosterMatrixViewProps>) {
   const [search, setSearch] = React.useState("")
   const entryTypes = useRosterEntryTypeOptions()
   const [weekStart, setWeekStart] = React.useState(() => getWeekStartMonday(new Date()))

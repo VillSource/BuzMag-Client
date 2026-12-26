@@ -33,9 +33,9 @@ const MULTI_CHIP_KINDS = new Set<UiHintKind>([
   "http-status-codes",
 ])
 
-function BooleanInputControl({ value, disabled, onChange }: {
+function BooleanInputControl({ value, disabled, onChange }: Readonly<{
   value: unknown; disabled?: boolean; onChange: (nextValue: boolean) => void
-}) {
+}>) {
   const checked = value === true || value === "true" || value === "True"
   return (
     <div className="flex items-center justify-between rounded-lg border bg-card px-3 py-2">
@@ -47,9 +47,9 @@ function BooleanInputControl({ value, disabled, onChange }: {
   )
 }
 
-function DropdownSelectControl({ value, options, placeholder, disabled, onChange }: {
+function DropdownSelectControl({ value, options, placeholder, disabled, onChange }: Readonly<{
   value: unknown; options: SelectOptionItem[]; placeholder?: string; disabled?: boolean; onChange: (next: string) => void
-}) {
+}>) {
   const selected = normalizeDropdownValue(value, options)
   const hasCurrent = selected !== null && options.some((opt) => opt.value === selected)
   const displayOptions =
@@ -94,9 +94,9 @@ function toScalarString(value: unknown): string {
     : JSON.stringify(value)
 }
 
-function ColorPickerControl({ value, disabled, onChange }: {
+function ColorPickerControl({ value, disabled, onChange }: Readonly<{
   value: unknown; disabled?: boolean; onChange: (next: string) => void
-}) {
+}>) {
   const textVal = toScalarString(value)
   const swatch = /^#[0-9a-f]{6}$/i.test(textVal) ? textVal : "#3b82f6"
   return (
@@ -113,9 +113,9 @@ function ColorPickerControl({ value, disabled, onChange }: {
   )
 }
 
-function NumberScalarControl({ value, meta, disabled, onChange }: {
+function NumberScalarControl({ value, meta, disabled, onChange }: Readonly<{
   value: unknown; meta?: UiSpecMeta; disabled?: boolean; onChange: (next: unknown) => void
-}) {
+}>) {
   const textVal = toScalarString(value)
   return (
     <Input
@@ -142,9 +142,9 @@ const MONO_PLACEHOLDERS: Partial<Record<UiHintKind, string>> = {
   "cron-expression": "0 */5 * * *",
 }
 
-function ScalarTextOrNumberControl({ kind, value, meta, disabled, onChange }: {
+function ScalarTextOrNumberControl({ kind, value, meta, disabled, onChange }: Readonly<{
   kind: UiHintKind; value: unknown; meta?: UiSpecMeta; disabled?: boolean; onChange: (next: unknown) => void
-}) {
+}>) {
   if (kind === "number") {
     return <NumberScalarControl value={value} meta={meta} disabled={disabled} onChange={onChange} />
   }
@@ -238,7 +238,7 @@ function renderStructuredControl(props: StudioLiteralInputControlProps) {
   return renderer ? renderer(props) : null
 }
 
-export function StudioLiteralInputControl(props: StudioLiteralInputControlProps) {
+export function StudioLiteralInputControl(props: Readonly<StudioLiteralInputControlProps>) {
   const { uiHintKind, value, options, isLoadingOptions, meta, disabled, onChange } = props
   if (uiHintKind === "checkbox") {
     return <BooleanInputControl value={value} disabled={disabled} onChange={onChange} />

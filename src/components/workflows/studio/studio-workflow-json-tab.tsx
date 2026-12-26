@@ -15,13 +15,13 @@ export function StudioWorkflowVersionsTab({
   isReverting,
   readOnly,
   onRevert,
-}: {
+}: Readonly<{
   versions: LinkedWorkflowDefinitionSummary[]
   currentVersion?: number | string
   isReverting?: boolean
   readOnly?: boolean
   onRevert: (version: number) => void
-}) {
+}>) {
   if (versions.length === 0) {
     return (
       <p className="p-6 text-center text-xs text-muted-foreground">
@@ -83,11 +83,11 @@ export function StudioWorkflowJsonTab({
   buildSerializedModel,
   readOnly,
   onApplyJson,
-}: {
+}: Readonly<{
   buildSerializedModel: () => WorkflowDefinitionModel | null
   readOnly?: boolean
   onApplyJson: (jsonText: string) => boolean
-}) {
+}>) {
   const serialized = React.useMemo(
     () => JSON.stringify(buildSerializedModel(), null, 2),
     [buildSerializedModel]

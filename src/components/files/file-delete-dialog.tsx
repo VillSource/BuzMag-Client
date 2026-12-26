@@ -25,7 +25,7 @@ export function FileDeleteDialog({
   isPending,
   onOpenChange,
   onConfirmDelete,
-}: FileDeleteDialogProps) {
+}: Readonly<FileDeleteDialogProps>) {
   return (
     <AlertDialog
       open={Boolean(file)}

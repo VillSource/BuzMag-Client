@@ -109,7 +109,7 @@ function PositionFormInner({
   onOpenChange,
   onCreate,
   onUpdate,
-}: Omit<PositionFormModalProps, "open">) {
+}: Readonly<Omit<PositionFormModalProps, "open">>) {
   const isEdit = Boolean(item)
   const [form, setForm] = React.useState(() =>
     buildInitialPosition(item, defaultLegalEntityRefId)
@@ -179,7 +179,7 @@ function PositionFormInner({
   )
 }
 
-export function PositionFormModal({ open, ...rest }: PositionFormModalProps) {
+export function PositionFormModal({ open, ...rest }: Readonly<PositionFormModalProps>) {
   if (!open) {
     return null
   }

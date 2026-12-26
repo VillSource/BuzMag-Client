@@ -53,7 +53,7 @@ export interface ChatSearchDialogProps {
   onSelectResult: (channelId: string, messageId: string) => void
 }
 
-export function ChatSearchDialog(props: ChatSearchDialogProps) {
+export function ChatSearchDialog(props: Readonly<ChatSearchDialogProps>) {
   const { open, onOpenChange, activeChannelId, conversations } = props
   const isMobile = useIsMobile()
   const [query, setQuery] = React.useState("")

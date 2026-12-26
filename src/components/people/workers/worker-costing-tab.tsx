@@ -19,9 +19,9 @@ import { formatPeopleDate, toSafeNumber } from "@/lib/people/people-api-parsers"
 
 function EffectiveCostingSection({
   effective,
-}: {
+}: Readonly<{
   effective: WorkerEffectiveCostingDto | undefined
-}) {
+}>) {
   return (
     <section className="flex flex-col gap-2">
       <div className="flex items-center justify-between gap-2">
@@ -63,11 +63,11 @@ function CostSchedulesSection({
   schedules,
   onSchedule,
   onEnd,
-}: {
+}: Readonly<{
   schedules: CostAllocationScheduleDto[]
   onSchedule: () => void
   onEnd: (sch: CostAllocationScheduleDto) => void
-}) {
+}>) {
   return (
     <section className="flex flex-col gap-2">
       <div className="flex items-center justify-between gap-2">
@@ -135,10 +135,10 @@ function CostSchedulesSection({
 export function WorkerCostingTab({
   workRelationshipRefId,
   legalEntityRefId,
-}: {
+}: Readonly<{
   workRelationshipRefId: string
   legalEntityRefId: string
-}) {
+}>) {
   const costing = usePeopleWorkerCostingQueries(workRelationshipRefId)
   const mutations = usePeopleCostAllocationMutations(workRelationshipRefId)
 

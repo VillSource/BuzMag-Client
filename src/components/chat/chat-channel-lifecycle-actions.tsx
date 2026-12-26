@@ -25,13 +25,13 @@ function LifecycleConfirmDialog({
   isBusy,
   onClose,
   onConfirm,
-}: {
+}: Readonly<{
   confirmKind: "leave" | "archive" | null
   title: string
   isBusy: boolean
   onClose: () => void
   onConfirm: () => void
-}) {
+}>) {
   const isArchive = confirmKind === "archive"
   return (
     <AlertDialog
@@ -76,14 +76,14 @@ function AdminArchiveOrRestoreButton({
   isRestoring,
   onArchive,
   onRestore,
-}: {
+}: Readonly<{
   isArchived: boolean
   isBusy: boolean
   isArchiving: boolean
   isRestoring: boolean
   onArchive: () => void
   onRestore: () => void
-}) {
+}>) {
   if (isArchived) {
     return (
       <Button variant="secondary" size="sm" disabled={isBusy} onClick={onRestore}>
@@ -118,12 +118,12 @@ export function ChannelLifecycleActions({
   currentUserId,
   canAdmin,
   onDone,
-}: {
+}: Readonly<{
   conversation: ResolvedChatConversation
   currentUserId: string
   canAdmin: boolean
   onDone: () => void
-}) {
+}>) {
   const [confirmKind, setConfirmKind] = React.useState<
     "leave" | "archive" | null
   >(null)

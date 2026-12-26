@@ -47,12 +47,12 @@ function HolidayEntriesList({
   holidayTypeLabels,
   onEdit,
   onRemove,
-}: {
+}: Readonly<{
   entries: HolidayEntryDto[]
   holidayTypeLabels: Record<string, string>
   onEdit: (entry: HolidayEntryDto) => void
   onRemove: (entry: HolidayEntryDto) => void
-}) {
+}>) {
   if (entries.length === 0) {
     return (
       <div className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">
@@ -114,7 +114,7 @@ function DetailToolbar({
   onViewModeChange,
   onOpenCloneYear,
   onAddHoliday,
-}: {
+}: Readonly<{
   year: number
   count: number
   viewMode: "list" | "grid"
@@ -122,7 +122,7 @@ function DetailToolbar({
   onViewModeChange: (v: "list" | "grid") => void
   onOpenCloneYear: () => void
   onAddHoliday: (date?: string) => void
-}) {
+}>) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-2 border-b bg-muted/20 px-5 py-2.5">
       <div className="flex items-center gap-1">
@@ -161,7 +161,7 @@ function DetailToolbar({
   )
 }
 
-export function HolidayCalendarDetailPane(props: HolidayCalendarDetailPaneProps) {
+export function HolidayCalendarDetailPane(props: Readonly<HolidayCalendarDetailPaneProps>) {
   const { calendar, description, year, entries, isLoadingEntries } = props
   const [viewMode, setViewMode] = React.useState<"list" | "grid">("list")
   const holidayTypesQuery = useMasterDataEnumOptions("holidayTypes")

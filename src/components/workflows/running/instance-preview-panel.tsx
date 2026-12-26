@@ -37,14 +37,14 @@ function InstancePreviewActionButtons({
   onOpenDefinition,
   onCancel,
   onExport,
-}: {
+}: Readonly<{
   summary: WorkflowInstanceSummary
   id: string
   onInspectExecution: (instanceId: string) => void
   onOpenDefinition: (definitionId: string) => void
   onCancel: (instanceId: string) => void
   onExport: (instanceId: string) => void
-}) {
+}>) {
   return (
     <div className="flex flex-wrap gap-2">
       <Button size="sm" onClick={() => onInspectExecution(id)}>
@@ -86,7 +86,7 @@ function InstancePreviewActionButtons({
   )
 }
 
-export function InstancePreviewPanel(props: InstancePreviewPanelProps) {
+export function InstancePreviewPanel(props: Readonly<InstancePreviewPanelProps>) {
   const {
     summary,
     workflowTitle,

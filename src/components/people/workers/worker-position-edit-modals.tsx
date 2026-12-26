@@ -25,13 +25,13 @@ export function WorkerEditAssignmentModal({
   isPending,
   onOpenChange,
   onSave,
-}: {
+}: Readonly<{
   open: boolean
   assignment: PositionAssignmentDto | null
   isPending: boolean
   onOpenChange: (open: boolean) => void
   onSave: (refId: string, body: UpdateAssignmentBody) => Promise<unknown>
-}) {
+}>) {
   if (!open || !assignment) {
     return null
   }
@@ -51,12 +51,12 @@ function EditAssignmentInner({
   isPending,
   onOpenChange,
   onSave,
-}: {
+}: Readonly<{
   assignment: PositionAssignmentDto
   isPending: boolean
   onOpenChange: (open: boolean) => void
   onSave: (refId: string, body: UpdateAssignmentBody) => Promise<unknown>
-}) {
+}>) {
   const branchOpts = usePeopleTaxBranchOptions(assignment.legalEntityRefId)
   const [effFrom, setEffFrom] = React.useState(() =>
     toDateInputValue(assignment.effectiveFrom)
@@ -130,13 +130,13 @@ export function WorkerEndAssignmentModal({
   isPending,
   onOpenChange,
   onEnd,
-}: {
+}: Readonly<{
   open: boolean
   assignment: PositionAssignmentDto | null
   isPending: boolean
   onOpenChange: (open: boolean) => void
   onEnd: (refId: string, body: EndAssignmentBody) => Promise<unknown>
-}) {
+}>) {
   if (!open || !assignment) {
     return null
   }
@@ -156,12 +156,12 @@ function EndAssignmentInner({
   isPending,
   onOpenChange,
   onEnd,
-}: {
+}: Readonly<{
   assignment: PositionAssignmentDto
   isPending: boolean
   onOpenChange: (open: boolean) => void
   onEnd: (refId: string, body: EndAssignmentBody) => Promise<unknown>
-}) {
+}>) {
   const [effTo, setEffTo] = React.useState(todayDateInputValue)
   const [reason, setReason] = React.useState("")
 

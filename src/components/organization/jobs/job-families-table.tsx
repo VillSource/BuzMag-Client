@@ -70,7 +70,7 @@ function buildActions(
   ]
 }
 
-function JobFamiliesMobileList(props: JobFamiliesTableProps) {
+function JobFamiliesMobileList(props: Readonly<JobFamiliesTableProps>) {
   return (
     <div className="flex flex-col divide-y">
       {props.items.map((item) => (
@@ -105,7 +105,7 @@ function JobFamiliesMobileList(props: JobFamiliesTableProps) {
   )
 }
 
-export function JobFamiliesTable(props: JobFamiliesTableProps) {
+export function JobFamiliesTable(props: Readonly<JobFamiliesTableProps>) {
   const isMobile = useIsMobile()
   if (isMobile) {
     return <JobFamiliesMobileList {...props} />

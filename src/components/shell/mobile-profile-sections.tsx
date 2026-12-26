@@ -21,10 +21,10 @@ import { Switch } from "@/components/ui/switch"
 export function ProfileSummaryCard({
   user,
   onManageWorkspace,
-}: {
+}: Readonly<{
   user: UserProfile
   onManageWorkspace: () => void
-}) {
+}>) {
   return (
     <Card>
       <CardContent className="flex flex-col items-center gap-3 py-5 text-center">
@@ -72,7 +72,7 @@ export function ProfilePreferencesCard({
   unreadBadge,
   onToggleTheme,
   onOpenNotifications,
-}: ProfilePreferencesCardProps) {
+}: Readonly<ProfilePreferencesCardProps>) {
   return (
     <Card>
       <CardContent className="flex flex-col p-1.5">
@@ -142,10 +142,10 @@ export function ProfilePreferencesCard({
 export function ProfileShortcutsCard({
   onNavigate,
   onSignOut,
-}: {
+}: Readonly<{
   onNavigate: (path: string) => void
   onSignOut: () => void
-}) {
+}>) {
   return (
     <Card>
       <CardContent className="flex flex-col p-1.5">

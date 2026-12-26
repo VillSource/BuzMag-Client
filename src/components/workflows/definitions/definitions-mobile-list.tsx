@@ -17,7 +17,7 @@ export function DefinitionsMobileList({
   onPreviewRow,
   onOpenStudio,
   onRunTest,
-}: DefinitionsMobileListProps) {
+}: Readonly<DefinitionsMobileListProps>) {
   return (
     <div className="flex flex-col gap-2.5 p-3">
       {items.map((item) => {

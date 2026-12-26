@@ -14,7 +14,7 @@ export function MobileSectionTabs({
   activeMenuId,
   showWhenSingleItem = false,
   onSelectMenu,
-}: MobileSectionTabsProps) {
+}: Readonly<MobileSectionTabsProps>) {
   const tabRefs = React.useRef<Map<string, HTMLElement>>(new Map())
   const currentMenuId = activeMenuId ?? section.items[0]?.id
 

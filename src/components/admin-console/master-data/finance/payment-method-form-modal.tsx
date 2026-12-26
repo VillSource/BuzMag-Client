@@ -49,11 +49,11 @@ function PaymentMethodFields({
   form,
   isEditing,
   patch,
-}: {
+}: Readonly<{
   form: PaymentMethodFormState
   isEditing: boolean
   patch: (next: Partial<PaymentMethodFormState>) => void
-}) {
+}>) {
   return (
     <>
       <div className="space-y-1.5">
@@ -98,11 +98,11 @@ function PaymentMethodFormBody({
   editing,
   onClose,
   onPendingChange,
-}: {
+}: Readonly<{
   editing: PaymentMethodDto | null
   onClose: () => void
   onPendingChange: (pending: boolean) => void
-}) {
+}>) {
   const { create, update } = usePaymentMethodMutations()
   const isPending = create.isPending || update.isPending
   const [form, setForm] = React.useState<PaymentMethodFormState>(() => getInitialMethodState(editing))
@@ -151,11 +151,11 @@ export function PaymentMethodFormModal({
   open,
   editing,
   onOpenChange,
-}: {
+}: Readonly<{
   open: boolean
   editing: PaymentMethodDto | null
   onOpenChange: (open: boolean) => void
-}) {
+}>) {
   const [isPending, setIsPending] = React.useState(false)
 
   return (

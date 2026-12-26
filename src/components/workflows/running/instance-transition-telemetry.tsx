@@ -17,7 +17,7 @@ function isNonEmptyPayload(payload: unknown): boolean {
   return typeof payload !== "object" || Object.keys(payload as object).length > 0
 }
 
-function PayloadPreview({ title, payload }: { title: string; payload: unknown }) {
+function PayloadPreview({ title, payload }: Readonly<{ title: string; payload: unknown }>) {
   if (!isNonEmptyPayload(payload)) return null
   return (
     <div className="flex flex-col gap-1">
@@ -29,7 +29,7 @@ function PayloadPreview({ title, payload }: { title: string; payload: unknown })
   )
 }
 
-function ExecutionRecordList({ records }: { records: ActivityExecutionRecord[] }) {
+function ExecutionRecordList({ records }: Readonly<{ records: ActivityExecutionRecord[] }>) {
   if (records.length === 0) {
     return (
       <p className="py-2 text-[11px] text-muted-foreground">
@@ -80,11 +80,11 @@ export function SlotTelemetrySection({
   instanceId,
   activity,
   overlay,
-}: {
+}: Readonly<{
   instanceId: string
   activity: ElsaActivityJson
   overlay?: ActivityExecutionOverlay
-}) {
+}>) {
   const query = useWorkflowActivityExecutions({
     instanceId,
     selectedNodeId: activity.id,

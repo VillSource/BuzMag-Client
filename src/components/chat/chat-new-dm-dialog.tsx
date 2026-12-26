@@ -41,7 +41,7 @@ function filterDmCandidates(
     )
 }
 
-export function ChatNewDmDialog(props: ChatNewDmDialogProps) {
+export function ChatNewDmDialog(props: Readonly<ChatNewDmDialogProps>) {
   const isMobile = useIsMobile()
   const [search, setSearch] = React.useState("")
   const [selectedIds, setSelectedIds] = React.useState<string[]>([])

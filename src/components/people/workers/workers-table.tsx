@@ -51,7 +51,7 @@ function buildWorkerActions(
   ]
 }
 
-function WorkersMobileList(props: WorkersTableProps) {
+function WorkersMobileList(props: Readonly<WorkersTableProps>) {
   return (
     <div className="flex flex-col divide-y">
       {props.items.map((item) => (
@@ -93,7 +93,7 @@ function WorkersMobileList(props: WorkersTableProps) {
   )
 }
 
-export function WorkersTable(props: WorkersTableProps) {
+export function WorkersTable(props: Readonly<WorkersTableProps>) {
   const isMobile = useIsMobile()
   if (isMobile) {
     return <WorkersMobileList {...props} />

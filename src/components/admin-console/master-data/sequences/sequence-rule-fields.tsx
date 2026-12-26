@@ -81,11 +81,11 @@ function SequenceIdentityFields({
   form,
   isEditing,
   patch,
-}: {
+}: Readonly<{
   form: SequenceRuleFormState
   isEditing: boolean
   patch: (next: Partial<SequenceRuleFormState>) => void
-}) {
+}>) {
   return (
     <>
       <div className="space-y-1.5">
@@ -115,10 +115,10 @@ function SequenceIdentityFields({
 function SequencePolicyFields({
   form,
   patch,
-}: {
+}: Readonly<{
   form: SequenceRuleFormState
   patch: (next: Partial<SequenceRuleFormState>) => void
-}) {
+}>) {
   return (
     <>
       <div className="space-y-1.5">
@@ -167,11 +167,11 @@ export function SequenceRuleFields({
   form,
   isEditing,
   patch,
-}: {
+}: Readonly<{
   form: SequenceRuleFormState
   isEditing: boolean
   patch: (next: Partial<SequenceRuleFormState>) => void
-}) {
+}>) {
   return (
     <>
       <SequenceIdentityFields form={form} isEditing={isEditing} patch={patch} />

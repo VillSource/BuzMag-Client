@@ -27,10 +27,10 @@ import { parseActiveFilter } from "@/lib/master-data/master-data-parsers"
 function LanguagesTable({
   items,
   onSelect,
-}: {
+}: Readonly<{
   items: LanguageDto[]
   onSelect: (item: LanguageDto) => void
-}) {
+}>) {
   return (
     <Table>
       <TableHeader>
@@ -82,10 +82,10 @@ function LanguagesTable({
 function LanguageDetailPanel({
   selected,
   onClose,
-}: {
+}: Readonly<{
   selected: LanguageDto | null
   onClose: () => void
-}) {
+}>) {
   return (
     <AdminResponsivePanel
       open={Boolean(selected)}

@@ -42,12 +42,12 @@ function LeaveTypeRow({
   onEdit,
   onToggle,
   onDelete,
-}: {
+}: Readonly<{
   lt: LeaveTypeDto
   onEdit: () => void
   onToggle: () => void
   onDelete: () => void
-}) {
+}>) {
   const tags = collectLeaveTypeTags(lt)
 
   return (

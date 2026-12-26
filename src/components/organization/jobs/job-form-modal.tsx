@@ -63,7 +63,7 @@ function JobFormInner({
   onOpenChange,
   onCreate,
   onUpdate,
-}: Omit<JobFormModalProps, "open">) {
+}: Readonly<Omit<JobFormModalProps, "open">>) {
   const isEdit = Boolean(item)
   const [form, setForm] = React.useState(() => buildInitialJob(item))
   const setField = <K extends keyof JobFormState>(
@@ -160,7 +160,7 @@ function JobFormInner({
   )
 }
 
-export function JobFormModal({ open, ...rest }: JobFormModalProps) {
+export function JobFormModal({ open, ...rest }: Readonly<JobFormModalProps>) {
   if (!open) {
     return null
   }

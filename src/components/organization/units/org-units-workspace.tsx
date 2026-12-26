@@ -82,9 +82,9 @@ function useHierarchyActions(
 
 function OrgUnitsHierarchyTab({
   onCountChange,
-}: {
+}: Readonly<{
   onCountChange: (count: number) => void
-}) {
+}>) {
   const s = useOrgUnitsHierarchyState()
   const a = useHierarchyActions(s, onCountChange)
 

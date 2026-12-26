@@ -59,12 +59,12 @@ function ContainerSlotBody({
   readOnly,
   onChangeActivity,
   onOpenSubflow,
-}: {
+}: Readonly<{
   activity: ElsaActivityJson
   readOnly?: boolean
   onChangeActivity: (next: ElsaActivityJson | null) => void
   onOpenSubflow?: (kind?: "flowchart" | "sequence") => void
-}) {
+}>) {
   const stepCount = Array.isArray(activity.activities) ? activity.activities.length : 0
   const isSeq = activity.type === "Elsa.Sequence"
   const nextKind: "flowchart" | "sequence" = isSeq ? "flowchart" : "sequence"
@@ -111,7 +111,7 @@ type SlotAssignedBodyProps = Pick<
   descriptor?: ActivityDescriptor
 }
 
-function SlotAssignedBody(props: SlotAssignedBodyProps) {
+function SlotAssignedBody(props: Readonly<SlotAssignedBodyProps>) {
   const { activity, descriptor } = props
   if (CONTAINER_TYPES.has(activity.type)) {
     return <ContainerSlotBody activity={activity} readOnly={props.readOnly} onChangeActivity={props.onChangeActivity} onOpenSubflow={props.onOpenSubflow} />
@@ -139,11 +139,11 @@ function EmptySlotButtons({
   readOnly,
   onPickClick,
   onOpenSubflow,
-}: {
+}: Readonly<{
   readOnly?: boolean
   onPickClick: () => void
   onOpenSubflow?: (kind?: "flowchart" | "sequence") => void
-}) {
+}>) {
   return (
     <div className="flex flex-wrap gap-1.5">
       <Button type="button" variant="outline" size="sm" disabled={readOnly} className="h-7 text-xs" onClick={onPickClick}>
@@ -172,13 +172,13 @@ function SlotHeader({
   canEdit,
   onReplace,
   onClear,
-}: {
+}: Readonly<{
   title: string
   hint?: string
   canEdit: boolean
   onReplace: () => void
   onClear: () => void
-}) {
+}>) {
   return (
     <div className="flex items-center justify-between gap-2">
       <div className="min-w-0">
@@ -207,7 +207,7 @@ export function StudioActivitySlotCard({
   descriptorMap,
   categorizedDescriptors,
   ...slotBodyProps
-}: StudioActivitySlotCardProps) {
+}: Readonly<StudioActivitySlotCardProps>) {
   const [pickerOpen, setPickerOpen] = React.useState(false)
   const { readOnly } = slotBodyProps
   const descriptor = activity ? descriptorMap.get(activity.type) : undefined

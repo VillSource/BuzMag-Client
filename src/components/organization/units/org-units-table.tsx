@@ -94,7 +94,7 @@ function buildUnitActions(
   ]
 }
 
-function OrgUnitsMobileList(props: OrgUnitsTableProps) {
+function OrgUnitsMobileList(props: Readonly<OrgUnitsTableProps>) {
   return (
     <div className="flex flex-col divide-y">
       {props.units.map((unit) => (
@@ -137,7 +137,7 @@ function OrgUnitsMobileList(props: OrgUnitsTableProps) {
   )
 }
 
-export function OrgUnitsTable(props: OrgUnitsTableProps) {
+export function OrgUnitsTable(props: Readonly<OrgUnitsTableProps>) {
   const isMobile = useIsMobile()
   if (isMobile) {
     return <OrgUnitsMobileList {...props} />

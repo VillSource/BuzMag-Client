@@ -20,11 +20,11 @@ export function JobsToolbar({
   filters,
   onPatch,
   onOpenCreate,
-}: {
+}: Readonly<{
   filters: JobFilters
   onPatch: (patch: Partial<JobFilters>) => void
   onOpenCreate: () => void
-}) {
+}>) {
   const familyOptions = useOrgJobFamilyOptions()
   const gradeOptions = useOrgJobGradeOptions()
   return (
@@ -85,13 +85,13 @@ export function JobCatalogToolbar({
   filters,
   onPatch,
   onOpenCreate,
-}: {
+}: Readonly<{
   placeholder: string
   addLabel: string
   filters: JobCatalogFilters
   onPatch: (patch: Partial<JobCatalogFilters>) => void
   onOpenCreate: () => void
-}) {
+}>) {
   return (
     <div className="flex flex-wrap items-center gap-2 border-b px-3 py-2.5 md:px-6">
       <OrgSearchInput

@@ -10,7 +10,7 @@ import {
 import type { FilesDrivePaneProps } from "@/components/files/files-drive-pane"
 import { formatApiErrorMessage } from "@/lib/files/file-api-parsers"
 
-export function DriveBodyContent({ props }: { props: FilesDrivePaneProps }) {
+export function DriveBodyContent({ props }: Readonly<{ props: FilesDrivePaneProps }>) {
   const isTrashView = props.activeView.kind === "trash"
   const showOwnerTypeColumn = props.activeView.kind !== "resource"
 

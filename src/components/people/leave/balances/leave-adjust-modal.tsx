@@ -26,7 +26,7 @@ function AdjustFormBody({
   leaveTypes,
   onOpenChange,
   onAdjust,
-}: AdjustFormProps) {
+}: Readonly<AdjustFormProps>) {
   const [leaveTypeId, setLeaveTypeId] = React.useState<string | null>(
     defaultLeaveTypeId ?? leaveTypes[0]?.refId ?? null
   )
@@ -78,7 +78,7 @@ function AdjustFormBody({
 }
 
 export function LeaveAdjustModal(
-  props: AdjustFormProps & { open: boolean; isPending: boolean }
+  props: Readonly<AdjustFormProps & { open: boolean; isPending: boolean }>
 ) {
   return (
     <OrgResponsiveModal

@@ -12,10 +12,10 @@ function resolvePortHandleClass(tone?: ResolvedActivityPort["tone"]): string {
 function PortSourceHandle({
   port,
   position,
-}: {
+}: Readonly<{
   port: ResolvedActivityPort
   position: Position
-}) {
+}>) {
   return (
     <Handle
       key={`${port.name}-${position}`}
@@ -33,9 +33,9 @@ function PortSourceHandle({
 
 export function HorizontalMultiPortList({
   outputPorts,
-}: {
+}: Readonly<{
   outputPorts: ResolvedActivityPort[]
-}) {
+}>) {
   if (outputPorts.length <= 1) return null
   return (
     <div className="-mr-3 flex shrink-0 flex-col items-stretch gap-1.5 py-0.5">
@@ -61,11 +61,11 @@ export function ActivityBottomPorts({
   outputPorts,
   sourcePosition,
   isHorizontal,
-}: {
+}: Readonly<{
   outputPorts: ResolvedActivityPort[]
   sourcePosition: Position
   isHorizontal: boolean
-}) {
+}>) {
   if (outputPorts.length === 1) {
     return (
       <PortSourceHandle port={outputPorts[0]} position={sourcePosition} />

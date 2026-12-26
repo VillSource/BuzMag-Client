@@ -38,12 +38,12 @@ export function WorkerLifecycleModal({
   worker,
   mutations,
   onClose,
-}: {
+}: Readonly<{
   kind: WorkerLifecycleKind | null
   worker: WorkRelationshipDetailDto | null
   mutations: ReturnType<typeof usePeopleWorkerMutations>
   onClose: () => void
-}) {
+}>) {
   if (!kind || !worker) {
     return null
   }
@@ -118,7 +118,7 @@ function LifecycleKindFields({
   onRehireCategory,
   rehirePositionId,
   onRehirePositionId,
-}: {
+}: Readonly<{
   kind: WorkerLifecycleKind
   legalEntityRefId: string
   termCategory: string
@@ -129,7 +129,7 @@ function LifecycleKindFields({
   onRehireCategory: (v: string) => void
   rehirePositionId: string
   onRehirePositionId: (v: string) => void
-}) {
+}>) {
   const termCategories = usePeopleTerminationCategoryOptions(kind === "terminate")
   const engCategories = usePeopleEngagementCategoryOptions(kind === "rehire")
   const posOpts = useOrgPositionLookupOptions(legalEntityRefId, kind === "rehire")
@@ -170,12 +170,12 @@ function WorkerLifecycleInner({
   worker,
   mutations,
   onClose,
-}: {
+}: Readonly<{
   kind: WorkerLifecycleKind
   worker: WorkRelationshipDetailDto
   mutations: ReturnType<typeof usePeopleWorkerMutations>
   onClose: () => void
-}) {
+}>) {
   const [dateVal, setDateVal] = React.useState(todayDateInputValue)
   const [termCategory, setTermCategory] = React.useState("Voluntary")
   const [eligibleRehire, setEligibleRehire] = React.useState(true)

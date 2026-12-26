@@ -33,7 +33,7 @@ export function MasterDataListViewport({
   emptyDescription,
   mobileContent,
   desktopContent,
-}: MasterDataListViewportProps) {
+}: Readonly<MasterDataListViewportProps>) {
   if (isLoading) {
     return <AdminListSkeleton />
   }
@@ -73,7 +73,7 @@ export function MasterDataDetailActions({
   onToggleActive,
   isTogglingActive,
   onDelete,
-}: {
+}: Readonly<{
   isActive: boolean
   isDefault?: boolean
   onSetDefault?: () => void
@@ -82,7 +82,7 @@ export function MasterDataDetailActions({
   onToggleActive: () => void
   isTogglingActive?: boolean
   onDelete: () => void
-}) {
+}>) {
   return (
     <div className="flex flex-wrap items-center gap-1.5">
       {onSetDefault && !isDefault && isActive && (

@@ -92,7 +92,7 @@ function buildTreeNodeActions(
   ]
 }
 
-function TreeNodeLabel({ node }: { node: OrganizationTreeNodeResponse }) {
+function TreeNodeLabel({ node }: Readonly<{ node: OrganizationTreeNodeResponse }>) {
   let managerText: string | null = null
   if (node.managerTitle) {
     const codeSuffix = node.managerCode ? ` (${node.managerCode})` : ""
@@ -130,10 +130,10 @@ function TreeNodeRow({
   node,
   level,
   ...rowProps
-}: TreeNodeRowCallbacks & {
+}: Readonly<TreeNodeRowCallbacks & {
   node: OrganizationTreeNodeResponse
   level: number
-}) {
+}>) {
   const hasChildren = node.children.length > 0
   const isExpanded = rowProps.expandedIds.has(node.refId)
 
@@ -199,7 +199,7 @@ function TreeNodeRow({
   )
 }
 
-export function OrgUnitsTreeView({ nodes, ...rowProps }: OrgUnitsTreeViewProps) {
+export function OrgUnitsTreeView({ nodes, ...rowProps }: Readonly<OrgUnitsTreeViewProps>) {
   return (
     <div className="flex flex-col">
       {nodes.map((node) => (

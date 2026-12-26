@@ -33,11 +33,11 @@ export function OrgUnitFormFields({
   form,
   isEdit,
   onChange,
-}: {
+}: Readonly<{
   form: OrgUnitFormState
   isEdit: boolean
   onChange: FieldChange
-}) {
+}>) {
   const leOptions = useOrgLegalEntityOptions(true)
   const typeOptions = useOrgUnitTypeOptions(true)
   const parentOptions = useOrgUnitOptions(form.legalEntityRefId, !isEdit)

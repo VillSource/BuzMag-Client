@@ -60,7 +60,7 @@ export function WorkspacePlaceholder({
   section,
   menu,
   pathname,
-}: WorkspacePlaceholderProps) {
+}: Readonly<WorkspacePlaceholderProps>) {
   const details = getWorkspaceDetails(module, section, menu)
 
   return (

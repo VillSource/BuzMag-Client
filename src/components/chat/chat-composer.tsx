@@ -38,10 +38,10 @@ function useFocusOnReplyChange(
 function ComposerHiddenFileInput({
   inputRef,
   onFilesSelected,
-}: {
+}: Readonly<{
   inputRef: React.RefObject<HTMLInputElement | null>
   onFilesSelected: (files: FileList) => void
-}) {
+}>) {
   return (
     <input
       ref={inputRef}
@@ -71,7 +71,7 @@ function ComposerInputBox({
   onTyping,
   onSubmit,
   onCancelReply,
-}: {
+}: Readonly<{
   textareaRef: React.RefObject<HTMLTextAreaElement | null>
   draft: string
   placeholder: string
@@ -83,7 +83,7 @@ function ComposerInputBox({
   onTyping?: () => void
   onSubmit: () => void
   onCancelReply?: () => void
-}) {
+}>) {
   return (
     <div className="relative">
       <ChatMentionSuggestionsMenu
@@ -149,7 +149,7 @@ export interface ChatComposerProps {
   }) => Promise<boolean> | boolean | void
 }
 
-export function ChatComposer(props: ChatComposerProps) {
+export function ChatComposer(props: Readonly<ChatComposerProps>) {
   const { channelId, isSending, onSendMessage } = props
   const disabled = Boolean(props.disabled)
   const mentionableUsers = props.mentionableUsers ?? EMPTY_MENTIONABLE_USERS

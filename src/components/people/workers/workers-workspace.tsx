@@ -83,9 +83,9 @@ function useWorkersWorkspaceState(initialHirePersonRefId?: string) {
 
 export function WorkersWorkspace({
   initialHirePersonRefId,
-}: {
+}: Readonly<{
   initialHirePersonRefId?: string
-}) {
+}>) {
   const isMobile = useIsMobile()
   const s = useWorkersWorkspaceState(initialHirePersonRefId)
   const paged = s.listQuery.paged

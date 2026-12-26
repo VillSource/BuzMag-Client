@@ -43,7 +43,7 @@ export function MobileProfileDrawer({
   onOpenNotifications,
   onNavigateToPath,
   onSignOut,
-}: MobileProfileDrawerProps) {
+}: Readonly<MobileProfileDrawerProps>) {
   const unreadBadge = formatBadgeCount(unreadNotificationsCount)
   const { markNavigatingAway } = useMobileBackGesture({
     open,

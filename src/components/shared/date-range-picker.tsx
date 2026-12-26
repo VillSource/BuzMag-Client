@@ -71,12 +71,12 @@ function RangeCalendarBody({
   isMobile,
   showPresets,
   onApply,
-}: {
+}: Readonly<{
   selected: DateRange | undefined
   isMobile: boolean
   showPresets: boolean
   onApply: (range: DateRange | undefined) => void
-}) {
+}>) {
   const [presets] = React.useState(buildPresets)
 
   return (
@@ -120,10 +120,10 @@ function formatRangeLabel(selected: DateRange | undefined, placeholder: string):
 function RangeClearButton({
   visible,
   onClear,
-}: {
+}: Readonly<{
   visible: boolean
   onClear: () => void
-}) {
+}>) {
   if (!visible) return null
   return (
     <button
@@ -147,7 +147,7 @@ export function DateRangePicker({
   disabled,
   className,
   showPresets = true,
-}: DateRangePickerProps) {
+}: Readonly<DateRangePickerProps>) {
   const isMobile = useIsMobile()
   const [open, setOpen] = React.useState(false)
   const selected = React.useMemo<DateRange | undefined>(() => {

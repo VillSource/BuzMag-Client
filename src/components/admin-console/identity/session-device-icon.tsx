@@ -8,10 +8,10 @@ import {
 export function SessionDeviceIcon({
   deviceType,
   className = "size-4 text-muted-foreground",
-}: {
+}: Readonly<{
   deviceType: string
   className?: string
-}) {
+}>) {
   const normalized = deviceType.toLowerCase()
   if (normalized.includes("mobile") || normalized.includes("phone")) {
     return <SmartphoneIcon className={className} />

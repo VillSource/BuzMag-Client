@@ -65,11 +65,11 @@ function TaxCodeFields({
   form,
   isEditing,
   patch,
-}: {
+}: Readonly<{
   form: TaxCodeFormState
   isEditing: boolean
   patch: (next: Partial<TaxCodeFormState>) => void
-}) {
+}>) {
   return (
     <>
       <div className="space-y-1.5">
@@ -122,11 +122,11 @@ function TaxCodeFormBody({
   editing,
   onClose,
   onPendingChange,
-}: {
+}: Readonly<{
   editing: TaxCodeDto | null
   onClose: () => void
   onPendingChange: (pending: boolean) => void
-}) {
+}>) {
   const { create, update } = useTaxCodeMutations()
   const isPending = create.isPending || update.isPending
   const [form, setForm] = React.useState<TaxCodeFormState>(() => getInitialTaxState(editing))
@@ -172,11 +172,11 @@ export function TaxCodeFormModal({
   open,
   editing,
   onOpenChange,
-}: {
+}: Readonly<{
   open: boolean
   editing: TaxCodeDto | null
   onOpenChange: (open: boolean) => void
-}) {
+}>) {
   const [isPending, setIsPending] = React.useState(false)
 
   return (

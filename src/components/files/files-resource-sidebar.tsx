@@ -44,7 +44,7 @@ function SidebarNavItem({
   count,
   icon,
   onClick,
-}: SidebarNavItemProps) {
+}: Readonly<SidebarNavItemProps>) {
   return (
     <Item
       variant={isActive ? "muted" : "default"}
@@ -76,7 +76,7 @@ function SidebarNavItem({
   )
 }
 
-function StorageSummaryFooter({ summary }: { summary: StorageSummary }) {
+function StorageSummaryFooter({ summary }: Readonly<{ summary: StorageSummary }>) {
   return (
     <div className="shrink-0 border-t bg-muted/20 p-3">
       <div className="flex items-center justify-between text-xs font-medium">
@@ -104,7 +104,7 @@ export function FilesResourceSidebar({
   activeViewId,
   storageSummary,
   onSelectView,
-}: FilesResourceSidebarProps) {
+}: Readonly<FilesResourceSidebarProps>) {
   return (
     <div className="flex h-full min-h-0 flex-col bg-background">
       <div className="flex shrink-0 items-center justify-between gap-2 p-3">

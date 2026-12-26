@@ -103,7 +103,7 @@ function resolveCanvasFlags(props: WorkflowFlowCanvasProps) {
   }
 }
 
-export function WorkflowFlowCanvas(props: WorkflowFlowCanvasProps) {
+export function WorkflowFlowCanvas(props: Readonly<WorkflowFlowCanvasProps>) {
   const { readOnly, workflowKind, layoutDirection, hasFocusNode, shouldFitView, emptyCopy } =
     resolveCanvasFlags(props)
   const containerRef = React.useRef<HTMLDivElement>(null)

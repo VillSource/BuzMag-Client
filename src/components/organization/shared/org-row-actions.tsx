@@ -39,13 +39,13 @@ function MobileActionDrawer({
   subtitle,
   items,
   onOpenChange,
-}: {
+}: Readonly<{
   open: boolean
   title: string
   subtitle?: string
   items: OrgActionItem[]
   onOpenChange: (open: boolean) => void
-}) {
+}>) {
   return (
     <Drawer
       open={open}
@@ -89,7 +89,7 @@ function MobileActionDrawer({
   )
 }
 
-export function OrgRowActions({ title, subtitle, items }: OrgRowActionsProps) {
+export function OrgRowActions({ title, subtitle, items }: Readonly<OrgRowActionsProps>) {
   const isMobile = useIsMobile()
   const [drawerOpen, setDrawerOpen] = React.useState(false)
 

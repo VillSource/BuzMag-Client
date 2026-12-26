@@ -18,7 +18,7 @@ export interface InstanceJournalTimelineProps {
   onSelectActivityNode: (activityId: string) => void
 }
 
-function EventDotIcon({ eventName }: { eventName?: string | null }) {
+function EventDotIcon({ eventName }: Readonly<{ eventName?: string | null }>) {
   const lower = (eventName || "").toLowerCase()
   if (lower.includes("fault") || lower.includes("error")) {
     return <AlertTriangleIcon className="size-3.5 shrink-0 text-destructive" />
@@ -46,12 +46,12 @@ function JournalEntryCard({
   fallbackSeq,
   isSelected,
   onSelect,
-}: {
+}: Readonly<{
   entry: WorkflowExecutionLogRecord
   fallbackSeq: number
   isSelected: boolean
   onSelect: () => void
-}) {
+}>) {
   return (
     <button
       type="button"
@@ -97,7 +97,7 @@ export function InstanceJournalTimeline({
   records,
   selectedNodeId,
   onSelectActivityNode,
-}: InstanceJournalTimelineProps) {
+}: Readonly<InstanceJournalTimelineProps>) {
   const [query, setQuery] = React.useState("")
   const normalized = query.trim().toLowerCase()
 

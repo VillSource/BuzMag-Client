@@ -42,13 +42,13 @@ function DesktopUserMenu({
   onToggleStatus,
   onConfirmEmail,
   onRequestDelete,
-}: {
+}: Readonly<{
   user: IdentityUser
   onSelectUser: (user: IdentityUser) => void
   onToggleStatus: (user: IdentityUser) => void
   onConfirmEmail: (userId: string) => void
   onRequestDelete: (user: IdentityUser) => void
-}) {
+}>) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
@@ -91,7 +91,7 @@ function DesktopUserMenu({
   )
 }
 
-export function UsersTable(props: UsersTableProps) {
+export function UsersTable(props: Readonly<UsersTableProps>) {
   const isMobile = useIsMobile()
 
   if (isMobile) {

@@ -71,7 +71,7 @@ function buildActions(
   ]
 }
 
-function JobGradesMobileList(props: JobGradesTableProps) {
+function JobGradesMobileList(props: Readonly<JobGradesTableProps>) {
   return (
     <div className="flex flex-col divide-y">
       {props.items.map((item) => (
@@ -109,7 +109,7 @@ function JobGradesMobileList(props: JobGradesTableProps) {
   )
 }
 
-export function JobGradesTable(props: JobGradesTableProps) {
+export function JobGradesTable(props: Readonly<JobGradesTableProps>) {
   const isMobile = useIsMobile()
   if (isMobile) {
     return <JobGradesMobileList {...props} />

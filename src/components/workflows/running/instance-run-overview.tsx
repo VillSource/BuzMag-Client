@@ -23,10 +23,10 @@ import type {
 export function CollapsibleJsonBlock({
   title,
   payload,
-}: {
+}: Readonly<{
   title: string
   payload: unknown
-}) {
+}>) {
   if (
     payload === null ||
     payload === undefined ||
@@ -47,10 +47,10 @@ export function CollapsibleJsonBlock({
 export function WaitingActionsCard({
   actions,
   onSelectEdge,
-}: {
+}: Readonly<{
   actions: WaitingActionSummary[]
   onSelectEdge?: (edgeId: string) => void
-}) {
+}>) {
   if (actions.length === 0) return null
   return (
     <div className="flex flex-col gap-1.5 rounded-xl border border-sky-500/35 bg-sky-500/8 p-3">
@@ -77,7 +77,7 @@ export function WaitingActionsCard({
   )
 }
 
-function VariablesListSection({ variables }: { variables: ResolvedVariableModel[] }) {
+function VariablesListSection({ variables }: Readonly<{ variables: ResolvedVariableModel[] }>) {
   const [hideEmptyVars, setHideEmptyVars] = React.useState(true)
   const visibleVars = hideEmptyVars
     ? variables.filter((v) => v.value !== null && v.value !== undefined && v.value !== "")
@@ -119,7 +119,7 @@ function VariablesListSection({ variables }: { variables: ResolvedVariableModel[
   )
 }
 
-function PropertiesListSection({ properties }: { properties: unknown }) {
+function PropertiesListSection({ properties }: Readonly<{ properties: unknown }>) {
   const [hideEmptyProps, setHideEmptyProps] = React.useState(true)
   const entries = React.useMemo(
     () => extractPropertyEntries(properties),
@@ -172,12 +172,12 @@ export function RunOverviewSection({
   summary,
   variables,
   onSelectEdge,
-}: {
+}: Readonly<{
   instance: WorkflowInstanceModel
   summary: WorkflowExecutionSummary
   variables: ResolvedVariableModel[]
   onSelectEdge?: (edgeId: string) => void
-}) {
+}>) {
   const [showRawIo, setShowRawIo] = React.useState(false)
   const incidents = instance.workflowState?.incidents ?? []
   const totalDuration = computeInstanceDurationMs(instance.createdAt, instance.finishedAt)

@@ -38,7 +38,7 @@ export function LeaveRequestsToolbar({
   onLeaveTypeChange,
   onDateRangeChange,
   onCreate,
-}: {
+}: Readonly<{
   isMobile: boolean
   statusFilter: string
   employeeFilter: string | null
@@ -52,7 +52,7 @@ export function LeaveRequestsToolbar({
   onLeaveTypeChange: (v: string | null) => void
   onDateRangeChange: (r: { fromDate: string; toDate: string }) => void
   onCreate: () => void
-}) {
+}>) {
   return (
     <div className="flex flex-col gap-2 border-b px-4 py-2.5 sm:px-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -88,7 +88,7 @@ export function LeaveRequestsListBody({
   onRetry,
   onCreate,
   onSelect,
-}: {
+}: Readonly<{
   items: LeaveRequestDto[]
   isLoading: boolean
   isError: boolean
@@ -99,7 +99,7 @@ export function LeaveRequestsListBody({
   onRetry: () => void
   onCreate: () => void
   onSelect: (id: string) => void
-}) {
+}>) {
   const portionEnum = useLeaveDayPortionOptions()
   const unitEnum = useLeaveUnitTypeOptions()
   if (isLoading) {

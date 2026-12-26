@@ -75,7 +75,7 @@ function resolveInputControlMode(
   return "expression"
 }
 
-export function StudioInputValueBody(props: StudioInputValueBodyProps) {
+export function StudioInputValueBody(props: Readonly<StudioInputValueBodyProps>) {
   const { activity, descriptor, decoded, disabled, onChangeActivity } = props
   const mode = resolveInputControlMode(decoded, props.uiHintKind)
 

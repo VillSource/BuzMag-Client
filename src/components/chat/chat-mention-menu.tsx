@@ -10,14 +10,14 @@ export function ChatMentionSuggestionsMenu({
   selectedIndex,
   onHoverIndex,
   onSelectUser,
-}: {
+}: Readonly<{
   open: boolean
   query: string
   users: ChatUserSummary[]
   selectedIndex: number
   onHoverIndex: (index: number) => void
   onSelectUser: (user: ChatUserSummary) => void
-}) {
+}>) {
   const activeOptionRef = React.useRef<HTMLButtonElement | null>(null)
 
   React.useEffect(() => {

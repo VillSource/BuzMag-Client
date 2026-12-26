@@ -43,7 +43,7 @@ function TimeZonesToolbar({
   onCountryChange,
   onDstChange,
   onStatusChange,
-}: {
+}: Readonly<{
   search: string
   countryCode: string | null
   dstFilter: string
@@ -52,7 +52,7 @@ function TimeZonesToolbar({
   onCountryChange: (v: string | null) => void
   onDstChange: (v: string) => void
   onStatusChange: (v: string) => void
-}) {
+}>) {
   return (
     <div className="flex flex-wrap items-center gap-2 border-b px-3 py-2.5 md:px-6">
       <AdminSearchInput

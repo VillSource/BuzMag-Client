@@ -36,7 +36,7 @@ export function AdminResponsiveModal({
   desktopMaxWidthClass = "sm:max-w-md",
   footer,
   children,
-}: AdminResponsiveModalProps) {
+}: Readonly<AdminResponsiveModalProps>) {
   const isMobile = useIsMobile()
 
   if (isMobile) {

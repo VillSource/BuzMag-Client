@@ -34,10 +34,10 @@ import type {
 function ViewportEntryRow({
   entry,
   viewportProps,
-}: {
+}: Readonly<{
   entry: GroupedThreadEntry
   viewportProps: ChatMessagesViewportProps
-}) {
+}>) {
   if (entry.kind === "marker") {
     return (
       <MessageScrollerItem className="my-3 [content-visibility:visible]">
@@ -158,7 +158,7 @@ function shouldShowSyncingBanner(
   return Boolean(props.isFetchingMessages && !props.isLoadingMessages && !isJumpingToUnloadedTarget)
 }
 
-export function ChatMessagesViewport(props: ChatMessagesViewportProps) {
+export function ChatMessagesViewport(props: Readonly<ChatMessagesViewportProps>) {
   const touchStartYRef = React.useRef<number | null>(null)
   const groupedEntries = React.useMemo(
     () => groupMessagesByDateAndBurst(props.messages),

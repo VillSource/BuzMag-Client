@@ -18,10 +18,10 @@ import {
 export function PaymentMethodsMobileList({
   items,
   onSelect,
-}: {
+}: Readonly<{
   items: PaymentMethodDto[]
   onSelect: (item: PaymentMethodDto) => void
-}) {
+}>) {
   return (
     <>
       {items.map((item) => (
@@ -48,10 +48,10 @@ export function PaymentMethodsMobileList({
 export function PaymentMethodsTable({
   items,
   onSelect,
-}: {
+}: Readonly<{
   items: PaymentMethodDto[]
   onSelect: (item: PaymentMethodDto) => void
-}) {
+}>) {
   return (
     <Table>
       <TableHeader>
@@ -101,7 +101,7 @@ export function PaymentMethodDetailPanel({
   onEdit,
   onToggleActive,
   onDelete,
-}: {
+}: Readonly<{
   selected: PaymentMethodDto | null
   isSettingDefault: boolean
   onClose: () => void
@@ -109,7 +109,7 @@ export function PaymentMethodDetailPanel({
   onEdit: (item: PaymentMethodDto) => void
   onToggleActive: (item: PaymentMethodDto) => void
   onDelete: (item: PaymentMethodDto) => void
-}) {
+}>) {
   return (
     <AdminResponsivePanel
       open={Boolean(selected)}

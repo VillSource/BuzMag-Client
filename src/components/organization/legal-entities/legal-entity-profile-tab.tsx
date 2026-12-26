@@ -14,14 +14,14 @@ export function LegalEntityProfileTab({
   entity,
   isSaving,
   onSave,
-}: {
+}: Readonly<{
   entity: LegalEntityDetailResponse
   isSaving: boolean
   onSave: (
     refId: string,
     body: UpdateLegalEntityProfileRequest
   ) => Promise<unknown>
-}) {
+}>) {
   const [tradeName, setTradeName] = React.useState(
     safeStr(entity.profile.tradeName)
   )

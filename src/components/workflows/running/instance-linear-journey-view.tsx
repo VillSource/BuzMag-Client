@@ -28,7 +28,7 @@ import type {
   WorkflowInspectViewMode,
 } from "@/lib/workflows/workflow-types"
 
-function ActionKindIcon({ kind }: { kind: WaitingActionSummary["kind"] }) {
+function ActionKindIcon({ kind }: Readonly<{ kind: WaitingActionSummary["kind"] }>) {
   if (kind === "timer") return <TimerIcon className="size-3.5 text-sky-500" />
   if (kind === "user") return <UserCheckIcon className="size-3.5 text-sky-500" />
   return <ZapIcon className="size-3.5 text-sky-500" />
@@ -42,7 +42,7 @@ const JOURNEY_CARD_BORDER: Record<InspectExecutionStatus, string> = {
   unreached: "border-border",
 }
 
-function JourneyRunsAccordion({ milestone }: { milestone: ExecutionStoryMilestone }) {
+function JourneyRunsAccordion({ milestone }: Readonly<{ milestone: ExecutionStoryMilestone }>) {
   const [expanded, setExpanded] = React.useState(false)
   if (!milestone.isLoopGroup || !milestone.runs?.length) return null
 
@@ -79,11 +79,11 @@ function JourneyStepCard({
   milestone,
   isSelected,
   onSelect,
-}: {
+}: Readonly<{
   milestone: ExecutionStoryMilestone
   isSelected: boolean
   onSelect: (milestone: ExecutionStoryMilestone) => void
-}) {
+}>) {
   const cardRing = isSelected
     ? "border-primary ring-2 ring-primary/35"
     : JOURNEY_CARD_BORDER[milestone.status]
@@ -126,10 +126,10 @@ function JourneyStepCard({
 function NextActionsBranchSection({
   actions,
   onSelectEdge,
-}: {
+}: Readonly<{
   actions: WaitingActionSummary[]
   onSelectEdge: (edgeId: string) => void
-}) {
+}>) {
   if (actions.length === 0) return null
   return (
     <div className="flex w-full flex-col items-center">
@@ -190,7 +190,7 @@ export function InstanceLinearJourneyView({
   onChangeViewMode,
   onSelectMilestone,
   onSelectEdge,
-}: InstanceLinearJourneyViewProps) {
+}: Readonly<InstanceLinearJourneyViewProps>) {
   return (
     <div className="relative flex min-h-0 min-w-0 flex-1 flex-col bg-muted/20">
       <div className="flex shrink-0 items-center justify-between gap-2 border-b bg-background/80 px-3 py-2 backdrop-blur-xs">

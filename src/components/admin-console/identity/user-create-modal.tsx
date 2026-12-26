@@ -46,11 +46,11 @@ function UserPasswordFields({
   form,
   isPending,
   onFieldChange,
-}: {
+}: Readonly<{
   form: UserCreateFormState
   isPending: boolean
   onFieldChange: (field: keyof UserCreateFormState, value: string) => void
-}) {
+}>) {
   const [showPassword, setShowPassword] = React.useState(false)
   const inputType = showPassword ? "text" : "password"
 
@@ -101,13 +101,13 @@ function UserCreateFormFields({
   error,
   onFieldChange,
   onSubmit,
-}: {
+}: Readonly<{
   form: UserCreateFormState
   isPending: boolean
   error: string | null
   onFieldChange: (field: keyof UserCreateFormState, value: string) => void
   onSubmit: (event: React.SyntheticEvent) => void
-}) {
+}>) {
   return (
     <form
       id="identity-create-user-form"
@@ -185,7 +185,7 @@ export function UserCreateModal({
   isPending,
   onOpenChange,
   onSubmit,
-}: UserCreateModalProps) {
+}: Readonly<UserCreateModalProps>) {
   const [form, setForm] = React.useState<UserCreateFormState>(EMPTY_FORM)
   const [error, setError] = React.useState<string | null>(null)
 

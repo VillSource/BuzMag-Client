@@ -40,7 +40,7 @@ function JobGradesBody({
   onEdit,
   onToggleActive,
   onDelete,
-}: {
+}: Readonly<{
   isLoading: boolean
   isError: boolean
   items: JobGradeSummaryResponse[]
@@ -51,7 +51,7 @@ function JobGradesBody({
   onEdit: (refId: string) => void
   onToggleActive: (item: JobGradeSummaryResponse) => void
   onDelete: (item: JobGradeSummaryResponse) => void
-}) {
+}>) {
   if (isLoading) {
     return <OrgListSkeleton />
   }

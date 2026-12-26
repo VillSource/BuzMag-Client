@@ -64,7 +64,7 @@ export function MonacoEditor({
   extraLibs,
   onChange,
   editorRef,
-}: MonacoEditorProps) {
+}: Readonly<MonacoEditorProps>) {
   const themeCtx = React.useContext(ThemeContext)
   const monacoTheme: "vs" | "vs-dark" =
     themeCtx?.theme === "dark" ? "vs-dark" : "vs"

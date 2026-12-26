@@ -49,7 +49,7 @@ function ScheduleTemplateFormBody({
   onOpenChange,
   onCreate,
   onUpdate,
-}: Omit<ScheduleTemplateFormModalProps, "open" | "isPending">) {
+}: Readonly<Omit<ScheduleTemplateFormModalProps, "open" | "isPending">>) {
   const isEdit = Boolean(template)
   const [form, setForm] = React.useState(() => initialTemplateState(template))
   const scheduleModes = useScheduleModeOptions()
@@ -116,7 +116,7 @@ function ScheduleTemplateFormBody({
   )
 }
 
-export function ScheduleTemplateFormModal(props: ScheduleTemplateFormModalProps) {
+export function ScheduleTemplateFormModal(props: Readonly<ScheduleTemplateFormModalProps>) {
   const isEdit = Boolean(props.template)
   return (
     <OrgResponsiveModal

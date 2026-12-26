@@ -60,14 +60,14 @@ function StateInspectorHeader({
   readOnly,
   onCloneState,
   onDeleteState,
-}: {
+}: Readonly<{
   stateId: string
   isInitial: boolean
   isTerminal: boolean
   readOnly?: boolean
   onCloneState: () => void
   onDeleteState: () => void
-}) {
+}>) {
   return (
     <div className="flex items-center justify-between gap-2 border-b px-3.5 py-3">
       <div className="min-w-0 flex-1">
@@ -104,11 +104,11 @@ function StateNameField({
   stateId,
   readOnly,
   onRenameState,
-}: {
+}: Readonly<{
   stateId: string
   readOnly?: boolean
   onRenameState: (oldId: string, nextName: string) => string | null
-}) {
+}>) {
   const [nameDraft, setNameDraft] = React.useState(stateId)
   const [renameError, setRenameError] = React.useState<string | null>(null)
   const commit = () => setRenameError(onRenameState(stateId, nameDraft))
@@ -132,7 +132,7 @@ function StateNameField({
   )
 }
 
-export function StudioStateInspector(props: StudioStateInspectorProps) {
+export function StudioStateInspector(props: Readonly<StudioStateInspectorProps>) {
   const { node, readOnly } = props
   const isInitial = Boolean(node.data.stateMeta?.isInitial)
   const slotShared = {

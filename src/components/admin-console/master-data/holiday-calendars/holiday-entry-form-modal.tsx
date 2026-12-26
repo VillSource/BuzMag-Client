@@ -58,7 +58,7 @@ function HolidayEntryFormBody({
   defaultYear,
   onOpenChange,
   onSave,
-}: Omit<HolidayEntryFormModalProps, "open" | "isPending">) {
+}: Readonly<Omit<HolidayEntryFormModalProps, "open" | "isPending">>) {
   const [form, setForm] = React.useState(() => initialEntryState(entry, defaultDate))
   const [error, setError] = React.useState<string | null>(null)
   const holidayTypesQuery = useMasterDataEnumOptions("holidayTypes")
@@ -155,7 +155,7 @@ function HolidayEntryFormBody({
   )
 }
 
-export function HolidayEntryFormModal(props: HolidayEntryFormModalProps) {
+export function HolidayEntryFormModal(props: Readonly<HolidayEntryFormModalProps>) {
   return (
     <AdminResponsiveModal
       open={props.open}

@@ -52,10 +52,10 @@ function formatUploadStatusLabel(item: PendingChatAttachment, sizeBytes: number)
 export function PendingUploadsStrip({
   items,
   onRemove,
-}: {
+}: Readonly<{
   items: PendingChatAttachment[]
   onRemove: (localId: string) => void
-}) {
+}>) {
   if (items.length === 0) {
     return null
   }
@@ -100,10 +100,10 @@ export function PendingUploadsStrip({
 function MentionPickerList({
   users,
   onPick,
-}: {
+}: Readonly<{
   users: ChatUserSummary[]
   onPick: (user: ChatUserSummary) => void
-}) {
+}>) {
   return (
     <>
       {users.map((u) => (
@@ -133,11 +133,11 @@ export function MentionPickerButton({
   disabled,
   users,
   onSelectUser,
-}: {
+}: Readonly<{
   disabled: boolean
   users: ChatUserSummary[]
   onSelectUser: (user: ChatUserSummary) => void
-}) {
+}>) {
   const isMobile = useIsMobile()
   const [open, setOpen] = React.useState(false)
   if (users.length === 0) {
@@ -212,7 +212,7 @@ export function ComposerToolbarAddon({
   onPickFiles,
   onInsertMention,
   onSubmit,
-}: {
+}: Readonly<{
   disabled: boolean
   isBusy: boolean
   isSendDisabled: boolean
@@ -221,7 +221,7 @@ export function ComposerToolbarAddon({
   onPickFiles: () => void
   onInsertMention: (user: ChatUserSummary) => void
   onSubmit: () => void
-}) {
+}>) {
   return (
     <InputGroupAddon align="block-end" className="justify-between">
       <div className="flex items-center gap-1">

@@ -6,12 +6,12 @@ export function ProfileSettingsSectionHeader({
   description,
   dataSource,
   action,
-}: {
+}: Readonly<{
   title: string
   description?: string
   dataSource?: "live" | "mock"
   action?: React.ReactNode
-}) {
+}>) {
   return (
     <div className="mb-5 flex flex-col gap-2 border-b pb-3 sm:flex-row sm:items-end sm:justify-between">
       <div className="flex min-w-0 flex-col gap-0.5">
@@ -41,11 +41,11 @@ export function ProfileSettingsRow({
   label,
   value,
   trailing,
-}: {
+}: Readonly<{
   label: string
   value: React.ReactNode
   trailing?: React.ReactNode
-}) {
+}>) {
   return (
     <div className="flex items-center justify-between gap-4 py-3 text-sm">
       <span className="shrink-0 text-muted-foreground">{label}</span>

@@ -14,12 +14,12 @@ function UserRolesFooter({
   isSaving,
   onReset,
   onSave,
-}: {
+}: Readonly<{
   dirty: boolean
   isSaving: boolean
   onReset: () => void
   onSave: () => void
-}) {
+}>) {
   return (
     <div className="flex items-center justify-between gap-2 border-t px-4 py-3">
       <span className="text-xs text-muted-foreground">
@@ -48,7 +48,7 @@ export function UserRolesTab({
   isSaving,
   onRetry,
   onSaveRoles,
-}: {
+}: Readonly<{
   userId: string
   roles: UserRoleDto[]
   isLoading: boolean
@@ -56,7 +56,7 @@ export function UserRolesTab({
   isSaving: boolean
   onRetry: () => void
   onSaveRoles: (userId: string, roles: UserRoleDto[]) => Promise<unknown>
-}) {
+}>) {
   const [draftRoles, setDraftRoles] = React.useState<UserRoleDto[] | null>(null)
   const resolvedRoles = draftRoles ?? roles
 
@@ -150,12 +150,12 @@ export function UserGroupsTab({
   isLoading,
   isError,
   onRetry,
-}: {
+}: Readonly<{
   groups: IdentityGroup[]
   isLoading: boolean
   isError: boolean
   onRetry: () => void
-}) {
+}>) {
   if (isLoading) {
     return (
       <div className="flex flex-col divide-y px-4">

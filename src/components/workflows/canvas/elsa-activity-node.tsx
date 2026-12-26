@@ -52,9 +52,9 @@ function resolveExecutionRingClass(
 
 function ExecutionOverlayFooter({
   execution,
-}: {
+}: Readonly<{
   execution: ActivityExecutionOverlay
-}) {
+}>) {
   return (
     <div className="flex items-center justify-between gap-2 border-t bg-muted/40 px-3 py-1.5 text-[11px]">
       <div className="flex items-center gap-1.5 font-medium">

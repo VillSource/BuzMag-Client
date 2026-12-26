@@ -53,7 +53,7 @@ function AssignmentsSection({
   onAdd,
   onEdit,
   onDelete,
-}: {
+}: Readonly<{
   items: EmployeeScheduleAssignmentDto[]
   isLoading: boolean
   isError: boolean
@@ -62,7 +62,7 @@ function AssignmentsSection({
   onAdd: () => void
   onEdit: (a: EmployeeScheduleAssignmentDto) => void
   onDelete: (a: EmployeeScheduleAssignmentDto) => void
-}) {
+}>) {
   let body: React.ReactNode
   if (isLoading) {
     body = <Skeleton className="h-20 w-full rounded-lg" />
@@ -131,7 +131,7 @@ function CalendarViewport({
   rosterQuery,
   shiftsById,
   onSelectDay,
-}: {
+}: Readonly<{
   employeeId: string | null
   year: number
   monthIndex: number
@@ -147,7 +147,7 @@ function CalendarViewport({
     resolved?: EffectiveDayScheduleDto,
     roster?: ShiftRosterEntryDto
   ) => void
-}) {
+}>) {
   if (!employeeId) {
     return (
       <div className="rounded-xl border border-dashed p-10 text-center text-sm text-muted-foreground">
@@ -188,7 +188,7 @@ function CalendarViewport({
   )
 }
 
-export function WorkerScheduleCalendarView(props: WorkerScheduleCalendarViewProps) {
+export function WorkerScheduleCalendarView(props: Readonly<WorkerScheduleCalendarViewProps>) {
   const { employeeId, workerOptions, shiftsById } = props
   const [cursor, setCursor] = React.useState(() => {
     const d = new Date()

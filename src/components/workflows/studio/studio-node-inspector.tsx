@@ -44,12 +44,12 @@ function NodeInspectorHeader({
   readOnly,
   onCloneNode,
   onDeleteNode,
-}: {
+}: Readonly<{
   node: ElsaCanvasNode
   readOnly?: boolean
   onCloneNode?: () => void
   onDeleteNode: () => void
-}) {
+}>) {
   const { activity, categoryVisual } = node.data
   return (
     <div className="flex items-start justify-between gap-2 border-b px-3.5 py-3">
@@ -110,7 +110,7 @@ type NodeInputsTabContentProps = Pick<
   flags: { isSwitchNode: boolean; isForkNode: boolean; inputCount: number }
 }
 
-function NodeInputsTabContent(props: NodeInputsTabContentProps) {
+function NodeInputsTabContent(props: Readonly<NodeInputsTabContentProps>) {
   const { activity, browsableInputs, flags } = props
   const handleReplace = (next: ElsaActivityJson) =>
     props.onUpdateActivity(() => next)
@@ -158,7 +158,7 @@ function NodeInputsTabContent(props: NodeInputsTabContentProps) {
   )
 }
 
-export function StudioNodeInspector(props: StudioNodeInspectorProps) {
+export function StudioNodeInspector(props: Readonly<StudioNodeInspectorProps>) {
   const { node, variables, readOnly, onUpdateActivity, onCloneNode, onDeleteNode } =
     props
   const { activity, descriptor } = node.data

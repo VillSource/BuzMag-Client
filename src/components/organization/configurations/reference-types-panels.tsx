@@ -28,7 +28,7 @@ import {
   useOrgJobLevelCategories,
 } from "@/hooks/use-org-lookups"
 
-function ReadOnlyBanner({ count }: { count: number }) {
+function ReadOnlyBanner({ count }: Readonly<{ count: number }>) {
   return (
     <div className="ml-auto flex items-center gap-2 text-xs text-muted-foreground">
       <Badge variant="outline" className="gap-1 font-normal">
@@ -47,14 +47,14 @@ function ReferenceTabState({
   emptyTitle,
   onRetry,
   children,
-}: {
+}: Readonly<{
   isLoading: boolean
   isError: boolean
   count: number
   emptyTitle: string
   onRetry: () => void
   children: React.ReactNode
-}) {
+}>) {
   if (isLoading) {
     return <OrgListSkeleton />
   }

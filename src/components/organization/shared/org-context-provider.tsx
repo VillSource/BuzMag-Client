@@ -7,9 +7,9 @@ import {
 
 export function OrganizationContextProvider({
   children,
-}: {
+}: Readonly<{
   children: React.ReactNode
-}) {
+}>) {
   const [activeLegalEntityRefId, setState] = React.useState<string>(
     readInitialLegalEntity
   )

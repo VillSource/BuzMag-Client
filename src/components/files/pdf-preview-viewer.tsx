@@ -82,10 +82,10 @@ function PdfLoadingFallback() {
 function PdfErrorFallback({
   previewUrl,
   onRetry,
-}: {
+}: Readonly<{
   previewUrl: string
   onRetry: () => void
-}) {
+}>) {
   return (
     <div className="flex h-full w-full items-center justify-center p-4">
       <Alert variant="destructive" className="max-w-md">
@@ -124,7 +124,7 @@ export interface PdfPreviewViewerProps {
 export default function PdfPreviewViewer({
   previewUrl,
   fullScreen = false,
-}: PdfPreviewViewerProps) {
+}: Readonly<PdfPreviewViewerProps>) {
   const scrollRef = React.useRef<HTMLDivElement>(null)
   const pageRefs = React.useRef<Map<number, HTMLDivElement>>(new Map())
   const containerWidth = useContainerWidth(scrollRef)

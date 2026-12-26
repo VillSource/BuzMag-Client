@@ -35,7 +35,7 @@ function SecondaryNavSection({
   activeMenuId,
   onOpenChange,
   onSelectMenu,
-}: SecondaryNavSectionProps) {
+}: Readonly<SecondaryNavSectionProps>) {
   return (
     <Collapsible open={isOpen} onOpenChange={onOpenChange}>
       <CollapsibleTrigger className="flex h-7 w-full items-center justify-between rounded-md px-2 text-xs font-medium tracking-wider text-muted-foreground uppercase transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
@@ -80,7 +80,7 @@ export function DesktopSecondaryNav({
   activeMenuId,
   onSelectMenu,
   onCollapse,
-}: DesktopSecondaryNavProps) {
+}: Readonly<DesktopSecondaryNavProps>) {
   const [openSections, setOpenSections] = React.useState<
     Record<string, boolean>
   >({})

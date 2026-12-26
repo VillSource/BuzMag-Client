@@ -19,7 +19,7 @@ export function LeaveAttachmentUploader({
   attachmentRefs,
   required,
   onChange,
-}: LeaveAttachmentUploaderProps) {
+}: Readonly<LeaveAttachmentUploaderProps>) {
   const inputRef = React.useRef<HTMLInputElement>(null)
   const [labels, setLabels] = React.useState<Record<string, string>>({})
   const uploadMutation = useUploadFilePipelineMutation()

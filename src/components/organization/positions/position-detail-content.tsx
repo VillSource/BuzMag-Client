@@ -91,12 +91,12 @@ function PositionOverviewTab({
   onEdit,
   onToggleActive,
   onDelete,
-}: {
+}: Readonly<{
   item: PositionDetailResponse
   onEdit: (item: PositionDetailResponse) => void
   onToggleActive: (item: PositionDetailResponse) => void
   onDelete: (item: PositionDetailResponse) => void
-}) {
+}>) {
   const rows = buildPositionRows(item)
   return (
     <ScrollArea className="min-h-0 flex-1">
@@ -125,7 +125,7 @@ function PositionOverviewTab({
   )
 }
 
-export function PositionDetailContent(props: PositionDetailContentProps) {
+export function PositionDetailContent(props: Readonly<PositionDetailContentProps>) {
   const { item, isLoading, isError, onRetry } = props
   if (isLoading) {
     return <OrgDetailSkeleton tabs={5} rows={9} />

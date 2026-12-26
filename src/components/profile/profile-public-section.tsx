@@ -15,7 +15,7 @@ function ProfilePublicForm({
   identity,
   isSaving,
   onSave,
-}: {
+}: Readonly<{
   identity: ProfileIdentityData
   isSaving: boolean
   onSave: (values: {
@@ -25,7 +25,7 @@ function ProfilePublicForm({
     phoneNumber: string
     email: string
   }) => Promise<unknown>
-}) {
+}>) {
   const [firstName, setFirstName] = React.useState(identity.firstName)
   const [lastName, setLastName] = React.useState(identity.lastName)
   const [email, setEmail] = React.useState(identity.email)
@@ -125,7 +125,7 @@ export function ProfilePublicSection({
   onSave,
   onUploadImage,
   onRemoveImage,
-}: {
+}: Readonly<{
   viewModel: ProfileViewModel
   isSaving: boolean
   isUpdatingImage: boolean
@@ -138,7 +138,7 @@ export function ProfilePublicSection({
   }) => Promise<unknown>
   onUploadImage: (file: File) => Promise<unknown>
   onRemoveImage: () => Promise<unknown>
-}) {
+}>) {
   const { identity, erpMock } = viewModel
 
   return (

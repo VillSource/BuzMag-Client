@@ -85,13 +85,13 @@ function CostCenterOverviewTab({
   onTogglePosting,
   onToggleActive,
   onDelete,
-}: {
+}: Readonly<{
   item: CostCenterDetailResponse
   onEdit: (item: CostCenterDetailResponse) => void
   onTogglePosting: (item: CostCenterDetailResponse) => void
   onToggleActive: (item: CostCenterDetailResponse) => void
   onDelete: (item: CostCenterDetailResponse) => void
-}) {
+}>) {
   const rows = buildOverviewRows(item)
   return (
     <ScrollArea className="min-h-0 flex-1">
@@ -127,10 +127,10 @@ function CostCenterOverviewTab({
 function CostCenterChildrenTab({
   item,
   onNavigateChild,
-}: {
+}: Readonly<{
   item: CostCenterDetailResponse
   onNavigateChild?: (refId: string) => void
-}) {
+}>) {
   if (item.children.length === 0) {
     return (
       <p className="p-4 text-sm text-muted-foreground">
@@ -163,7 +163,7 @@ function CostCenterChildrenTab({
   )
 }
 
-export function CostCenterDetailContent(props: CostCenterDetailContentProps) {
+export function CostCenterDetailContent(props: Readonly<CostCenterDetailContentProps>) {
   const { item, isLoading, isError, onRetry } = props
   if (isLoading) {
     return <OrgDetailSkeleton tabs={2} rows={8} />

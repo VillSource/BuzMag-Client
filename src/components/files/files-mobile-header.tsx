@@ -73,12 +73,12 @@ function CompactSelect<T extends string>({
   ariaLabel,
   options,
   onChange,
-}: {
+}: Readonly<{
   value: T
   ariaLabel: string
   options: readonly { value: T; label: string }[]
   onChange: (next: T) => void
-}) {
+}>) {
   const currentLabel =
     options.find((opt) => opt.value === value)?.label ?? value
 
@@ -106,7 +106,7 @@ function CompactSelect<T extends string>({
 }
 
 function MobileHeaderTopRow(
-  props: Pick<
+  props: Readonly<Pick<
     FilesMobileHeaderProps,
     | "activeView"
     | "visibleCount"
@@ -115,7 +115,7 @@ function MobileHeaderTopRow(
     | "onBack"
     | "onViewModeChange"
     | "onRefresh"
-  >
+  >>
 ) {
   return (
     <div className="flex items-center justify-between gap-1.5">
@@ -182,7 +182,7 @@ function MobileHeaderTopRow(
   )
 }
 
-export function FilesMobileHeader(props: FilesMobileHeaderProps) {
+export function FilesMobileHeader(props: Readonly<FilesMobileHeaderProps>) {
   return (
     <div className="mb-3 flex flex-col gap-2">
       <MobileHeaderTopRow

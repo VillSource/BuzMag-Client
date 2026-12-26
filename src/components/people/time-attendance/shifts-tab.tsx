@@ -44,12 +44,12 @@ function ShiftCard({
   onEdit,
   onToggle,
   onDelete,
-}: {
+}: Readonly<{
   shift: ShiftDefinitionDto
   onEdit: (s: ShiftDefinitionDto) => void
   onToggle: (s: ShiftDefinitionDto) => void
   onDelete: (s: ShiftDefinitionDto) => void
-}) {
+}>) {
   return (
     <div className="flex flex-col gap-2.5 rounded-xl border bg-card p-4 transition-colors hover:border-primary/40">
       <div className="flex items-start justify-between gap-2">

@@ -14,14 +14,14 @@ import type { ProfileViewModel } from "@/lib/profile/profile-types"
 function ChangePasswordForm({
   isSaving,
   onSubmit,
-}: {
+}: Readonly<{
   isSaving: boolean
   onSubmit: (values: {
     password: string
     newPassword: string
     confirmNewPassword: string
   }) => Promise<unknown>
-}) {
+}>) {
   const [password, setPassword] = React.useState("")
   const [newPassword, setNewPassword] = React.useState("")
   const [confirmNewPassword, setConfirmNewPassword] = React.useState("")
@@ -99,7 +99,7 @@ export function ProfilePasswordSecuritySection({
   viewModel,
   isChangingPassword,
   onChangePassword,
-}: {
+}: Readonly<{
   viewModel: ProfileViewModel
   isChangingPassword: boolean
   onChangePassword: (values: {
@@ -107,7 +107,7 @@ export function ProfilePasswordSecuritySection({
     newPassword: string
     confirmNewPassword: string
   }) => Promise<unknown>
-}) {
+}>) {
   const { identity } = viewModel
   const emailIcon = identity.emailConfirmed ? (
     <ShieldCheckIcon className="size-3.5 text-emerald-600 dark:text-emerald-400" />
@@ -157,7 +157,7 @@ export function ProfilePasswordSecuritySection({
   )
 }
 
-function PermissionsListCard({ permissions }: { permissions: string[] }) {
+function PermissionsListCard({ permissions }: Readonly<{ permissions: string[] }>) {
   const [permQuery, setPermQuery] = React.useState("")
 
   const filteredPermissions = React.useMemo(() => {
@@ -213,9 +213,9 @@ function PermissionsListCard({ permissions }: { permissions: string[] }) {
 
 export function ProfileWorkspaceAccessSection({
   viewModel,
-}: {
+}: Readonly<{
   viewModel: ProfileViewModel
-}) {
+}>) {
   const { tenantStatus, permissions } = viewModel
 
   return (

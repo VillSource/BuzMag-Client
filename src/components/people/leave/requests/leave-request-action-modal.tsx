@@ -30,11 +30,11 @@ function ActionFormBody({
   label,
   onOpenChange,
   onConfirm,
-}: {
+}: Readonly<{
   label: string
   onOpenChange: (open: boolean) => void
   onConfirm: (note: string | null) => Promise<unknown>
-}) {
+}>) {
   const [note, setNote] = React.useState("")
   const handleSubmit = async (e: React.SyntheticEvent) => {
     e.preventDefault()
@@ -55,7 +55,7 @@ function ActionFormBody({
   )
 }
 
-export function LeaveRequestActionModal(props: LeaveRequestActionModalProps) {
+export function LeaveRequestActionModal(props: Readonly<LeaveRequestActionModalProps>) {
   const meta = ACTION_META[props.kind]
   return (
     <OrgResponsiveModal

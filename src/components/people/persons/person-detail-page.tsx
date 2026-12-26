@@ -32,7 +32,7 @@ function renderPersonBadges(item: PersonDetailDto | undefined) {
   )
 }
 
-export function PersonDetailPage({ refId }: { refId: string }) {
+export function PersonDetailPage({ refId }: Readonly<{ refId: string }>) {
   const navigate = useNavigate()
   const detailQuery = usePeoplePersonDetailQuery(refId)
   const mutations = usePeoplePersonMutations()

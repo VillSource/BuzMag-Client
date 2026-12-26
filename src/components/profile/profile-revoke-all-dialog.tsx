@@ -21,7 +21,7 @@ export function ProfileRevokeAllDialog({
   onOpenChange,
   isRevoking,
   onConfirm,
-}: ProfileRevokeAllDialogProps) {
+}: Readonly<ProfileRevokeAllDialogProps>) {
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent>

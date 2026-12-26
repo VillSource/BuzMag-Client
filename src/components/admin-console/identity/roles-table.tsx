@@ -43,12 +43,12 @@ function DesktopRoleMenu({
   onManagePermissions,
   onEditRole,
   onRequestDelete,
-}: {
+}: Readonly<{
   role: IdentityRole
   onManagePermissions: (role: IdentityRole) => void
   onEditRole: (role: IdentityRole) => void
   onRequestDelete: (role: IdentityRole) => void
-}) {
+}>) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
@@ -91,13 +91,13 @@ function MobileRoleActionsDrawer({
   onManagePermissions,
   onEditRole,
   onRequestDelete,
-}: {
+}: Readonly<{
   role: IdentityRole | null
   onClose: () => void
   onManagePermissions: (role: IdentityRole) => void
   onEditRole: (role: IdentityRole) => void
   onRequestDelete: (role: IdentityRole) => void
-}) {
+}>) {
   return (
     <Drawer
       open={Boolean(role)}
@@ -160,7 +160,7 @@ export function RolesTable({
   onManagePermissions,
   onEditRole,
   onRequestDelete,
-}: RolesTableProps) {
+}: Readonly<RolesTableProps>) {
   const isMobile = useIsMobile()
   const [mobileMenuRole, setMobileMenuRole] = React.useState<IdentityRole | null>(null)
 

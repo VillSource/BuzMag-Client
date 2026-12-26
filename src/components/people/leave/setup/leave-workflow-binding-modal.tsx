@@ -71,7 +71,7 @@ function WorkflowBindingFormBody({
   onOpenChange,
   onCreate,
   onUpdate,
-}: Omit<LeaveWorkflowBindingModalProps, "open" | "isPending">) {
+}: Readonly<Omit<LeaveWorkflowBindingModalProps, "open" | "isPending">>) {
   const [form, setForm] = React.useState(() => initialBindingState(binding))
   const [error, setError] = React.useState<string | null>(null)
   const wfOptions = usePublishedWorkflowOptions()
@@ -136,7 +136,7 @@ function WorkflowBindingFormBody({
   )
 }
 
-export function LeaveWorkflowBindingModal(props: LeaveWorkflowBindingModalProps) {
+export function LeaveWorkflowBindingModal(props: Readonly<LeaveWorkflowBindingModalProps>) {
   const isEdit = Boolean(props.binding)
   return (
     <OrgResponsiveModal

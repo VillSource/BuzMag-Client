@@ -31,7 +31,7 @@ function buildJobRows(item: JobDetailResponse | undefined) {
   ]
 }
 
-export function JobDetailView({ refId }: { refId: string }) {
+export function JobDetailView({ refId }: Readonly<{ refId: string }>) {
   const navigate = useNavigate()
   const query = useOrgJobDetailQuery(refId)
   const mut = useOrgJobMutations()
@@ -90,10 +90,10 @@ export function JobDetailView({ refId }: { refId: string }) {
 export function JobArchitectureDetailPage({
   kind,
   refId,
-}: {
+}: Readonly<{
   kind: string
   refId: string
-}) {
+}>) {
   if (kind === "families") {
     return <FamilyDetailView refId={refId} />
   }

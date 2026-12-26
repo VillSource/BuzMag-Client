@@ -52,7 +52,7 @@ function DefinitionRowActions({
   onRetract,
   onExport,
   onDelete,
-}: {
+}: Readonly<{
   item: LinkedWorkflowDefinitionSummary
   defId: string
   onOpenStudio: (definitionId: string) => void
@@ -61,7 +61,7 @@ function DefinitionRowActions({
   onRetract: (definitionId: string) => void
   onExport: (item: LinkedWorkflowDefinitionSummary) => void
   onDelete: (item: LinkedWorkflowDefinitionSummary) => void
-}) {
+}>) {
   return (
     <div className="flex items-center justify-end gap-1">
       <Button
@@ -146,7 +146,7 @@ export function DefinitionsTable({
   onRetract,
   onExport,
   onDelete,
-}: DefinitionsTableProps) {
+}: Readonly<DefinitionsTableProps>) {
   const selectableIds = items
     .filter((i) => !i.isReadonly && Boolean(i.definitionId))
     .map((i) => i.definitionId as string)

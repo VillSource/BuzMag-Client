@@ -38,7 +38,7 @@ export function LeaveRequestComposerFields({
   previewLoading,
   previewError,
   onPatch,
-}: {
+}: Readonly<{
   isEdit: boolean
   form: ComposerFormState
   workerOptions: UnifiedOptionItemDto[]
@@ -47,7 +47,7 @@ export function LeaveRequestComposerFields({
   previewLoading: boolean
   previewError: string | null
   onPatch: (p: Partial<ComposerFormState>) => void
-}) {
+}>) {
   const leaveTypeLookup = useLeaveTypeLookupOptions({ isActive: true })
   const portionEnum = useLeaveDayPortionOptions()
 

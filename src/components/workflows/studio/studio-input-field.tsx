@@ -60,11 +60,11 @@ function buildSyntaxChoices(
 
 function InputFieldHeader({
   title, typeName, syntax, isWrapped, disabled, syntaxChoices, onChangeSyntax,
-}: {
+}: Readonly<{
   title: string; typeName: string; syntax: string; isWrapped: boolean; disabled: boolean
   syntaxChoices: Array<{ value: string; label: string }>
   onChangeSyntax: (nextSyntax: string) => void
-}) {
+}>) {
   return (
     <div className="flex items-center justify-between gap-2">
       <div className="flex min-w-0 items-center gap-1.5">
@@ -150,9 +150,9 @@ function isEmptyCorrelation(decoded: ReturnType<typeof readActivityInputValue>):
   )
 }
 
-function CorrelationIdHint({ showWarning, disabled, onUseCurrent }: {
+function CorrelationIdHint({ showWarning, disabled, onUseCurrent }: Readonly<{
   showWarning: boolean; disabled: boolean; onUseCurrent: () => void
-}) {
+}>) {
   return (
     <div className="flex flex-col gap-1.5 pt-0.5">
       {showWarning && (
@@ -171,7 +171,7 @@ function CorrelationIdHint({ showWarning, disabled, onUseCurrent }: {
   )
 }
 
-export function StudioInputField(props: StudioInputFieldProps) {
+export function StudioInputField(props: Readonly<StudioInputFieldProps>) {
   const { activity, descriptor, expressionDescriptors, variables, workflowInputs } = props
   const decoded = readActivityInputValue(activity, descriptor)
   const uiHintKind = resolveUiHintKind(descriptor, decoded.typeName)

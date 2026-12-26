@@ -14,12 +14,12 @@ function InviteSuggestionsList({
   trimmedQuery,
   isPending,
   onInvite,
-}: {
+}: Readonly<{
   users: ChatUserSummary[]
   trimmedQuery: string
   isPending: boolean
   onInvite: (userId: string) => void
-}) {
+}>) {
   if (users.length > 0) {
     return (
       <div className="flex flex-col gap-1 rounded-lg border bg-muted/30 p-1.5">
@@ -54,11 +54,11 @@ export function ChannelMemberInviteBox({
   channelId,
   memberIds,
   allUsers,
-}: {
+}: Readonly<{
   channelId: string
   memberIds: ReadonlySet<string>
   allUsers: ChatUserSummary[]
-}) {
+}>) {
   const [inviteQuery, setInviteQuery] = React.useState("")
   const addMutation = useAddChatMembersMutation(
     () => setInviteQuery(""),

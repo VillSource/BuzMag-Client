@@ -28,13 +28,13 @@ function ProfileActiveSectionContent({
   isLoadingSessions,
   mutations,
   onRequestRevokeAll,
-}: {
+}: Readonly<{
   activeSection: ProfileSectionId
   viewModel: ProfileViewModel
   isLoadingSessions: boolean
   mutations: ReturnType<typeof useProfileMutations>
   onRequestRevokeAll: () => void
-}) {
+}>) {
   switch (activeSection) {
     case "public-profile":
       return (

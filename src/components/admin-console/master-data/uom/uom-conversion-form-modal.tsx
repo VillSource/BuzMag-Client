@@ -53,11 +53,11 @@ function UomConversionFields({
   form,
   isEditing,
   patch,
-}: {
+}: Readonly<{
   form: ConversionFormState
   isEditing: boolean
   patch: (next: Partial<ConversionFormState>) => void
-}) {
+}>) {
   return (
     <>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -104,11 +104,11 @@ function UomConversionFormBody({
   editing,
   onClose,
   onPendingChange,
-}: {
+}: Readonly<{
   editing: UomConversionDto | null
   onClose: () => void
   onPendingChange: (pending: boolean) => void
-}) {
+}>) {
   const { create, update } = useUomConversionMutations()
   const isPending = create.isPending || update.isPending
   const [form, setForm] = React.useState<ConversionFormState>(() =>
@@ -161,11 +161,11 @@ export function UomConversionFormModal({
   open,
   editing,
   onOpenChange,
-}: {
+}: Readonly<{
   open: boolean
   editing: UomConversionDto | null
   onOpenChange: (open: boolean) => void
-}) {
+}>) {
   const [isPending, setIsPending] = React.useState(false)
 
   return (

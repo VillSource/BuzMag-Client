@@ -37,7 +37,7 @@ export interface FileUploadDialogProps {
   onUploadComplete?: (ownerType: string) => void
 }
 
-function UploadHeader({ variant }: { variant: "dialog" | "drawer" }) {
+function UploadHeader({ variant }: Readonly<{ variant: "dialog" | "drawer" }>) {
   const description = "Drop files or browse from your device to upload to My Files."
   if (variant === "drawer") {
     return (
@@ -61,13 +61,13 @@ function UploadFooter({
   readyCount,
   onClose,
   onCancelUpload,
-}: {
+}: Readonly<{
   variant: "dialog" | "drawer"
   isUploading: boolean
   readyCount: number
   onClose: () => void
   onCancelUpload: () => void
-}) {
+}>) {
   const buttons = (
     <>
       <Button
@@ -109,7 +109,7 @@ function FileUploadBody({
   onClose,
   onBusyChange,
   onUploadComplete,
-}: {
+}: Readonly<{
   variant: "dialog" | "drawer"
   resources: FileOwnerTypeResource[]
   defaultOwnerType: string
@@ -118,7 +118,7 @@ function FileUploadBody({
   onClose: () => void
   onBusyChange: (busy: boolean) => void
   onUploadComplete?: (ownerType: string) => void
-}) {
+}>) {
   const upload = useFileUploadQueue({
     resources,
     defaultOwnerType,
@@ -199,7 +199,7 @@ function FileUploadBody({
   )
 }
 
-export function FileUploadDialog(props: FileUploadDialogProps) {
+export function FileUploadDialog(props: Readonly<FileUploadDialogProps>) {
   const [isBusy, setIsBusy] = React.useState(false)
   const handleOpenChange = (nextOpen: boolean) => {
     if (!isBusy) {

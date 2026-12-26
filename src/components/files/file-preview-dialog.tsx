@@ -46,12 +46,12 @@ function PreviewHeaderActions({
   previewUrl,
   isDownloading,
   onDownload,
-}: {
+}: Readonly<{
   file: NormalizedFileAsset
   previewUrl: string | null
   isDownloading?: boolean
   onDownload: (file: NormalizedFileAsset) => void
-}) {
+}>) {
   return (
     <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
       {previewUrl && (
@@ -102,13 +102,13 @@ function OpenFilePreviewBody({
   isDownloading,
   onDownload,
   onNavigate,
-}: {
+}: Readonly<{
   file: NormalizedFileAsset
   subtitle?: string
   isDownloading?: boolean
   onDownload: (file: NormalizedFileAsset) => void
   onNavigate?: (direction: "prev" | "next") => void
-}) {
+}>) {
   const canPreview = isInlinePreviewable(
     file.originalFileName,
     file.contentType
@@ -195,7 +195,7 @@ export function FilePreviewDialog({
   onOpenChange,
   onDownload,
   onNavigate,
-}: FilePreviewDialogProps) {
+}: Readonly<FilePreviewDialogProps>) {
   React.useEffect(() => {
     if (!file || !onNavigate || isPdfAsset(file)) {
       return

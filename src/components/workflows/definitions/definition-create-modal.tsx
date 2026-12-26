@@ -33,10 +33,10 @@ export interface DefinitionCreateModalProps {
 function WorkflowKindIcon({
   kind,
   className,
-}: {
+}: Readonly<{
   kind: ElsaWorkflowKind
   className?: string
-}) {
+}>) {
   if (kind === "sequence") return <ListOrderedIcon className={className} />
   if (kind === "statemachine") return <WaypointsIcon className={className} />
   return <GitBranchIcon className={className} />
@@ -45,10 +45,10 @@ function WorkflowKindIcon({
 function WorkflowKindPicker({
   value,
   onChange,
-}: {
+}: Readonly<{
   value: ElsaWorkflowKind
   onChange: (kind: ElsaWorkflowKind) => void
-}) {
+}>) {
   return (
     <div className="flex flex-col gap-1.5">
       <Label className="text-xs">Workflow Type</Label>
@@ -99,12 +99,12 @@ function CreateDefinitionFormBody({
   onChangeKind,
   onCreate,
   onCheckingChange,
-}: {
+}: Readonly<{
   kind: ElsaWorkflowKind
   onChangeKind: (kind: ElsaWorkflowKind) => void
   onCreate: (input: CreateDefinitionInput) => Promise<void>
   onCheckingChange: (checking: boolean) => void
-}) {
+}>) {
   const [name, setName] = React.useState("")
   const [description, setDescription] = React.useState("")
   const [error, setError] = React.useState<string | null>(null)
@@ -174,7 +174,7 @@ export function DefinitionCreateModal({
   onOpenChange,
   isPending,
   onCreate,
-}: DefinitionCreateModalProps) {
+}: Readonly<DefinitionCreateModalProps>) {
   const [kind, setKind] = React.useState<ElsaWorkflowKind>("flowchart")
   const [isCheckingId, setIsCheckingId] = React.useState(false)
   const busy = Boolean(isPending || isCheckingId)

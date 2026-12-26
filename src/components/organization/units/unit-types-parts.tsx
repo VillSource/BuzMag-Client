@@ -29,11 +29,11 @@ export function UnitTypesToolbar({
   filters,
   onPatch,
   onOpenCreate,
-}: {
+}: Readonly<{
   filters: UnitTypeFilters
   onPatch: (patch: Partial<UnitTypeFilters>) => void
   onOpenCreate: () => void
-}) {
+}>) {
   return (
     <div className="flex flex-wrap items-center gap-2 border-b px-3 py-2.5 md:px-6">
       <OrgSearchInput
@@ -73,12 +73,12 @@ export function UnitTypeInspectPanel({
   detail,
   onClose,
   onOpenFullPage,
-}: {
+}: Readonly<{
   inspectRefId: string | null
   detail: OrganizationUnitTypeDetailResponse | undefined
   onClose: () => void
   onOpenFullPage: (refId: string) => void
-}) {
+}>) {
   const rows = detail
     ? [
         { label: "Code", value: detail.code },
@@ -119,7 +119,7 @@ export function UnitTypesBody({
   onEdit,
   onToggleActive,
   onDelete,
-}: {
+}: Readonly<{
   isLoading: boolean
   isError: boolean
   items: OrganizationUnitTypeSummaryResponse[]
@@ -130,7 +130,7 @@ export function UnitTypesBody({
   onEdit: (item: OrganizationUnitTypeSummaryResponse) => void
   onToggleActive: (item: OrganizationUnitTypeSummaryResponse) => void
   onDelete: (item: OrganizationUnitTypeSummaryResponse) => void
-}) {
+}>) {
   if (isLoading) {
     return <OrgListSkeleton />
   }

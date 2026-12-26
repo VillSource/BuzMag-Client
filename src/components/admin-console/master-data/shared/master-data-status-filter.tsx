@@ -16,11 +16,11 @@ export function MasterDataStatusFilter({
   value,
   onChange,
   className = "w-36",
-}: {
+}: Readonly<{
   value: string
   onChange: (value: string) => void
   className?: string
-}) {
+}>) {
   return (
     <Select
       value={value}

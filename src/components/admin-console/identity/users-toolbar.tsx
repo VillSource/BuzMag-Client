@@ -47,7 +47,7 @@ function FilterSelects({
   onStatusChange,
   onEmailChange,
   onRoleChange,
-}: {
+}: Readonly<{
   statusFilter: UserStatusFilter
   emailFilter: UserEmailFilter
   roleId: string
@@ -56,7 +56,7 @@ function FilterSelects({
   onStatusChange: (value: UserStatusFilter) => void
   onEmailChange: (value: UserEmailFilter) => void
   onRoleChange: (value: string) => void
-}) {
+}>) {
   const triggerClass = fullWidth ? "w-full" : undefined
 
   return (
@@ -115,12 +115,12 @@ function MobileUsersFilterDrawer({
   activeCount,
   props,
   onOpenChange,
-}: {
+}: Readonly<{
   open: boolean
   activeCount: number
   props: UsersToolbarProps
   onOpenChange: (open: boolean) => void
-}) {
+}>) {
   return (
     <Drawer
       open={open}
@@ -174,7 +174,7 @@ function MobileUsersFilterDrawer({
   )
 }
 
-export function UsersToolbar(props: UsersToolbarProps) {
+export function UsersToolbar(props: Readonly<UsersToolbarProps>) {
   const isMobile = useIsMobile()
   const [filterDrawerOpen, setFilterDrawerOpen] = React.useState(false)
 

@@ -27,12 +27,12 @@ function JourneyStepPill({
   isSelected,
   onSelect,
   onHover,
-}: {
+}: Readonly<{
   step: WorkflowJourneyStep
   isSelected: boolean
   onSelect: (nodeId: string) => void
   onHover: (target: InspectHoverTarget | null) => void
-}) {
+}>) {
   return (
     <button
       type="button"
@@ -68,7 +68,7 @@ export function InstanceStatusJourneyBar({
   selectedNodeId,
   onSelectNode,
   onHoverTarget,
-}: InstanceStatusJourneyBarProps) {
+}: Readonly<InstanceStatusJourneyBarProps>) {
   if (summary.totalCount === 0 || summary.journeySteps.length === 0) return null
 
   return (

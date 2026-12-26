@@ -70,7 +70,7 @@ function buildActions(
   ]
 }
 
-function UnitTypesMobileList(props: UnitTypesTableProps) {
+function UnitTypesMobileList(props: Readonly<UnitTypesTableProps>) {
   return (
     <div className="flex flex-col divide-y">
       {props.items.map((item) => (
@@ -108,7 +108,7 @@ function UnitTypesMobileList(props: UnitTypesTableProps) {
   )
 }
 
-export function UnitTypesTable(props: UnitTypesTableProps) {
+export function UnitTypesTable(props: Readonly<UnitTypesTableProps>) {
   const isMobile = useIsMobile()
   if (isMobile) {
     return <UnitTypesMobileList {...props} />

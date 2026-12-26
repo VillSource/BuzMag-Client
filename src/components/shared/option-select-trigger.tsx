@@ -10,13 +10,13 @@ function MultiTags({
   placeholder,
   maxVisibleTags,
   onRemove,
-}: {
+}: Readonly<{
   values: string[]
   labelMap: Map<string, string>
   placeholder: string
   maxVisibleTags: number
   onRemove: (val: string) => void
-}) {
+}>) {
   if (values.length === 0) {
     return <span className="truncate text-muted-foreground">{placeholder}</span>
   }
@@ -92,7 +92,7 @@ export function OptionSelectTrigger({
   onClear,
   onRemoveTag,
   ...buttonProps
-}: OptionSelectTriggerProps) {
+}: Readonly<OptionSelectTriggerProps>) {
   const singlePrefix = singleValue ? renderValuePrefix?.(singleValue) : null
   const singleContent = singleValue ? (
     <span className="flex min-w-0 items-center gap-2">

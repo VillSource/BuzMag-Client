@@ -163,13 +163,13 @@ function ComposerFooter({
   isPending,
   onClose,
   onPersist,
-}: {
+}: Readonly<{
   canSave: boolean
   canSubmit: boolean
   isPending: boolean
   onClose: () => void
   onPersist: (alsoSubmit: boolean) => void
-}) {
+}>) {
   return (
     <>
       <Button type="button" variant="outline" onClick={onClose}>Cancel</Button>
@@ -181,7 +181,7 @@ function ComposerFooter({
   )
 }
 
-function ComposerInner(props: LeaveRequestComposerModalProps) {
+function ComposerInner(props: Readonly<LeaveRequestComposerModalProps>) {
   const [form, setForm] = React.useState(() => initialComposerState(props))
   const [savedDraftId, setSavedDraftId] = React.useState<string | null>(
     props.draft?.refId ?? null
@@ -247,7 +247,7 @@ function ComposerInner(props: LeaveRequestComposerModalProps) {
   )
 }
 
-export function LeaveRequestComposerModal(props: LeaveRequestComposerModalProps) {
+export function LeaveRequestComposerModal(props: Readonly<LeaveRequestComposerModalProps>) {
   if (!props.open) {
     return null
   }

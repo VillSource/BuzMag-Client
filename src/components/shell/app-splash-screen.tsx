@@ -19,7 +19,7 @@ export function AppSplashScreen({
   tenantId,
   title = "BuzMag",
   subtitle = "Modular Workspace Shell",
-}: AppSplashScreenProps) {
+}: Readonly<AppSplashScreenProps>) {
   return (
     <div
       role="status"

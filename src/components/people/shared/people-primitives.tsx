@@ -9,10 +9,10 @@ import { getInitials } from "@/lib/people/people-api-parsers"
 export function PersonInitialsAvatar({
   fullName,
   className,
-}: {
+}: Readonly<{
   fullName: string
   className?: string
-}) {
+}>) {
   return (
     <Avatar className={cn("size-8 shrink-0", className)}>
       <AvatarFallback className="text-xs font-medium">
@@ -22,7 +22,7 @@ export function PersonInitialsAvatar({
   )
 }
 
-export function WorkerStatusBadge({ status }: { status: string }) {
+export function WorkerStatusBadge({ status }: Readonly<{ status: string }>) {
   const norm = status.toLowerCase()
   if (norm.includes("terminat") || norm.includes("cancel")) {
     return <Badge variant="destructive">{status}</Badge>
@@ -38,7 +38,7 @@ export function WorkerStatusBadge({ status }: { status: string }) {
   return <Badge variant="default">{status}</Badge>
 }
 
-export function TransactionStateBadge({ state }: { state: string }) {
+export function TransactionStateBadge({ state }: Readonly<{ state: string }>) {
   const norm = state.toLowerCase()
   if (norm.includes("cancel") || norm.includes("void") || norm.includes("revert")) {
     return <Badge variant="destructive">{state}</Badge>
@@ -51,9 +51,9 @@ export function TransactionStateBadge({ state }: { state: string }) {
 
 export function PeopleLegalEntityFilter({
   className = "w-52",
-}: {
+}: Readonly<{
   className?: string
-}) {
+}>) {
   const { activeLegalEntityRefId, setActiveLegalEntityRefId } =
     useOrganizationContext()
   const leQuery = useOrgLegalEntityOptions()

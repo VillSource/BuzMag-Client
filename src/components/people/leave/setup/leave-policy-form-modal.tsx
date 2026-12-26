@@ -65,7 +65,7 @@ function LeavePolicyFormBody({
   onOpenChange,
   onCreate,
   onUpdate,
-}: Omit<LeavePolicyFormModalProps, "open" | "isPending">) {
+}: Readonly<Omit<LeavePolicyFormModalProps, "open" | "isPending">>) {
   const isEdit = Boolean(policy)
   const [form, setForm] = React.useState(() => initialPolicyState(policy, leaveTypes))
   const [error, setError] = React.useState<string | null>(null)
@@ -148,7 +148,7 @@ function LeavePolicyFormBody({
   )
 }
 
-export function LeavePolicyFormModal(props: LeavePolicyFormModalProps) {
+export function LeavePolicyFormModal(props: Readonly<LeavePolicyFormModalProps>) {
   const isEdit = Boolean(props.policy)
   return (
     <OrgResponsiveModal

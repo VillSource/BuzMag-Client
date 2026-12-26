@@ -30,14 +30,14 @@ function StrategySelectField({
   options,
   disabled,
   onChange,
-}: {
+}: Readonly<{
   label: string
   placeholder: string
   value?: string | null
   options: SelectOptionItem[]
   disabled?: boolean
   onChange: (next: string | null) => void
-}) {
+}>) {
   if (options.length === 0) return null
   return (
     <div className="flex flex-col gap-1.5">
@@ -61,10 +61,10 @@ function StrategySelectField({
 function WorkflowLabelAssignField({
   targetId,
   readOnly,
-}: {
+}: Readonly<{
   targetId: string | null
   readOnly?: boolean
-}) {
+}>) {
   const { labels } = useWorkflowLabelsQuery()
   const { labelIds } = useDefinitionLabelsQuery(targetId)
   const { assignDefinitionLabels, isAssigningLabels } =
@@ -117,13 +117,13 @@ export function StudioWorkflowPropertiesTab({
   incidentStrategies,
   readOnly,
   onUpdateMeta,
-}: {
+}: Readonly<{
   model: LinkedWorkflowDefinitionModel
   activationStrategies: SelectOptionItem[]
   incidentStrategies: SelectOptionItem[]
   readOnly?: boolean
   onUpdateMeta: (patch: Partial<LinkedWorkflowDefinitionModel>) => void
-}) {
+}>) {
   const usable = Boolean(
     model.usableAsActivity ?? model.options?.usableAsActivity
   )

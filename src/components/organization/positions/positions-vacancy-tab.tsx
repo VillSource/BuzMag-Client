@@ -32,7 +32,7 @@ function VacancyBody({
   isMobile,
   onRetry,
   onInspect,
-}: {
+}: Readonly<{
   leRefId: string
   isLoading: boolean
   isError: boolean
@@ -40,7 +40,7 @@ function VacancyBody({
   isMobile: boolean
   onRetry: () => void
   onInspect: (refId: string) => void
-}) {
+}>) {
   if (!leRefId && !isLoading) {
     return (
       <OrgEmptyState
@@ -80,9 +80,9 @@ function VacancyBody({
 
 export function PositionsVacancyTab({
   onInspectPosition,
-}: {
+}: Readonly<{
   onInspectPosition: (refId: string) => void
-}) {
+}>) {
   const isMobile = useIsMobile()
   const { activeLegalEntityRefId, setActiveLegalEntityRefId } =
     useOrganizationContext()

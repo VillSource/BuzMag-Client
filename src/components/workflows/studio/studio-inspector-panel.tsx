@@ -27,7 +27,7 @@ function resolveFirstTabLabel(
   return activeKind === "statemachine" ? "State" : "Step"
 }
 
-export function StudioInspectorBody({ studio }: { studio: StudioState }) {
+export function StudioInspectorBody({ studio }: Readonly<{ studio: StudioState }>) {
   const { draftModel, selectedNode, selectedEdge, inspectorTab, setInspectorTab } =
     studio
   if (!draftModel) return null
@@ -97,14 +97,14 @@ export function StudioMobileDrawers({
   inspectorOpen,
   onToolboxOpenChange,
   onInspectorOpenChange,
-}: {
+}: Readonly<{
   studio: StudioState
   canEdit: boolean
   toolboxOpen: boolean
   inspectorOpen: boolean
   onToolboxOpenChange: (open: boolean) => void
   onInspectorOpenChange: (open: boolean) => void
-}) {
+}>) {
   const drawerTitle =
     studio.selectedEdge?.data?.portLabel ||
     studio.selectedNode?.data.label ||

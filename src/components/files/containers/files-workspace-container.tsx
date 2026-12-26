@@ -24,10 +24,10 @@ export interface FilesWorkspaceContainerProps {
 function FilesWorkspaceOverlays({
   state,
   isMobile,
-}: {
+}: Readonly<{
   state: FilesWorkspaceState
   isMobile: boolean
-}) {
+}>) {
   const isTrashView = state.activeView.kind === "trash"
   const canMutateInspected = Boolean(
     state.inspectedFile && state.canMutateFile(state.inspectedFile)
@@ -173,7 +173,7 @@ function buildDrivePane(state: FilesWorkspaceState, isMobile: boolean) {
 
 export function FilesWorkspaceContainer({
   view,
-}: FilesWorkspaceContainerProps) {
+}: Readonly<FilesWorkspaceContainerProps>) {
   const isMobile = useIsMobile()
   const state = useFilesWorkspace(view)
   useImmersiveMobileShell(isMobile && Boolean(view))

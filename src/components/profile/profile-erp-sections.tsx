@@ -14,7 +14,7 @@ import { Card, CardContent } from "@/components/ui/card"
 import { formatProfileDate } from "@/lib/profile/profile-parsers"
 import type { ProfileViewModel } from "@/lib/profile/profile-types"
 
-function SnapshotKpiGrid({ viewModel }: { viewModel: ProfileViewModel }) {
+function SnapshotKpiGrid({ viewModel }: Readonly<{ viewModel: ProfileViewModel }>) {
   const { snapshot } = viewModel.erpMock
   const items = [
     {
@@ -67,9 +67,9 @@ function SnapshotKpiGrid({ viewModel }: { viewModel: ProfileViewModel }) {
 
 export function ProfileEmploymentSection({
   viewModel,
-}: {
+}: Readonly<{
   viewModel: ProfileViewModel
-}) {
+}>) {
   const { employment } = viewModel.erpMock
 
   return (
@@ -148,9 +148,9 @@ export function ProfileEmploymentSection({
 
 export function ProfilePreferencesSection({
   viewModel,
-}: {
+}: Readonly<{
   viewModel: ProfileViewModel
-}) {
+}>) {
   const { preferences, emergencyContact } = viewModel.erpMock
 
   return (
@@ -216,9 +216,9 @@ export function ProfilePreferencesSection({
 
 export function ProfilePayrollSection({
   viewModel,
-}: {
+}: Readonly<{
   viewModel: ProfileViewModel
-}) {
+}>) {
   const { payroll } = viewModel.erpMock
 
   return (

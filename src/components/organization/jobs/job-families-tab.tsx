@@ -40,7 +40,7 @@ function JobFamiliesBody({
   onEdit,
   onToggleActive,
   onDelete,
-}: {
+}: Readonly<{
   isLoading: boolean
   isError: boolean
   items: JobFamilySummaryResponse[]
@@ -51,7 +51,7 @@ function JobFamiliesBody({
   onEdit: (item: JobFamilySummaryResponse) => void
   onToggleActive: (item: JobFamilySummaryResponse) => void
   onDelete: (item: JobFamilySummaryResponse) => void
-}) {
+}>) {
   if (isLoading) {
     return <OrgListSkeleton />
   }

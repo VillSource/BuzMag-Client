@@ -93,7 +93,7 @@ function ConversationListBody({
   search,
   filter,
   onClearFilter,
-}: Pick<
+}: Readonly<Pick<
   ChatConversationListProps,
   | "conversations"
   | "activeConversationId"
@@ -107,7 +107,7 @@ function ConversationListBody({
   search: string
   filter: ChatFilterTab
   onClearFilter: () => void
-}) {
+}>) {
   if (isError && conversations.length === 0) {
     return (
       <div className="p-2">
@@ -169,7 +169,7 @@ function ConversationListBody({
   )
 }
 
-export function ChatConversationList(props: ChatConversationListProps) {
+export function ChatConversationList(props: Readonly<ChatConversationListProps>) {
   const [search, setSearch] = React.useState("")
   const [filter, setFilter] = React.useState<ChatFilterTab>("all")
 

@@ -27,10 +27,10 @@ import { parseActiveFilter } from "@/lib/master-data/master-data-parsers"
 function CountriesTable({
   items,
   onSelect,
-}: {
+}: Readonly<{
   items: CountryDto[]
   onSelect: (item: CountryDto) => void
-}) {
+}>) {
   return (
     <Table>
       <TableHeader>
@@ -93,10 +93,10 @@ function CountriesTable({
 function CountryDetailPanel({
   selected,
   onClose,
-}: {
+}: Readonly<{
   selected: CountryDto | null
   onClose: () => void
-}) {
+}>) {
   return (
     <AdminResponsivePanel
       open={Boolean(selected)}

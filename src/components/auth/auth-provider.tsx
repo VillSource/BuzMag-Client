@@ -12,7 +12,7 @@ export function AuthProvider({
   children,
   onCallbackNavigate,
   onSignedOut,
-}: AuthProviderProps) {
+}: Readonly<AuthProviderProps>) {
   const session = useOidcSession({ onCallbackNavigate, onSignedOut })
   return <AuthContext value={session}>{children}</AuthContext>
 }

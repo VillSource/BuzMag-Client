@@ -38,11 +38,11 @@ function DefinitionsFilterGroup({
   filters,
   labels,
   onChangeFilters,
-}: {
+}: Readonly<{
   filters: WorkflowDefinitionListFilters
   labels: WorkflowLabelModel[]
   onChangeFilters: (patch: Partial<WorkflowDefinitionListFilters>) => void
-}) {
+}>) {
   return (
     <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
       <div className="relative min-w-[200px] flex-1 sm:max-w-xs">
@@ -107,13 +107,13 @@ function DefinitionsBulkActions({
   onBulkPublish,
   onBulkRetract,
   onBulkDelete,
-}: {
+}: Readonly<{
   selectedCount: number
   isMutating?: boolean
   onBulkPublish: () => void
   onBulkRetract: () => void
   onBulkDelete: () => void
-}) {
+}>) {
   if (selectedCount === 0) return null
   return (
     <div className="flex items-center gap-1 rounded-lg border bg-card px-1.5 py-0.5">
@@ -154,7 +154,7 @@ function DefinitionsBulkActions({
   )
 }
 
-export function DefinitionsToolbar(props: DefinitionsToolbarProps) {
+export function DefinitionsToolbar(props: Readonly<DefinitionsToolbarProps>) {
   const fileInputRef = React.useRef<HTMLInputElement>(null)
 
   return (

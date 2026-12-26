@@ -57,7 +57,7 @@ function LeaveRequestsOverlays({
   composerOpen, editingDraft, employeeFilter, workerOptions, leaveTypes, selectedRequestId,
   activeRequest, detailLoading, detailError, workerNameById, leaveTypeNameById, actionState,
   mutations, onComposerOpenChange, onCloseDetail, onRetryDetail, onEditDraft, onTriggerAction, onCloseAction,
-}: {
+}: Readonly<{
   composerOpen: boolean
   editingDraft: LeaveRequestDto | null
   employeeFilter: string | null
@@ -77,7 +77,7 @@ function LeaveRequestsOverlays({
   onEditDraft: (req: LeaveRequestDto) => void
   onTriggerAction: (request: LeaveRequestDto, kind: LeaveActionKind) => void
   onCloseAction: () => void
-}) {
+}>) {
   return (
     <>
       <LeaveRequestComposerModal
@@ -156,7 +156,7 @@ function useLeaveRequestLookups(legalEntityRefId: string | null) {
 export function LeaveRequestsWorkspace({
   initialEmployeeId,
   initialStatus,
-}: LeaveRequestsWorkspaceProps) {
+}: Readonly<LeaveRequestsWorkspaceProps>) {
   const isMobile = useIsMobile()
   const { activeLegalEntityRefId } = useOrganizationContext()
   const [pageNumber, setPageNumber] = React.useState(1)

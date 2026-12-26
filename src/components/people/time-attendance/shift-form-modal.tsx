@@ -86,7 +86,7 @@ function ShiftFormBody({
   onOpenChange,
   onCreate,
   onUpdate,
-}: Omit<ShiftFormModalProps, "open" | "isPending">) {
+}: Readonly<Omit<ShiftFormModalProps, "open" | "isPending">>) {
   const isEdit = Boolean(shift)
   const [form, setForm] = React.useState(() => initialShiftState(shift))
   const patch = (p: Partial<ShiftFormState>) => setForm((s) => ({ ...s, ...p }))
@@ -170,7 +170,7 @@ function ShiftFormBody({
   )
 }
 
-export function ShiftFormModal(props: ShiftFormModalProps) {
+export function ShiftFormModal(props: Readonly<ShiftFormModalProps>) {
   const isEdit = Boolean(props.shift)
   return (
     <OrgResponsiveModal

@@ -19,13 +19,13 @@ function ImagePreviewFrame({
   isDownloading,
   fullScreen,
   onDownload,
-}: {
+}: Readonly<{
   file: NormalizedFileAsset
   previewUrl: string
   isDownloading?: boolean
   fullScreen?: boolean
   onDownload: (file: NormalizedFileAsset) => void
-}) {
+}>) {
   const [loaded, setLoaded] = React.useState(false)
   const [failed, setFailed] = React.useState(false)
   const [retryKey, setRetryKey] = React.useState(0)
@@ -108,10 +108,10 @@ const LazyPdfPreviewViewer = React.lazy(
 function PdfPreviewFrame({
   previewUrl,
   fullScreen,
-}: {
+}: Readonly<{
   previewUrl: string
   fullScreen?: boolean
-}) {
+}>) {
   return (
     <React.Suspense fallback={<PreviewLoadingState fullScreen={fullScreen} />}>
       <LazyPdfPreviewViewer previewUrl={previewUrl} fullScreen={fullScreen} />
@@ -128,7 +128,7 @@ export function FilePreviewViewport({
   fullScreen = false,
   onRetry,
   onDownload,
-}: {
+}: Readonly<{
   file: NormalizedFileAsset
   previewUrl: string | null
   isLoading: boolean
@@ -137,7 +137,7 @@ export function FilePreviewViewport({
   fullScreen?: boolean
   onRetry: () => void
   onDownload: (file: NormalizedFileAsset) => void
-}) {
+}>) {
   if (!isInlinePreviewable(file.originalFileName, file.contentType)) {
     return (
       <UnsupportedPreviewState

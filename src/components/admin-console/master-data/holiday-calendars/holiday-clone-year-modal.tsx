@@ -24,7 +24,7 @@ function HolidayCloneYearFormBody({
   sourceYear,
   onOpenChange,
   onClone,
-}: Omit<HolidayCloneYearModalProps, "open" | "isPending">) {
+}: Readonly<Omit<HolidayCloneYearModalProps, "open" | "isPending">>) {
   const [fromYear, setFromYear] = React.useState(String(sourceYear))
   const [targetCalendarId, setTargetCalendarId] = React.useState<string | null>(
     sourceCalendarId
@@ -106,7 +106,7 @@ function HolidayCloneYearFormBody({
   )
 }
 
-export function HolidayCloneYearModal(props: HolidayCloneYearModalProps) {
+export function HolidayCloneYearModal(props: Readonly<HolidayCloneYearModalProps>) {
   return (
     <AdminResponsiveModal
       open={props.open}

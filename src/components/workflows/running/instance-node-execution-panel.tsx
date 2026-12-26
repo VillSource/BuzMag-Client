@@ -17,10 +17,10 @@ import type { ElsaCanvasNode } from "@/lib/workflows/workflow-types"
 function JsonPayloadCard({
   title,
   payload,
-}: {
+}: Readonly<{
   title: string
   payload: unknown
-}) {
+}>) {
   if (
     payload === null ||
     payload === undefined ||
@@ -44,11 +44,11 @@ function SelectedStepExecutions({
   selectedNode,
   executions,
   isLoading,
-}: {
+}: Readonly<{
   selectedNode: ElsaCanvasNode | null
   executions: ActivityExecutionRecord[]
   isLoading?: boolean
-}) {
+}>) {
   if (!selectedNode) {
     return (
       <div className="flex flex-col items-center justify-center gap-2 py-12 text-center text-xs text-muted-foreground">
@@ -141,7 +141,7 @@ export interface InstanceNodeExecutionPanelProps {
   onOpenSubflow?: (segment: SubflowPathSegment) => void
 }
 
-export function InstanceNodeExecutionPanel(props: InstanceNodeExecutionPanelProps) {
+export function InstanceNodeExecutionPanel(props: Readonly<InstanceNodeExecutionPanelProps>) {
   const { instance, selectedNode, executions, variables, isLoadingExecutions, onOpenSubflow } = props
   const incidents = instance.workflowState?.incidents ?? []
   const activeDefault = selectedNode ? "step" : "state"

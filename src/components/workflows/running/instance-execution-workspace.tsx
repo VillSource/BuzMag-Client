@@ -131,7 +131,7 @@ function useWorkspacePanels(isMobile: boolean) {
   }
 }
 
-export function WorkflowInstanceExecutionWorkspace({ instanceId }: { instanceId: string }) {
+export function WorkflowInstanceExecutionWorkspace({ instanceId }: Readonly<{ instanceId: string }>) {
   const navigate = useNavigate()
   const viewer = useWorkflowInstanceExecutionViewer(instanceId)
   const mutations = useWorkflowInstanceMutations()

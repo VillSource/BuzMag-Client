@@ -30,7 +30,7 @@ export function HolidayCalendarSelect({
   isSystemTemplate,
   activeOnly = true,
   selectedLabels,
-}: HolidayCalendarSelectProps) {
+}: Readonly<HolidayCalendarSelectProps>) {
   const [search, setSearch] = React.useState("")
 
   const filters = React.useMemo(

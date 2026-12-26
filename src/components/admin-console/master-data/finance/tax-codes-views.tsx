@@ -18,10 +18,10 @@ import {
 export function TaxCodesMobileList({
   items,
   onSelect,
-}: {
+}: Readonly<{
   items: TaxCodeDto[]
   onSelect: (item: TaxCodeDto) => void
-}) {
+}>) {
   return (
     <>
       {items.map((item) => (
@@ -50,10 +50,10 @@ export function TaxCodesMobileList({
 export function TaxCodesTable({
   items,
   onSelect,
-}: {
+}: Readonly<{
   items: TaxCodeDto[]
   onSelect: (item: TaxCodeDto) => void
-}) {
+}>) {
   return (
     <Table>
       <TableHeader>
@@ -105,7 +105,7 @@ export function TaxCodeDetailPanel({
   onEdit,
   onToggleActive,
   onDelete,
-}: {
+}: Readonly<{
   selected: TaxCodeDto | null
   isSettingDefault: boolean
   onClose: () => void
@@ -113,7 +113,7 @@ export function TaxCodeDetailPanel({
   onEdit: (item: TaxCodeDto) => void
   onToggleActive: (item: TaxCodeDto) => void
   onDelete: (item: TaxCodeDto) => void
-}) {
+}>) {
   return (
     <AdminResponsivePanel
       open={Boolean(selected)}

@@ -13,7 +13,7 @@ import {
   useOrgCostCenterMutations,
 } from "@/hooks/use-org-cost-centers"
 
-export function CostCenterDetailPage({ refId }: { refId: string }) {
+export function CostCenterDetailPage({ refId }: Readonly<{ refId: string }>) {
   const navigate = useNavigate()
   const detailQuery = useOrgCostCenterDetailQuery(refId)
   const mutations = useOrgCostCenterMutations()

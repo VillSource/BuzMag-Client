@@ -24,11 +24,11 @@ function StateHeaderActions({
   id,
   meta,
   readOnly,
-}: {
+}: Readonly<{
   id: string
   meta?: ElsaStateNodeMeta
   readOnly: boolean
-}) {
+}>) {
   if (readOnly || !meta) return null
 
   return (
@@ -94,10 +94,10 @@ function resolveStudioAccent(isInitial: boolean, isTerminal: boolean): string {
 function StateRoleBadges({
   isInitial,
   isTerminal,
-}: {
+}: Readonly<{
   isInitial: boolean
   isTerminal: boolean
-}) {
+}>) {
   return (
     <div className="flex min-w-0 items-center gap-1.5">
       {isInitial && (
@@ -144,7 +144,7 @@ function StudioStateCardBody({
   exitName,
   stateMeta,
   readOnly,
-}: {
+}: Readonly<{
   id: string
   label: string
   isInitial: boolean
@@ -153,7 +153,7 @@ function StudioStateCardBody({
   exitName: string | null
   stateMeta?: ElsaStateNodeMeta
   readOnly: boolean
-}) {
+}>) {
   return (
     <>
       <div className={cn("h-1 w-full", resolveStudioAccent(isInitial, isTerminal))} />

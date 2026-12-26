@@ -13,7 +13,7 @@ import {
   useOrgPositionMutations,
 } from "@/hooks/use-org-positions"
 
-export function PositionDetailPage({ refId }: { refId: string }) {
+export function PositionDetailPage({ refId }: Readonly<{ refId: string }>) {
   const navigate = useNavigate()
   const detailQuery = useOrgPositionDetailQuery(refId)
   const mutations = useOrgPositionMutations()

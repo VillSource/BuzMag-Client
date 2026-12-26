@@ -27,13 +27,13 @@ function MobileFileActionRow({
   destructive,
   disabled,
   onClick,
-}: {
+}: Readonly<{
   icon: React.ReactNode
   label: string
   destructive?: boolean
   disabled?: boolean
   onClick: () => void
-}) {
+}>) {
   return (
     <Button
       type="button"
@@ -56,11 +56,11 @@ function MobileStandardActions({
   props,
   nextVisibility,
   runAndClose,
-}: {
+}: Readonly<{
   props: FileItemActionsMenuProps
   nextVisibility: VisibilityKey
   runAndClose: (fn: () => void) => void
-}) {
+}>) {
   const { file } = props
   return (
     <>
@@ -121,12 +121,12 @@ export function MobileFileActionsDrawer({
   nextVisibility,
   open,
   onOpenChange,
-}: {
+}: Readonly<{
   props: FileItemActionsMenuProps
   nextVisibility: VisibilityKey
   open: boolean
   onOpenChange: (open: boolean) => void
-}) {
+}>) {
   const { file } = props
   const runAndClose = (fn: () => void) => {
     onOpenChange(false)

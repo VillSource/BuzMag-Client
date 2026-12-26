@@ -20,7 +20,7 @@ export interface TransactionsTableProps {
   onInspect: (transactionRefId: string) => void
 }
 
-function TransactionsMobileList({ items, onInspect }: TransactionsTableProps) {
+function TransactionsMobileList({ items, onInspect }: Readonly<TransactionsTableProps>) {
   return (
     <div className="flex flex-col divide-y">
       {items.map((tx) => (
@@ -51,7 +51,7 @@ function TransactionsMobileList({ items, onInspect }: TransactionsTableProps) {
   )
 }
 
-export function TransactionsTable(props: TransactionsTableProps) {
+export function TransactionsTable(props: Readonly<TransactionsTableProps>) {
   const isMobile = useIsMobile()
   if (isMobile) {
     return <TransactionsMobileList {...props} />

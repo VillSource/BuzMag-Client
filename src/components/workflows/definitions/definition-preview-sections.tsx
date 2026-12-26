@@ -26,7 +26,7 @@ export function DefinitionPreviewActions({
   onPublish,
   onRetract,
   onExport,
-}: {
+}: Readonly<{
   summary: LinkedWorkflowDefinitionSummary
   defId: string
   onOpenStudio: (definitionId: string) => void
@@ -34,7 +34,7 @@ export function DefinitionPreviewActions({
   onPublish: (definitionId: string) => void
   onRetract: (definitionId: string) => void
   onExport: (item: LinkedWorkflowDefinitionSummary) => void
-}) {
+}>) {
   return (
     <div className="flex flex-wrap gap-2">
       <Button type="button" size="sm" onClick={() => onOpenStudio(defId)}>
@@ -89,11 +89,11 @@ export function DefinitionPreviewLabelsAndVersions({
   summary,
   labelTargetId,
   versions,
-}: {
+}: Readonly<{
   summary: LinkedWorkflowDefinitionSummary
   labelTargetId: string
   versions: LinkedWorkflowDefinitionSummary[]
-}) {
+}>) {
   const { labels } = useWorkflowLabelsQuery()
   const { labelIds } = useDefinitionLabelsQuery(labelTargetId)
   const { assignDefinitionLabels, isAssigningLabels } =

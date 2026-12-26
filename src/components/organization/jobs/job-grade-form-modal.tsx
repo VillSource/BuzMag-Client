@@ -74,7 +74,7 @@ function JobGradeFormInner({
   onOpenChange,
   onCreate,
   onUpdate,
-}: Omit<JobGradeFormModalProps, "open">) {
+}: Readonly<Omit<JobGradeFormModalProps, "open">>) {
   const isEdit = Boolean(item)
   const [form, setForm] = React.useState(() => buildInitialGrade(item))
   const setField = <K extends keyof GradeFormState>(
@@ -168,7 +168,7 @@ function JobGradeFormInner({
   )
 }
 
-export function JobGradeFormModal({ open, ...rest }: JobGradeFormModalProps) {
+export function JobGradeFormModal({ open, ...rest }: Readonly<JobGradeFormModalProps>) {
   if (!open) {
     return null
   }

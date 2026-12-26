@@ -61,11 +61,11 @@ export function StudioWorkflowLevelTabs({
   activeTab,
   studio,
   readOnly,
-}: {
+}: Readonly<{
   activeTab: StudioInspectorTab
   studio: StudioState
   readOnly: boolean
-}) {
+}>) {
   const { draftModel, catalog } = studio
   if (!draftModel) return null
 
@@ -133,10 +133,10 @@ export function StudioWorkflowLevelTabs({
 export function StudioSelectionInspector({
   studio,
   readOnly,
-}: {
+}: Readonly<{
   studio: StudioState
   readOnly: boolean
-}) {
+}>) {
   const { draftModel, selectedNode, selectedEdge, activeKind } = studio
   if (!draftModel) return null
   const shared = buildInspectorSlotProps(studio, readOnly)

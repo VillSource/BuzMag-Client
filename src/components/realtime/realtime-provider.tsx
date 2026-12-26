@@ -17,7 +17,7 @@ export function RealtimeProvider({
   children,
   client = realtimeHubClient,
   enabled = true,
-}: RealtimeProviderProps) {
+}: Readonly<RealtimeProviderProps>) {
   const { isAuthenticated } = useAuth()
   const snapshot = React.useSyncExternalStore(
     client.subscribeState,

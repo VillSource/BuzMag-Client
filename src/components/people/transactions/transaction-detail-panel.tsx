@@ -67,7 +67,7 @@ function TransactionDetailBody({
   onOpenPerson,
   onOpenWorker,
   onRequestCancel,
-}: {
+}: Readonly<{
   tx: WorkforceTransactionDetailDto | undefined
   isLoading: boolean
   isError: boolean
@@ -75,7 +75,7 @@ function TransactionDetailBody({
   onOpenPerson: (personRefId: string) => void
   onOpenWorker: (workRelationshipRefId: string) => void
   onRequestCancel: () => void
-}) {
+}>) {
   if (isLoading) {
     return <TransactionDetailSkeleton />
   }
@@ -146,10 +146,10 @@ function TransactionDetailBody({
 export function TransactionDetailPanel({
   transactionRefId,
   onClose,
-}: {
+}: Readonly<{
   transactionRefId: string | null
   onClose: () => void
-}) {
+}>) {
   const navigate = useNavigate()
   const query = usePeopleTransactionDetailQuery(transactionRefId)
   const mutations = usePeopleTransactionMutations()

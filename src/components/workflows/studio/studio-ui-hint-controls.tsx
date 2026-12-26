@@ -18,12 +18,12 @@ export function PasswordInputControl({
   placeholder,
   disabled,
   onChange,
-}: {
+}: Readonly<{
   value: unknown
   placeholder?: string
   disabled?: boolean
   onChange: (nextValue: string) => void
-}) {
+}>) {
   const [visible, setVisible] = React.useState(false)
   const textVal =
     typeof value === "string" ||
@@ -65,12 +65,12 @@ export function RadioListInputControl({
   options,
   disabled,
   onChange,
-}: {
+}: Readonly<{
   value: unknown
   options: SelectOptionItem[]
   disabled?: boolean
   onChange: (nextValue: string) => void
-}) {
+}>) {
   const groupId = React.useId()
   const selected = normalizeDropdownValue(value, options) ?? ""
 
@@ -104,12 +104,12 @@ export function CheckListInputControl({
   options,
   disabled,
   onChange,
-}: {
+}: Readonly<{
   value: unknown
   options: SelectOptionItem[]
   disabled?: boolean
   onChange: (nextValue: string[]) => void
-}) {
+}>) {
   const groupId = React.useId()
   const selected = normalizeStringList(value)
 

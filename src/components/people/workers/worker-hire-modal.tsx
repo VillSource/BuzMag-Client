@@ -104,7 +104,7 @@ function WorkerHireInner({
   isPending,
   onOpenChange,
   onHire,
-}: Omit<WorkerHireModalProps, "open">) {
+}: Readonly<Omit<WorkerHireModalProps, "open">>) {
   const [form, setForm] = React.useState<HireWorkerFormState>(() =>
     buildInitialHireState(defaultPersonRefId, defaultLegalEntityRefId)
   )
@@ -155,7 +155,7 @@ function WorkerHireInner({
   )
 }
 
-export function WorkerHireModal({ open, ...rest }: WorkerHireModalProps) {
+export function WorkerHireModal({ open, ...rest }: Readonly<WorkerHireModalProps>) {
   if (!open) {
     return null
   }

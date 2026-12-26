@@ -64,14 +64,14 @@ function InstanceRowActions({
   onCancel,
   onExport,
   onDelete,
-}: {
+}: Readonly<{
   item: WorkflowInstanceSummary
   id: string
   onInspectExecution: (instanceId: string) => void
   onCancel: (instanceId: string) => void
   onExport: (instanceId: string) => void
   onDelete: (item: WorkflowInstanceSummary) => void
-}) {
+}>) {
   return (
     <div className="flex items-center justify-end gap-1">
       <Button
@@ -132,7 +132,7 @@ function InstanceTableRow({
   onCancel,
   onExport,
   onDelete,
-}: {
+}: Readonly<{
   item: WorkflowInstanceSummary
   defTitle: string
   checked: boolean
@@ -142,7 +142,7 @@ function InstanceTableRow({
   onCancel: (instanceId: string) => void
   onExport: (instanceId: string) => void
   onDelete: (item: WorkflowInstanceSummary) => void
-}) {
+}>) {
   const id = item.id ?? ""
   const incidents = toSafeNumber(item.incidentCount, 0)
   const duration = computeInstanceDurationMs(item.createdAt, item.finishedAt)
@@ -201,7 +201,7 @@ function InstanceTableRow({
   )
 }
 
-export function InstancesTable(props: InstancesTableProps) {
+export function InstancesTable(props: Readonly<InstancesTableProps>) {
   const rowIds = props.items.map((i) => i.id).filter(Boolean) as string[]
   const allSelected =
     rowIds.length > 0 && rowIds.every((id) => props.selectedIds.has(id))

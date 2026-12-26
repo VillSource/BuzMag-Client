@@ -77,7 +77,7 @@ function RunTestFormFields({
   onChangeCorrelationId,
   onChangeInputJson,
   onSubmit,
-}: {
+}: Readonly<{
   mode: "execute" | "dispatch"
   versionOptions: "Latest" | "Published"
   correlationId: string
@@ -87,7 +87,7 @@ function RunTestFormFields({
   onChangeCorrelationId: (next: string) => void
   onChangeInputJson: (next: string) => void
   onSubmit: (event: React.SyntheticEvent) => void
-}) {
+}>) {
   return (
     <form
       id="workflow-run-test-form"
@@ -163,7 +163,7 @@ export function WorkflowRunTestModal({
   isPending,
   onRun,
   onOpenRunning,
-}: WorkflowRunTestModalProps) {
+}: Readonly<WorkflowRunTestModalProps>) {
   const [mode, setMode] = React.useState<"execute" | "dispatch">("execute")
   const [versionOptions, setVersionOptions] = React.useState<
     "Latest" | "Published"

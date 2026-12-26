@@ -13,11 +13,11 @@ function AppShellWorkspacePane({
   shell,
   bootstrap,
   children,
-}: {
+}: Readonly<{
   shell: AppShellState
   bootstrap: ShellBootstrapData
   children: React.ReactNode
-}) {
+}>) {
   const { chrome, layout } = shell
 
   return (
@@ -84,9 +84,9 @@ function AppShellWorkspacePane({
 
 export function AppShellContainer({
   children,
-}: {
+}: Readonly<{
   children: React.ReactNode
-}) {
+}>) {
   const shell = useAppShell()
 
   if (shell.isLoadingBootstrap || !shell.bootstrap) {

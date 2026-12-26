@@ -66,13 +66,13 @@ function FileDetailsScrollBody({
   onPreview,
   onDownload,
   onCopyPublicUrl,
-}: Pick<
+}: Readonly<Pick<
   FileDetailsSheetProps,
   "isDownloading" | "onPreview" | "onDownload" | "onCopyPublicUrl"
 > & {
   activeFile: NormalizedFileAsset
   isTrash: boolean
-}) {
+}>) {
   return (
     <ScrollArea className="min-h-0 flex-1 overflow-hidden">
       <div className="flex flex-col gap-4 p-4 pb-6">
@@ -106,7 +106,7 @@ function FileDetailsScrollBody({
   )
 }
 
-function FileDetailsBody(props: FileDetailsBodyProps) {
+function FileDetailsBody(props: Readonly<FileDetailsBodyProps>) {
   const { file, variant } = props
   const detailQuery = useFileMetadataDetailQuery(file.id)
   const activeFile = detailQuery.data ?? file
@@ -178,7 +178,7 @@ export function FileDetailsSheet({
   file,
   onOpenChange,
   ...bodyProps
-}: FileDetailsSheetProps) {
+}: Readonly<FileDetailsSheetProps>) {
   if (isMobile) {
     return (
       <Drawer

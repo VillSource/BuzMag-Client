@@ -32,10 +32,10 @@ type FieldUpdater = <K extends keyof CreatePersonFormState>(
 function PersonNameGroupFields({
   form,
   onChange,
-}: {
+}: Readonly<{
   form: CreatePersonFormState
   onChange: FieldUpdater
-}) {
+}>) {
   return (
     <>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -100,10 +100,10 @@ function PersonNameGroupFields({
 function PersonContactAndBioFields({
   form,
   onChange,
-}: {
+}: Readonly<{
   form: CreatePersonFormState
   onChange: FieldUpdater
-}) {
+}>) {
   const genderQuery = usePeopleGenderOptions()
 
   return (
@@ -188,10 +188,10 @@ function PersonContactAndBioFields({
 export function PersonCreateFields({
   form,
   onChange,
-}: {
+}: Readonly<{
   form: CreatePersonFormState
   onChange: FieldUpdater
-}) {
+}>) {
   return (
     <div className="flex flex-col gap-3.5">
       <PersonNameGroupFields form={form} onChange={onChange} />
