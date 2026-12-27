@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ApprovalsRouteRouteImport } from './routes/approvals/route'
 import { Route as ChatRouteRouteImport } from './routes/chat/route'
 import { Route as FilesRouteRouteImport } from './routes/files/route'
 import { Route as NotificationsRouteImport } from './routes/notifications'
@@ -30,6 +31,9 @@ import { Route as AdminConsoleSessionsRouteImport } from './routes/admin-console
 import { Route as AdminConsoleTimeZonesRouteImport } from './routes/admin-console/time-zones'
 import { Route as AdminConsoleUomRouteImport } from './routes/admin-console/uom'
 import { Route as AdminConsoleUsersRouteImport } from './routes/admin-console/users'
+import { Route as ApprovalsIndexRouteImport } from './routes/approvals/index'
+import { Route as ApprovalsAwaitingRouteImport } from './routes/approvals/awaiting'
+import { Route as ApprovalsMyTasksRouteImport } from './routes/approvals/my-tasks'
 import { Route as ChatIndexRouteImport } from './routes/chat/index'
 import { Route as ChatConversationIdRouteImport } from './routes/chat/$conversationId'
 import { Route as FilesIndexRouteImport } from './routes/files/index'
@@ -37,6 +41,7 @@ import { Route as FilesViewRouteImport } from './routes/files/$view'
 import { Route as OrganizationIndexRouteImport } from './routes/organization/index'
 import { Route as PeopleIndexRouteImport } from './routes/people/index'
 import { Route as WorkflowsIndexRouteImport } from './routes/workflows/index'
+import { Route as ApprovalsTasksTaskIdRouteImport } from './routes/approvals/tasks/$taskId'
 import { Route as OrganizationCostCentersIndexRouteImport } from './routes/organization/cost-centers/index'
 import { Route as OrganizationCostCentersRefIdRouteImport } from './routes/organization/cost-centers/$refId'
 import { Route as OrganizationJobArchitectureIndexRouteImport } from './routes/organization/job-architecture/index'
@@ -75,6 +80,11 @@ import { Route as OrganizationJobArchitectureKindRefIdRouteImport } from './rout
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApprovalsRouteRoute = ApprovalsRouteRouteImport.update({
+  id: '/approvals',
+  path: '/approvals',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ChatRouteRoute = ChatRouteRouteImport.update({
@@ -178,6 +188,21 @@ const AdminConsoleUsersRoute = AdminConsoleUsersRouteImport.update({
   path: '/admin-console/users',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApprovalsIndexRoute = ApprovalsIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => ApprovalsRouteRoute,
+} as any)
+const ApprovalsAwaitingRoute = ApprovalsAwaitingRouteImport.update({
+  id: '/awaiting',
+  path: '/awaiting',
+  getParentRoute: () => ApprovalsRouteRoute,
+} as any)
+const ApprovalsMyTasksRoute = ApprovalsMyTasksRouteImport.update({
+  id: '/my-tasks',
+  path: '/my-tasks',
+  getParentRoute: () => ApprovalsRouteRoute,
+} as any)
 const ChatIndexRoute = ChatIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -212,6 +237,11 @@ const WorkflowsIndexRoute = WorkflowsIndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => WorkflowsRouteRoute,
+} as any)
+const ApprovalsTasksTaskIdRoute = ApprovalsTasksTaskIdRouteImport.update({
+  id: '/tasks/$taskId',
+  path: '/tasks/$taskId',
+  getParentRoute: () => ApprovalsRouteRoute,
 } as any)
 const OrganizationCostCentersIndexRoute =
   OrganizationCostCentersIndexRouteImport.update({
@@ -407,6 +437,7 @@ const OrganizationJobArchitectureKindRefIdRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/approvals': typeof ApprovalsRouteRouteWithChildren
   '/chat': typeof ChatRouteRouteWithChildren
   '/files': typeof FilesRouteRouteWithChildren
   '/organization': typeof OrganizationRouteRouteWithChildren
@@ -426,14 +457,18 @@ export interface FileRoutesByFullPath {
   '/admin-console/time-zones': typeof AdminConsoleTimeZonesRoute
   '/admin-console/uom': typeof AdminConsoleUomRoute
   '/admin-console/users': typeof AdminConsoleUsersRoute
+  '/approvals/awaiting': typeof ApprovalsAwaitingRoute
+  '/approvals/my-tasks': typeof ApprovalsMyTasksRoute
   '/chat/$conversationId': typeof ChatConversationIdRoute
   '/files/$view': typeof FilesViewRoute
   '/$moduleId/': typeof ModuleIdIndexRoute
+  '/approvals/': typeof ApprovalsIndexRoute
   '/chat/': typeof ChatIndexRoute
   '/files/': typeof FilesIndexRoute
   '/organization/': typeof OrganizationIndexRoute
   '/people/': typeof PeopleIndexRoute
   '/workflows/': typeof WorkflowsIndexRoute
+  '/approvals/tasks/$taskId': typeof ApprovalsTasksTaskIdRoute
   '/organization/cost-centers/$refId': typeof OrganizationCostCentersRefIdRoute
   '/organization/job-families/$refId': typeof OrganizationJobFamiliesRefIdRoute
   '/organization/job-grades/$refId': typeof OrganizationJobGradesRefIdRoute
@@ -485,14 +520,18 @@ export interface FileRoutesByTo {
   '/admin-console/time-zones': typeof AdminConsoleTimeZonesRoute
   '/admin-console/uom': typeof AdminConsoleUomRoute
   '/admin-console/users': typeof AdminConsoleUsersRoute
+  '/approvals/awaiting': typeof ApprovalsAwaitingRoute
+  '/approvals/my-tasks': typeof ApprovalsMyTasksRoute
   '/chat/$conversationId': typeof ChatConversationIdRoute
   '/files/$view': typeof FilesViewRoute
   '/$moduleId': typeof ModuleIdIndexRoute
+  '/approvals': typeof ApprovalsIndexRoute
   '/chat': typeof ChatIndexRoute
   '/files': typeof FilesIndexRoute
   '/organization': typeof OrganizationIndexRoute
   '/people': typeof PeopleIndexRoute
   '/workflows': typeof WorkflowsIndexRoute
+  '/approvals/tasks/$taskId': typeof ApprovalsTasksTaskIdRoute
   '/organization/cost-centers/$refId': typeof OrganizationCostCentersRefIdRoute
   '/organization/job-families/$refId': typeof OrganizationJobFamiliesRefIdRoute
   '/organization/job-grades/$refId': typeof OrganizationJobGradesRefIdRoute
@@ -531,6 +570,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/approvals': typeof ApprovalsRouteRouteWithChildren
   '/chat': typeof ChatRouteRouteWithChildren
   '/files': typeof FilesRouteRouteWithChildren
   '/organization': typeof OrganizationRouteRouteWithChildren
@@ -550,14 +590,18 @@ export interface FileRoutesById {
   '/admin-console/time-zones': typeof AdminConsoleTimeZonesRoute
   '/admin-console/uom': typeof AdminConsoleUomRoute
   '/admin-console/users': typeof AdminConsoleUsersRoute
+  '/approvals/awaiting': typeof ApprovalsAwaitingRoute
+  '/approvals/my-tasks': typeof ApprovalsMyTasksRoute
   '/chat/$conversationId': typeof ChatConversationIdRoute
   '/files/$view': typeof FilesViewRoute
   '/$moduleId/': typeof ModuleIdIndexRoute
+  '/approvals/': typeof ApprovalsIndexRoute
   '/chat/': typeof ChatIndexRoute
   '/files/': typeof FilesIndexRoute
   '/organization/': typeof OrganizationIndexRoute
   '/people/': typeof PeopleIndexRoute
   '/workflows/': typeof WorkflowsIndexRoute
+  '/approvals/tasks/$taskId': typeof ApprovalsTasksTaskIdRoute
   '/organization/cost-centers/$refId': typeof OrganizationCostCentersRefIdRoute
   '/organization/job-families/$refId': typeof OrganizationJobFamiliesRefIdRoute
   '/organization/job-grades/$refId': typeof OrganizationJobGradesRefIdRoute
@@ -597,6 +641,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/approvals'
     | '/chat'
     | '/files'
     | '/organization'
@@ -616,14 +661,18 @@ export interface FileRouteTypes {
     | '/admin-console/time-zones'
     | '/admin-console/uom'
     | '/admin-console/users'
+    | '/approvals/awaiting'
+    | '/approvals/my-tasks'
     | '/chat/$conversationId'
     | '/files/$view'
     | '/$moduleId/'
+    | '/approvals/'
     | '/chat/'
     | '/files/'
     | '/organization/'
     | '/people/'
     | '/workflows/'
+    | '/approvals/tasks/$taskId'
     | '/organization/cost-centers/$refId'
     | '/organization/job-families/$refId'
     | '/organization/job-grades/$refId'
@@ -675,14 +724,18 @@ export interface FileRouteTypes {
     | '/admin-console/time-zones'
     | '/admin-console/uom'
     | '/admin-console/users'
+    | '/approvals/awaiting'
+    | '/approvals/my-tasks'
     | '/chat/$conversationId'
     | '/files/$view'
     | '/$moduleId'
+    | '/approvals'
     | '/chat'
     | '/files'
     | '/organization'
     | '/people'
     | '/workflows'
+    | '/approvals/tasks/$taskId'
     | '/organization/cost-centers/$refId'
     | '/organization/job-families/$refId'
     | '/organization/job-grades/$refId'
@@ -720,6 +773,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/approvals'
     | '/chat'
     | '/files'
     | '/organization'
@@ -739,14 +793,18 @@ export interface FileRouteTypes {
     | '/admin-console/time-zones'
     | '/admin-console/uom'
     | '/admin-console/users'
+    | '/approvals/awaiting'
+    | '/approvals/my-tasks'
     | '/chat/$conversationId'
     | '/files/$view'
     | '/$moduleId/'
+    | '/approvals/'
     | '/chat/'
     | '/files/'
     | '/organization/'
     | '/people/'
     | '/workflows/'
+    | '/approvals/tasks/$taskId'
     | '/organization/cost-centers/$refId'
     | '/organization/job-families/$refId'
     | '/organization/job-grades/$refId'
@@ -785,6 +843,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ApprovalsRouteRoute: typeof ApprovalsRouteRouteWithChildren
   ChatRouteRoute: typeof ChatRouteRouteWithChildren
   FilesRouteRoute: typeof FilesRouteRouteWithChildren
   OrganizationRouteRoute: typeof OrganizationRouteRouteWithChildren
@@ -814,6 +873,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/approvals': {
+      id: '/approvals'
+      path: '/approvals'
+      fullPath: '/approvals'
+      preLoaderRoute: typeof ApprovalsRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/chat': {
@@ -956,6 +1022,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminConsoleUsersRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/approvals/': {
+      id: '/approvals/'
+      path: '/'
+      fullPath: '/approvals/'
+      preLoaderRoute: typeof ApprovalsIndexRouteImport
+      parentRoute: typeof ApprovalsRouteRoute
+    }
+    '/approvals/awaiting': {
+      id: '/approvals/awaiting'
+      path: '/awaiting'
+      fullPath: '/approvals/awaiting'
+      preLoaderRoute: typeof ApprovalsAwaitingRouteImport
+      parentRoute: typeof ApprovalsRouteRoute
+    }
+    '/approvals/my-tasks': {
+      id: '/approvals/my-tasks'
+      path: '/my-tasks'
+      fullPath: '/approvals/my-tasks'
+      preLoaderRoute: typeof ApprovalsMyTasksRouteImport
+      parentRoute: typeof ApprovalsRouteRoute
+    }
     '/chat/': {
       id: '/chat/'
       path: '/'
@@ -1004,6 +1091,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/workflows/'
       preLoaderRoute: typeof WorkflowsIndexRouteImport
       parentRoute: typeof WorkflowsRouteRoute
+    }
+    '/approvals/tasks/$taskId': {
+      id: '/approvals/tasks/$taskId'
+      path: '/tasks/$taskId'
+      fullPath: '/approvals/tasks/$taskId'
+      preLoaderRoute: typeof ApprovalsTasksTaskIdRouteImport
+      parentRoute: typeof ApprovalsRouteRoute
     }
     '/organization/cost-centers/': {
       id: '/organization/cost-centers/'
@@ -1246,6 +1340,24 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface ApprovalsRouteRouteChildren {
+  ApprovalsAwaitingRoute: typeof ApprovalsAwaitingRoute
+  ApprovalsMyTasksRoute: typeof ApprovalsMyTasksRoute
+  ApprovalsIndexRoute: typeof ApprovalsIndexRoute
+  ApprovalsTasksTaskIdRoute: typeof ApprovalsTasksTaskIdRoute
+}
+
+const ApprovalsRouteRouteChildren: ApprovalsRouteRouteChildren = {
+  ApprovalsAwaitingRoute: ApprovalsAwaitingRoute,
+  ApprovalsMyTasksRoute: ApprovalsMyTasksRoute,
+  ApprovalsIndexRoute: ApprovalsIndexRoute,
+  ApprovalsTasksTaskIdRoute: ApprovalsTasksTaskIdRoute,
+}
+
+const ApprovalsRouteRouteWithChildren = ApprovalsRouteRoute._addFileChildren(
+  ApprovalsRouteRouteChildren,
+)
+
 interface ChatRouteRouteChildren {
   ChatConversationIdRoute: typeof ChatConversationIdRoute
   ChatIndexRoute: typeof ChatIndexRoute
@@ -1380,6 +1492,7 @@ const WorkflowsRouteRouteWithChildren = WorkflowsRouteRoute._addFileChildren(
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ApprovalsRouteRoute: ApprovalsRouteRouteWithChildren,
   ChatRouteRoute: ChatRouteRouteWithChildren,
   FilesRouteRoute: FilesRouteRouteWithChildren,
   OrganizationRouteRoute: OrganizationRouteRouteWithChildren,

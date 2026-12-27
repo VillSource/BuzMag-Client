@@ -2,11 +2,7 @@ import { simulateLatency } from "@/adapters/delay"
 import { MORE_MOCK_MODULES } from "@/adapters/shell-mock-more-modules"
 import { INITIAL_NOTIFICATIONS } from "@/adapters/shell-mock-notifications"
 import { PRIMARY_MOCK_MODULES } from "@/adapters/shell-mock-primary-modules"
-import type {
-  ModuleConfig,
-  NotificationItem,
-  ShellBootstrapData,
-} from "@/adapters/types"
+import type { ModuleConfig, NotificationItem, ShellBootstrapData } from "@/adapters/types"
 
 export interface IShellAdapter {
   getBootstrapData(): Promise<ShellBootstrapData>
@@ -15,15 +11,10 @@ export interface IShellAdapter {
   markAllNotificationsRead(): Promise<void>
 }
 
-const MOCK_MODULES: ModuleConfig[] = [
-  ...PRIMARY_MOCK_MODULES,
-  ...MORE_MOCK_MODULES,
-]
+const MOCK_MODULES: ModuleConfig[] = [...PRIMARY_MOCK_MODULES, ...MORE_MOCK_MODULES]
 
 export class MockShellAdapter implements IShellAdapter {
-  private notifications: NotificationItem[] = structuredClone(
-    INITIAL_NOTIFICATIONS
-  )
+  private notifications: NotificationItem[] = structuredClone(INITIAL_NOTIFICATIONS)
 
   async getBootstrapData(): Promise<ShellBootstrapData> {
     await simulateLatency(520)
@@ -95,6 +86,20 @@ export class MockShellAdapter implements IShellAdapter {
           group: "Quick Actions",
           icon: "briefcase",
           targetPath: "/people/workers",
+        },
+        {
+          id: "action-open-approvals-awaiting",
+          label: "Open Approvals — Awaiting My Action",
+          group: "Quick Actions",
+          icon: "check-circle",
+          targetPath: "/approvals/awaiting",
+        },
+        {
+          id: "action-open-approvals-my-tasks",
+          label: "Open Approvals — My Tasks",
+          group: "Quick Actions",
+          icon: "file-text",
+          targetPath: "/approvals/my-tasks",
         },
         {
           id: "action-open-workflow-definitions",

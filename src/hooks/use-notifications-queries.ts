@@ -13,6 +13,7 @@ import {
 import { useMarkAllNotificationsRead } from "@/api/generated/hooks/notifications/useMarkAllNotificationsRead"
 import { useMarkNotificationRead } from "@/api/generated/hooks/notifications/useMarkNotificationRead"
 import { toast } from "@/components/ui/toast"
+import { approvalQueryKeys } from "@/lib/approvals/approval-query-keys"
 import {
   mapRealtimeNotificationToItem,
   parseNotificationsListResponse,
@@ -22,10 +23,7 @@ import { APP_HUB_EVENTS, useAppHubEvent } from "@/lib/realtime"
 
 const DEFAULT_NOTIFICATIONS_QUERY = { page: 1, pageSize: 50 } as const
 
-function setNotificationReadFlag(
-  item: NotificationItem,
-  targetId?: string
-): NotificationItem {
+function setNotificationReadFlag(item: NotificationItem, targetId?: string): NotificationItem {
   if (targetId && item.id !== targetId) {
     return item
   }
@@ -56,9 +54,7 @@ export function useUnreadNotificationCountQuery(enabled = true) {
   })
 }
 
-function invalidateNotificationQueries(
-  queryClient: ReturnType<typeof useQueryClient>
-) {
+function invalidateNotificationQueries(queryClient: ReturnType<typeof useQueryClient>) {
   void queryClient.invalidateQueries({
     queryKey: [{ url: "/api/v1/notifications" }],
   })
@@ -75,20 +71,15 @@ export function useMarkSingleNotificationReadMutation() {
 
   return useMarkNotificationRead({
     mutation: {
-      mutationFn: ({ path }) =>
-        markNotificationRead({ path, throwOnError: true }).unwrap(),
+      mutationFn: ({ path }) => markNotificationRead({ path, throwOnError: true }).unwrap(),
       onMutate: async ({ path }) => {
         await queryClient.cancelQueries({ queryKey: listKey })
         const previous = queryClient.getQueryData(listKey)
         queryClient.setQueryData(listKey, (old: unknown) =>
-          parseNotificationsListResponse(old).map((item) =>
-            setNotificationReadFlag(item, path.id)
-          )
+          parseNotificationsListResponse(old).map((item) => setNotificationReadFlag(item, path.id))
         )
-        queryClient.setQueryData(
-          getUnreadNotificationCountQueryKey(),
-          (old: unknown) =>
-            Math.max(0, parseUnreadNotificationCountResponse(old) - 1)
+        queryClient.setQueryData(getUnreadNotificationCountQueryKey(), (old: unknown) =>
+          Math.max(0, parseUnreadNotificationCountResponse(old) - 1)
         )
         return { previous }
       },
@@ -112,15 +103,12 @@ export function useMarkAllNotificationsAsReadMutation() {
 
   return useMarkAllNotificationsRead({
     mutation: {
-      mutationFn: () =>
-        markAllNotificationsRead({ throwOnError: true }).unwrap(),
+      mutationFn: () => markAllNotificationsRead({ throwOnError: true }).unwrap(),
       onMutate: async () => {
         await queryClient.cancelQueries({ queryKey: listKey })
         const previous = queryClient.getQueryData(listKey)
         queryClient.setQueryData(listKey, (old: unknown) =>
-          parseNotificationsListResponse(old).map((item) =>
-            setNotificationReadFlag(item)
-          )
+          parseNotificationsListResponse(old).map((item) => setNotificationReadFlag(item))
         )
         queryClient.setQueryData(getUnreadNotificationCountQueryKey(), 0)
         return { previous }
@@ -167,6 +155,12 @@ export function useNotificationsRealtimeListener(): void {
     } else {
       void queryClient.invalidateQueries({
         queryKey: getUnreadNotificationCountQueryKey(),
+      })
+    }
+
+    if (payload.type === "workflow.task") {
+      void queryClient.invalidateQueries({
+        queryKey: approvalQueryKeys.all,
       })
     }
 

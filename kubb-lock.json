@@ -2,7 +2,7 @@
   "lockfileVersion": 1,
   "inputs": {
     "src/api/generated": {
-      "hash": "b3238a876b4099aa97b49ad38091fa5f5017bff6688d938230e8d45a1b24926d",
+      "hash": "c3e890c280ca4b8b6d8c2f10dac36a2eb788930746fc822dc034330cbc0022cb",
       "sources": [
         "openapi/v1.json"
       ]
@@ -2697,6 +2697,22 @@
       "source": "e0ab38971bccfd74f67a1cbefab701b375c0ff6bda2e0a2fe7ee01556b946f6b",
       "output": "74d3de87796a161b76ea2c702960daf3f2baadc99fb181088c766fb53d1df36d"
     },
+    "src/api/generated/clients/workflows/listMyWorkflowTasks.ts": {
+      "source": "5fe93d462c5519bf0807ffcd8b1b0f00815d385e022b3a5abfa5116b93e870d4",
+      "output": "e5d2dcb26bf27c48d65a76ebfb3ae652552e95948426fdc9403c88986d61d787"
+    },
+    "src/api/generated/clients/workflows/listWorkflowTasksAwaitingMyAction.ts": {
+      "source": "7439f2eaf4afab8aedbd0e41aa9738445394364b5fa32a4d5347f38bf42b0a97",
+      "output": "3a76690d6a978b7abe8c2c3873b6b80cebecaea534322f210708ff7cdbab1047"
+    },
+    "src/api/generated/clients/workflows/listWorkflowUserActions.ts": {
+      "source": "60eb69f77fffaf844e22dcb1d0184cd24a0a8430c4355d41dbea4c985a38f9a0",
+      "output": "5e722267403036461bdb38303f4eb90f38b226fd5cbe08d7571d7f11cf4059d2"
+    },
+    "src/api/generated/clients/workflows/triggerWorkflowUserAction.ts": {
+      "source": "2ab0b0f2643a44d59b253d1e2e9d0bbc7d9e57957179f102a02aa5b9f41468b7",
+      "output": "994bb2189d9a0af076941ea36be5cdec261501f10b36df778e93160cea772bc4"
+    },
     "src/api/generated/hooks/SSE/useSseToken.ts": {
       "source": "d94d7bdc18437b9cd047297d8984291d3cd9d18d058985b2d82a680e18fc04e9",
       "output": "e8dbf9ac44b955f86f4342d12f2455697aed97593f2a82c1d8e1297a404e6201"
@@ -5329,6 +5345,22 @@
       "source": "f4eb101ae99de61d6ff6a950528b4bdab52b391ab8b8328737c6ba7908cff106",
       "output": "1c43d3ccbddbeb3eda37fa226808dc67ba896d0aff3b7db83308c09f9176525c"
     },
+    "src/api/generated/hooks/workflows/useListMyWorkflowTasks.ts": {
+      "source": "e21e3c152aaf11298c342832d49c64a8f2fd004bb027fe4e0a661f50d22483c2",
+      "output": "8167687bc58810fb2f6071e678d8d53a187a7d57987ba2fdf6151af8ef35c547"
+    },
+    "src/api/generated/hooks/workflows/useListWorkflowTasksAwaitingMyAction.ts": {
+      "source": "9b35d75439dad7d3798d9c3c0165a659ed24d6967dc5ae33f699b1372801f1db",
+      "output": "f03fc79f3def0da019e9d22b955e3f2a415fcee49b7df265b066cac0b505956a"
+    },
+    "src/api/generated/hooks/workflows/useListWorkflowUserActions.ts": {
+      "source": "c7f603e8b9618a8b1416f6037d9b6f89e4ace5f3cdd119064a869c2e4c7b2cc3",
+      "output": "b3e542abac7aa174bf7068a3a3f75fff5a450c2246512376a32ff049235f1813"
+    },
+    "src/api/generated/hooks/workflows/useTriggerWorkflowUserAction.ts": {
+      "source": "e48a659e01a5452ac073bda695e1c56c5bc13c665164e978460d67a9a7f7f8f4",
+      "output": "22056c8354d876cd9daf999be2be0e010ac617f4f61f2f9fc64ad160beb045b2"
+    },
     "src/api/generated/types/AccrueLeaveBalanceCommand.ts": {
       "source": "ead3e4174797685d541bd3bff4573039cd49d27a790012921453c61bfad34c36",
       "output": "9edf98fe9716173e6ea7ba909b2f17e9194b59cb0cee555391bf66475a01d50e"
@@ -6557,6 +6589,10 @@
       "source": "a0e58b755d219ceda38ffa2b6bfb5b11355708312abd02eb0a058bdd4e0b1ddb",
       "output": "69555e4fe59d4493c2049aefdb00db967c1c1f1e4e29155ac67de3ed1e4f8232"
     },
+    "src/api/generated/types/PagedResponseOfWorkflowTaskDto.ts": {
+      "source": "5aafc27a4af3c0d0cdda56750bf4f458e56e885f6de42ef6a7fa12df255a41a3",
+      "output": "a9e4e34d468e133b4b1b77f7c9d8b822462eef974ac394919ccd39f688f5f437"
+    },
     "src/api/generated/types/PagedResponseOfWorkforceTransactionSummaryDto.ts": {
       "source": "30af6019c7e5010c0257479cd9125591b6fc7f86a457f1ef951222ee4adbcdc0",
       "output": "84ec20d49233835013ef3d2ff44c606bec5967ce0d570be66b195a2044f53b60"
@@ -6584,6 +6620,10 @@
     "src/api/generated/types/PaymentTermScheduleDto.ts": {
       "source": "70c00e2b1f9a1edc7fab7f39094d71ccd6666d28f98a231b5cfb0c6ec98567ac",
       "output": "0a9962197e34b41b89d3d36f8db99fe594f113e68488a00a9f6334e568c0e185"
+    },
+    "src/api/generated/types/PendingUserActionDto.ts": {
+      "source": "fc19f590f415984cce287b7b7f7dd8d18ac2be4664fc2499d061bb5397452d6c",
+      "output": "57093d5f20b9acc8d61f0774300a9c6fd8266ed44b277a0d67cdaf06654b802a"
     },
     "src/api/generated/types/PermissionCatalogEntryDto.ts": {
       "source": "786b8b08ab8f9e61360085483a389b633dfadb14a69ff4aa067f2b230a3ceea7",
@@ -6961,6 +7001,14 @@
       "source": "b5a69561d12edba0a523e18848efd32b8dc2bf4697e7a8a575504ee9f97d362a",
       "output": "bd42aaaad6a26f2b41ffcfb0eda37f24e60fd66b912dab3e62694667f661a9fb"
     },
+    "src/api/generated/types/TriggerUserActionRequest.ts": {
+      "source": "f0a91502bd0597c806df2b5403f151f00bcd52c939821b42bb1f72a5e8199f48",
+      "output": "87103be650e9717f9744435e6a6d15b81d2ff916ebceb1a5ec17d03e94d0c018"
+    },
+    "src/api/generated/types/TriggerUserActionResponse.ts": {
+      "source": "632843ddf2a8deef3163081b01d70e8ca35faab48ea0e2e916916d31066ae75a",
+      "output": "0de47f46d7ae6b31cf0b2ad8f19d33fcd35738ddf436629d6e4d723ed4f4bb57"
+    },
     "src/api/generated/types/TwoFactorEnrollmentResponse.ts": {
       "source": "81f5ec6ffe5542fa925aba96fd049eb54b6ed4c03381e194810847c6e5138273",
       "output": "ca9882320987ea101cd8aaad5a8e77d5cae997d8a486477382e5694fb6897789"
@@ -7312,6 +7360,10 @@
     "src/api/generated/types/WorkflowSubStatus.ts": {
       "source": "63261b1c193c8070fb77c5d4f4eda0fbad9709869e75abf1d70387db3f4c58ad",
       "output": "5042393b04e0c1d0d3bb6690002001a5b5109952f5451f1b04f05e967fe91afe"
+    },
+    "src/api/generated/types/WorkflowTaskDto.ts": {
+      "source": "b825c7e97ef7687076744e1dfae35c985f3e704d2bddf77f5de9764d87c924fb",
+      "output": "2062e4195869aa619ffefa543eaae8436bf21ac6682279d19513279c88cf36aa"
     },
     "src/api/generated/types/WorkforceTransactionDetailDto.ts": {
       "source": "8a9dd47ed5f9883c9f87fc3cca92215a75a1f2d9109b3fda2bf4caf3541faaba",
@@ -9961,6 +10013,10 @@
       "source": "c3a69c4ddfd93990c19f2623836211c8913901a6e105114d7c027c3b402bd268",
       "output": "3051303a0d25bf81dffbd5e040075aa080c3fdec63989ce42d0a734a2cd20359"
     },
+    "src/api/generated/zod/listMyWorkflowTasksSchema.ts": {
+      "source": "9115fc444f552c083f0c594d53710b3aeb59ab6e8b89d82452ce43bc9c302ce0",
+      "output": "cd318fad88622c2d9280061ad36b836352608ba7bae81624e573e4df158c9f83"
+    },
     "src/api/generated/zod/listNotificationsSchema.ts": {
       "source": "aad39963727b4ae72a4d0cd83b78f1c869ad4441ca0be48f64cf67b467959074",
       "output": "dc059ef79b77eb7c7111d00e786f5b963c7579d37f274a5bcf793f5d359dce41"
@@ -10056,6 +10112,14 @@
     "src/api/generated/zod/listUsersSchema.ts": {
       "source": "0fc8d2e213b8d09d5893c17f225416f6f78d0a274e0c93156198b13dc7045cda",
       "output": "8bc15270aaf36af0a303bb4c6a4add2be84c3c41e8ab03ee91c39c66366fd94f"
+    },
+    "src/api/generated/zod/listWorkflowTasksAwaitingMyActionSchema.ts": {
+      "source": "3b0ca35f968ce8988430f0a7e759a661139247b92d7d69962bd0997041ff8a18",
+      "output": "80d55c52edaa19bca2a8e069fd9dbe1e0c384061c699c2e30b70b0d3a8636a59"
+    },
+    "src/api/generated/zod/listWorkflowUserActionsSchema.ts": {
+      "source": "0e61848d58bfc1e3584fc1dd9907bc7501c8108db33c7f8f07b83b2fbd26e5e0",
+      "output": "4fde591a3d49d669e39eb98471da999f660085c7be1b19080e1025a95dc43352"
     },
     "src/api/generated/zod/livenessSchema.ts": {
       "source": "bf0e96c234277096ab786f2e8bb986fed8872de2d593fe5009761cf824569374",
@@ -10449,6 +10513,10 @@
       "source": "6fadda94ffa98440771e94e02074f24005c948d3ffdd3a4e0e7d886d7d30784e",
       "output": "1d220cc7df8b89819f87a4faafd549b81596c866bc3b69c260479f19477d7a2c"
     },
+    "src/api/generated/zod/pagedResponseOfWorkflowTaskDtoSchema.ts": {
+      "source": "08e461f341519a8f474dbc3311b0ff70f791c5aba5761f69cc448a3134d1c606",
+      "output": "cea94f8cdfeafd2d770acac3436a6056b16d9cb01763827eca3a559da79c2b4b"
+    },
     "src/api/generated/zod/pagedResponseOfWorkforceTransactionSummaryDtoSchema.ts": {
       "source": "722932d18fc555caf543419bca3bd141a6a09dae4dd1d6c6d51f259ea3b4076a",
       "output": "4a9cb7a17f0114bd9ecc94e7b247d163e6d80e35aef8a2e50d154f75a09ffeab"
@@ -10476,6 +10544,10 @@
     "src/api/generated/zod/paymentTermScheduleDtoSchema.ts": {
       "source": "4a497a6e6da18a2128fcabd42e53776439b823cbc35b3792062206028ade84f3",
       "output": "db44fa43ead2d85299e3cdfac2f80a9286deea6e996da22840ae54360bb8463a"
+    },
+    "src/api/generated/zod/pendingUserActionDtoSchema.ts": {
+      "source": "119eef18d2bced6c65c1dadb8d7cd576a066e95635e3c2be1d9d9c3479ac70e6",
+      "output": "cb69a201b5b47734bbf42ca16124515250ec85c2d2b8f769e9b14208e477b540"
     },
     "src/api/generated/zod/permissionCatalogEntryDtoSchema.ts": {
       "source": "280d1e4ddfb44e311a4f9f1139fe8f493e9a27056069c22d47a4f5e94cc6b9df",
@@ -11369,6 +11441,18 @@
       "source": "677aeb3d205785d9a75459562adff4209b5f42a2ac576a89dc386967feb3f88e",
       "output": "8eb1c81954480ad1d30286af9918046c7c2ccc7b9d3d545aa81cb02361115aba"
     },
+    "src/api/generated/zod/triggerUserActionRequestSchema.ts": {
+      "source": "fdb474aa1ae1f2190a1fa63189710cd1ffca03b8b7d5291bf69ef7d257b0995c",
+      "output": "5f487e3dc315fe636ac75372782e75c44e6a0caab1f51078521260a776a11aae"
+    },
+    "src/api/generated/zod/triggerUserActionResponseSchema.ts": {
+      "source": "4c32a6229dbe8068730936b7c6497d06f7b372a572666eb89f83865544f8501f",
+      "output": "84a6180741539851fb72a90c6b58c9e0759a03bcefd25f96a788d3be57003fdb"
+    },
+    "src/api/generated/zod/triggerWorkflowUserActionSchema.ts": {
+      "source": "9902e09f70c4fd7da255538d4de8643c4bc9a052abe467ec63b6759a80ed8628",
+      "output": "789856d9dfb9d3ef72764ae5055553113f740ff0934715a2e48d72610922bbb6"
+    },
     "src/api/generated/zod/twoFactorEnrollmentResponseSchema.ts": {
       "source": "5d6af466af8282baffc73bf409c63a240acecc78420ee3b64d44eb8df6b86762",
       "output": "d92a521cd6a03ebcdcb353b4581b14870879fd222832baca5c326b83cbc7e02f"
@@ -11936,6 +12020,10 @@
     "src/api/generated/zod/workflowSubStatusSchema.ts": {
       "source": "09a058a87d25e2376355aa9c21355fd1c01ba9ea6f1a493c20e586fb8eeced33",
       "output": "98878a0664acb52febafbc36e4d54149a4b1ff0c4a5414a2978409cb1fc14821"
+    },
+    "src/api/generated/zod/workflowTaskDtoSchema.ts": {
+      "source": "bea4aa5f56d0583ca7d5c04faf5d82e2a0d2234adae5171cbad367c7774c7f39",
+      "output": "95d73b83c8c0b5aab42b282417a2bf217fc42bd863b080954701adf3ed9013ed"
     },
     "src/api/generated/zod/workforceTransactionDetailDtoSchema.ts": {
       "source": "d38377536adddf60e86afd33a2cd7afa6c69255989918a7c122bbca862c78fff",

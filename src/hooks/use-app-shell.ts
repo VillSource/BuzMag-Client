@@ -4,11 +4,9 @@ import { useLocation, useRouterState } from "@tanstack/react-router"
 import type { ModuleConfig, ShellBootstrapData, UserProfile } from "@/adapters/types"
 import { useShellChrome } from "@/components/shell/shell-chrome-context"
 import { useTheme } from "@/components/theme-context"
+import { useAwaitingApprovalCountQuery } from "@/hooks/use-approval-queries"
 import { useMyChannelsQuery } from "@/hooks/use-chat-queries"
-import {
-  useNavigationLoading,
-  useSplashState,
-} from "@/hooks/use-loading-progress"
+import { useNavigationLoading, useSplashState } from "@/hooks/use-loading-progress"
 import { useIsMobile } from "@/hooks/use-mobile"
 import { useShellNavigation } from "@/hooks/use-shell-navigation"
 import {
@@ -26,23 +24,37 @@ import {
 import { useAuth } from "@/lib/auth/auth-context"
 import { findMenuLocation } from "@/lib/shell-utils"
 
-function patchChatModuleBadge(
+function patchModuleBadges(
   mod: ModuleConfig,
-  chatUnreadCount: number
+  chatUnreadCount: number,
+  awaitingApprovalsCount: number
 ): ModuleConfig {
-  if (mod.id !== "chat") {
-    return mod
+  if (mod.id === "chat") {
+    return {
+      ...mod,
+      badgeCount: chatUnreadCount > 0 ? chatUnreadCount : undefined,
+    }
   }
-  return {
-    ...mod,
-    badgeCount: chatUnreadCount > 0 ? chatUnreadCount : undefined,
+  if (mod.id === "approvals") {
+    const badgeCount = awaitingApprovalsCount > 0 ? awaitingApprovalsCount : undefined
+    return {
+      ...mod,
+      badgeCount,
+      sections: mod.sections.map((section) => ({
+        ...section,
+        items: section.items.map((item) =>
+          item.id === "awaiting" ? { ...item, badgeCount } : item
+        ),
+      })),
+    }
   }
+  return mod
 }
 
 function resolveShellBootstrap(
   data: ShellBootstrapData | undefined,
   userProfile: UserProfile | null,
-  chatUnreadCount: number
+  badges: { chatUnreadCount: number; awaitingApprovalsCount: number }
 ): ShellBootstrapData | undefined {
   if (!data) {
     return undefined
@@ -51,7 +63,7 @@ function resolveShellBootstrap(
     ...data,
     user: userProfile ?? data.user,
     modules: data.modules.map((mod) =>
-      patchChatModuleBadge(mod, chatUnreadCount)
+      patchModuleBadges(mod, badges.chatUnreadCount, badges.awaitingApprovalsCount)
     ),
   }
 }
@@ -61,33 +73,28 @@ function useShellDataQueries(userProfile: UserProfile | null) {
   const notificationsQuery = useNotificationsQuery()
   const unreadCountQuery = useUnreadNotificationsCountQuery()
   const myChannelsQuery = useMyChannelsQuery()
+  const awaitingApprovalsQuery = useAwaitingApprovalCountQuery()
   const markAllReadMutation = useMarkAllNotificationsReadMutation()
 
   const chatUnreadCount = React.useMemo(
-    () =>
-      (myChannelsQuery.data ?? []).reduce(
-        (sum, ch) => sum + ch.unreadCount,
-        0
-      ),
+    () => (myChannelsQuery.data ?? []).reduce((sum, ch) => sum + ch.unreadCount, 0),
     [myChannelsQuery.data]
   )
+  const awaitingApprovalsCount = awaitingApprovalsQuery.data ?? 0
   const bootstrap = React.useMemo(
     () =>
-      resolveShellBootstrap(
-        bootstrapQuery.data,
-        userProfile,
-        chatUnreadCount
-      ),
-    [bootstrapQuery.data, chatUnreadCount, userProfile]
+      resolveShellBootstrap(bootstrapQuery.data, userProfile, {
+        chatUnreadCount,
+        awaitingApprovalsCount,
+      }),
+    [awaitingApprovalsCount, bootstrapQuery.data, chatUnreadCount, userProfile]
   )
   const notifications = React.useMemo(
     () => notificationsQuery.data ?? [],
     [notificationsQuery.data]
   )
   const unreadNotificationsCount = React.useMemo(
-    () =>
-      unreadCountQuery.data ??
-      notifications.filter((item) => !item.read).length,
+    () => unreadCountQuery.data ?? notifications.filter((item) => !item.read).length,
     [notifications, unreadCountQuery.data]
   )
 
@@ -121,13 +128,9 @@ export function useAppShell() {
     Boolean(data.bootstrap) && (isRouterLoading || activeFetches > 0)
   )
 
-  const segments = React.useMemo(
-    () => pathname.split("/").filter(Boolean),
-    [pathname]
-  )
+  const segments = React.useMemo(() => pathname.split("/").filter(Boolean), [pathname])
   const activeModule = React.useMemo(
-    () =>
-      resolveActiveModule(data.bootstrap, isNotificationsPage, segments[0]),
+    () => resolveActiveModule(data.bootstrap, isNotificationsPage, segments[0]),
     [data.bootstrap, isNotificationsPage, segments]
   )
   const { section: activeSection, menu: activeMenu } = React.useMemo(
@@ -135,15 +138,11 @@ export function useAppShell() {
     [activeModule, segments]
   )
   const railModules = React.useMemo(
-    () =>
-      data.bootstrap
-        ? computeRailModules(data.bootstrap.modules, activeModule)
-        : [],
+    () => (data.bootstrap ? computeRailModules(data.bootstrap.modules, activeModule) : []),
     [data.bootstrap, activeModule]
   )
   const mobileDockModules = React.useMemo(
-    () =>
-      data.bootstrap ? computeMobileDockModules(data.bootstrap.modules) : [],
+    () => (data.bootstrap ? computeMobileDockModules(data.bootstrap.modules) : []),
     [data.bootstrap]
   )
 

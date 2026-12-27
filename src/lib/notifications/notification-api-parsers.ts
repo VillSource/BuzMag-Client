@@ -7,9 +7,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 function toStringOrNull(value: unknown): string | null {
-  return typeof value === "string" && value.trim().length > 0
-    ? value.trim()
-    : null
+  return typeof value === "string" && value.trim().length > 0 ? value.trim() : null
 }
 
 function formatRelativeTime(isoUtc: string | null): string {
@@ -35,24 +33,33 @@ function computeSourceInitials(source: string | null, title: string): string {
   return (words[0]?.slice(0, 2) ?? "SY").toUpperCase()
 }
 
-function inferModuleIdFromLink(
+const LINK_MODULE_PREFIXES: readonly [string, string][] = [
+  ["/approvals", "approvals"],
+  ["/chat", "chat"],
+  ["/files", "files"],
+]
+
+const SOURCE_MODULE_MAP: Record<string, string> = {
+  chat: "chat",
+  files: "files",
+}
+
+function inferModuleLocation(
   link: string | null,
-  source: string | null
-): string | undefined {
-  if (link?.startsWith("/chat")) {
-    return "chat"
+  source: string | null,
+  type: string | null
+): { moduleId?: string; menuId?: string } {
+  const linkMatch = link
+    ? LINK_MODULE_PREFIXES.find(([prefix]) => link.startsWith(prefix))
+    : undefined
+  if (linkMatch) {
+    return { moduleId: linkMatch[1] }
   }
-  if (link?.startsWith("/files")) {
-    return "files"
+  if (type === "workflow.task") {
+    return { moduleId: "approvals", menuId: "awaiting" }
   }
-  const normalizedSource = source?.toLowerCase()
-  if (normalizedSource === "chat") {
-    return "chat"
-  }
-  if (normalizedSource === "files") {
-    return "files"
-  }
-  return undefined
+  const sourceModule = source ? SOURCE_MODULE_MAP[source.toLowerCase()] : undefined
+  return sourceModule ? { moduleId: sourceModule } : {}
 }
 
 function resolveIsRead(raw: Record<string, unknown>): boolean {
@@ -65,9 +72,7 @@ function resolveIsRead(raw: Record<string, unknown>): boolean {
   return Boolean(toStringOrNull(raw.readAtUtc))
 }
 
-export function normalizeNotificationItem(
-  raw: unknown
-): NotificationItem | null {
+export function normalizeNotificationItem(raw: unknown): NotificationItem | null {
   if (!isRecord(raw)) {
     return null
   }
@@ -77,13 +82,13 @@ export function normalizeNotificationItem(
   }
 
   const title = toStringOrNull(raw.title) ?? "Notification"
-  const body =
-    toStringOrNull(raw.body) ?? toStringOrNull(raw.description) ?? ""
+  const body = toStringOrNull(raw.body) ?? toStringOrNull(raw.description) ?? ""
   const link = toStringOrNull(raw.link)
   const source = toStringOrNull(raw.source)
   const type = toStringOrNull(raw.type)
-  const createdAtUtc =
-    toStringOrNull(raw.createdAtUtc) ?? toStringOrNull(raw.createdOnUtc)
+  const createdAtUtc = toStringOrNull(raw.createdAtUtc) ?? toStringOrNull(raw.createdOnUtc)
+
+  const location = inferModuleLocation(link, source, type)
 
   return {
     id,
@@ -95,7 +100,8 @@ export function normalizeNotificationItem(
     source: source ?? undefined,
     type: type ?? undefined,
     createdAtUtc: createdAtUtc ?? undefined,
-    moduleId: inferModuleIdFromLink(link, source),
+    moduleId: location.moduleId,
+    menuId: location.menuId,
     actorInitials: computeSourceInitials(source, title),
   }
 }
@@ -119,9 +125,7 @@ function extractRawNotificationArray(raw: unknown): unknown[] {
   return []
 }
 
-export function parseNotificationsListResponse(
-  raw: unknown
-): NotificationItem[] {
+export function parseNotificationsListResponse(raw: unknown): NotificationItem[] {
   return extractRawNotificationArray(raw)
     .map(normalizeNotificationItem)
     .filter((item): item is NotificationItem => item !== null)
@@ -135,8 +139,7 @@ export function parseUnreadNotificationCountResponse(raw: unknown): number {
   if (!isRecord(unwrapped)) {
     return 0
   }
-  const candidate =
-    unwrapped.unreadCount ?? unwrapped.count ?? unwrapped.total ?? 0
+  const candidate = unwrapped.unreadCount ?? unwrapped.count ?? unwrapped.total ?? 0
   const num = Number(candidate)
   return Number.isFinite(num) ? Math.max(0, num) : 0
 }
@@ -144,6 +147,11 @@ export function parseUnreadNotificationCountResponse(raw: unknown): number {
 export function mapRealtimeNotificationToItem(
   payload: NotificationCreatedPayload
 ): NotificationItem {
+  const location = inferModuleLocation(
+    payload.link ?? null,
+    payload.source ?? null,
+    payload.type ?? null
+  )
   return {
     id: payload.id,
     title: payload.title || "Notification",
@@ -154,7 +162,8 @@ export function mapRealtimeNotificationToItem(
     source: payload.source,
     type: payload.type,
     createdAtUtc: payload.createdAtUtc,
-    moduleId: inferModuleIdFromLink(payload.link, payload.source),
+    moduleId: location.moduleId,
+    menuId: location.menuId,
     actorInitials: computeSourceInitials(payload.source, payload.title),
   }
 }
