@@ -9,4 +9,5 @@ export const pendingUserActionDtoSchema = z.object({
   eventName: z.string().nullable().describe('Distinct Elsa event name, such as user-action:approve.'),
   action: z.string().nullable().describe('Action value to send to TriggerWorkflowUserAction.'),
   metadata: z.object({}).nullable().describe('Optional UI configuration, such as icon, color or comment requirements.'),
+  assignmentRefId: z.string().nullish(),
 })

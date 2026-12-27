@@ -18,9 +18,9 @@ export const listMyWorkflowTasksQueryPageNumberSchema = z.int32().min(1).max(214
 export const listMyWorkflowTasksQueryPageSizeSchema = z.int32().min(1).max(100).optional().default(20).describe('Maximum tasks per page.')
 
 /**
- * Case-sensitive task status. Omit to include all statuses.
+ * Case-sensitive execution status. Omit to include all statuses.
  */
-export const listMyWorkflowTasksQueryStatusSchema = z.enum(['Pending', 'Completed', 'Cancelled']).optional().describe('Case-sensitive task status. Omit to include all statuses.')
+export const listMyWorkflowTasksQueryStatusSchema = z.enum(['Starting', 'Running', 'Completed', 'Cancelled', 'Failed']).optional().describe('Case-sensitive execution status. Omit to include all statuses.')
 
 export const listMyWorkflowTasksStatus200Schema = pagedResponseOfWorkflowTaskDtoSchema
 

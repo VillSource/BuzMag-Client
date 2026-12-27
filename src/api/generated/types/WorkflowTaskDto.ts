@@ -3,21 +3,21 @@
 * Do not edit manually.
 */
 
-export const workflowTaskDtoStatusEnum = {
-  Pending: 'Pending',
+export const workflowTaskDtoExecutionStatusEnum = {
+  Starting: 'Starting',
+  Running: 'Running',
   Completed: 'Completed',
   Cancelled: 'Cancelled',
+  Failed: 'Failed',
 } as const;
 
-export type WorkflowTaskDtoStatusEnumKey = (typeof workflowTaskDtoStatusEnum)[keyof typeof workflowTaskDtoStatusEnum]
+export type WorkflowTaskDtoExecutionStatusEnumKey = (typeof workflowTaskDtoExecutionStatusEnum)[keyof typeof workflowTaskDtoExecutionStatusEnum]
 
 export type WorkflowTaskDto = {
   /**
    * @description Stable document task ID, available before assignment and shared across parallel reviews.
-   *
-   * Format: `uuid`
    */
-  taskId: string;
+  taskRefId: string;
   /**
    * @description Workflow instance ID used by the UserActions endpoints.
    */
@@ -30,10 +30,8 @@ export type WorkflowTaskDto = {
   workflowVersion: number;
   /**
    * @description Review step ID. Null until assigned. Use this for parallel inbox row keys.
-   *
-   * Format: `uuid`
    */
-  assignmentId: string | null;
+  assignmentRefId: string | null;
   activityExecutionId: string | null;
   correlationId: string;
   sourceName: string;
@@ -67,9 +65,22 @@ export type WorkflowTaskDto = {
   assigneeUserId: string | null;
   message: string | null;
   /**
-   * @description Pending, Completed or Cancelled. Both approval and rejection complete a task.
+   * @description Elsa execution state, independent of the business outcome.
    */
-  status: WorkflowTaskDtoStatusEnumKey;
+  executionStatus: WorkflowTaskDtoExecutionStatusEnumKey;
+  /**
+   * @description Pending, Completed, Superseded or Cancelled. Null until assigned.
+   */
+  assignmentStatus: string | null;
+  /**
+   * @description Latest status set by the workflow definition. Null until the first update.
+   */
+  businessStatus: string | null;
+  /**
+   * @description
+   * Format: `int32`
+   */
+  openReviewCount: number | string;
   /**
    * @description The decision that completed this assignment, such as Approve or Reject.
    */
@@ -86,7 +97,7 @@ export type WorkflowTaskDto = {
    */
   createdAtUtc: string;
   /**
-   * @description UTC time of completion or cancellation. Null while pending.
+   * @description Document end time in My Tasks, assignment close time in the inbox.
    *
    * Format: `date-time`
    */

@@ -38,7 +38,7 @@ export function listWorkflowUserActionsQueryOptions({ path }: ListWorkflowUserAc
 
 /**
  * `GET /api/v1/workflows/user-actions/{instanceId}`
- * @description Returns each visible event name once. Use the action value when submitting a decision. An empty array means no visible actions are waiting.
+ * @description Returns actions per eligible assignment. Use the action value when submitting a decision. An empty array means no visible actions are waiting.
  * @summary List actions available to me for a workflow instance
  */
 export function useListWorkflowUserActions<TData = ListWorkflowUserActionsStatus200, TQueryData = ListWorkflowUserActionsStatus200, TQueryKey extends QueryKey = ListWorkflowUserActionsQueryKey>({ path }: { path: ListWorkflowUserActionsOptions['path'] | (() => ListWorkflowUserActionsOptions['path']) }, options: {

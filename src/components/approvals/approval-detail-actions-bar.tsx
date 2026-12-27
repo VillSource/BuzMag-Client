@@ -16,10 +16,14 @@ import { useTriggerApprovalActionMutation } from "@/hooks/use-approval-mutations
 import { useApprovalUserActionsQuery } from "@/hooks/use-approval-queries"
 import {
   classifyApprovalActionError,
+  filterActionsForTask,
   formatActionDisplayLabel,
   inferActionButtonVariant,
 } from "@/lib/approvals/approval-api-parsers"
-import { getTaskDocumentReference } from "@/lib/approvals/approval-snapshot-parsers"
+import {
+  getTaskDocumentReference,
+  isTaskActionable,
+} from "@/lib/approvals/approval-snapshot-parsers"
 import type { EligibleApprovalAction } from "@/lib/approvals/approval-types"
 import { useAuth } from "@/lib/auth"
 
@@ -127,7 +131,7 @@ function AvailableActionsCard({
       <div className="flex flex-wrap items-center gap-2">
         {actions.map((item) => (
           <Button
-            key={item.eventName}
+            key={item.key}
             type="button"
             size="sm"
             variant={inferActionButtonVariant(item)}
@@ -149,10 +153,13 @@ export function ApprovalDetailActionsBar({
 }: Readonly<ApprovalDetailActionsBarProps>) {
   const [selectedAction, setSelectedAction] = React.useState<EligibleApprovalAction | null>(null)
 
-  const isPendingTask = task.status === "Pending"
-  const actionsQuery = useApprovalUserActionsQuery(task.instanceId, isPendingTask)
+  const isActionable = isTaskActionable(task)
+  const actionsQuery = useApprovalUserActionsQuery(task.instanceId, isActionable)
   const triggerMutation = useTriggerApprovalActionMutation()
-  const actions = actionsQuery.data ?? []
+  const actions = React.useMemo(
+    () => filterActionsForTask(actionsQuery.data ?? [], task.assignmentRefId),
+    [actionsQuery.data, task.assignmentRefId]
+  )
 
   useRefreshOnClosedActions({
     actionsCount: actions.length,
@@ -161,7 +168,7 @@ export function ApprovalDetailActionsBar({
     onRefreshTask,
   })
 
-  if (!isPendingTask) {
+  if (!isActionable) {
     return null
   }
   if (actionsQuery.isLoading) {
@@ -194,7 +201,12 @@ export function ApprovalDetailActionsBar({
       return
     }
     triggerMutation.mutate(
-      { instanceId: task.instanceId, action: selectedAction.action, comment },
+      {
+        instanceId: task.instanceId,
+        action: selectedAction.action,
+        assignmentRefId: selectedAction.assignmentRefId,
+        comment,
+      },
       {
         onSettled: () => {
           setSelectedAction(null)
@@ -213,7 +225,7 @@ export function ApprovalDetailActionsBar({
       />
 
       <ApprovalActionConfirmModal
-        key={selectedAction?.eventName ?? "none"}
+        key={selectedAction?.key ?? "none"}
         open={Boolean(selectedAction)}
         action={selectedAction}
         documentTitle={task.title}

@@ -19,7 +19,7 @@ type TriggerWorkflowUserActionResponses = {
 
 /**
  * `POST /api/v1/workflows/user-actions`
- * @description Send instanceId and action, for example {"instanceId":"wf-42","action":"Approve"}. The server matches assignments by instance, signed-in user and action. Check dispatched even on HTTP 200. No matching wait or an ambiguous assignment returns false.
+ * @description Include assignmentRefId from the selected review. Omit it only for document actions. Check dispatched even on HTTP 200. No matching wait or an ambiguous assignment returns false.
  * @summary Submit a workflow action
  */
 export function triggerWorkflowUserAction<ThrowOnError extends boolean = true>(options: Options<({

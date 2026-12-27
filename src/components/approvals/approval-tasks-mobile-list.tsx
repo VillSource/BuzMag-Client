@@ -1,6 +1,8 @@
 import { ChevronRightIcon } from "lucide-react"
 import type { WorkflowTaskDto } from "@/api/generated/types/WorkflowTaskDto"
 import {
+  ApprovalAssignmentStatusBadge,
+  ApprovalBusinessStatusBadge,
   ApprovalDecisionBadge,
   ApprovalStatusBadge,
 } from "@/components/approvals/approval-status-badges"
@@ -58,7 +60,12 @@ export function ApprovalTasksMobileList({
             </div>
 
             <div className="flex flex-wrap items-center gap-1.5">
-              <ApprovalStatusBadge status={task.status} />
+              {mode === "awaiting" && task.assignmentStatus ? (
+                <ApprovalAssignmentStatusBadge status={task.assignmentStatus} />
+              ) : (
+                <ApprovalStatusBadge status={task.executionStatus} />
+              )}
+              <ApprovalBusinessStatusBadge status={task.businessStatus} />
               <ApprovalDecisionBadge actionTaken={task.actionTaken} />
               <Badge variant="secondary" className="text-xs">
                 {task.sourceName}

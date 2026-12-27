@@ -1,6 +1,8 @@
 import { ArrowLeftIcon, ExternalLinkIcon, RefreshCwIcon, WorkflowIcon } from "lucide-react"
 import type { WorkflowTaskDto } from "@/api/generated/types/WorkflowTaskDto"
 import {
+  ApprovalAssignmentStatusBadge,
+  ApprovalBusinessStatusBadge,
   ApprovalDecisionBadge,
   ApprovalStatusBadge,
 } from "@/components/approvals/approval-status-badges"
@@ -11,6 +13,7 @@ import {
   formatApprovalTimestamp,
   getTaskDocumentReference,
   isSafeInternalSourceUrl,
+  parseOpenReviewCount,
 } from "@/lib/approvals/approval-snapshot-parsers"
 
 function DetailRow({
@@ -102,7 +105,9 @@ export function TaskHeaderCard({ task }: Readonly<{ task: WorkflowTaskDto }>) {
   return (
     <div className="flex flex-col gap-2 rounded-lg border bg-card p-4 sm:p-5">
       <div className="flex flex-wrap items-center gap-2">
-        <ApprovalStatusBadge status={task.status} />
+        <ApprovalStatusBadge status={task.executionStatus} />
+        <ApprovalAssignmentStatusBadge status={task.assignmentStatus} />
+        <ApprovalBusinessStatusBadge status={task.businessStatus} />
         <ApprovalDecisionBadge actionTaken={task.actionTaken} />
         <Badge variant="secondary">{task.sourceName}</Badge>
         <Badge variant="outline">{task.objectType}</Badge>
@@ -140,10 +145,16 @@ export function TaskMetadataCard({
         {task.closedAtUtc && (
           <DetailRow label="Closed" value={formatApprovalTimestamp(task.closedAtUtc)} />
         )}
+        <DetailRow
+          label="Open Reviews"
+          value={String(parseOpenReviewCount(task.openReviewCount))}
+        />
         <DetailRow label="Workflow Version" value={`v${task.workflowVersion}`} />
         <DetailRow label="Instance ID" value={task.instanceId} mono />
-        {task.assignmentId && <DetailRow label="Assignment ID" value={task.assignmentId} mono />}
-        <DetailRow label="Task ID" value={task.taskId} mono />
+        {task.assignmentRefId && (
+          <DetailRow label="Assignment ID" value={task.assignmentRefId} mono />
+        )}
+        <DetailRow label="Task ID" value={task.taskRefId} mono />
       </CardContent>
     </Card>
   )

@@ -113,24 +113,28 @@ export function useApprovalUserActionsQuery(instanceId: string | null | undefine
   })
 }
 
-function matchesTaskTarget(item: WorkflowTaskDto, taskId: string, assignmentId?: string): boolean {
-  if (assignmentId && item.assignmentId === assignmentId) {
+function matchesTaskTarget(
+  item: WorkflowTaskDto,
+  taskRefId: string,
+  assignmentRefId?: string
+): boolean {
+  if (assignmentRefId && item.assignmentRefId === assignmentRefId) {
     return true
   }
-  return item.taskId === taskId && (!assignmentId || !item.assignmentId)
+  return item.taskRefId === taskRefId && (!assignmentRefId || !item.assignmentRefId)
 }
 
 function findTaskInItems(
   items: readonly WorkflowTaskDto[] | undefined,
-  taskId: string,
-  assignmentId?: string
+  taskRefId: string,
+  assignmentRefId?: string
 ): WorkflowTaskDto | undefined {
   if (!items) {
     return undefined
   }
   return (
-    items.find((item) => matchesTaskTarget(item, taskId, assignmentId)) ??
-    items.find((item) => item.taskId === taskId)
+    items.find((item) => matchesTaskTarget(item, taskRefId, assignmentRefId)) ??
+    items.find((item) => item.taskRefId === taskRefId)
   )
 }
 

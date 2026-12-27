@@ -11,22 +11,24 @@ import { useAuth } from "@/lib/auth"
 export interface SubmitApprovalActionVariables {
   instanceId: string
   action: string
+  assignmentRefId?: string | null
   comment?: string
 }
 
 function buildTriggerBody(variables: SubmitApprovalActionVariables): TriggerUserActionRequest {
-  const trimmedComment = variables.comment?.trim()
-  if (trimmedComment) {
-    return {
-      instanceId: variables.instanceId,
-      action: variables.action,
-      payload: { comment: trimmedComment },
-    }
-  }
-  return {
+  const body: TriggerUserActionRequest = {
     instanceId: variables.instanceId,
     action: variables.action,
   }
+  const trimmedAssignment = variables.assignmentRefId?.trim()
+  if (trimmedAssignment) {
+    body.assignmentRefId = trimmedAssignment
+  }
+  const trimmedComment = variables.comment?.trim()
+  if (trimmedComment) {
+    body.payload = { comment: trimmedComment }
+  }
+  return body
 }
 
 export function useTriggerApprovalActionMutation() {

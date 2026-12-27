@@ -1,11 +1,20 @@
 import { cn } from "cn"
-import type { WorkflowTaskDtoStatusEnumKey } from "@/api/generated/types/WorkflowTaskDto"
+import type { WorkflowTaskDtoExecutionStatusEnumKey } from "@/api/generated/types/WorkflowTaskDto"
 import { Badge } from "@/components/ui/badge"
 
-const STATUS_BADGE_CLASSES: Record<WorkflowTaskDtoStatusEnumKey, string> = {
-  Pending: "border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300",
+const EXECUTION_STATUS_CLASSES: Record<WorkflowTaskDtoExecutionStatusEnumKey, string> = {
+  Starting: "border-sky-500/30 bg-sky-500/10 text-sky-700 dark:text-sky-300",
+  Running: "border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300",
   Completed: "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
   Cancelled: "border-muted-foreground/30 bg-muted text-muted-foreground",
+  Failed: "border-destructive/40 bg-destructive/10 text-destructive",
+}
+
+const ASSIGNMENT_STATUS_CLASSES: Record<string, string> = {
+  pending: "border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300",
+  completed: "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
+  superseded: "border-muted-foreground/30 bg-muted text-muted-foreground",
+  cancelled: "border-muted-foreground/30 bg-muted text-muted-foreground",
 }
 
 function getDecisionBadgeClass(actionTaken: string): string {
@@ -23,12 +32,54 @@ export function ApprovalStatusBadge({
   status,
   className,
 }: Readonly<{
-  status: WorkflowTaskDtoStatusEnumKey
+  status: WorkflowTaskDtoExecutionStatusEnumKey
   className?: string
 }>) {
   return (
-    <Badge variant="outline" className={cn("font-medium", STATUS_BADGE_CLASSES[status], className)}>
+    <Badge
+      variant="outline"
+      className={cn("font-medium", EXECUTION_STATUS_CLASSES[status], className)}
+    >
       {status}
+    </Badge>
+  )
+}
+
+export function ApprovalAssignmentStatusBadge({
+  status,
+  className,
+}: Readonly<{
+  status: string | null | undefined
+  className?: string
+}>) {
+  const trimmed = status?.trim()
+  if (!trimmed) {
+    return null
+  }
+  const colorClass =
+    ASSIGNMENT_STATUS_CLASSES[trimmed.toLowerCase()] ??
+    "border-muted-foreground/30 bg-muted text-muted-foreground"
+  return (
+    <Badge variant="outline" className={cn("font-medium", colorClass, className)}>
+      {trimmed}
+    </Badge>
+  )
+}
+
+export function ApprovalBusinessStatusBadge({
+  status,
+  className,
+}: Readonly<{
+  status: string | null | undefined
+  className?: string
+}>) {
+  const trimmed = status?.trim()
+  if (!trimmed) {
+    return null
+  }
+  return (
+    <Badge variant="secondary" className={cn("font-medium", className)}>
+      {trimmed}
     </Badge>
   )
 }

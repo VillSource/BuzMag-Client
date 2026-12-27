@@ -14,13 +14,17 @@ const STATUS_FILTERS: readonly {
   label: string
 }[] = [
   { value: "all", label: "All" },
-  { value: "Pending", label: "Pending" },
+  { value: "Starting", label: "Starting" },
+  { value: "Running", label: "Running" },
   { value: "Completed", label: "Completed" },
   { value: "Cancelled", label: "Cancelled" },
+  { value: "Failed", label: "Failed" },
 ]
 
+const VALID_STATUS_SET = new Set<string>(STATUS_FILTERS.map((f) => f.value))
+
 function isValidStatusFilter(value: unknown): value is ApprovalTaskStatusFilter {
-  return value === "all" || value === "Pending" || value === "Completed" || value === "Cancelled"
+  return typeof value === "string" && VALID_STATUS_SET.has(value)
 }
 
 export function MyTasksWorkspace() {
@@ -49,10 +53,10 @@ export function MyTasksWorkspace() {
     (task: WorkflowTaskDto) => {
       void navigate({
         to: "/approvals/tasks/$taskId",
-        params: { taskId: task.taskId },
+        params: { taskId: task.taskRefId },
         search: {
           from: "my-tasks",
-          assignmentId: task.assignmentId ?? undefined,
+          assignmentId: task.assignmentRefId ?? undefined,
         },
       })
     },

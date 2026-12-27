@@ -9027,7 +9027,7 @@
           "Workflows"
         ],
         "summary": "List actions available to me for a workflow instance",
-        "description": "Returns each visible event name once. Use the action value when submitting a decision. An empty array means no visible actions are waiting.",
+        "description": "Returns actions per eligible assignment. Use the action value when submitting a decision. An empty array means no visible actions are waiting.",
         "operationId": "ListWorkflowUserActions",
         "parameters": [
           {
@@ -9100,7 +9100,7 @@
           "Workflows"
         ],
         "summary": "Submit a workflow action",
-        "description": "Send instanceId and action, for example {\"instanceId\":\"wf-42\",\"action\":\"Approve\"}. The server matches assignments by instance, signed-in user and action. Check dispatched even on HTTP 200. No matching wait or an ambiguous assignment returns false.",
+        "description": "Include assignmentRefId from the selected review. Omit it only for document actions. Check dispatched even on HTTP 200. No matching wait or an ambiguous assignment returns false.",
         "operationId": "TriggerWorkflowUserAction",
         "requestBody": {
           "content": {
@@ -9250,7 +9250,7 @@
           "Workflows"
         ],
         "summary": "Track tasks for documents I own or workflows I started",
-        "description": "Returns each document once, newest first. Pending documents can be unassigned. Shows the newest pending assignment, otherwise the latest decision. Tracking a document does not grant permission to act on it.",
+        "description": "Returns each document once, newest first. Running documents can be unassigned. Execution and business status are independent of the displayed review. Tracking a document does not grant permission to act on it.",
         "operationId": "ListMyWorkflowTasks",
         "parameters": [
           {
@@ -9280,12 +9280,14 @@
           {
             "name": "status",
             "in": "query",
-            "description": "Case-sensitive task status. Omit to include all statuses.",
+            "description": "Case-sensitive execution status. Omit to include all statuses.",
             "schema": {
               "enum": [
-                "Pending",
+                "Starting",
+                "Running",
                 "Completed",
-                "Cancelled"
+                "Cancelled",
+                "Failed"
               ],
               "type": "string"
             }
@@ -53692,6 +53694,12 @@
               "object"
             ],
             "description": "Optional UI configuration, such as icon, color or comment requirements."
+          },
+          "assignmentRefId": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -57536,6 +57544,13 @@
               "object"
             ],
             "description": "Optional additional key-value pairs for this action."
+          },
+          "assignmentRefId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Required for an assigned review. Use the assignmentRefId from the selected action."
           }
         }
       },
@@ -61082,11 +61097,11 @@
       },
       "WorkflowTaskDto": {
         "required": [
-          "taskId",
+          "taskRefId",
           "instanceId",
           "definitionId",
           "workflowVersion",
-          "assignmentId",
+          "assignmentRefId",
           "activityExecutionId",
           "correlationId",
           "sourceName",
@@ -61100,7 +61115,10 @@
           "initiatorUserId",
           "assigneeUserId",
           "message",
-          "status",
+          "executionStatus",
+          "assignmentStatus",
+          "businessStatus",
+          "openReviewCount",
           "actionTaken",
           "completedByUserId",
           "cancellationReason",
@@ -61109,10 +61127,9 @@
         ],
         "type": "object",
         "properties": {
-          "taskId": {
+          "taskRefId": {
             "type": "string",
-            "description": "Stable document task ID, available before assignment and shared across parallel reviews.",
-            "format": "uuid"
+            "description": "Stable document task ID, available before assignment and shared across parallel reviews."
           },
           "instanceId": {
             "type": "string",
@@ -61125,13 +61142,12 @@
             "type": "integer",
             "format": "int32"
           },
-          "assignmentId": {
+          "assignmentRefId": {
             "type": [
               "null",
               "string"
             ],
-            "description": "Review step ID. Null until assigned. Use this for parallel inbox row keys.",
-            "format": "uuid"
+            "description": "Review step ID. Null until assigned. Use this for parallel inbox row keys."
           },
           "activityExecutionId": {
             "type": [
@@ -61196,14 +61212,38 @@
               "string"
             ]
           },
-          "status": {
+          "executionStatus": {
             "enum": [
-              "Pending",
+              "Starting",
+              "Running",
               "Completed",
-              "Cancelled"
+              "Cancelled",
+              "Failed"
             ],
             "type": "string",
-            "description": "Pending, Completed or Cancelled. Both approval and rejection complete a task."
+            "description": "Elsa execution state, independent of the business outcome."
+          },
+          "assignmentStatus": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Pending, Completed, Superseded or Cancelled. Null until assigned."
+          },
+          "businessStatus": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Latest status set by the workflow definition. Null until the first update."
+          },
+          "openReviewCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
           },
           "actionTaken": {
             "type": [
@@ -61234,7 +61274,7 @@
               "null",
               "string"
             ],
-            "description": "UTC time of completion or cancellation. Null while pending.",
+            "description": "Document end time in My Tasks, assignment close time in the inbox.",
             "format": "date-time"
           }
         }

@@ -105,7 +105,21 @@ export function parseDocumentSnapshot(snapshot: string | null | undefined): Pars
 }
 
 export function getTaskRowKey(task: WorkflowTaskDto): string {
-  return task.assignmentId ?? task.taskId
+  return task.assignmentRefId ?? task.taskRefId
+}
+
+export function isTaskActionable(task: WorkflowTaskDto): boolean {
+  const isExecutionActive =
+    task.executionStatus === "Starting" || task.executionStatus === "Running"
+  if (!isExecutionActive) {
+    return false
+  }
+  return !task.assignmentStatus || task.assignmentStatus === "Pending"
+}
+
+export function parseOpenReviewCount(value: number | string): number {
+  const parsed = typeof value === "number" ? value : Number(value)
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : 0
 }
 
 export function getTaskDocumentReference(task: WorkflowTaskDto): string {

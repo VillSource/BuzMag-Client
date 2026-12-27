@@ -21,4 +21,8 @@ export type TriggerUserActionRequest = {
    * @description Optional additional key-value pairs for this action.
    */
   metadata?: object | null;
+  /**
+   * @description Required for an assigned review. Use the assignmentRefId from the selected action.
+   */
+  assignmentRefId?: string | null;
 }

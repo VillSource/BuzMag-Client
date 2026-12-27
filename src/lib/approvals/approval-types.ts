@@ -1,6 +1,6 @@
-import type { WorkflowTaskDtoStatusEnumKey } from "@/api/generated/types/WorkflowTaskDto"
+import type { WorkflowTaskDtoExecutionStatusEnumKey } from "@/api/generated/types/WorkflowTaskDto"
 
-export type ApprovalTaskStatusFilter = "all" | WorkflowTaskDtoStatusEnumKey
+export type ApprovalTaskStatusFilter = "all" | WorkflowTaskDtoExecutionStatusEnumKey
 
 export type ApprovalActionVariant = "default" | "destructive" | "outline" | "secondary"
 
@@ -23,8 +23,10 @@ export interface ApprovalActionMetadata {
 }
 
 export interface EligibleApprovalAction {
+  key: string
   eventName: string
   action: string
+  assignmentRefId: string | null
   uiMeta: ApprovalActionMetadata
   rawMetadata: Record<string, unknown> | null
 }

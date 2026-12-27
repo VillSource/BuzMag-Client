@@ -10,4 +10,5 @@ export const triggerUserActionRequestSchema = z.object({
   action: z.string().min(1).max(128).describe('Action returned by ListWorkflowUserActions, including custom actions.'),
   payload: z.unknown().optional(),
   metadata: z.object({}).nullish().describe('Optional additional key-value pairs for this action.'),
+  assignmentRefId: z.string().nullish().describe('Required for an assigned review. Use the assignmentRefId from the selected action.'),
 })

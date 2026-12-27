@@ -6,11 +6,11 @@
 import * as z from 'zod'
 
 export const workflowTaskDtoSchema = z.object({
-  taskId: z.guid().describe('Stable document task ID, available before assignment and shared across parallel reviews.'),
+  taskRefId: z.string().describe('Stable document task ID, available before assignment and shared across parallel reviews.'),
   instanceId: z.string().describe('Workflow instance ID used by the UserActions endpoints.'),
   definitionId: z.string(),
   workflowVersion: z.int32(),
-  assignmentId: z.guid().nullable().describe('Review step ID. Null until assigned. Use this for parallel inbox row keys.'),
+  assignmentRefId: z.string().nullable().describe('Review step ID. Null until assigned. Use this for parallel inbox row keys.'),
   activityExecutionId: z.string().nullable(),
   correlationId: z.string(),
   sourceName: z.string(),
@@ -24,10 +24,13 @@ export const workflowTaskDtoSchema = z.object({
   initiatorUserId: z.guid(),
   assigneeUserId: z.guid().nullable().describe('Null while the submitted document has no reviewer.'),
   message: z.string().nullable(),
-  status: z.enum(['Pending', 'Completed', 'Cancelled']).describe('Pending, Completed or Cancelled. Both approval and rejection complete a task.'),
+  executionStatus: z.enum(['Starting', 'Running', 'Completed', 'Cancelled', 'Failed']).describe('Elsa execution state, independent of the business outcome.'),
+  assignmentStatus: z.string().nullable().describe('Pending, Completed, Superseded or Cancelled. Null until assigned.'),
+  businessStatus: z.string().nullable().describe('Latest status set by the workflow definition. Null until the first update.'),
+  openReviewCount: z.union([z.int32(), z.string().regex(/^-?(?:0|[1-9]\d*)$/)]),
   actionTaken: z.string().nullable().describe('The decision that completed this assignment, such as Approve or Reject.'),
   completedByUserId: z.guid().nullable(),
   cancellationReason: z.string().nullable(),
   createdAtUtc: z.iso.datetime({ offset: true }),
-  closedAtUtc: z.iso.datetime({ offset: true }).nullable().describe('UTC time of completion or cancellation. Null while pending.'),
+  closedAtUtc: z.iso.datetime({ offset: true }).nullable().describe('Document end time in My Tasks, assignment close time in the inbox.'),
 })

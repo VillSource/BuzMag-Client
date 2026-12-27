@@ -18,7 +18,7 @@ type ListMyWorkflowTasksResponses = {
 
 /**
  * `GET /api/v1/workflows/tasks/my-tasks`
- * @description Returns each document once, newest first. Pending documents can be unassigned. Shows the newest pending assignment, otherwise the latest decision. Tracking a document does not grant permission to act on it.
+ * @description Returns each document once, newest first. Running documents can be unassigned. Execution and business status are independent of the displayed review. Tracking a document does not grant permission to act on it.
  * @summary Track tasks for documents I own or workflows I started
  */
 export function listMyWorkflowTasks<ThrowOnError extends boolean = true>(options: Options<({
@@ -27,7 +27,7 @@ export function listMyWorkflowTasks<ThrowOnError extends boolean = true>(options
   query?: ({
   pageNumber?: number;
   pageSize?: number;
-  status?: 'Pending' | 'Completed' | 'Cancelled';
+  status?: 'Starting' | 'Running' | 'Completed' | 'Cancelled' | 'Failed';
 });
   headers?: never;
 }), ThrowOnError> = {}): Unwrappable<RequestResult<ListMyWorkflowTasksResponses, ThrowOnError>> {

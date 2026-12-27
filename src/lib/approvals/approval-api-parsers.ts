@@ -82,6 +82,31 @@ function parseActionMetadata(raw: unknown): ApprovalActionMetadata {
   }
 }
 
+function toTrimmedOrNull(value: unknown): string | null {
+  if (typeof value !== "string") {
+    return null
+  }
+  const trimmed = value.trim()
+  return trimmed.length > 0 ? trimmed : null
+}
+
+function normalizeSingleAction(entry: PendingUserActionDto): EligibleApprovalAction | null {
+  const action = toTrimmedOrNull(entry.action)
+  if (!action) {
+    return null
+  }
+  const eventName = toTrimmedOrNull(entry.eventName) ?? action
+  const assignmentRefId = toTrimmedOrNull(entry.assignmentRefId)
+  return {
+    key: `${assignmentRefId ?? "doc"}::${eventName}`,
+    eventName,
+    action,
+    assignmentRefId,
+    uiMeta: parseActionMetadata(entry.metadata),
+    rawMetadata: isPlainRecord(entry.metadata) ? entry.metadata : null,
+  }
+}
+
 export function normalizeEligibleActions(
   raw: readonly PendingUserActionDto[] | undefined
 ): EligibleApprovalAction[] {
@@ -92,26 +117,26 @@ export function normalizeEligibleActions(
   const result: EligibleApprovalAction[] = []
 
   for (const entry of raw) {
-    const action = typeof entry.action === "string" ? entry.action.trim() : ""
-    if (!action) {
+    const normalized = normalizeSingleAction(entry)
+    if (!normalized || seen.has(normalized.key)) {
       continue
     }
-    const eventName =
-      typeof entry.eventName === "string" && entry.eventName.trim().length > 0
-        ? entry.eventName.trim()
-        : action
-    if (seen.has(eventName)) {
-      continue
-    }
-    seen.add(eventName)
-    result.push({
-      eventName,
-      action,
-      uiMeta: parseActionMetadata(entry.metadata),
-      rawMetadata: isPlainRecord(entry.metadata) ? entry.metadata : null,
-    })
+    seen.add(normalized.key)
+    result.push(normalized)
   }
   return result
+}
+
+export function filterActionsForTask(
+  actions: readonly EligibleApprovalAction[],
+  assignmentRefId: string | null | undefined
+): EligibleApprovalAction[] {
+  if (!assignmentRefId) {
+    return [...actions]
+  }
+  return actions.filter(
+    (item) => item.assignmentRefId === null || item.assignmentRefId === assignmentRefId
+  )
 }
 
 export function formatActionDisplayLabel(action: EligibleApprovalAction): string {

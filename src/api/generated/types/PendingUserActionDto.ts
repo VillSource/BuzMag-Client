@@ -16,4 +16,5 @@ export type PendingUserActionDto = {
    * @description Optional UI configuration, such as icon, color or comment requirements.
    */
   metadata: object | null;
+  assignmentRefId?: string | null;
 }

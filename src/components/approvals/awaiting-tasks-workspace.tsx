@@ -25,10 +25,10 @@ export function AwaitingTasksWorkspace() {
     (task: WorkflowTaskDto) => {
       void navigate({
         to: "/approvals/tasks/$taskId",
-        params: { taskId: task.taskId },
+        params: { taskId: task.taskRefId },
         search: {
           from: "awaiting",
-          assignmentId: task.assignmentId ?? undefined,
+          assignmentId: task.assignmentRefId ?? undefined,
         },
       })
     },
