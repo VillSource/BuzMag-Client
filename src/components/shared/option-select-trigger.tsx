@@ -2,19 +2,20 @@ import type * as React from "react"
 import { cn } from "cn"
 import { ChevronDownIcon, XIcon } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
 
 function MultiTags({
   values,
   labelMap,
   placeholder,
   maxVisibleTags,
+  disabled,
   onRemove,
 }: Readonly<{
   values: string[]
   labelMap: Map<string, string>
   placeholder: string
   maxVisibleTags: number
+  disabled: boolean
   onRemove: (val: string) => void
 }>) {
   if (values.length === 0) {
@@ -24,31 +25,27 @@ function MultiTags({
   const overflow = values.length - visible.length
   return (
     <span className="flex min-w-0 flex-wrap items-center gap-1">
-      {visible.map((val) => (
-        <Badge key={val} variant="secondary" className="max-w-36 gap-1 pr-1">
-          <span className="truncate">{labelMap.get(val) ?? val}</span>
-          <span
-            role="button"
-            tabIndex={0}
-            aria-label={`Remove ${labelMap.get(val) ?? val}`}
-            onPointerDown={(e) => e.stopPropagation()}
-            onClick={(e) => {
-              e.stopPropagation()
-              onRemove(val)
-            }}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" || e.key === " ") {
-                e.preventDefault()
-                e.stopPropagation()
-                onRemove(val)
-              }
-            }}
-            className="rounded-xs hover:bg-muted-foreground/20"
-          >
-            <XIcon className="size-3" />
-          </span>
-        </Badge>
-      ))}
+      {visible.map((val) => {
+        const label = labelMap.get(val) ?? val
+        return (
+          <Badge key={val} variant="secondary" className="max-w-36 gap-1 pr-1">
+            <span className="truncate">{label}</span>
+            {!disabled && (
+              <button
+                type="button"
+                aria-label={`Remove ${label}`}
+                onClick={(e) => {
+                  e.stopPropagation()
+                  onRemove(val)
+                }}
+                className="pointer-events-auto rounded-xs hover:bg-muted-foreground/20 focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
+              >
+                <XIcon className="size-3" />
+              </button>
+            )}
+          </Badge>
+        )
+      })}
       {overflow > 0 && (
         <Badge variant="outline" className="tabular-nums">
           +{overflow}
@@ -58,8 +55,10 @@ function MultiTags({
   )
 }
 
-export interface OptionSelectTriggerProps
-  extends Omit<React.ComponentProps<typeof Button>, "children" | "value"> {
+export interface OptionSelectTriggerProps extends Omit<
+  React.ComponentProps<"button">,
+  "children" | "value"
+> {
   open: boolean
   clearable: boolean
   hasValue: boolean
@@ -73,6 +72,28 @@ export interface OptionSelectTriggerProps
   renderValuePrefix?: (value: string) => React.ReactNode
   onClear: (e: React.MouseEvent) => void
   onRemoveTag: (val: string) => void
+}
+
+function SingleValueContent({
+  value,
+  labelMap,
+  placeholder,
+  renderValuePrefix,
+}: Readonly<{
+  value: string | null | undefined
+  labelMap: Map<string, string>
+  placeholder: string
+  renderValuePrefix?: (value: string) => React.ReactNode
+}>) {
+  if (!value) {
+    return <span className="truncate text-muted-foreground">{placeholder}</span>
+  }
+  return (
+    <span className="flex min-w-0 items-center gap-2">
+      {renderValuePrefix?.(value)}
+      <span className="truncate">{labelMap.get(value) ?? value}</span>
+    </span>
+  )
 }
 
 export function OptionSelectTrigger({
@@ -93,64 +114,58 @@ export function OptionSelectTrigger({
   onRemoveTag,
   ...buttonProps
 }: Readonly<OptionSelectTriggerProps>) {
-  const singlePrefix = singleValue ? renderValuePrefix?.(singleValue) : null
-  const singleContent = singleValue ? (
-    <span className="flex min-w-0 items-center gap-2">
-      {singlePrefix}
-      <span className="truncate">{labelMap.get(singleValue) ?? singleValue}</span>
-    </span>
-  ) : (
-    <span className="truncate text-muted-foreground">{placeholder}</span>
-  )
+  const showClear = clearable && hasValue && !disabled
 
   return (
-    <Button
-      type="button"
-      variant="outline"
-      role="combobox"
-      aria-expanded={open}
-      aria-label={ariaLabel}
-      disabled={disabled}
-      {...buttonProps}
+    <div
       className={cn(
-        "h-auto min-h-9 w-full justify-between gap-2 px-3 py-1.5 font-normal",
+        "relative inline-flex min-h-9 w-full items-center justify-between gap-2 rounded-lg border border-border bg-background px-3 py-1.5 text-sm font-normal transition-all select-none hover:bg-muted hover:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50",
+        open && "bg-muted text-foreground",
+        disabled && "pointer-events-none opacity-50",
         className
       )}
     >
-      <span className="flex min-w-0 flex-1 items-center text-left">
+      <button
+        type="button"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-label={ariaLabel}
+        disabled={disabled}
+        {...buttonProps}
+        className="absolute inset-0 rounded-lg outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+      />
+      <span className="pointer-events-none relative z-10 flex min-w-0 flex-1 items-center text-left">
         {multiple ? (
           <MultiTags
             values={multiValues}
             labelMap={labelMap}
             placeholder={placeholder}
             maxVisibleTags={maxVisibleTags}
+            disabled={disabled}
             onRemove={onRemoveTag}
           />
         ) : (
-          singleContent
+          <SingleValueContent
+            value={singleValue}
+            labelMap={labelMap}
+            placeholder={placeholder}
+            renderValuePrefix={renderValuePrefix}
+          />
         )}
       </span>
-      <span className="flex shrink-0 items-center gap-1">
-        {clearable && hasValue && !disabled && (
-          <span
-            role="button"
-            tabIndex={0}
+      <span className="pointer-events-none relative z-10 flex shrink-0 items-center gap-1">
+        {showClear && (
+          <button
+            type="button"
             aria-label="Clear selection"
-            onPointerDown={(e) => e.stopPropagation()}
             onClick={onClear}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" || e.key === " ") {
-                e.preventDefault()
-                onClear(e as unknown as React.MouseEvent)
-              }
-            }}
-            className="rounded-xs p-0.5 text-muted-foreground hover:bg-muted hover:text-foreground"
+            className="pointer-events-auto rounded-xs p-0.5 text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
           >
             <XIcon className="size-3.5" />
-          </span>
+          </button>
         )}
         <ChevronDownIcon className="size-4 text-muted-foreground" />
       </span>
-    </Button>
+    </div>
   )
 }

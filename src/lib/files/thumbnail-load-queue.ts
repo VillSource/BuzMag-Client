@@ -1,12 +1,7 @@
 import type { QueryClient } from "@tanstack/react-query"
-import {
-  getFileDownloadUrlQueryKey,
-  getFileDownloadUrlQueryOptions,
-} from "@/api/generated/hooks/files/useGetFileDownloadUrl"
-import {
-  parseDownloadUrlResponse,
-  type NormalizedFileAsset,
-} from "@/lib/files/file-api-parsers"
+import { getFileDownloadUrl } from "@/api/generated/clients/files/getFileDownloadUrl"
+import { getFileDownloadUrlQueryKey } from "@/api/generated/hooks/files/useGetFileDownloadUrl"
+import { parseDownloadUrlResponse, type NormalizedFileAsset } from "@/lib/files/file-api-parsers"
 import { isImageFile } from "@/lib/files/file-categories"
 import {
   downscaleThumbnailFromUrl,
@@ -80,10 +75,7 @@ export function createThumbnailLoadQueue(
 
 export const privateThumbnailQueue = createThumbnailLoadQueue()
 
-export function canDisplayFileThumbnail(
-  file: NormalizedFileAsset,
-  isTrashView = false
-): boolean {
+export function canDisplayFileThumbnail(file: NormalizedFileAsset, isTrashView = false): boolean {
   if (!isImageFile(file.originalFileName, file.contentType)) {
     return false
   }
@@ -93,10 +85,7 @@ export function canDisplayFileThumbnail(
   return !isTrashView && file.status === "Available" && !file.deletedOnUtc
 }
 
-export function getFreshCachedInlineUrl(
-  queryClient: QueryClient,
-  fileId: string
-): string | null {
+export function getFreshCachedInlineUrl(queryClient: QueryClient, fileId: string): string | null {
   const queryKey = getFileDownloadUrlQueryKey({
     path: { id: fileId },
     query: { inline: true },
@@ -150,13 +139,19 @@ async function resolveRawThumbnailUrl(options: {
   if (cached) {
     return cached
   }
-  const baseOptions = getFileDownloadUrlQueryOptions(
-    { path: { id: file.id }, query: { inline: true } },
-    { signal }
-  )
+  const queryKey = getFileDownloadUrlQueryKey({
+    path: { id: file.id },
+    query: { inline: true },
+  })
   const raw = await queryClient.fetchQuery({
-    queryKey: baseOptions.queryKey,
-    queryFn: baseOptions.queryFn,
+    queryKey,
+    queryFn: ({ signal: querySignal }) =>
+      getFileDownloadUrl({
+        path: { id: file.id },
+        query: { inline: true },
+        signal: signal ?? querySignal,
+        throwOnError: true,
+      }).unwrap(),
     staleTime: THUMBNAIL_URL_STALE_MS,
     retry: false,
   })
@@ -172,15 +167,7 @@ export async function fetchAndWaitForThumbnail(options: {
   onFailed: () => void
   registerSettle: (finish: (() => void) | null) => void
 }): Promise<void> {
-  const {
-    queryClient,
-    file,
-    variant,
-    signal,
-    onResolved,
-    onFailed,
-    registerSettle,
-  } = options
+  const { queryClient, file, variant, signal, onResolved, onFailed, registerSettle } = options
   if (signal.aborted) {
     return
   }

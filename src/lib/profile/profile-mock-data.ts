@@ -1,9 +1,9 @@
 import type { ErpProfileMockData } from "@/lib/profile/profile-types"
 
 /**
- * TODO(next-phase): Replace this mock builder with live ERP self-service APIs
- * (worker engagement, organization unit, leave balance, payroll summary, and
- * emergency contacts) once backend endpoints are provided.
+ * Placeholder mock builder for ERP self-service profile data (worker engagement,
+ * organization unit, leave balance, payroll summary, and emergency contacts)
+ * until the live backend endpoints are available.
  */
 export function buildMockErpProfile(options: {
   legalEntityName?: string | null
