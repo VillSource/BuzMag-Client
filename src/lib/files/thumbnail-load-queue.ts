@@ -143,7 +143,7 @@ async function resolveRawThumbnailUrl(options: {
     path: { id: file.id },
     query: { inline: true },
   })
-  const raw = await queryClient.fetchQuery({
+  const raw = await queryClient.query({
     queryKey,
     queryFn: ({ signal: querySignal }) =>
       getFileDownloadUrl({
