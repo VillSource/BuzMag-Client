@@ -117,7 +117,7 @@ export function LeaveTypesTab() {
             key={lt.refId}
             lt={lt}
             onEdit={() => { setEditing(lt); setFormOpen(true) }}
-            onToggle={() => { if (lt.isActive) { mutations.deactivate(lt.refId) } else { mutations.activate(lt.refId) } }}
+            onToggle={() => { if (lt.isActive) { void mutations.deactivate(lt.refId) } else { void mutations.activate(lt.refId) } }}
             onDelete={() => setDeleteTarget(lt)}
           />
         ))}

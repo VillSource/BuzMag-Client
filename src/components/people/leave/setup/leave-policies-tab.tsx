@@ -133,7 +133,7 @@ export function LeavePoliciesTab() {
             accrualTypeLabel={getOptionLabel(accrualTypes.labelMap, pol.accrualType)}
             onRules={() => setRulesPolicyId(pol.refId)}
             onEdit={() => { setEditing(pol); setFormOpen(true) }}
-            onToggle={() => { if (pol.isActive) { mutations.deactivate(pol.refId) } else { mutations.activate(pol.refId) } }}
+            onToggle={() => { if (pol.isActive) { void mutations.deactivate(pol.refId) } else { void mutations.activate(pol.refId) } }}
             onDelete={() => setDeleteTarget(pol)}
           />
         ))}

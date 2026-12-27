@@ -56,9 +56,7 @@ function ExecutionRecordList({ records }: Readonly<{ records: ActivityExecutionR
               <div className="flex items-start gap-1.5 rounded border border-destructive/40 bg-destructive/10 p-1.5 text-[10px] text-destructive">
                 <AlertTriangleIcon className="mt-0.5 size-3 shrink-0" />
                 <span className="break-words font-mono">
-                  {typeof rec.exception.message === "string"
-                    ? rec.exception.message
-                    : String(rec.exception.type || "Error")}
+                  {formatExceptionText(rec.exception)}
                 </span>
               </div>
             )}
@@ -70,6 +68,16 @@ function ExecutionRecordList({ records }: Readonly<{ records: ActivityExecutionR
       })}
     </div>
   )
+}
+
+function formatExceptionText(exception: { message?: unknown; type?: unknown }): string {
+  if (typeof exception.message === "string") {
+    return exception.message
+  }
+  if (typeof exception.type === "string" && exception.type.length > 0) {
+    return exception.type
+  }
+  return "Error"
 }
 
 export function SlotTelemetrySection({

@@ -154,7 +154,7 @@ export function JobGradesTab() {
           onInspect={setInspectRefId}
           onOpenFullPage={openFullPage}
           onEdit={setEditRefId}
-          onToggleActive={(i) => { if (i.isActive) { mutations.deactivateGrade(i.refId) } else { mutations.activateGrade(i.refId) } }}
+          onToggleActive={(i) => { if (i.isActive) { void mutations.deactivateGrade(i.refId) } else { void mutations.activateGrade(i.refId) } }}
           onDelete={setDeleteTarget}
         />
       </div>

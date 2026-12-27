@@ -73,7 +73,7 @@ export function UnitTypesTab() {
     setFormOpen(true)
   }
   const toggleActive = (item: OrganizationUnitTypeSummaryResponse) => {
-    if (item.isActive) { mutations.deactivateUnitType(item.refId) } else { mutations.activateUnitType(item.refId) }
+    if (item.isActive) { void mutations.deactivateUnitType(item.refId) } else { void mutations.activateUnitType(item.refId) }
   }
 
   return (

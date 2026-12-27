@@ -88,7 +88,7 @@ function OrgUnitInspectPanel(props: Readonly<OrgUnitInspectPanelProps>) {
           })
         }
         onToggleActive={(item) => {
-          if (item.isActive) { mutations.deactivateUnit(item.refId) } else { mutations.activateUnit(item.refId) }
+          if (item.isActive) { void mutations.deactivateUnit(item.refId) } else { void mutations.activateUnit(item.refId) }
         }}
         onDelete={(item) =>
           props.onSetDeleteTarget({

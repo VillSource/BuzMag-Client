@@ -62,10 +62,10 @@ export function CostCenterDetailPage({ refId }: Readonly<{ refId: string }>) {
           onRetry={() => void detailQuery.refetch()}
           onEdit={() => setEditOpen(true)}
           onTogglePosting={(target) => {
-            if (target.isPostingBlocked) { mutations.unblockPosting(target.refId) } else { mutations.blockPosting(target.refId) }
+            if (target.isPostingBlocked) { void mutations.unblockPosting(target.refId) } else { void mutations.blockPosting(target.refId) }
           }}
           onToggleActive={(target) => {
-            if (target.isActive) { mutations.deactivateCostCenter(target.refId) } else { mutations.activateCostCenter(target.refId) }
+            if (target.isActive) { void mutations.deactivateCostCenter(target.refId) } else { void mutations.activateCostCenter(target.refId) }
           }}
           onDelete={() => setDeleteOpen(true)}
           onNavigateChild={(childId) =>

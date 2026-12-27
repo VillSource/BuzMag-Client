@@ -154,7 +154,7 @@ export function JobsTab() {
           onOpenFullPage={openFullPage}
           onEdit={setEditRefId}
           onToggleActive={(item) => {
-            if (item.isActive) { mutations.deactivateJob(item.refId) } else { mutations.activateJob(item.refId) }
+            if (item.isActive) { void mutations.deactivateJob(item.refId) } else { void mutations.activateJob(item.refId) }
           }}
           onDelete={setDeleteTarget}
         />

@@ -55,7 +55,7 @@ export function JobDetailView({ refId }: Readonly<{ refId: string }>) {
         onEdit={() => setEditOpen(true)}
         onToggleActive={() => {
           if (!item) return
-          if (item.isActive) { mut.deactivateJob(refId) } else { mut.activateJob(refId) }
+          if (item.isActive) { void mut.deactivateJob(refId) } else { void mut.activateJob(refId) }
         }}
         onDelete={() => setDelOpen(true)}
         rows={buildJobRows(item)}

@@ -165,10 +165,10 @@ export function CostCentersWorkspace() {
           onOpenFullPage={s.openFullPage}
           onEdit={s.setEditRefId}
           onToggleActive={(item) => {
-            if (item.isActive) { s.mutations.deactivateCostCenter(item.refId) } else { s.mutations.activateCostCenter(item.refId) }
+            if (item.isActive) { void s.mutations.deactivateCostCenter(item.refId) } else { void s.mutations.activateCostCenter(item.refId) }
           }}
           onTogglePosting={(item) => {
-            if (item.isPostingBlocked) { s.mutations.unblockPosting(item.refId) } else { s.mutations.blockPosting(item.refId) }
+            if (item.isPostingBlocked) { void s.mutations.unblockPosting(item.refId) } else { void s.mutations.blockPosting(item.refId) }
           }}
           onDelete={(item) =>
             s.setDeleteTarget({ refId: item.refId, label: `${item.code} — ${item.name}` })

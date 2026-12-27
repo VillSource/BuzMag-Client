@@ -221,7 +221,7 @@ export function LegalEntityBranchesTab({
               branch={branch}
               onEdit={(b) => { setEditing(b); setFormOpen(true) }}
               onSetCalendar={setCalendarBranch}
-              onToggle={(b) => { if (b.isActive) { mutations.closeBranch(b.refId) } else { mutations.activateBranch(b.refId) } }}
+              onToggle={(b) => { if (b.isActive) { void mutations.closeBranch(b.refId) } else { void mutations.activateBranch(b.refId) } }}
               onRemove={setRemoveTarget}
             />
           ))}

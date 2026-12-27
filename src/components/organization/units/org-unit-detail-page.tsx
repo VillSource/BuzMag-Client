@@ -170,7 +170,7 @@ export function OrgUnitDetailPage({ refId }: Readonly<{ refId: string }>) {
           onMove={() => setModal("move")}
           onAssignManager={() => setModal("manager")}
           onToggleActive={(item) => {
-            if (item.isActive) { mutations.deactivateUnit(item.refId) } else { mutations.activateUnit(item.refId) }
+            if (item.isActive) { void mutations.deactivateUnit(item.refId) } else { void mutations.activateUnit(item.refId) }
           }}
           onDelete={() => setModal("delete")}
           onNavigateUnit={(childRefId) =>

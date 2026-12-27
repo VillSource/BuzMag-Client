@@ -94,7 +94,7 @@ export function FamilyDetailView({ refId }: Readonly<{ refId: string }>) {
         onEdit={() => setEditOpen(true)}
         onToggleActive={() => {
           if (!item) return
-          if (item.isActive) { mut.deactivateFamily(refId) } else { mut.activateFamily(refId) }
+          if (item.isActive) { void mut.deactivateFamily(refId) } else { void mut.activateFamily(refId) }
         }}
         onDelete={() => setDelOpen(true)}
         rows={buildFamilyRows(item)}
@@ -149,7 +149,7 @@ export function GradeDetailView({ refId }: Readonly<{ refId: string }>) {
         onEdit={() => setEditOpen(true)}
         onToggleActive={() => {
           if (!item) return
-          if (item.isActive) { mut.deactivateGrade(refId) } else { mut.activateGrade(refId) }
+          if (item.isActive) { void mut.deactivateGrade(refId) } else { void mut.activateGrade(refId) }
         }}
         onDelete={() => setDelOpen(true)}
         rows={buildGradeRows(item)}
@@ -204,7 +204,7 @@ export function UnitTypeDetailView({ refId }: Readonly<{ refId: string }>) {
         onEdit={() => setEditOpen(true)}
         onToggleActive={() => {
           if (!item) return
-          if (item.isActive) { mut.deactivateUnitType(refId) } else { mut.activateUnitType(refId) }
+          if (item.isActive) { void mut.deactivateUnitType(refId) } else { void mut.activateUnitType(refId) }
         }}
         onDelete={() => setDelOpen(true)}
         rows={buildUnitTypeRows(item)}

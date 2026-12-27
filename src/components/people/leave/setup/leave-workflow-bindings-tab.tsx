@@ -115,7 +115,7 @@ export function LeaveWorkflowBindingsTab() {
             item={item}
             leaveTypeName={item.leaveTypeRefId ? leaveTypeNameById.get(item.leaveTypeRefId) : undefined}
             onEdit={() => { setEditing(item); setFormOpen(true) }}
-            onToggle={() => { if (item.isActive) { mutations.deactivate(item.refId) } else { mutations.activate(item.refId) } }}
+            onToggle={() => { if (item.isActive) { void mutations.deactivate(item.refId) } else { void mutations.activate(item.refId) } }}
             onDelete={() => setDeleteTarget(item)}
           />
         ))}

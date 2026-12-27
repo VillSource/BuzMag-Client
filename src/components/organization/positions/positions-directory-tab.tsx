@@ -76,7 +76,7 @@ export function PositionsDirectoryTab({
     filters.leadershipFilter !== "all",
   ].some(Boolean)
   const toggleActive = (item: { refId: string; isActive: boolean }) => {
-    if (item.isActive) { mutations.deactivatePosition(item.refId) } else { mutations.activatePosition(item.refId) }
+    if (item.isActive) { void mutations.deactivatePosition(item.refId) } else { void mutations.activatePosition(item.refId) }
   }
 
   return (

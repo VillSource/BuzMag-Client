@@ -65,7 +65,7 @@ function useHierarchyActions(
     s.setCreateParent(null)
   }
   const toggleActive = (item: { refId: string; isActive: boolean }) => {
-    if (item.isActive) { s.mutations.deactivateUnit(item.refId) } else { s.mutations.activateUnit(item.refId) }
+    if (item.isActive) { void s.mutations.deactivateUnit(item.refId) } else { void s.mutations.activateUnit(item.refId) }
   }
 
   return {

@@ -189,7 +189,7 @@ export function ScheduleTemplatesTab() {
   const paged = query.paged
   const openCreate = () => { setEditing(null); setFormOpen(true) }
   const toggleTpl = (tpl: WorkScheduleTemplateSummaryDto) => {
-    if (tpl.isActive) { mutations.deactivateTemplate(tpl.refId) } else { mutations.activateTemplate(tpl.refId) }
+    if (tpl.isActive) { void mutations.deactivateTemplate(tpl.refId) } else { void mutations.activateTemplate(tpl.refId) }
   }
 
   return (
