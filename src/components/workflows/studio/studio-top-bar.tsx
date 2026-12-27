@@ -36,7 +36,6 @@ export interface StudioTopBarProps {
   isMobile: boolean
   saveStatus: StudioAutoSaveStatus
   lastSavedAt: Date | null
-  isSaving: boolean
   isPublishing?: boolean
   isEditableFlowchart: boolean
   showToolbox?: boolean
@@ -58,12 +57,12 @@ function StudioOverflowMenu({
   onOpenInspectorTab,
   onExportJson,
   onRetract,
-}: {
+}: Readonly<{
   canRetract: boolean
   onOpenInspectorTab: (tab: StudioInspectorTab) => void
   onExportJson: () => void
   onRetract: () => void
-}) {
+}>) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
@@ -105,7 +104,7 @@ function StudioOverflowMenu({
   )
 }
 
-function StudioTitleCluster(props: {
+function StudioTitleCluster(props: Readonly<{
   model: LinkedWorkflowDefinitionModel
   canEdit: boolean
   isMobile: boolean
@@ -116,7 +115,7 @@ function StudioTitleCluster(props: {
   onToggleToolbox?: () => void
   onChangeName: (name: string) => void
   onRetrySave: () => void
-}) {
+}>) {
   const { model, canEdit, isMobile, showToolbox, onBack, onToggleToolbox } = props
   return (
     <div className="flex min-w-0 flex-1 items-center gap-2">
@@ -174,7 +173,7 @@ function StudioTitleCluster(props: {
   )
 }
 
-export function StudioTopBar(props: StudioTopBarProps) {
+export function StudioTopBar(props: Readonly<StudioTopBarProps>) {
   const canEdit = Boolean(props.isEditableFlowchart && !props.model.isReadonly)
   const canRetract = Boolean(props.model.isPublished && !props.model.isReadonly)
 

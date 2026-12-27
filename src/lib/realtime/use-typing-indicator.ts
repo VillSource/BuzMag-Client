@@ -51,7 +51,7 @@ class TypingIndicatorStore {
     }
 
     const users = this.typingByChannel.get(channelId)
-    if (!users || !users.delete(userId)) {
+    if (!users?.delete(userId)) {
       return
     }
     if (users.size === 0) {

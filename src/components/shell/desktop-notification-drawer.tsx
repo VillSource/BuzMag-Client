@@ -26,7 +26,7 @@ export function DesktopNotificationDrawer({
   notifications,
   onSelectNotification,
   onMarkAllRead,
-}: DesktopNotificationDrawerProps) {
+}: Readonly<DesktopNotificationDrawerProps>) {
   const handleClose = React.useCallback(() => {
     onOpenChange(false)
   }, [onOpenChange])

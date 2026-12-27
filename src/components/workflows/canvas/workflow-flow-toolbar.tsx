@@ -35,10 +35,10 @@ const DIRECTION_OPTIONS = [
 function LayoutDirectionToggle({
   value,
   onChange,
-}: {
+}: Readonly<{
   value: WorkflowLayoutDirection
   onChange: (direction: WorkflowLayoutDirection) => void
-}) {
+}>) {
   const isHorizontal = value === "LR"
   const current = DIRECTION_OPTIONS[isHorizontal ? 0 : 1]
   const next = DIRECTION_OPTIONS[isHorizontal ? 1 : 0]
@@ -76,7 +76,7 @@ export function CanvasFloatingToolbar({
   onChangeLayoutDirection,
   onUndo,
   onRedo,
-}: CanvasFloatingToolbarProps) {
+}: Readonly<CanvasFloatingToolbarProps>) {
   return (
     <Panel position="top-right" className="flex flex-wrap items-center justify-end gap-1.5">
       {!readOnly && onUndo && onRedo && (
@@ -154,10 +154,10 @@ export function CanvasFloatingToolbar({
 export function CanvasEmptyOverlay({
   title,
   description,
-}: {
+}: Readonly<{
   title: string
   description: string
-}) {
+}>) {
   return (
     <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-6">
       <div className="flex max-w-sm flex-col items-center rounded-2xl border border-dashed bg-card/85 px-6 py-8 text-center shadow-xs backdrop-blur-xs">

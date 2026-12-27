@@ -16,9 +16,9 @@ export type ReferenceTypesTab =
 
 export function ReferenceTypesWorkspace({
   initialTab = "functions",
-}: {
+}: Readonly<{
   initialTab?: ReferenceTypesTab
-}) {
+}>) {
   const [tab, setTab] = React.useState<ReferenceTypesTab>(initialTab)
 
   return (

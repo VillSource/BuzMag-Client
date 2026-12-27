@@ -41,7 +41,7 @@ function MobileDockButton({
   module,
   isActive,
   onSelect,
-}: MobileDockButtonProps) {
+}: Readonly<MobileDockButtonProps>) {
   const badgeText = formatBadgeCount(module.badgeCount)
   return (
     <Button
@@ -74,7 +74,7 @@ export function MobileBottomDock({
   allModules,
   activeModuleId,
   onSelectModule,
-}: MobileBottomDockProps) {
+}: Readonly<MobileBottomDockProps>) {
   const [drawerOpen, setDrawerOpen] = React.useState(false)
   const [activeSnapPoint, setActiveSnapPoint] = React.useState<
     number | string | null

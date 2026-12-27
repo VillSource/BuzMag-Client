@@ -27,10 +27,10 @@ import {
 function RevealedSensitiveBody({
   personRefId,
   profile,
-}: {
+}: Readonly<{
   personRefId: string
   profile: PersonSensitiveProfileDto | null
-}) {
+}>) {
   const mutations = usePeoplePersonSensitiveMutations(personRefId)
   const [editDemoOpen, setEditDemoOpen] = React.useState(false)
   const [idModalOpen, setIdModalOpen] = React.useState(false)
@@ -96,7 +96,7 @@ function RevealedSensitiveBody({
   )
 }
 
-export function PersonSensitiveTab({ personRefId }: { personRefId: string }) {
+export function PersonSensitiveTab({ personRefId }: Readonly<{ personRefId: string }>) {
   const [revealed, setRevealed] = React.useState(false)
   const query = usePeoplePersonSensitiveQuery(personRefId, revealed)
 

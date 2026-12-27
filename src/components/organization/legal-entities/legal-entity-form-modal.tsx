@@ -118,7 +118,7 @@ function isFormValid(form: LegalEntityFormState, isEdit: boolean): boolean {
 }
 
 function LegalEntityFormModalInner(
-  props: Omit<LegalEntityFormModalProps, "open">
+  props: Readonly<Omit<LegalEntityFormModalProps, "open">>
 ) {
   const { entity, isPending, onOpenChange, onCreate, onUpdate } = props
   const isEdit = Boolean(entity)
@@ -133,7 +133,7 @@ function LegalEntityFormModalInner(
 
   const canSubmit = isFormValid(form, isEdit)
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.SyntheticEvent) => {
     e.preventDefault()
     if (!canSubmit || isPending) {
       return
@@ -204,7 +204,7 @@ function LegalEntityFormModalInner(
 export function LegalEntityFormModal({
   open,
   ...rest
-}: LegalEntityFormModalProps) {
+}: Readonly<LegalEntityFormModalProps>) {
   if (!open) {
     return null
   }

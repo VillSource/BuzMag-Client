@@ -7,10 +7,7 @@ import {
 import { isPlainObject } from "@/lib/workflows/elsa-flowchart-helpers"
 import { formatTransitionLabel } from "@/lib/workflows/elsa-multi-kind"
 import { resolveCategoryVisual } from "@/lib/workflows/elsa-port-resolver"
-import {
-  resolveTransitionExecFlags,
-  serializeFlowToStateMachineRoot,
-} from "@/lib/workflows/elsa-statemachine-serializer"
+import { resolveTransitionExecFlags } from "@/lib/workflows/elsa-statemachine-serializer"
 import type {
   ActivityExecutionOverlay,
   DeserializedWorkflowGraph,
@@ -22,7 +19,7 @@ import type {
   ElsaWrappedInput,
 } from "@/lib/workflows/workflow-types"
 
-export { serializeFlowToStateMachineRoot }
+export { serializeFlowToStateMachineRoot } from "@/lib/workflows/elsa-statemachine-serializer"
 
 function getDesignerPositionObj(meta: unknown): Record<string, unknown> | null {
   if (!isPlainObject(meta) || !isPlainObject(meta.designer)) return null
@@ -72,7 +69,10 @@ function normalizeConditionInput(raw: unknown): ElsaWrappedInput | null {
     const expr = raw.expression
     return {
       typeName: typeof raw.typeName === "string" ? raw.typeName : "Boolean",
-      expression: { type: String(expr.type ?? "JavaScript"), value: expr.value ?? "true" },
+      expression: {
+        type: typeof expr.type === "string" ? expr.type : "JavaScript",
+        value: expr.value ?? "true",
+      },
     }
   }
   if (typeof raw.type === "string") {
@@ -105,8 +105,8 @@ function toTransitionJson(item: Record<string, unknown>): ElsaStateMachineTransi
   return {
     name: readTrimmedString(item.name),
     displayName: readTrimmedString(item.displayName),
-    from: String(item.from ?? item.source ?? item.sourceState ?? "").trim(),
-    to: String(item.to ?? item.target ?? item.targetState ?? "").trim(),
+    from: readTrimmedString(item.from ?? item.source ?? item.sourceState) ?? "",
+    to: readTrimmedString(item.to ?? item.target ?? item.targetState) ?? "",
     trigger: isPlainObject(item.trigger) ? (item.trigger as ElsaActivityJson) : null,
     condition: normalizeConditionInput(item.condition),
     action: isPlainObject(item.action) ? (item.action as ElsaActivityJson) : null,

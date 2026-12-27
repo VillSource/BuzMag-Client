@@ -40,7 +40,7 @@ function getBusyStageLabel(entry: UploadQueueEntry): string | null {
   return null
 }
 
-function UploadStatusIndicator({ entry }: { entry: UploadQueueEntry }) {
+function UploadStatusIndicator({ entry }: Readonly<{ entry: UploadQueueEntry }>) {
   if (entry.status === "done") {
     return (
       <Badge variant="secondary" className="gap-1">
@@ -75,11 +75,11 @@ export function FileUploadQueueItem({
   entry,
   disabled,
   onRemove,
-}: {
+}: Readonly<{
   entry: UploadQueueEntry
   disabled: boolean
   onRemove: (id: string) => void
-}) {
+}>) {
   const isBusy = getBusyStageLabel(entry) !== null
 
   return (

@@ -11,12 +11,12 @@ export function StudioMultiChipControl({
   options,
   disabled,
   onChange,
-}: {
+}: Readonly<{
   value: unknown
   options: SelectOptionItem[]
   disabled?: boolean
   onChange: (next: string[]) => void
-}) {
+}>) {
   const [draft, setDraft] = React.useState("")
   const items = normalizeStringList(value)
 

@@ -16,12 +16,12 @@ export function JobInspectPanel({
   detail,
   onClose,
   onOpenFullPage,
-}: {
+}: Readonly<{
   inspectRefId: string | null
   detail: JobDetailResponse | undefined
   onClose: () => void
   onOpenFullPage: (refId: string) => void
-}) {
+}>) {
   const rows = detail
     ? [
         { label: "Code", value: detail.code },
@@ -64,12 +64,12 @@ export function JobFamilyInspectPanel({
   detail,
   onClose,
   onOpenFullPage,
-}: {
+}: Readonly<{
   inspectRefId: string | null
   detail: JobFamilyDetailResponse | undefined
   onClose: () => void
   onOpenFullPage: (refId: string) => void
-}) {
+}>) {
   const rows = detail
     ? [
         { label: "Code", value: detail.code },
@@ -107,12 +107,12 @@ export function JobGradeInspectPanel({
   detail,
   onClose,
   onOpenFullPage,
-}: {
+}: Readonly<{
   inspectRefId: string | null
   detail: JobGradeDetailResponse | undefined
   onClose: () => void
   onOpenFullPage: (refId: string) => void
-}) {
+}>) {
   const rows = detail
     ? [
         { label: "Code", value: detail.code },

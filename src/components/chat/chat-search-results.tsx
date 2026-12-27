@@ -19,13 +19,13 @@ function SearchResultRow({
   channelTitle,
   isActive,
   onPick,
-}: {
+}: Readonly<{
   msg: NormalizedChatMessage
   authorName: string
   channelTitle: string
   isActive: boolean
   onPick: () => void
-}) {
+}>) {
   return (
     <button
       type="button"
@@ -64,7 +64,7 @@ export function SearchResultsBody({
   getUserSummary,
   onRetry,
   onPick,
-}: {
+}: Readonly<{
   trimmedQuery: string
   isLoading: boolean
   isError: boolean
@@ -74,7 +74,7 @@ export function SearchResultsBody({
   getUserSummary: (userId: string) => ChatUserSummary
   onRetry: () => void
   onPick: (channelId: string, messageId: string) => void
-}) {
+}>) {
   if (trimmedQuery.length < 2) {
     return (
       <p className="py-12 text-center text-xs text-muted-foreground">

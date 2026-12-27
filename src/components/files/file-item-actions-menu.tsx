@@ -42,14 +42,10 @@ export interface FileItemActionsMenuProps {
   onRestore: (file: NormalizedFileAsset) => void
 }
 
-function DesktopFileMenuItems({
-  props,
-  nextVisibility,
-}: {
-  props: FileItemActionsMenuProps
-  nextVisibility: VisibilityKey
-}) {
-  const { file } = props
+function DesktopFileMenuItems(
+  props: Readonly<FileItemActionsMenuProps & { nextVisibility: VisibilityKey }>
+) {
+  const { file, nextVisibility } = props
   if (props.isTrashView) {
     return (
       <>
@@ -115,7 +111,7 @@ function DesktopFileMenuItems({
   )
 }
 
-export function FileItemActionsMenu(props: FileItemActionsMenuProps) {
+export function FileItemActionsMenu(props: Readonly<FileItemActionsMenuProps>) {
   const isMobile = useIsMobile()
   const [drawerOpen, setDrawerOpen] = React.useState(false)
   const { file } = props
@@ -166,7 +162,7 @@ export function FileItemActionsMenu(props: FileItemActionsMenuProps) {
         className="w-48"
         onClick={(event) => event.stopPropagation()}
       >
-        <DesktopFileMenuItems props={props} nextVisibility={nextVisibility} />
+        <DesktopFileMenuItems {...props} nextVisibility={nextVisibility} />
       </DropdownMenuContent>
     </DropdownMenu>
   )

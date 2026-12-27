@@ -52,7 +52,7 @@ function PersonCreateModalInner({
   isPending,
   onOpenChange,
   onCreate,
-}: Omit<PersonCreateModalProps, "open">) {
+}: Readonly<Omit<PersonCreateModalProps, "open">>) {
   const [form, setForm] = React.useState<CreatePersonFormState>(INITIAL_FORM)
   const setField = <K extends keyof CreatePersonFormState>(
     key: K,
@@ -61,7 +61,7 @@ function PersonCreateModalInner({
 
   const canSubmit = isFormValid(form)
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.SyntheticEvent) => {
     e.preventDefault()
     if (!canSubmit || isPending) {
       return
@@ -137,7 +137,7 @@ function PersonCreateModalInner({
   )
 }
 
-export function PersonCreateModal({ open, ...rest }: PersonCreateModalProps) {
+export function PersonCreateModal({ open, ...rest }: Readonly<PersonCreateModalProps>) {
   if (!open) {
     return null
   }

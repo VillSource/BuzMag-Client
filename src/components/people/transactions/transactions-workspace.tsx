@@ -58,12 +58,12 @@ function TransactionsToolbar({
   hasScopedRef,
   onPatch,
   onReset,
-}: {
+}: Readonly<{
   state: TxToolbarState
   hasScopedRef: boolean
   onPatch: (patch: Partial<TxToolbarState>) => void
   onReset: () => void
-}) {
+}>) {
   const actionTypes = usePeopleWorkforceActionTypeOptions()
   const showClear = hasActiveTxFilters(state, hasScopedRef)
 
@@ -104,13 +104,13 @@ function TransactionsListBody({
   items,
   onRetry,
   onInspect,
-}: {
+}: Readonly<{
   isLoading: boolean
   isError: boolean
   items: WorkforceTransactionSummaryDto[]
   onRetry: () => void
   onInspect: (refId: string) => void
-}) {
+}>) {
   if (isLoading) {
     return <OrgListSkeleton />
   }
@@ -138,10 +138,10 @@ function TransactionsListBody({
 export function TransactionsWorkspace({
   personRefId,
   workRelationshipRefId,
-}: {
+}: Readonly<{
   personRefId?: string
   workRelationshipRefId?: string
-}) {
+}>) {
   const navigate = useNavigate()
   const { activeLegalEntityRefId } = useOrganizationContext()
 

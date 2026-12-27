@@ -20,10 +20,10 @@ export interface MasterDataFlagProps {
 function FallbackIcon({
   kind,
   className,
-}: {
+}: Readonly<{
   kind: MasterDataFlagKind
   className?: string
-}) {
+}>) {
   if (kind === "currency") {
     return <CoinsIcon className={cn("size-3.5 shrink-0 text-muted-foreground", className)} />
   }
@@ -38,7 +38,7 @@ export function MasterDataFlag({
   code,
   className,
   showFallbackIcon = true,
-}: MasterDataFlagProps) {
+}: Readonly<MasterDataFlagProps>) {
   const flagCode = resolveMasterDataFlagCode(kind, code)
   const FlagComponent = flagCode ? FLAG_MAP[flagCode] : undefined
 

@@ -27,7 +27,7 @@ export function OrgUnitsTreePane({
   onToggleActive,
   onDelete,
   onCreateRoot,
-}: {
+}: Readonly<{
   leRefId: string
   isLoading: boolean
   isError: boolean
@@ -44,7 +44,7 @@ export function OrgUnitsTreePane({
   onToggleActive: (n: OrganizationTreeNodeResponse) => void
   onDelete: (n: OrganizationTreeNodeResponse) => void
   onCreateRoot: () => void
-}) {
+}>) {
   if (!leRefId && !isLoading) {
     return (
       <OrgEmptyState
@@ -111,7 +111,7 @@ export function OrgUnitsTablePane({
   onAssignManager,
   onToggleActive,
   onDelete,
-}: {
+}: Readonly<{
   isLoading: boolean
   isError: boolean
   items: OrganizationUnitSummaryResponse[]
@@ -124,7 +124,7 @@ export function OrgUnitsTablePane({
   onAssignManager: (u: OrganizationUnitSummaryResponse) => void
   onToggleActive: (u: OrganizationUnitSummaryResponse) => void
   onDelete: (u: OrganizationUnitSummaryResponse) => void
-}) {
+}>) {
   if (isLoading) {
     return <OrgListSkeleton />
   }

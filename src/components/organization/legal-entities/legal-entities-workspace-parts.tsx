@@ -24,7 +24,7 @@ export function LegalEntitiesBody({
   onOpenFullPage,
   onEdit,
   onDelete,
-}: {
+}: Readonly<{
   isLoading: boolean
   isError: boolean
   items: LegalEntitySummaryResponse[]
@@ -34,7 +34,7 @@ export function LegalEntitiesBody({
   onOpenFullPage: (refId: string) => void
   onEdit: (refId: string) => void
   onDelete: (item: LegalEntitySummaryResponse) => void
-}) {
+}>) {
   if (isLoading) {
     return <OrgListSkeleton />
   }
@@ -84,7 +84,7 @@ function LegalEntityInspectPanel({
   onCloseInspect,
   onEdit,
   onSetDeleteTarget,
-}: {
+}: Readonly<{
   inspectRefId: string | null
   detail: LegalEntityDetailResponse | undefined
   isLoadingDetail: boolean
@@ -95,7 +95,7 @@ function LegalEntityInspectPanel({
   onCloseInspect: () => void
   onEdit: (refId: string) => void
   onSetDeleteTarget: (t: { refId: string; label: string } | null) => void
-}) {
+}>) {
   const panelDesc = detail ? `${detail.code} · ${detail.countryCode}` : undefined
   return (
     <OrgResponsivePanel
@@ -144,7 +144,7 @@ export function LegalEntitiesOverlays({
   onCloseForm,
   onSetDeleteTarget,
   onConfirmDelete,
-}: {
+}: Readonly<{
   inspectRefId: string | null
   editRefId: string | null
   createOpen: boolean
@@ -160,7 +160,7 @@ export function LegalEntitiesOverlays({
   onCloseForm: () => void
   onSetDeleteTarget: (t: { refId: string; label: string } | null) => void
   onConfirmDelete: () => void
-}) {
+}>) {
   const formEntity = editRefId ? (detail ?? null) : null
   const formOpen = createOpen || Boolean(formEntity)
 

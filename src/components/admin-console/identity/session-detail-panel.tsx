@@ -25,11 +25,11 @@ function SessionMetadataSection({
   session,
   onRevokeSession,
   onRevokeAllForUser,
-}: {
+}: Readonly<{
   session: IdentitySession
   onRevokeSession: (session: IdentitySession) => void
   onRevokeAllForUser: (session: IdentitySession) => void
-}) {
+}>) {
   return (
     <div className="flex flex-col gap-3 border-b p-4">
       <div className="flex flex-wrap items-center gap-1.5">
@@ -102,12 +102,12 @@ function UserSessionsListSection({
   selectedSessionId,
   isRevoking,
   onRevokeSession,
-}: {
+}: Readonly<{
   userId: string | null
   selectedSessionId: string
   isRevoking: boolean
   onRevokeSession: (session: IdentitySession) => void
-}) {
+}>) {
   const detail = useUserSessionsDetailQuery(userId)
 
   if (!userId) {
@@ -200,7 +200,7 @@ export function SessionDetailPanel({
   onOpenChange,
   onRevokeSession,
   onRevokeAllForUser,
-}: SessionDetailPanelProps) {
+}: Readonly<SessionDetailPanelProps>) {
   return (
     <AdminResponsivePanel
       open={Boolean(session)}

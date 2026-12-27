@@ -60,24 +60,19 @@ function buildRowActions(
   ]
 }
 
-function LegalEntitiesMobileList(props: LegalEntitiesTableProps) {
+function LegalEntitiesMobileList(props: Readonly<LegalEntitiesTableProps>) {
   return (
     <div className="flex flex-col divide-y">
       {props.entities.map((entity) => (
         <div
           key={entity.refId}
-          role="button"
-          tabIndex={0}
-          onClick={() => props.onInspect(entity)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === " ") {
-              e.preventDefault()
-              props.onInspect(entity)
-            }
-          }}
           className="flex items-start justify-between gap-3 px-3.5 py-3 text-left transition-colors active:bg-muted/50"
         >
-          <div className="flex min-w-0 flex-1 flex-col gap-1">
+          <button
+            type="button"
+            onClick={() => props.onInspect(entity)}
+            className="flex min-w-0 flex-1 flex-col gap-1 text-left"
+          >
             <div className="flex items-center gap-1.5">
               <Badge variant="outline" className="font-mono text-[11px]">
                 {entity.code}
@@ -96,7 +91,7 @@ function LegalEntitiesMobileList(props: LegalEntitiesTableProps) {
               {entity.baseCurrency} · {toSafeNumber(entity.activeBranchCount)}{" "}
               active branches
             </span>
-          </div>
+          </button>
           <OrgRowActions
             title={entity.legalName}
             subtitle={entity.code}
@@ -108,7 +103,7 @@ function LegalEntitiesMobileList(props: LegalEntitiesTableProps) {
   )
 }
 
-export function LegalEntitiesTable(props: LegalEntitiesTableProps) {
+export function LegalEntitiesTable(props: Readonly<LegalEntitiesTableProps>) {
   const isMobile = useIsMobile()
   if (isMobile) {
     return <LegalEntitiesMobileList {...props} />

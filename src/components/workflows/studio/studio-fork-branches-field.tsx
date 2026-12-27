@@ -18,7 +18,7 @@ export function StudioForkBranchesField({
   activity,
   readOnly,
   onChangeActivity,
-}: StudioForkBranchesFieldProps) {
+}: Readonly<StudioForkBranchesFieldProps>) {
   const branches = extractForkBranches(activity)
 
   const commit = (next: string[]) => {

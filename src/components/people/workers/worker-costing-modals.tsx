@@ -29,11 +29,11 @@ function CostSplitLinesField({
   rows,
   options,
   onChangeRows,
-}: {
+}: Readonly<{
   rows: SplitRow[]
   options: UnifiedOptionItemDto[]
   onChangeRows: React.Dispatch<React.SetStateAction<SplitRow[]>>
-}) {
+}>) {
   return (
     <div className="flex flex-col gap-2">
       <div className="flex items-center justify-between">
@@ -105,14 +105,14 @@ export function WorkerScheduleCostModal({
   isPending,
   onOpenChange,
   onSchedule,
-}: {
+}: Readonly<{
   open: boolean
   workRelationshipRefId: string
   legalEntityRefId: string
   isPending: boolean
   onOpenChange: (open: boolean) => void
   onSchedule: (body: ScheduleWorkerCostAllocationCommand) => Promise<unknown>
-}) {
+}>) {
   if (!open) {
     return null
   }
@@ -133,13 +133,13 @@ function ScheduleCostInner({
   isPending,
   onOpenChange,
   onSchedule,
-}: {
+}: Readonly<{
   workRelationshipRefId: string
   legalEntityRefId: string
   isPending: boolean
   onOpenChange: (open: boolean) => void
   onSchedule: (body: ScheduleWorkerCostAllocationCommand) => Promise<unknown>
-}) {
+}>) {
   const ccOpts = useOrgCostCenterOptions(legalEntityRefId)
   const [effFrom, setEffFrom] = React.useState(todayDateInputValue)
   const [effTo, setEffTo] = React.useState("")
@@ -155,7 +155,7 @@ function ScheduleCostInner({
     Math.abs(totalPct - 100) < 0.01 &&
     Boolean(effFrom)
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.SyntheticEvent) => {
     e.preventDefault()
     const effFromUtc = fromDateInputValue(effFrom)
     if (!allValid || !effFromUtc || isPending) {

@@ -42,12 +42,12 @@ function LeaveTypeRow({
   onEdit,
   onToggle,
   onDelete,
-}: {
+}: Readonly<{
   lt: LeaveTypeDto
   onEdit: () => void
   onToggle: () => void
   onDelete: () => void
-}) {
+}>) {
   const tags = collectLeaveTypeTags(lt)
 
   return (
@@ -117,7 +117,7 @@ export function LeaveTypesTab() {
             key={lt.refId}
             lt={lt}
             onEdit={() => { setEditing(lt); setFormOpen(true) }}
-            onToggle={() => void (lt.isActive ? mutations.deactivate(lt.refId) : mutations.activate(lt.refId))}
+            onToggle={() => { if (lt.isActive) { void mutations.deactivate(lt.refId) } else { void mutations.activate(lt.refId) } }}
             onDelete={() => setDeleteTarget(lt)}
           />
         ))}

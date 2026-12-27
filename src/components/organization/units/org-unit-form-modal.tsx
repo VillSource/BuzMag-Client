@@ -75,7 +75,7 @@ function OrgUnitFormInner({
   onOpenChange,
   onCreate,
   onUpdate,
-}: Omit<OrgUnitFormModalProps, "open">) {
+}: Readonly<Omit<OrgUnitFormModalProps, "open">>) {
   const isEdit = Boolean(unit)
   const [form, setForm] = React.useState(() =>
     buildInitialUnit(unit, defaultLegalEntityRefId, defaultParentRefId)
@@ -87,7 +87,7 @@ function OrgUnitFormInner({
 
   const canSubmit = isUnitFormValid(form)
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.SyntheticEvent) => {
     e.preventDefault()
     if (!canSubmit || isPending) {
       return
@@ -147,7 +147,7 @@ function OrgUnitFormInner({
   )
 }
 
-export function OrgUnitFormModal({ open, ...rest }: OrgUnitFormModalProps) {
+export function OrgUnitFormModal({ open, ...rest }: Readonly<OrgUnitFormModalProps>) {
   if (!open) {
     return null
   }

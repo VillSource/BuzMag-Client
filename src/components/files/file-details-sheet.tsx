@@ -51,15 +51,28 @@ export interface FileDetailsSheetProps {
   onRestore: (file: NormalizedFileAsset) => void
 }
 
+type FileDetailsBodyProps = Omit<
+  FileDetailsSheetProps,
+  "isMobile" | "file" | "onOpenChange"
+> & {
+  file: NormalizedFileAsset
+  variant: "sheet" | "drawer"
+}
+
 function FileDetailsScrollBody({
   activeFile,
   isTrash,
-  props,
-}: {
+  isDownloading,
+  onPreview,
+  onDownload,
+  onCopyPublicUrl,
+}: Readonly<Pick<
+  FileDetailsSheetProps,
+  "isDownloading" | "onPreview" | "onDownload" | "onCopyPublicUrl"
+> & {
   activeFile: NormalizedFileAsset
   isTrash: boolean
-  props: FileDetailsSheetProps
-}) {
+}>) {
   return (
     <ScrollArea className="min-h-0 flex-1 overflow-hidden">
       <div className="flex flex-col gap-4 p-4 pb-6">
@@ -78,10 +91,10 @@ function FileDetailsScrollBody({
         {!isTrash && (
           <FileDetailsQuickActions
             file={activeFile}
-            isDownloading={props.isDownloading}
-            onPreview={props.onPreview}
-            onDownload={props.onDownload}
-            onCopyPublicUrl={props.onCopyPublicUrl}
+            isDownloading={isDownloading}
+            onPreview={onPreview}
+            onDownload={onDownload}
+            onCopyPublicUrl={onCopyPublicUrl}
           />
         )}
 
@@ -93,15 +106,8 @@ function FileDetailsScrollBody({
   )
 }
 
-function FileDetailsBody({
-  file,
-  variant,
-  props,
-}: {
-  file: NormalizedFileAsset
-  variant: "sheet" | "drawer"
-  props: FileDetailsSheetProps
-}) {
+function FileDetailsBody(props: Readonly<FileDetailsBodyProps>) {
+  const { file, variant } = props
   const detailQuery = useFileMetadataDetailQuery(file.id)
   const activeFile = detailQuery.data ?? file
   const isTrash = props.isTrashView || Boolean(activeFile.deletedOnUtc)
@@ -146,7 +152,10 @@ function FileDetailsBody({
       <FileDetailsScrollBody
         activeFile={activeFile}
         isTrash={isTrash}
-        props={props}
+        isDownloading={props.isDownloading}
+        onPreview={props.onPreview}
+        onDownload={props.onDownload}
+        onCopyPublicUrl={props.onCopyPublicUrl}
       />
 
       <FileDetailsFooter
@@ -164,18 +173,23 @@ function FileDetailsBody({
   )
 }
 
-export function FileDetailsSheet(props: FileDetailsSheetProps) {
-  if (props.isMobile) {
+export function FileDetailsSheet({
+  isMobile,
+  file,
+  onOpenChange,
+  ...bodyProps
+}: Readonly<FileDetailsSheetProps>) {
+  if (isMobile) {
     return (
       <Drawer
-        open={Boolean(props.file)}
-        onOpenChange={props.onOpenChange}
+        open={Boolean(file)}
+        onOpenChange={onOpenChange}
         swipeDirection="down"
         showSwipeHandle
       >
         <DrawerContent className="h-[82dvh] [--drawer-content-height:82dvh] data-[swipe-axis=y]:[--drawer-content-max-height:85dvh]">
-          {props.file ? (
-            <FileDetailsBody file={props.file} variant="drawer" props={props} />
+          {file ? (
+            <FileDetailsBody file={file} variant="drawer" {...bodyProps} />
           ) : null}
         </DrawerContent>
       </Drawer>
@@ -183,13 +197,13 @@ export function FileDetailsSheet(props: FileDetailsSheetProps) {
   }
 
   return (
-    <Sheet open={Boolean(props.file)} onOpenChange={props.onOpenChange}>
+    <Sheet open={Boolean(file)} onOpenChange={onOpenChange}>
       <SheetContent
         side="right"
         className="w-full gap-0 overflow-hidden sm:max-w-md"
       >
-        {props.file ? (
-          <FileDetailsBody file={props.file} variant="sheet" props={props} />
+        {file ? (
+          <FileDetailsBody file={file} variant="sheet" {...bodyProps} />
         ) : null}
       </SheetContent>
     </Sheet>

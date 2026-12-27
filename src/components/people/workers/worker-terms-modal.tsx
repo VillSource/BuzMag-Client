@@ -24,13 +24,13 @@ export function WorkerTermsModal({
   isPending,
   onOpenChange,
   onSave,
-}: {
+}: Readonly<{
   open: boolean
   worker: WorkRelationshipDetailDto | null
   isPending: boolean
   onOpenChange: (open: boolean) => void
   onSave: (refId: string, body: UpdateTermsBody) => Promise<unknown>
-}) {
+}>) {
   if (!open || !worker) {
     return null
   }
@@ -50,12 +50,12 @@ function WorkerTermsInner({
   isPending,
   onOpenChange,
   onSave,
-}: {
+}: Readonly<{
   worker: WorkRelationshipDetailDto
   isPending: boolean
   onOpenChange: (open: boolean) => void
   onSave: (refId: string, body: UpdateTermsBody) => Promise<unknown>
-}) {
+}>) {
   const categories = usePeopleEngagementCategoryOptions()
   const [category, setCategory] = React.useState(worker.engagementCategory)
   const [effectiveDate, setEffectiveDate] = React.useState(todayDateInputValue)
@@ -70,7 +70,7 @@ function WorkerTermsInner({
 
   const canSubmit = Boolean(category.trim() && effectiveDate.trim())
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.SyntheticEvent) => {
     e.preventDefault()
     const effUtc = fromDateInputValue(effectiveDate)
     if (!canSubmit || !effUtc || isPending) {

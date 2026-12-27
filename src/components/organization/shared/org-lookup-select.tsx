@@ -32,7 +32,7 @@ export function OrgLookupSelect({
   disabled,
   className,
   ariaLabel,
-}: OrgLookupSelectProps) {
+}: Readonly<OrgLookupSelectProps>) {
   const items = React.useMemo(() => {
     const extra =
       emptyOptionValue !== undefined && emptyOptionLabel

@@ -25,9 +25,9 @@ const CONVERSATION_ROW_KEYS = [
 
 function ChatThreadHeaderSkeleton({
   showMobileBack = false,
-}: {
+}: Readonly<{
   showMobileBack?: boolean
-}) {
+}>) {
   return (
     <div className="flex h-14 shrink-0 items-center justify-between gap-2 border-b px-3 md:px-4">
       <div className="flex min-w-0 items-center gap-2.5">
@@ -199,10 +199,10 @@ export function ChatThreadLoadingState({
 export function ChatThreadNotFoundState({
   onBack,
   onRetry,
-}: {
+}: Readonly<{
   onBack?: () => void
   onRetry?: () => void
-}) {
+}>) {
   return (
     <div className="flex h-full items-center justify-center p-6">
       <div className="w-full max-w-md">

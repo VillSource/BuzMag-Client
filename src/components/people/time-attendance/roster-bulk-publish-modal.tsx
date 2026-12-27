@@ -26,7 +26,7 @@ function BulkPublishFormBody({
   workerOptions,
   onOpenChange,
   onBulkPublish,
-}: Omit<RosterBulkPublishModalProps, "open" | "isPending">) {
+}: Readonly<Omit<RosterBulkPublishModalProps, "open" | "isPending">>) {
   const [employeeId, setEmployeeId] = React.useState<string | null>(
     defaultEmployeeId ?? null
   )
@@ -36,7 +36,7 @@ function BulkPublishFormBody({
   })
   const [error, setError] = React.useState<string | null>(null)
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.SyntheticEvent) => {
     e.preventDefault()
     if (!range.fromDate || !range.toDate || range.fromDate > range.toDate) {
       setError("Please select a valid date range.")
@@ -90,7 +90,7 @@ function BulkPublishFormBody({
   )
 }
 
-export function RosterBulkPublishModal(props: RosterBulkPublishModalProps) {
+export function RosterBulkPublishModal(props: Readonly<RosterBulkPublishModalProps>) {
   return (
     <OrgResponsiveModal
       open={props.open}

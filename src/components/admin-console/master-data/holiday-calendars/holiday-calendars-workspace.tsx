@@ -21,7 +21,7 @@ import {
 } from "@/hooks/use-master-data-holiday-calendars"
 import { useIsMobile } from "@/hooks/use-mobile"
 
-function HolidayCalendarDirectory(props: {
+function HolidayCalendarDirectory(props: Readonly<{
   keyword: string
   countryCode: string | null
   statusFilter: string
@@ -36,7 +36,7 @@ function HolidayCalendarDirectory(props: {
   onEdit: (cal: HolidayCalendarSummaryDto) => void
   onToggleActive: (cal: HolidayCalendarSummaryDto) => void
   onDelete: (cal: HolidayCalendarSummaryDto) => void
-}) {
+}>) {
   return (
     <div className="flex w-full shrink-0 flex-col border-r md:w-84 lg:w-96">
       <div className="flex flex-col gap-2 border-b p-3">
@@ -103,13 +103,13 @@ function DetailContainer({
   calendar,
   onOpenChange,
   children,
-}: {
+}: Readonly<{
   isMobile: boolean
   open: boolean
   calendar: HolidayCalendarSummaryDto | null
   onOpenChange: (open: boolean) => void
   children: React.ReactNode
-}) {
+}>) {
   if (!isMobile) {
     return (
       <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">

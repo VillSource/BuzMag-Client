@@ -11,11 +11,11 @@ function ReactionPillButtons({
   messageId,
   reactions,
   onToggleReaction,
-}: {
+}: Readonly<{
   messageId: string
   reactions: GroupedChatReaction[]
   onToggleReaction: ToggleReactionFn
-}) {
+}>) {
   return (
     <>
       {reactions.map((r) => (
@@ -42,12 +42,12 @@ export function MessageReactionPills({
   isMe,
   reactions,
   onToggleReaction,
-}: {
+}: Readonly<{
   messageId: string
   isMe: boolean
   reactions: GroupedChatReaction[]
   onToggleReaction: ToggleReactionFn
-}) {
+}>) {
   if (reactions.length === 0) {
     return null
   }
@@ -70,12 +70,12 @@ export function StandaloneReactionPills({
   messageId,
   reactions,
   onToggleReaction,
-}: {
+}: Readonly<{
   hasBody: boolean
   messageId: string
   reactions: GroupedChatReaction[]
   onToggleReaction: ToggleReactionFn
-}) {
+}>) {
   if (hasBody || reactions.length === 0) {
     return null
   }

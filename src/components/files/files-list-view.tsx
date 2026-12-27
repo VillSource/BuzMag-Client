@@ -65,7 +65,7 @@ function FileListRow({
   isTrashView,
   canMutate,
   actions,
-}: FileListRowProps) {
+}: Readonly<FileListRowProps>) {
   const displayDate = isTrashView
     ? (file.deletedOnUtc ?? file.createdAtUtc)
     : file.createdAtUtc
@@ -169,7 +169,7 @@ export function FilesListView({
   isTrashView,
   canMutateFile,
   ...actions
-}: FilesCollectionViewProps) {
+}: Readonly<FilesCollectionViewProps>) {
   return (
     <div className="rounded-xl border bg-card">
       <Table>

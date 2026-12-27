@@ -51,11 +51,11 @@ function RegionFormFields({
   form,
   isEditing,
   patch,
-}: {
+}: Readonly<{
   form: RegionFormState
   isEditing: boolean
   patch: (next: Partial<RegionFormState>) => void
-}) {
+}>) {
   return (
     <>
       <div className="space-y-1.5">
@@ -162,11 +162,11 @@ function RegionFormBody({
   editing,
   onClose,
   onPendingChange,
-}: {
+}: Readonly<{
   editing: RegionDto | null
   onClose: () => void
   onPendingChange: (pending: boolean) => void
-}) {
+}>) {
   const { create, update } = useRegionMutations()
   const isPending = create.isPending || update.isPending
   const [form, setForm] = React.useState<RegionFormState>(() =>
@@ -182,7 +182,7 @@ function RegionFormBody({
 
   const isEditing = Boolean(editing)
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = (e: React.SyntheticEvent) => {
     e.preventDefault()
     if (!isValidRegionForm(form, isEditing) || isPending) {
       return
@@ -216,11 +216,11 @@ export function RegionFormModal({
   open,
   editing,
   onOpenChange,
-}: {
+}: Readonly<{
   open: boolean
   editing: RegionDto | null
   onOpenChange: (open: boolean) => void
-}) {
+}>) {
   const [isPending, setIsPending] = React.useState(false)
 
   return (

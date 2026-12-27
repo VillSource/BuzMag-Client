@@ -15,7 +15,7 @@ export interface LeavePreviewCardProps {
   errorMessage?: string | null
 }
 
-function PreviewAlerts({ preview }: { preview: LeaveCalculationResultDto }) {
+function PreviewAlerts({ preview }: Readonly<{ preview: LeaveCalculationResultDto }>) {
   return (
     <>
       {preview.hasOverlap && (
@@ -43,7 +43,7 @@ export function LeavePreviewCard({
   preview,
   isLoading,
   errorMessage,
-}: LeavePreviewCardProps) {
+}: Readonly<LeavePreviewCardProps>) {
   const unitEnum = useLeaveUnitTypeOptions()
   const dayTypeEnum = useEffectiveDayTypeOptions()
   if (isLoading) {

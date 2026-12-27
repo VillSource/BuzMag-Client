@@ -30,10 +30,10 @@ function createEmptyRow(): BulkRow {
 function BulkRowsEditor({
   rows,
   onChange,
-}: {
+}: Readonly<{
   rows: BulkRow[]
   onChange: React.Dispatch<React.SetStateAction<BulkRow[]>>
-}) {
+}>) {
   const updateRow = (id: string, patch: Partial<BulkRow>) =>
     onChange((prev) => prev.map((r) => (r.id === id ? { ...r, ...patch } : r)))
 
@@ -101,10 +101,10 @@ function BulkRowsEditor({
 function BulkUpsertFormBody({
   onClose,
   onPendingChange,
-}: {
+}: Readonly<{
   onClose: () => void
   onPendingChange: (pending: boolean) => void
-}) {
+}>) {
   const { bulkUpsert } = useExchangeRateMutations()
   const [baseCurrency, setBaseCurrency] = React.useState<string | null>(null)
   const [rateType, setRateType] = React.useState<string | null>("SPOT")
@@ -125,7 +125,7 @@ function BulkUpsertFormBody({
       Number(r.rate) > 0
   )
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = (e: React.SyntheticEvent) => {
     e.preventDefault()
     if (!baseCurrency || !rateType || !effectiveDate || validRows.length === 0) {
       return
@@ -198,10 +198,10 @@ function BulkUpsertFormBody({
 export function ExchangeRateBulkModal({
   open,
   onOpenChange,
-}: {
+}: Readonly<{
   open: boolean
   onOpenChange: (open: boolean) => void
-}) {
+}>) {
   const [isPending, setIsPending] = React.useState(false)
 
   return (

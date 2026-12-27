@@ -67,11 +67,11 @@ function ExchangeRateFields({
   form,
   isEditing,
   patch,
-}: {
+}: Readonly<{
   form: RateFormState
   isEditing: boolean
   patch: (next: Partial<RateFormState>) => void
-}) {
+}>) {
   return (
     <>
       <div className="space-y-1.5">
@@ -114,11 +114,11 @@ function ExchangeRateFormBody({
   editing,
   onClose,
   onPendingChange,
-}: {
+}: Readonly<{
   editing: ExchangeRateDto | null
   onClose: () => void
   onPendingChange: (pending: boolean) => void
-}) {
+}>) {
   const { create, update } = useExchangeRateMutations()
   const isPending = create.isPending || update.isPending
   const [form, setForm] = React.useState<RateFormState>(() =>
@@ -134,7 +134,7 @@ function ExchangeRateFormBody({
 
   const isEditing = Boolean(editing)
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = (e: React.SyntheticEvent) => {
     e.preventDefault()
     if (!isValidRateForm(form, isEditing) || isPending) {
       return
@@ -175,11 +175,11 @@ export function ExchangeRateFormModal({
   open,
   editing,
   onOpenChange,
-}: {
+}: Readonly<{
   open: boolean
   editing: ExchangeRateDto | null
   onOpenChange: (open: boolean) => void
-}) {
+}>) {
   const [isPending, setIsPending] = React.useState(false)
 
   return (

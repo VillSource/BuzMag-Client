@@ -48,11 +48,11 @@ function PaymentTermFields({
   form,
   isEditing,
   patch,
-}: {
+}: Readonly<{
   form: PaymentTermFormState
   isEditing: boolean
   patch: (next: Partial<PaymentTermFormState>) => void
-}) {
+}>) {
   return (
     <>
       <div className="space-y-1.5">
@@ -97,11 +97,11 @@ function PaymentTermFormBody({
   editing,
   onClose,
   onPendingChange,
-}: {
+}: Readonly<{
   editing: PaymentTermDto | null
   onClose: () => void
   onPendingChange: (pending: boolean) => void
-}) {
+}>) {
   const { create, update } = usePaymentTermMutations()
   const isPending = create.isPending || update.isPending
   const [form, setForm] = React.useState<PaymentTermFormState>(() => getInitialTermState(editing))
@@ -113,7 +113,7 @@ function PaymentTermFormBody({
   const patch = (next: Partial<PaymentTermFormState>) => setForm((prev) => ({ ...prev, ...next }))
   const isEditing = Boolean(editing)
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = (e: React.SyntheticEvent) => {
     e.preventDefault()
     if (!form.name.trim() || !form.internationalName.trim() || (!isEditing && !form.code.trim()) || isPending) {
       return
@@ -145,11 +145,11 @@ export function PaymentTermFormModal({
   open,
   editing,
   onOpenChange,
-}: {
+}: Readonly<{
   open: boolean
   editing: PaymentTermDto | null
   onOpenChange: (open: boolean) => void
-}) {
+}>) {
   const [isPending, setIsPending] = React.useState(false)
 
   return (

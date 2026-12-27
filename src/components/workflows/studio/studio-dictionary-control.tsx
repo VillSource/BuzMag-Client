@@ -6,11 +6,18 @@ import { Textarea } from "@/components/ui/textarea"
 
 type DictEntry = { key: string; value: string }
 
+function toDictValueString(v: unknown): string {
+  if (v === null || v === undefined) return ""
+  return typeof v === "string" || typeof v === "number" || typeof v === "boolean"
+    ? String(v)
+    : JSON.stringify(v)
+}
+
 function parseDictionaryEntries(value: unknown): DictEntry[] | null {
   if (typeof value === "object" && value !== null && !Array.isArray(value)) {
     return Object.entries(value as Record<string, unknown>).map(([k, v]) => ({
       key: k,
-      value: v === null || v === undefined ? "" : String(v),
+      value: toDictValueString(v),
     }))
   }
   if (typeof value === "string") {
@@ -26,7 +33,7 @@ function parseDictionaryEntries(value: unknown): DictEntry[] | null {
         return Object.entries(parsed as Record<string, unknown>).map(
           ([k, v]) => ({
             key: k,
-            value: v === null || v === undefined ? "" : String(v),
+            value: toDictValueString(v),
           })
         )
       }
@@ -52,17 +59,17 @@ function DictionaryRawEditor({
   canSwitchBack,
   onChange,
   onSwitchBack,
-}: {
+}: Readonly<{
   value: unknown
   disabled?: boolean
   canSwitchBack: boolean
   onChange: (nextValue: string) => void
   onSwitchBack: () => void
-}) {
+}>) {
   const str =
-    typeof value === "object" && value !== null
-      ? JSON.stringify(value, null, 2)
-      : String(value ?? "")
+    value === null || value === undefined
+      ? ""
+      : toDictValueString(value)
 
   return (
     <div className="flex flex-col gap-1">
@@ -93,12 +100,12 @@ function DictionaryEntryRow({
   disabled,
   onChange,
   onRemove,
-}: {
+}: Readonly<{
   entry: DictEntry
   disabled?: boolean
   onChange: (patch: Partial<DictEntry>) => void
   onRemove: () => void
-}) {
+}>) {
   return (
     <div className="flex items-center gap-1">
       <Input
@@ -128,11 +135,11 @@ export function DictionaryInputControl({
   value,
   disabled,
   onChange,
-}: {
+}: Readonly<{
   value: unknown
   disabled?: boolean
   onChange: (nextValue: Record<string, string> | string) => void
-}) {
+}>) {
   const parsed = parseDictionaryEntries(value)
   const [rawMode, setRawMode] = React.useState(parsed === null)
   const entries = parsed ?? []

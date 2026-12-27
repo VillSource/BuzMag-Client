@@ -33,11 +33,11 @@ export function WorkflowPageHeader({
   title,
   description,
   actions,
-}: {
+}: Readonly<{
   title: string
   description: string
   actions?: React.ReactNode
-}) {
+}>) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 border-b bg-background px-4 py-3.5 md:px-6">
       <div className="min-w-0 flex-1">
@@ -57,11 +57,11 @@ export function WorkflowErrorState({
   title = "Could not load workflow data",
   description = "Check your connection to the Elsa workflow service and try again.",
   onRetry,
-}: {
+}: Readonly<{
   title?: string
   description?: string
   onRetry?: () => void
-}) {
+}>) {
   return (
     <div className="flex flex-1 items-center justify-center p-6">
       <Empty>
@@ -90,12 +90,12 @@ export function WorkflowPaginationBar({
   pageSize,
   totalCount,
   onPageChange,
-}: {
+}: Readonly<{
   page: number
   pageSize: number
   totalCount: number
   onPageChange: (nextPage: number) => void
-}) {
+}>) {
   const totalPages = Math.max(1, Math.ceil(totalCount / pageSize))
   const startItem = totalCount === 0 ? 0 : (page - 1) * pageSize + 1
   const endItem = Math.min(totalCount, page * pageSize)
@@ -103,7 +103,8 @@ export function WorkflowPaginationBar({
   return (
     <div className="flex items-center justify-between gap-3 border-t bg-background px-4 py-2.5 text-xs text-muted-foreground md:px-6">
       <span>
-        Showing <strong className="text-foreground">{startItem}</strong>–
+        Showing <strong className="text-foreground">{startItem}</strong>
+        {"–"}
         <strong className="text-foreground">{endItem}</strong> of{" "}
         <strong className="text-foreground">{totalCount}</strong>
       </span>
@@ -142,7 +143,7 @@ export function WorkflowConfirmDeleteDialog({
   confirmLabel = "Delete",
   isPending,
   onConfirm,
-}: {
+}: Readonly<{
   open: boolean
   onOpenChange: (open: boolean) => void
   title: string
@@ -150,7 +151,7 @@ export function WorkflowConfirmDeleteDialog({
   confirmLabel?: string
   isPending?: boolean
   onConfirm: () => void
-}) {
+}>) {
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent>

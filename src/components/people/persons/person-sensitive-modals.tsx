@@ -31,13 +31,13 @@ export function PersonDemographicsModal({
   isPending,
   onOpenChange,
   onSave,
-}: {
+}: Readonly<{
   open: boolean
   profile: PersonSensitiveProfileDto | null
   isPending: boolean
   onOpenChange: (open: boolean) => void
   onSave: (body: UpdatePersonSensitiveRequest) => Promise<unknown>
-}) {
+}>) {
   if (!open) {
     return null
   }
@@ -49,12 +49,12 @@ function DemographicsInner({
   isPending,
   onOpenChange,
   onSave,
-}: {
+}: Readonly<{
   profile: PersonSensitiveProfileDto | null
   isPending: boolean
   onOpenChange: (open: boolean) => void
   onSave: (body: UpdatePersonSensitiveRequest) => Promise<unknown>
-}) {
+}>) {
   const genderQuery = usePeopleGenderOptions()
   const [dob, setDob] = React.useState(() => toDateInputValue(profile?.dateOfBirth))
   const [gender, setGender] = React.useState(() => safeStr(profile?.gender))
@@ -66,7 +66,7 @@ function DemographicsInner({
     return summary === "—" ? "" : summary
   })
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.SyntheticEvent) => {
     e.preventDefault()
     if (isPending) {
       return
@@ -127,13 +127,13 @@ export function PersonIdentificationModal({
   isPending,
   onOpenChange,
   onSave,
-}: {
+}: Readonly<{
   open: boolean
   item: PersonIdentificationDto | null
   isPending: boolean
   onOpenChange: (open: boolean) => void
   onSave: (body: UpsertIdentificationRequest) => Promise<unknown>
-}) {
+}>) {
   if (!open) {
     return null
   }
@@ -145,12 +145,12 @@ function IdentificationInner({
   isPending,
   onOpenChange,
   onSave,
-}: {
+}: Readonly<{
   item: PersonIdentificationDto | null
   isPending: boolean
   onOpenChange: (open: boolean) => void
   onSave: (body: UpsertIdentificationRequest) => Promise<unknown>
-}) {
+}>) {
   const idTypes = usePeopleIdentificationTypeOptions()
   const [idType, setIdType] = React.useState(() => item?.identificationType ?? "NationalId")
   const [country, setCountry] = React.useState(() => item?.issuingCountryCode ?? "TH")
@@ -161,7 +161,7 @@ function IdentificationInner({
 
   const canSubmit = [idType, country, docNo].every((v) => v.trim().length > 0)
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.SyntheticEvent) => {
     e.preventDefault()
     if (!canSubmit || isPending) {
       return

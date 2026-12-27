@@ -1,6 +1,5 @@
 import {
   BriefcaseIcon,
-  Building2Icon,
   KeyRoundIcon,
   LaptopIcon,
   ShieldCheckIcon,
@@ -53,4 +52,4 @@ export const PROFILE_NAV_GROUPS: ProfileNavGroup[] = [
   },
 ]
 
-export const PROFILE_HEADER_ICON = Building2Icon
+export { Building2Icon as PROFILE_HEADER_ICON } from "lucide-react"

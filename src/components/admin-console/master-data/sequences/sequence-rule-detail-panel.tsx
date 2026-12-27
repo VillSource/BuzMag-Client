@@ -22,12 +22,12 @@ function SequencePreviewSection({
   previewResult,
   isPending,
   onPreview,
-}: {
+}: Readonly<{
   rule: NumberSequenceRuleDto
   previewResult: NumberSequencePreviewDto | null
   isPending: boolean
   onPreview: () => void
-}) {
+}>) {
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between gap-2">
@@ -64,12 +64,12 @@ function SequenceRuleDetailBody({
   onEdit,
   onDelete,
   onToggleActive,
-}: {
+}: Readonly<{
   rule: NumberSequenceRuleDto
   onEdit: (rule: NumberSequenceRuleDto) => void
   onDelete: (rule: NumberSequenceRuleDto) => void
   onToggleActive: (rule: NumberSequenceRuleDto) => void
-}) {
+}>) {
   const { preview } = useNumberSequenceMutations()
   const [previewResult, setPreviewResult] =
     React.useState<NumberSequencePreviewDto | null>(null)
@@ -138,13 +138,13 @@ export function SequenceRuleDetailPanel({
   onEdit,
   onDelete,
   onToggleActive,
-}: {
+}: Readonly<{
   rule: NumberSequenceRuleDto | null
   onClose: () => void
   onEdit: (rule: NumberSequenceRuleDto) => void
   onDelete: (rule: NumberSequenceRuleDto) => void
   onToggleActive: (rule: NumberSequenceRuleDto) => void
-}) {
+}>) {
   return (
     <AdminResponsivePanel
       open={Boolean(rule)}

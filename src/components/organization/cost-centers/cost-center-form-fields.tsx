@@ -34,11 +34,11 @@ function CostCenterLinksFields({
   form,
   excludeParentRefId,
   onChange,
-}: {
+}: Readonly<{
   form: CostCenterFormState
   excludeParentRefId?: string
   onChange: FieldChange
-}) {
+}>) {
   const fnTypes = useOrgCostCenterFunctionTypes(true)
   const parentOptions = useOrgCostCenterOptions(form.legalEntityRefId, true)
   const unitOptions = useOrgUnitOptions(form.legalEntityRefId, true)
@@ -96,12 +96,12 @@ export function CostCenterFormFields({
   isEdit,
   excludeParentRefId,
   onChange,
-}: {
+}: Readonly<{
   form: CostCenterFormState
   isEdit: boolean
   excludeParentRefId?: string
   onChange: FieldChange
-}) {
+}>) {
   const leOptions = useOrgLegalEntityOptions(true)
 
   return (

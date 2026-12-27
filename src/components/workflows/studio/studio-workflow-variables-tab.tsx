@@ -22,12 +22,12 @@ function AddVariableFormCard({
   storageDriverOptions,
   nextIndex,
   onAdd,
-}: {
+}: Readonly<{
   typeOptions: SelectOptionItem[]
   storageDriverOptions: SelectOptionItem[]
   nextIndex: number
   onAdd: (created: VariableDefinition) => void
-}) {
+}>) {
   const [newName, setNewName] = React.useState("")
   const [newType, setNewType] = React.useState("String")
   const [newDefault, setNewDefault] = React.useState("")
@@ -113,13 +113,13 @@ function VariableRowCard({
   readOnly,
   onChangeStorage,
   onRemove,
-}: {
+}: Readonly<{
   variable: VariableDefinition
   storageDriverOptions: SelectOptionItem[]
   readOnly?: boolean
   onChangeStorage: (storageDriverTypeName: string | null) => void
   onRemove: () => void
-}) {
+}>) {
   const storageValue =
     variable.storageDriverTypeName || storageDriverOptions[0]?.value || ""
 
@@ -191,7 +191,7 @@ export function StudioWorkflowVariablesTab({
   storageDriverOptions,
   readOnly,
   onChangeVariables,
-}: StudioWorkflowVariablesTabProps) {
+}: Readonly<StudioWorkflowVariablesTabProps>) {
   return (
     <div className="flex flex-col gap-3 p-3.5">
       {!readOnly && (

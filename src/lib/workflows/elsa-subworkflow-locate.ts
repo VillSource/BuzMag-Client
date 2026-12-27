@@ -39,10 +39,10 @@ function formatSlotLabel(slotKey: string, slotObj: Record<string, unknown>): str
 }
 
 function buildTransitionEdgeId(tr: Record<string, unknown>, idx: number): string {
+  const from = typeof tr.from === "string" ? tr.from : ""
+  const to = typeof tr.to === "string" ? tr.to : ""
   const name =
-    typeof tr.name === "string" && tr.name
-      ? tr.name
-      : `${String(tr.from ?? "")}->${String(tr.to ?? "")}`
+    typeof tr.name === "string" && tr.name ? tr.name : `${from}->${to}`
   return `sm-edge:${idx}:${name}`
 }
 

@@ -8,12 +8,12 @@ export function AdminSearchInput({
   placeholder,
   onChange,
   className = "w-full sm:max-w-xs",
-}: {
+}: Readonly<{
   value: string
   placeholder: string
   onChange: (value: string) => void
   className?: string
-}) {
+}>) {
   return (
     <div className={`relative ${className}`}>
       <SearchIcon className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
@@ -44,12 +44,12 @@ export function AdminSearchBar({
   placeholder,
   onChange,
   mobileAction,
-}: {
+}: Readonly<{
   value: string
   placeholder: string
   onChange: (value: string) => void
   mobileAction?: React.ReactNode
-}) {
+}>) {
   return (
     <div className="flex items-center gap-2 border-b px-3 py-2.5 md:px-6">
       <AdminSearchInput

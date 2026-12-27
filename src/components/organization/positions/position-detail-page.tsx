@@ -13,7 +13,7 @@ import {
   useOrgPositionMutations,
 } from "@/hooks/use-org-positions"
 
-export function PositionDetailPage({ refId }: { refId: string }) {
+export function PositionDetailPage({ refId }: Readonly<{ refId: string }>) {
   const navigate = useNavigate()
   const detailQuery = useOrgPositionDetailQuery(refId)
   const mutations = useOrgPositionMutations()
@@ -60,11 +60,9 @@ export function PositionDetailPage({ refId }: { refId: string }) {
           isError={detailQuery.isError}
           onRetry={() => void detailQuery.refetch()}
           onEdit={() => setEditOpen(true)}
-          onToggleActive={(target) =>
-            void (target.isActive
-              ? mutations.deactivatePosition(target.refId)
-              : mutations.activatePosition(target.refId))
-          }
+          onToggleActive={(target) => {
+            if (target.isActive) { void mutations.deactivatePosition(target.refId) } else { void mutations.activatePosition(target.refId) }
+          }}
           onDelete={() => setDeleteOpen(true)}
           onNavigatePosition={(posId) =>
             void navigate({

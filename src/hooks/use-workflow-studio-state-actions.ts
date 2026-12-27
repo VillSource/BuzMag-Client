@@ -24,7 +24,8 @@ function useStateTransitionCrud(p: StateMachineActionsParams) {
         to: toId,
         existingNames,
       })
-      const edgeId = `sm-edge:${p.edges.length}:${transition.name ?? `${fromId}->${toId}`}`
+      const edgeName = transition.name ?? `${fromId}->${toId}`
+      const edgeId = `sm-edge:${p.edges.length}:${edgeName}`
       const rawEdge = buildStateTransitionEdge({
         edgeId,
         transition,

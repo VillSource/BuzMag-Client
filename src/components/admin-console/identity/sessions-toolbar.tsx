@@ -22,7 +22,7 @@ export function SessionsToolbar({
   onIncludeInactiveChange,
   onRefresh,
   onReset,
-}: SessionsToolbarProps) {
+}: Readonly<SessionsToolbarProps>) {
   const isMobile = useIsMobile()
 
   if (isMobile) {

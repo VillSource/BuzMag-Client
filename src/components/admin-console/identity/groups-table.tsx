@@ -37,12 +37,12 @@ function DesktopGroupMenu({
   onSelectGroup,
   onEditGroup,
   onRequestDelete,
-}: {
+}: Readonly<{
   group: IdentityGroup
   onSelectGroup: (group: IdentityGroup) => void
   onEditGroup: (group: IdentityGroup) => void
   onRequestDelete: (group: IdentityGroup) => void
-}) {
+}>) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
@@ -80,7 +80,7 @@ function DesktopGroupMenu({
   )
 }
 
-function GroupRolesCell({ roleNames }: { roleNames: string[] }) {
+function GroupRolesCell({ roleNames }: Readonly<{ roleNames: string[] }>) {
   if (roleNames.length === 0) {
     return <span className="text-muted-foreground">—</span>
   }
@@ -98,7 +98,7 @@ function GroupRolesCell({ roleNames }: { roleNames: string[] }) {
   )
 }
 
-export function GroupsTable(props: GroupsTableProps) {
+export function GroupsTable(props: Readonly<GroupsTableProps>) {
   const isMobile = useIsMobile()
 
   if (isMobile) {

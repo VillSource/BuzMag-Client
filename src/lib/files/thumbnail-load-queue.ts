@@ -102,7 +102,7 @@ export function getFreshCachedInlineUrl(
     query: { inline: true },
   })
   const queryState = queryClient.getQueryState(queryKey)
-  if (!queryState || queryState.data === undefined) {
+  if (queryState?.data === undefined) {
     return null
   }
   if (Date.now() - queryState.dataUpdatedAt >= THUMBNAIL_URL_STALE_MS) {
@@ -150,11 +150,13 @@ async function resolveRawThumbnailUrl(options: {
   if (cached) {
     return cached
   }
+  const baseOptions = getFileDownloadUrlQueryOptions(
+    { path: { id: file.id }, query: { inline: true } },
+    { signal }
+  )
   const raw = await queryClient.fetchQuery({
-    ...getFileDownloadUrlQueryOptions(
-      { path: { id: file.id }, query: { inline: true } },
-      { signal }
-    ),
+    queryKey: baseOptions.queryKey,
+    queryFn: baseOptions.queryFn,
     staleTime: THUMBNAIL_URL_STALE_MS,
     retry: false,
   })

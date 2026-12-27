@@ -25,10 +25,10 @@ import type {
 export function InspectStatusIcon({
   status,
   className,
-}: {
+}: Readonly<{
   status: InspectExecutionStatus
   className?: string
-}) {
+}>) {
   const sizeClass = className ?? "size-3 shrink-0"
   if (status === "completed") return <CheckCircle2Icon className={sizeClass} />
   if (status === "waiting") return <ClockIcon className={sizeClass} />
@@ -40,10 +40,10 @@ export function InspectStatusIcon({
 export function InspectStatusPill({
   status,
   compact,
-}: {
+}: Readonly<{
   status: InspectExecutionStatus
   compact?: boolean
-}) {
+}>) {
   const info = INSPECT_STATUS_STYLES[status]
   const label = compact && status === "waiting" ? "Waiting" : info.label
   return (
@@ -66,10 +66,10 @@ export function InspectStatusPill({
 export function InspectOrderChip({
   visitOrder,
   visitCount,
-}: {
+}: Readonly<{
   visitOrder?: number
   visitCount: number
-}) {
+}>) {
   if (!visitOrder && visitCount <= 1) return null
   return (
     <div className="flex shrink-0 items-center gap-1">
@@ -87,7 +87,7 @@ export function InspectOrderChip({
   )
 }
 
-function WaitingActionIcon({ kind }: { kind: WaitingActionSummary["kind"] }) {
+function WaitingActionIcon({ kind }: Readonly<{ kind: WaitingActionSummary["kind"] }>) {
   if (kind === "timer") return <TimerIcon className="size-2.5 shrink-0" />
   if (kind === "user") return <UserCheckIcon className="size-2.5 shrink-0" />
   return <ZapIcon className="size-2.5 shrink-0" />
@@ -95,9 +95,9 @@ function WaitingActionIcon({ kind }: { kind: WaitingActionSummary["kind"] }) {
 
 export function InspectWaitingChips({
   actions,
-}: {
+}: Readonly<{
   actions?: WaitingActionSummary[]
-}) {
+}>) {
   if (!actions || actions.length === 0) return null
   return (
     <div className="mt-1 flex flex-col gap-1 rounded-lg border border-sky-500/30 bg-sky-500/10 px-2 py-1.5">
@@ -130,7 +130,7 @@ function resolveFooterLabel(meta: NodeInspectMeta): string {
   return "Visited once"
 }
 
-export function InspectCardFooter({ meta }: { meta: NodeInspectMeta }) {
+export function InspectCardFooter({ meta }: Readonly<{ meta: NodeInspectMeta }>) {
   if (meta.status === "unreached") return null
   const hasDuration = meta.durationMs !== null && meta.durationMs !== undefined
   return (
@@ -157,14 +157,14 @@ export function InspectStateCardBody({
   entryName,
   exitName,
   inspectMeta,
-}: {
+}: Readonly<{
   label: string
   isInitial: boolean
   isTerminal: boolean
   entryName: string | null
   exitName: string | null
   inspectMeta: NodeInspectMeta
-}) {
+}>) {
   const roleTag = resolveStateRoleTag(isInitial, isTerminal)
   return (
     <>

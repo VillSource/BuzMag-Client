@@ -22,7 +22,7 @@ export function ChatPresenceAvatar({
   size = "default",
   children,
   className,
-}: ChatPresenceAvatarProps) {
+}: Readonly<ChatPresenceAvatarProps>) {
   return (
     <Avatar size={size} className={cn("overflow-visible", className)}>
       {avatarUrl && <AvatarImage src={avatarUrl} alt={initials} />}

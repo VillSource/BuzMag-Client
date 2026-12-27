@@ -19,10 +19,10 @@ import {
 export function RegionsMobileList({
   items,
   onSelect,
-}: {
+}: Readonly<{
   items: RegionDto[]
   onSelect: (item: RegionDto) => void
-}) {
+}>) {
   return (
     <>
       {items.map((item) => (
@@ -56,10 +56,10 @@ export function RegionsMobileList({
 export function RegionsTable({
   items,
   onSelect,
-}: {
+}: Readonly<{
   items: RegionDto[]
   onSelect: (item: RegionDto) => void
-}) {
+}>) {
   return (
     <Table>
       <TableHeader>
@@ -119,14 +119,14 @@ export function RegionDetailPanel({
   onEdit,
   onToggleActive,
   onDelete,
-}: {
+}: Readonly<{
   selected: RegionDto | null
   isToggling: boolean
   onClose: () => void
   onEdit: (item: RegionDto) => void
   onToggleActive: (item: RegionDto) => void
   onDelete: (item: RegionDto) => void
-}) {
+}>) {
   return (
     <AdminResponsivePanel
       open={Boolean(selected)}

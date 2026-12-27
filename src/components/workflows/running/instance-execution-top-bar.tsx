@@ -41,11 +41,11 @@ export interface InstanceExecutionTopBarProps {
   onToggleJournal?: () => void; onToggleInspector?: () => void; onToggleData?: () => void
 }
 
-function InlineTitleOrBreadcrumb(props: {
+function InlineTitleOrBreadcrumb(props: Readonly<{
   title: string; version?: number | string; instanceId?: string
   duration: number | null; subflowPath: SubflowPathSegment[]
   activeKind: ElsaWorkflowKind; onNavigateSubflow: (targetIndex: number) => void
-}) {
+}>) {
   const { title, version, instanceId, duration, subflowPath, activeKind, onNavigateSubflow } = props
   if (subflowPath.length > 0) {
     return (
@@ -103,10 +103,10 @@ function InlineTitleOrBreadcrumb(props: {
 function FocusAndProgressControls({
   summary,
   onFocusActive,
-}: {
+}: Readonly<{
   summary: WorkflowExecutionSummary
   onFocusActive: () => void
-}) {
+}>) {
   if (summary.totalCount === 0) return null
   const targetId = summary.faultedNodeId ?? summary.currentNodeId
   const isFaulted = Boolean(summary.faultedNodeId)
@@ -129,11 +129,11 @@ function DataPanelButton({
   isMobile,
   active,
   onToggleData,
-}: {
+}: Readonly<{
   isMobile: boolean
   active: boolean
   onToggleData?: () => void
-}) {
+}>) {
   if (isMobile || !onToggleData) return null
   return (
     <Button
@@ -146,13 +146,13 @@ function DataPanelButton({
   )
 }
 
-function InstanceTopRightControls(props: {
+function InstanceTopRightControls(props: Readonly<{
   isRunning: boolean; isMobile: boolean; autoPoll: boolean; showInspector?: boolean; isDataTabActive?: boolean
   summary: WorkflowExecutionSummary; onFocusActive: () => void
   onToggleAutoPoll: (enabled: boolean) => void; onRefresh: () => void
   onOpenDefinition?: () => void; onCancel: () => void
   onExport: () => void; onToggleInspector?: () => void; onToggleData?: () => void
-}) {
+}>) {
   const {
     isRunning, isMobile, autoPoll, showInspector, isDataTabActive, summary,
     onFocusActive, onToggleAutoPoll, onRefresh, onOpenDefinition,
@@ -196,7 +196,7 @@ function InstanceTopRightControls(props: {
   )
 }
 
-export function InstanceExecutionTopBar(props: InstanceExecutionTopBarProps) {
+export function InstanceExecutionTopBar(props: Readonly<InstanceExecutionTopBarProps>) {
   const {
     instance, workflowName, summary, subflowPath, activeKind,
     isMobile, autoPoll, showJournal, showInspector, isDataTabActive,

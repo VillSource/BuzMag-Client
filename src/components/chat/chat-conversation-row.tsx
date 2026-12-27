@@ -15,9 +15,9 @@ import type { ResolvedChatConversation } from "@/lib/chat/chat-types"
 
 function ConversationAvatarIcon({
   conversation,
-}: {
+}: Readonly<{
   conversation: ResolvedChatConversation
-}) {
+}>) {
   if (conversation.kind === "direct") {
     return <>{conversation.initials}</>
   }

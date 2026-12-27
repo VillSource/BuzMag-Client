@@ -50,7 +50,7 @@ function RailModuleButton({
   module,
   isActive,
   onSelect,
-}: RailModuleButtonProps) {
+}: Readonly<RailModuleButtonProps>) {
   const badgeText = formatBadgeCount(module.badgeCount)
   return (
     <Tooltip>
@@ -85,11 +85,11 @@ function RailAccountMenu({
   user,
   onOpenProfile,
   onSignOut,
-}: {
+}: Readonly<{
   user: UserProfile
   onOpenProfile: () => void
   onSignOut: () => void
-}) {
+}>) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
@@ -143,10 +143,10 @@ function RailAccountMenu({
 function RailBrandButton({
   tenant,
   onBrandClick,
-}: {
+}: Readonly<{
   tenant: TenantInfo
   onBrandClick: () => void
-}) {
+}>) {
   return (
     <div className="flex h-12 w-full shrink-0 items-center justify-center border-b">
       <Tooltip>
@@ -179,7 +179,7 @@ export function DesktopMiniRail({
   onBrandClick,
   onOpenProfile,
   onSignOut,
-}: DesktopMiniRailProps) {
+}: Readonly<DesktopMiniRailProps>) {
   const [moreOpen, setMoreOpen] = React.useState(false)
 
   const handleSelectFromPopover = React.useCallback(

@@ -106,10 +106,7 @@ export class RealtimeHubClient {
     this.assertConnected(methodName).send(methodName, ...args)
 
   private assertConnected(methodName: string): HubConnection {
-    if (
-      !this.connection ||
-      this.connection.state !== HubConnectionState.Connected
-    ) {
+    if (this.connection?.state !== HubConnectionState.Connected) {
       throw new Error(
         `Cannot call hub method "${methodName}" while realtime hub is ${this.getSnapshot().status}.`
       )

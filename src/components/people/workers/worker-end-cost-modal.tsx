@@ -19,13 +19,13 @@ export function WorkerEndCostModal({
   isPending,
   onOpenChange,
   onEnd,
-}: {
+}: Readonly<{
   open: boolean
   schedule: CostAllocationScheduleDto | null
   isPending: boolean
   onOpenChange: (open: boolean) => void
   onEnd: (scheduleRefId: string, body: EndCostScheduleBody) => Promise<unknown>
-}) {
+}>) {
   if (!open || !schedule) {
     return null
   }
@@ -45,16 +45,16 @@ function EndCostInner({
   isPending,
   onOpenChange,
   onEnd,
-}: {
+}: Readonly<{
   schedule: CostAllocationScheduleDto
   isPending: boolean
   onOpenChange: (open: boolean) => void
   onEnd: (scheduleRefId: string, body: EndCostScheduleBody) => Promise<unknown>
-}) {
+}>) {
   const [effTo, setEffTo] = React.useState(todayDateInputValue)
   const [reason, setReason] = React.useState("")
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.SyntheticEvent) => {
     e.preventDefault()
     const effToUtc = fromDateInputValue(effTo)
     if (!effToUtc || isPending) {

@@ -27,10 +27,10 @@ import { parseActiveFilter } from "@/lib/master-data/master-data-parsers"
 function CurrenciesTable({
   items,
   onSelect,
-}: {
+}: Readonly<{
   items: CurrencyDto[]
   onSelect: (item: CurrencyDto) => void
-}) {
+}>) {
   return (
     <Table>
       <TableHeader>
@@ -80,10 +80,10 @@ function CurrenciesTable({
 function CurrencyDetailPanel({
   selected,
   onClose,
-}: {
+}: Readonly<{
   selected: CurrencyDto | null
   onClose: () => void
-}) {
+}>) {
   return (
     <AdminResponsivePanel
       open={Boolean(selected)}

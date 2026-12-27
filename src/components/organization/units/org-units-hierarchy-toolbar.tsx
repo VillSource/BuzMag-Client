@@ -25,7 +25,7 @@ export interface OrgUnitsHierarchyToolbarProps {
   onOpenCreate: () => void
 }
 
-export function OrgUnitsHierarchyToolbar(props: OrgUnitsHierarchyToolbarProps) {
+export function OrgUnitsHierarchyToolbar(props: Readonly<OrgUnitsHierarchyToolbarProps>) {
   return (
     <div className="flex flex-wrap items-center gap-2 border-b px-3 py-2.5 md:px-6">
       <OrgLookupSelect

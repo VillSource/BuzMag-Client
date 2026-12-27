@@ -69,24 +69,19 @@ function buildPersonActions(item: PersonSummaryDto, props: PersonsTableProps) {
   ]
 }
 
-function PersonsMobileList(props: PersonsTableProps) {
+function PersonsMobileList(props: Readonly<PersonsTableProps>) {
   return (
     <div className="flex flex-col divide-y">
       {props.items.map((item) => (
         <div
           key={item.referenceId}
-          role="button"
-          tabIndex={0}
-          onClick={() => props.onInspect(item.referenceId)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === " ") {
-              e.preventDefault()
-              props.onInspect(item.referenceId)
-            }
-          }}
           className="flex items-start justify-between gap-3 px-3.5 py-3"
         >
-          <div className="flex min-w-0 flex-1 items-start gap-3">
+          <button
+            type="button"
+            onClick={() => props.onInspect(item.referenceId)}
+            className="flex min-w-0 flex-1 items-start gap-3 text-left"
+          >
             <PersonInitialsAvatar fullName={item.fullName} />
             <div className="flex min-w-0 flex-1 flex-col gap-0.5">
               <div className="flex flex-wrap items-center gap-1.5">
@@ -109,7 +104,7 @@ function PersonsMobileList(props: PersonsTableProps) {
                 )}
               </div>
             </div>
-          </div>
+          </button>
           <OrgRowActions
             title={item.fullName}
             subtitle={item.primaryWorkEmail}
@@ -121,7 +116,7 @@ function PersonsMobileList(props: PersonsTableProps) {
   )
 }
 
-export function PersonsTable(props: PersonsTableProps) {
+export function PersonsTable(props: Readonly<PersonsTableProps>) {
   const isMobile = useIsMobile()
   if (isMobile) {
     return <PersonsMobileList {...props} />

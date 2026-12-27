@@ -28,14 +28,14 @@ function ChannelMemberRow({
   showRemove,
   isRemoving,
   onRemove,
-}: {
+}: Readonly<{
   member: NormalizedChannelMember
   user: ChatUserSummary
   isSelf: boolean
   showRemove: boolean
   isRemoving: boolean
   onRemove: () => void
-}) {
+}>) {
   return (
     <div className="flex items-center justify-between gap-2 rounded-lg border px-2.5 py-2">
       <div className="flex min-w-0 items-center gap-2.5">
@@ -91,12 +91,12 @@ function RemoveMemberConfirmDialog({
   isPending,
   onClose,
   onConfirm,
-}: {
+}: Readonly<{
   target: { userId: string; name: string } | null
   isPending: boolean
   onClose: () => void
   onConfirm: (userId: string) => void
-}) {
+}>) {
   return (
     <AlertDialog
       open={Boolean(target)}
@@ -151,7 +151,7 @@ export interface ChatChannelMembersSectionProps {
 }
 
 export function ChatChannelMembersSection(
-  props: ChatChannelMembersSectionProps
+  props: Readonly<ChatChannelMembersSectionProps>
 ) {
   const [confirmRemove, setConfirmRemove] = React.useState<{
     userId: string

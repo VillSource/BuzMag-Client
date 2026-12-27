@@ -31,7 +31,7 @@ function DesktopBreadcrumb({
   activeModule,
   activeMenu,
   onSelectModuleRoot,
-}: DesktopBreadcrumbProps) {
+}: Readonly<DesktopBreadcrumbProps>) {
   if (!activeModule) {
     return null
   }
@@ -104,7 +104,7 @@ export function DesktopTopActionBar({
   onOpenSearch,
   onToggleTheme,
   onOpenNotifications,
-}: DesktopTopActionBarProps) {
+}: Readonly<DesktopTopActionBarProps>) {
   const isDark = theme === "dark"
 
   return (

@@ -24,7 +24,7 @@ function HolidayCloneYearFormBody({
   sourceYear,
   onOpenChange,
   onClone,
-}: Omit<HolidayCloneYearModalProps, "open" | "isPending">) {
+}: Readonly<Omit<HolidayCloneYearModalProps, "open" | "isPending">>) {
   const [fromYear, setFromYear] = React.useState(String(sourceYear))
   const [targetCalendarId, setTargetCalendarId] = React.useState<string | null>(
     sourceCalendarId
@@ -32,7 +32,7 @@ function HolidayCloneYearFormBody({
   const [targetYear, setTargetYear] = React.useState(String(sourceYear + 1))
   const [overwriteExisting, setOverwriteExisting] = React.useState(false)
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.SyntheticEvent) => {
     e.preventDefault()
     const parsedSource = Number(fromYear)
     const parsedTarget = Number(targetYear)
@@ -106,7 +106,7 @@ function HolidayCloneYearFormBody({
   )
 }
 
-export function HolidayCloneYearModal(props: HolidayCloneYearModalProps) {
+export function HolidayCloneYearModal(props: Readonly<HolidayCloneYearModalProps>) {
   return (
     <AdminResponsiveModal
       open={props.open}

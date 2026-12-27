@@ -42,7 +42,7 @@ function JobsBody({
   onEdit,
   onToggleActive,
   onDelete,
-}: {
+}: Readonly<{
   isLoading: boolean
   isError: boolean
   items: JobSummaryResponse[]
@@ -53,7 +53,7 @@ function JobsBody({
   onEdit: (refId: string) => void
   onToggleActive: (item: JobSummaryResponse) => void
   onDelete: (item: JobSummaryResponse) => void
-}) {
+}>) {
   if (isLoading) {
     return <OrgListSkeleton />
   }
@@ -153,11 +153,9 @@ export function JobsTab() {
           onInspect={setInspectRefId}
           onOpenFullPage={openFullPage}
           onEdit={setEditRefId}
-          onToggleActive={(item) =>
-            void (item.isActive
-              ? mutations.deactivateJob(item.refId)
-              : mutations.activateJob(item.refId))
-          }
+          onToggleActive={(item) => {
+            if (item.isActive) { void mutations.deactivateJob(item.refId) } else { void mutations.activateJob(item.refId) }
+          }}
           onDelete={setDeleteTarget}
         />
       </div>

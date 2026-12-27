@@ -23,13 +23,13 @@ export function PersonContactModal({
   isPending,
   onOpenChange,
   onSave,
-}: {
+}: Readonly<{
   open: boolean
   person: PersonDetailDto | null
   isPending: boolean
   onOpenChange: (open: boolean) => void
   onSave: (personRefId: string, body: UpdatePersonContactRequest) => Promise<unknown>
-}) {
+}>) {
   if (!open || !person) {
     return null
   }
@@ -49,19 +49,19 @@ function PersonContactInner({
   isPending,
   onOpenChange,
   onSave,
-}: {
+}: Readonly<{
   person: PersonDetailDto
   isPending: boolean
   onOpenChange: (open: boolean) => void
   onSave: (personRefId: string, body: UpdatePersonContactRequest) => Promise<unknown>
-}) {
+}>) {
   const [email, setEmail] = React.useState(person.primaryWorkEmail)
   const [nickname, setNickname] = React.useState(safeStr(person.nickname))
   const [workPhone, setWorkPhone] = React.useState(safeStr(person.workPhone))
   const [reason, setReason] = React.useState("")
   const canSubmit = email.trim().length > 0
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.SyntheticEvent) => {
     e.preventDefault()
     if (!canSubmit || isPending) {
       return
@@ -120,13 +120,13 @@ export function PersonLegalNameModal({
   isPending,
   onOpenChange,
   onSave,
-}: {
+}: Readonly<{
   open: boolean
   person: PersonDetailDto | null
   isPending: boolean
   onOpenChange: (open: boolean) => void
   onSave: (personRefId: string, body: ChangePersonLegalNameRequest) => Promise<unknown>
-}) {
+}>) {
   if (!open || !person) {
     return null
   }
@@ -146,12 +146,12 @@ function PersonLegalNameInner({
   isPending,
   onOpenChange,
   onSave,
-}: {
+}: Readonly<{
   person: PersonDetailDto
   isPending: boolean
   onOpenChange: (open: boolean) => void
   onSave: (personRefId: string, body: ChangePersonLegalNameRequest) => Promise<unknown>
-}) {
+}>) {
   const [title, setTitle] = React.useState(person.title)
   const [firstName, setFirstName] = React.useState(person.firstName)
   const [lastName, setLastName] = React.useState(person.lastName)
@@ -165,7 +165,7 @@ function PersonLegalNameInner({
     (v) => v.trim().length > 0
   )
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.SyntheticEvent) => {
     e.preventDefault()
     const effUtc = fromDateInputValue(effectiveDate)
     if (!canSubmit || !effUtc || isPending) {

@@ -18,19 +18,21 @@ import {
   useOrgUnitMutations,
 } from "@/hooks/use-org-units"
 
+type OrgUnitModal = "edit" | "move" | "manager" | "delete" | null
+
 function OrgUnitMoveManagerModals({
   unit,
   label,
   modal,
   mutations,
   onClose,
-}: {
+}: Readonly<{
   unit: OrganizationUnitDetailResponse | undefined
   label: string
-  modal: "edit" | "move" | "manager" | "delete" | null
+  modal: OrgUnitModal
   mutations: ReturnType<typeof useOrgUnitMutations>
   onClose: () => void
-}) {
+}>) {
   const leRefId = unit?.legalEntityRefId ?? ""
   const unitId = unit?.refId ?? null
   return (
@@ -76,14 +78,14 @@ function OrgUnitDetailModals({
   mutations,
   onClose,
   onConfirmDelete,
-}: {
+}: Readonly<{
   refId: string
   unit: OrganizationUnitDetailResponse | undefined
-  modal: "edit" | "move" | "manager" | "delete" | null
+  modal: OrgUnitModal
   mutations: ReturnType<typeof useOrgUnitMutations>
   onClose: () => void
   onConfirmDelete: () => void
-}) {
+}>) {
   const label = unit ? `${unit.code} — ${unit.name}` : refId
   const closeIfFalse = (open: boolean) => {
     if (!open) {
@@ -121,13 +123,11 @@ function OrgUnitDetailModals({
   )
 }
 
-export function OrgUnitDetailPage({ refId }: { refId: string }) {
+export function OrgUnitDetailPage({ refId }: Readonly<{ refId: string }>) {
   const navigate = useNavigate()
   const detailQuery = useOrgUnitDetailQuery(refId)
   const mutations = useOrgUnitMutations()
-  const [modal, setModal] = React.useState<
-    "edit" | "move" | "manager" | "delete" | null
-  >(null)
+  const [modal, setModal] = React.useState<OrgUnitModal>(null)
 
   const unit = detailQuery.data
 
@@ -169,11 +169,9 @@ export function OrgUnitDetailPage({ refId }: { refId: string }) {
           onEdit={() => setModal("edit")}
           onMove={() => setModal("move")}
           onAssignManager={() => setModal("manager")}
-          onToggleActive={(item) =>
-            void (item.isActive
-              ? mutations.deactivateUnit(item.refId)
-              : mutations.activateUnit(item.refId))
-          }
+          onToggleActive={(item) => {
+            if (item.isActive) { void mutations.deactivateUnit(item.refId) } else { void mutations.activateUnit(item.refId) }
+          }}
           onDelete={() => setModal("delete")}
           onNavigateUnit={(childRefId) =>
             void navigate({

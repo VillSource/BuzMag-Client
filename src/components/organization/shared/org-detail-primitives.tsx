@@ -22,7 +22,7 @@ export function OrgDeleteDialog({
   isPending,
   onOpenChange,
   onConfirm,
-}: {
+}: Readonly<{
   open: boolean
   title: string
   targetName: string
@@ -31,7 +31,7 @@ export function OrgDeleteDialog({
   isPending: boolean
   onOpenChange: (open: boolean) => void
   onConfirm: () => void
-}) {
+}>) {
   return (
     <AlertDialog
       open={open}
@@ -73,10 +73,10 @@ export function OrgDeleteDialog({
 export function OrgDetailRow({
   label,
   value,
-}: {
+}: Readonly<{
   label: string
   value: React.ReactNode
-}) {
+}>) {
   return (
     <div className="flex flex-col gap-0.5 py-2 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
       <span className="text-xs text-muted-foreground">{label}</span>

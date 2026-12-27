@@ -17,7 +17,7 @@ function PositionInspectPanel({
   onOpenFullPage,
   onEdit,
   onSetDeleteTarget,
-}: {
+}: Readonly<{
   inspectRefId: string | null
   detail: PositionDetailResponse | undefined
   isLoadingDetail: boolean
@@ -29,7 +29,7 @@ function PositionInspectPanel({
   onOpenFullPage: (refId: string) => void
   onEdit: (refId: string) => void
   onSetDeleteTarget: (t: { refId: string; label: string } | null) => void
-}) {
+}>) {
   return (
     <OrgResponsivePanel
       open={Boolean(inspectRefId)}
@@ -48,11 +48,9 @@ function PositionInspectPanel({
         isError={isDetailError}
         onRetry={onRefetchDetail}
         onEdit={(item) => onEdit(item.refId)}
-        onToggleActive={(item) =>
-          void (item.isActive
-            ? mutations.deactivatePosition(item.refId)
-            : mutations.activatePosition(item.refId))
-        }
+        onToggleActive={(item) => {
+          if (item.isActive) { void mutations.deactivatePosition(item.refId) } else { void mutations.activatePosition(item.refId) }
+        }}
         onDelete={(item) =>
           onSetDeleteTarget({ refId: item.refId, label: `${item.code} — ${item.title}` })
         }
@@ -80,7 +78,7 @@ export function PositionsOverlays({
   onCloseForm,
   onSetDeleteTarget,
   onConfirmDelete,
-}: {
+}: Readonly<{
   inspectRefId: string | null
   editRefId: string | null
   createOpen: boolean
@@ -98,7 +96,7 @@ export function PositionsOverlays({
   onCloseForm: () => void
   onSetDeleteTarget: (t: { refId: string; label: string } | null) => void
   onConfirmDelete: () => void
-}) {
+}>) {
   const formEntity = editRefId ? (detail ?? null) : null
   return (
     <>

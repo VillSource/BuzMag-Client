@@ -37,11 +37,11 @@ function AssignSeatFormFields({
   legalEntityRefId,
   state,
   onPatch,
-}: {
+}: Readonly<{
   legalEntityRefId: string
   state: AssignSeatState
   onPatch: (patch: Partial<AssignSeatState>) => void
-}) {
+}>) {
   const posOpts = useOrgPositionLookupOptions(legalEntityRefId)
   const assignTypes = usePeopleAssignmentTypeOptions()
   const branchOpts = usePeopleTaxBranchOptions(legalEntityRefId)
@@ -96,14 +96,14 @@ export function WorkerAssignSeatModal({
   isPending,
   onOpenChange,
   onAssign,
-}: {
+}: Readonly<{
   open: boolean
   workRelationshipRefId: string
   legalEntityRefId: string
   isPending: boolean
   onOpenChange: (open: boolean) => void
   onAssign: (body: AssignWorkerPositionCommand) => Promise<unknown>
-}) {
+}>) {
   if (!open) {
     return null
   }
@@ -124,13 +124,13 @@ function AssignSeatInner({
   isPending,
   onOpenChange,
   onAssign,
-}: {
+}: Readonly<{
   workRelationshipRefId: string
   legalEntityRefId: string
   isPending: boolean
   onOpenChange: (open: boolean) => void
   onAssign: (body: AssignWorkerPositionCommand) => Promise<unknown>
-}) {
+}>) {
   const [state, setState] = React.useState<AssignSeatState>(() => ({
     positionRefId: "",
     assignmentType: "Secondary",
@@ -144,7 +144,7 @@ function AssignSeatInner({
 
   const canSubmit = Boolean(state.positionRefId && state.assignmentType && state.effectiveFrom)
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.SyntheticEvent) => {
     e.preventDefault()
     const effFromUtc = fromDateInputValue(state.effectiveFrom)
     if (!canSubmit || !effFromUtc || isPending) {

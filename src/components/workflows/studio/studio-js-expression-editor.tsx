@@ -17,7 +17,7 @@ const LazyMonacoEditor = React.lazy(
   () => import("@/components/shared/monaco-editor")
 )
 
-function EditorSkeleton({ heightClass }: { heightClass?: string }) {
+function EditorSkeleton({ heightClass }: Readonly<{ heightClass?: string }>) {
   return (
     <div
       className={cn(
@@ -36,12 +36,12 @@ function InsertTokensBar({
   workflowInputs,
   disabled,
   onInsert,
-}: {
+}: Readonly<{
   variables: VariableDefinition[]
   workflowInputs: InputDefinition[]
   disabled?: boolean
   onInsert: (snippet: string) => void
-}) {
+}>) {
   const validVars = variables.filter((v) => Boolean(v.name?.trim()))
   const validInputs = workflowInputs.filter((i) => Boolean(i.name?.trim()))
   if (validVars.length === 0 && validInputs.length === 0) return null
@@ -101,7 +101,7 @@ export interface StudioJsExpressionEditorProps {
   onChange: (nextValue: string) => void
 }
 
-export function StudioJsExpressionEditor(props: StudioJsExpressionEditorProps) {
+export function StudioJsExpressionEditor(props: Readonly<StudioJsExpressionEditorProps>) {
   const {
     value,
     label,

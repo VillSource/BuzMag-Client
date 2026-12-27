@@ -36,7 +36,7 @@ export function TopActionBar({
   unreadNotificationsCount,
   isLoading = false,
   ...rest
-}: TopActionBarProps) {
+}: Readonly<TopActionBarProps>) {
   const unreadBadge = formatBadgeCount(unreadNotificationsCount)
 
   if (isMobile) {

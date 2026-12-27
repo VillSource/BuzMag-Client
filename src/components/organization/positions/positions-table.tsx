@@ -71,24 +71,19 @@ function buildActions(
   ]
 }
 
-function PositionsMobileList(props: PositionsTableProps) {
+function PositionsMobileList(props: Readonly<PositionsTableProps>) {
   return (
     <div className="flex flex-col divide-y">
       {props.items.map((item) => (
         <div
           key={item.refId}
-          role="button"
-          tabIndex={0}
-          onClick={() => props.onInspect(item.refId)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === " ") {
-              e.preventDefault()
-              props.onInspect(item.refId)
-            }
-          }}
           className="flex items-start justify-between gap-3 px-3.5 py-3"
         >
-          <div className="flex min-w-0 flex-1 flex-col gap-1">
+          <button
+            type="button"
+            onClick={() => props.onInspect(item.refId)}
+            className="flex min-w-0 flex-1 flex-col gap-1 text-left"
+          >
             <div className="flex flex-wrap items-center gap-1.5">
               <Badge variant="outline" className="font-mono text-[11px]">
                 {item.code}
@@ -108,7 +103,7 @@ function PositionsMobileList(props: PositionsTableProps) {
               {item.legalEntityName} · Job: {item.jobCode} · HC{" "}
               {toSafeNumber(item.headcount)}
             </span>
-          </div>
+          </button>
           <OrgRowActions
             title={item.title}
             subtitle={item.code}
@@ -120,7 +115,7 @@ function PositionsMobileList(props: PositionsTableProps) {
   )
 }
 
-export function PositionsTable(props: PositionsTableProps) {
+export function PositionsTable(props: Readonly<PositionsTableProps>) {
   const isMobile = useIsMobile()
   if (isMobile) {
     return <PositionsMobileList {...props} />

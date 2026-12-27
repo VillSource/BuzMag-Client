@@ -44,12 +44,12 @@ function ShiftCard({
   onEdit,
   onToggle,
   onDelete,
-}: {
+}: Readonly<{
   shift: ShiftDefinitionDto
   onEdit: (s: ShiftDefinitionDto) => void
   onToggle: (s: ShiftDefinitionDto) => void
   onDelete: (s: ShiftDefinitionDto) => void
-}) {
+}>) {
   return (
     <div className="flex flex-col gap-2.5 rounded-xl border bg-card p-4 transition-colors hover:border-primary/40">
       <div className="flex items-start justify-between gap-2">
@@ -147,7 +147,7 @@ export function ShiftsTab() {
             key={shift.refId}
             shift={shift}
             onEdit={(s) => { setEditing(s); setFormOpen(true) }}
-            onToggle={(s) => void (s.isActive ? mutations.deactivateShift(s.refId) : mutations.activateShift(s.refId))}
+            onToggle={(s) => { if (s.isActive) { void mutations.deactivateShift(s.refId) } else { void mutations.activateShift(s.refId) } }}
             onDelete={setDeleteTarget}
           />
         ))}

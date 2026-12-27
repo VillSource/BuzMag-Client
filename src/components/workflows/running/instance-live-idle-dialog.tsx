@@ -16,7 +16,7 @@ export function InstanceLiveIdleGuard({
   status,
   onPause,
   onResume,
-}: InstanceLiveIdleGuardProps) {
+}: Readonly<InstanceLiveIdleGuardProps>) {
   const [open, setOpen] = React.useState(false)
 
   useIdleLivePause({

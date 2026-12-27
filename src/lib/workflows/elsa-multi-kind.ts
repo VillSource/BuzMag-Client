@@ -1,9 +1,4 @@
 import { isPlainObject } from "@/lib/workflows/elsa-flowchart-helpers"
-import {
-  buildSequenceChainEdges,
-  layoutSequenceNodes,
-  reorderSequenceNodesByPosition,
-} from "@/lib/workflows/elsa-sequence-helpers"
 import type {
   ElsaActivityJson,
   ElsaStateMachineStateJson,
@@ -17,7 +12,7 @@ export {
   buildSequenceChainEdges,
   layoutSequenceNodes,
   reorderSequenceNodesByPosition,
-}
+} from "@/lib/workflows/elsa-sequence-helpers"
 
 export interface WorkflowKindOption {
   kind: ElsaWorkflowKind
@@ -121,7 +116,7 @@ export function stripTrailingDigits(value: string): string {
 }
 
 export function makeUniqueId(base: string, existingIds: Set<string>): string {
-  const clean = base.replace(/[^a-zA-Z0-9_]/g, "") || "Item"
+  const clean = base.replace(/\W/g, "") || "Item"
   let index = 1
   while (existingIds.has(`${clean}${index}`)) index += 1
   return `${clean}${index}`
@@ -245,13 +240,17 @@ export function createStateTransitionItem(options: {
   }
 }
 
+function resolveSlotName(slot: unknown, fallback: string): string | null {
+  if (!isPlainObject(slot)) return null
+  const val = slot.name || slot.type
+  return typeof val === "string" ? val : fallback
+}
+
 export function extractStateMeta(activity: ElsaActivityJson) {
-  const entry = isPlainObject(activity.entry) ? activity.entry : null
-  const exit = isPlainObject(activity.exit) ? activity.exit : null
   return {
     isInitial: Boolean(activity.isInitial),
     isFinal: Boolean(activity.isFinal),
-    entryName: entry ? String(entry.name || entry.type || "Entry") : null,
-    exitName: exit ? String(exit.name || exit.type || "Exit") : null,
+    entryName: resolveSlotName(activity.entry, "Entry"),
+    exitName: resolveSlotName(activity.exit, "Exit"),
   }
 }

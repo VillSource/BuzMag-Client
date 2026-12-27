@@ -109,7 +109,7 @@ function PositionFormInner({
   onOpenChange,
   onCreate,
   onUpdate,
-}: Omit<PositionFormModalProps, "open">) {
+}: Readonly<Omit<PositionFormModalProps, "open">>) {
   const isEdit = Boolean(item)
   const [form, setForm] = React.useState(() =>
     buildInitialPosition(item, defaultLegalEntityRefId)
@@ -121,7 +121,7 @@ function PositionFormInner({
 
   const canSubmit = isPositionValid(form, isEdit)
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.SyntheticEvent) => {
     e.preventDefault()
     if (!canSubmit || isPending) {
       return
@@ -179,7 +179,7 @@ function PositionFormInner({
   )
 }
 
-export function PositionFormModal({ open, ...rest }: PositionFormModalProps) {
+export function PositionFormModal({ open, ...rest }: Readonly<PositionFormModalProps>) {
   if (!open) {
     return null
   }

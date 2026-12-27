@@ -24,13 +24,13 @@ export function ChatMessageReplyQuote({
   parentAuthorName,
   isMe,
   onJumpToParent,
-}: {
+}: Readonly<{
   parentMessageId: string
   parentMessage?: NormalizedChatMessage
   parentAuthorName: string
   isMe: boolean
   onJumpToParent: (messageId: string) => void
-}) {
+}>) {
   const alignClass = isMe ? "self-end" : "self-start"
 
   return (
@@ -57,11 +57,11 @@ export function ChatComposerReplyBanner({
   message,
   authorName,
   onCancel,
-}: {
+}: Readonly<{
   message: NormalizedChatMessage
   authorName: string
   onCancel: () => void
-}) {
+}>) {
   return (
     <div className="flex items-center justify-between gap-2 rounded-lg border border-l-2 border-l-primary bg-muted/50 px-3 py-2">
       <div className="flex min-w-0 items-start gap-2">

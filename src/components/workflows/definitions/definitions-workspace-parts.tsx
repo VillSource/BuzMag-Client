@@ -40,7 +40,7 @@ export function DefinitionsMainBody({
   onRetract,
   onExport,
   onDelete,
-}: {
+}: Readonly<{
   isMobile: boolean
   isLoading: boolean
   isError: boolean
@@ -57,7 +57,7 @@ export function DefinitionsMainBody({
   onRetract: (definitionId: string) => void
   onExport: (item: LinkedWorkflowDefinitionSummary) => void
   onDelete: (item: LinkedWorkflowDefinitionSummary) => void
-}) {
+}>) {
   if (isLoading) return <WorkflowListSkeleton />
   if (isError) return <WorkflowErrorState onRetry={onRetry} />
   if (items.length === 0) {
@@ -129,7 +129,7 @@ export function DefinitionsActionModals({
   openStudio,
   navigateToRunning,
   onExport,
-}: {
+}: Readonly<{
   mutations: ReturnType<typeof useWorkflowDefinitionMutations>
   createOpen: boolean
   setCreateOpen: (open: boolean) => void
@@ -141,7 +141,7 @@ export function DefinitionsActionModals({
   openStudio: (definitionId: string) => void
   navigateToRunning: (instanceId: string | null) => void
   onExport: (item: LinkedWorkflowDefinitionSummary) => void
-}) {
+}>) {
   return (
     <>
       <DefinitionCreateModal
@@ -197,7 +197,7 @@ export function DefinitionsDeleteDialogs({
   setBulkDeleteOpen,
   selectedIds,
   clearSelection,
-}: {
+}: Readonly<{
   mutations: ReturnType<typeof useWorkflowDefinitionMutations>
   deleteTarget: LinkedWorkflowDefinitionSummary | null
   setDeleteTarget: (item: LinkedWorkflowDefinitionSummary | null) => void
@@ -205,7 +205,7 @@ export function DefinitionsDeleteDialogs({
   setBulkDeleteOpen: (open: boolean) => void
   selectedIds: Set<string>
   clearSelection: () => void
-}) {
+}>) {
   return (
     <>
       <WorkflowConfirmDeleteDialog

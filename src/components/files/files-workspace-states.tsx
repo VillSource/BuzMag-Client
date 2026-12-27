@@ -27,11 +27,11 @@ export function FilesErrorState({
   message,
   isRetrying = false,
   onRetry,
-}: {
+}: Readonly<{
   message: string
   isRetrying?: boolean
   onRetry: () => void
-}) {
+}>) {
   return (
     <div className="flex flex-1 items-center justify-center p-6">
       <div className="w-full max-w-md">
@@ -86,12 +86,12 @@ export function FilesEmptyState({
   hasActiveFilters,
   onClearFilters,
   onOpenUpload,
-}: {
+}: Readonly<{
   activeView: ResolvedFilesView
   hasActiveFilters: boolean
   onClearFilters: () => void
   onOpenUpload: () => void
-}) {
+}>) {
   const isTrash = activeView.kind === "trash"
 
   return (
@@ -136,7 +136,7 @@ export function FilesPaginationBar({
   hasNext,
   isFetching = false,
   onPageChange,
-}: {
+}: Readonly<{
   page: number
   totalPages: number
   totalCount: number
@@ -144,7 +144,7 @@ export function FilesPaginationBar({
   hasNext: boolean
   isFetching?: boolean
   onPageChange: (nextPage: number) => void
-}) {
+}>) {
   if (totalPages <= 1 && !hasPrevious && !hasNext) {
     return null
   }

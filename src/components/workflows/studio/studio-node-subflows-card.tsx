@@ -18,7 +18,7 @@ export function StudioNodeSubflowsCard({
   node,
   descriptor,
   onOpenSubflow,
-}: StudioNodeSubflowsCardProps) {
+}: Readonly<StudioNodeSubflowsCardProps>) {
   const slots = detectSubflowSlots(node.data.activity, descriptor)
   if (slots.length === 0) return null
 

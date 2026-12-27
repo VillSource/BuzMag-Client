@@ -13,12 +13,12 @@ export function RunTestModalFooter({
   isPending,
   onClose,
   onGoToRunning,
-}: {
+}: Readonly<{
   hasResult: boolean
   isPending?: boolean
   onClose: () => void
   onGoToRunning?: () => void
-}) {
+}>) {
   if (hasResult) {
     return (
       <>
@@ -55,10 +55,10 @@ export function RunTestModalFooter({
 export function RunTestSuccessView({
   result,
   onRunAgain,
-}: {
+}: Readonly<{
   result: RunResultSummary
   onRunAgain: () => void
-}) {
+}>) {
   return (
     <div className="flex flex-col gap-3 rounded-lg border border-emerald-500/30 bg-emerald-500/5 p-4">
       <div className="flex items-start gap-2.5">

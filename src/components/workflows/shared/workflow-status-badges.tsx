@@ -29,10 +29,10 @@ import type {
 export function CategoryIcon({
   iconKey,
   className,
-}: {
+}: Readonly<{
   iconKey: CategoryIconKey
   className?: string
-}) {
+}>) {
   switch (iconKey) {
     case "globe":
       return <GlobeIcon className={className} />
@@ -60,10 +60,10 @@ export function CategoryIcon({
 export function DefinitionPublishBadge({
   isPublished,
   isReadonly,
-}: {
+}: Readonly<{
   isPublished?: boolean
   isReadonly?: boolean
-}) {
+}>) {
   if (isReadonly) {
     return (
       <Badge variant="outline" className="gap-1 text-muted-foreground">
@@ -79,7 +79,7 @@ export function DefinitionPublishBadge({
         className="gap-1 border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
       >
         <span className="size-1.5 rounded-full bg-emerald-500" />
-        Published
+        {"Published"}
       </Badge>
     )
   }
@@ -89,7 +89,7 @@ export function DefinitionPublishBadge({
       className="gap-1 border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300"
     >
       <span className="size-1.5 rounded-full bg-amber-500" />
-      Draft
+      {"Draft"}
     </Badge>
   )
 }
@@ -97,10 +97,10 @@ export function DefinitionPublishBadge({
 export function InstanceStatusBadge({
   status,
   subStatus,
-}: {
+}: Readonly<{
   status?: WorkflowStatusKey
   subStatus?: WorkflowSubStatusKey
-}) {
+}>) {
   const effective = String(subStatus || status || "Unknown")
   if (effective === "Faulted") {
     return (
@@ -156,9 +156,9 @@ export function InstanceStatusBadge({
 
 export function ActivityStatusBadge({
   status,
-}: {
+}: Readonly<{
   status?: ActivityStatusKey
-}) {
+}>) {
   if (status === "Faulted") {
     return (
       <Badge
@@ -212,10 +212,10 @@ export function ActivityStatusBadge({
 export function WorkflowLabelPill({
   label,
   className,
-}: {
+}: Readonly<{
   label: WorkflowLabelModel
   className?: string
-}) {
+}>) {
   return (
     <span
       className={cn(

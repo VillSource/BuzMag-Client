@@ -27,10 +27,10 @@ function formatAbbreviations(item: TimeZoneDto): string {
 export function TimeZonesTable({
   items,
   onSelect,
-}: {
+}: Readonly<{
   items: TimeZoneDto[]
   onSelect: (item: TimeZoneDto) => void
-}) {
+}>) {
   return (
     <Table>
       <TableHeader>
@@ -100,10 +100,10 @@ export function TimeZonesTable({
 export function TimeZoneMobileList({
   items,
   onSelect,
-}: {
+}: Readonly<{
   items: TimeZoneDto[]
   onSelect: (item: TimeZoneDto) => void
-}) {
+}>) {
   return (
     <>
       {items.map((item) => (
@@ -145,10 +145,10 @@ export function TimeZoneMobileList({
 export function TimeZoneDetailPanel({
   selected,
   onClose,
-}: {
+}: Readonly<{
   selected: TimeZoneDto | null
   onClose: () => void
-}) {
+}>) {
   return (
     <AdminResponsivePanel
       open={Boolean(selected)}

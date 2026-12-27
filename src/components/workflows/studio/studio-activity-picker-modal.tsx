@@ -30,10 +30,10 @@ function filterDescriptorGroups(
 function PickerGroupList({
   groups,
   onPick,
-}: {
+}: Readonly<{
   groups: Array<{ category: string; items: ActivityDescriptor[] }>
   onPick: (desc: ActivityDescriptor) => void
-}) {
+}>) {
   if (groups.length === 0) {
     return (
       <p className="py-6 text-center text-xs text-muted-foreground">
@@ -88,14 +88,14 @@ export function ActivityPickerDialog({
   categorizedDescriptors,
   onOpenChange,
   onPick,
-}: {
+}: Readonly<{
   open: boolean
   title: string
   preferTriggers?: boolean
   categorizedDescriptors: Array<{ category: string; items: ActivityDescriptor[] }>
   onOpenChange: (open: boolean) => void
   onPick: (desc: ActivityDescriptor) => void
-}) {
+}>) {
   const [search, setSearch] = React.useState("")
   const [onlyTriggers, setOnlyTriggers] = React.useState(Boolean(preferTriggers))
   const groups = React.useMemo(

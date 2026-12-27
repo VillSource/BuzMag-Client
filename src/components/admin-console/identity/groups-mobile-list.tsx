@@ -28,13 +28,13 @@ function MobileGroupActionsDrawer({
   onSelectGroup,
   onEditGroup,
   onRequestDelete,
-}: {
+}: Readonly<{
   group: IdentityGroup | null
   onClose: () => void
   onSelectGroup: (group: IdentityGroup) => void
   onEditGroup: (group: IdentityGroup) => void
   onRequestDelete: (group: IdentityGroup) => void
-}) {
+}>) {
   return (
     <Drawer
       open={Boolean(group)}
@@ -99,7 +99,7 @@ export function GroupsMobileList({
   onSelectGroup,
   onEditGroup,
   onRequestDelete,
-}: GroupsMobileListProps) {
+}: Readonly<GroupsMobileListProps>) {
   const [menuGroup, setMenuGroup] = React.useState<IdentityGroup | null>(null)
 
   return (

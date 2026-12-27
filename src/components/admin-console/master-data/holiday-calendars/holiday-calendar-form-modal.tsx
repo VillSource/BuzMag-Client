@@ -67,7 +67,7 @@ function HolidayCalendarFormBody({
   onOpenChange,
   onCreate,
   onUpdate,
-}: Omit<HolidayCalendarFormModalProps, "open" | "isPending">) {
+}: Readonly<Omit<HolidayCalendarFormModalProps, "open" | "isPending">>) {
   const isEdit = Boolean(calendar)
   const [form, setForm] = React.useState(() => initialCalState(calendar))
   const [error, setError] = React.useState<string | null>(null)
@@ -76,7 +76,7 @@ function HolidayCalendarFormBody({
     setForm((s) => ({ ...s, ...p }))
   }
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.SyntheticEvent) => {
     e.preventDefault()
     const validationErr = validateCalForm(form, isEdit)
     if (validationErr || !form.countryCode) {
@@ -154,7 +154,7 @@ function HolidayCalendarFormBody({
   )
 }
 
-export function HolidayCalendarFormModal(props: HolidayCalendarFormModalProps) {
+export function HolidayCalendarFormModal(props: Readonly<HolidayCalendarFormModalProps>) {
   const isEdit = Boolean(props.calendar)
   return (
     <AdminResponsiveModal

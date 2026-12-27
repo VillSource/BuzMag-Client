@@ -36,7 +36,7 @@ export function WorkflowResponsiveModal({
   desktopMaxWidthClass = "sm:max-w-lg",
   footer,
   children,
-}: WorkflowResponsiveModalProps) {
+}: Readonly<WorkflowResponsiveModalProps>) {
   const isMobile = useIsMobile()
 
   if (isMobile) {

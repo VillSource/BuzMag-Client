@@ -24,14 +24,14 @@ export function WorkerTransferPrimaryModal({
   isPending,
   onOpenChange,
   onTransfer,
-}: {
+}: Readonly<{
   open: boolean
   workRelationshipRefId: string
   legalEntityRefId: string
   isPending: boolean
   onOpenChange: (open: boolean) => void
   onTransfer: (body: TransferWorkerPrimaryPositionCommand) => Promise<unknown>
-}) {
+}>) {
   if (!open) {
     return null
   }
@@ -52,13 +52,13 @@ function TransferPrimaryInner({
   isPending,
   onOpenChange,
   onTransfer,
-}: {
+}: Readonly<{
   workRelationshipRefId: string
   legalEntityRefId: string
   isPending: boolean
   onOpenChange: (open: boolean) => void
   onTransfer: (body: TransferWorkerPrimaryPositionCommand) => Promise<unknown>
-}) {
+}>) {
   const posOpts = useOrgPositionLookupOptions(legalEntityRefId)
   const branchOpts = usePeopleTaxBranchOptions(legalEntityRefId)
   const [newPosId, setNewPosId] = React.useState("")
@@ -70,7 +70,7 @@ function TransferPrimaryInner({
 
   const canSubmit = Boolean(newPosId && effDate)
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.SyntheticEvent) => {
     e.preventDefault()
     const effUtc = fromDateInputValue(effDate)
     if (!canSubmit || !effUtc || isPending) {

@@ -65,9 +65,7 @@ function useHierarchyActions(
     s.setCreateParent(null)
   }
   const toggleActive = (item: { refId: string; isActive: boolean }) => {
-    void (item.isActive
-      ? s.mutations.deactivateUnit(item.refId)
-      : s.mutations.activateUnit(item.refId))
+    if (item.isActive) { void s.mutations.deactivateUnit(item.refId) } else { void s.mutations.activateUnit(item.refId) }
   }
 
   return {
@@ -82,9 +80,9 @@ function useHierarchyActions(
 
 function OrgUnitsHierarchyTab({
   onCountChange,
-}: {
+}: Readonly<{
   onCountChange: (count: number) => void
-}) {
+}>) {
   const s = useOrgUnitsHierarchyState()
   const a = useHierarchyActions(s, onCountChange)
 

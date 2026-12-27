@@ -58,11 +58,11 @@ function UomFields({
   form,
   isEditing,
   patch,
-}: {
+}: Readonly<{
   form: UomFormState
   isEditing: boolean
   patch: (next: Partial<UomFormState>) => void
-}) {
+}>) {
   return (
     <>
       <div className="space-y-1.5">
@@ -107,11 +107,11 @@ function UomFormBody({
   editing,
   onClose,
   onPendingChange,
-}: {
+}: Readonly<{
   editing: UnitOfMeasureDto | null
   onClose: () => void
   onPendingChange: (pending: boolean) => void
-}) {
+}>) {
   const { create, update } = useUnitOfMeasureMutations()
   const isPending = create.isPending || update.isPending
   const [form, setForm] = React.useState<UomFormState>(() => getInitialUomState(editing))
@@ -123,7 +123,7 @@ function UomFormBody({
   const patch = (next: Partial<UomFormState>) => setForm((prev) => ({ ...prev, ...next }))
   const isEditing = Boolean(editing)
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = (e: React.SyntheticEvent) => {
     e.preventDefault()
     if (!isValidUomForm(form, isEditing) || isPending) {
       return
@@ -155,11 +155,11 @@ export function UomFormModal({
   open,
   editing,
   onOpenChange,
-}: {
+}: Readonly<{
   open: boolean
   editing: UnitOfMeasureDto | null
   onOpenChange: (open: boolean) => void
-}) {
+}>) {
   const [isPending, setIsPending] = React.useState(false)
 
   return (

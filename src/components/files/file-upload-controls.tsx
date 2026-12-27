@@ -15,11 +15,11 @@ export function UploadVisibilitySwitch({
   visibility,
   disabled,
   onVisibilityChange,
-}: {
+}: Readonly<{
   visibility: VisibilityKey
   disabled: boolean
   onVisibilityChange: (value: VisibilityKey) => void
-}) {
+}>) {
   const isPublic = visibility === "Public"
 
   return (
@@ -62,10 +62,10 @@ export function UploadVisibilitySwitch({
 export function UploadDropzone({
   disabled,
   onFilesAdded,
-}: {
+}: Readonly<{
   disabled: boolean
   onFilesAdded: (files: FileList | File[]) => void
-}) {
+}>) {
   const fileInputRef = React.useRef<HTMLInputElement>(null)
   const [isDragOver, setIsDragOver] = React.useState(false)
 

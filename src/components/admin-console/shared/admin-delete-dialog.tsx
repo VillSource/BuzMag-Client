@@ -32,7 +32,7 @@ export function AdminDeleteDialog({
   isPending,
   onOpenChange,
   onConfirm,
-}: AdminDeleteDialogProps) {
+}: Readonly<AdminDeleteDialogProps>) {
   return (
     <AlertDialog
       open={open}

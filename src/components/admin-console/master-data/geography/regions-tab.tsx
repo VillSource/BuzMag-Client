@@ -34,7 +34,7 @@ function RegionsToolbar({
   onRegionType,
   onStatus,
   onAdd,
-}: {
+}: Readonly<{
   search: string
   countryCode: string | null
   regionType: string | null
@@ -44,7 +44,7 @@ function RegionsToolbar({
   onRegionType: (v: string | null) => void
   onStatus: (v: string) => void
   onAdd: () => void
-}) {
+}>) {
   return (
     <div className="flex flex-wrap items-center gap-2 border-b px-3 py-2.5 md:px-6">
       <AdminSearchInput value={search} placeholder="Search regions…" onChange={onSearch} />

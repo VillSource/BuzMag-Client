@@ -12,7 +12,7 @@ import {
 } from "@/hooks/use-people-workers"
 import type { WorkerLifecycleKind } from "@/lib/people/people-api-parsers"
 
-export function WorkerDetailPage({ refId }: { refId: string }) {
+export function WorkerDetailPage({ refId }: Readonly<{ refId: string }>) {
   const navigate = useNavigate()
   const detailQuery = usePeopleWorkerDetailQuery(refId)
   const mutations = usePeopleWorkerMutations()

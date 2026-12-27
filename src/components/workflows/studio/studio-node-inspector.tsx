@@ -44,12 +44,12 @@ function NodeInspectorHeader({
   readOnly,
   onCloneNode,
   onDeleteNode,
-}: {
+}: Readonly<{
   node: ElsaCanvasNode
   readOnly?: boolean
   onCloneNode?: () => void
   onDeleteNode: () => void
-}) {
+}>) {
   const { activity, categoryVisual } = node.data
   return (
     <div className="flex items-start justify-between gap-2 border-b px-3.5 py-3">
@@ -95,17 +95,23 @@ function NodeInspectorHeader({
   )
 }
 
-function NodeInputsTabContent({
-  activity,
-  browsableInputs,
-  flags,
-  props,
-}: {
+type NodeInputsTabContentProps = Pick<
+  StudioNodeInspectorProps,
+  | "expressionDescriptors"
+  | "definitionId"
+  | "variables"
+  | "workflowInputs"
+  | "workflowOutputs"
+  | "readOnly"
+  | "onUpdateActivity"
+> & {
   activity: ElsaActivityJson
   browsableInputs: InputDescriptor[]
   flags: { isSwitchNode: boolean; isForkNode: boolean; inputCount: number }
-  props: StudioNodeInspectorProps
-}) {
+}
+
+function NodeInputsTabContent(props: Readonly<NodeInputsTabContentProps>) {
+  const { activity, browsableInputs, flags } = props
   const handleReplace = (next: ElsaActivityJson) =>
     props.onUpdateActivity(() => next)
 
@@ -152,7 +158,7 @@ function NodeInputsTabContent({
   )
 }
 
-export function StudioNodeInspector(props: StudioNodeInspectorProps) {
+export function StudioNodeInspector(props: Readonly<StudioNodeInspectorProps>) {
   const { node, variables, readOnly, onUpdateActivity, onCloneNode, onDeleteNode } =
     props
   const { activity, descriptor } = node.data
@@ -213,7 +219,13 @@ export function StudioNodeInspector(props: StudioNodeInspectorProps) {
             activity={activity}
             browsableInputs={browsableInputs}
             flags={{ isSwitchNode, isForkNode, inputCount }}
-            props={props}
+            expressionDescriptors={props.expressionDescriptors}
+            definitionId={props.definitionId}
+            variables={variables}
+            workflowInputs={props.workflowInputs}
+            workflowOutputs={props.workflowOutputs}
+            readOnly={readOnly}
+            onUpdateActivity={onUpdateActivity}
           />
           <TabsContent value="outputs" className="m-0 p-3.5">
             <NodeOutputsTab

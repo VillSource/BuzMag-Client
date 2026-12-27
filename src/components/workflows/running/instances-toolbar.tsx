@@ -64,12 +64,12 @@ function InstancesBulkActions({
   isMutating,
   onBulkCancel,
   onBulkDelete,
-}: {
+}: Readonly<{
   selectedCount: number
   isMutating?: boolean
   onBulkCancel: () => void
   onBulkDelete: () => void
-}) {
+}>) {
   if (selectedCount === 0) return null
   return (
     <div className="flex items-center gap-1 rounded-lg border bg-card px-1.5 py-0.5">
@@ -109,7 +109,7 @@ export function InstancesToolbar({
   onRefresh,
   onBulkCancel,
   onBulkDelete,
-}: InstancesToolbarProps) {
+}: Readonly<InstancesToolbarProps>) {
   const activePreset = resolvePresetKey(filters)
 
   return (

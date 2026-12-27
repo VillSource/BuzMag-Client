@@ -27,10 +27,10 @@ import {
 export function FileResourceIcon({
   icon,
   className,
-}: {
+}: Readonly<{
   icon: FileResourceIconKey
   className?: string
-}) {
+}>) {
   if (icon === "hard-drive") {
     return <HardDriveIcon className={className} />
   }
@@ -108,12 +108,12 @@ export function FileTypeIcon({
   category,
   size = "sm",
   className,
-}: {
+}: Readonly<{
   fileName: string
   category: FileCategoryKey | null
   size?: "sm" | "md" | "lg"
   className?: string
-}) {
+}>) {
   const spec = resolveFileVisual(fileName, category)
   const Icon = spec.icon
   const sizeClasses = {
@@ -145,9 +145,9 @@ export function FileTypeIcon({
 
 export function FileVisibilityBadge({
   visibility,
-}: {
+}: Readonly<{
   visibility: VisibilityKey
-}) {
+}>) {
   if (visibility === "Public") {
     return (
       <Badge variant="secondary" className="gap-1">
@@ -164,7 +164,7 @@ export function FileVisibilityBadge({
   )
 }
 
-export function FileStatusBadge({ status }: { status: FileAssetStatusKey }) {
+export function FileStatusBadge({ status }: Readonly<{ status: FileAssetStatusKey }>) {
   if (status === "Available") {
     return null
   }

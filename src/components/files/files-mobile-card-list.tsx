@@ -16,11 +16,11 @@ function MobileFileCard({
   file,
   isSelected,
   props,
-}: {
+}: Readonly<{
   file: NormalizedFileAsset
   isSelected: boolean
   props: FilesCollectionViewProps
-}) {
+}>) {
   const displayDate = props.isTrashView
     ? (file.deletedOnUtc ?? file.createdAtUtc)
     : file.createdAtUtc
@@ -103,7 +103,7 @@ function MobileFileCard({
   )
 }
 
-export function FilesMobileCardList(props: FilesCollectionViewProps) {
+export function FilesMobileCardList(props: Readonly<FilesCollectionViewProps>) {
   return (
     <div className="flex flex-col gap-2">
       {props.files.map((file) => (

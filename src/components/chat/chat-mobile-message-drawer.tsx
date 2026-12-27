@@ -27,10 +27,10 @@ import {
 function ReactionStickerRow({
   reactions,
   onSelectEmoji,
-}: {
+}: Readonly<{
   reactions: GroupedChatReaction[]
   onSelectEmoji: (emoji: string, alreadyReacted: boolean) => void
-}) {
+}>) {
   return (
     <div className="flex items-center justify-between gap-1 px-4 pt-2 pb-3">
       {QUICK_REACTION_EMOJIS.map((emoji) => {
@@ -66,7 +66,7 @@ function MobileActionButtons({
   onCopy,
   onEdit,
   onDelete,
-}: {
+}: Readonly<{
   message: NormalizedChatMessage
   isMe: boolean
   canDelete: boolean
@@ -76,7 +76,7 @@ function MobileActionButtons({
   onCopy: () => void
   onEdit: () => void
   onDelete: () => void
-}) {
+}>) {
   return (
     <div className="flex flex-col gap-1 p-2 pb-4">
       <Button
@@ -158,7 +158,7 @@ export interface ChatMobileMessageDrawerProps {
   onDelete: (messageId: string) => void
 }
 
-export function ChatMobileMessageDrawer(props: ChatMobileMessageDrawerProps) {
+export function ChatMobileMessageDrawer(props: Readonly<ChatMobileMessageDrawerProps>) {
   const { message, currentUserId, canModerate, onOpenChange } = props
   const isTombstoned = Boolean(
     message &&

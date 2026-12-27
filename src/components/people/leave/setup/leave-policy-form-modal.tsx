@@ -65,7 +65,7 @@ function LeavePolicyFormBody({
   onOpenChange,
   onCreate,
   onUpdate,
-}: Omit<LeavePolicyFormModalProps, "open" | "isPending">) {
+}: Readonly<Omit<LeavePolicyFormModalProps, "open" | "isPending">>) {
   const isEdit = Boolean(policy)
   const [form, setForm] = React.useState(() => initialPolicyState(policy, leaveTypes))
   const [error, setError] = React.useState<string | null>(null)
@@ -76,7 +76,7 @@ function LeavePolicyFormBody({
     setForm((s) => ({ ...s, ...p }))
   }
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.SyntheticEvent) => {
     e.preventDefault()
     if (!form.name.trim() || (!isEdit && (!form.leaveTypeId || !form.code.trim()))) {
       setError("Please fill in all required policy fields.")
@@ -148,7 +148,7 @@ function LeavePolicyFormBody({
   )
 }
 
-export function LeavePolicyFormModal(props: LeavePolicyFormModalProps) {
+export function LeavePolicyFormModal(props: Readonly<LeavePolicyFormModalProps>) {
   const isEdit = Boolean(props.policy)
   return (
     <OrgResponsiveModal

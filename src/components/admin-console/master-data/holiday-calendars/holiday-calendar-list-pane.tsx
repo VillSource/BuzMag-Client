@@ -31,7 +31,7 @@ export function HolidayCalendarListPane({
   onEdit,
   onToggleActive,
   onDelete,
-}: HolidayCalendarListPaneProps) {
+}: Readonly<HolidayCalendarListPaneProps>) {
   if (isLoading) {
     return (
       <div className="flex flex-col gap-2 p-3">

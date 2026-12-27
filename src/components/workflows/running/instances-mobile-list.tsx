@@ -22,7 +22,7 @@ export function InstancesMobileList({
   definitionNameById,
   onPreviewRow,
   onInspectExecution,
-}: InstancesMobileListProps) {
+}: Readonly<InstancesMobileListProps>) {
   return (
     <div className="flex flex-col gap-2.5 p-3">
       {items.map((item) => {

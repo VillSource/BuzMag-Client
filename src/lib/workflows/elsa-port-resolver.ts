@@ -146,11 +146,17 @@ export function extractSwitchCases(activity: ElsaActivityJson): SwitchCaseItem[]
   return list
     .filter(isRecord)
     .map((item, idx) => {
-      const label = String(item.label ?? item.Label ?? `Case ${idx + 1}`).trim()
+      const rawLabel = item.label ?? item.Label
+      const label = (
+        typeof rawLabel === "string" || typeof rawLabel === "number"
+          ? String(rawLabel)
+          : `Case ${idx + 1}`
+      ).trim()
       const rawCond = item.condition ?? item.Condition
       const condition: ElsaExpressionBlock = isRecord(rawCond)
         ? {
-            type: String(rawCond.type ?? "JavaScript"),
+            type:
+              typeof rawCond.type === "string" ? rawCond.type : "JavaScript",
             value: rawCond.value ?? "true",
           }
         : { type: "JavaScript", value: "true" }
@@ -176,14 +182,14 @@ function resolvePortTone(portName: string): ResolvedActivityPort["tone"] {
 function extractCustomOutcomes(activity: ElsaActivityJson): string[] {
   const raw = activity.outcomes ?? activity.expectedStatuses
   if (Array.isArray(raw)) {
-    return raw.map((item) => String(item)).filter(Boolean)
+    return raw.map(String).filter(Boolean)
   }
   if (
     isRecord(raw) &&
     isRecord(raw.expression) &&
     Array.isArray(raw.expression.value)
   ) {
-    return raw.expression.value.map((item) => String(item)).filter(Boolean)
+    return raw.expression.value.map(String).filter(Boolean)
   }
   return []
 }

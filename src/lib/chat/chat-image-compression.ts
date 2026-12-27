@@ -28,9 +28,7 @@ async function probeAvifEncoding(): Promise<boolean> {
 }
 
 function supportsAvifEncoding(): Promise<boolean> {
-  if (!avifSupportPromise) {
-    avifSupportPromise = probeAvifEncoding()
-  }
+  avifSupportPromise ??= probeAvifEncoding()
   return avifSupportPromise
 }
 

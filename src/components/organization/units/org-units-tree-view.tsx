@@ -31,9 +31,11 @@ export interface OrgUnitsTreeViewProps {
   onDelete: (node: OrganizationTreeNodeResponse) => void
 }
 
+type TreeNodeRowCallbacks = Omit<OrgUnitsTreeViewProps, "nodes">
+
 function buildTreeNodeActions(
   node: OrganizationTreeNodeResponse,
-  props: OrgUnitsTreeViewProps
+  props: TreeNodeRowCallbacks
 ) {
   return [
     {
@@ -90,10 +92,12 @@ function buildTreeNodeActions(
   ]
 }
 
-function TreeNodeLabel({ node }: { node: OrganizationTreeNodeResponse }) {
-  const managerText = node.managerTitle
-    ? `Manager: ${node.managerTitle}${node.managerCode ? ` (${node.managerCode})` : ""}`
-    : null
+function TreeNodeLabel({ node }: Readonly<{ node: OrganizationTreeNodeResponse }>) {
+  let managerText: string | null = null
+  if (node.managerTitle) {
+    const codeSuffix = node.managerCode ? ` (${node.managerCode})` : ""
+    managerText = `Manager: ${node.managerTitle}${codeSuffix}`
+  }
 
   return (
     <div className="flex min-w-0 flex-1 flex-col gap-0.5">
@@ -125,27 +129,17 @@ function TreeNodeLabel({ node }: { node: OrganizationTreeNodeResponse }) {
 function TreeNodeRow({
   node,
   level,
-  props,
-}: {
+  ...rowProps
+}: Readonly<TreeNodeRowCallbacks & {
   node: OrganizationTreeNodeResponse
   level: number
-  props: OrgUnitsTreeViewProps
-}) {
+}>) {
   const hasChildren = node.children.length > 0
-  const isExpanded = props.expandedIds.has(node.refId)
+  const isExpanded = rowProps.expandedIds.has(node.refId)
 
   return (
     <div className="flex flex-col">
       <div
-        role="button"
-        tabIndex={0}
-        onClick={() => props.onInspect(node.refId)}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" || e.key === " ") {
-            e.preventDefault()
-            props.onInspect(node.refId)
-          }
-        }}
         style={{ paddingLeft: `${Math.min(level, 6) * 20 + 12}px` }}
         className="flex items-center justify-between gap-2 border-b py-2.5 pr-3 transition-colors hover:bg-muted/40 md:pr-6"
       >
@@ -158,7 +152,7 @@ function TreeNodeRow({
               aria-label={isExpanded ? "Collapse" : "Expand"}
               onClick={(e) => {
                 e.stopPropagation()
-                props.onToggleExpand(node.refId)
+                rowProps.onToggleExpand(node.refId)
               }}
             >
               {isExpanded ? <ChevronDownIcon /> : <ChevronRightIcon />}
@@ -166,7 +160,13 @@ function TreeNodeRow({
           ) : (
             <span className="inline-block w-6 shrink-0" />
           )}
-          <TreeNodeLabel node={node} />
+          <button
+            type="button"
+            onClick={() => rowProps.onInspect(node.refId)}
+            className="flex min-w-0 flex-1 text-left"
+          >
+            <TreeNodeLabel node={node} />
+          </button>
         </div>
 
         <div className="flex shrink-0 items-center gap-1">
@@ -178,7 +178,7 @@ function TreeNodeRow({
           <OrgRowActions
             title={node.name}
             subtitle={`${node.code} · ${node.typeName}`}
-            items={buildTreeNodeActions(node, props)}
+            items={buildTreeNodeActions(node, rowProps)}
           />
         </div>
       </div>
@@ -190,7 +190,7 @@ function TreeNodeRow({
               key={child.refId}
               node={child}
               level={level + 1}
-              props={props}
+              {...rowProps}
             />
           ))}
         </div>
@@ -199,11 +199,11 @@ function TreeNodeRow({
   )
 }
 
-export function OrgUnitsTreeView(props: OrgUnitsTreeViewProps) {
+export function OrgUnitsTreeView({ nodes, ...rowProps }: Readonly<OrgUnitsTreeViewProps>) {
   return (
     <div className="flex flex-col">
-      {props.nodes.map((node) => (
-        <TreeNodeRow key={node.refId} node={node} level={0} props={props} />
+      {nodes.map((node) => (
+        <TreeNodeRow key={node.refId} node={node} level={0} {...rowProps} />
       ))}
     </div>
   )

@@ -42,11 +42,11 @@ function InspectorTabBody({
   viewer,
   activeTab,
   onSelectEdge,
-}: {
+}: Readonly<{
   viewer: ViewerState
   activeTab: InspectorPanelTab
   onSelectEdge?: (edgeId: string) => void
-}) {
+}>) {
   if (!viewer.instance) return null
   if (activeTab === "data") {
     return <InstanceDataView instance={viewer.instance} variables={viewer.variables} />
@@ -87,13 +87,13 @@ export function InstanceInspectorContent({
   onChangeTab,
   onSelectEdge,
   onClose,
-}: {
+}: Readonly<{
   viewer: ViewerState
   activeTab: InspectorPanelTab
   onChangeTab: (tab: InspectorPanelTab) => void
   onSelectEdge?: (edgeId: string) => void
   onClose?: () => void
-}) {
+}>) {
   if (!viewer.instance) return null
   const dataCount =
     viewer.variables.length +
@@ -142,11 +142,11 @@ export function InstanceInspectorContent({
   )
 }
 
-function MobileBottomDock(props: {
+function MobileBottomDock(props: Readonly<{
   storyCount: number; detailsLabel: string
   onOpenStory: () => void; onOpenDetails: () => void
   onOpenData: () => void; onRefresh: () => void
-}) {
+}>) {
   const { storyCount, detailsLabel, onOpenStory, onOpenDetails, onOpenData, onRefresh } = props
   return (
     <div className="pointer-events-none absolute inset-x-3 bottom-3 z-20 flex justify-center">
@@ -171,13 +171,13 @@ function MobileBottomDock(props: {
   )
 }
 
-export function InstanceMobileExecutionOverlays(props: {
+export function InstanceMobileExecutionOverlays(props: Readonly<{
   viewer: ViewerState; journalOpen: boolean; inspectorOpen: boolean; inspectorTab: InspectorPanelTab
   onJournalOpenChange: (open: boolean) => void; onInspectorOpenChange: (open: boolean) => void
   onChangeInspectorTab: (tab: InspectorPanelTab) => void
   onSelectMilestone: (milestone: ExecutionStoryMilestone) => void
   onSelectStep: (activityId: string) => void; onSelectEdge: (edgeId: string) => void
-}) {
+}>) {
   const {
     viewer, journalOpen, inspectorOpen, inspectorTab,
     onJournalOpenChange, onInspectorOpenChange, onChangeInspectorTab,

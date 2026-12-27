@@ -1,6 +1,6 @@
 import { Skeleton } from "@/components/ui/skeleton"
 
-export function WorkflowListSkeleton({ rows = 6 }: { rows?: number }) {
+export function WorkflowListSkeleton({ rows = 6 }: Readonly<{ rows?: number }>) {
   const rowKeys = Array.from({ length: rows }, (_, idx) => `wf-skel-${idx}`)
   return (
     <div role="status" aria-live="polite" aria-label="Loading workflows">
@@ -73,9 +73,9 @@ function CanvasNodeCardSkeleton() {
 
 export function WorkflowCanvasSkeleton({
   label = "Loading workflow...",
-}: {
+}: Readonly<{
   label?: string
-}) {
+}>) {
   return (
     <div
       role="status"

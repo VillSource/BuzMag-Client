@@ -18,13 +18,13 @@ export function PersonEmergencyContactModal({
   isPending,
   onOpenChange,
   onSave,
-}: {
+}: Readonly<{
   open: boolean
   item: EmergencyContactDto | null
   isPending: boolean
   onOpenChange: (open: boolean) => void
   onSave: (body: UpsertEmergencyContactRequest) => Promise<unknown>
-}) {
+}>) {
   if (!open) {
     return null
   }
@@ -44,12 +44,12 @@ function EmergencyInner({
   isPending,
   onOpenChange,
   onSave,
-}: {
+}: Readonly<{
   item: EmergencyContactDto | null
   isPending: boolean
   onOpenChange: (open: boolean) => void
   onSave: (body: UpsertEmergencyContactRequest) => Promise<unknown>
-}) {
+}>) {
   const [name, setName] = React.useState(() => safeStr(item?.contactName))
   const [rel, setRel] = React.useState(() => safeStr(item?.relationship))
   const [phone, setPhone] = React.useState(() => safeStr(item?.primaryPhone))
@@ -60,7 +60,7 @@ function EmergencyInner({
 
   const canSubmit = [name, rel, phone].every((v) => v.trim().length > 0)
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.SyntheticEvent) => {
     e.preventDefault()
     if (!canSubmit || isPending) {
       return

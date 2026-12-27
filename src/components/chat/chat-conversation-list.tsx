@@ -82,19 +82,33 @@ function resolveEmptyCopy(hasSearch: boolean, filter: ChatFilterTab) {
 }
 
 function ConversationListBody({
-  props,
+  conversations,
+  activeConversationId,
+  loadingConversationId,
+  typingChannelIds,
+  isError,
+  onRetry,
+  onSelectConversation,
   filteredConversations,
   search,
   filter,
   onClearFilter,
-}: {
-  props: ChatConversationListProps
+}: Readonly<Pick<
+  ChatConversationListProps,
+  | "conversations"
+  | "activeConversationId"
+  | "loadingConversationId"
+  | "typingChannelIds"
+  | "isError"
+  | "onRetry"
+  | "onSelectConversation"
+> & {
   filteredConversations: ResolvedChatConversation[]
   search: string
   filter: ChatFilterTab
   onClearFilter: () => void
-}) {
-  if (props.isError && props.conversations.length === 0) {
+}>) {
+  if (isError && conversations.length === 0) {
     return (
       <div className="p-2">
         <Alert variant="destructive">
@@ -102,9 +116,9 @@ function ConversationListBody({
           <AlertTitle>Unable to load conversations</AlertTitle>
           <AlertDescription className="mt-2 flex flex-col gap-2">
             <span>Please check your connection and try again.</span>
-            {props.onRetry && (
+            {onRetry && (
               <div>
-                <Button size="xs" variant="outline" onClick={props.onRetry}>
+                <Button size="xs" variant="outline" onClick={onRetry}>
                   <RefreshCwIcon className="size-3.5" />
                   Retry
                 </Button>
@@ -145,17 +159,17 @@ function ConversationListBody({
         <ConversationRow
           key={conv.id}
           conversation={conv}
-          isActive={conv.id === props.activeConversationId}
-          isLoading={conv.id === props.loadingConversationId}
-          isTyping={Boolean(props.typingChannelIds?.has(conv.id))}
-          onSelect={props.onSelectConversation}
+          isActive={conv.id === activeConversationId}
+          isLoading={conv.id === loadingConversationId}
+          isTyping={Boolean(typingChannelIds?.has(conv.id))}
+          onSelect={onSelectConversation}
         />
       ))}
     </ItemGroup>
   )
 }
 
-export function ChatConversationList(props: ChatConversationListProps) {
+export function ChatConversationList(props: Readonly<ChatConversationListProps>) {
   const [search, setSearch] = React.useState("")
   const [filter, setFilter] = React.useState<ChatFilterTab>("all")
 
@@ -188,7 +202,13 @@ export function ChatConversationList(props: ChatConversationListProps) {
       <ScrollArea className="min-h-0 flex-1">
         <div className="p-2">
           <ConversationListBody
-            props={props}
+            conversations={props.conversations}
+            activeConversationId={props.activeConversationId}
+            loadingConversationId={props.loadingConversationId}
+            typingChannelIds={props.typingChannelIds}
+            isError={props.isError}
+            onRetry={props.onRetry}
+            onSelectConversation={props.onSelectConversation}
             filteredConversations={filteredConversations}
             search={search}
             filter={filter}

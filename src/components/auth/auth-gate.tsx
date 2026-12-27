@@ -26,7 +26,7 @@ function AuthStatusCard({
   description,
   actionLabel,
   onAction,
-}: AuthStatusCardProps) {
+}: Readonly<AuthStatusCardProps>) {
   return (
     <div className="flex min-h-dvh w-full items-center justify-center bg-background p-6 text-foreground">
       <Card className="w-full max-w-md">
@@ -48,7 +48,7 @@ function AuthStatusCard({
   )
 }
 
-export function AuthGate({ children }: { children: React.ReactNode }) {
+export function AuthGate({ children }: Readonly<{ children: React.ReactNode }>) {
   const { status, error, signIn } = useAuth()
 
   if (status === "authenticated") {

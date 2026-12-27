@@ -38,7 +38,7 @@ export function WorkflowResponsivePanel({
   fullPageLabel = "Open Studio",
   desktopMaxWidthClass = "sm:max-w-xl",
   children,
-}: WorkflowResponsivePanelProps) {
+}: Readonly<WorkflowResponsivePanelProps>) {
   const isMobile = useIsMobile()
 
   const actionButton = onOpenFullPage ? (

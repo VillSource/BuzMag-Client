@@ -63,7 +63,7 @@ function TaxBranchFormInner({
   onOpenChange,
   onAdd,
   onUpdate,
-}: Omit<TaxBranchFormModalProps, "open">) {
+}: Readonly<Omit<TaxBranchFormModalProps, "open">>) {
   const isEdit = Boolean(branch)
   const [form, setForm] = React.useState(() => buildInitialBranch(branch))
 
@@ -77,7 +77,7 @@ function TaxBranchFormInner({
     Boolean(form.intlName.trim()) &&
     (isEdit || Boolean(form.branchCode.trim()))
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.SyntheticEvent) => {
     e.preventDefault()
     if (!canSubmit || isPending) {
       return
@@ -140,7 +140,7 @@ function TaxBranchFormInner({
   )
 }
 
-export function TaxBranchFormModal({ open, ...rest }: TaxBranchFormModalProps) {
+export function TaxBranchFormModal({ open, ...rest }: Readonly<TaxBranchFormModalProps>) {
   if (!open) {
     return null
   }

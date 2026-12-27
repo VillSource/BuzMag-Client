@@ -24,7 +24,7 @@ export function ActionCommandResults({
   onSelectModule,
   onSelectMenu,
   onSelectAction,
-}: ActionCommandResultsProps) {
+}: Readonly<ActionCommandResultsProps>) {
   const itemClassName = isMobile ? "py-2.5" : undefined
 
   return (

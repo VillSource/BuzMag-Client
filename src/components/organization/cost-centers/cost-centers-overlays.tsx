@@ -17,7 +17,7 @@ function CostCenterInspectPanel({
   onOpenFullPage,
   onEdit,
   onSetDeleteTarget,
-}: {
+}: Readonly<{
   inspectRefId: string | null
   detail: CostCenterDetailResponse | undefined
   isLoadingDetail: boolean
@@ -29,7 +29,7 @@ function CostCenterInspectPanel({
   onOpenFullPage: (refId: string) => void
   onEdit: (refId: string) => void
   onSetDeleteTarget: (t: { refId: string; label: string } | null) => void
-}) {
+}>) {
   return (
     <OrgResponsivePanel
       open={Boolean(inspectRefId)}
@@ -48,16 +48,12 @@ function CostCenterInspectPanel({
         isError={isDetailError}
         onRetry={onRefetchDetail}
         onEdit={(item) => onEdit(item.refId)}
-        onTogglePosting={(item) =>
-          void (item.isPostingBlocked
-            ? mutations.unblockPosting(item.refId)
-            : mutations.blockPosting(item.refId))
-        }
-        onToggleActive={(item) =>
-          void (item.isActive
-            ? mutations.deactivateCostCenter(item.refId)
-            : mutations.activateCostCenter(item.refId))
-        }
+        onTogglePosting={(item) => {
+          if (item.isPostingBlocked) { void mutations.unblockPosting(item.refId) } else { void mutations.blockPosting(item.refId) }
+        }}
+        onToggleActive={(item) => {
+          if (item.isActive) { void mutations.deactivateCostCenter(item.refId) } else { void mutations.activateCostCenter(item.refId) }
+        }}
         onDelete={(item) =>
           onSetDeleteTarget({ refId: item.refId, label: `${item.code} — ${item.name}` })
         }
@@ -85,7 +81,7 @@ export function CostCentersOverlays({
   onCloseForm,
   onSetDeleteTarget,
   onConfirmDelete,
-}: {
+}: Readonly<{
   inspectRefId: string | null
   editRefId: string | null
   createOpen: boolean
@@ -103,7 +99,7 @@ export function CostCentersOverlays({
   onCloseForm: () => void
   onSetDeleteTarget: (t: { refId: string; label: string } | null) => void
   onConfirmDelete: () => void
-}) {
+}>) {
   const formEntity = editRefId ? (detail ?? null) : null
   return (
     <>

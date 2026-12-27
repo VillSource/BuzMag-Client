@@ -29,7 +29,7 @@ function resolveInsertAnchorLabel(studio: StudioState): string | null {
   return `#${(anchor.data.sequenceMeta?.stepIndex ?? 0) + 1} ${anchor.data.label}`
 }
 
-function ReadOnlyCanvasNotice({ isReadonly }: { isReadonly?: boolean }) {
+function ReadOnlyCanvasNotice({ isReadonly }: Readonly<{ isReadonly?: boolean }>) {
   return (
     <div className="flex items-center gap-2 border-b bg-amber-500/10 px-4 py-1.5 text-xs text-amber-800 dark:text-amber-300">
       <LockIcon className="size-3.5 shrink-0" />
@@ -46,7 +46,7 @@ function resolveSelectedLabel(studio: StudioState): string | undefined {
   return studio.selectedEdge?.data?.portLabel || studio.selectedNode?.data.label
 }
 
-function StudioCanvasSplitArea(props: {
+function StudioCanvasSplitArea(props: Readonly<{
   studio: StudioState
   definitionId: string
   canEdit: boolean
@@ -57,7 +57,7 @@ function StudioCanvasSplitArea(props: {
   onOpenMobileToolbox: () => void
   onOpenMobileInspector: () => void
   onOpenTestRun: () => void
-}) {
+}>) {
   const { studio, definitionId, canEdit } = props
   const canvasKey = buildSubflowCanvasKey(definitionId, studio.subflowPath)
   const handleDragStop = () =>
@@ -145,7 +145,7 @@ function useStudioCloneShortcut(studio: StudioState) {
   }, [studio])
 }
 
-export function WorkflowStudioWorkspace({ definitionId }: { definitionId: string }) {
+export function WorkflowStudioWorkspace({ definitionId }: Readonly<{ definitionId: string }>) {
   const navigate = useNavigate()
   const studio = useWorkflowStudio(definitionId)
   useStudioCloneShortcut(studio)
@@ -185,7 +185,6 @@ export function WorkflowStudioWorkspace({ definitionId }: { definitionId: string
           isMobile={studio.isMobile}
           saveStatus={studio.saveStatus}
           lastSavedAt={studio.lastSavedAt}
-          isSaving={studio.mutations.isSaving}
           isPublishing={studio.isPublishing}
           isEditableFlowchart={studio.isEditableFlowchart}
           showToolbox={showToolbox}

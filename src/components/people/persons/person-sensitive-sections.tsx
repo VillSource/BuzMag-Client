@@ -12,7 +12,7 @@ import {
   toSafeNumber,
 } from "@/lib/people/people-api-parsers"
 
-export function SensitivePrivacyGate({ onReveal }: { onReveal: () => void }) {
+export function SensitivePrivacyGate({ onReveal }: Readonly<{ onReveal: () => void }>) {
   return (
     <div className="flex flex-1 flex-col items-center justify-center gap-3 p-6 text-center">
       <div className="flex size-10 items-center justify-center rounded-full bg-muted">
@@ -57,10 +57,10 @@ function buildDemographicRows(profile: PersonSensitiveProfileDto | null) {
 export function DemographicsSection({
   profile,
   onEdit,
-}: {
+}: Readonly<{
   profile: PersonSensitiveProfileDto | null
   onEdit: () => void
-}) {
+}>) {
   const rows = buildDemographicRows(profile)
   return (
     <section className="flex flex-col gap-2">
@@ -87,12 +87,12 @@ export function IdentificationsSection({
   onAdd,
   onEdit,
   onDelete,
-}: {
+}: Readonly<{
   items: PersonIdentificationDto[]
   onAdd: () => void
   onEdit: (doc: PersonIdentificationDto) => void
   onDelete: (doc: PersonIdentificationDto) => void
-}) {
+}>) {
   return (
     <section className="flex flex-col gap-2">
       <div className="flex items-center justify-between">
@@ -139,12 +139,12 @@ export function EmergencyContactsSection({
   onAdd,
   onEdit,
   onDelete,
-}: {
+}: Readonly<{
   items: EmergencyContactDto[]
   onAdd: () => void
   onEdit: (ec: EmergencyContactDto) => void
   onDelete: (ec: EmergencyContactDto) => void
-}) {
+}>) {
   return (
     <section className="flex flex-col gap-2">
       <div className="flex items-center justify-between">

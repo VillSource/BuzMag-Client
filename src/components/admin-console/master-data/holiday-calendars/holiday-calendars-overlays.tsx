@@ -26,7 +26,7 @@ export interface HolidayCalendarsOverlaysProps {
   onCloneOpenChange: (open: boolean) => void
 }
 
-export function HolidayCalendarsOverlays(props: HolidayCalendarsOverlaysProps) {
+export function HolidayCalendarsOverlays(props: Readonly<HolidayCalendarsOverlaysProps>) {
   const { mutations, activeCalendarId, selectedCalendar } = props
 
   return (

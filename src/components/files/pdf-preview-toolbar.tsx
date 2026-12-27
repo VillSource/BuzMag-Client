@@ -15,11 +15,11 @@ function PageJumpInput({
   currentPage,
   numPages,
   onJump,
-}: {
+}: Readonly<{
   currentPage: number
   numPages: number
   onJump: (page: number) => void
-}) {
+}>) {
   const [draft, setDraft] = React.useState(String(currentPage))
   const [isEditing, setIsEditing] = React.useState(false)
   const displayValue = isEditing ? draft : String(currentPage)
@@ -70,13 +70,13 @@ export function PdfPreviewToolbar({
   scale,
   onJumpToPage,
   onScaleChange,
-}: {
+}: Readonly<{
   currentPage: number
   numPages: number
   scale: number
   onJumpToPage: (page: number) => void
   onScaleChange: (next: number) => void
-}) {
+}>) {
   return (
     <div className="pointer-events-none absolute right-0 bottom-3 left-0 z-10 flex justify-center px-3 pb-[env(safe-area-inset-bottom)]">
       <div className="pointer-events-auto flex items-center gap-1 rounded-full border bg-background/90 px-2 py-1 shadow-lg backdrop-blur-md">

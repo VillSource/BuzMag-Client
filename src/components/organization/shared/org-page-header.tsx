@@ -16,7 +16,7 @@ export function OrgPageHeader({
   description,
   count,
   action,
-}: OrgPageHeaderProps) {
+}: Readonly<OrgPageHeaderProps>) {
   const isMobile = useIsMobile()
   if (isMobile) {
     return null
@@ -56,7 +56,7 @@ export function OrgDetailPageHeader({
   subtitle,
   badges,
   actions,
-}: OrgDetailPageHeaderProps) {
+}: Readonly<OrgDetailPageHeaderProps>) {
   return (
     <div className="flex flex-col gap-3 border-b px-4 py-3 md:flex-row md:items-center md:justify-between md:px-6">
       <div className="flex min-w-0 flex-col gap-1">

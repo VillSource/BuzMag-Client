@@ -13,10 +13,10 @@ import {
 export function SequenceRulesMobileList({
   items,
   onSelect,
-}: {
+}: Readonly<{
   items: NumberSequenceRuleDto[]
   onSelect: (item: NumberSequenceRuleDto) => void
-}) {
+}>) {
   return (
     <>
       {items.map((item) => (
@@ -48,10 +48,10 @@ export function SequenceRulesMobileList({
 export function SequenceRulesTable({
   items,
   onSelect,
-}: {
+}: Readonly<{
   items: NumberSequenceRuleDto[]
   onSelect: (item: NumberSequenceRuleDto) => void
-}) {
+}>) {
   return (
     <Table>
       <TableHeader>

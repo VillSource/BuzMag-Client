@@ -27,7 +27,7 @@ function resolveEdgeIconKind(
   return data.hasCondition ? "condition" : null
 }
 
-function EdgeLeadingIcon({ data }: { data: ElsaCanvasEdge["data"] }) {
+function EdgeLeadingIcon({ data }: Readonly<{ data: ElsaCanvasEdge["data"] }>) {
   const kind = resolveEdgeIconKind(data)
   if (kind === "fault") return <AlertTriangleIcon className="size-2.5 shrink-0 text-destructive" />
   if (kind === "waiting") return <ClockIcon className="size-2.5 shrink-0 text-sky-600 dark:text-sky-400" />
@@ -39,10 +39,10 @@ function EdgeLeadingIcon({ data }: { data: ElsaCanvasEdge["data"] }) {
 function EdgeBadgeContent({
   data,
   label,
-}: {
+}: Readonly<{
   data: ElsaCanvasEdge["data"]
   label: string
-}) {
+}>) {
   const stepOrder = data?.inspectMeta?.stepOrder
   const firedCount = data?.inspectMeta?.firedCount ?? 0
   return (
@@ -82,11 +82,11 @@ function EdgeBadgePill({
   id,
   data,
   selected,
-}: {
+}: Readonly<{
   id: string
   data: ElsaCanvasEdge["data"]
   selected: boolean
-}) {
+}>) {
   const label = data?.inspectMeta?.displayLabel ?? data?.portLabel ?? ""
   const onSelectEdge = data?.onSelectEdge
   const className = resolvePillClass(data, selected)
@@ -130,13 +130,13 @@ function EdgeOverlayContainer({
   labelY,
   data,
   selected,
-}: {
+}: Readonly<{
   id: string
   labelX: number
   labelY: number
   data: ElsaCanvasEdge["data"]
   selected: boolean
-}) {
+}>) {
   const { showLabel, showDelete, elevated } = resolveOverlayVisibility(data, selected)
   if (!showLabel && !showDelete) return null
 

@@ -122,7 +122,7 @@ export function useWorkflowLabelMutations() {
       mutation: {
         onSuccess: (_, variables) => {
           const rawBody = variables.body as unknown as Record<string, unknown>
-          const targetId = String(rawBody.id ?? "")
+          const targetId = typeof rawBody.id === "string" ? rawBody.id : ""
           void queryClient.invalidateQueries({
             queryKey:
               elsaLabelsEndpointsWorkflowDefinitionLabelsListListQueryKey({

@@ -134,7 +134,8 @@ export function resolveLanguageFlagCode(code: string | null | undefined): string
   }
   const parts = code.trim().split(/[-_]/)
   if (parts.length > 1) {
-    const region = validateFlag(parts[parts.length - 1])
+    const lastPart = parts.at(-1)
+    const region = lastPart ? validateFlag(lastPart) : null
     if (region) {
       return region
     }

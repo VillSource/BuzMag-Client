@@ -53,7 +53,7 @@ export function WorkerMonthlyCalendarGrid({
   rosterEntries,
   shiftsById,
   onSelectDay,
-}: WorkerMonthlyCalendarGridProps) {
+}: Readonly<WorkerMonthlyCalendarGridProps>) {
   const rosterStatuses = useRosterStatusOptions()
   const [currentYear] = React.useState(() => new Date().getFullYear())
 

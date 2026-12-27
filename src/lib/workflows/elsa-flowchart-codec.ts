@@ -8,12 +8,9 @@ import {
 import {
   buildCanvasNode,
   collectProjectedTree,
-  createBlankWorkflowModel,
-  instantiateActivityNode,
   isPlainObject,
   resolveDesignerPosition,
 } from "@/lib/workflows/elsa-flowchart-helpers"
-import { serializeFlowToDefinition } from "@/lib/workflows/elsa-flowchart-serializer"
 import { detectWorkflowKind } from "@/lib/workflows/elsa-multi-kind"
 import { deserializeSequenceToFlow } from "@/lib/workflows/elsa-sequence-helpers"
 import { deserializeStateMachineToFlow } from "@/lib/workflows/elsa-statemachine-codec"
@@ -27,12 +24,12 @@ import type {
   WorkflowLayoutDirection,
 } from "@/lib/workflows/workflow-types"
 
+export { buildCanvasNode }
 export {
-  buildCanvasNode,
   createBlankWorkflowModel,
   instantiateActivityNode,
-  serializeFlowToDefinition,
-}
+} from "@/lib/workflows/elsa-flowchart-helpers"
+export { serializeFlowToDefinition } from "@/lib/workflows/elsa-flowchart-serializer"
 
 function readEndpointActivity(
   ep: ElsaConnectionEndpoint | string | undefined
@@ -248,7 +245,7 @@ export function deserializeDefinitionToFlow(options: {
     return [
       buildCanvasEdge({
         ...parsed,
-        sourcePortIndex: foundIdx >= 0 ? foundIdx : 0,
+        sourcePortIndex: Math.max(0, foundIdx),
         sourcePortCount: ports.length || 1,
         readOnly: !isEditableFlowchart,
         executionMap,

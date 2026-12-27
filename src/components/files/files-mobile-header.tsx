@@ -73,12 +73,12 @@ function CompactSelect<T extends string>({
   ariaLabel,
   options,
   onChange,
-}: {
+}: Readonly<{
   value: T
   ariaLabel: string
   options: readonly { value: T; label: string }[]
   onChange: (next: T) => void
-}) {
+}>) {
   const currentLabel =
     options.find((opt) => opt.value === value)?.label ?? value
 
@@ -105,7 +105,18 @@ function CompactSelect<T extends string>({
   )
 }
 
-function MobileHeaderTopRow(props: FilesMobileHeaderProps) {
+function MobileHeaderTopRow(
+  props: Readonly<Pick<
+    FilesMobileHeaderProps,
+    | "activeView"
+    | "visibleCount"
+    | "viewMode"
+    | "isFetching"
+    | "onBack"
+    | "onViewModeChange"
+    | "onRefresh"
+  >>
+) {
   return (
     <div className="flex items-center justify-between gap-1.5">
       <div className="flex min-w-0 items-center gap-1.5">
@@ -171,10 +182,18 @@ function MobileHeaderTopRow(props: FilesMobileHeaderProps) {
   )
 }
 
-export function FilesMobileHeader(props: FilesMobileHeaderProps) {
+export function FilesMobileHeader(props: Readonly<FilesMobileHeaderProps>) {
   return (
     <div className="mb-3 flex flex-col gap-2">
-      <MobileHeaderTopRow {...props} />
+      <MobileHeaderTopRow
+        activeView={props.activeView}
+        visibleCount={props.visibleCount}
+        viewMode={props.viewMode}
+        isFetching={props.isFetching}
+        onBack={props.onBack}
+        onViewModeChange={props.onViewModeChange}
+        onRefresh={props.onRefresh}
+      />
 
       <InputGroup className="h-8 bg-background">
         <InputGroupAddon>

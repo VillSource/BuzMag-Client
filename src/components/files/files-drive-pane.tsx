@@ -81,7 +81,7 @@ function useResetScrollOnChange(
   }, [containerRef, resetKey])
 }
 
-function MobileDrivePane(props: FilesDrivePaneProps) {
+function MobileDrivePane(props: Readonly<FilesDrivePaneProps>) {
   const scrollContainerRef = React.useRef<HTMLDivElement>(null)
   const resetKey = `${props.activeView.viewId}:${props.pagedMeta?.page ?? 1}:${props.viewMode}:${props.search}:${props.category}:${props.visibility}:${props.sort}`
   useResetScrollOnChange(scrollContainerRef, resetKey)
@@ -145,7 +145,7 @@ function MobileDrivePane(props: FilesDrivePaneProps) {
   )
 }
 
-function DriveDropOverlay({ title }: { title: string }) {
+function DriveDropOverlay({ title }: Readonly<{ title: string }>) {
   return (
     <div className="pointer-events-none absolute inset-3 z-20 flex flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-primary bg-background/90 backdrop-blur-xs">
       <UploadCloudIcon className="size-10 text-primary" />
@@ -157,7 +157,7 @@ function DriveDropOverlay({ title }: { title: string }) {
   )
 }
 
-export function FilesDrivePane(props: FilesDrivePaneProps) {
+export function FilesDrivePane(props: Readonly<FilesDrivePaneProps>) {
   const [isDraggingOver, setIsDraggingOver] = React.useState(false)
   const scrollContainerRef = React.useRef<HTMLDivElement>(null)
   const resetKey = `${props.activeView.viewId}:${props.pagedMeta?.page ?? 1}:${props.viewMode}:${props.search}:${props.category}:${props.visibility}:${props.sort}`

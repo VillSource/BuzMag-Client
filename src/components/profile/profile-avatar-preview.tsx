@@ -18,14 +18,14 @@ export function ProfileAvatarPreview({
   isUpdatingImage,
   onUploadImage,
   onRemoveImage,
-}: {
+}: Readonly<{
   identity: ProfileIdentityData
   employeeCode: string
   jobTitle: string
   isUpdatingImage: boolean
   onUploadImage: (file: File) => Promise<unknown>
   onRemoveImage: () => Promise<unknown>
-}) {
+}>) {
   const fileInputRef = React.useRef<HTMLInputElement | null>(null)
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {

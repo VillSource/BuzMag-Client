@@ -31,7 +31,7 @@ const MAX_ELK_DRIFT_PX = 28
 function dedupeWaypoints(points: Waypoint[]): Waypoint[] {
   const result: Waypoint[] = []
   for (const pt of points) {
-    const prev = result[result.length - 1]
+    const prev = result.at(-1)
     if (!prev || Math.hypot(pt.x - prev.x, pt.y - prev.y) >= 1) {
       result.push(pt)
     }
@@ -64,12 +64,16 @@ function buildRoundedPolyline(rawPoints: Waypoint[], radius: number): string {
     const endX = curr.x + (dx2 / len2) * r
     const endY = curr.y + (dy2 / len2) * r
 
-    parts.push(`L ${startX} ${startY}`)
-    parts.push(`Q ${curr.x} ${curr.y} ${endX} ${endY}`)
+    parts.push(
+      `L ${startX} ${startY}`,
+      `Q ${curr.x} ${curr.y} ${endX} ${endY}`
+    )
   }
 
-  const last = points[points.length - 1]
-  parts.push(`L ${last.x} ${last.y}`)
+  const last = points.at(-1)
+  if (last) {
+    parts.push(`L ${last.x} ${last.y}`)
+  }
   return parts.join(" ")
 }
 

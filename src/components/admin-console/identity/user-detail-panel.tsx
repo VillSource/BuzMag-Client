@@ -25,7 +25,7 @@ export interface UserDetailPanelProps {
   onRequestDelete: (user: IdentityUser) => void
 }
 
-function UserStatusBadges({ user }: { user: IdentityUser }) {
+function UserStatusBadges({ user }: Readonly<{ user: IdentityUser }>) {
   return (
     <div className="flex flex-wrap items-center gap-1.5">
       <Badge variant={user.isActive ? "default" : "secondary"}>
@@ -51,14 +51,14 @@ function UserSummaryHeader({
   onToggleStatus,
   onConfirmEmail,
   onRequestDelete,
-}: {
+}: Readonly<{
   user: IdentityUser
   isTogglingStatus: boolean
   isConfirmingEmail: boolean
   onToggleStatus: (user: IdentityUser) => void
   onConfirmEmail: (userId: string) => void
   onRequestDelete: (user: IdentityUser) => void
-}) {
+}>) {
   const phoneSuffix = user.phoneNumber ? ` · ${user.phoneNumber}` : ""
   return (
     <div className="flex flex-col gap-3 border-b p-4">
@@ -121,7 +121,7 @@ export function UserDetailPanel({
   onConfirmEmail,
   onSaveRoles,
   onRequestDelete,
-}: UserDetailPanelProps) {
+}: Readonly<UserDetailPanelProps>) {
   const details = useIdentityUserDetailQueries(user?.id ?? null)
 
   return (

@@ -37,7 +37,7 @@ export function PositionsDirectoryTab({
   onOpenCreate,
   onDelete,
   mutations,
-}: {
+}: Readonly<{
   onCountChange: (count: number) => void
   onInspect: (refId: string) => void
   onOpenFullPage: (refId: string) => void
@@ -45,7 +45,7 @@ export function PositionsDirectoryTab({
   onOpenCreate: () => void
   onDelete: (t: { refId: string; label: string }) => void
   mutations: ReturnType<typeof useOrgPositionMutations>
-}) {
+}>) {
   const { activeLegalEntityRefId, setActiveLegalEntityRefId } =
     useOrganizationContext()
   const [filters, setFilters] = React.useState(INITIAL_FILTERS)
@@ -75,10 +75,9 @@ export function PositionsDirectoryTab({
     filters.statusFilter !== "all",
     filters.leadershipFilter !== "all",
   ].some(Boolean)
-  const toggleActive = (item: { refId: string; isActive: boolean }) =>
-    void (item.isActive
-      ? mutations.deactivatePosition(item.refId)
-      : mutations.activatePosition(item.refId))
+  const toggleActive = (item: { refId: string; isActive: boolean }) => {
+    if (item.isActive) { void mutations.deactivatePosition(item.refId) } else { void mutations.activatePosition(item.refId) }
+  }
 
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-hidden">

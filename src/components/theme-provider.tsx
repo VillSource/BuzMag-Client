@@ -16,7 +16,7 @@ function getInitialTheme(): ThemeMode {
     : "light"
 }
 
-export function ThemeProvider({ children }: { children: React.ReactNode }) {
+export function ThemeProvider({ children }: Readonly<{ children: React.ReactNode }>) {
   const [theme, setThemeState] = React.useState<ThemeMode>(getInitialTheme)
 
   React.useEffect(() => {

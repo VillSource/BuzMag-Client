@@ -40,10 +40,10 @@ function resolveMilestoneBorder(
 function StoryMilestoneRuns({
   milestone,
   onSelect,
-}: {
+}: Readonly<{
   milestone: ExecutionStoryMilestone
   onSelect: (milestone: ExecutionStoryMilestone) => void
-}) {
+}>) {
   const [expanded, setExpanded] = React.useState(false)
   if (!milestone.isLoopGroup || !milestone.runs?.length) return null
 
@@ -94,12 +94,12 @@ function StoryMilestoneCard({
   isSelected,
   onSelect,
   onHover,
-}: {
+}: Readonly<{
   milestone: ExecutionStoryMilestone
   isSelected: boolean
   onSelect: (milestone: ExecutionStoryMilestone) => void
   onHover: (target: InspectHoverTarget | null) => void
-}) {
+}>) {
   const hoverTarget: InspectHoverTarget = { nodeId: milestone.nodeId, edgeId: milestone.edgeId }
   const hasDuration = milestone.durationMs !== null && milestone.durationMs !== undefined
 
@@ -164,7 +164,7 @@ export function InstanceExecutionStory({
   onSelectMilestone,
   onSelectRawActivity,
   onHoverTarget,
-}: InstanceExecutionStoryProps) {
+}: Readonly<InstanceExecutionStoryProps>) {
   const [tab, setTab] = React.useState<"story" | "raw">("story")
 
   return (

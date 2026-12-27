@@ -36,7 +36,7 @@ export function OrgResponsiveModal({
   desktopMaxWidthClass = "sm:max-w-lg",
   footer,
   children,
-}: OrgResponsiveModalProps) {
+}: Readonly<OrgResponsiveModalProps>) {
   const isMobile = useIsMobile()
 
   if (isMobile) {

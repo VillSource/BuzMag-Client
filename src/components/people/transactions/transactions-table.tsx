@@ -20,22 +20,15 @@ export interface TransactionsTableProps {
   onInspect: (transactionRefId: string) => void
 }
 
-function TransactionsMobileList({ items, onInspect }: TransactionsTableProps) {
+function TransactionsMobileList({ items, onInspect }: Readonly<TransactionsTableProps>) {
   return (
     <div className="flex flex-col divide-y">
       {items.map((tx) => (
-        <div
+        <button
           key={tx.referenceId}
-          role="button"
-          tabIndex={0}
+          type="button"
           onClick={() => onInspect(tx.referenceId)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === " ") {
-              e.preventDefault()
-              onInspect(tx.referenceId)
-            }
-          }}
-          className="flex flex-col gap-1 px-3.5 py-3"
+          className="flex flex-col gap-1 px-3.5 py-3 text-left"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-1.5">
@@ -52,13 +45,13 @@ function TransactionsMobileList({ items, onInspect }: TransactionsTableProps) {
           <span className="text-xs text-muted-foreground">
             {tx.sourceChannel} · Recorded {formatPeopleDateTime(tx.recordedOnUtc)}
           </span>
-        </div>
+        </button>
       ))}
     </div>
   )
 }
 
-export function TransactionsTable(props: TransactionsTableProps) {
+export function TransactionsTable(props: Readonly<TransactionsTableProps>) {
   const isMobile = useIsMobile()
   if (isMobile) {
     return <TransactionsMobileList {...props} />

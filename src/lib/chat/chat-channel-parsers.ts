@@ -14,7 +14,10 @@ function isMemberAdmin(raw: Record<string, unknown>): boolean {
   if (raw.isAdmin === true) {
     return true
   }
-  const role = String(raw.role ?? "").toLowerCase()
+  const role =
+    typeof raw.role === "string" || typeof raw.role === "number"
+      ? String(raw.role).toLowerCase()
+      : ""
   return role === "admin" || role === "owner"
 }
 
@@ -57,9 +60,11 @@ function inferChannelKind(raw: Record<string, unknown>): ChatChannelKind {
   if (raw.isDirect === true || raw.isDm === true) {
     return "direct"
   }
-  const typeText = String(
-    raw.type ?? raw.kind ?? raw.channelType ?? ""
-  ).toLowerCase()
+  const rawType = raw.type ?? raw.kind ?? raw.channelType
+  const typeText =
+    typeof rawType === "string" || typeof rawType === "number"
+      ? String(rawType).toLowerCase()
+      : ""
   return typeText.includes("direct") || typeText.includes("dm")
     ? "direct"
     : "channel"
@@ -72,7 +77,11 @@ function inferIsPrivate(
   if (typeof raw.isPrivate === "boolean") {
     return raw.isPrivate
   }
-  const visibilityText = String(raw.type ?? raw.visibility ?? "").toLowerCase()
+  const rawVisibility = raw.type ?? raw.visibility
+  const visibilityText =
+    typeof rawVisibility === "string" || typeof rawVisibility === "number"
+      ? String(rawVisibility).toLowerCase()
+      : ""
   return kind === "direct" || visibilityText.includes("private")
 }
 

@@ -39,13 +39,13 @@ export function PersonBindUserModal({
   isPending,
   onOpenChange,
   onBind,
-}: {
+}: Readonly<{
   open: boolean
   person: PersonDetailDto | null
   isPending: boolean
   onOpenChange: (open: boolean) => void
   onBind: (personRefId: string, body: BindUserRequest) => Promise<unknown>
-}) {
+}>) {
   if (!open || !person) {
     return null
   }
@@ -65,17 +65,17 @@ function PersonBindUserInner({
   isPending,
   onOpenChange,
   onBind,
-}: {
+}: Readonly<{
   person: PersonDetailDto
   isPending: boolean
   onOpenChange: (open: boolean) => void
   onBind: (personRefId: string, body: BindUserRequest) => Promise<unknown>
-}) {
+}>) {
   const userOptions = useActiveIdentityUserOptions()
   const [userId, setUserId] = React.useState("")
   const [reason, setReason] = React.useState("")
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.SyntheticEvent) => {
     e.preventDefault()
     if (!userId.trim() || isPending) {
       return

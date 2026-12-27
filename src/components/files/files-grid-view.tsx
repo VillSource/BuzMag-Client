@@ -77,11 +77,11 @@ function FileGridCardFooter({
   file,
   isTrashView,
   showOwnerTypeColumn,
-}: {
+}: Readonly<{
   file: NormalizedFileAsset
   isTrashView: boolean
   showOwnerTypeColumn: boolean
-}) {
+}>) {
   return (
     <CardFooter className="flex flex-wrap items-center justify-between gap-2 bg-transparent pt-0 text-xs text-muted-foreground">
       <div className="flex min-w-0 flex-wrap items-center gap-1.5">
@@ -205,7 +205,7 @@ const FileGridCard = React.memo(function FileGridCard({
   )
 })
 
-export function FilesGridView(props: FilesCollectionViewProps) {
+export function FilesGridView(props: Readonly<FilesCollectionViewProps>) {
   const isMobile = Boolean(props.isMobile)
 
   return (

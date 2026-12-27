@@ -22,12 +22,12 @@ function OrgHolidayCalendarForm({
   initialCalendarId,
   onOpenChange,
   onSave,
-}: {
+}: Readonly<{
   countryCode?: string
   initialCalendarId: string | null | undefined
   onOpenChange: (open: boolean) => void
   onSave: (holidayCalendarId: string | null) => Promise<unknown>
-}) {
+}>) {
   const [calendarId, setCalendarId] = React.useState<string | null>(
     initialCalendarId ?? null
   )
@@ -39,7 +39,7 @@ function OrgHolidayCalendarForm({
     }
   }, [detail.data])
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.SyntheticEvent) => {
     e.preventDefault()
     try {
       await onSave(calendarId)
@@ -79,7 +79,7 @@ export function OrgHolidayCalendarModal({
   isPending,
   onOpenChange,
   onSave,
-}: OrgHolidayCalendarModalProps) {
+}: Readonly<OrgHolidayCalendarModalProps>) {
   return (
     <OrgResponsiveModal
       open={open}

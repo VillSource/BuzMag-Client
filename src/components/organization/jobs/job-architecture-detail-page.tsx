@@ -31,7 +31,7 @@ function buildJobRows(item: JobDetailResponse | undefined) {
   ]
 }
 
-export function JobDetailView({ refId }: { refId: string }) {
+export function JobDetailView({ refId }: Readonly<{ refId: string }>) {
   const navigate = useNavigate()
   const query = useOrgJobDetailQuery(refId)
   const mut = useOrgJobMutations()
@@ -54,11 +54,8 @@ export function JobDetailView({ refId }: { refId: string }) {
         onRetry={() => void query.refetch()}
         onEdit={() => setEditOpen(true)}
         onToggleActive={() => {
-          if (item) {
-            void (item.isActive
-              ? mut.deactivateJob(refId)
-              : mut.activateJob(refId))
-          }
+          if (!item) return
+          if (item.isActive) { void mut.deactivateJob(refId) } else { void mut.activateJob(refId) }
         }}
         onDelete={() => setDelOpen(true)}
         rows={buildJobRows(item)}
@@ -90,10 +87,10 @@ export function JobDetailView({ refId }: { refId: string }) {
 export function JobArchitectureDetailPage({
   kind,
   refId,
-}: {
+}: Readonly<{
   kind: string
   refId: string
-}) {
+}>) {
   if (kind === "families") {
     return <FamilyDetailView refId={refId} />
   }

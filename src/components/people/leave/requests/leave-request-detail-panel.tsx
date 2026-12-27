@@ -57,7 +57,7 @@ export interface LeaveRequestDetailPanelProps {
   onTriggerAction: (request: LeaveRequestDto, kind: LeaveActionKind) => void
 }
 
-function AttachmentBadge({ fileId }: { fileId: string }) {
+function AttachmentBadge({ fileId }: Readonly<{ fileId: string }>) {
   const metaQuery = useFileMetadataDetailQuery(fileId)
   const downloadMutation = useFilesDownloadMutation()
   const label = metaQuery.data?.originalFileName ?? fileId
@@ -99,13 +99,13 @@ function RequestActionsBar({
   onEditDraft,
   onSubmitDraft,
   onTriggerAction,
-}: {
+}: Readonly<{
   request: LeaveRequestDto
   isActing: boolean
   onEditDraft: () => void
   onSubmitDraft: () => void
   onTriggerAction: (kind: LeaveActionKind) => void
-}) {
+}>) {
   const navigate = useNavigate()
   const canEdit = request.status === "DRAFT" || request.status === "RETURNED"
   const hasWorkflow = Boolean(request.currentWorkflowInstanceId)
@@ -148,7 +148,7 @@ function RequestActionsBar({
   )
 }
 
-function RequestDetailBody(props: LeaveRequestDetailPanelProps & { request: LeaveRequestDto }) {
+function RequestDetailBody(props: Readonly<LeaveRequestDetailPanelProps & { request: LeaveRequestDto }>) {
   const { request, workerName, leaveTypeName } = props
   const statusEnum = useLeaveRequestStatusOptions()
   const portionEnum = useLeaveDayPortionOptions()
@@ -205,7 +205,7 @@ function RequestDetailBody(props: LeaveRequestDetailPanelProps & { request: Leav
   )
 }
 
-function DetailPanelViewport(props: LeaveRequestDetailPanelProps) {
+function DetailPanelViewport(props: Readonly<LeaveRequestDetailPanelProps>) {
   const { request, isLoading, isError, onRetry } = props
   if (isLoading && !request) {
     return <OrgDetailSkeleton tabs={1} rows={7} />
@@ -225,7 +225,7 @@ function DetailPanelViewport(props: LeaveRequestDetailPanelProps) {
   return <RequestDetailBody {...props} request={request} />
 }
 
-export function LeaveRequestDetailPanel(props: LeaveRequestDetailPanelProps) {
+export function LeaveRequestDetailPanel(props: Readonly<LeaveRequestDetailPanelProps>) {
   const { open, request, workerName } = props
   return (
     <OrgResponsivePanel

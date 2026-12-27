@@ -30,11 +30,11 @@ function GroupDefaultToggle({
   checked,
   disabled,
   onChange,
-}: {
+}: Readonly<{
   checked: boolean
   disabled: boolean
   onChange: (checked: boolean) => void
-}) {
+}>) {
   return (
     <div className="flex items-center justify-between gap-3 rounded-lg border px-3 py-2.5">
       <div className="flex flex-col gap-0.5">
@@ -57,12 +57,12 @@ function GroupRolesSelector({
   selectedRoleIds,
   isPending,
   onToggleRole,
-}: {
+}: Readonly<{
   roles: IdentityRole[]
   selectedRoleIds: Set<string>
   isPending: boolean
   onToggleRole: (roleId: string, checked: boolean) => void
-}) {
+}>) {
   return (
     <Field>
       <FieldLabel>Assigned roles</FieldLabel>
@@ -101,13 +101,13 @@ function GroupFormBody({
   isPending,
   onClose,
   onSubmit,
-}: {
+}: Readonly<{
   editingGroup: IdentityGroup | null
   roles: IdentityRole[]
   isPending: boolean
   onClose: () => void
   onSubmit: (payload: GroupFormPayload) => Promise<unknown>
-}) {
+}>) {
   const [name, setName] = React.useState(editingGroup?.name ?? "")
   const [description, setDescription] = React.useState(
     editingGroup?.description ?? ""
@@ -132,7 +132,7 @@ function GroupFormBody({
     })
   }
 
-  const handleSubmit = async (event: React.FormEvent) => {
+  const handleSubmit = async (event: React.SyntheticEvent) => {
     event.preventDefault()
     if (!name.trim()) {
       setError("Group name is required.")
@@ -206,7 +206,7 @@ export function GroupFormModal({
   isPending,
   onOpenChange,
   onSubmit,
-}: GroupFormModalProps) {
+}: Readonly<GroupFormModalProps>) {
   return (
     <AdminResponsiveModal
       open={open}

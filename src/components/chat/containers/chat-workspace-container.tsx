@@ -26,7 +26,7 @@ import {
 import { useIsMobile } from "@/hooks/use-mobile"
 import { resolveChannelMentionableUsers } from "@/lib/chat/chat-mentions"
 
-function ChatWorkspaceOverlays({ ws }: { ws: ChatWorkspaceState }) {
+function ChatWorkspaceOverlays({ ws }: Readonly<{ ws: ChatWorkspaceState }>) {
   const { dialogs, directory, activeConversation } = ws
 
   return (
@@ -95,11 +95,11 @@ function ActiveChatThreadPane({
   ws,
   conversationId,
   showBackButton,
-}: {
+}: Readonly<{
   ws: ChatWorkspaceState
   conversationId?: string
   showBackButton: boolean
-}) {
+}>) {
   const members = ws.activeConversation?.raw.members
   const mentionableUsers = React.useMemo(
     () =>
@@ -195,7 +195,7 @@ function resolveLoadingConversationId(ws: ChatWorkspaceState): string | undefine
 export function ChatWorkspaceContainer({
   conversationId,
   highlightedMessageId,
-}: ChatWorkspaceContainerProps) {
+}: Readonly<ChatWorkspaceContainerProps>) {
   const isMobile = useIsMobile()
   const ws = useChatWorkspace({ conversationId, highlightedMessageId })
   const showMobileThread = resolveMobileThreadVisibility(ws, conversationId)

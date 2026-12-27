@@ -40,7 +40,7 @@ function JobGradesBody({
   onEdit,
   onToggleActive,
   onDelete,
-}: {
+}: Readonly<{
   isLoading: boolean
   isError: boolean
   items: JobGradeSummaryResponse[]
@@ -51,7 +51,7 @@ function JobGradesBody({
   onEdit: (refId: string) => void
   onToggleActive: (item: JobGradeSummaryResponse) => void
   onDelete: (item: JobGradeSummaryResponse) => void
-}) {
+}>) {
   if (isLoading) {
     return <OrgListSkeleton />
   }
@@ -154,7 +154,7 @@ export function JobGradesTab() {
           onInspect={setInspectRefId}
           onOpenFullPage={openFullPage}
           onEdit={setEditRefId}
-          onToggleActive={(i) => void (i.isActive ? mutations.deactivateGrade(i.refId) : mutations.activateGrade(i.refId))}
+          onToggleActive={(i) => { if (i.isActive) { void mutations.deactivateGrade(i.refId) } else { void mutations.activateGrade(i.refId) } }}
           onDelete={setDeleteTarget}
         />
       </div>

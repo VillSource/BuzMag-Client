@@ -33,14 +33,14 @@ function MobileUserActionsDrawer({
   onToggleStatus,
   onConfirmEmail,
   onRequestDelete,
-}: {
+}: Readonly<{
   user: IdentityUser | null
   onClose: () => void
   onSelectUser: (user: IdentityUser) => void
   onToggleStatus: (user: IdentityUser) => void
   onConfirmEmail: (userId: string) => void
   onRequestDelete: (user: IdentityUser) => void
-}) {
+}>) {
   return (
     <Drawer
       open={Boolean(user)}
@@ -117,7 +117,7 @@ export function UsersMobileList({
   onToggleStatus,
   onConfirmEmail,
   onRequestDelete,
-}: UsersMobileListProps) {
+}: Readonly<UsersMobileListProps>) {
   const [menuUser, setMenuUser] = React.useState<IdentityUser | null>(null)
 
   return (

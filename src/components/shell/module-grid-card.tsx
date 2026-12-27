@@ -16,7 +16,7 @@ export function ModuleGridCard({
   module,
   isActive,
   onSelect,
-}: ModuleGridCardProps) {
+}: Readonly<ModuleGridCardProps>) {
   const badgeText = formatBadgeCount(module.badgeCount)
 
   return (

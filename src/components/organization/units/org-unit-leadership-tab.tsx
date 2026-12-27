@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge"
 import { useOrgUnitLeadershipChainQuery } from "@/hooks/use-org-units"
 import { toSafeNumber } from "@/lib/organization/org-api-parsers"
 
-export function OrgUnitLeadershipTab({ refId }: { refId: string }) {
+export function OrgUnitLeadershipTab({ refId }: Readonly<{ refId: string }>) {
   const chainQuery = useOrgUnitLeadershipChainQuery(refId)
   if (chainQuery.isLoading) {
     return <OrgNodeListSkeleton rows={3} />

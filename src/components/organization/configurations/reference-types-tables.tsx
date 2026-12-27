@@ -15,9 +15,9 @@ import { toSafeNumber } from "@/lib/organization/org-api-parsers"
 
 export function FunctionTypesTable({
   items,
-}: {
+}: Readonly<{
   items: CostCenterFunctionTypeItem[]
-}) {
+}>) {
   return (
     <>
       <div className="hidden md:block">
@@ -81,9 +81,9 @@ export function FunctionTypesTable({
 
 export function JobLevelCategoriesTable({
   items,
-}: {
+}: Readonly<{
   items: JobLevelCategoryResponse[]
-}) {
+}>) {
   const sorted = items.toSorted(
     (a, b) => toSafeNumber(a.sortOrder) - toSafeNumber(b.sortOrder)
   )
@@ -128,7 +128,7 @@ export function JobLevelCategoriesTable({
   )
 }
 
-export function DocumentTypesTable({ items }: { items: DocumentTypeDto[] }) {
+export function DocumentTypesTable({ items }: Readonly<{ items: DocumentTypeDto[] }>) {
   return (
     <>
       <div className="hidden md:block">
@@ -179,9 +179,9 @@ export function DocumentTypesTable({ items }: { items: DocumentTypeDto[] }) {
 
 export function DelegationTypesTable({
   items,
-}: {
+}: Readonly<{
   items: DelegationTypeResponse[]
-}) {
+}>) {
   return (
     <>
       <div className="hidden md:block">

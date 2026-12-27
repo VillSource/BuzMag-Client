@@ -40,12 +40,12 @@ export function OrgSearchInput({
   placeholder,
   onChange,
   className,
-}: {
+}: Readonly<{
   value: string
   placeholder: string
   onChange: (value: string) => void
   className?: string
-}) {
+}>) {
   return (
     <InputGroup className={cn("h-8", className)}>
       <InputGroupAddon align="inline-start">
@@ -72,7 +72,7 @@ export function OrgSearchInput({
   )
 }
 
-export function OrgStatusBadge({ active }: { active: boolean }) {
+export function OrgStatusBadge({ active }: Readonly<{ active: boolean }>) {
   return (
     <Badge variant={active ? "default" : "secondary"}>
       {active ? "Active" : "Inactive"}
@@ -84,11 +84,11 @@ export function OrgErrorState({
   title,
   description,
   onRetry,
-}: {
+}: Readonly<{
   title: string
   description: string
   onRetry: () => void
-}) {
+}>) {
   return (
     <div className="flex flex-1 items-center justify-center p-6">
       <Empty>
@@ -115,12 +115,12 @@ export function OrgEmptyState({
   title,
   description,
   action,
-}: {
+}: Readonly<{
   icon: React.ReactNode
   title: string
   description: string
   action?: React.ReactNode
-}) {
+}>) {
   return (
     <div className="flex flex-1 items-center justify-center p-6">
       <Empty>
@@ -143,7 +143,7 @@ export function OrgPagination({
   hasPrevious,
   hasNext,
   onPageChange,
-}: {
+}: Readonly<{
   pageNumber: number
   totalPages: number
   totalCount: number
@@ -151,7 +151,7 @@ export function OrgPagination({
   hasPrevious: boolean
   hasNext: boolean
   onPageChange: (page: number) => void
-}) {
+}>) {
   if (totalCount === 0) {
     return null
   }

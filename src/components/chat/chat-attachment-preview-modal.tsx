@@ -15,7 +15,7 @@ export function ChatAttachmentPreviewModal({
   isDownloading,
   onOpenChange,
   onDownload,
-}: ChatAttachmentPreviewModalProps) {
+}: Readonly<ChatAttachmentPreviewModalProps>) {
   const { data: serverAsset } = useChatFileMetadata(file?.id, Boolean(file))
   const resolvedFile =
     file && serverAsset

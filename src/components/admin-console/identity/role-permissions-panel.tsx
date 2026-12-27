@@ -25,13 +25,13 @@ function RolePermissionsFooter({
   isSaving,
   onReset,
   onSave,
-}: {
+}: Readonly<{
   selectedCount: number
   dirty: boolean
   isSaving: boolean
   onReset: () => void
   onSave: () => void
-}) {
+}>) {
   return (
     <div className="flex items-center justify-between gap-2 border-t px-4 py-3">
       <span className="text-xs text-muted-foreground tabular-nums">
@@ -56,11 +56,11 @@ function RolePermissionsBody({
   role,
   isSaving,
   onSavePermissions,
-}: {
+}: Readonly<{
   role: IdentityRole
   isSaving: boolean
   onSavePermissions: (roleId: string, permissions: string[]) => Promise<unknown>
-}) {
+}>) {
   const detail = useRolePermissionsDetail(role.id)
   const [search, setSearch] = React.useState("")
   const [draftSelected, setDraftSelected] = React.useState<Set<string> | null>(null)
@@ -142,7 +142,7 @@ export function RolePermissionsPanel({
   isSaving,
   onOpenChange,
   onSavePermissions,
-}: RolePermissionsPanelProps) {
+}: Readonly<RolePermissionsPanelProps>) {
   return (
     <AdminResponsivePanel
       open={Boolean(role)}

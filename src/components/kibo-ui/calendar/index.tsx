@@ -3,26 +3,16 @@
 import * as React from "react"
 import { getDay, getDaysInMonth, isSameDay } from "date-fns"
 import {
-  CalendarProvider,
   useCalendarContext,
-  type CalendarState,
   type Feature,
-  type Status,
 } from "@/components/kibo-ui/calendar/calendar-context"
-import {
-  CalendarDate,
-  CalendarDatePagination,
-  CalendarDatePicker,
-  CalendarMonthPicker,
-  CalendarYearPicker,
-} from "@/components/kibo-ui/calendar/calendar-controls"
 import { cn } from "@/lib/utils"
 
 export type CalendarHeaderProps = {
   className?: string
 }
 
-export const CalendarHeader = ({ className }: CalendarHeaderProps) => {
+export const CalendarHeader = ({ className }: Readonly<CalendarHeaderProps>) => {
   const { locale, startDay } = useCalendarContext()
   const daysData = React.useMemo(() => {
     const weekdays: string[] = []
@@ -89,7 +79,7 @@ function CalendarDayCell({
   getDayClassName,
   renderDayBadge,
   renderEmptyDay,
-}: {
+}: Readonly<{
   day: number
   year: number
   month: number
@@ -100,7 +90,7 @@ function CalendarDayCell({
   getDayClassName?: (date: Date, features: Feature[]) => string | undefined
   renderDayBadge?: (date: Date, features: Feature[]) => React.ReactNode
   renderEmptyDay?: (date: Date) => React.ReactNode
-}) {
+}>) {
   const date = React.useMemo(
     () => new Date(year, month, day),
     [year, month, day]
@@ -172,7 +162,7 @@ export const CalendarBody = ({
   renderDayBadge,
   renderEmptyDay,
   className,
-}: CalendarBodyProps) => {
+}: Readonly<CalendarBodyProps>) => {
   const { month, year, startDay, today } = useCalendarContext()
   const currentMonthDate = new Date(year, month, 1)
   const daysInMonth = getDaysInMonth(currentMonthDate)
@@ -243,13 +233,15 @@ export const CalendarBody = ({
 }
 
 export {
+  CalendarProvider,
+  type CalendarState,
+  type Feature,
+  type Status,
+} from "@/components/kibo-ui/calendar/calendar-context"
+export {
   CalendarDate,
   CalendarDatePagination,
   CalendarDatePicker,
   CalendarMonthPicker,
-  CalendarProvider,
   CalendarYearPicker,
-  type CalendarState,
-  type Feature,
-  type Status,
-}
+} from "@/components/kibo-ui/calendar/calendar-controls"

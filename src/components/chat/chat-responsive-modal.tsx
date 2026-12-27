@@ -36,7 +36,7 @@ export function ChatResponsiveModal({
   desktopMaxWidthClass = "sm:max-w-md",
   footer,
   children,
-}: ChatResponsiveModalProps) {
+}: Readonly<ChatResponsiveModalProps>) {
   const isMobile = useIsMobile()
 
   if (isMobile) {

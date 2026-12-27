@@ -32,12 +32,12 @@ function SeatAssignmentRow({
   onOpenSeat,
   onEdit,
   onEnd,
-}: {
+}: Readonly<{
   seat: PositionAssignmentDto
   onOpenSeat: (positionRefId: string) => void
   onEdit: (seat: PositionAssignmentDto) => void
   onEnd: (seat: PositionAssignmentDto) => void
-}) {
+}>) {
   return (
     <div className="flex flex-col gap-2 px-3 py-3 sm:flex-row sm:items-center sm:justify-between">
       <div className="min-w-0">
@@ -124,10 +124,10 @@ function WorkerPositionsSkeleton() {
 export function WorkerPositionsTab({
   workRelationshipRefId,
   legalEntityRefId,
-}: {
+}: Readonly<{
   workRelationshipRefId: string
   legalEntityRefId: string
-}) {
+}>) {
   const navigate = useNavigate()
   const query = usePeopleWorkerPositionsQuery(workRelationshipRefId, false)
   const mutations = usePeoplePositionAssignmentMutations(workRelationshipRefId)

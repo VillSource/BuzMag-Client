@@ -18,7 +18,7 @@ export interface MonacoEditorProps {
   className?: string
   extraLibs?: MonacoExtraLib[]
   onChange: (nextValue: string) => void
-  editorRef?: React.MutableRefObject<MonacoApi.editor.IStandaloneCodeEditor | null>
+  editorRef?: React.RefObject<MonacoApi.editor.IStandaloneCodeEditor | null>
 }
 
 function buildEditorOptions(init: {
@@ -64,7 +64,7 @@ export function MonacoEditor({
   extraLibs,
   onChange,
   editorRef,
-}: MonacoEditorProps) {
+}: Readonly<MonacoEditorProps>) {
   const themeCtx = React.useContext(ThemeContext)
   const monacoTheme: "vs" | "vs-dark" =
     themeCtx?.theme === "dark" ? "vs-dark" : "vs"

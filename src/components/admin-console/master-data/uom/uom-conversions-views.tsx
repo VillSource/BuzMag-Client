@@ -18,10 +18,10 @@ import {
 export function UomConversionsMobileList({
   items,
   onSelect,
-}: {
+}: Readonly<{
   items: UomConversionDto[]
   onSelect: (item: UomConversionDto) => void
-}) {
+}>) {
   return (
     <>
       {items.map((item) => (
@@ -53,10 +53,10 @@ export function UomConversionsMobileList({
 export function UomConversionsTable({
   items,
   onSelect,
-}: {
+}: Readonly<{
   items: UomConversionDto[]
   onSelect: (item: UomConversionDto) => void
-}) {
+}>) {
   return (
     <Table>
       <TableHeader>
@@ -103,13 +103,13 @@ export function UomConversionDetailPanel({
   onEdit,
   onToggleActive,
   onDelete,
-}: {
+}: Readonly<{
   selected: UomConversionDto | null
   onClose: () => void
   onEdit: (item: UomConversionDto) => void
   onToggleActive: (item: UomConversionDto) => void
   onDelete: (item: UomConversionDto) => void
-}) {
+}>) {
   return (
     <AdminResponsivePanel
       open={Boolean(selected)}

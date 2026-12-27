@@ -38,17 +38,16 @@ export function LeaveRequestComposerFields({
   previewLoading,
   previewError,
   onPatch,
-}: {
+}: Readonly<{
   isEdit: boolean
   form: ComposerFormState
   workerOptions: UnifiedOptionItemDto[]
-  leaveTypes: LeaveTypeDto[]
   selectedLeaveType: LeaveTypeDto | null
   preview: LeaveCalculationResultDto | null
   previewLoading: boolean
   previewError: string | null
   onPatch: (p: Partial<ComposerFormState>) => void
-}) {
+}>) {
   const leaveTypeLookup = useLeaveTypeLookupOptions({ isActive: true })
   const portionEnum = useLeaveDayPortionOptions()
 

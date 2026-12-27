@@ -9,11 +9,11 @@ export function StudioAutoSaveBadge({
   status,
   lastSavedAt,
   onRetry,
-}: {
+}: Readonly<{
   status: StudioAutoSaveStatus
   lastSavedAt: Date | null
   onRetry: () => void
-}) {
+}>) {
   if (status === "saving") {
     return (
       <span

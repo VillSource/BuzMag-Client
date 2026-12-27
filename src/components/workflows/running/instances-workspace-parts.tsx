@@ -30,7 +30,7 @@ export function InstancesMainBody({
   onCancel,
   onExport,
   onDelete,
-}: {
+}: Readonly<{
   isMobile: boolean
   isLoading: boolean
   isError: boolean
@@ -45,7 +45,7 @@ export function InstancesMainBody({
   onCancel: (instanceId: string) => void
   onExport: (instanceId: string) => void
   onDelete: (item: WorkflowInstanceSummary) => void
-}) {
+}>) {
   if (isLoading) return <WorkflowListSkeleton />
   if (isError) return <WorkflowErrorState onRetry={onRetry} />
   if (items.length === 0) {

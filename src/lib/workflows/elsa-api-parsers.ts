@@ -94,14 +94,25 @@ export function parseExpressionDescriptors(
   return items.length > 0 ? items : FALLBACK_EXPRESSIONS
 }
 
+function toSafeText(value: unknown, fallback = ""): string {
+  if (
+    typeof value === "string" ||
+    typeof value === "number" ||
+    typeof value === "boolean"
+  ) {
+    return String(value)
+  }
+  return fallback
+}
+
 export function parseStrategyOptions(raw: unknown): SelectOptionItem[] {
   const list = extractItemsArray<Record<string, unknown>>(raw)
   return list
     .map((entry) => {
-      const value = String(
-        entry.typeName ?? entry.name ?? entry.id ?? entry.value ?? ""
+      const value = toSafeText(
+        entry.typeName ?? entry.name ?? entry.id ?? entry.value
       ).trim()
-      const label = String(
+      const label = toSafeText(
         entry.displayName ?? entry.name ?? entry.label ?? value
       ).trim()
       const description =
@@ -118,7 +129,7 @@ function firstStringProp(
   for (const key of keys) {
     const val = record[key]
     if (val !== undefined && val !== null) {
-      const str = String(val).trim()
+      const str = toSafeText(val).trim()
       if (str) return str
     }
   }
@@ -165,8 +176,8 @@ export function parseWorkflowLabels(raw: unknown): WorkflowLabelModel[] {
   const items = extractItemsArray<Record<string, unknown>>(raw)
   return items
     .map((item) => ({
-      id: String(item.id ?? ""),
-      name: String(item.name ?? "Untitled"),
+      id: toSafeText(item.id),
+      name: toSafeText(item.name, "Untitled"),
       description: typeof item.description === "string" ? item.description : "",
       color:
         typeof item.color === "string" && item.color ? item.color : "#3b82f6",
@@ -178,7 +189,9 @@ export function parseDefinitionLabelIds(raw: unknown): string[] {
   if (Array.isArray(raw)) {
     return raw
       .map((entry) =>
-        isRecord(entry) ? String(entry.labelId ?? entry.id ?? "") : String(entry)
+        isRecord(entry)
+          ? toSafeText(entry.labelId ?? entry.id)
+          : toSafeText(entry)
       )
       .filter(Boolean)
   }

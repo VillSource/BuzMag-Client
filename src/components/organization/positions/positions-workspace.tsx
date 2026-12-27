@@ -86,9 +86,9 @@ function usePositionsWorkspaceState(initialTab: PositionsWorkspaceTab) {
 
 export function PositionsWorkspace({
   initialTab = "directory",
-}: {
+}: Readonly<{
   initialTab?: PositionsWorkspaceTab
-}) {
+}>) {
   const s = usePositionsWorkspaceState(initialTab)
 
   return (

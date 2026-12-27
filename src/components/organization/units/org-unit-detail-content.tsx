@@ -43,14 +43,14 @@ function OrgUnitOverviewTab({
   onAssignManager,
   onToggleActive,
   onDelete,
-}: {
+}: Readonly<{
   unit: OrganizationUnitDetailResponse
   onEdit: (u: OrganizationUnitDetailResponse) => void
   onMove: (u: OrganizationUnitDetailResponse) => void
   onAssignManager: (u: OrganizationUnitDetailResponse) => void
   onToggleActive: (u: OrganizationUnitDetailResponse) => void
   onDelete: (u: OrganizationUnitDetailResponse) => void
-}) {
+}>) {
   const parentLabel = unit.parentName
     ? `${unit.parentName} (${unit.parentCode ?? ""})`
     : "Root unit"
@@ -107,10 +107,10 @@ function OrgUnitOverviewTab({
 function OrgUnitChildrenTab({
   unit,
   onNavigateUnit,
-}: {
+}: Readonly<{
   unit: OrganizationUnitDetailResponse
   onNavigateUnit?: (refId: string) => void
-}) {
+}>) {
   if (unit.children.length === 0) {
     return (
       <p className="p-4 text-sm text-muted-foreground">
@@ -145,7 +145,7 @@ function OrgUnitChildrenTab({
   )
 }
 
-export function OrgUnitDetailContent(props: OrgUnitDetailContentProps) {
+export function OrgUnitDetailContent(props: Readonly<OrgUnitDetailContentProps>) {
   const { unit, isLoading, isError, onRetry } = props
   if (isLoading) {
     return <OrgDetailSkeleton tabs={3} rows={8} />

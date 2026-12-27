@@ -21,7 +21,7 @@ export function StudioSubflowBreadcrumb({
   canSwitchKind,
   onSwitchKind,
   onNavigate,
-}: StudioSubflowBreadcrumbProps) {
+}: Readonly<StudioSubflowBreadcrumbProps>) {
   if (path.length === 0) return null
   const nextKind: "flowchart" | "sequence" =
     activeKind === "sequence" ? "flowchart" : "sequence"

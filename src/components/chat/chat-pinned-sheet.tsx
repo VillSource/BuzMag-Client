@@ -32,14 +32,14 @@ function PinnedMessageCard({
   isRowUnpinning,
   onJump,
   onUnpin,
-}: {
+}: Readonly<{
   msg: NormalizedChatMessage
   author: ChatUserSummary
   isPending: boolean
   isRowUnpinning: boolean
   onJump: () => void
   onUnpin: () => void
-}) {
+}>) {
   return (
     <div className="flex min-w-0 flex-col gap-2 rounded-xl border bg-card p-3">
       <div className="flex min-w-0 items-center justify-between gap-2 text-xs">
@@ -92,7 +92,7 @@ export function ChatPinnedSheet({
   channelId,
   getUserSummary,
   onJumpToMessage,
-}: ChatPinnedSheetProps) {
+}: Readonly<ChatPinnedSheetProps>) {
   const pinnedQuery = usePinnedMessagesQuery(channelId, open)
   const { unpinMut } = useTogglePinMessageMutation(channelId)
   const [unpinningId, setUnpinningId] = React.useState<string | null>(null)

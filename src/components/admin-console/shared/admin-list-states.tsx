@@ -13,7 +13,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 
 const SKELETON_ROW_IDS = ["r1", "r2", "r3", "r4", "r5", "r6"]
 
-export function AdminListSkeleton({ rows = 6 }: { rows?: number }) {
+export function AdminListSkeleton({ rows = 6 }: Readonly<{ rows?: number }>) {
   const items = SKELETON_ROW_IDS.slice(0, rows)
 
   return (
@@ -71,10 +71,10 @@ export function AdminListSkeleton({ rows = 6 }: { rows?: number }) {
 export function AdminPanelError({
   message,
   onRetry,
-}: {
+}: Readonly<{
   message: string
   onRetry: () => void
-}) {
+}>) {
   return (
     <div className="flex flex-col items-start gap-2.5 p-4 text-sm">
       <div className="flex items-center gap-2 text-destructive">
@@ -93,11 +93,11 @@ export function AdminErrorState({
   title,
   description,
   onRetry,
-}: {
+}: Readonly<{
   title: string
   description: string
   onRetry: () => void
-}) {
+}>) {
   return (
     <div className="flex flex-1 items-center justify-center p-6">
       <Empty>
@@ -124,12 +124,12 @@ export function AdminEmptyState({
   title,
   description,
   action,
-}: {
+}: Readonly<{
   icon: React.ReactNode
   title: string
   description: string
   action?: React.ReactNode
-}) {
+}>) {
   return (
     <div className="flex flex-1 items-center justify-center p-6">
       <Empty>

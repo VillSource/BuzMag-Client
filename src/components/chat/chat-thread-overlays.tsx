@@ -42,7 +42,7 @@ export interface ChatThreadOverlaysProps {
   onDownloadFile: (file: NormalizedFileAsset) => void
 }
 
-export function ChatThreadOverlays(props: ChatThreadOverlaysProps) {
+export function ChatThreadOverlays(props: Readonly<ChatThreadOverlaysProps>) {
   const isDeleting = Boolean(props.isDeletingMessage)
 
   return (

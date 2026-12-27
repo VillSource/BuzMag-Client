@@ -41,7 +41,7 @@ export function CatalogDetailFrame({
   onToggleActive,
   onDelete,
   rows,
-}: CatalogDetailFrameProps) {
+}: Readonly<CatalogDetailFrameProps>) {
   let body: React.ReactNode
   if (isLoading) {
     body = (

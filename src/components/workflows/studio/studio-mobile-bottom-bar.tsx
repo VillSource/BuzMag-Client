@@ -39,7 +39,7 @@ export function StudioMobileBottomBar({
   onAutoLayout,
   onOpenTestRun,
   onPublish,
-}: StudioMobileBottomBarProps) {
+}: Readonly<StudioMobileBottomBarProps>) {
   const addLabel = resolveAddLabel(activeKind)
 
   return (

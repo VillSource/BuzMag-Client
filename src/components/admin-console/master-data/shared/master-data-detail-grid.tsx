@@ -10,9 +10,9 @@ export interface DetailFieldItem {
 
 export function MasterDataDetailGrid({
   fields,
-}: {
+}: Readonly<{
   fields: DetailFieldItem[]
-}) {
+}>) {
   return (
     <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
       {fields.map((field) => (
@@ -48,11 +48,11 @@ export function MasterDataStatusBadges({
   isActive,
   isDefault,
   isSystemSeeded,
-}: {
+}: Readonly<{
   isActive: boolean
   isDefault?: boolean
   isSystemSeeded?: boolean
-}) {
+}>) {
   return (
     <div className="flex flex-wrap items-center gap-1.5">
       <Badge variant={isActive ? "default" : "secondary"}>

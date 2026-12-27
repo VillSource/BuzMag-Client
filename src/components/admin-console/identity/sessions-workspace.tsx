@@ -39,7 +39,7 @@ function SessionsListRegion({
   onSelectSession,
   onRevokeSession,
   onRevokeAllForUser,
-}: {
+}: Readonly<{
   isLoading: boolean
   isError: boolean
   sessions: IdentitySession[]
@@ -47,7 +47,7 @@ function SessionsListRegion({
   onSelectSession: (session: IdentitySession) => void
   onRevokeSession: (session: IdentitySession) => void
   onRevokeAllForUser: (session: IdentitySession) => void
-}) {
+}>) {
   if (isLoading) {
     return <AdminListSkeleton />
   }
@@ -91,7 +91,7 @@ function SessionsOverlays({
   onConfirmRevoke,
   onCancelRevokeAll,
   onConfirmRevokeAll,
-}: {
+}: Readonly<{
   selectedSession: IdentitySession | null
   revokeTarget: IdentitySession | null
   revokeAllTarget: SessionRevokeAllTarget | null
@@ -103,7 +103,7 @@ function SessionsOverlays({
   onConfirmRevoke: () => void
   onCancelRevokeAll: () => void
   onConfirmRevokeAll: (userId: string, reason: string | null) => Promise<void>
-}) {
+}>) {
   const revokeLabel = revokeTarget
     ? `${revokeTarget.userName || revokeTarget.userEmail || "Session"} (${revokeTarget.deviceSummary})`
     : ""

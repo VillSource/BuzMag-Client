@@ -15,7 +15,7 @@ import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
 import { useMasterDataSeed } from "@/hooks/use-master-data-seed"
 
-export function SeedDefaultsButton({ compact = false }: { compact?: boolean }) {
+export function SeedDefaultsButton({ compact = false }: Readonly<{ compact?: boolean }>) {
   const [open, setOpen] = React.useState(false)
   const seed = useMasterDataSeed()
 

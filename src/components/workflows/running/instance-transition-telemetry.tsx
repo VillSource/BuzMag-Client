@@ -17,7 +17,7 @@ function isNonEmptyPayload(payload: unknown): boolean {
   return typeof payload !== "object" || Object.keys(payload as object).length > 0
 }
 
-function PayloadPreview({ title, payload }: { title: string; payload: unknown }) {
+function PayloadPreview({ title, payload }: Readonly<{ title: string; payload: unknown }>) {
   if (!isNonEmptyPayload(payload)) return null
   return (
     <div className="flex flex-col gap-1">
@@ -29,7 +29,7 @@ function PayloadPreview({ title, payload }: { title: string; payload: unknown })
   )
 }
 
-function ExecutionRecordList({ records }: { records: ActivityExecutionRecord[] }) {
+function ExecutionRecordList({ records }: Readonly<{ records: ActivityExecutionRecord[] }>) {
   if (records.length === 0) {
     return (
       <p className="py-2 text-[11px] text-muted-foreground">
@@ -56,7 +56,7 @@ function ExecutionRecordList({ records }: { records: ActivityExecutionRecord[] }
               <div className="flex items-start gap-1.5 rounded border border-destructive/40 bg-destructive/10 p-1.5 text-[10px] text-destructive">
                 <AlertTriangleIcon className="mt-0.5 size-3 shrink-0" />
                 <span className="break-words font-mono">
-                  {String(rec.exception.message ?? rec.exception.type ?? "Error")}
+                  {formatExceptionText(rec.exception)}
                 </span>
               </div>
             )}
@@ -70,15 +70,25 @@ function ExecutionRecordList({ records }: { records: ActivityExecutionRecord[] }
   )
 }
 
+function formatExceptionText(exception: { message?: unknown; type?: unknown }): string {
+  if (typeof exception.message === "string") {
+    return exception.message
+  }
+  if (typeof exception.type === "string" && exception.type.length > 0) {
+    return exception.type
+  }
+  return "Error"
+}
+
 export function SlotTelemetrySection({
   instanceId,
   activity,
   overlay,
-}: {
+}: Readonly<{
   instanceId: string
   activity: ElsaActivityJson
   overlay?: ActivityExecutionOverlay
-}) {
+}>) {
   const query = useWorkflowActivityExecutions({
     instanceId,
     selectedNodeId: activity.id,

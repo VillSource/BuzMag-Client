@@ -72,10 +72,10 @@ const ICON_MAP: Record<IconName, ComponentType<{ className?: string }>> = {
 export function AppIcon({
   name,
   className,
-}: {
+}: Readonly<{
   name?: IconName
   className?: string
-}) {
+}>) {
   const IconComponent = name ? (ICON_MAP[name] ?? BoxIcon) : BoxIcon
   return <IconComponent className={className} />
 }

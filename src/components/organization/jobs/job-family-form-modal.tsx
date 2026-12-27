@@ -49,7 +49,7 @@ function JobFamilyFormInner({
   onOpenChange,
   onCreate,
   onUpdate,
-}: Omit<JobFamilyFormModalProps, "open">) {
+}: Readonly<Omit<JobFamilyFormModalProps, "open">>) {
   const isEdit = Boolean(item)
   const [form, setForm] = React.useState(() => buildInitialFamily(item))
   const setField = <K extends keyof FamilyFormState>(
@@ -61,7 +61,7 @@ function JobFamilyFormInner({
     (v) => v.trim().length > 0
   )
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.SyntheticEvent) => {
     e.preventDefault()
     if (!canSubmit || isPending) {
       return
@@ -129,7 +129,7 @@ function JobFamilyFormInner({
   )
 }
 
-export function JobFamilyFormModal({ open, ...rest }: JobFamilyFormModalProps) {
+export function JobFamilyFormModal({ open, ...rest }: Readonly<JobFamilyFormModalProps>) {
   if (!open) {
     return null
   }

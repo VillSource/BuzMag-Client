@@ -35,11 +35,11 @@ function RuleRow({
   rule,
   onChange,
   onRemove,
-}: {
+}: Readonly<{
   rule: EditableRule
   onChange: (patch: Partial<EditableRule>) => void
   onRemove: () => void
-}) {
+}>) {
   return (
     <div className="grid grid-cols-[1fr_1fr_1fr_auto] items-center gap-2">
       <Input type="number" min={0} value={rule.minTenureMonths} onChange={(e) => onChange({ minTenureMonths: e.target.value })} />
@@ -56,7 +56,7 @@ export function LeaveEntitlementRulesEditor({
   policy,
   isSaving,
   onSave,
-}: LeaveEntitlementRulesEditorProps) {
+}: Readonly<LeaveEntitlementRulesEditorProps>) {
   const [rules, setRules] = React.useState<EditableRule[]>(() => toEditable(policy))
 
   const addRow = () => {

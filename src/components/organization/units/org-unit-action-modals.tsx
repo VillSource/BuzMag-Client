@@ -35,7 +35,7 @@ function OrgUnitMoveInner({
   isPending,
   onOpenChange,
   onMove,
-}: Omit<OrgUnitMoveModalProps, "open">) {
+}: Readonly<Omit<OrgUnitMoveModalProps, "open">>) {
   const [parentRefId, setParentRefId] = React.useState(currentParentRefId ?? "")
   const unitOptions = useOrgUnitOptions(legalEntityRefId, true)
 
@@ -48,7 +48,7 @@ function OrgUnitMoveInner({
     [blockedIds, unitOptions.options]
   )
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.SyntheticEvent) => {
     e.preventDefault()
     if (!unitRefId || isPending) {
       return
@@ -101,7 +101,7 @@ function OrgUnitMoveInner({
   )
 }
 
-export function OrgUnitMoveModal({ open, ...rest }: OrgUnitMoveModalProps) {
+export function OrgUnitMoveModal({ open, ...rest }: Readonly<OrgUnitMoveModalProps>) {
   if (!open) {
     return null
   }
@@ -131,12 +131,12 @@ function OrgUnitManagerInner({
   isPending,
   onOpenChange,
   onAssign,
-}: Omit<OrgUnitManagerModalProps, "open">) {
+}: Readonly<Omit<OrgUnitManagerModalProps, "open">>) {
   const [managerRefId, setManagerRefId] = React.useState(currentManagerRefId ?? "")
   const [allowExternal, setAllowExternal] = React.useState(false)
   const positions = useOrgPositionLookupOptions(legalEntityRefId, true)
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.SyntheticEvent) => {
     e.preventDefault()
     if (!unitRefId || isPending) {
       return
@@ -196,7 +196,7 @@ function OrgUnitManagerInner({
   )
 }
 
-export function OrgUnitManagerModal({ open, ...rest }: OrgUnitManagerModalProps) {
+export function OrgUnitManagerModal({ open, ...rest }: Readonly<OrgUnitManagerModalProps>) {
   if (!open) {
     return null
   }

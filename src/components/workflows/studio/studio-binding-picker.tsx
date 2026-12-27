@@ -34,10 +34,10 @@ function resolveOptionalType(rawType: unknown): string | null {
 function BindingDisplayLabel({
   name,
   typeLabel,
-}: {
+}: Readonly<{
   name: string
   typeLabel?: string | null
-}) {
+}>) {
   return (
     <span className="inline-flex min-w-0 max-w-full flex-wrap items-baseline gap-x-1.5 gap-y-0.5 text-left leading-snug whitespace-normal wrap-anywhere">
       <span className="font-medium text-foreground">{name}</span>
@@ -88,7 +88,7 @@ export function StudioInputBindingPicker({
   disabled,
   placeholder,
   onSelectVariable,
-}: StudioInputBindingPickerProps) {
+}: Readonly<StudioInputBindingPickerProps>) {
   const validVars = variables.filter((v) => Boolean(resolveVarKey(v)))
   const matchedVar = validVars.find(
     (v) => resolveVarKey(v) === selectedVariableId
@@ -146,7 +146,7 @@ export function StudioOutputBindingPicker({
   workflowOutputs,
   disabled,
   onSelect,
-}: StudioOutputBindingPickerProps) {
+}: Readonly<StudioOutputBindingPickerProps>) {
   const validVars = variables.filter((v) => Boolean(resolveVarKey(v)))
   const validOutputs = workflowOutputs.filter((o) => Boolean(o.name?.trim()))
   const hasAny = validVars.length > 0 || validOutputs.length > 0

@@ -81,8 +81,9 @@ function usePersonsWorkspaceState() {
     }
   }
 
-  const toggleActive = (id: string, isActive: boolean) =>
-    void (isActive ? mutations.deactivatePerson(id) : mutations.activatePerson(id))
+  const toggleActive = (person: { referenceId: string; isActive: boolean }) => {
+    if (person.isActive) { void mutations.deactivatePerson(person.referenceId) } else { void mutations.activatePerson(person.referenceId) }
+  }
 
   return {
     navigate,
@@ -146,7 +147,7 @@ export function PersonsWorkspace() {
           onInspect={s.setInspectRefId}
           onOpenFullPage={s.openFullPage}
           onHire={(personRefId) => void s.navigate({ to: "/people/workers", search: { hirePersonRefId: personRefId } })}
-          onToggleActive={(p) => s.toggleActive(p.referenceId, p.isActive)}
+          onToggleActive={s.toggleActive}
           onDelete={(p) => s.setDeleteTarget({ refId: p.referenceId, label: p.fullName })}
         />
       </div>
@@ -176,7 +177,7 @@ export function PersonsWorkspace() {
           onChangeLegalName={() => s.setNameOpen(true)}
           onBindUser={() => s.setBindOpen(true)}
           onUnbindUser={(t) => void s.mutations.unbindUser(t.referenceId)}
-          onToggleActive={(t) => s.toggleActive(t.referenceId, t.isActive)}
+          onToggleActive={s.toggleActive}
           onDelete={(t) => s.setDeleteTarget({ refId: t.referenceId, label: t.fullName })}
         />
       </OrgResponsivePanel>

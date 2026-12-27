@@ -61,7 +61,7 @@ export function AppShellOverlays({
   onSelectMenu,
   onSelectSearchAction,
   onSignOut,
-}: AppShellOverlaysProps) {
+}: Readonly<AppShellOverlaysProps>) {
   return (
     <>
       <DesktopNotificationDrawer

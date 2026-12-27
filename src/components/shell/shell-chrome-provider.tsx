@@ -3,9 +3,9 @@ import { ShellChromeContext } from "@/components/shell/shell-chrome-context"
 
 export function ShellChromeProvider({
   children,
-}: {
+}: Readonly<{
   children: React.ReactNode
-}) {
+}>) {
   const [isSecondaryNavCollapsed, setSecondaryNavCollapsed] =
     React.useState(false)
   const [isCommandOpen, setCommandOpen] = React.useState(false)

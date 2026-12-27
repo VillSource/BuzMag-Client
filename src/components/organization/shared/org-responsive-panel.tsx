@@ -38,7 +38,7 @@ export function OrgResponsivePanel({
   fullPageLabel = "Full page",
   desktopMaxWidthClass = "sm:max-w-xl",
   children,
-}: OrgResponsivePanelProps) {
+}: Readonly<OrgResponsivePanelProps>) {
   const isMobile = useIsMobile()
 
   if (isMobile) {

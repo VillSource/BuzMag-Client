@@ -22,15 +22,15 @@ function RevokeAllFormBody({
   isPending,
   onClose,
   onConfirm,
-}: {
+}: Readonly<{
   target: SessionRevokeAllTarget
   isPending: boolean
   onClose: () => void
   onConfirm: (userId: string, reason: string | null) => Promise<void>
-}) {
+}>) {
   const [reason, setReason] = React.useState("")
 
-  const handleSubmit = async (event: React.FormEvent) => {
+  const handleSubmit = async (event: React.SyntheticEvent) => {
     event.preventDefault()
     try {
       await onConfirm(target.userId, reason.trim() || null)
@@ -71,7 +71,7 @@ export function SessionRevokeAllModal({
   isPending,
   onOpenChange,
   onConfirm,
-}: SessionRevokeAllModalProps) {
+}: Readonly<SessionRevokeAllModalProps>) {
   return (
     <AdminResponsiveModal
       open={Boolean(target)}

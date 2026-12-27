@@ -68,7 +68,7 @@ function buildUnitTypeRows(item: OrganizationUnitTypeDetailResponse | undefined)
   ]
 }
 
-export function FamilyDetailView({ refId }: { refId: string }) {
+export function FamilyDetailView({ refId }: Readonly<{ refId: string }>) {
   const navigate = useNavigate()
   const query = useOrgJobFamilyDetailQuery(refId)
   const mut = useOrgJobFamilyMutations()
@@ -93,11 +93,8 @@ export function FamilyDetailView({ refId }: { refId: string }) {
         onRetry={() => void query.refetch()}
         onEdit={() => setEditOpen(true)}
         onToggleActive={() => {
-          if (item) {
-            void (item.isActive
-              ? mut.deactivateFamily(refId)
-              : mut.activateFamily(refId))
-          }
+          if (!item) return
+          if (item.isActive) { void mut.deactivateFamily(refId) } else { void mut.activateFamily(refId) }
         }}
         onDelete={() => setDelOpen(true)}
         rows={buildFamilyRows(item)}
@@ -126,7 +123,7 @@ export function FamilyDetailView({ refId }: { refId: string }) {
   )
 }
 
-export function GradeDetailView({ refId }: { refId: string }) {
+export function GradeDetailView({ refId }: Readonly<{ refId: string }>) {
   const navigate = useNavigate()
   const query = useOrgJobGradeDetailQuery(refId)
   const mut = useOrgJobGradeMutations()
@@ -151,11 +148,8 @@ export function GradeDetailView({ refId }: { refId: string }) {
         onRetry={() => void query.refetch()}
         onEdit={() => setEditOpen(true)}
         onToggleActive={() => {
-          if (item) {
-            void (item.isActive
-              ? mut.deactivateGrade(refId)
-              : mut.activateGrade(refId))
-          }
+          if (!item) return
+          if (item.isActive) { void mut.deactivateGrade(refId) } else { void mut.activateGrade(refId) }
         }}
         onDelete={() => setDelOpen(true)}
         rows={buildGradeRows(item)}
@@ -184,7 +178,7 @@ export function GradeDetailView({ refId }: { refId: string }) {
   )
 }
 
-export function UnitTypeDetailView({ refId }: { refId: string }) {
+export function UnitTypeDetailView({ refId }: Readonly<{ refId: string }>) {
   const navigate = useNavigate()
   const query = useOrgUnitTypeDetailQuery(refId)
   const mut = useOrgUnitTypeMutations()
@@ -209,11 +203,8 @@ export function UnitTypeDetailView({ refId }: { refId: string }) {
         onRetry={() => void query.refetch()}
         onEdit={() => setEditOpen(true)}
         onToggleActive={() => {
-          if (item) {
-            void (item.isActive
-              ? mut.deactivateUnitType(refId)
-              : mut.activateUnitType(refId))
-          }
+          if (!item) return
+          if (item.isActive) { void mut.deactivateUnitType(refId) } else { void mut.activateUnitType(refId) }
         }}
         onDelete={() => setDelOpen(true)}
         rows={buildUnitTypeRows(item)}

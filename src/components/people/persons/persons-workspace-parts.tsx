@@ -32,13 +32,13 @@ export function PersonsToolbar({
   onPatch,
   onReset,
   onOpenCreate,
-}: {
+}: Readonly<{
   isMobile: boolean
   state: PersonsToolbarState
   onPatch: (patch: Partial<PersonsToolbarState>) => void
   onReset: () => void
   onOpenCreate: () => void
-}) {
+}>) {
   const hasFilters = Boolean(
     state.keyword.trim() ||
       state.boundFilter !== "all" ||
@@ -107,7 +107,7 @@ export function PersonsListBody({
   onHire,
   onToggleActive,
   onDelete,
-}: {
+}: Readonly<{
   isLoading: boolean
   isError: boolean
   items: PersonSummaryDto[]
@@ -118,7 +118,7 @@ export function PersonsListBody({
   onHire: (personRefId: string) => void
   onToggleActive: (item: PersonSummaryDto) => void
   onDelete: (item: PersonSummaryDto) => void
-}) {
+}>) {
   if (isLoading) {
     return <OrgListSkeleton />
   }

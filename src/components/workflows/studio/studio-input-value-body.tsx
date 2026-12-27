@@ -46,10 +46,12 @@ export interface StudioInputValueBodyProps {
 }
 
 function toExpressionText(value: unknown): string {
-  if (typeof value === "object" && value !== null) {
-    return JSON.stringify(value, null, 2)
-  }
-  return String(value ?? "")
+  if (value === null || value === undefined) return ""
+  return typeof value === "string" ||
+    typeof value === "number" ||
+    typeof value === "boolean"
+    ? String(value)
+    : JSON.stringify(value, null, 2)
 }
 
 type InputControlMode = "variable" | "output" | "literal" | "javascript" | "json" | "expression"
@@ -73,7 +75,7 @@ function resolveInputControlMode(
   return "expression"
 }
 
-export function StudioInputValueBody(props: StudioInputValueBodyProps) {
+export function StudioInputValueBody(props: Readonly<StudioInputValueBodyProps>) {
   const { activity, descriptor, decoded, disabled, onChangeActivity } = props
   const mode = resolveInputControlMode(decoded, props.uiHintKind)
 
@@ -103,7 +105,7 @@ export function StudioInputValueBody(props: StudioInputValueBodyProps) {
   if (mode === "output") {
     return (
       <StudioOutputBindingPicker
-        boundId={String(decoded.value ?? "")}
+        boundId={typeof decoded.value === "string" ? decoded.value : ""}
         variables={props.variables}
         workflowOutputs={props.workflowOutputs}
         disabled={disabled}

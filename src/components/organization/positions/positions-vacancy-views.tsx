@@ -23,10 +23,10 @@ function computeCapacity(row: PositionVacancyResponse) {
 export function VacancyMobileList({
   items,
   onInspect,
-}: {
+}: Readonly<{
   items: PositionVacancyResponse[]
   onInspect: (refId: string) => void
-}) {
+}>) {
   return (
     <div className="flex flex-col divide-y">
       {items.map((row) => {
@@ -71,10 +71,10 @@ export function VacancyMobileList({
 export function VacancyDesktopTable({
   items,
   onInspect,
-}: {
+}: Readonly<{
   items: PositionVacancyResponse[]
   onInspect: (refId: string) => void
-}) {
+}>) {
   return (
     <Table>
       <TableHeader>

@@ -32,11 +32,11 @@ function SequenceRuleFormBody({
   editing,
   onClose,
   onPendingChange,
-}: {
+}: Readonly<{
   editing: NumberSequenceRuleDto | null
   onClose: () => void
   onPendingChange: (pending: boolean) => void
-}) {
+}>) {
   const { create, update } = useNumberSequenceMutations()
   const isPending = create.isPending || update.isPending
   const [form, setForm] = React.useState<SequenceRuleFormState>(() =>
@@ -51,7 +51,7 @@ function SequenceRuleFormBody({
     setForm((prev) => ({ ...prev, ...next }))
   const isEditing = Boolean(editing)
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = (e: React.SyntheticEvent) => {
     e.preventDefault()
     if (!isValidRuleForm(form, isEditing) || isPending) {
       return
@@ -85,11 +85,11 @@ export function SequenceRuleFormModal({
   open,
   editing,
   onOpenChange,
-}: {
+}: Readonly<{
   open: boolean
   editing: NumberSequenceRuleDto | null
   onOpenChange: (open: boolean) => void
-}) {
+}>) {
   const [isPending, setIsPending] = React.useState(false)
 
   return (

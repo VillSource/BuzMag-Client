@@ -17,11 +17,11 @@ function RelationshipsList({
   items,
   isLoading,
   onOpenWorker,
-}: {
+}: Readonly<{
   items: WorkRelationshipSummaryDto[]
   isLoading: boolean
   onOpenWorker: (refId: string) => void
-}) {
+}>) {
   if (isLoading) {
     return (
       <div className="divide-y rounded-lg border">
@@ -82,11 +82,11 @@ function EffectiveManagerCard({
   manager,
   isLoading,
   onOpenPerson,
-}: {
+}: Readonly<{
   manager: ResolvedHumanApproverDto | undefined
   isLoading: boolean
   onOpenPerson: (personRefId: string) => void
-}) {
+}>) {
   if (isLoading) {
     return (
       <div className="flex items-center justify-between gap-2 rounded-lg border p-3">
@@ -136,11 +136,11 @@ function DirectReportsList({
   items,
   isLoading,
   onOpenPerson,
-}: {
+}: Readonly<{
   items: WorkerDirectoryDto[]
   isLoading: boolean
   onOpenPerson: (personRefId: string) => void
-}) {
+}>) {
   if (isLoading) {
     return (
       <div className="flex items-center justify-between gap-2 rounded-lg border p-3">
@@ -187,7 +187,7 @@ function DirectReportsList({
   )
 }
 
-export function PersonWorkforceTab({ personRefId }: { personRefId: string }) {
+export function PersonWorkforceTab({ personRefId }: Readonly<{ personRefId: string }>) {
   const navigate = useNavigate()
   const { activeLegalEntityRefId } = useOrganizationContext()
   const workersQuery = usePeoplePersonWorkersQuery(personRefId)

@@ -15,11 +15,11 @@ export function SelectedRecipientsBar({
   selectedIds,
   users,
   onToggle,
-}: {
+}: Readonly<{
   selectedIds: string[]
   users: ChatUserSummary[]
   onToggle: (userId: string) => void
-}) {
+}>) {
   if (selectedIds.length === 0) {
     return null
   }
@@ -54,14 +54,14 @@ export function UserPickerScrollList({
   isError,
   onRetry,
   onToggle,
-}: {
+}: Readonly<{
   users: ChatUserSummary[]
   selectedIds: string[]
   isLoading?: boolean
   isError?: boolean
   onRetry?: () => void
   onToggle: (userId: string) => void
-}) {
+}>) {
   return (
     <ScrollArea className="h-52 rounded-lg border">
       <div className="flex flex-col gap-1 p-2">
@@ -128,10 +128,10 @@ export function UserPickerScrollList({
 export function ManualUserIdAdder({
   currentUserId,
   onAddId,
-}: {
+}: Readonly<{
   currentUserId: string
   onAddId: (id: string) => void
-}) {
+}>) {
   const [manualUserId, setManualUserId] = React.useState("")
   const [hint, setHint] = React.useState<string | null>(null)
   const submit = () => {
@@ -164,7 +164,7 @@ export function ManualUserIdAdder({
           }}
           placeholder="Or enter User ID (UUID)..."
           onKeyDown={(e) => {
-            if (e.nativeEvent.isComposing || e.keyCode === 229) {
+            if (e.nativeEvent.isComposing || e.key === "Process") {
               return
             }
             if (e.key === "Enter") {

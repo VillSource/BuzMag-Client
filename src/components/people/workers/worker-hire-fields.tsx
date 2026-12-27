@@ -42,10 +42,10 @@ type HireUpdater = <K extends keyof HireWorkerFormState>(
 function HireCoreFields({
   form,
   onChange,
-}: {
+}: Readonly<{
   form: HireWorkerFormState
   onChange: HireUpdater
-}) {
+}>) {
   const personOpts = usePeoplePersonOptions()
   const leOpts = useOrgLegalEntityOptions()
   const workerTypes = usePeopleWorkerTypeOptions()
@@ -133,10 +133,10 @@ function HireCoreFields({
 function HireSeedFields({
   form,
   onChange,
-}: {
+}: Readonly<{
   form: HireWorkerFormState
   onChange: HireUpdater
-}) {
+}>) {
   const hasLe = Boolean(form.legalEntityRefId)
   const posOpts = useOrgPositionLookupOptions(form.legalEntityRefId, hasLe)
   const branchOpts = usePeopleTaxBranchOptions(form.legalEntityRefId, hasLe)
@@ -199,10 +199,10 @@ function HireSeedFields({
 export function WorkerHireFields({
   form,
   onChange,
-}: {
+}: Readonly<{
   form: HireWorkerFormState
   onChange: HireUpdater
-}) {
+}>) {
   return (
     <div className="flex flex-col gap-3.5">
       <HireCoreFields form={form} onChange={onChange} />

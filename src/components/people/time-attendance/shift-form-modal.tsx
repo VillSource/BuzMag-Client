@@ -86,7 +86,7 @@ function ShiftFormBody({
   onOpenChange,
   onCreate,
   onUpdate,
-}: Omit<ShiftFormModalProps, "open" | "isPending">) {
+}: Readonly<Omit<ShiftFormModalProps, "open" | "isPending">>) {
   const isEdit = Boolean(shift)
   const [form, setForm] = React.useState(() => initialShiftState(shift))
   const patch = (p: Partial<ShiftFormState>) => setForm((s) => ({ ...s, ...p }))
@@ -94,10 +94,7 @@ function ShiftFormBody({
   const patchTiming = (p: Partial<ShiftFormState>) => {
     setForm((prev) => {
       const next = { ...prev, ...p }
-      const overnight =
-        p.crossesMidnight !== undefined
-          ? p.crossesMidnight
-          : next.endTime < next.startTime
+      const overnight = p.crossesMidnight ?? next.endTime < next.startTime
       const expected = computeExpectedWorkMinutes(
         next.startTime,
         next.endTime,
@@ -112,7 +109,7 @@ function ShiftFormBody({
     })
   }
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.SyntheticEvent) => {
     e.preventDefault()
     if (!form.name.trim() || !form.startTime || !form.endTime) return
     const payload = buildShiftPayload(form)
@@ -173,7 +170,7 @@ function ShiftFormBody({
   )
 }
 
-export function ShiftFormModal(props: ShiftFormModalProps) {
+export function ShiftFormModal(props: Readonly<ShiftFormModalProps>) {
   const isEdit = Boolean(props.shift)
   return (
     <OrgResponsiveModal

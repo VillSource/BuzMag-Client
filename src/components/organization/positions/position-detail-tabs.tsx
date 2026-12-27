@@ -21,11 +21,11 @@ export function PositionNodeList({
   nodes,
   emptyText,
   onSelect,
-}: {
+}: Readonly<{
   nodes: PositionNodeResponse[]
   emptyText: string
   onSelect?: (refId: string) => void
-}) {
+}>) {
   if (nodes.length === 0) {
     return <p className="p-4 text-sm text-muted-foreground">{emptyText}</p>
   }
@@ -72,10 +72,10 @@ export function PositionNodeList({
 export function PositionReportingChainTab({
   refId,
   onSelect,
-}: {
+}: Readonly<{
   refId: string
   onSelect?: (refId: string) => void
-}) {
+}>) {
   const query = useOrgPositionReportingChainQuery(refId)
   if (query.isLoading) {
     return <OrgNodeListSkeleton rows={3} />
@@ -101,10 +101,10 @@ export function PositionReportingChainTab({
 export function PositionSubtreeTab({
   refId,
   onSelect,
-}: {
+}: Readonly<{
   refId: string
   onSelect?: (refId: string) => void
-}) {
+}>) {
   const query = useOrgPositionSubtreeQuery(refId)
   if (query.isLoading) {
     return <OrgNodeListSkeleton rows={3} />
@@ -127,7 +127,7 @@ export function PositionSubtreeTab({
   )
 }
 
-export function PositionIncumbentsTab({ refId }: { refId: string }) {
+export function PositionIncumbentsTab({ refId }: Readonly<{ refId: string }>) {
   const navigate = useNavigate()
   const [includeActing, setIncludeActing] = React.useState(true)
   const query = usePeoplePositionIncumbentsQuery(refId, includeActing)

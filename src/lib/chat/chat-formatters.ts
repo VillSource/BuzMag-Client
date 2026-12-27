@@ -20,7 +20,7 @@ export function computeInitials(label: string): string {
   if (parts.length === 1) {
     return parts[0].slice(0, 2).toUpperCase()
   }
-  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase()
+  return `${parts[0][0]}${parts.at(-1)?.[0] ?? ""}`.toUpperCase()
 }
 
 function safeParseDate(isoUtc: string | null): Date | null {
@@ -213,7 +213,7 @@ export function isConsecutiveSameAuthor(
   previous: NormalizedChatMessage | null | undefined,
   current: NormalizedChatMessage
 ): boolean {
-  if (!previous || previous.authorUserId !== current.authorUserId) {
+  if (previous?.authorUserId !== current.authorUserId) {
     return false
   }
   if (

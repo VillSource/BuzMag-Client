@@ -31,7 +31,7 @@ function RolesListRegion({
   onManagePermissions,
   onEditRole,
   onRequestDelete,
-}: {
+}: Readonly<{
   isLoading: boolean
   isError: boolean
   roles: IdentityRole[]
@@ -40,7 +40,7 @@ function RolesListRegion({
   onManagePermissions: (role: IdentityRole) => void
   onEditRole: (role: IdentityRole) => void
   onRequestDelete: (role: IdentityRole) => void
-}) {
+}>) {
   if (isLoading) {
     return <AdminListSkeleton />
   }
@@ -88,7 +88,7 @@ function RolesOverlays({
   onClosePermissions,
   onCancelDelete,
   onConfirmDelete,
-}: {
+}: Readonly<{
   formOpen: boolean
   editingRole: IdentityRole | null
   permissionsRole: IdentityRole | null
@@ -98,7 +98,7 @@ function RolesOverlays({
   onClosePermissions: () => void
   onCancelDelete: () => void
   onConfirmDelete: () => void
-}) {
+}>) {
   return (
     <>
       <RoleFormModal

@@ -24,7 +24,7 @@ function QuickVariableCreator({
   storageDriverOptions,
   onCreate,
   onCancel,
-}: {
+}: Readonly<{
   defaultName: string
   typeName: string
   storageDriverOptions?: SelectOptionItem[]
@@ -34,7 +34,7 @@ function QuickVariableCreator({
     storageDriverTypeName?: string | null
   ) => void
   onCancel: () => void
-}) {
+}>) {
   const [name, setName] = React.useState(defaultName)
   const [storage, setStorage] = React.useState("")
   const defaultStorage = storageDriverOptions?.[0]?.value ?? ""
@@ -87,7 +87,7 @@ function buildSuggestedVarName(activity: ElsaActivityJson, outName: string): str
     typeof activity.eventName === "string"
       ? activity.eventName
       : activity.name || outName
-  const cleaned = rawBase.replace(/[^a-zA-Z0-9_]/g, "")
+  const cleaned = rawBase.replace(/\W/g, "")
   return cleaned ? `${cleaned}Input` : "EventInput"
 }
 
@@ -106,7 +106,7 @@ export interface StudioSlotOutputsSectionProps {
   ) => string | null
 }
 
-export function StudioSlotOutputsSection(props: StudioSlotOutputsSectionProps) {
+export function StudioSlotOutputsSection(props: Readonly<StudioSlotOutputsSectionProps>) {
   const { activity, descriptor, variables, workflowOutputs, readOnly } = props
   const [creatingFor, setCreatingFor] = React.useState<string | null>(null)
   const outputs = (descriptor?.outputs ?? []).filter(

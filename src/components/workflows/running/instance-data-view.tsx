@@ -18,7 +18,7 @@ import {
 
 type DataSectionTab = "variables" | "properties" | "input" | "output"
 
-function VariablesTabBody({ variables }: { variables: ResolvedVariableModel[] }) {
+function VariablesTabBody({ variables }: Readonly<{ variables: ResolvedVariableModel[] }>) {
   const [query, setQuery] = React.useState("")
   const [hideEmpty, setHideEmpty] = React.useState(false)
   const normalized = query.trim().toLowerCase()
@@ -90,11 +90,11 @@ function PayloadEntriesTabBody({
   title,
   emptyLabel,
   payload,
-}: {
+}: Readonly<{
   title: string
   emptyLabel: string
   payload: unknown
-}) {
+}>) {
   if (isEmptyRecord(payload)) {
     return (
       <div className="p-3.5">
@@ -173,10 +173,10 @@ function buildDataTabs(counts: {
 export function InstanceDataView({
   instance,
   variables,
-}: {
+}: Readonly<{
   instance: WorkflowInstanceModel
   variables: ResolvedVariableModel[]
-}) {
+}>) {
   const [section, setSection] = React.useState<DataSectionTab>("variables")
   const inputPayload = instance.workflowState?.input
   const outputPayload = instance.workflowState?.output

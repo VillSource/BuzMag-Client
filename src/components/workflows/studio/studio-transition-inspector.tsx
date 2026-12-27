@@ -60,12 +60,12 @@ function TransitionIdentityFields({
   stateIds,
   readOnly,
   update,
-}: {
+}: Readonly<{
   tr: ElsaStateMachineTransitionJson
   stateIds: string[]
   readOnly?: boolean
   update: (fn: (prev: ElsaStateMachineTransitionJson) => ElsaStateMachineTransitionJson) => void
-}) {
+}>) {
   return (
     <>
       <div className="grid grid-cols-2 gap-2">
@@ -98,18 +98,29 @@ function TransitionIdentityFields({
   )
 }
 
+function formatConditionValue(raw: unknown): string {
+  if (
+    typeof raw === "string" ||
+    typeof raw === "number" ||
+    typeof raw === "boolean"
+  ) {
+    return String(raw)
+  }
+  return "true"
+}
+
 function TransitionConditionSection({
   condition,
   props,
   onChange,
-}: {
+}: Readonly<{
   condition: ElsaWrappedInput | null | undefined
   props: StudioTransitionInspectorProps
   onChange: (next: ElsaWrappedInput | null) => void
-}) {
+}>) {
   const enabled = Boolean(condition)
   const syntax = condition?.expression?.type || "JavaScript"
-  const valueStr = String(condition?.expression?.value ?? "true")
+  const valueStr = formatConditionValue(condition?.expression?.value)
 
   return (
     <div className="flex flex-col gap-2 rounded-xl border bg-muted/15 p-2.5">
@@ -157,7 +168,7 @@ function resolveTransitionTitle(tr: ElsaStateMachineTransitionJson): string {
   return tr.displayName?.trim() || tr.name?.trim() || "Transition"
 }
 
-export function StudioTransitionInspector(props: StudioTransitionInspectorProps) {
+export function StudioTransitionInspector(props: Readonly<StudioTransitionInspectorProps>) {
   const { edge, states, readOnly } = props
   const tr = edge.data?.transition ?? { from: edge.source, to: edge.target }
   const update = (fn: (prev: ElsaStateMachineTransitionJson) => ElsaStateMachineTransitionJson) =>

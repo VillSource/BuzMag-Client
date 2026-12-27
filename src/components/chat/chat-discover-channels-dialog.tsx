@@ -26,13 +26,13 @@ function DiscoverChannelRow({
   isJoining,
   isRowJoining,
   onJoin,
-}: {
+}: Readonly<{
   ch: NormalizedChatChannel
   canJoin: boolean
   isJoining: boolean
   isRowJoining: boolean
   onJoin: () => void
-}) {
+}>) {
   return (
     <div className="flex items-center justify-between gap-3 rounded-lg border p-3">
       <div className="flex min-w-0 flex-col gap-0.5">
@@ -77,7 +77,7 @@ function DiscoverChannelsList({
   joiningId,
   onRetry,
   onJoin,
-}: {
+}: Readonly<{
   channels: NormalizedChatChannel[]
   isLoading: boolean
   isError: boolean
@@ -87,7 +87,7 @@ function DiscoverChannelsList({
   joiningId: string | null
   onRetry: () => void
   onJoin: (channelId: string) => void
-}) {
+}>) {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center gap-2 py-12 text-xs text-muted-foreground">
@@ -157,7 +157,7 @@ export function ChatDiscoverChannelsDialog({
   onOpenChange,
   currentUserId,
   onJoinedChannel,
-}: ChatDiscoverChannelsDialogProps) {
+}: Readonly<ChatDiscoverChannelsDialogProps>) {
   const isMobile = useIsMobile()
   const [search, setSearch] = React.useState("")
   const [debouncedSearch, setDebouncedSearch] = React.useState("")

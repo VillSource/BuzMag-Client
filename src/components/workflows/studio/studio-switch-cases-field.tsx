@@ -27,7 +27,7 @@ function SwitchCaseRow({
   switchCase,
   index,
   ctx,
-}: {
+}: Readonly<{
   switchCase: SwitchCaseItem
   index: number
   ctx: {
@@ -39,7 +39,7 @@ function SwitchCaseRow({
     onUpdate: (idx: number, patch: Partial<SwitchCaseItem>) => void
     onDelete: (idx: number) => void
   }
-}) {
+}>) {
   return (
     <div className="flex flex-col gap-2 rounded-lg border bg-card p-2.5">
       <div className="flex items-center gap-1.5">
@@ -62,7 +62,13 @@ function SwitchCaseRow({
         </Button>
       </div>
       <StudioJsExpressionEditor
-        value={String(switchCase.condition.value ?? "")}
+        value={
+          typeof switchCase.condition.value === "string" ||
+          typeof switchCase.condition.value === "number" ||
+          typeof switchCase.condition.value === "boolean"
+            ? String(switchCase.condition.value)
+            : ""
+        }
         label={switchCase.label || `Case ${index + 1}`}
         definitionId={ctx.definitionId}
         variables={ctx.variables}
@@ -83,7 +89,7 @@ function SwitchCaseRow({
   )
 }
 
-export function StudioSwitchCasesField(props: StudioSwitchCasesFieldProps) {
+export function StudioSwitchCasesField(props: Readonly<StudioSwitchCasesFieldProps>) {
   const {
     activity,
     definitionId,

@@ -32,7 +32,7 @@ function LabelsMainBody({
   onOpenNew,
   onEdit,
   onDelete,
-}: {
+}: Readonly<{
   isLoading: boolean
   isError: boolean
   labels: WorkflowLabelModel[]
@@ -40,7 +40,7 @@ function LabelsMainBody({
   onOpenNew: () => void
   onEdit: (label: WorkflowLabelModel) => void
   onDelete: (label: WorkflowLabelModel) => void
-}) {
+}>) {
   if (isLoading) return <WorkflowListSkeleton rows={4} />
   if (isError) return <WorkflowErrorState onRetry={onRetry} />
   if (labels.length === 0) {

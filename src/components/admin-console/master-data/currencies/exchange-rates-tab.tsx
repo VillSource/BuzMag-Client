@@ -34,7 +34,7 @@ function ExchangeRatesToolbar({
   onStatus,
   onBulk,
   onAdd,
-}: {
+}: Readonly<{
   baseCurrency: string | null
   targetCurrency: string | null
   rateType: string | null
@@ -45,7 +45,7 @@ function ExchangeRatesToolbar({
   onStatus: (v: string) => void
   onBulk: () => void
   onAdd: () => void
-}) {
+}>) {
   return (
     <div className="flex flex-wrap items-center gap-2 border-b px-3 py-2.5 md:px-6">
       <MasterDataLookupSelect lookupKey="currencies" value={baseCurrency} onChange={onBase} placeholder="Base currency" title="Filter by Base Currency" className="w-40" />

@@ -104,7 +104,7 @@ export function BrandLogo({
   className,
   imageClassName,
   ...props
-}: BrandLogoProps) {
+}: Readonly<BrandLogoProps>) {
   const themeContext = React.useContext(ThemeContext)
   const [failedSrc, setFailedSrc] = React.useState<string | null>(null)
   const { data: tenantLogoConfig } = useTenantLogoQuery({

@@ -21,7 +21,7 @@ import {
 import { Skeleton } from "@/components/ui/skeleton"
 import { Spinner } from "@/components/ui/spinner"
 
-export function ChatMessagesSkeleton({ label = "Loading messages..." }: { label?: string }) {
+export function ChatMessagesSkeleton({ label = "Loading messages..." }: Readonly<{ label?: string }>) {
   return (
     <div
       role="status"
@@ -75,7 +75,7 @@ export function ChatMessagesSkeleton({ label = "Loading messages..." }: { label?
   )
 }
 
-export function EmptyChannelMessagesState({ title }: { title: string }) {
+export function EmptyChannelMessagesState({ title }: Readonly<{ title: string }>) {
   return (
     <div className="flex h-full items-center justify-center p-6">
       <Empty>
@@ -93,7 +93,7 @@ export function EmptyChannelMessagesState({ title }: { title: string }) {
   )
 }
 
-export function ChatMessagesErrorState({ onRetry }: { onRetry?: () => void }) {
+export function ChatMessagesErrorState({ onRetry }: Readonly<{ onRetry?: () => void }>) {
   return (
     <div className="flex h-full items-center justify-center p-6">
       <div className="w-full max-w-md">
@@ -121,11 +121,11 @@ export function OlderMessagesTopSentinel({
   hasMore,
   isLoadingOlder,
   onLoadOlder,
-}: {
+}: Readonly<{
   hasMore: boolean
   isLoadingOlder: boolean
   onLoadOlder: () => void
-}) {
+}>) {
   if (!hasMore) {
     return null
   }
@@ -151,7 +151,7 @@ export function OlderMessagesTopSentinel({
   )
 }
 
-export function JumpingToMessageBanner({ visible }: { visible: boolean }) {
+export function JumpingToMessageBanner({ visible }: Readonly<{ visible: boolean }>) {
   if (!visible) {
     return null
   }
@@ -165,7 +165,7 @@ export function JumpingToMessageBanner({ visible }: { visible: boolean }) {
   )
 }
 
-export function ChatMessagesSyncingBanner({ visible }: { visible: boolean }) {
+export function ChatMessagesSyncingBanner({ visible }: Readonly<{ visible: boolean }>) {
   if (!visible) {
     return null
   }
@@ -190,14 +190,14 @@ export function AutoScrollAndTargetTracker({
   targetMessageId,
   targetNonce = 0,
   isTargetPresent,
-}: {
+}: Readonly<{
   latestMessageId: string | undefined
   latestMessageAuthorId?: string
   currentUserId?: string
   targetMessageId: string | undefined
   targetNonce?: number
   isTargetPresent: boolean
-}) {
+}>) {
   const { scrollToEnd, scrollToMessage } = useMessageScroller()
   const prevLatestRef = React.useRef(latestMessageId)
   const scrolledKeyRef = React.useRef<string | null>(null)

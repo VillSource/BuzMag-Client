@@ -13,7 +13,7 @@ import {
   useOrgCostCenterMutations,
 } from "@/hooks/use-org-cost-centers"
 
-export function CostCenterDetailPage({ refId }: { refId: string }) {
+export function CostCenterDetailPage({ refId }: Readonly<{ refId: string }>) {
   const navigate = useNavigate()
   const detailQuery = useOrgCostCenterDetailQuery(refId)
   const mutations = useOrgCostCenterMutations()
@@ -61,16 +61,12 @@ export function CostCenterDetailPage({ refId }: { refId: string }) {
           isError={detailQuery.isError}
           onRetry={() => void detailQuery.refetch()}
           onEdit={() => setEditOpen(true)}
-          onTogglePosting={(target) =>
-            void (target.isPostingBlocked
-              ? mutations.unblockPosting(target.refId)
-              : mutations.blockPosting(target.refId))
-          }
-          onToggleActive={(target) =>
-            void (target.isActive
-              ? mutations.deactivateCostCenter(target.refId)
-              : mutations.activateCostCenter(target.refId))
-          }
+          onTogglePosting={(target) => {
+            if (target.isPostingBlocked) { void mutations.unblockPosting(target.refId) } else { void mutations.blockPosting(target.refId) }
+          }}
+          onToggleActive={(target) => {
+            if (target.isActive) { void mutations.deactivateCostCenter(target.refId) } else { void mutations.activateCostCenter(target.refId) }
+          }}
           onDelete={() => setDeleteOpen(true)}
           onNavigateChild={(childId) =>
             void navigate({

@@ -6,7 +6,6 @@ import {
 } from "@/components/shell/shell-chrome-context"
 import {
   buildHydratedKey,
-  type StudioAutoSaveStatus,
   useStudioDebouncedAutoSave,
   useStudioSaveShortcuts,
   useStudioSerializationActions,
@@ -25,7 +24,7 @@ import { useWorkflowSubflowNavigation } from "@/hooks/use-workflow-subflow"
 import { deserializeDefinitionToFlow } from "@/lib/workflows/elsa-flowchart-codec"
 import type { StudioInspectorTab } from "@/lib/workflows/workflow-types"
 
-export type { StudioAutoSaveStatus }
+export type { StudioAutoSaveStatus } from "@/hooks/use-workflow-auto-save"
 
 export function useAutoCollapseSecondaryNav(isMobile: boolean) {
   const { isSecondaryNavCollapsed, setSecondaryNavCollapsed } = useShellChrome()
@@ -44,7 +43,7 @@ function useStudioInitialHydration(options: {
   catalog: ReturnType<typeof useWorkflowCatalog>
   graphState: ReturnType<typeof useWorkflowStudioGraph>
   history: ReturnType<typeof useWorkflowStudioHistory>
-  hydratedKeyRef: React.MutableRefObject<string>
+  hydratedKeyRef: React.RefObject<string>
   setDraftModel: (model: LinkedWorkflowDefinitionModel) => void
   onHydrate?: () => void
 }) {

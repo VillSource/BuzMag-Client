@@ -32,7 +32,7 @@ export function AdminResponsivePanel({
   description,
   desktopMaxWidthClass = "sm:max-w-lg",
   children,
-}: AdminResponsivePanelProps) {
+}: Readonly<AdminResponsivePanelProps>) {
   const isMobile = useIsMobile()
 
   if (isMobile) {

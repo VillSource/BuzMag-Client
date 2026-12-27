@@ -9,7 +9,7 @@ export interface WorkspaceLoadingViewProps {
 
 export function WorkspaceLoadingView({
   label = "Loading workspace...",
-}: WorkspaceLoadingViewProps) {
+}: Readonly<WorkspaceLoadingViewProps>) {
   return (
     <div
       role="status"

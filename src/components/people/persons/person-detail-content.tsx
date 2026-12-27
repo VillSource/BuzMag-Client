@@ -35,41 +35,55 @@ export interface PersonDetailContentProps {
   onDelete: (item: PersonDetailDto) => void
 }
 
+type PersonOverviewTabProps = Pick<
+  PersonDetailContentProps,
+  | "onEditContact"
+  | "onChangeLegalName"
+  | "onBindUser"
+  | "onUnbindUser"
+  | "onToggleActive"
+  | "onDelete"
+> & {
+  item: PersonDetailDto
+}
+
 function PersonOverviewTab({
   item,
-  props,
-}: {
-  item: PersonDetailDto
-  props: PersonDetailContentProps
-}) {
+  onEditContact,
+  onChangeLegalName,
+  onBindUser,
+  onUnbindUser,
+  onToggleActive,
+  onDelete,
+}: Readonly<PersonOverviewTabProps>) {
   return (
     <ScrollArea className="min-h-0 flex-1">
       <div className="flex flex-col gap-4 p-4">
         <div className="flex flex-wrap items-center gap-2">
-          <Button size="sm" variant="outline" onClick={() => props.onEditContact(item)}>
+          <Button size="sm" variant="outline" onClick={() => onEditContact(item)}>
             <PencilIcon />
             Edit contact
           </Button>
-          <Button size="sm" variant="outline" onClick={() => props.onChangeLegalName(item)}>
+          <Button size="sm" variant="outline" onClick={() => onChangeLegalName(item)}>
             <FileSignatureIcon />
             Legal name change
           </Button>
           {item.userId ? (
-            <Button size="sm" variant="outline" onClick={() => props.onUnbindUser(item)}>
+            <Button size="sm" variant="outline" onClick={() => onUnbindUser(item)}>
               <Link2OffIcon />
               Unbind user
             </Button>
           ) : (
-            <Button size="sm" variant="outline" onClick={() => props.onBindUser(item)}>
+            <Button size="sm" variant="outline" onClick={() => onBindUser(item)}>
               <Link2Icon />
               Bind user
             </Button>
           )}
-          <Button size="sm" variant="outline" onClick={() => props.onToggleActive(item)}>
+          <Button size="sm" variant="outline" onClick={() => onToggleActive(item)}>
             {item.isActive ? <XCircleIcon /> : <CheckCircle2Icon />}
             {item.isActive ? "Deactivate" : "Activate"}
           </Button>
-          <Button size="sm" variant="destructive" onClick={() => props.onDelete(item)}>
+          <Button size="sm" variant="destructive" onClick={() => onDelete(item)}>
             <Trash2Icon />
             Delete
           </Button>
@@ -129,8 +143,13 @@ function PersonOverviewTab({
   )
 }
 
-export function PersonDetailContent(props: PersonDetailContentProps) {
-  const { item, isLoading, isError, onRetry } = props
+export function PersonDetailContent({
+  item,
+  isLoading,
+  isError,
+  onRetry,
+  ...actionProps
+}: Readonly<PersonDetailContentProps>) {
   if (isLoading) {
     return <OrgDetailSkeleton tabs={3} rows={8} />
   }
@@ -154,7 +173,7 @@ export function PersonDetailContent(props: PersonDetailContentProps) {
         </TabsList>
       </div>
       <TabsContent value="overview" className="flex min-h-0 flex-1 flex-col">
-        <PersonOverviewTab item={item} props={props} />
+        <PersonOverviewTab item={item} {...actionProps} />
       </TabsContent>
       <TabsContent value="workforce" className="flex min-h-0 flex-1 flex-col">
         <PersonWorkforceTab personRefId={item.referenceId} />

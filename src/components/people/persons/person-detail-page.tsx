@@ -32,7 +32,7 @@ function renderPersonBadges(item: PersonDetailDto | undefined) {
   )
 }
 
-export function PersonDetailPage({ refId }: { refId: string }) {
+export function PersonDetailPage({ refId }: Readonly<{ refId: string }>) {
   const navigate = useNavigate()
   const detailQuery = usePeoplePersonDetailQuery(refId)
   const mutations = usePeoplePersonMutations()
@@ -74,11 +74,9 @@ export function PersonDetailPage({ refId }: { refId: string }) {
           onChangeLegalName={() => setNameOpen(true)}
           onBindUser={() => setBindOpen(true)}
           onUnbindUser={(t) => void mutations.unbindUser(t.referenceId)}
-          onToggleActive={(t) =>
-            void (t.isActive
-              ? mutations.deactivatePerson(t.referenceId)
-              : mutations.activatePerson(t.referenceId))
-          }
+          onToggleActive={(t) => {
+            if (t.isActive) { void mutations.deactivatePerson(t.referenceId) } else { void mutations.activatePerson(t.referenceId) }
+          }}
           onDelete={() => setDeleteOpen(true)}
         />
       </div>

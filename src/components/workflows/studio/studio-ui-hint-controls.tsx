@@ -18,14 +18,19 @@ export function PasswordInputControl({
   placeholder,
   disabled,
   onChange,
-}: {
+}: Readonly<{
   value: unknown
   placeholder?: string
   disabled?: boolean
   onChange: (nextValue: string) => void
-}) {
+}>) {
   const [visible, setVisible] = React.useState(false)
-  const textVal = value === null || value === undefined ? "" : String(value)
+  const textVal =
+    typeof value === "string" ||
+    typeof value === "number" ||
+    typeof value === "boolean"
+      ? String(value)
+      : ""
 
   return (
     <div className="flex items-center gap-1">
@@ -60,12 +65,12 @@ export function RadioListInputControl({
   options,
   disabled,
   onChange,
-}: {
+}: Readonly<{
   value: unknown
   options: SelectOptionItem[]
   disabled?: boolean
   onChange: (nextValue: string) => void
-}) {
+}>) {
   const groupId = React.useId()
   const selected = normalizeDropdownValue(value, options) ?? ""
 
@@ -99,12 +104,12 @@ export function CheckListInputControl({
   options,
   disabled,
   onChange,
-}: {
+}: Readonly<{
   value: unknown
   options: SelectOptionItem[]
   disabled?: boolean
   onChange: (nextValue: string[]) => void
-}) {
+}>) {
   const groupId = React.useId()
   const selected = normalizeStringList(value)
 

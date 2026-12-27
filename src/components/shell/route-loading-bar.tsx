@@ -6,7 +6,7 @@ export interface RouteLoadingBarProps {
   progress: number
 }
 
-export function RouteLoadingBar({ visible, progress }: RouteLoadingBarProps) {
+export function RouteLoadingBar({ visible, progress }: Readonly<RouteLoadingBarProps>) {
   return (
     <div
       aria-hidden={!visible}

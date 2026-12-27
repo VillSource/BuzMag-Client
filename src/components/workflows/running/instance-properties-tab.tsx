@@ -69,11 +69,11 @@ function PropertyEntryCard({
   propKey,
   value,
   changeKind,
-}: {
+}: Readonly<{
   propKey: string
   value: unknown
   changeKind?: PropertyChangeKind
-}) {
+}>) {
   return (
     <div
       className={cn(
@@ -107,9 +107,9 @@ function PropertyEntryCard({
 
 function InstanceRuntimeMetadataCard({
   instance,
-}: {
+}: Readonly<{
   instance: WorkflowInstanceModel
-}) {
+}>) {
   const [open, setOpen] = React.useState(false)
   const rows = buildInstanceMetadataRows(instance)
 
@@ -153,9 +153,9 @@ function InstanceRuntimeMetadataCard({
 
 export function InstancePropertiesTab({
   instance,
-}: {
+}: Readonly<{
   instance: WorkflowInstanceModel
-}) {
+}>) {
   const [query, setQuery] = React.useState("")
   const [hideEmpty, setHideEmpty] = React.useState(false)
   const propertiesPayload = instance.workflowState?.properties

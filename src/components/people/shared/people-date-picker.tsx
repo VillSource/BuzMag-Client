@@ -48,7 +48,7 @@ function DatePickerTriggerButton({
   className,
   onClear,
   onClick,
-}: {
+}: Readonly<{
   id?: string
   selected: Date | undefined
   placeholder: string
@@ -59,7 +59,7 @@ function DatePickerTriggerButton({
   className?: string
   onClear: () => void
   onClick?: () => void
-}) {
+}>) {
   return (
     <div className={cn("relative flex items-center", className)}>
       <Button
@@ -108,7 +108,7 @@ export function PeopleDatePicker({
   clearable = true,
   disabled,
   className,
-}: PeopleDatePickerProps) {
+}: Readonly<PeopleDatePickerProps>) {
   const isMobile = useIsMobile()
   const [open, setOpen] = React.useState(false)
   const selected = React.useMemo(() => parseDateValue(value), [value])

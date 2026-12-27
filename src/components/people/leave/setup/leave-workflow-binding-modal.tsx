@@ -71,7 +71,7 @@ function WorkflowBindingFormBody({
   onOpenChange,
   onCreate,
   onUpdate,
-}: Omit<LeaveWorkflowBindingModalProps, "open" | "isPending">) {
+}: Readonly<Omit<LeaveWorkflowBindingModalProps, "open" | "isPending">>) {
   const [form, setForm] = React.useState(() => initialBindingState(binding))
   const [error, setError] = React.useState<string | null>(null)
   const wfOptions = usePublishedWorkflowOptions()
@@ -81,7 +81,7 @@ function WorkflowBindingFormBody({
     setForm((s) => ({ ...s, ...p }))
   }
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.SyntheticEvent) => {
     e.preventDefault()
     if (!form.workflowDefinitionId || !form.triggerKey.trim()) {
       setError("Workflow Definition and Trigger Key are required.")
@@ -136,7 +136,7 @@ function WorkflowBindingFormBody({
   )
 }
 
-export function LeaveWorkflowBindingModal(props: LeaveWorkflowBindingModalProps) {
+export function LeaveWorkflowBindingModal(props: Readonly<LeaveWorkflowBindingModalProps>) {
   const isEdit = Boolean(props.binding)
   return (
     <OrgResponsiveModal

@@ -79,24 +79,19 @@ function buildActions(
   ]
 }
 
-function CostCentersMobileList(props: CostCentersTableProps) {
+function CostCentersMobileList(props: Readonly<CostCentersTableProps>) {
   return (
     <div className="flex flex-col divide-y">
       {props.items.map((item) => (
         <div
           key={item.refId}
-          role="button"
-          tabIndex={0}
-          onClick={() => props.onInspect(item.refId)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === " ") {
-              e.preventDefault()
-              props.onInspect(item.refId)
-            }
-          }}
           className="flex items-start justify-between gap-3 px-3.5 py-3"
         >
-          <div className="flex min-w-0 flex-1 flex-col gap-1">
+          <button
+            type="button"
+            onClick={() => props.onInspect(item.refId)}
+            className="flex min-w-0 flex-1 flex-col gap-1 text-left"
+          >
             <div className="flex flex-wrap items-center gap-1.5">
               <Badge variant="outline" className="font-mono text-[11px]">
                 {item.code}
@@ -112,7 +107,7 @@ function CostCentersMobileList(props: CostCentersTableProps) {
             <span className="truncate text-xs text-muted-foreground">
               {item.legalEntityName} · {item.functionType}
             </span>
-          </div>
+          </button>
           <OrgRowActions
             title={item.name}
             subtitle={item.code}
@@ -124,7 +119,7 @@ function CostCentersMobileList(props: CostCentersTableProps) {
   )
 }
 
-export function CostCentersTable(props: CostCentersTableProps) {
+export function CostCentersTable(props: Readonly<CostCentersTableProps>) {
   const isMobile = useIsMobile()
   if (isMobile) {
     return <CostCentersMobileList {...props} />

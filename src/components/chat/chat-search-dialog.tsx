@@ -24,7 +24,7 @@ function handleSearchInputKeyDown(options: {
   const { event, results, selectedIndex, setSelectedIndex, onPick } = options
   if (
     event.nativeEvent.isComposing ||
-    event.keyCode === 229 ||
+    event.key === "Process" ||
     results.length === 0
   ) {
     return
@@ -53,7 +53,7 @@ export interface ChatSearchDialogProps {
   onSelectResult: (channelId: string, messageId: string) => void
 }
 
-export function ChatSearchDialog(props: ChatSearchDialogProps) {
+export function ChatSearchDialog(props: Readonly<ChatSearchDialogProps>) {
   const { open, onOpenChange, activeChannelId, conversations } = props
   const isMobile = useIsMobile()
   const [query, setQuery] = React.useState("")

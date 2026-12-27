@@ -30,7 +30,7 @@ function CostCenterSelectFilters({
   onFunctionTypeChange,
   onPostingChange,
   onStatusChange,
-}: {
+}: Readonly<{
   functionType: string
   fnTypes: CostCenterFunctionTypeItem[]
   postingFilter: CostCenterFilters["postingFilter"]
@@ -38,7 +38,7 @@ function CostCenterSelectFilters({
   onFunctionTypeChange: (v: string) => void
   onPostingChange: (v: CostCenterFilters["postingFilter"]) => void
   onStatusChange: (v: CostCenterFilters["statusFilter"]) => void
-}) {
+}>) {
   return (
     <>
       <Select value={functionType} onValueChange={(v) => onFunctionTypeChange(v ?? "all")}>
@@ -105,7 +105,7 @@ export function CostCentersToolbar({
   onStatusChange,
   onClear,
   onOpenCreate,
-}: {
+}: Readonly<{
   isMobile: boolean
   legalEntityRefId: string
   legalEntityOptions: UnifiedOptionItemDto[]
@@ -122,7 +122,7 @@ export function CostCentersToolbar({
   onStatusChange: (v: CostCenterFilters["statusFilter"]) => void
   onClear: () => void
   onOpenCreate: () => void
-}) {
+}>) {
   return (
     <div className="flex flex-wrap items-center gap-2 border-b px-3 py-2.5 md:px-6">
       <OrgLookupSelect
@@ -177,7 +177,7 @@ export function CostCentersBody({
   onToggleActive,
   onTogglePosting,
   onDelete,
-}: {
+}: Readonly<{
   isLoading: boolean
   isError: boolean
   items: CostCenterSummaryResponse[]
@@ -189,7 +189,7 @@ export function CostCentersBody({
   onToggleActive: (item: CostCenterSummaryResponse) => void
   onTogglePosting: (item: CostCenterSummaryResponse) => void
   onDelete: (item: CostCenterSummaryResponse) => void
-}) {
+}>) {
   if (isLoading) {
     return <OrgListSkeleton />
   }

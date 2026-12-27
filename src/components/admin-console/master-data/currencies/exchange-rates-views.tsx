@@ -19,10 +19,10 @@ import {
 export function ExchangeRatesMobileList({
   items,
   onSelect,
-}: {
+}: Readonly<{
   items: ExchangeRateDto[]
   onSelect: (item: ExchangeRateDto) => void
-}) {
+}>) {
   return (
     <>
       {items.map((item) => (
@@ -56,10 +56,10 @@ export function ExchangeRatesMobileList({
 export function ExchangeRatesTable({
   items,
   onSelect,
-}: {
+}: Readonly<{
   items: ExchangeRateDto[]
   onSelect: (item: ExchangeRateDto) => void
-}) {
+}>) {
   return (
     <Table>
       <TableHeader>
@@ -121,13 +121,13 @@ export function ExchangeRateDetailPanel({
   onEdit,
   onToggleActive,
   onDelete,
-}: {
+}: Readonly<{
   selected: ExchangeRateDto | null
   onClose: () => void
   onEdit: (item: ExchangeRateDto) => void
   onToggleActive: (item: ExchangeRateDto) => void
   onDelete: (item: ExchangeRateDto) => void
-}) {
+}>) {
   return (
     <AdminResponsivePanel
       open={Boolean(selected)}

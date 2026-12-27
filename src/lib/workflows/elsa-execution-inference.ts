@@ -148,14 +148,14 @@ export function applyInspectViewAndHover(options: {
     const hovered = Boolean(hoverTarget?.nodeId && hoverTarget.nodeId === node.id)
     if (!hovered || !node.data.inspectMeta) return node
     const nextMeta = { ...node.data.inspectMeta, isHovered: true }
-    return Object.assign({}, node, { data: Object.assign({}, node.data, { inspectMeta: nextMeta }) })
+    return { ...node, data: { ...node.data, inspectMeta: nextMeta } }
   })
 
   const edges = visibleEdges.map((edge) => {
     const hovered = Boolean(hoverTarget?.edgeId && hoverTarget.edgeId === edge.id)
     if (!hovered || !edge.data?.inspectMeta) return edge
     const nextMeta = { ...edge.data.inspectMeta, isHovered: true }
-    return Object.assign({}, edge, { data: Object.assign({}, edge.data, { inspectMeta: nextMeta }) })
+    return { ...edge, data: { ...edge.data, inspectMeta: nextMeta } }
   })
 
   return { ...graph, nodes, edges }

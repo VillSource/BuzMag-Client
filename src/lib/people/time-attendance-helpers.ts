@@ -137,7 +137,7 @@ export function getMonthRange(year: number, monthIndex: number): {
   }
   return {
     fromDate: days[0],
-    toDate: days[days.length - 1],
+    toDate: days.at(-1) ?? "",
     days,
     leadingBlanks,
   }

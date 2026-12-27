@@ -28,12 +28,12 @@ function MiniMonthCard({
   monthIndex,
   entryMap,
   onSelectDate,
-}: {
+}: Readonly<{
   year: number
   monthIndex: number
   entryMap: Map<string, HolidayEntryDto>
   onSelectDate: (isoDate: string, existing?: HolidayEntryDto) => void
-}) {
+}>) {
   const cellItems = React.useMemo(
     () =>
       buildMonthCells(year, monthIndex).map((day, pos) => ({
@@ -101,7 +101,7 @@ export function HolidayYearGrid({
   year,
   entries,
   onSelectDate,
-}: HolidayYearGridProps) {
+}: Readonly<HolidayYearGridProps>) {
   const entryMap = React.useMemo(
     () => indexHolidayEntriesByDate(entries),
     [entries]

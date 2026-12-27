@@ -10,13 +10,13 @@ export function OrgUnitsHierarchyContent({
   openCreateUnit,
   toggleExpand,
   toggleActive,
-}: {
+}: Readonly<{
   s: OrgUnitsHierarchyState
   openFullPage: (refId: string) => void
   openCreateUnit: (parentRefId: string, legalEntityRefId: string) => void
   toggleExpand: (refId: string) => void
   toggleActive: (item: { refId: string; isActive: boolean }) => void
-}) {
+}>) {
   if (s.viewMode === "tree") {
     return (
       <OrgUnitsTreePane

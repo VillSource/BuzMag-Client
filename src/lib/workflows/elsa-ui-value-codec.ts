@@ -5,7 +5,7 @@ function parseJsonStringArray(text: string): string[] | null {
   try {
     const parsed: unknown = JSON.parse(text)
     return Array.isArray(parsed)
-      ? parsed.map((v) => String(v)).filter(Boolean)
+      ? parsed.map(String).filter(Boolean)
       : null
   } catch {
     return null
@@ -14,7 +14,7 @@ function parseJsonStringArray(text: string): string[] | null {
 
 export function normalizeStringList(value: unknown): string[] {
   if (Array.isArray(value)) {
-    return value.map((v) => String(v)).filter(Boolean)
+    return value.map(String).filter(Boolean)
   }
   if (typeof value !== "string") return []
   const trimmed = value.trim()
@@ -32,7 +32,13 @@ export function normalizeDateInputValue(
   value: unknown,
   kind: "date-picker" | "datetime-picker"
 ): string {
-  if (value === null || value === undefined) return ""
+  if (
+    typeof value !== "string" &&
+    typeof value !== "number" &&
+    typeof value !== "boolean"
+  ) {
+    return ""
+  }
   const raw = String(value).trim()
   if (!raw) return ""
   if (kind === "date-picker") {
@@ -47,7 +53,13 @@ export function normalizeDropdownValue(
   value: unknown,
   options: SelectOptionItem[]
 ): string | null {
-  if (value === null || value === undefined) return null
+  if (
+    typeof value !== "string" &&
+    typeof value !== "number" &&
+    typeof value !== "boolean"
+  ) {
+    return null
+  }
   const raw = String(value)
   if (!raw) return null
   const exact = options.find((opt) => opt.value === raw)

@@ -5,10 +5,10 @@ import { formatCopyText } from "@/lib/workflows/elsa-instance-data-helpers"
 export function CopyValueButton({
   value,
   title = "Copy value",
-}: {
+}: Readonly<{
   value: unknown
   title?: string
-}) {
+}>) {
   const [copied, setCopied] = React.useState(false)
   const handleCopy = () => {
     void navigator.clipboard?.writeText(formatCopyText(value))
@@ -31,7 +31,7 @@ export function CopyValueButton({
   )
 }
 
-export function ValueDisplay({ value }: { value: unknown }) {
+export function ValueDisplay({ value }: Readonly<{ value: unknown }>) {
   if (value === null || value === undefined) {
     return (
       <span className="font-mono text-[11px] italic text-muted-foreground">
@@ -39,7 +39,11 @@ export function ValueDisplay({ value }: { value: unknown }) {
       </span>
     )
   }
-  if (typeof value !== "object") {
+  if (
+    typeof value === "string" ||
+    typeof value === "number" ||
+    typeof value === "boolean"
+  ) {
     return (
       <span className="break-all font-mono text-[11px] text-foreground">
         {String(value)}

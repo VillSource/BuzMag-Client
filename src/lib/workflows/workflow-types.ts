@@ -225,22 +225,10 @@ export interface WorkflowRunRequestPayload {
 
 import type {
   EdgeInspectMeta,
-  ExecutionStoryMilestone,
-  ExecutionStoryRunDetail,
-  InspectEdgeStatus,
-  InspectExecutionStatus,
-  InspectHoverTarget,
   NodeInspectMeta,
-  WaitingActionSummary,
-  WorkflowExecutionSummary,
-  WorkflowInspectViewMode,
-  WorkflowJourneyStep,
 } from "@/lib/workflows/workflow-inspect-types"
 import type {
   ElsaSequenceStepMeta,
-  ElsaStateMachineState,
-  ElsaStateMachineStateJson,
-  ElsaStateMachineTransition,
   ElsaStateMachineTransitionJson,
   ElsaStateNodeMeta,
   ElsaWorkflowKind,
@@ -249,23 +237,27 @@ import type {
 export type {
   EdgeInspectMeta,
   ElsaSequenceStepMeta,
-  ElsaStateMachineState,
-  ElsaStateMachineStateJson,
-  ElsaStateMachineTransition,
   ElsaStateMachineTransitionJson,
   ElsaStateNodeMeta,
   ElsaWorkflowKind,
+  NodeInspectMeta,
+}
+export type {
   ExecutionStoryMilestone,
   ExecutionStoryRunDetail,
   InspectEdgeStatus,
   InspectExecutionStatus,
   InspectHoverTarget,
-  NodeInspectMeta,
   WaitingActionSummary,
   WorkflowExecutionSummary,
   WorkflowInspectViewMode,
   WorkflowJourneyStep,
-}
+} from "@/lib/workflows/workflow-inspect-types"
+export type {
+  ElsaStateMachineState,
+  ElsaStateMachineStateJson,
+  ElsaStateMachineTransition,
+} from "@/lib/workflows/workflow-multi-kind-types"
 
 export type StudioInspectorTab =
   | "node"

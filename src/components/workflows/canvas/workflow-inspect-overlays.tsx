@@ -44,11 +44,11 @@ export function InspectViewModeSwitcher({
   value,
   onChange,
   className,
-}: {
+}: Readonly<{
   value: WorkflowInspectViewMode
   onChange: (mode: WorkflowInspectViewMode) => void
   className?: string
-}) {
+}>) {
   return (
     <div
       role="tablist"
@@ -131,10 +131,10 @@ export function InspectStatusLegend() {
 export function WorkflowInspectCanvasOverlays({
   viewMode,
   onChangeViewMode,
-}: {
+}: Readonly<{
   viewMode: WorkflowInspectViewMode
   onChangeViewMode: (mode: WorkflowInspectViewMode) => void
-}) {
+}>) {
   return (
     <>
       <Panel position="top-left">

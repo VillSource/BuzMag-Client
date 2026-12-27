@@ -25,7 +25,7 @@ export function InstanceDesktopSplitBody({
   onSelectCanvasNode,
   onSelectCanvasEdge,
   onCloseInspector,
-}: {
+}: Readonly<{
   viewer: ViewerState
   showJournal: boolean
   showInspector: boolean
@@ -38,15 +38,13 @@ export function InstanceDesktopSplitBody({
   onSelectCanvasNode: (nodeId: string | null) => void
   onSelectCanvasEdge: (edgeId: string | null) => void
   onCloseInspector: () => void
-}) {
+}>) {
   if (!viewer.instance) return null
   const canvasKey = `${buildSubflowCanvasKey(viewer.instance.id ?? "instance", viewer.subflowPath)}::${viewer.viewMode}`
   const canvasEdges = viewer.displayGraph.edges.map((edge) =>
     edge.data?.isSequenceLink
       ? edge
-      : Object.assign({}, edge, {
-          data: Object.assign({}, edge.data, { onSelectEdge: onSelectCanvasEdge }),
-        })
+      : { ...edge, data: { ...edge.data, onSelectEdge: onSelectCanvasEdge } }
   )
 
   return (

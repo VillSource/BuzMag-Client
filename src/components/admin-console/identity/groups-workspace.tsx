@@ -32,7 +32,7 @@ function GroupsListRegion({
   onSelectGroup,
   onEditGroup,
   onRequestDelete,
-}: {
+}: Readonly<{
   isLoading: boolean
   isError: boolean
   groups: IdentityGroup[]
@@ -41,7 +41,7 @@ function GroupsListRegion({
   onSelectGroup: (group: IdentityGroup) => void
   onEditGroup: (group: IdentityGroup) => void
   onRequestDelete: (group: IdentityGroup) => void
-}) {
+}>) {
   if (isLoading) {
     return <AdminListSkeleton />
   }
@@ -92,7 +92,7 @@ function GroupsOverlays({
   onEditGroup,
   onCancelDelete,
   onConfirmDelete,
-}: {
+}: Readonly<{
   formOpen: boolean
   editingGroup: IdentityGroup | null
   selectedGroup: IdentityGroup | null
@@ -105,7 +105,7 @@ function GroupsOverlays({
   onEditGroup: (group: IdentityGroup) => void
   onCancelDelete: () => void
   onConfirmDelete: () => void
-}) {
+}>) {
   return (
     <>
       <GroupFormModal

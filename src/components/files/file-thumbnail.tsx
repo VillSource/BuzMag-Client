@@ -21,13 +21,13 @@ function ThumbnailImg({
   className,
   onLoad,
   onError,
-}: {
+}: Readonly<{
   src: string
   alt: string
   className: string
   onLoad: () => void
   onError: () => void
-}) {
+}>) {
   const imgRef = React.useCallback(
     (img: HTMLImageElement | null) => {
       if (img?.complete && img.naturalWidth > 0) {
@@ -54,10 +54,10 @@ function ThumbnailImg({
 function GridThumbnailFrame({
   children,
   className,
-}: {
+}: Readonly<{
   children: React.ReactNode
   className?: string
-}) {
+}>) {
   return (
     <AspectRatio
       ratio={16 / 10}
@@ -75,11 +75,11 @@ function LazyGridThumbnail({
   file,
   isTrashView,
   className,
-}: {
+}: Readonly<{
   file: NormalizedFileAsset
   isTrashView: boolean
   className?: string
-}) {
+}>) {
   const { ref, isVisible, hasBeenVisible } =
     useElementVisibility<HTMLDivElement>()
   const thumb = useFileThumbnail({
@@ -136,11 +136,11 @@ function LazyBannerThumbnail({
   file,
   isTrashView,
   className,
-}: {
+}: Readonly<{
   file: NormalizedFileAsset
   isTrashView: boolean
   className?: string
-}) {
+}>) {
   const { ref, isVisible, hasBeenVisible } =
     useElementVisibility<HTMLDivElement>()
   const thumb = useFileThumbnail({
@@ -193,7 +193,7 @@ export function FileThumbnail({
   variant,
   isTrashView = false,
   className,
-}: FileThumbnailProps) {
+}: Readonly<FileThumbnailProps>) {
   if (!canDisplayFileThumbnail(file, isTrashView)) {
     if (variant === "banner") {
       return null

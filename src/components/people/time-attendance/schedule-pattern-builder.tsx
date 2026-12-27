@@ -62,12 +62,12 @@ function PatternDayRow({
   shiftOptions,
   defaultShiftId,
   onUpdate,
-}: {
+}: Readonly<{
   day: EditablePatternDay
   shiftOptions: LabeledSelectOption[]
   defaultShiftId: string | null
   onUpdate: (patch: Partial<EditablePatternDay>) => void
-}) {
+}>) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 px-3.5 py-2.5">
       <div className="min-w-28 text-sm font-medium">{day.label}</div>
@@ -108,7 +108,7 @@ export function SchedulePatternBuilder({
   shifts,
   isSaving,
   onSave,
-}: SchedulePatternBuilderProps) {
+}: Readonly<SchedulePatternBuilderProps>) {
   const [days, setDays] = React.useState<EditablePatternDay[]>(() =>
     buildInitialDays(template)
   )
