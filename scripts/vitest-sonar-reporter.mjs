@@ -1,8 +1,17 @@
 import { mkdirSync, writeFileSync } from "node:fs"
 import path from "node:path"
+import { stripVTControlCharacters } from "node:util"
+
+// XML 1.0 forbids C0 control chars (except TAB, LF, CR), DEL, and U+FFFE/U+FFFF even inside CDATA.
+// oxlint-disable-next-line no-control-regex
+const INVALID_XML_CHARS = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F\uFFFE\uFFFF]/g
+
+function sanitizeXmlText(value) {
+  return stripVTControlCharacters(String(value ?? "")).replaceAll(INVALID_XML_CHARS, "")
+}
 
 function escapeXml(value) {
-  return String(value)
+  return sanitizeXmlText(value)
     .replaceAll("&", "&amp;")
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;")
@@ -11,7 +20,7 @@ function escapeXml(value) {
 }
 
 function escapeCdata(value) {
-  return String(value).replaceAll("]]>", "]]]]><![CDATA[>")
+  return sanitizeXmlText(value).replaceAll("]]>", "]]]]><![CDATA[>")
 }
 
 function toPosixRelativePath(filePath) {
