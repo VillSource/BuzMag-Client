@@ -20,6 +20,7 @@
     "src/gen/**",
     "src/api/generated/**",
     "src/components/ui/**",
+    "src/components/kibo-ui/**",
     "src/hooks/use-mobile.ts"
   ],
   "rules": {
@@ -28,18 +29,12 @@
     "react/exhaustive-deps": "error",
     "react/only-export-components": ["warn", { "allowConstantExport": true }],
     "typescript/no-explicit-any": "error",
-    "typescript/consistent-type-imports": [
-      "error",
-      { "prefer": "type-imports" }
-    ],
+    "typescript/consistent-type-imports": ["error", { "prefer": "type-imports" }],
     "eslint/no-console": ["warn", { "allow": ["warn", "error"] }],
     "eslint/eqeqeq": ["error", "always"],
     "eslint/no-else-return": "warn",
     "unicorn/no-nested-ternary": "error",
-    "eslint/max-lines": [
-      "error",
-      { "max": 250, "skipBlankLines": true, "skipComments": true }
-    ],
+    "eslint/max-lines": ["error", { "max": 250, "skipBlankLines": true, "skipComments": true }],
     "eslint/max-lines-per-function": [
       "error",
       { "max": 100, "skipBlankLines": true, "skipComments": true }
@@ -57,7 +52,7 @@
   "overrides": [
     {
       "files": ["src/components/**/*.{ts,tsx}"],
-      "excludeFiles": ["src/components/ui/**"],
+      "excludeFiles": ["src/components/ui/**", "src/components/kibo-ui/**"],
       "rules": {
         "eslint/no-restricted-imports": [
           "error",

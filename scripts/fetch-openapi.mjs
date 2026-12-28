@@ -14,10 +14,7 @@ function isLocalUrl(url) {
 function requestText(targetUrl) {
   const url = new URL(targetUrl)
   const transport = url.protocol === "https:" ? https : http
-  const options =
-    url.protocol === "https:" && isLocalUrl(url)
-      ? { rejectUnauthorized: false }
-      : {}
+  const options = url.protocol === "https:" && isLocalUrl(url) ? { rejectUnauthorized: false } : {}
 
   return new Promise((resolve, reject) => {
     const req = transport.get(url, options, (res) => {
@@ -37,16 +34,7 @@ function requestText(targetUrl) {
   })
 }
 
-const HTTP_METHODS = [
-  "get",
-  "put",
-  "post",
-  "delete",
-  "patch",
-  "options",
-  "head",
-  "trace",
-]
+const HTTP_METHODS = ["get", "put", "post", "delete", "patch", "options", "head", "trace"]
 
 function normalizeOperationContentTypes(operation) {
   const content = operation?.requestBody?.content
@@ -72,13 +60,12 @@ function normalizeOpenApiDocument(doc) {
 }
 
 async function main() {
-  const sourceUrl =
-    process.argv[2] || process.env.OPENAPI_URL || DEFAULT_OPENAPI_URL
+  const sourceUrl = process.argv[2] || process.env.OPENAPI_URL || DEFAULT_OPENAPI_URL
   const outputPath = process.argv[3]
     ? path.resolve(process.cwd(), process.argv[3])
     : DEFAULT_OUTPUT_PATH
 
-  console.log(`Fetching OpenAPI document from ${sourceUrl}...`)
+  process.stdout.write(`Fetching OpenAPI document from ${sourceUrl}...\n`)
   const rawBody = await requestText(sourceUrl)
   const parsed = normalizeOpenApiDocument(JSON.parse(rawBody))
 
@@ -87,8 +74,8 @@ async function main() {
 
   const pathCount = Object.keys(parsed.paths ?? {}).length
   const schemaCount = Object.keys(parsed.components?.schemas ?? {}).length
-  console.log(
-    `Saved OpenAPI ${parsed.openapi ?? ""} spec to ${path.relative(process.cwd(), outputPath)} (${pathCount} paths, ${schemaCount} schemas).`
+  process.stdout.write(
+    `Saved OpenAPI ${parsed.openapi ?? ""} spec to ${path.relative(process.cwd(), outputPath)} (${pathCount} paths, ${schemaCount} schemas).\n`
   )
 }
 

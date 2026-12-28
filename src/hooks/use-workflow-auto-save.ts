@@ -64,7 +64,9 @@ export function useStudioDebouncedAutoSave(options: {
   saveDraft: (savedTick: number) => Promise<void>
 }) {
   const { enabled, isDirty, changeTick, saveDraft } = options
-  const [asyncStatus, setAsyncStatus] = React.useState<"idle" | "saving" | "saved" | "error">("idle")
+  const [asyncStatus, setAsyncStatus] = React.useState<"idle" | "saving" | "saved" | "error">(
+    "idle"
+  )
   const [lastSavedAt, setLastSavedAt] = React.useState<Date | null>(null)
   const timerRef = React.useRef<number | null>(null)
   const inFlightRef = React.useRef(false)
@@ -93,17 +95,19 @@ export function useStudioDebouncedAutoSave(options: {
       return
     }
     inFlightRef.current = true
-    let nextTick: number | null = initialTick
-    try {
-      while (nextTick !== null) {
-        const currentTick = nextTick
-        queuedTickRef.current = null
-        setAsyncStatus("saving")
-        await saveDraftRef.current(currentTick)
-        nextTick = queuedTickRef.current
-        setAsyncStatus(nextTick === null ? "saved" : "idle")
-        setLastSavedAt(new Date())
+    const flushTick = async (currentTick: number): Promise<void> => {
+      queuedTickRef.current = null
+      setAsyncStatus("saving")
+      await saveDraftRef.current(currentTick)
+      const nextTick = queuedTickRef.current
+      setAsyncStatus(nextTick === null ? "saved" : "idle")
+      setLastSavedAt(new Date())
+      if (nextTick !== null) {
+        return flushTick(nextTick)
       }
+    }
+    try {
+      await flushTick(initialTick)
     } catch {
       queuedTickRef.current = null
       setAsyncStatus("error")
@@ -137,7 +141,15 @@ export function useStudioDebouncedAutoSave(options: {
     saveStatus = "pending"
   }
 
-  return { saveStatus, setAsyncStatus, lastSavedAt, setLastSavedAt, cancelPending, runSave, inFlightRef }
+  return {
+    saveStatus,
+    setAsyncStatus,
+    lastSavedAt,
+    setLastSavedAt,
+    cancelPending,
+    runSave,
+    inFlightRef,
+  }
 }
 
 export function useStudioSaveShortcuts(options: {
@@ -179,15 +191,26 @@ export function useStudioSerializationActions(options: {
   resetSubflowPath: () => void
 }) {
   const {
-    definitionId, draftModel, setDraftModel, subflowPath, descriptorMap,
-    graphState, history, mutations, hydratedKeyRef, resetSubflowPath,
+    definitionId,
+    draftModel,
+    setDraftModel,
+    subflowPath,
+    descriptorMap,
+    graphState,
+    history,
+    mutations,
+    hydratedKeyRef,
+    resetSubflowPath,
   } = options
   const queryClient = useQueryClient()
 
   const syncSavedModelCache = React.useCallback(
     (nextModel: LinkedWorkflowDefinitionModel) => {
       hydratedKeyRef.current = buildHydratedKey(nextModel)
-      queryClient.setQueryData(["elsa-workflow-definition-detail", definitionId, "Latest"], nextModel)
+      queryClient.setQueryData(
+        ["elsa-workflow-definition-detail", definitionId, "Latest"],
+        nextModel
+      )
     },
     [definitionId, hydratedKeyRef, queryClient]
   )
@@ -196,11 +219,22 @@ export function useStudioSerializationActions(options: {
     () =>
       draftModel
         ? buildSerializedModelWithPath({
-            definition: draftModel, path: subflowPath, nodes: graphState.nodes,
-            edges: graphState.edges, viewport: graphState.viewport, layoutDirection: graphState.layoutDirection,
+            definition: draftModel,
+            path: subflowPath,
+            nodes: graphState.nodes,
+            edges: graphState.edges,
+            viewport: graphState.viewport,
+            layoutDirection: graphState.layoutDirection,
           })
         : null,
-    [draftModel, graphState.edges, graphState.layoutDirection, graphState.nodes, graphState.viewport, subflowPath]
+    [
+      draftModel,
+      graphState.edges,
+      graphState.layoutDirection,
+      graphState.nodes,
+      graphState.viewport,
+      subflowPath,
+    ]
   )
 
   const applyRawJsonToCanvas = React.useCallback(

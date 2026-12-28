@@ -46,6 +46,7 @@ export default defineConfig({
         "src/gen/**",
         "src/api/generated/**",
         "src/components/ui/**",
+        "src/components/kibo-ui/**",
         "src/hooks/use-mobile.ts",
       ],
     },

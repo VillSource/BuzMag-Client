@@ -20,14 +20,8 @@ import {
   parseUploadUrlResponse,
   type NormalizedFileAsset,
 } from "@/lib/files/file-api-parsers"
-import {
-  inferContentType,
-  validateFileForUpload,
-} from "@/lib/files/file-categories"
-import {
-  isAbortError,
-  uploadBlobToPresignedUrl,
-} from "@/lib/files/file-upload-transport"
+import { inferContentType, validateFileForUpload } from "@/lib/files/file-categories"
+import { isAbortError, uploadBlobToPresignedUrl } from "@/lib/files/file-upload-transport"
 
 export {
   CHAT_CHANNEL_OWNER_TYPE,
@@ -100,8 +94,19 @@ async function uploadSingleChatFile(options: {
     throwOnError: true,
   }).unwrap()
   const { fileId, uploadUrl, headers } = parseUploadUrlResponse(rawMint)
-  await uploadBlobToPresignedUrl({ uploadUrl, file: uploadFile, contentType, headers, signal, onProgress })
-  const rawFinal = await finalizeFileUpload({ path: { id: fileId }, signal, throwOnError: true }).unwrap()
+  await uploadBlobToPresignedUrl({
+    uploadUrl,
+    file: uploadFile,
+    contentType,
+    headers,
+    signal,
+    onProgress,
+  })
+  const rawFinal = await finalizeFileUpload({
+    path: { id: fileId },
+    signal,
+    throwOnError: true,
+  }).unwrap()
   queryClient.setQueryData(getFileMetadataQueryKey({ path: { id: fileId } }), rawFinal)
   const asset = normalizeFileAsset(rawFinal)
   const url = await resolveUploadedAttachmentUrl(fileId, asset?.publicUrl ?? null)
@@ -135,8 +140,7 @@ function launchChatAttachmentUpload(options: {
     file: entry.file,
     signal: controller.signal,
     queryClient,
-    onProgress: (progress) =>
-      updateItem(channelId, entry.localId, { progress }),
+    onProgress: (progress) => updateItem(channelId, entry.localId, { progress }),
   })
     .then(({ input, asset }) => {
       controllersRef.current.delete(entry.localId)
@@ -182,6 +186,7 @@ export function useChatComposerAttachments(channelId: string) {
     controllersRef.current.clear()
   }, [])
 
+  // oxlint-disable-next-line react/exhaustive-effect-dependencies
   React.useEffect(() => abortAllUploads, [abortAllUploads, channelId])
 
   const items = React.useMemo(
@@ -251,7 +256,8 @@ export function useChatComposerAttachments(channelId: string) {
   }, [abortAllUploads, channelId])
 
   const readyAttachments = React.useMemo(
-    () => items.map((i) => i.uploadedInput).filter((x): x is SendMessageAttachmentInput => Boolean(x)),
+    () =>
+      items.map((i) => i.uploadedInput).filter((x): x is SendMessageAttachmentInput => Boolean(x)),
     [items]
   )
 

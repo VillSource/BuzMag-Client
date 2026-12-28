@@ -59,9 +59,7 @@ async function listFileNames(dirPath) {
 
 async function formatComponentFeatures() {
   const componentsDir = path.join(SRC_DIR, "components")
-  const subdirs = (await listSubdirectories(componentsDir)).filter(
-    (name) => name !== "ui"
-  )
+  const subdirs = (await listSubdirectories(componentsDir)).filter((name) => name !== "ui")
 
   return Promise.all(
     subdirs.map(async (feature) => {
@@ -150,8 +148,8 @@ async function main() {
 
   await mkdir(path.dirname(OUTPUT_PATH), { recursive: true })
   await writeFile(OUTPUT_PATH, content, "utf8")
-  console.log(
-    `Updated .agents/memory/codebase-map.md (${routes.length} routes, ${hooks.length} hooks, ${uiPrimitives.length} ui primitives, ${apiTags.length} API tags).`
+  process.stdout.write(
+    `Updated .agents/memory/codebase-map.md (${routes.length} routes, ${hooks.length} hooks, ${uiPrimitives.length} ui primitives, ${apiTags.length} API tags).\n`
   )
 }
 
