@@ -42,7 +42,8 @@ function applyGenericNodeMeta(
     const status = resolveOverlayInspectStatus(exec, instance)
     nodeStatusMap.set(node.id, status)
     const count = exec?.completedCount ?? exec?.executionCount ?? 1
-    const durationMs = status === "waiting" ? computeElapsedSince(exec?.startedAt) : exec?.durationMs
+    const durationMs =
+      status === "waiting" ? computeElapsedSince(exec?.startedAt) : exec?.durationMs
     node.data.inspectMeta = {
       status,
       visitOrder: orderMap.get(node.id),
@@ -61,7 +62,9 @@ function buildGenericInspectMaps(
   const faultMap = buildFaultMessageMap(instance?.workflowState?.incidents)
   const visitedNodes = graph.nodes
     .filter((n) => resolveOverlayInspectStatus(n.data.execution, instance) !== "unreached")
-    .toSorted((a, b) => (a.data.execution?.startedAt ?? "").localeCompare(b.data.execution?.startedAt ?? ""))
+    .toSorted((a, b) =>
+      (a.data.execution?.startedAt ?? "").localeCompare(b.data.execution?.startedAt ?? "")
+    )
   const orderMap = new Map<string, number>()
   visitedNodes.forEach((n, idx) => orderMap.set(n.id, idx + 1))
 
@@ -82,9 +85,7 @@ function buildGenericInspectMaps(
   }
 }
 
-function cloneGraphForInspect(
-  graph: DeserializedWorkflowGraph
-): DeserializedWorkflowGraph {
+function cloneGraphForInspect(graph: DeserializedWorkflowGraph): DeserializedWorkflowGraph {
   const nodes = []
   for (const node of graph.nodes) {
     const stateMeta = node.data.stateMeta ? { ...node.data.stateMeta } : undefined
@@ -127,6 +128,38 @@ function collectVisiblePathNodeIds(
   return ids
 }
 
+function markHoveredNodes(
+  baseNodes: DeserializedWorkflowGraph["nodes"],
+  hoveredNodeId: string | null | undefined
+) {
+  if (!hoveredNodeId) return baseNodes
+  const nodes = baseNodes.slice()
+  for (let i = 0; i < nodes.length; i += 1) {
+    const node = nodes[i]
+    if (node.id === hoveredNodeId && node.data.inspectMeta) {
+      const nextMeta = { ...node.data.inspectMeta, isHovered: true }
+      nodes[i] = { ...node, data: { ...node.data, inspectMeta: nextMeta } }
+    }
+  }
+  return nodes
+}
+
+function markHoveredEdges(
+  visibleEdges: DeserializedWorkflowGraph["edges"],
+  hoveredEdgeId: string | null | undefined
+) {
+  if (!hoveredEdgeId) return visibleEdges
+  const edges = visibleEdges.slice()
+  for (let i = 0; i < edges.length; i += 1) {
+    const edge = edges[i]
+    if (edge.id === hoveredEdgeId && edge.data?.inspectMeta) {
+      const nextMeta = { ...edge.data.inspectMeta, isHovered: true }
+      edges[i] = { ...edge, data: { ...edge.data, inspectMeta: nextMeta } }
+    }
+  }
+  return edges
+}
+
 export function applyInspectViewAndHover(options: {
   graph: DeserializedWorkflowGraph
   viewMode: WorkflowInspectViewMode
@@ -137,26 +170,15 @@ export function applyInspectViewAndHover(options: {
     viewMode === "path"
       ? graph.edges.filter((e) => e.data?.inspectMeta?.status !== "unreached")
       : graph.edges
-  const visibleIds =
-    viewMode === "path" ? collectVisiblePathNodeIds(graph, visibleEdges) : null
+  const visibleIds = viewMode === "path" ? collectVisiblePathNodeIds(graph, visibleEdges) : null
   const baseNodes =
     visibleIds && visibleIds.size > 0
       ? graph.nodes.filter((n) => visibleIds.has(n.id))
       : graph.nodes
 
-  const nodes = baseNodes.map((node) => {
-    const hovered = Boolean(hoverTarget?.nodeId && hoverTarget.nodeId === node.id)
-    if (!hovered || !node.data.inspectMeta) return node
-    const nextMeta = { ...node.data.inspectMeta, isHovered: true }
-    return { ...node, data: { ...node.data, inspectMeta: nextMeta } }
-  })
-
-  const edges = visibleEdges.map((edge) => {
-    const hovered = Boolean(hoverTarget?.edgeId && hoverTarget.edgeId === edge.id)
-    if (!hovered || !edge.data?.inspectMeta) return edge
-    const nextMeta = { ...edge.data.inspectMeta, isHovered: true }
-    return { ...edge, data: { ...edge.data, inspectMeta: nextMeta } }
-  })
-
-  return { ...graph, nodes, edges }
+  return {
+    ...graph,
+    nodes: markHoveredNodes(baseNodes, hoverTarget?.nodeId),
+    edges: markHoveredEdges(visibleEdges, hoverTarget?.edgeId),
+  }
 }

@@ -7,6 +7,7 @@ import {
 } from "@/components/ui/select"
 import type { SelectOptionItem } from "@/lib/workflows/workflow-types"
 
+// oxlint-disable-next-line react/only-export-components
 export function resolveStorageLabel(
   driverType: string | null | undefined,
   options: SelectOptionItem[]

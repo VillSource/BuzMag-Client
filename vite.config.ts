@@ -6,11 +6,7 @@ import { defineConfig } from "vitest/config"
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [
-    tanstackRouter({ target: "react", autoCodeSplitting: true }),
-    react(),
-    tailwindcss(),
-  ],
+  plugins: [tanstackRouter({ target: "react", autoCodeSplitting: true }), react(), tailwindcss()],
   resolve: {
     alias: {
       "@": path.resolve(import.meta.dirname, "./src"),
@@ -21,7 +17,8 @@ export default defineConfig({
     strictPort: true,
   },
   test: {
-    include: ["tests/**/*.test.{ts,tsx}"],
+    include: ["src/**/*.test.{ts,tsx}", "tests/**/*.test.{ts,tsx}"],
+    setupFiles: ["./src/test/setup.ts"],
     reporters: [
       "default",
       [
@@ -33,6 +30,7 @@ export default defineConfig({
       provider: "v8",
       reporter: ["text-summary", "lcov"],
       reportsDirectory: "coverage",
+      reportOnFailure: true,
       include: ["src/**/*.{ts,tsx}"],
       exclude: [
         "dist/**",
@@ -44,9 +42,12 @@ export default defineConfig({
         "**/*.generated.ts",
         "**/*.generated.tsx",
         "src/**/*.d.ts",
+        "src/**/*.test.{ts,tsx}",
+        "src/test/**",
         "src/gen/**",
         "src/api/generated/**",
         "src/components/ui/**",
+        "src/components/kibo-ui/**",
         "src/hooks/use-mobile.ts",
       ],
     },

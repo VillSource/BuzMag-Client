@@ -1,3 +1,4 @@
+import { APPROVALS_MODULE } from "@/adapters/shell-approvals-module"
 import { ORGANIZATION_MODULE } from "@/adapters/shell-organization-module"
 import { PEOPLE_MODULE } from "@/adapters/shell-people-module"
 import { WORKFLOWS_MODULE } from "@/adapters/shell-workflows-module"
@@ -40,6 +41,7 @@ export const PRIMARY_MOCK_MODULES: ModuleConfig[] = [
       },
     ],
   },
+  APPROVALS_MODULE,
   PEOPLE_MODULE,
   ORGANIZATION_MODULE,
   WORKFLOWS_MODULE,

@@ -9021,6 +9021,327 @@
         ]
       }
     },
+    "/api/v1/workflows/user-actions/{instanceId}": {
+      "get": {
+        "tags": [
+          "Workflows"
+        ],
+        "summary": "List actions available to me for a workflow instance",
+        "description": "Returns actions per eligible assignment. Use the action value when submitting a decision. An empty array means no visible actions are waiting.",
+        "operationId": "ListWorkflowUserActions",
+        "parameters": [
+          {
+            "name": "instanceId",
+            "in": "path",
+            "description": "Workflow instance ID returned by a task list.",
+            "required": true,
+            "schema": {
+              "maxLength": 256,
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PendingUserActionDto"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/workflows/user-actions": {
+      "post": {
+        "tags": [
+          "Workflows"
+        ],
+        "summary": "Submit a workflow action",
+        "description": "Include assignmentRefId from the selected review. Omit it only for document actions. Check dispatched even on HTTP 200. No matching wait or an ambiguous assignment returns false.",
+        "operationId": "TriggerWorkflowUserAction",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TriggerUserActionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TriggerUserActionResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/workflows/tasks/awaiting-my-action": {
+      "get": {
+        "tags": [
+          "Workflows"
+        ],
+        "summary": "List tasks awaiting my action",
+        "description": "Returns actionable assignments for the signed-in user, newest first. Use instanceId to list or submit user actions.",
+        "operationId": "ListWorkflowTasksAwaitingMyAction",
+        "parameters": [
+          {
+            "name": "pageNumber",
+            "in": "query",
+            "description": "One-based page number.",
+            "schema": {
+              "maximum": 21474836,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "description": "Maximum tasks per page.",
+            "schema": {
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedResponseOfWorkflowTaskDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/workflows/tasks/my-tasks": {
+      "get": {
+        "tags": [
+          "Workflows"
+        ],
+        "summary": "Track tasks for documents I own or workflows I started",
+        "description": "Returns each document once, newest first. Running documents can be unassigned. Execution and business status are independent of the displayed review. Tracking a document does not grant permission to act on it.",
+        "operationId": "ListMyWorkflowTasks",
+        "parameters": [
+          {
+            "name": "pageNumber",
+            "in": "query",
+            "description": "One-based page number.",
+            "schema": {
+              "maximum": 21474836,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "description": "Maximum tasks per page.",
+            "schema": {
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 20
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "description": "Case-sensitive execution status. Omit to include all statuses.",
+            "schema": {
+              "enum": [
+                "Starting",
+                "Running",
+                "Completed",
+                "Cancelled",
+                "Failed"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedResponseOfWorkflowTaskDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
     "/api/v1/master-data/admin/seed-defaults": {
       "post": {
         "tags": [
@@ -52868,6 +53189,48 @@
           }
         }
       },
+      "PagedResponseOfWorkflowTaskDto": {
+        "required": [
+          "items",
+          "pageNumber",
+          "pageSize",
+          "totalCount",
+          "totalPages",
+          "hasNext",
+          "hasPrevious"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkflowTaskDto"
+            }
+          },
+          "pageNumber": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalCount": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "hasNext": {
+            "type": "boolean"
+          },
+          "hasPrevious": {
+            "type": "boolean"
+          }
+        }
+      },
       "PagedResponseOfWorkforceTransactionSummaryDto": {
         "type": "object",
         "properties": {
@@ -53300,6 +53663,43 @@
               "string"
             ],
             "format": "double"
+          }
+        }
+      },
+      "PendingUserActionDto": {
+        "required": [
+          "eventName",
+          "action",
+          "metadata"
+        ],
+        "type": "object",
+        "properties": {
+          "eventName": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Distinct Elsa event name, such as user-action:approve."
+          },
+          "action": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Action value to send to TriggerWorkflowUserAction."
+          },
+          "metadata": {
+            "type": [
+              "null",
+              "object"
+            ],
+            "description": "Optional UI configuration, such as icon, color or comment requirements."
+          },
+          "assignmentRefId": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -57118,6 +57518,66 @@
           }
         }
       },
+      "TriggerUserActionRequest": {
+        "required": [
+          "instanceId",
+          "action"
+        ],
+        "type": "object",
+        "properties": {
+          "instanceId": {
+            "maxLength": 256,
+            "minLength": 1,
+            "type": "string",
+            "description": "Workflow instance ID from the task or workflow."
+          },
+          "action": {
+            "maxLength": 128,
+            "minLength": 1,
+            "type": "string",
+            "description": "Action returned by ListWorkflowUserActions, including custom actions."
+          },
+          "payload": {},
+          "metadata": {
+            "type": [
+              "null",
+              "object"
+            ],
+            "description": "Optional additional key-value pairs for this action."
+          },
+          "assignmentRefId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Required for an assigned review. Use the assignmentRefId from the selected action."
+          }
+        }
+      },
+      "TriggerUserActionResponse": {
+        "required": [
+          "eventName",
+          "instanceId",
+          "action",
+          "dispatched"
+        ],
+        "type": "object",
+        "properties": {
+          "eventName": {
+            "type": "string"
+          },
+          "instanceId": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string"
+          },
+          "dispatched": {
+            "type": "boolean",
+            "description": "True when Elsa accepted this action. This does not indicate that the whole workflow has finished."
+          }
+        }
+      },
       "TwoFactorEnrollmentResponse": {
         "required": [
           "sharedKey",
@@ -60635,6 +61095,190 @@
           "Cancelling"
         ]
       },
+      "WorkflowTaskDto": {
+        "required": [
+          "taskRefId",
+          "instanceId",
+          "definitionId",
+          "workflowVersion",
+          "assignmentRefId",
+          "activityExecutionId",
+          "correlationId",
+          "sourceName",
+          "objectType",
+          "documentId",
+          "documentNumber",
+          "title",
+          "sourceUrl",
+          "documentSnapshot",
+          "ownerUserId",
+          "initiatorUserId",
+          "assigneeUserId",
+          "message",
+          "executionStatus",
+          "assignmentStatus",
+          "businessStatus",
+          "openReviewCount",
+          "actionTaken",
+          "completedByUserId",
+          "cancellationReason",
+          "createdAtUtc",
+          "closedAtUtc"
+        ],
+        "type": "object",
+        "properties": {
+          "taskRefId": {
+            "type": "string",
+            "description": "Stable document task ID, available before assignment and shared across parallel reviews."
+          },
+          "instanceId": {
+            "type": "string",
+            "description": "Workflow instance ID used by the UserActions endpoints."
+          },
+          "definitionId": {
+            "type": "string"
+          },
+          "workflowVersion": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "assignmentRefId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Review step ID. Null until assigned. Use this for parallel inbox row keys."
+          },
+          "activityExecutionId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "correlationId": {
+            "type": "string"
+          },
+          "sourceName": {
+            "type": "string"
+          },
+          "objectType": {
+            "type": "string"
+          },
+          "documentId": {
+            "type": "string"
+          },
+          "documentNumber": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "sourceUrl": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Application-relative link to the source document."
+          },
+          "documentSnapshot": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "JSON-encoded string of selected document fields captured at assignment time."
+          },
+          "ownerUserId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "initiatorUserId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "assigneeUserId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Null while the submitted document has no reviewer.",
+            "format": "uuid"
+          },
+          "message": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "executionStatus": {
+            "enum": [
+              "Starting",
+              "Running",
+              "Completed",
+              "Cancelled",
+              "Failed"
+            ],
+            "type": "string",
+            "description": "Elsa execution state, independent of the business outcome."
+          },
+          "assignmentStatus": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Pending, Completed, Superseded or Cancelled. Null until assigned."
+          },
+          "businessStatus": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Latest status set by the workflow definition. Null until the first update."
+          },
+          "openReviewCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "actionTaken": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The decision that completed this assignment, such as Approve or Reject."
+          },
+          "completedByUserId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "cancellationReason": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "createdAtUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "closedAtUtc": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Document end time in My Tasks, assignment close time in the inbox.",
+            "format": "date-time"
+          }
+        }
+      },
       "WorkforceTransactionDetailDto": {
         "required": [
           "referenceId",
@@ -61344,6 +61988,9 @@
     },
     {
       "name": "Chat"
+    },
+    {
+      "name": "Workflows"
     },
     {
       "name": "MasterData"
