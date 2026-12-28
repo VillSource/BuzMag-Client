@@ -34,9 +34,7 @@ async function resolveUploadedAttachmentUrl(
   fileId: string,
   publicUrl: string | null
 ): Promise<string> {
-  if (publicUrl) {
-    return publicUrl
-  }
+  if (publicUrl) return publicUrl
   try {
     const raw = await getFileDownloadUrl({
       path: { id: fileId },
@@ -44,9 +42,7 @@ async function resolveUploadedAttachmentUrl(
       throwOnError: true,
     }).unwrap()
     const signed = parseDownloadUrlResponse(raw)
-    if (signed) {
-      return signed
-    }
+    if (signed) return signed
   } catch {
     // Fallback to canonical download endpoint path when presigning is deferred.
   }
