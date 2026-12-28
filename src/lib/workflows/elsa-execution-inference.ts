@@ -130,7 +130,7 @@ function collectVisiblePathNodeIds(
 
 function markHoveredNodes(
   baseNodes: DeserializedWorkflowGraph["nodes"],
-  hoveredNodeId: string | undefined
+  hoveredNodeId: string | null | undefined
 ) {
   if (!hoveredNodeId) return baseNodes
   const nodes = baseNodes.slice()
@@ -146,7 +146,7 @@ function markHoveredNodes(
 
 function markHoveredEdges(
   visibleEdges: DeserializedWorkflowGraph["edges"],
-  hoveredEdgeId: string | undefined
+  hoveredEdgeId: string | null | undefined
 ) {
   if (!hoveredEdgeId) return visibleEdges
   const edges = visibleEdges.slice()
