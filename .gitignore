@@ -26,5 +26,6 @@ dist-ssr
 .env
 .scannerwork/
 coverage/
+.vitest/
 .secrets
 .vars
