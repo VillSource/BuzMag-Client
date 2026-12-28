@@ -2,7 +2,7 @@
   "lockfileVersion": 1,
   "inputs": {
     "src/api/generated": {
-      "hash": "fba767f5d0f5479e9eb8fd713cfa1c8af7a965faccdd70e0adac00b2f616f733",
+      "hash": "7346c13e3e55d9adef7772501249e52b6de245c6df8494fa7be54cdcdbf78891",
       "sources": [
         "openapi/v1.json"
       ]
