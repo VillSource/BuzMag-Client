@@ -25,12 +25,14 @@ function ChangePasswordForm({
   const [password, setPassword] = React.useState("")
   const [newPassword, setNewPassword] = React.useState("")
   const [confirmNewPassword, setConfirmNewPassword] = React.useState("")
-  const [validationError, setValidationError] = React.useState<string | null>(
-    null
-  )
+  const [validationError, setValidationError] = React.useState<string | null>(null)
 
   const handleSubmit = async (e: React.SyntheticEvent) => {
     e.preventDefault()
+    if ([password, newPassword, confirmNewPassword].some((value) => !value.trim())) {
+      setValidationError("Enter a non-blank password in each field.")
+      return
+    }
     if (newPassword !== confirmNewPassword) {
       setValidationError("New password and confirmation do not match.")
       return
@@ -47,10 +49,7 @@ function ChangePasswordForm({
   }
 
   return (
-    <form
-      onSubmit={(e) => void handleSubmit(e)}
-      className="flex max-w-md flex-col gap-3.5"
-    >
+    <form onSubmit={(e) => void handleSubmit(e)} className="flex max-w-md flex-col gap-3.5">
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="gh-current-pw">Old password</Label>
         <Input
@@ -82,7 +81,7 @@ function ChangePasswordForm({
         />
       </div>
       {validationError && (
-        <p className="text-xs font-medium text-destructive">
+        <p role="alert" className="text-xs font-medium text-destructive">
           {validationError}
         </p>
       )}
@@ -123,10 +122,7 @@ export function ProfilePasswordSecuritySection({
           description="Update your account password using the Identity API."
           dataSource="live"
         />
-        <ChangePasswordForm
-          isSaving={isChangingPassword}
-          onSubmit={onChangePassword}
-        />
+        <ChangePasswordForm isSaving={isChangingPassword} onSubmit={onChangePassword} />
       </div>
 
       <div>
@@ -197,11 +193,7 @@ function PermissionsListCard({ permissions }: Readonly<{ permissions: string[] }
       ) : (
         <div className="flex flex-wrap gap-1.5 rounded-lg border p-4">
           {filteredPermissions.map((perm) => (
-            <Badge
-              key={perm}
-              variant="outline"
-              className="font-mono text-[11px]"
-            >
+            <Badge key={perm} variant="outline" className="font-mono text-[11px]">
               {perm}
             </Badge>
           ))}
@@ -232,10 +224,7 @@ export function ProfileWorkspaceAccessSection({
               label="Tenant Name"
               value={tenantStatus?.name ?? "Northwind Retail"}
             />
-            <ProfileSettingsRow
-              label="Plan"
-              value={tenantStatus?.plan || "Enterprise"}
-            />
+            <ProfileSettingsRow label="Plan" value={tenantStatus?.plan || "Enterprise"} />
             <ProfileSettingsRow
               label="Tenant Status"
               value={tenantStatus?.isActive === false ? "Inactive" : "Active"}

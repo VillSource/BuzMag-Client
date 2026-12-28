@@ -120,7 +120,8 @@ describe("ProfileEmploymentSection", () => {
 
     expect(screen.getByText("0 days")).toBeInTheDocument()
     expect(screen.getAllByText("0")).toHaveLength(2)
-    expect(screen.getByText("invalid-date (3y 7m)")).toBeInTheDocument()
+    expect(screen.getByText("— (3y 7m)")).toBeInTheDocument()
+    expect(screen.queryByText(/invalid-date/)).not.toBeInTheDocument()
   })
 })
 

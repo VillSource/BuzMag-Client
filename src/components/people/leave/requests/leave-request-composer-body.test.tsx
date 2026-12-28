@@ -13,6 +13,11 @@ vi.mock("@/hooks/use-leave-options", () => ({
     options: [
       { value: "lt-full", label: "Annual", metadata: { allowHalfDay: false, allowHours: false } },
       {
+        value: "lt-none",
+        label: "Unavailable",
+        metadata: { allowFullDay: false, allowHalfDay: false, allowHours: false },
+      },
+      {
         value: "lt-hrs",
         label: "Short Leave",
         metadata: { allowHalfDay: false, allowHours: true },
@@ -20,6 +25,7 @@ vi.mock("@/hooks/use-leave-options", () => ({
     ],
     selectOptions: [
       { value: "lt-full", label: "Annual" },
+      { value: "lt-none", label: "Unavailable" },
       { value: "lt-hrs", label: "Short Leave" },
     ],
   }),
@@ -34,7 +40,10 @@ vi.mock("@/hooks/use-leave-options", () => ({
   filterLeaveDayPortionsByMeta: (
     options: Array<{ value: string; label: string }>,
     meta: Record<string, boolean> | null
-  ) => (meta?.allowHours ? options : options.filter((o) => o.value === "FULL_DAY")),
+  ) => {
+    if (meta?.allowHours) return options
+    return options.filter((o) => meta?.allowFullDay !== false && o.value === "FULL_DAY")
+  },
 }))
 
 vi.mock("@/hooks/use-time-attendance-options", () => ({
@@ -135,7 +144,10 @@ describe("LeaveRequestComposerFields", () => {
     expect(screen.queryByRole("spinbutton")).not.toBeInTheDocument()
   })
 
-  it("resets portion to FULL_DAY when switching to a leave type that disallows HOURS", async () => {
+  it.each([
+    ["lt-full", "FULL_DAY"],
+    ["lt-none", ""],
+  ])("resets the portion when switching to leave type %s", async (leaveTypeId, portion) => {
     const user = userEvent.setup()
     const onPatch = vi.fn()
 
@@ -152,10 +164,7 @@ describe("LeaveRequestComposerFields", () => {
       />
     )
 
-    await user.selectOptions(screen.getByLabelText("Leave Type"), "lt-full")
-    expect(onPatch).toHaveBeenCalledWith({
-      leaveTypeId: "lt-full",
-      portion: "FULL_DAY",
-    })
+    await user.selectOptions(screen.getByLabelText("Leave Type"), leaveTypeId)
+    expect(onPatch).toHaveBeenCalledWith({ leaveTypeId, portion })
   })
 })

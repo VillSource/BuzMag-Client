@@ -80,11 +80,7 @@ function cleanString(value: string | null | undefined, fallback = ""): string {
   return typeof value === "string" ? value.trim() : fallback
 }
 
-export function buildInitials(
-  firstName: string,
-  lastName: string,
-  fallbackText: string
-): string {
+export function buildInitials(firstName: string, lastName: string, fallbackText: string): string {
   const combined = `${firstName.charAt(0)}${lastName.charAt(0)}`.toUpperCase()
   if (combined.length > 0) {
     return combined
@@ -99,10 +95,7 @@ export function normalizeUser(dto: UserDto): IdentityUser {
   const userName = cleanString(dto.userName)
   const email = cleanString(dto.email)
   const fullName =
-    [firstName, lastName].filter(Boolean).join(" ") ||
-    userName ||
-    email ||
-    "Unnamed User"
+    [firstName, lastName].filter(Boolean).join(" ") || userName || email || "Unnamed User"
 
   return {
     id: cleanString(dto.id),
@@ -125,7 +118,9 @@ export function normalizeRole(dto: RoleDto): IdentityRole {
     id: cleanString(dto.id),
     name: cleanString(dto.name, "Unnamed Role"),
     description: cleanString(dto.description),
-    permissions: Array.isArray(dto.permissions) ? dto.permissions : [],
+    permissions: Array.isArray(dto.permissions)
+      ? dto.permissions.map((permission) => cleanString(permission)).filter(Boolean)
+      : [],
   }
 }
 
@@ -136,7 +131,7 @@ export function normalizeGroup(dto: GroupDto): IdentityGroup {
     description: cleanString(dto.description),
     isDefault: Boolean(dto.isDefault),
     isSystemGroup: Boolean(dto.isSystemGroup),
-    memberCount: toNumber(dto.memberCount, 0),
+    memberCount: Math.max(0, toNumber(dto.memberCount)),
     roleIds: Array.isArray(dto.roleIds) ? dto.roleIds : [],
     roleNames: Array.isArray(dto.roleNames) ? dto.roleNames : [],
     createdAt: cleanString(dto.createdAt),
@@ -149,10 +144,7 @@ export function normalizeGroupMember(dto: GroupMemberDto): IdentityGroupMember {
   const userName = cleanString(dto.userName)
   const email = cleanString(dto.email)
   const fullName =
-    [firstName, lastName].filter(Boolean).join(" ") ||
-    userName ||
-    email ||
-    "Unknown User"
+    [firstName, lastName].filter(Boolean).join(" ") || userName || email || "Unknown User"
 
   return {
     userId: cleanString(dto.userId),
@@ -186,10 +178,13 @@ export function parsePagedResponse<TRaw, TItem extends { id: string }>(
 ): IdentityPagedResult<TItem> {
   const sourceItems = raw?.items ?? []
   const items = sourceItems.map(normalize).filter((item) => item.id.length > 0)
-  const pageNumber = toNumber(raw?.pageNumber, fallbackPage)
-  const pageSize = toNumber(raw?.pageSize, fallbackPageSize)
-  const totalCount = toNumber(raw?.totalCount, items.length)
-  const totalPages = Math.max(1, toNumber(raw?.totalPages, 1))
+  const pageNumber = Math.max(1, Math.trunc(toNumber(raw?.pageNumber, fallbackPage)))
+  const pageSize = Math.max(1, Math.trunc(toNumber(raw?.pageSize, fallbackPageSize)))
+  const totalCount = Math.max(0, Math.trunc(toNumber(raw?.totalCount, items.length)))
+  const totalPages = Math.max(
+    1,
+    Math.trunc(toNumber(raw?.totalPages, Math.ceil(totalCount / pageSize)))
+  )
   return {
     items,
     pageNumber,

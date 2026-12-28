@@ -24,6 +24,12 @@ import { useDebouncedValue } from "@/hooks/use-debounced-value"
 import { useTimeZonesQuery } from "@/hooks/use-master-data-time-zones"
 import { parseActiveFilter } from "@/lib/master-data/master-data-parsers"
 
+const DST_FILTER_ITEMS = {
+  all: "All DST",
+  dst: "Supports DST",
+  fixed: "Fixed offset",
+}
+
 function parseDstFilter(value: string): boolean | undefined {
   if (value === "dst") {
     return true
@@ -70,15 +76,18 @@ function TimeZonesToolbar({
       />
       <Select
         value={dstFilter}
+        items={DST_FILTER_ITEMS}
         onValueChange={(v) => onDstChange(v ?? "all")}
       >
         <SelectTrigger className="w-32" aria-label="DST filter">
           <SelectValue placeholder="All DST" />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="all">All DST</SelectItem>
-          <SelectItem value="dst">Supports DST</SelectItem>
-          <SelectItem value="fixed">Fixed offset</SelectItem>
+          {Object.entries(DST_FILTER_ITEMS).map(([value, label]) => (
+            <SelectItem key={value} value={value}>
+              {label}
+            </SelectItem>
+          ))}
         </SelectContent>
       </Select>
       <MasterDataStatusFilter value={status} onChange={onStatusChange} />
@@ -147,12 +156,8 @@ export function TimeZonesWorkspace() {
         emptyIcon={<ClockIcon />}
         emptyTitle="No time zones found"
         emptyDescription="Try adjusting your search or filters."
-        mobileContent={
-          <TimeZoneMobileList items={query.items} onSelect={setSelected} />
-        }
-        desktopContent={
-          <TimeZonesTable items={query.items} onSelect={setSelected} />
-        }
+        mobileContent={<TimeZoneMobileList items={query.items} onSelect={setSelected} />}
+        desktopContent={<TimeZonesTable items={query.items} onSelect={setSelected} />}
       />
 
       <AdminPagination
@@ -164,10 +169,7 @@ export function TimeZonesWorkspace() {
         hasNext={query.meta.hasNext}
         onPageChange={setPage}
       />
-      <TimeZoneDetailPanel
-        selected={selected}
-        onClose={() => setSelected(null)}
-      />
+      <TimeZoneDetailPanel selected={selected} onClose={() => setSelected(null)} />
     </div>
   )
 }

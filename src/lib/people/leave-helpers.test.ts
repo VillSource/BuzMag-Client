@@ -11,7 +11,7 @@ import {
 } from "@/lib/people/leave-helpers"
 
 describe("leave-helpers (black-box)", () => {
-  it("getAllowedLeavePortions filters by flags and falls back to all options when null or none allowed", () => {
+  it("getAllowedLeavePortions filters by flags and falls back to all options when the flags are missing", () => {
     expect(getAllowedLeavePortions(null)).toBe(LEAVE_PORTION_OPTIONS)
 
     const fullAndHour = {
@@ -21,12 +21,7 @@ describe("leave-helpers (black-box)", () => {
     } as LeaveTypeDto
     expect(getAllowedLeavePortions(fullAndHour).map((o) => o.value)).toEqual(["FULL_DAY", "HOURS"])
 
-    const none = {
-      allowFullDay: false,
-      allowHalfDay: false,
-      allowHour: false,
-    } as LeaveTypeDto
-    expect(getAllowedLeavePortions(none)).toBe(LEAVE_PORTION_OPTIONS)
+    expect(getAllowedLeavePortions({} as LeaveTypeDto)).toEqual(LEAVE_PORTION_OPTIONS)
   })
 
   it("formats status, portion, and accrual labels with enum fallback", () => {

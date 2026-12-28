@@ -1,5 +1,6 @@
 import type { User } from "oidc-client-ts"
 import type { UserProfile } from "@/adapters/types"
+import { isSafeRootRelativeUrl } from "@/lib/safe-url"
 
 const RETURN_TO_STORAGE_KEY = "buzmag.oidc.returnTo"
 const REDIRECT_LOOP_STORAGE_KEY = "buzmag.oidc.redirectAttempts"
@@ -21,7 +22,7 @@ export interface OidcRedirectState {
 
 export function hasAuthCallbackParams(search: string): boolean {
   const params = new URLSearchParams(search)
-  if (params.has("error")) {
+  if (params.get("error")?.trim()) {
     return true
   }
   return params.has("code") && params.has("state")
@@ -29,11 +30,11 @@ export function hasAuthCallbackParams(search: string): boolean {
 
 export function getAuthCallbackError(search: string): string | null {
   const params = new URLSearchParams(search)
-  const error = params.get("error")
+  const error = params.get("error")?.trim()
   if (!error) {
     return null
   }
-  const description = params.get("error_description")
+  const description = params.get("error_description")?.trim()
   return description ? `${error}: ${description}` : error
 }
 
@@ -45,16 +46,13 @@ export function recordAutoRedirectAttempt(): boolean {
     const recent = Array.isArray(previous)
       ? previous.filter(
           (ts): ts is number =>
-            typeof ts === "number" && now - ts < REDIRECT_LOOP_WINDOW_MS
+            typeof ts === "number" && ts <= now && now - ts < REDIRECT_LOOP_WINDOW_MS
         )
       : []
     if (recent.length >= MAX_AUTO_REDIRECTS_IN_WINDOW) {
       return false
     }
-    window.sessionStorage.setItem(
-      REDIRECT_LOOP_STORAGE_KEY,
-      JSON.stringify([...recent, now])
-    )
+    window.sessionStorage.setItem(REDIRECT_LOOP_STORAGE_KEY, JSON.stringify([...recent, now]))
     return true
   } catch {
     return true
@@ -87,8 +85,7 @@ export function isSafeReturnTo(value: unknown): value is string {
   if (typeof value !== "string") {
     return false
   }
-  const trimmed = value.trim()
-  return trimmed.startsWith("/") && !trimmed.startsWith("//")
+  return isSafeRootRelativeUrl(value.trim())
 }
 
 export function sanitizeReturnTo(value: unknown): string {
@@ -106,10 +103,7 @@ export function getCurrentReturnTo(): string {
 
 export function savePendingReturnTo(returnTo: string): void {
   try {
-    window.sessionStorage.setItem(
-      RETURN_TO_STORAGE_KEY,
-      sanitizeReturnTo(returnTo)
-    )
+    window.sessionStorage.setItem(RETURN_TO_STORAGE_KEY, sanitizeReturnTo(returnTo))
   } catch {
     // Ignore storage errors in restricted browsing contexts.
   }
@@ -179,28 +173,25 @@ function computeInitials(name: string): string {
 
 export function mapOidcUserToProfile(user: User): UserProfile {
   const profile = user.profile as Record<string, unknown>
+  const subject = getClaimString(profile, ["sub"])
   const fullName =
     getClaimString(profile, ["name"]) ??
-    [
-      getClaimString(profile, ["given_name"]),
-      getClaimString(profile, ["family_name"]),
-    ]
+    [getClaimString(profile, ["given_name"]), getClaimString(profile, ["family_name"])]
       .filter(Boolean)
       .join(" ")
       .trim()
 
-  const email =
-    getClaimString(profile, ["email", "preferred_username"]) ?? ""
+  const email = getClaimString(profile, ["email", "preferred_username"]) ?? ""
   const name =
     fullName ||
     getClaimString(profile, ["preferred_username", "nickname", "email"]) ||
-    user.profile.sub ||
+    subject ||
     "User"
 
   return {
-    id: user.profile.sub || email || name,
+    id: subject || email || name,
     name,
-    email: email || user.profile.sub,
+    email: email || subject || name,
     initials: computeInitials(name),
     role: extractRoleLabel(profile),
     avatarUrl: getClaimString(profile, ["picture"]),

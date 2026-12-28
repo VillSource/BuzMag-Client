@@ -51,7 +51,7 @@ export function uploadBlobToPresignedUrl({
     }
 
     xhr.upload.addEventListener("progress", (event) => {
-      if (!event.lengthComputable || !onProgress) {
+      if (!event.lengthComputable || event.total <= 0 || !onProgress) {
         return
       }
       const percent = Math.min(100, Math.round((event.loaded / event.total) * 100))
@@ -65,9 +65,7 @@ export function uploadBlobToPresignedUrl({
         resolve()
         return
       }
-      reject(
-        new Error(`Storage upload failed with HTTP status ${xhr.status}.`)
-      )
+      reject(new Error(`Storage upload failed with HTTP status ${xhr.status}.`))
     })
 
     xhr.addEventListener("error", () => {
@@ -100,6 +98,9 @@ export async function runWithConcurrency<T, R>(
   limit: number,
   worker: (item: T) => Promise<R>
 ): Promise<R[]> {
+  if (!Number.isInteger(limit) || limit < 1) {
+    throw new RangeError("Concurrency limit must be a positive integer.")
+  }
   const results: R[] = []
   let nextIndex = 0
   const runNext = async (): Promise<void> => {
@@ -150,9 +151,7 @@ export function patchFileItemsInRaw(raw: unknown, fileId: string): unknown {
   const obj = raw as Record<string, unknown>
   for (const key of ["items", "data", "results"]) {
     if (Array.isArray(obj[key])) {
-      const next = obj[key].filter(
-        (item) => (item as { id?: string })?.id !== fileId
-      )
+      const next = obj[key].filter((item) => (item as { id?: string })?.id !== fileId)
       return { ...obj, [key]: next }
     }
   }

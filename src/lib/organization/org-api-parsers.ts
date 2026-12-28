@@ -1,5 +1,7 @@
 import type { Address } from "@/api/generated/types/Address"
 import type { UnifiedOptionItemDto } from "@/api/generated/types/UnifiedOptionItemDto"
+import { parseIsoCalendarDate } from "@/lib/iso-calendar-date"
+import { firstFieldValidationMessage, firstValidationMessage } from "@/lib/validation-message"
 
 export interface OrgPagedResult<T> {
   items: T[]
@@ -43,10 +45,13 @@ export function parseOrgPaged<T>(
 ): OrgPagedResult<T> {
   const source: RawOrgPaged<T> = raw ?? {}
   const items = Array.isArray(source.items) ? source.items : []
-  const pageNumber = toSafeNumber(source.pageNumber, fallbackPage)
-  const pageSize = toSafeNumber(source.pageSize, fallbackPageSize)
-  const totalCount = toSafeNumber(source.totalCount, items.length)
-  const totalPages = Math.max(1, toSafeNumber(source.totalPages, 1))
+  const pageNumber = Math.max(1, Math.trunc(toSafeNumber(source.pageNumber, fallbackPage)))
+  const pageSize = Math.max(1, Math.trunc(toSafeNumber(source.pageSize, fallbackPageSize)))
+  const totalCount = Math.max(0, Math.trunc(toSafeNumber(source.totalCount, items.length)))
+  const totalPages = Math.max(
+    1,
+    Math.trunc(toSafeNumber(source.totalPages, Math.ceil(totalCount / pageSize)))
+  )
 
   return {
     items,
@@ -67,23 +72,11 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value)
 }
 
-function firstString(value: unknown): string | null {
-  return Array.isArray(value) && typeof value[0] === "string" ? value[0] : null
-}
-
-function extractErrorsMessage(errors: unknown): string | null {
-  if (!isRecord(errors)) {
-    return null
-  }
-  const firstEntry = Object.values(errors).find(Array.isArray)
-  return firstString(firstEntry)
-}
-
 function extractPayloadMessage(payload: unknown): string | null {
   if (!isRecord(payload)) {
     return null
   }
-  const errMsg = extractErrorsMessage(payload.errors)
+  const errMsg = firstFieldValidationMessage(payload.errors)
   if (errMsg) {
     return errMsg
   }
@@ -91,7 +84,7 @@ function extractPayloadMessage(payload: unknown): string | null {
   if (typeof text === "string" && text.trim().length > 0) {
     return text.trim()
   }
-  return firstString(payload.messages)
+  return firstValidationMessage(payload.messages)
 }
 
 export function formatOrgError(error: unknown, fallback: string): string {
@@ -117,7 +110,7 @@ export function formatOrgDate(value: string | null | undefined): string {
   }
   const parsed = new Date(value)
   if (Number.isNaN(parsed.getTime())) {
-    return value
+    return "—"
   }
   return new Intl.DateTimeFormat(undefined, {
     year: "numeric",
@@ -130,16 +123,14 @@ export function toDateInputValue(value: string | null | undefined): string {
   if (!value) {
     return ""
   }
+  const calendarDate = value.trim().slice(0, 10)
+  if (!parseIsoCalendarDate(calendarDate)) return ""
   const parsed = new Date(value)
-  if (Number.isNaN(parsed.getTime())) {
-    return value.slice(0, 10)
-  }
-  return parsed.toISOString().slice(0, 10)
+  return Number.isNaN(parsed.getTime()) ? calendarDate : parsed.toISOString().slice(0, 10)
 }
 
 export function fromDateInputValue(value: string): string | null {
-  const trimmed = value.trim()
-  return trimmed.length > 0 ? `${trimmed}T00:00:00.000Z` : null
+  return parseIsoCalendarDate(value.trim())?.toISOString() ?? null
 }
 
 export function normalizeNullableText(value: string): string | null {
@@ -147,9 +138,7 @@ export function normalizeNullableText(value: string): string | null {
   return trimmed.length > 0 ? trimmed : null
 }
 
-export function formatAddressSummary(
-  address: Address | null | undefined
-): string {
+export function formatAddressSummary(address: Address | null | undefined): string {
   if (!address) {
     return "—"
   }

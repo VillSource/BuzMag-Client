@@ -55,16 +55,12 @@ export function formatEnumLabel(value: string): string {
 }
 
 export function formatScheduleModeLabel(mode: string): string {
-  return (
-    SCHEDULE_MODE_OPTIONS.find((o) => o.value === mode)?.label ??
-    formatEnumLabel(mode)
-  )
+  return SCHEDULE_MODE_OPTIONS.find((o) => o.value === mode)?.label ?? formatEnumLabel(mode)
 }
 
 export function formatHolidayBehaviorLabel(behavior: string): string {
   return (
-    HOLIDAY_BEHAVIOR_OPTIONS.find((o) => o.value === behavior)?.label ??
-    formatEnumLabel(behavior)
+    HOLIDAY_BEHAVIOR_OPTIONS.find((o) => o.value === behavior)?.label ?? formatEnumLabel(behavior)
   )
 }
 
@@ -77,10 +73,15 @@ export function formatTimeShort(time: string | null | undefined): string {
 
 export function normalizeTimeForApi(time: string): string {
   const trimmed = time.trim()
-  if (trimmed.length === 5) {
+  if (/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(trimmed)) {
     return `${trimmed}:00`
   }
   return trimmed
+}
+
+function parseTimeMinutes(time: string): number | null {
+  const match = /^([01]?\d|2[0-3]):([0-5]\d)(?::[0-5]\d(?:\.\d+)?)?$/.exec(time.trim())
+  return match ? Number(match[1]) * 60 + Number(match[2]) : null
 }
 
 export function computeExpectedWorkMinutes(
@@ -89,13 +90,11 @@ export function computeExpectedWorkMinutes(
   breakMinutes: number,
   crossesMidnight: boolean
 ): number {
-  const [sh, sm] = startTime.split(":").map(Number)
-  const [eh, em] = endTime.split(":").map(Number)
-  if (!Number.isFinite(sh) || !Number.isFinite(eh)) {
+  const startTotal = parseTimeMinutes(startTime)
+  let endTotal = parseTimeMinutes(endTime)
+  if (startTotal === null || endTotal === null) {
     return 0
   }
-  const startTotal = sh * 60 + (sm || 0)
-  let endTotal = eh * 60 + (em || 0)
   if (crossesMidnight || endTotal < startTotal) {
     endTotal += 24 * 60
   }
@@ -103,7 +102,7 @@ export function computeExpectedWorkMinutes(
 }
 
 export function formatMinutesDuration(minutes: number | string | null | undefined): string {
-  const num = Number(minutes ?? 0)
+  const num = Math.round(Number(minutes ?? 0))
   if (!Number.isFinite(num) || num <= 0) {
     return "0m"
   }
@@ -122,7 +121,10 @@ export function toIsoDateString(date: Date): string {
   return `${y}-${m}-${d}`
 }
 
-export function getMonthRange(year: number, monthIndex: number): {
+export function getMonthRange(
+  year: number,
+  monthIndex: number
+): {
   fromDate: string
   toDate: string
   days: string[]

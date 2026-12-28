@@ -8,6 +8,7 @@ import {
 } from "@/components/organization/cost-centers/cost-center-form-fields"
 import { OrgResponsiveModal } from "@/components/organization/shared/org-responsive-modal"
 import { Button } from "@/components/ui/button"
+import { FieldError } from "@/components/ui/field"
 import { Spinner } from "@/components/ui/spinner"
 import {
   fromDateInputValue,
@@ -74,15 +75,12 @@ function CostCenterFormInner({
   onUpdate,
 }: Readonly<Omit<CostCenterFormModalProps, "open">>) {
   const isEdit = Boolean(item)
-  const [form, setForm] = React.useState(() =>
-    buildInitial(item, defaultLegalEntityRefId)
-  )
-  const setField = <K extends keyof CostCenterFormState>(
-    key: K,
-    val: CostCenterFormState[K]
-  ) => setForm((prev) => ({ ...prev, [key]: val }))
+  const [form, setForm] = React.useState(() => buildInitial(item, defaultLegalEntityRefId))
+  const setField = <K extends keyof CostCenterFormState>(key: K, val: CostCenterFormState[K]) =>
+    setForm((prev) => ({ ...prev, [key]: val }))
 
-  const canSubmit = isCostCenterValid(form, isEdit)
+  const datesInvalid = Date.parse(form.validFrom) > Date.parse(form.validTo)
+  const canSubmit = !datesInvalid && isCostCenterValid(form, isEdit)
 
   const handleSubmit = async (e: React.SyntheticEvent) => {
     e.preventDefault()
@@ -131,7 +129,12 @@ function CostCenterFormInner({
       desktopMaxWidthClass="sm:max-w-xl"
       footer={
         <>
-          <Button type="button" variant="outline" disabled={isPending} onClick={() => onOpenChange(false)}>
+          <Button
+            type="button"
+            variant="outline"
+            disabled={isPending}
+            onClick={() => onOpenChange(false)}
+          >
             Cancel
           </Button>
           <Button type="submit" form="org-cost-center-form" disabled={!canSubmit || isPending}>
@@ -141,13 +144,18 @@ function CostCenterFormInner({
         </>
       }
     >
-      <form id="org-cost-center-form" onSubmit={(e) => void handleSubmit(e)} className="flex flex-col gap-3.5">
+      <form
+        id="org-cost-center-form"
+        onSubmit={(e) => void handleSubmit(e)}
+        className="flex flex-col gap-3.5"
+      >
         <CostCenterFormFields
           form={form}
           isEdit={isEdit}
           excludeParentRefId={item?.refId}
           onChange={setField}
         />
+        {datesInvalid && <FieldError>Valid to must be on or after Valid from.</FieldError>}
       </form>
     </OrgResponsiveModal>
   )

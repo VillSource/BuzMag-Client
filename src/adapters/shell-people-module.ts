@@ -6,7 +6,7 @@ export const PEOPLE_MODULE: ModuleConfig = {
   icon: "users",
   category: "workspace",
   showInMobileDock: true,
-  mobileDockOrder: 2,
+  mobileDockOrder: 3,
   sections: [
     {
       id: "workforce-core",
@@ -17,15 +17,13 @@ export const PEOPLE_MODULE: ModuleConfig = {
           id: "persons",
           label: "Persons",
           icon: "users",
-          description:
-            "Workforce person profiles, contact directory, and PDPA records",
+          description: "Workforce person profiles, contact directory, and PDPA records",
         },
         {
           id: "workers",
           label: "Workers",
           icon: "briefcase",
-          description:
-            "Per-company work relationships, lifecycle, seats, and costing",
+          description: "Per-company work relationships, lifecycle, seats, and costing",
         },
         {
           id: "transactions",
@@ -50,8 +48,7 @@ export const PEOPLE_MODULE: ModuleConfig = {
           id: "roster",
           label: "Roster & Assignments",
           icon: "calendar",
-          description:
-            "Worker schedule assignments, resolved calendar, and team shift roster",
+          description: "Worker schedule assignments, resolved calendar, and team shift roster",
         },
       ],
     },

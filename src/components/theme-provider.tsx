@@ -7,13 +7,15 @@ function getInitialTheme(): ThemeMode {
   if (typeof window === "undefined") {
     return "light"
   }
-  const stored = window.localStorage.getItem(STORAGE_KEY)
-  if (stored === "dark" || stored === "light") {
-    return stored
+  try {
+    const stored = window.localStorage.getItem(STORAGE_KEY)
+    if (stored === "dark" || stored === "light") {
+      return stored
+    }
+  } catch {
+    // Storage may be blocked by browser privacy settings.
   }
-  return window.matchMedia("(prefers-color-scheme: dark)").matches
-    ? "dark"
-    : "light"
+  return window.matchMedia?.("(prefers-color-scheme: dark)").matches ? "dark" : "light"
 }
 
 export function ThemeProvider({ children }: Readonly<{ children: React.ReactNode }>) {
@@ -22,7 +24,11 @@ export function ThemeProvider({ children }: Readonly<{ children: React.ReactNode
   React.useEffect(() => {
     const root = document.documentElement
     root.classList.toggle("dark", theme === "dark")
-    window.localStorage.setItem(STORAGE_KEY, theme)
+    try {
+      window.localStorage.setItem(STORAGE_KEY, theme)
+    } catch {
+      // The selected theme still applies for the current page.
+    }
   }, [theme])
 
   const setTheme = React.useCallback((next: ThemeMode) => {

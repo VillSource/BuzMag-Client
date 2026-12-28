@@ -16,6 +16,7 @@ import {
   RunTestSuccessView,
   type RunResultSummary,
 } from "@/components/workflows/studio/workflow-run-test-success"
+import { isPlainObject } from "@/lib/workflows/elsa-flowchart-helpers"
 import type { WorkflowRunRequestPayload } from "@/lib/workflows/workflow-types"
 
 export interface WorkflowRunTestModalProps {
@@ -33,9 +34,10 @@ function parseOptionalInputJson(inputJson: string): {
   value?: string
 } {
   const trimmed = inputJson.trim()
-  if (!trimmed || trimmed === "{}") return { valid: true }
+  if (!trimmed) return { valid: true }
   try {
-    JSON.parse(trimmed)
+    const value: unknown = JSON.parse(trimmed)
+    if (!isPlainObject(value)) throw new Error("Expected a JSON object.")
     return { valid: true, value: trimmed }
   } catch {
     toast.add({
@@ -51,8 +53,7 @@ function notifyRunSent(
   summary: RunResultSummary,
   onOpenRunning?: (instanceId: string | null) => void
 ) {
-  const title =
-    summary.mode === "dispatch" ? "Workflow dispatch sent" : "Workflow run sent"
+  const title = summary.mode === "dispatch" ? "Workflow dispatch sent" : "Workflow run sent"
   toast.add({
     type: "success",
     title,
@@ -89,19 +90,13 @@ function RunTestFormFields({
   onSubmit: (event: React.SyntheticEvent) => void
 }>) {
   return (
-    <form
-      id="workflow-run-test-form"
-      onSubmit={onSubmit}
-      className="flex flex-col gap-3.5"
-    >
+    <form id="workflow-run-test-form" onSubmit={onSubmit} className="flex flex-col gap-3.5">
       <div className="grid grid-cols-2 gap-3">
         <div className="flex flex-col gap-1.5">
           <Label className="text-xs">Execution Mode</Label>
           <Select
             value={mode}
-            onValueChange={(v) =>
-              onChangeMode((v as "execute" | "dispatch") ?? "execute")
-            }
+            onValueChange={(v) => onChangeMode((v as "execute" | "dispatch") ?? "execute")}
           >
             <SelectTrigger className="w-full text-xs">
               <SelectValue />
@@ -117,9 +112,7 @@ function RunTestFormFields({
           <Label className="text-xs">Target Version</Label>
           <Select
             value={versionOptions}
-            onValueChange={(v) =>
-              onChangeVersion((v as "Latest" | "Published") ?? "Latest")
-            }
+            onValueChange={(v) => onChangeVersion((v as "Latest" | "Published") ?? "Latest")}
           >
             <SelectTrigger className="w-full text-xs">
               <SelectValue />
@@ -143,10 +136,14 @@ function RunTestFormFields({
       </div>
 
       <div className="flex flex-col gap-1.5">
-        <Label className="text-xs">Input Payload JSON (Optional)</Label>
+        <Label htmlFor="workflow-run-test-input" className="text-xs">
+          Input Payload JSON (Optional)
+        </Label>
         <Textarea
+          id="workflow-run-test-input"
           rows={5}
           value={inputJson}
+          placeholder={"{\n  \n}"}
           onChange={(e) => onChangeInputJson(e.target.value)}
           className="font-mono text-xs"
         />
@@ -165,11 +162,9 @@ export function WorkflowRunTestModal({
   onOpenRunning,
 }: Readonly<WorkflowRunTestModalProps>) {
   const [mode, setMode] = React.useState<"execute" | "dispatch">("execute")
-  const [versionOptions, setVersionOptions] = React.useState<
-    "Latest" | "Published"
-  >("Latest")
+  const [versionOptions, setVersionOptions] = React.useState<"Latest" | "Published">("Latest")
   const [correlationId, setCorrelationId] = React.useState("")
-  const [inputJson, setInputJson] = React.useState("{\n  \n}")
+  const [inputJson, setInputJson] = React.useState("")
   const [runResult, setRunResult] = React.useState<RunResultSummary | null>(null)
 
   const handleOpenChange = (nextOpen: boolean) => {
@@ -220,18 +215,13 @@ export function WorkflowRunTestModal({
           isPending={isPending}
           onClose={() => handleOpenChange(false)}
           onGoToRunning={
-            runResult && onOpenRunning
-              ? () => handleGoToRunning(runResult.instanceId)
-              : undefined
+            runResult && onOpenRunning ? () => handleGoToRunning(runResult.instanceId) : undefined
           }
         />
       }
     >
       {runResult ? (
-        <RunTestSuccessView
-          result={runResult}
-          onRunAgain={() => setRunResult(null)}
-        />
+        <RunTestSuccessView result={runResult} onRunAgain={() => setRunResult(null)} />
       ) : (
         <RunTestFormFields
           mode={mode}

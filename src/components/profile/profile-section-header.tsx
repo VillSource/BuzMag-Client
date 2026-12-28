@@ -28,9 +28,7 @@ export function ProfileSettingsSectionHeader({
             </Badge>
           )}
         </div>
-        {description && (
-          <p className="text-xs text-muted-foreground">{description}</p>
-        )}
+        {description && <p className="text-xs text-muted-foreground">{description}</p>}
       </div>
       {action && <div className="shrink-0">{action}</div>}
     </div>
@@ -50,7 +48,7 @@ export function ProfileSettingsRow({
     <div className="flex items-center justify-between gap-4 py-3 text-sm">
       <span className="shrink-0 text-muted-foreground">{label}</span>
       <div className="flex min-w-0 items-center gap-2 text-right font-medium">
-        <span className="truncate">{value || "—"}</span>
+        <span className="truncate">{value === 0 ? value : value || "—"}</span>
         {trailing}
       </div>
     </div>

@@ -64,10 +64,7 @@ function buildRoundedPolyline(rawPoints: Waypoint[], radius: number): string {
     const endX = curr.x + (dx2 / len2) * r
     const endY = curr.y + (dy2 / len2) * r
 
-    parts.push(
-      `L ${startX} ${startY}`,
-      `Q ${curr.x} ${curr.y} ${endX} ${endY}`
-    )
+    parts.push(`L ${startX} ${startY}`, `Q ${curr.x} ${curr.y} ${endX} ${endY}`)
   }
 
   const last = points.at(-1)
@@ -100,9 +97,7 @@ function isParallelStateEdge(input: WorkflowEdgePathInput): boolean {
   return Boolean(input.isStateTransition && (input.portCount ?? 1) > 1)
 }
 
-function tryBuildElkRoutePath(
-  input: WorkflowEdgePathInput
-): WorkflowEdgePathResult | null {
+function tryBuildElkRoutePath(input: WorkflowEdgePathInput): WorkflowEdgePathResult | null {
   const { elkRoute, sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition } = input
   if (!elkRoute) return null
 
@@ -112,8 +107,7 @@ function tryBuildElkRoutePath(
 
   const bends = elkRoute.bendPoints.map((pt) => ({ x: pt.x, y: pt.y }))
   if (bends.length === 0) {
-    const aligned =
-      Math.abs(sourceX - targetX) <= 2 || Math.abs(sourceY - targetY) <= 2
+    const aligned = Math.abs(sourceX - targetX) <= 2 || Math.abs(sourceY - targetY) <= 2
     if (!aligned) return null
   } else {
     if (isVerticalPosition(sourcePosition)) bends[0].x = sourceX
@@ -124,11 +118,7 @@ function tryBuildElkRoutePath(
     else bends[lastIdx].y = targetY
   }
 
-  const points: Waypoint[] = [
-    { x: sourceX, y: sourceY },
-    ...bends,
-    { x: targetX, y: targetY },
-  ]
+  const points: Waypoint[] = [{ x: sourceX, y: sourceY }, ...bends, { x: targetX, y: targetY }]
   const label = findLongestSegmentMidpoint(points)
   return {
     path: buildRoundedPolyline(points, CORNER_RADIUS),
@@ -194,10 +184,7 @@ function buildVerticalLoopPath(
   }
 }
 
-function computeStaggeredStepPosition(
-  portIndex?: number,
-  portCount?: number
-): number {
+function computeStaggeredStepPosition(portIndex?: number, portCount?: number): number {
   if (!portCount || portCount <= 1 || portIndex === undefined) {
     return 0.5
   }
@@ -205,9 +192,7 @@ function computeStaggeredStepPosition(
   return Math.max(0.28, Math.min(0.68, 0.46 + normalized * 0.24))
 }
 
-function buildParallelCurvePath(
-  input: WorkflowEdgePathInput
-): WorkflowEdgePathResult {
+function buildParallelCurvePath(input: WorkflowEdgePathInput): WorkflowEdgePathResult {
   const { sourceX, sourceY, targetX, targetY, portIndex = 0, portCount = 1 } = input
   const dx = targetX - sourceX
   const dy = targetY - sourceY
@@ -234,10 +219,18 @@ function buildParallelCurvePath(
 function resolveLoopPath(input: WorkflowEdgePathInput): WorkflowEdgePathResult | null {
   const { sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition } = input
   const stagger = (input.portIndex ?? 0) * (input.isStateTransition ? 42 : 24)
-  if (sourcePosition === Position.Right && targetPosition === Position.Left && targetX <= sourceX + 16) {
+  if (
+    sourcePosition === Position.Right &&
+    targetPosition === Position.Left &&
+    targetX <= sourceX + 16
+  ) {
     return buildHorizontalLoopPath(input, stagger)
   }
-  if (sourcePosition === Position.Bottom && targetPosition === Position.Top && targetY <= sourceY + 16) {
+  if (
+    sourcePosition === Position.Bottom &&
+    targetPosition === Position.Top &&
+    targetY <= sourceY + 16
+  ) {
     return buildVerticalLoopPath(input, stagger)
   }
   return null
@@ -248,6 +241,14 @@ export function buildWorkflowEdgePath(input: WorkflowEdgePathInput): WorkflowEdg
   if (!isParallel) {
     const elkRouted = tryBuildElkRoutePath(input)
     if (elkRouted) return elkRouted
+  }
+  const { sourceX, sourceY, targetX, targetY } = input
+  if (sourceX === targetX && sourceY === targetY) {
+    return {
+      path: `M ${sourceX} ${sourceY} L ${targetX} ${targetY}`,
+      labelX: sourceX,
+      labelY: sourceY,
+    }
   }
   const loopPath = resolveLoopPath(input)
   if (loopPath) return loopPath

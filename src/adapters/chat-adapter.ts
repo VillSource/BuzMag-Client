@@ -1,13 +1,6 @@
-import {
-  INITIAL_CONVERSATIONS,
-  INITIAL_MESSAGES,
-} from "@/adapters/chat-mock-data"
+import { INITIAL_CONVERSATIONS, INITIAL_MESSAGES } from "@/adapters/chat-mock-data"
 import { simulateLatency } from "@/adapters/delay"
-import type {
-  ChatAttachmentItem,
-  ChatConversation,
-  ChatMessageItem,
-} from "@/adapters/types"
+import type { ChatAttachmentItem, ChatConversation, ChatMessageItem } from "@/adapters/types"
 
 export interface SendMessageInput {
   conversationId: string
@@ -23,9 +16,8 @@ export interface IChatAdapter {
 }
 
 export class MockChatAdapter implements IChatAdapter {
-  private conversations: ChatConversation[] = structuredClone(
-    INITIAL_CONVERSATIONS
-  )
+  private nextMessageNumber = 0
+  private conversations: ChatConversation[] = structuredClone(INITIAL_CONVERSATIONS)
   private messagesByConversation: Record<string, ChatMessageItem[]> =
     structuredClone(INITIAL_MESSAGES)
 
@@ -48,7 +40,7 @@ export class MockChatAdapter implements IChatAdapter {
     })
 
     const newMessage: ChatMessageItem = {
-      id: `msg-${Date.now()}`,
+      id: `msg-${now.getTime()}-${this.nextMessageNumber++}`,
       conversationId: input.conversationId,
       senderId: "u-me",
       senderName: "Morgan Lee",
@@ -59,7 +51,7 @@ export class MockChatAdapter implements IChatAdapter {
       dateGroup: "Today",
       attachments:
         input.attachments && input.attachments.length > 0
-          ? input.attachments
+          ? structuredClone(input.attachments)
           : undefined,
       status: "sent",
     }
@@ -68,8 +60,7 @@ export class MockChatAdapter implements IChatAdapter {
     this.messagesByConversation[input.conversationId] = [...existing, newMessage]
 
     const preview =
-      input.text.trim() ||
-      (input.attachments?.[0] ? `Attached ${input.attachments[0].title}` : "")
+      input.text.trim() || (input.attachments?.[0] ? `Attached ${input.attachments[0].title}` : "")
 
     this.conversations = this.conversations.map((conv) =>
       conv.id === input.conversationId
@@ -82,7 +73,7 @@ export class MockChatAdapter implements IChatAdapter {
         : conv
     )
 
-    return newMessage
+    return structuredClone(newMessage)
   }
 
   async markConversationRead(conversationId: string): Promise<void> {

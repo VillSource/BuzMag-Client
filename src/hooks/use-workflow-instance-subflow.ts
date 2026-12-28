@@ -5,16 +5,14 @@ import type { WorkflowExecutionLogRecord } from "@/api/generated/types/WorkflowE
 import type { WorkflowInstanceModel } from "@/api/generated/types/WorkflowInstanceModel"
 import {
   applyInspectViewAndHover,
+  cloneGraphForInspect,
   enrichGraphWithInspectMeta,
 } from "@/lib/workflows/elsa-execution-inference"
 import {
   buildExecutionStory,
   buildWorkflowExecutionSummary,
 } from "@/lib/workflows/elsa-execution-story"
-import {
-  readContainerAtPath,
-  type SubflowPathSegment,
-} from "@/lib/workflows/elsa-subworkflow"
+import { readContainerAtPath, type SubflowPathSegment } from "@/lib/workflows/elsa-subworkflow"
 import {
   applyFaultMarkersToGraph,
   collectFaultedActivityIds,
@@ -42,8 +40,18 @@ export function useInstanceDerivedInspectState(options: {
   hoverTarget: InspectHoverTarget | null
 }) {
   const {
-    laidOutGraph, definition, instance, executionMap, summaries, journal,
-    subflowPath, selectedNodeId, selectedEdgeId, selectEdge, viewMode, hoverTarget,
+    laidOutGraph,
+    definition,
+    instance,
+    executionMap,
+    summaries,
+    journal,
+    subflowPath,
+    selectedNodeId,
+    selectedEdgeId,
+    selectEdge,
+    viewMode,
+    hoverTarget,
   } = options
 
   const faultedParents = React.useMemo(() => {
@@ -60,10 +68,24 @@ export function useInstanceDerivedInspectState(options: {
   }, [definition?.root, executionMap, instance?.workflowState?.incidents, journal, subflowPath])
 
   const graph = React.useMemo(() => {
-    const highlighted = applyNodeSelectionHighlight(laidOutGraph, selectedNodeId, selectedEdgeId, selectEdge)
+    const highlighted = applyNodeSelectionHighlight(
+      laidOutGraph,
+      selectedNodeId,
+      selectedEdgeId,
+      selectEdge
+    )
     applyFaultMarkersToGraph(highlighted, faultedParents)
     return enrichGraphWithInspectMeta({ graph: highlighted, instance, executionMap, summaries })
-  }, [executionMap, faultedParents, instance, laidOutGraph, selectEdge, selectedEdgeId, selectedNodeId, summaries])
+  }, [
+    executionMap,
+    faultedParents,
+    instance,
+    laidOutGraph,
+    selectEdge,
+    selectedEdgeId,
+    selectedNodeId,
+    summaries,
+  ])
 
   const displayGraph = React.useMemo(
     () => applyInspectViewAndHover({ graph, viewMode, hoverTarget }),
@@ -95,7 +117,7 @@ export function applyNodeSelectionHighlight(
   selectedEdgeId: string | null,
   onSelectEdge?: (edgeId: string) => void
 ): DeserializedWorkflowGraph {
-  const cloned = structuredClone(base)
+  const cloned = cloneGraphForInspect(base)
   for (const node of cloned.nodes) {
     const active = node.id === selectedNodeId
     node.selected = active
@@ -130,9 +152,7 @@ export function useInstanceSelectionState() {
   return { selectedNodeId, selectedEdgeId, clearSelection, selectNode, selectEdge }
 }
 
-export function useWorkflowInstanceSubflow(
-  setSelectedNodeId: (id: string | null) => void
-) {
+export function useWorkflowInstanceSubflow(setSelectedNodeId: (id: string | null) => void) {
   const [subflowPath, setSubflowPath] = React.useState<SubflowPathSegment[]>([])
 
   const openSubflow = React.useCallback(
@@ -145,20 +165,15 @@ export function useWorkflowInstanceSubflow(
 
   const navigateToSubflow = React.useCallback(
     (targetIndex: number) => {
-      setSubflowPath((prev) =>
-        targetIndex < 0 ? [] : prev.slice(0, targetIndex + 1)
-      )
+      setSubflowPath((prev) => (targetIndex < 0 ? [] : prev.slice(0, targetIndex + 1)))
       setSelectedNodeId(null)
     },
     [setSelectedNodeId]
   )
 
-  const setSubflowPathDirect = React.useCallback(
-    (path: SubflowPathSegment[]) => {
-      setSubflowPath(path)
-    },
-    []
-  )
+  const setSubflowPathDirect = React.useCallback((path: SubflowPathSegment[]) => {
+    setSubflowPath(path)
+  }, [])
 
   const resolveEffectiveDefinition = React.useCallback(
     (
@@ -184,12 +199,6 @@ export function useWorkflowInstanceSubflow(
       setSubflowPath: setSubflowPathDirect,
       resolveEffectiveDefinition,
     }),
-    [
-      navigateToSubflow,
-      openSubflow,
-      resolveEffectiveDefinition,
-      setSubflowPathDirect,
-      subflowPath,
-    ]
+    [navigateToSubflow, openSubflow, resolveEffectiveDefinition, setSubflowPathDirect, subflowPath]
   )
 }

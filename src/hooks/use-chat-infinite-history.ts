@@ -7,9 +7,7 @@ interface ScrollAnchorSnapshot {
   offsetTop: number
 }
 
-function captureTopVisibleAnchor(
-  viewport: HTMLElement
-): ScrollAnchorSnapshot | null {
+function captureTopVisibleAnchor(viewport: HTMLElement): ScrollAnchorSnapshot | null {
   const viewportRect = viewport.getBoundingClientRect()
   const items = viewport.querySelectorAll<HTMLElement>("[data-message-id]")
   for (const item of items) {
@@ -28,22 +26,16 @@ function captureTopVisibleAnchor(
   return null
 }
 
-function restoreScrollAnchor(
-  viewport: HTMLElement,
-  anchor: ScrollAnchorSnapshot
-) {
+function restoreScrollAnchor(viewport: HTMLElement, anchor: ScrollAnchorSnapshot) {
   const escapedId =
     typeof CSS !== "undefined" && typeof CSS.escape === "function"
       ? CSS.escape(anchor.messageId)
       : anchor.messageId
-  const el = viewport.querySelector<HTMLElement>(
-    `[data-message-id="${escapedId}"]`
-  )
+  const el = viewport.querySelector<HTMLElement>(`[data-message-id="${escapedId}"]`)
   if (!el) {
     return
   }
-  const currentOffset =
-    el.getBoundingClientRect().top - viewport.getBoundingClientRect().top
+  const currentOffset = el.getBoundingClientRect().top - viewport.getBoundingClientRect().top
   const delta = currentOffset - anchor.offsetTop
   if (Math.abs(delta) > 0.5) {
     viewport.scrollTop += delta
@@ -91,14 +83,6 @@ export function useChatInfiniteHistory(options: UseChatInfiniteHistoryOptions) {
   const prevFirstIdRef = React.useRef<string | undefined>(firstMessageId)
   const prevChannelIdRef = React.useRef(channelId)
 
-  React.useEffect(() => {
-    armedRef.current = false
-    lastScrollTopRef.current = null
-    pendingAnchorRef.current = null
-    prevFirstIdRef.current = undefined
-    prevChannelIdRef.current = channelId
-  }, [channelId])
-
   const triggerLoadOlder = React.useCallback(() => {
     const viewport = viewportRef.current
     if (!viewport || !hasMoreMessages || isLoadingOlder || isLoadingMessages) {
@@ -112,13 +96,14 @@ export function useChatInfiniteHistory(options: UseChatInfiniteHistoryOptions) {
     const viewport = viewportRef.current
     const prevFirstId = prevFirstIdRef.current
     prevFirstIdRef.current = firstMessageId
-    if (
-      !viewport ||
-      prevChannelIdRef.current !== channelId ||
-      !prevFirstId ||
-      !firstMessageId ||
-      prevFirstId === firstMessageId
-    ) {
+    if (prevChannelIdRef.current !== channelId) {
+      armedRef.current = false
+      lastScrollTopRef.current = null
+      pendingAnchorRef.current = null
+      prevChannelIdRef.current = channelId
+      return
+    }
+    if (!viewport || !prevFirstId || !firstMessageId || prevFirstId === firstMessageId) {
       return
     }
     const anchor = pendingAnchorRef.current
@@ -149,10 +134,7 @@ export function useChatInfiniteHistory(options: UseChatInfiniteHistoryOptions) {
       pendingAnchorRef.current = captureTopVisibleAnchor(viewport)
       return
     }
-    if (
-      currentTop > TOP_PREFETCH_THRESHOLD_PX ||
-      (prevTop !== null && currentTop < prevTop)
-    ) {
+    if (currentTop > TOP_PREFETCH_THRESHOLD_PX || (prevTop !== null && currentTop < prevTop)) {
       armedRef.current = true
     }
     if (shouldTriggerTopPrefetch({ armed: armedRef.current, hasTarget, prevTop, currentTop })) {

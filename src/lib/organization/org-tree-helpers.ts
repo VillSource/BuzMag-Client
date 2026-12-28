@@ -1,61 +1,34 @@
 import type { OrganizationTreeNodeResponse } from "@/api/generated/types/OrganizationTreeNodeResponse"
 
-export function collectTreeNodeIds(
-  nodes: OrganizationTreeNodeResponse[]
-): Set<string> {
-  const ids = new Set<string>()
-  const visit = (list: OrganizationTreeNodeResponse[]) => {
-    for (const node of list) {
-      ids.add(node.refId)
-      if (node.children.length > 0) {
-        visit(node.children)
-      }
+function* walkTree(nodes: OrganizationTreeNodeResponse[]): Generator<OrganizationTreeNodeResponse> {
+  const pending = nodes.toReversed()
+  const visited = new Set<OrganizationTreeNodeResponse>()
+  while (pending.length > 0) {
+    const node = pending.pop()!
+    if (visited.has(node)) continue
+    visited.add(node)
+    yield node
+    for (const child of node.children.toReversed()) {
+      pending.push(child)
     }
   }
-  visit(nodes)
-  return ids
+}
+
+export function collectTreeNodeIds(nodes: OrganizationTreeNodeResponse[]): Set<string> {
+  return new Set(Array.from(walkTree(nodes), (node) => node.refId))
 }
 
 export function collectSubtreeIds(
   nodes: OrganizationTreeNodeResponse[],
   targetRefId: string
 ): Set<string> {
-  const result = new Set<string>()
-  const findTarget = (
-    list: OrganizationTreeNodeResponse[]
-  ): OrganizationTreeNodeResponse | null => {
-    for (const node of list) {
-      if (node.refId === targetRefId) {
-        return node
-      }
-      const match = findTarget(node.children)
-      if (match) {
-        return match
-      }
-    }
-    return null
+  for (const node of walkTree(nodes)) {
+    if (node.refId === targetRefId) return collectTreeNodeIds([node])
   }
-
-  const root = findTarget(nodes)
-  if (!root) {
-    result.add(targetRefId)
-    return result
-  }
-
-  const gather = (node: OrganizationTreeNodeResponse) => {
-    result.add(node.refId)
-    for (const child of node.children) {
-      gather(child)
-    }
-  }
-  gather(root)
-  return result
+  return new Set()
 }
 
-function matchesNodeKeyword(
-  node: OrganizationTreeNodeResponse,
-  term: string
-): boolean {
+function matchesNodeKeyword(node: OrganizationTreeNodeResponse, term: string): boolean {
   const haystack = [
     node.code,
     node.name,
@@ -79,12 +52,14 @@ export function filterOrganizationTree(
     return nodes
   }
 
-  const filterList = (
-    list: OrganizationTreeNodeResponse[]
-  ): OrganizationTreeNodeResponse[] => {
+  const ancestors = new Set<OrganizationTreeNodeResponse>()
+  const filterList = (list: OrganizationTreeNodeResponse[]): OrganizationTreeNodeResponse[] => {
     const kept: OrganizationTreeNodeResponse[] = []
     for (const node of list) {
+      if (ancestors.has(node)) continue
+      ancestors.add(node)
       const filteredChildren = filterList(node.children)
+      ancestors.delete(node)
       if (matchesNodeKeyword(node, term) || filteredChildren.length > 0) {
         kept.push({ ...node, children: filteredChildren })
       }
@@ -96,8 +71,5 @@ export function filterOrganizationTree(
 }
 
 export function countTreeNodes(nodes: OrganizationTreeNodeResponse[]): number {
-  return nodes.reduce(
-    (sum, node) => sum + 1 + countTreeNodes(node.children),
-    0
-  )
+  return Array.from(walkTree(nodes)).length
 }

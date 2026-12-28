@@ -23,6 +23,9 @@ export function scheduleElkHydration(options: {
       setNodes(laidOut.nodes)
       setEdges(attachEdgeCallbacks(laidOut.edges))
       onLayoutComplete?.()
+    },
+    () => {
+      // Retain the existing graph if ELK cannot lay it out.
     }
   )
   return () => {
@@ -37,8 +40,7 @@ export function useElkLaidOutGraph(
   const effectiveDirection = layoutOverride ?? base.layoutDirection
   const shouldRunElk = Boolean(
     base.nodes.length > 0 &&
-      (base.needsAutoLayout ||
-        (layoutOverride && layoutOverride !== base.layoutDirection))
+    (base.needsAutoLayout || (layoutOverride && layoutOverride !== base.layoutDirection))
   )
   const layoutKey = `${effectiveDirection}:${base.nodes.map((n) => n.id).join(",")}:${base.edges.map((e) => e.id).join(",")}`
   const [elkState, setElkState] = React.useState<{
@@ -55,6 +57,9 @@ export function useElkLaidOutGraph(
         if (!cancelled) {
           setElkState({ key: layoutKey, nodes: laidOut.nodes, edges: laidOut.edges })
         }
+      },
+      () => {
+        // Keep rendering the base graph when the layout fails.
       }
     )
     return () => {

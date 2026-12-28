@@ -24,25 +24,21 @@ function useProfileImageMutations() {
         })
         toast.add({
           type: "success",
-          title: variables.body.imageUrl
-            ? "Profile picture updated"
-            : "Profile picture removed",
+          title: variables.body.imageUrl ? "Profile picture updated" : "Profile picture removed",
         })
       },
       onError: (err) => {
         toast.add({
           type: "error",
           title: "Failed to update profile picture",
-          description: formatProfileError(
-            err,
-            "Could not save profile picture."
-          ),
+          description: formatProfileError(err, "Could not save profile picture."),
         })
       },
     },
   })
 
   const uploadAndSetProfileImage = async (file: File, userId?: string) => {
+    let imageUrl: string
     try {
       const uploaded = await uploadFileMutation.mutateAsync({
         file,
@@ -53,29 +49,27 @@ function useProfileImageMutations() {
       if (!uploaded?.publicUrl) {
         throw new Error("Uploaded file did not return a public URL.")
       }
-      await setProfileImageMutation.mutateAsync({
-        body: { imageUrl: uploaded.publicUrl },
-      })
+      imageUrl = uploaded.publicUrl
     } catch (err) {
-      if (!setProfileImageMutation.isError) {
-        toast.add({
-          type: "error",
-          title: "Failed to upload profile picture",
-          description: formatProfileError(
-            err,
-            "Could not upload profile picture."
-          ),
-        })
-      }
+      toast.add({
+        type: "error",
+        title: "Failed to upload profile picture",
+        description: formatProfileError(err, "Could not upload profile picture."),
+      })
+      return
+    }
+
+    try {
+      await setProfileImageMutation.mutateAsync({ body: { imageUrl } })
+    } catch {
+      // The image mutation reports this failure through its onError callback.
     }
   }
 
   return {
     uploadAndSetProfileImage,
-    removeProfileImage: () =>
-      setProfileImageMutation.mutateAsync({ body: { imageUrl: null } }),
-    isUpdatingImage:
-      uploadFileMutation.isPending || setProfileImageMutation.isPending,
+    removeProfileImage: () => setProfileImageMutation.mutateAsync({ body: { imageUrl: null } }),
+    isUpdatingImage: uploadFileMutation.isPending || setProfileImageMutation.isPending,
   }
 }
 
@@ -123,8 +117,7 @@ function useProfileSessionMutations() {
   })
 
   return {
-    revokeSession: (sessionId: string) =>
-      revokeSessionMutation.mutate({ path: { sessionId } }),
+    revokeSession: (sessionId: string) => revokeSessionMutation.mutate({ path: { sessionId } }),
     isRevokingSession: revokeSessionMutation.isPending,
     revokeAllSessions: () => revokeAllMutation.mutate({ body: {} }),
     isRevokingAll: revokeAllMutation.isPending,
@@ -181,11 +174,9 @@ export function useProfileMutations() {
   })
 
   return {
-    updateProfile: (body: UpdateUserCommand) =>
-      updateProfileMutation.mutateAsync({ body }),
+    updateProfile: (body: UpdateUserCommand) => updateProfileMutation.mutateAsync({ body }),
     isUpdatingProfile: updateProfileMutation.isPending,
-    changePassword: (body: ChangePasswordCommand) =>
-      changePasswordMutation.mutateAsync({ body }),
+    changePassword: (body: ChangePasswordCommand) => changePasswordMutation.mutateAsync({ body }),
     isChangingPassword: changePasswordMutation.isPending,
     ...imageMutations,
     ...sessionMutations,

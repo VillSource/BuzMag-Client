@@ -7,7 +7,8 @@ const OUTPUT_PATH = path.join(ROOT, ".agents/memory/codebase-map.md")
 
 async function safeReadDir(dirPath) {
   try {
-    return await readdir(dirPath, { withFileTypes: true })
+    const entries = await readdir(dirPath, { withFileTypes: true })
+    return entries.filter((entry) => !entry.isFile() || !/\.test\.tsx?$/.test(entry.name))
   } catch {
     return []
   }

@@ -1,5 +1,6 @@
 import type { SeedMasterDataResultDto } from "@/api/generated/types/SeedMasterDataResultDto"
 import { toast } from "@/components/ui/toast"
+import { firstFieldValidationMessage } from "@/lib/validation-message"
 
 export interface MasterDataPageMeta {
   pageNumber: number
@@ -10,13 +11,9 @@ export interface MasterDataPageMeta {
   hasPrevious: boolean
 }
 
-function toSafeInt(
-  value: number | string | undefined,
-  fallback: number,
-  min = 0
-): number {
+function toSafeInt(value: number | string | undefined, fallback: number, min = 0): number {
   const num = Number(value)
-  return Number.isFinite(num) && num >= min ? num : fallback
+  return Number.isSafeInteger(num) && num >= min ? num : fallback
 }
 
 export function parseMasterDataPage<T>(
@@ -56,20 +53,10 @@ export function parseMasterDataPage<T>(
 }
 
 function pickNestedError(record: Record<string, unknown>): string | null {
-  if (record.errors && typeof record.errors === "object") {
-    const first = Object.values(record.errors as Record<string, unknown>).find(
-      Array.isArray
-    )
-    if (Array.isArray(first) && typeof first[0] === "string") {
-      return first[0]
-    }
-  }
+  const firstError = firstFieldValidationMessage(record.errors)
+  if (firstError) return firstError
   const candidates = [record.detail, record.title, record.message]
-  return (
-    candidates.find(
-      (c): c is string => typeof c === "string" && c.trim().length > 0
-    ) ?? null
-  )
+  return candidates.find((c): c is string => typeof c === "string" && c.trim().length > 0) ?? null
 }
 
 export function extractMasterDataError(
@@ -96,11 +83,7 @@ export function notifyMasterDataSuccess(title: string, description?: string) {
   toast.add({ type: "success", title, description })
 }
 
-export function notifyMasterDataError(
-  title: string,
-  error: unknown,
-  fallback: string
-) {
+export function notifyMasterDataError(title: string, error: unknown, fallback: string) {
   toast.add({
     type: "error",
     title,

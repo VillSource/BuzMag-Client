@@ -23,11 +23,11 @@ export const INITIAL_NOTIFICATIONS: NotificationItem[] = [
   {
     id: "notif-3",
     title: "3 onboarding approvals waiting",
-    description: "People directory has 3 pending member verification requests.",
+    description: "Three onboarding requests are waiting for your approval.",
     timestamp: "24m ago",
     read: false,
-    moduleId: "people",
-    menuId: "members",
+    moduleId: "approvals",
+    menuId: "awaiting",
     actorInitials: "HR",
   },
   {
@@ -37,7 +37,7 @@ export const INITIAL_NOTIFICATIONS: NotificationItem[] = [
     timestamp: "1h ago",
     read: false,
     moduleId: "workflows",
-    menuId: "assignment",
+    menuId: "definitions",
     actorInitials: "ML",
   },
   {
@@ -83,11 +83,11 @@ export const INITIAL_NOTIFICATIONS: NotificationItem[] = [
   {
     id: "notif-9",
     title: "SSO certificate renewal reminder",
-    description: "Organization SAML certificate expires in 30 days.",
+    description: "Your workspace SAML certificate expires in 30 days.",
     timestamp: "Yesterday",
     read: false,
-    moduleId: "organization",
-    menuId: "sso",
+    moduleId: "settings",
+    menuId: "workspace",
     actorInitials: "IT",
   },
   {

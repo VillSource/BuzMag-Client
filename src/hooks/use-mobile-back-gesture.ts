@@ -10,7 +10,8 @@ export function isShellOverlayHistoryEntry(): boolean {
     return false
   }
   const state = window.history.state as OverlayHistoryState | null
-  return Boolean(state && typeof state.shellOverlayId === "string")
+  const id = state?.shellOverlayId
+  return typeof id === "string" && id.trim().length > 0
 }
 
 export interface UseMobileBackGestureOptions {
@@ -24,11 +25,7 @@ export interface UseMobileBackGestureOptions {
  * with browser/OS back gestures (`popstate`) so swiping back or pressing the
  * hardware back button closes the active overlay instead of navigating away.
  */
-export function useMobileBackGesture({
-  open,
-  enabled,
-  onClose,
-}: UseMobileBackGestureOptions) {
+export function useMobileBackGesture({ open, enabled, onClose }: UseMobileBackGestureOptions) {
   const overlayIdRef = React.useRef<string | null>(null)
   const closedByPopStateRef = React.useRef(false)
   const navigatingAwayRef = React.useRef(false)
@@ -70,10 +67,7 @@ export function useMobileBackGesture({
 
     const handlePopState = () => {
       const currentState = window.history.state as OverlayHistoryState | null
-      if (
-        overlayIdRef.current === overlayId &&
-        currentState?.shellOverlayId !== overlayId
-      ) {
+      if (overlayIdRef.current === overlayId && currentState?.shellOverlayId !== overlayId) {
         closedByPopStateRef.current = true
         overlayIdRef.current = null
         onCloseRef.current()

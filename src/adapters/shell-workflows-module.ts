@@ -6,7 +6,7 @@ export const WORKFLOWS_MODULE: ModuleConfig = {
   icon: "workflow",
   category: "pinned",
   showInMobileDock: true,
-  mobileDockOrder: 3,
+  mobileDockOrder: 4,
   sections: [
     {
       id: "common",
@@ -17,15 +17,13 @@ export const WORKFLOWS_MODULE: ModuleConfig = {
           id: "definitions",
           label: "Definitions",
           icon: "git-branch",
-          description:
-            "Elsa workflow blueprints, React Flow visual studio, and versions",
+          description: "Elsa workflow blueprints, React Flow visual studio, and versions",
         },
         {
           id: "running",
           label: "Running",
           icon: "play",
-          description:
-            "Live workflow execution instances, status overlays, and step journal",
+          description: "Live workflow execution instances, status overlays, and step journal",
         },
       ],
     },

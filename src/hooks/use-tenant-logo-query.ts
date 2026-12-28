@@ -8,11 +8,11 @@ import {
   type TenantLogoConfig,
   type TenantLogoVariantSource,
 } from "@/adapters/tenant-logo-adapter"
+import { isSafeRootRelativeUrl } from "@/lib/safe-url"
 
 export const tenantLogoQueryKeys = {
   all: ["tenant", "logo"] as const,
-  byTenant: (tenantId?: string) =>
-    ["tenant", "logo", tenantId ?? "default"] as const,
+  byTenant: (tenantId?: string) => ["tenant", "logo", tenantId?.trim() || "default"] as const,
 }
 
 export interface UseTenantLogoQueryOptions {
@@ -21,7 +21,8 @@ export interface UseTenantLogoQueryOptions {
 }
 
 export function useTenantLogoQuery(options: UseTenantLogoQueryOptions = {}) {
-  const { tenantId, enabled = true } = options
+  const { enabled = true } = options
+  const tenantId = options.tenantId?.trim()
 
   return useQuery({
     queryKey: tenantLogoQueryKeys.byTenant(tenantId),
@@ -47,6 +48,13 @@ export interface ResolveLogoAssetOptions {
   disableTenantLogo?: boolean
 }
 
+function readLogoUrl(value: string | null | undefined): string | null {
+  const url = value?.trim()
+  if (!url) return null
+  if (/^https?:\/\//i.test(url) && URL.canParse(url)) return url
+  return isSafeRootRelativeUrl(url) ? url : null
+}
+
 function pickVariantUrl(
   source: TenantLogoVariantSource | undefined,
   preferLightArtwork: boolean
@@ -55,19 +63,15 @@ function pickVariantUrl(
     return null
   }
   if (typeof source === "string") {
-    const trimmed = source.trim()
-    return trimmed.length > 0 ? trimmed : null
+    return readLogoUrl(source)
   }
-  const preferred = preferLightArtwork
-    ? (source.dark ?? source.light)
-    : (source.light ?? source.dark)
-  const trimmed = preferred?.trim() ?? ""
-  return trimmed.length > 0 ? trimmed : null
+  const [preferred, alternate] = preferLightArtwork
+    ? [source.dark, source.light]
+    : [source.light, source.dark]
+  return readLogoUrl(preferred) ?? readLogoUrl(alternate)
 }
 
-export function resolveLogoAsset(
-  options: ResolveLogoAssetOptions
-): ResolvedLogoAsset {
+export function resolveLogoAsset(options: ResolveLogoAssetOptions): ResolvedLogoAsset {
   const { variant, preferLightArtwork, config, disableTenantLogo } = options
   const fallback: ResolvedLogoAsset = {
     src: FALLBACK_BRAND_LOGOS[variant],
@@ -87,7 +91,7 @@ export function resolveLogoAsset(
 
   return {
     src: customSrc,
-    alt: config.brandName ?? FALLBACK_BRAND_NAME,
+    alt: config.brandName?.trim() || FALLBACK_BRAND_NAME,
     isFallback: false,
     isMonochrome: Boolean(config.monochrome),
   }

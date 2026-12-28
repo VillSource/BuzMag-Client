@@ -29,12 +29,12 @@ export interface StateMachineActionsParams {
 export function computePairStats(edges: ElsaCanvasEdge[]) {
   const counts = new Map<string, number>()
   for (const edge of edges) {
-    const key = `${edge.source}->${edge.target}`
+    const key = JSON.stringify([edge.source, edge.target])
     counts.set(key, (counts.get(key) ?? 0) + 1)
   }
   const seen = new Map<string, number>()
   return edges.map((edge) => {
-    const key = `${edge.source}->${edge.target}`
+    const key = JSON.stringify([edge.source, edge.target])
     const idx = seen.get(key) ?? 0
     seen.set(key, idx + 1)
     return {
@@ -171,8 +171,12 @@ export function useStateNodeCrud(p: StateMachineActionsParams) {
         isInitial: false,
         descriptor: p.descriptorMap.get("Elsa.State"),
         layoutDirection: p.layoutDirection,
-        entry: target.data.activity.entry ? structuredClone(target.data.activity.entry as ElsaActivityJson) : null,
-        exit: target.data.activity.exit ? structuredClone(target.data.activity.exit as ElsaActivityJson) : null,
+        entry: target.data.activity.entry
+          ? structuredClone(target.data.activity.entry as ElsaActivityJson)
+          : null,
+        exit: target.data.activity.exit
+          ? structuredClone(target.data.activity.exit as ElsaActivityJson)
+          : null,
       })
       p.setNodes((prev) => [...prev, cloned])
       p.setSelectedEdgeId(null)

@@ -2,9 +2,9 @@ import type { UserProfile } from "@/adapters/types"
 import type { UserDto } from "@/api/generated/types/UserDto"
 import type { ProfileIdentityData } from "@/lib/profile/profile-types"
 
-function pickTrimmed(...values: Array<string | null | undefined>): string {
+function pickTrimmed(...values: unknown[]): string {
   for (const value of values) {
-    const trimmed = value?.trim()
+    const trimmed = typeof value === "string" ? value.trim() : ""
     if (trimmed) {
       return trimmed
     }
@@ -37,20 +37,12 @@ function splitFullName(fullName: string): { firstName: string; lastName: string 
   }
 }
 
-function resolveNames(
-  apiUser: UserDto | undefined,
-  fallback: UserProfile | null
-) {
+function resolveNames(apiUser: UserDto | undefined, fallback: UserProfile | null) {
   const fallbackNames = splitFullName(fallback?.name ?? "")
   const firstName = pickTrimmed(apiUser?.firstName, fallbackNames.firstName)
   const lastName = pickTrimmed(apiUser?.lastName, fallbackNames.lastName)
   const combinedName = [firstName, lastName].filter(Boolean).join(" ").trim()
-  const fullName = pickTrimmed(
-    combinedName,
-    apiUser?.userName,
-    fallback?.name,
-    "Workspace User"
-  )
+  const fullName = pickTrimmed(combinedName, apiUser?.userName, fallback?.name, "Workspace User")
   const initials = pickTrimmed(fallback?.initials, computeInitials(fullName))
   return { firstName, lastName, fullName, initials }
 }
@@ -63,17 +55,14 @@ function resolveAccountFlags(apiUser: UserDto | undefined) {
   }
 }
 
-function resolveContact(
-  apiUser: UserDto | undefined,
-  fallback: UserProfile | null
-) {
+function resolveContact(apiUser: UserDto | undefined, fallback: UserProfile | null) {
   const email = pickTrimmed(apiUser?.email, fallback?.email)
   const emailPrefix = email ? email.split("@")[0] : "user"
   return {
     email,
     userName: pickTrimmed(apiUser?.userName, emailPrefix),
     phoneNumber: pickTrimmed(apiUser?.phoneNumber),
-    imageUrl: apiUser?.imageUrl ?? fallback?.avatarUrl ?? null,
+    imageUrl: pickTrimmed(apiUser?.imageUrl, fallback?.avatarUrl) || null,
   }
 }
 
@@ -108,7 +97,7 @@ export function formatProfileDateTime(value?: string | null): string {
   }
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) {
-    return value
+    return "—"
   }
   return new Intl.DateTimeFormat(undefined, {
     dateStyle: "medium",
@@ -122,7 +111,7 @@ export function formatProfileDate(value?: string | null): string {
   }
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) {
-    return value
+    return "—"
   }
   return new Intl.DateTimeFormat(undefined, {
     dateStyle: "medium",

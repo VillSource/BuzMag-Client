@@ -20,10 +20,7 @@ export function getModuleMenuPath(module: ModuleConfig, menuId: string): string 
 
 export function getModuleSummary(module: ModuleConfig): string {
   const sectionCount = module.sections.length
-  const viewCount = module.sections.reduce(
-    (total, section) => total + section.items.length,
-    0
-  )
+  const viewCount = module.sections.reduce((total, section) => total + section.items.length, 0)
   const sectionLabel = sectionCount === 1 ? "section" : "sections"
   const viewLabel = viewCount === 1 ? "view" : "views"
   return `${sectionCount} ${sectionLabel} · ${viewCount} ${viewLabel}`
@@ -52,8 +49,9 @@ export function findMenuLocation(
 }
 
 export function formatBadgeCount(count: number | undefined): string | null {
-  if (!count || count <= 0) {
+  const wholeCount = Number.isFinite(count) ? Math.trunc(count ?? 0) : 0
+  if (wholeCount <= 0) {
     return null
   }
-  return count > 9 ? "9+" : String(count)
+  return wholeCount > 9 ? "9+" : String(wholeCount)
 }
