@@ -51,11 +51,11 @@ jobs:
         run: pnpm build
 
       - name: Test with coverage
+        id: test
         run: pnpm test:coverage
 
-
       - name: SonarCloud scan
-        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.fork == false
+        if: (success() || steps.test.outcome == 'failure') && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.fork == false)
         uses: SonarSource/sonarqube-scan-action@df8fcbf68e4d0aa897a60b23717c13dec6bfe079 # v9.0.0
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
