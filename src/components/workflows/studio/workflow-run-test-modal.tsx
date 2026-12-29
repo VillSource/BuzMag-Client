@@ -1,3 +1,5 @@
+import { useTranslation as useWorkflowTranslation } from "react-i18next"
+import i18n from "@/lib/i18n"
 import * as React from "react"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -42,8 +44,8 @@ function parseOptionalInputJson(inputJson: string): {
   } catch {
     toast.add({
       type: "error",
-      title: "Invalid Input JSON",
-      description: "Please provide a valid JSON object for workflow input.",
+      title: i18n.t("workflows.text.invalid_input_json"),
+      description: i18n.t("workflows.text.invalid_input_description"),
     })
     return { valid: false }
   }
@@ -53,15 +55,21 @@ function notifyRunSent(
   summary: RunResultSummary,
   onOpenRunning?: (instanceId: string | null) => void
 ) {
-  const title = summary.mode === "dispatch" ? "Workflow dispatch sent" : "Workflow run sent"
+  const title = i18n.t(
+    summary.mode === "dispatch"
+      ? "workflows.text.workflow_dispatch_sent"
+      : "workflows.text.workflow_run_sent"
+  )
   toast.add({
     type: "success",
     title,
-    description: summary.instanceId ? `Instance ${summary.instanceId}` : undefined,
+    description: summary.instanceId
+      ? i18n.t("workflows.text.instance_id_value", { id: summary.instanceId })
+      : undefined,
     timeout: 8000,
     actionProps: onOpenRunning
       ? {
-          children: "View running",
+          children: i18n.t("workflows.text.view_running"),
           onClick: () => onOpenRunning(summary.instanceId),
         }
       : undefined,
@@ -89,11 +97,14 @@ function RunTestFormFields({
   onChangeInputJson: (next: string) => void
   onSubmit: (event: React.SyntheticEvent) => void
 }>) {
+  const { t: workflowT } = useWorkflowTranslation()
   return (
     <form id="workflow-run-test-form" onSubmit={onSubmit} className="flex flex-col gap-3.5">
       <div className="grid grid-cols-2 gap-3">
         <div className="flex flex-col gap-1.5">
-          <Label className="text-xs">Execution Mode</Label>
+          <Label className="text-xs">
+            {workflowT("workflows.text.execution_mode", { defaultValue: "Execution Mode" })}
+          </Label>
           <Select
             value={mode}
             onValueChange={(v) => onChangeMode((v as "execute" | "dispatch") ?? "execute")}
@@ -102,14 +113,20 @@ function RunTestFormFields({
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="execute">Execute (Wait)</SelectItem>
-              <SelectItem value="dispatch">Dispatch (Async)</SelectItem>
+              <SelectItem value="execute">
+                {workflowT("workflows.text.execute_wait", { defaultValue: "Execute (Wait)" })}
+              </SelectItem>
+              <SelectItem value="dispatch">
+                {workflowT("workflows.text.dispatch_async", { defaultValue: "Dispatch (Async)" })}
+              </SelectItem>
             </SelectContent>
           </Select>
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <Label className="text-xs">Target Version</Label>
+          <Label className="text-xs">
+            {workflowT("workflows.text.target_version", { defaultValue: "Target Version" })}
+          </Label>
           <Select
             value={versionOptions}
             onValueChange={(v) => onChangeVersion((v as "Latest" | "Published") ?? "Latest")}
@@ -118,15 +135,25 @@ function RunTestFormFields({
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="Latest">Latest (incl. Draft)</SelectItem>
-              <SelectItem value="Published">Published Only</SelectItem>
+              <SelectItem value="Latest">
+                {workflowT("workflows.text.latest_incl_draft", {
+                  defaultValue: "Latest (incl. Draft)",
+                })}
+              </SelectItem>
+              <SelectItem value="Published">
+                {workflowT("workflows.text.published_only", { defaultValue: "Published Only" })}
+              </SelectItem>
             </SelectContent>
           </Select>
         </div>
       </div>
 
       <div className="flex flex-col gap-1.5">
-        <Label className="text-xs">Correlation ID (Optional)</Label>
+        <Label className="text-xs">
+          {workflowT("workflows.text.correlation_id_optional", {
+            defaultValue: "Correlation ID (Optional)",
+          })}
+        </Label>
         <Input
           value={correlationId}
           placeholder="e.g. ORD-2026-0042"
@@ -161,6 +188,7 @@ export function WorkflowRunTestModal({
   onRun,
   onOpenRunning,
 }: Readonly<WorkflowRunTestModalProps>) {
+  const { t: workflowT } = useWorkflowTranslation()
   const [mode, setMode] = React.useState<"execute" | "dispatch">("execute")
   const [versionOptions, setVersionOptions] = React.useState<"Latest" | "Published">("Latest")
   const [correlationId, setCorrelationId] = React.useState("")
@@ -203,11 +231,13 @@ export function WorkflowRunTestModal({
     <WorkflowResponsiveModal
       open={open}
       onOpenChange={handleOpenChange}
-      title={`Run ${workflowName || "Workflow"}`}
+      title={workflowT("workflows.text.run_named", {
+        name: workflowName || workflowT("workflows.text.workflow"),
+      })}
       description={
         runResult
-          ? "Your workflow run request has been sent."
-          : "Trigger an Elsa workflow execution and inspect its live steps."
+          ? workflowT("workflows.text.request_sent")
+          : workflowT("workflows.text.run_test_description")
       }
       footer={
         <RunTestModalFooter

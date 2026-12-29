@@ -1,3 +1,5 @@
+import { useTranslation as useWorkflowTranslation } from "react-i18next"
+import "@/lib/i18n"
 import {
   ActivityIcon,
   AlertTriangleIcon,
@@ -51,9 +53,7 @@ function resolveInstanceTitle(
   definitionNameById: Map<string, string>
 ): string {
   if (item.name) return item.name
-  const mapped = item.definitionId
-    ? definitionNameById.get(item.definitionId)
-    : undefined
+  const mapped = item.definitionId ? definitionNameById.get(item.definitionId) : undefined
   return mapped || item.definitionId || "Workflow Run"
 }
 
@@ -72,6 +72,7 @@ function InstanceRowActions({
   onExport: (instanceId: string) => void
   onDelete: (item: WorkflowInstanceSummary) => void
 }>) {
+  const { t: workflowT } = useWorkflowTranslation()
   return (
     <div className="flex items-center justify-end gap-1">
       <Button
@@ -82,7 +83,7 @@ function InstanceRowActions({
         onClick={() => onInspectExecution(id)}
       >
         <ActivityIcon className="size-3.5" />
-        Steps
+        {workflowT("workflows.text.steps", { defaultValue: "Steps" })}
       </Button>
       <DropdownMenu>
         <DropdownMenuTrigger
@@ -91,7 +92,9 @@ function InstanceRowActions({
               type="button"
               variant="ghost"
               size="icon-sm"
-              aria-label="Instance actions"
+              aria-label={workflowT("workflows.text.instance_actions", {
+                defaultValue: "Instance actions",
+              })}
             />
           }
         >
@@ -101,20 +104,17 @@ function InstanceRowActions({
           {item.status === "Running" && (
             <DropdownMenuItem onClick={() => onCancel(id)}>
               <BanIcon className="size-4" />
-              Cancel Run
+              {workflowT("workflows.text.cancel_run", { defaultValue: "Cancel Run" })}
             </DropdownMenuItem>
           )}
           <DropdownMenuItem onClick={() => onExport(id)}>
             <DownloadIcon className="size-4" />
-            Export JSON
+            {workflowT("workflows.text.export_json", { defaultValue: "Export JSON" })}
           </DropdownMenuItem>
           <DropdownMenuSeparator />
-          <DropdownMenuItem
-            variant="destructive"
-            onClick={() => onDelete(item)}
-          >
+          <DropdownMenuItem variant="destructive" onClick={() => onDelete(item)}>
             <Trash2Icon className="size-4" />
-            Delete
+            {workflowT("workflows.text.delete", { defaultValue: "Delete" })}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
@@ -202,9 +202,9 @@ function InstanceTableRow({
 }
 
 export function InstancesTable(props: Readonly<InstancesTableProps>) {
+  const { t: workflowT } = useWorkflowTranslation()
   const rowIds = props.items.map((i) => i.id).filter(Boolean) as string[]
-  const allSelected =
-    rowIds.length > 0 && rowIds.every((id) => props.selectedIds.has(id))
+  const allSelected = rowIds.length > 0 && rowIds.every((id) => props.selectedIds.has(id))
 
   return (
     <Table>
@@ -214,15 +214,25 @@ export function InstancesTable(props: Readonly<InstancesTableProps>) {
             <Checkbox
               checked={allSelected}
               onCheckedChange={props.onToggleSelectAll}
-              aria-label="Select all instances"
+              aria-label={workflowT("workflows.text.select_all_instances", {
+                defaultValue: "Select all instances",
+              })}
             />
           </TableHead>
-          <TableHead>Instance / Workflow</TableHead>
-          <TableHead>Status</TableHead>
-          <TableHead>Incidents</TableHead>
-          <TableHead>Started</TableHead>
-          <TableHead>Duration</TableHead>
-          <TableHead className="text-right">Actions</TableHead>
+          <TableHead>
+            {workflowT("workflows.text.instance_workflow", { defaultValue: "Instance / Workflow" })}
+          </TableHead>
+          <TableHead>{workflowT("workflows.text.status", { defaultValue: "Status" })}</TableHead>
+          <TableHead>
+            {workflowT("workflows.text.incidents", { defaultValue: "Incidents" })}
+          </TableHead>
+          <TableHead>{workflowT("workflows.text.started", { defaultValue: "Started" })}</TableHead>
+          <TableHead>
+            {workflowT("workflows.text.duration_2", { defaultValue: "Duration" })}
+          </TableHead>
+          <TableHead className="text-right">
+            {workflowT("workflows.text.actions", { defaultValue: "Actions" })}
+          </TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>

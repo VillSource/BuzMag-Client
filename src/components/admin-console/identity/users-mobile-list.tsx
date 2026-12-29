@@ -1,3 +1,5 @@
+import { useTranslation as useAdminOrgTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import {
   MailCheckIcon,
@@ -10,12 +12,7 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import {
-  Drawer,
-  DrawerContent,
-  DrawerHeader,
-  DrawerTitle,
-} from "@/components/ui/drawer"
+import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from "@/components/ui/drawer"
 import type { IdentityUser } from "@/lib/identity/identity-api-parsers"
 
 export interface UsersMobileListProps {
@@ -41,6 +38,7 @@ function MobileUserActionsDrawer({
   onConfirmEmail: (userId: string) => void
   onRequestDelete: (user: IdentityUser) => void
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   return (
     <Drawer
       open={Boolean(user)}
@@ -67,7 +65,9 @@ function MobileUserActionsDrawer({
               }}
             >
               <ShieldCheckIcon />
-              Manage roles &amp; details
+              {_adminOrgT("adminConsole.text.k5f0e5389ee", {
+                defaultValue: "Manage roles & details",
+              })}
             </Button>
             {!user.emailConfirmed && (
               <Button
@@ -79,7 +79,7 @@ function MobileUserActionsDrawer({
                 }}
               >
                 <MailCheckIcon />
-                Confirm email
+                {_adminOrgT("adminConsole.text.kbfdda476b6", { defaultValue: "Confirm email" })}
               </Button>
             )}
             <Button
@@ -102,7 +102,7 @@ function MobileUserActionsDrawer({
               }}
             >
               <Trash2Icon />
-              Delete user
+              {_adminOrgT("adminConsole.text.k9afe6c7b95", { defaultValue: "Delete user" })}
             </Button>
           </div>
         )}
@@ -118,6 +118,7 @@ export function UsersMobileList({
   onConfirmEmail,
   onRequestDelete,
 }: Readonly<UsersMobileListProps>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   const [menuUser, setMenuUser] = React.useState<IdentityUser | null>(null)
 
   return (
@@ -134,19 +135,15 @@ export function UsersMobileList({
               className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <Avatar>
-                {user.imageUrl && (
-                  <AvatarImage src={user.imageUrl} alt={user.fullName} />
-                )}
+                {user.imageUrl && <AvatarImage src={user.imageUrl} alt={user.fullName} />}
                 <AvatarFallback>{user.initials}</AvatarFallback>
               </Avatar>
               <div className="flex min-w-0 flex-col gap-0.5">
                 <div className="flex items-center gap-1.5">
-                  <span className="truncate text-sm font-medium">
-                    {user.fullName}
-                  </span>
+                  <span className="truncate text-sm font-medium">{user.fullName}</span>
                   {!user.emailConfirmed && (
                     <Badge variant="outline" className="h-4 px-1.5 text-[10px]">
-                      Unverified
+                      {_adminOrgT("adminConsole.text.keb27a190c0", { defaultValue: "Unverified" })}
                     </Badge>
                   )}
                 </div>
@@ -157,7 +154,9 @@ export function UsersMobileList({
             </button>
             <div className="flex shrink-0 items-center gap-1">
               <Badge variant={user.isActive ? "default" : "secondary"}>
-                {user.isActive ? "Active" : "Inactive"}
+                {user.isActive
+                  ? _adminOrgT("adminConsole.text.ka733b809d2", { defaultValue: "Active" })
+                  : _adminOrgT("adminConsole.text.k09af574c7f", { defaultValue: "Inactive" })}
               </Badge>
               <Button
                 variant="ghost"

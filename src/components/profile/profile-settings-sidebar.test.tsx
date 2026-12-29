@@ -1,12 +1,13 @@
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest"
-import { cleanup, render, screen, within } from "@testing-library/react"
+import { act, cleanup, render, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import {
   ProfileSettingsSidebar,
   ProfileSettingsTopBar,
 } from "@/components/profile/profile-settings-sidebar"
+import i18n from "@/lib/i18n"
 import type { ProfileViewModel } from "@/lib/profile/profile-types"
 
 function makeViewModel(): ProfileViewModel {
@@ -144,4 +145,14 @@ describe("ProfileSettingsSidebar", () => {
     await user.click(within(mobileNav).getByRole("button", { name: "Password & auth" }))
     expect(onSelectSection).toHaveBeenCalledWith("security")
   })
+})
+
+it("updates profile navigation when the language changes", async () => {
+  render(<ProfileSettingsSidebar activeSection="security" onSelectSection={vi.fn()} />)
+  try {
+    await act(() => i18n.changeLanguage("th"))
+    expect(screen.getAllByText("รหัสผ่านและการยืนยันตัวตน").length).toBeGreaterThan(0)
+  } finally {
+    await act(() => i18n.changeLanguage("en"))
+  }
 })

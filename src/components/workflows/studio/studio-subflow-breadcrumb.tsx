@@ -1,3 +1,5 @@
+import { useTranslation as useResumeTranslation } from "react-i18next"
+import "@/lib/i18n"
 import { ChevronLeftIcon, ChevronRightIcon, LayersIcon } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -22,13 +24,15 @@ export function StudioSubflowBreadcrumb({
   onSwitchKind,
   onNavigate,
 }: Readonly<StudioSubflowBreadcrumbProps>) {
+  const { t: _resumeT } = useResumeTranslation()
   if (path.length === 0) return null
-  const nextKind: "flowchart" | "sequence" =
-    activeKind === "sequence" ? "flowchart" : "sequence"
+  const nextKind: "flowchart" | "sequence" = activeKind === "sequence" ? "flowchart" : "sequence"
 
   return (
     <nav
-      aria-label="Sub-workflow navigation"
+      aria-label={_resumeT("workflows.text.resume_41d0c3c5d7", {
+        defaultValue: "Sub-workflow navigation",
+      })}
       className="flex shrink-0 items-center gap-1.5 overflow-x-auto border-b bg-muted/30 px-3 py-1.5 text-xs md:px-4"
     >
       <Button
@@ -39,7 +43,7 @@ export function StudioSubflowBreadcrumb({
         onClick={() => onNavigate(path.length - 2)}
       >
         <ChevronLeftIcon className="size-3.5" />
-        Back
+        {_resumeT("workflows.text.resume_b52b36b726", { defaultValue: "Back" })}
       </Button>
 
       <div className="mx-1 h-4 w-px shrink-0 bg-border" />
@@ -91,7 +95,8 @@ export function StudioSubflowBreadcrumb({
               className="h-6 px-2 text-[11px]"
               onClick={() => onSwitchKind(nextKind)}
             >
-              Switch to {workflowKindLabel(nextKind)}
+              {_resumeT("workflows.text.resume_87de32553c", { defaultValue: "Switch to" })}{" "}
+              {workflowKindLabel(nextKind)}
             </Button>
           )}
         </div>

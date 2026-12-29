@@ -1,3 +1,5 @@
+import { useTranslation as useWorkflowTranslation } from "react-i18next"
+import "@/lib/i18n"
 import { GitBranchIcon, PlusIcon } from "lucide-react"
 import type { LinkedWorkflowDefinitionSummary } from "@/api/generated/types/LinkedWorkflowDefinitionSummary"
 import { Button } from "@/components/ui/button"
@@ -58,6 +60,7 @@ export function DefinitionsMainBody({
   onExport: (item: LinkedWorkflowDefinitionSummary) => void
   onDelete: (item: LinkedWorkflowDefinitionSummary) => void
 }>) {
+  const { t: workflowT } = useWorkflowTranslation()
   if (isLoading) return <WorkflowListSkeleton />
   if (isError) return <WorkflowErrorState onRetry={onRetry} />
   if (items.length === 0) {
@@ -68,16 +71,27 @@ export function DefinitionsMainBody({
             <EmptyMedia variant="icon">
               <GitBranchIcon className="size-5" />
             </EmptyMedia>
-            <EmptyTitle>No workflow definitions yet</EmptyTitle>
+            <EmptyTitle>
+              {workflowT("workflows.text.no_workflow_definitions_yet", {
+                defaultValue: "No workflow definitions yet",
+              })}
+            </EmptyTitle>
             <EmptyDescription>
-              Create your first visual Elsa workflow or import an existing
-              .workflow.json file.
+              {workflowT(
+                "workflows.text.create_your_first_visual_elsa_workflow_or_import_an_existing_workflow_",
+                {
+                  defaultValue:
+                    "Create your first visual Elsa workflow or import an existing .workflow.json file.",
+                }
+              )}
             </EmptyDescription>
           </EmptyHeader>
           <EmptyContent>
             <Button size="sm" onClick={onOpenCreate}>
               <PlusIcon className="size-3.5" />
-              Create First Workflow
+              {workflowT("workflows.text.create_first_workflow", {
+                defaultValue: "Create First Workflow",
+              })}
             </Button>
           </EmptyContent>
         </Empty>
@@ -154,8 +168,8 @@ export function DefinitionsActionModals({
             publish: false,
           })
           const targetId =
-            (saved as { definitionId?: string } | null | undefined)
-              ?.definitionId ?? input.definitionId
+            (saved as { definitionId?: string } | null | undefined)?.definitionId ??
+            input.definitionId
           setCreateOpen(false)
           if (targetId) openStudio(targetId)
         }}
@@ -206,20 +220,21 @@ export function DefinitionsDeleteDialogs({
   selectedIds: Set<string>
   clearSelection: () => void
 }>) {
+  const { t: workflowT } = useWorkflowTranslation()
   return (
     <>
       <WorkflowConfirmDeleteDialog
         open={Boolean(deleteTarget)}
         onOpenChange={(open) => !open && setDeleteTarget(null)}
-        title="Delete workflow definition?"
+        title={workflowT("workflows.text.delete_workflow_definition_2", {
+          defaultValue: "Delete workflow definition?",
+        })}
         description={`Permanently delete "${deleteTarget?.name || deleteTarget?.definitionId}"?`}
         isPending={mutations.isMutatingList}
         onConfirm={() => {
           const id = deleteTarget?.definitionId ?? deleteTarget?.id
           if (id) {
-            void mutations
-              .deleteDefinition(id)
-              .then(() => setDeleteTarget(null))
+            void mutations.deleteDefinition(id).then(() => setDeleteTarget(null))
           }
         }}
       />
@@ -228,7 +243,10 @@ export function DefinitionsDeleteDialogs({
         open={bulkDeleteOpen}
         onOpenChange={setBulkDeleteOpen}
         title={`Delete ${selectedIds.size} selected workflows?`}
-        description="This permanently deletes all versions of the selected definitions."
+        description={workflowT(
+          "workflows.text.this_permanently_deletes_all_versions_of_the_selected_definitions",
+          { defaultValue: "This permanently deletes all versions of the selected definitions." }
+        )}
         isPending={mutations.isMutatingList}
         onConfirm={() =>
           void mutations.bulkDeleteDefinitions([...selectedIds]).then(() => {

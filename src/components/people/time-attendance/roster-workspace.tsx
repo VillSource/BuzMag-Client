@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import { CalendarIcon, Grid3x3Icon, SendIcon } from "lucide-react"
 import type { EffectiveDayScheduleDto } from "@/api/generated/types/EffectiveDayScheduleDto"
@@ -17,10 +19,7 @@ import { useRosterMutations } from "@/hooks/use-people-roster"
 import { useWorkScheduleTemplatesQuery } from "@/hooks/use-people-schedules"
 import { useShiftDefinitionsQuery } from "@/hooks/use-people-shifts"
 import { useOrganizationContext } from "@/lib/organization/org-legal-entity-context"
-import {
-  getMonthRange,
-  resolveWorkerApiId,
-} from "@/lib/people/time-attendance-helpers"
+import { getMonthRange, resolveWorkerApiId } from "@/lib/people/time-attendance-helpers"
 
 export interface RosterWorkspaceProps {
   initialEmployeeId?: string
@@ -43,17 +42,34 @@ function RosterHeaderActions({
   onViewModeChange: (m: "calendar" | "matrix") => void
   onOpenBulk: () => void
 }>) {
+  const { t: tPeople } = useTranslation()
+
   return (
     <div className="flex flex-wrap items-center gap-2">
       <div className="flex items-center rounded-md border bg-background p-0.5">
-        <Button type="button" size="xs" variant={viewMode === "calendar" ? "secondary" : "ghost"} onClick={() => onViewModeChange("calendar")}>
-          <CalendarIcon className="size-3.5" />Worker Calendar
+        <Button
+          type="button"
+          size="xs"
+          variant={viewMode === "calendar" ? "secondary" : "ghost"}
+          onClick={() => onViewModeChange("calendar")}
+        >
+          <CalendarIcon className="size-3.5" />
+          {tPeople("people.text_3e1dac7e73")}
         </Button>
-        <Button type="button" size="xs" variant={viewMode === "matrix" ? "secondary" : "ghost"} onClick={() => onViewModeChange("matrix")}>
-          <Grid3x3Icon className="size-3.5" />Team Matrix
+        <Button
+          type="button"
+          size="xs"
+          variant={viewMode === "matrix" ? "secondary" : "ghost"}
+          onClick={() => onViewModeChange("matrix")}
+        >
+          <Grid3x3Icon className="size-3.5" />
+          {tPeople("people.text_3162998381")}
         </Button>
       </div>
-      <Button size="sm" onClick={onOpenBulk}><SendIcon />Bulk Publish</Button>
+      <Button size="sm" onClick={onOpenBulk}>
+        <SendIcon />
+        {tPeople("people.text_5e7750398d")}
+      </Button>
     </div>
   )
 }
@@ -63,17 +79,23 @@ function resolveWorkerId(picked: string | null, options: Array<{ value: string }
 }
 
 export function RosterWorkspace({ initialEmployeeId }: Readonly<RosterWorkspaceProps>) {
+  const { t: tPeople } = useTranslation()
+
   const isMobile = useIsMobile()
   const { activeLegalEntityRefId } = useOrganizationContext()
   const [viewMode, setViewMode] = React.useState<"calendar" | "matrix">("calendar")
-  const [pickedEmployeeId, setPickedEmployeeId] = React.useState<string | null>(initialEmployeeId ?? null)
+  const [pickedEmployeeId, setPickedEmployeeId] = React.useState<string | null>(
+    initialEmployeeId ?? null
+  )
   const [monthRange] = React.useState(() => {
     const d = new Date()
     return getMonthRange(d.getFullYear(), d.getMonth())
   })
   const [assignmentOpen, setAssignmentOpen] = React.useState(false)
-  const [editingAssignment, setEditingAssignment] = React.useState<EmployeeScheduleAssignmentDto | null>(null)
-  const [deleteAssignment, setDeleteAssignment] = React.useState<EmployeeScheduleAssignmentDto | null>(null)
+  const [editingAssignment, setEditingAssignment] =
+    React.useState<EmployeeScheduleAssignmentDto | null>(null)
+  const [deleteAssignment, setDeleteAssignment] =
+    React.useState<EmployeeScheduleAssignmentDto | null>(null)
   const [dayModal, setDayModal] = React.useState<DayModalState | null>(null)
   const [bulkOpen, setBulkOpen] = React.useState(false)
 
@@ -97,13 +119,23 @@ export function RosterWorkspace({ initialEmployeeId }: Readonly<RosterWorkspaceP
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
       <OrgPageHeader
-        title="Roster & Assignments"
-        description="Manage worker schedule assignments, resolved monthly calendars, and team shift rosters"
-        action={<RosterHeaderActions viewMode={viewMode} onViewModeChange={setViewMode} onOpenBulk={() => setBulkOpen(true)} />}
+        title={tPeople("people.text_d4b4020a63")}
+        description={tPeople("people.text_1fc4843953")}
+        action={
+          <RosterHeaderActions
+            viewMode={viewMode}
+            onViewModeChange={setViewMode}
+            onOpenBulk={() => setBulkOpen(true)}
+          />
+        }
       />
       {isMobile && (
         <div className="flex items-center justify-between gap-2 border-b px-3 py-2">
-          <RosterHeaderActions viewMode={viewMode} onViewModeChange={setViewMode} onOpenBulk={() => setBulkOpen(true)} />
+          <RosterHeaderActions
+            viewMode={viewMode}
+            onViewModeChange={setViewMode}
+            onOpenBulk={() => setBulkOpen(true)}
+          />
         </div>
       )}
       {viewMode === "calendar" ? (
@@ -112,32 +144,77 @@ export function RosterWorkspace({ initialEmployeeId }: Readonly<RosterWorkspaceP
           workerOptions={workerOptions}
           shiftsById={shiftsById}
           onEmployeeChange={setPickedEmployeeId}
-          onAddAssignment={() => { setEditingAssignment(null); setAssignmentOpen(true) }}
-          onEditAssignment={(a) => { setEditingAssignment(a); setAssignmentOpen(true) }}
+          onAddAssignment={() => {
+            setEditingAssignment(null)
+            setAssignmentOpen(true)
+          }}
+          onEditAssignment={(a) => {
+            setEditingAssignment(a)
+            setAssignmentOpen(true)
+          }}
           onDeleteAssignment={setDeleteAssignment}
           onSelectDay={(empId, workDate, resolved, roster) =>
-            setDayModal({ employeeId: empId, employeeName: workerOptions.find((w) => w.value === empId)?.label, workDate, resolved, roster })
+            setDayModal({
+              employeeId: empId,
+              employeeName: workerOptions.find((w) => w.value === empId)?.label,
+              workDate,
+              resolved,
+              roster,
+            })
           }
         />
       ) : (
         <TeamRosterMatrixView
           workerOptions={workerOptions}
           shiftsById={shiftsById}
-          onSelectCell={(empId, empName, workDate, roster) => setDayModal({ employeeId: empId, employeeName: empName, workDate, roster })}
+          onSelectCell={(empId, empName, workDate, roster) =>
+            setDayModal({ employeeId: empId, employeeName: empName, workDate, roster })
+          }
         />
       )}
       {selectedEmployeeId && (
-        <EmployeeAssignmentModal open={assignmentOpen} employeeId={selectedEmployeeId} assignment={editingAssignment} templates={templatesQuery.paged.items} isPending={mutations.isAssigning} onOpenChange={setAssignmentOpen} onCreate={mutations.assignSchedule} onUpdate={mutations.updateAssignment} />
+        <EmployeeAssignmentModal
+          open={assignmentOpen}
+          employeeId={selectedEmployeeId}
+          assignment={editingAssignment}
+          templates={templatesQuery.paged.items}
+          isPending={mutations.isAssigning}
+          onOpenChange={setAssignmentOpen}
+          onCreate={mutations.assignSchedule}
+          onUpdate={mutations.updateAssignment}
+        />
       )}
       {dayModal && (
-        <RosterDayModal open={Boolean(dayModal)} employeeId={dayModal.employeeId} employeeName={dayModal.employeeName} workDate={dayModal.workDate} resolvedDay={dayModal.resolved} rosterEntry={dayModal.roster} shifts={shiftsQuery.paged.items} isPending={mutations.isSavingRoster} onOpenChange={(o) => !o && setDayModal(null)} onUpsert={mutations.upsertRoster} onPublish={mutations.publishRoster} onDelete={mutations.deleteRoster} />
+        <RosterDayModal
+          open={Boolean(dayModal)}
+          employeeId={dayModal.employeeId}
+          employeeName={dayModal.employeeName}
+          workDate={dayModal.workDate}
+          resolvedDay={dayModal.resolved}
+          rosterEntry={dayModal.roster}
+          shifts={shiftsQuery.paged.items}
+          isPending={mutations.isSavingRoster}
+          onOpenChange={(o) => !o && setDayModal(null)}
+          onUpsert={mutations.upsertRoster}
+          onPublish={mutations.publishRoster}
+          onDelete={mutations.deleteRoster}
+        />
       )}
-      <RosterBulkPublishModal open={bulkOpen} defaultFromDate={monthRange.fromDate} defaultToDate={monthRange.toDate} defaultEmployeeId={bulkDefaultEmployee} workerOptions={workerOptions} isPending={mutations.isBulkPublishing} onOpenChange={setBulkOpen} onBulkPublish={mutations.bulkPublish} />
+      <RosterBulkPublishModal
+        open={bulkOpen}
+        defaultFromDate={monthRange.fromDate}
+        defaultToDate={monthRange.toDate}
+        defaultEmployeeId={bulkDefaultEmployee}
+        workerOptions={workerOptions}
+        isPending={mutations.isBulkPublishing}
+        onOpenChange={setBulkOpen}
+        onBulkPublish={mutations.bulkPublish}
+      />
       <OrgDeleteDialog
         open={Boolean(deleteAssignment)}
-        title="Remove schedule assignment?"
+        title={tPeople("people.text_44050e832d")}
         targetName={deleteTargetName}
-        description="will be removed from this worker."
+        description={tPeople("people.text_4523e5e967")}
         confirmLabel="Remove"
         isPending={mutations.isAssigning}
         onOpenChange={(o) => !o && setDeleteAssignment(null)}

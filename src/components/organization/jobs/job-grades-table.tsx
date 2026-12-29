@@ -1,3 +1,5 @@
+import { useTranslation as useAdminOrgTranslation } from "react-i18next"
+import "@/lib/i18n"
 import {
   CheckCircle2Icon,
   EyeIcon,
@@ -30,10 +32,7 @@ export interface JobGradesTableProps {
   onDelete: (item: JobGradeSummaryResponse) => void
 }
 
-function buildActions(
-  item: JobGradeSummaryResponse,
-  props: JobGradesTableProps
-) {
+function buildActions(item: JobGradeSummaryResponse, props: JobGradesTableProps) {
   return [
     {
       id: "inspect",
@@ -72,13 +71,11 @@ function buildActions(
 }
 
 function JobGradesMobileList(props: Readonly<JobGradesTableProps>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   return (
     <div className="flex flex-col divide-y">
       {props.items.map((item) => (
-        <div
-          key={item.refId}
-          className="flex items-start justify-between gap-3 px-3.5 py-3"
-        >
+        <div key={item.refId} className="flex items-start justify-between gap-3 px-3.5 py-3">
           <button
             type="button"
             onClick={() => props.onInspect(item.refId)}
@@ -89,20 +86,15 @@ function JobGradesMobileList(props: Readonly<JobGradesTableProps>) {
                 {item.code}
               </Badge>
               <Badge variant="secondary" className="text-[11px] tabular-nums">
-                Rank {toSafeNumber(item.rankOrder)}
+                {_adminOrgT("organization.text.kdd48a11495", { defaultValue: "Rank" })}{" "}
+                {toSafeNumber(item.rankOrder)}
               </Badge>
               <OrgStatusBadge active={item.isActive} />
             </div>
             <span className="truncate text-sm font-medium">{item.name}</span>
-            <span className="truncate text-xs text-muted-foreground">
-              {item.intlName}
-            </span>
+            <span className="truncate text-xs text-muted-foreground">{item.intlName}</span>
           </button>
-          <OrgRowActions
-            title={item.name}
-            subtitle={item.code}
-            items={buildActions(item, props)}
-          />
+          <OrgRowActions title={item.name} subtitle={item.code} items={buildActions(item, props)} />
         </div>
       ))}
     </div>
@@ -110,6 +102,7 @@ function JobGradesMobileList(props: Readonly<JobGradesTableProps>) {
 }
 
 export function JobGradesTable(props: Readonly<JobGradesTableProps>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   const isMobile = useIsMobile()
   if (isMobile) {
     return <JobGradesMobileList {...props} />
@@ -118,11 +111,21 @@ export function JobGradesTable(props: Readonly<JobGradesTableProps>) {
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead className="pl-6">Job Grade</TableHead>
-          <TableHead>Rank Order</TableHead>
-          <TableHead>Description</TableHead>
-          <TableHead>Status</TableHead>
-          <TableHead className="w-14 pr-6 text-right">Actions</TableHead>
+          <TableHead className="pl-6">
+            {_adminOrgT("organization.text.k7a81c730b4", { defaultValue: "Job Grade" })}
+          </TableHead>
+          <TableHead>
+            {_adminOrgT("organization.text.k1802f802c7", { defaultValue: "Rank Order" })}
+          </TableHead>
+          <TableHead>
+            {_adminOrgT("organization.text.k55f8ebc805", { defaultValue: "Description" })}
+          </TableHead>
+          <TableHead>
+            {_adminOrgT("organization.text.kbae7d5be70", { defaultValue: "Status" })}
+          </TableHead>
+          <TableHead className="w-14 pr-6 text-right">
+            {_adminOrgT("organization.text.kc3cd636a58", { defaultValue: "Actions" })}
+          </TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -135,19 +138,13 @@ export function JobGradesTable(props: Readonly<JobGradesTableProps>) {
             <TableCell className="pl-6">
               <div className="flex flex-col">
                 <div className="flex items-center gap-2">
-                  <span className="font-mono text-xs text-muted-foreground">
-                    {item.code}
-                  </span>
+                  <span className="font-mono text-xs text-muted-foreground">{item.code}</span>
                   <span className="font-medium">{item.name}</span>
                 </div>
-                <span className="text-xs text-muted-foreground">
-                  {item.intlName}
-                </span>
+                <span className="text-xs text-muted-foreground">{item.intlName}</span>
               </div>
             </TableCell>
-            <TableCell className="tabular-nums">
-              {toSafeNumber(item.rankOrder)}
-            </TableCell>
+            <TableCell className="tabular-nums">{toSafeNumber(item.rankOrder)}</TableCell>
             <TableCell className="max-w-xs truncate text-muted-foreground">
               {item.description || "—"}
             </TableCell>

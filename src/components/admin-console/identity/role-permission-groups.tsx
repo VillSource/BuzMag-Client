@@ -1,3 +1,5 @@
+import { useTranslation as useAdminOrgTranslation } from "react-i18next"
+import "@/lib/i18n"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -17,6 +19,7 @@ function PermissionGroupSection({
   onToggleEntry: (name: string, checked: boolean) => void
   onToggleGroup: (names: string[], checked: boolean) => void
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   const names = group.entries.map((entry) => entry.name)
   const selectedCount = names.filter((name) => selected.has(name)).length
   const allSelected = names.length > 0 && selectedCount === names.length
@@ -47,21 +50,25 @@ function PermissionGroupSection({
             <Checkbox
               checked={selected.has(entry.name)}
               disabled={disabled}
-              onCheckedChange={(checked) =>
-                onToggleEntry(entry.name, Boolean(checked))
-              }
+              onCheckedChange={(checked) => onToggleEntry(entry.name, Boolean(checked))}
               className="mt-0.5"
             />
             <div className="flex min-w-0 flex-1 flex-col gap-0.5">
               <div className="flex flex-wrap items-center gap-1.5">
                 <span className="font-medium">{entry.action}</span>
-                {entry.isRoot && <Badge variant="secondary">Root</Badge>}
-                {entry.isBasic && <Badge variant="outline">Basic</Badge>}
+                {entry.isRoot && (
+                  <Badge variant="secondary">
+                    {_adminOrgT("adminConsole.text.ke96857c58f", { defaultValue: "Root" })}
+                  </Badge>
+                )}
+                {entry.isBasic && (
+                  <Badge variant="outline">
+                    {_adminOrgT("adminConsole.text.kaa2c96dacf", { defaultValue: "Basic" })}
+                  </Badge>
+                )}
               </div>
               {entry.description && (
-                <span className="text-xs text-muted-foreground">
-                  {entry.description}
-                </span>
+                <span className="text-xs text-muted-foreground">{entry.description}</span>
               )}
             </div>
           </label>
@@ -86,6 +93,7 @@ export function PermissionListContent({
   onToggleEntry: (name: string, checked: boolean) => void
   onToggleGroup: (names: string[], checked: boolean) => void
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   if (isLoading) {
     return (
       <div className="flex flex-col divide-y px-4">
@@ -114,7 +122,9 @@ export function PermissionListContent({
   if (groups.length === 0) {
     return (
       <p className="p-4 text-sm text-muted-foreground">
-        No matching permissions found.
+        {_adminOrgT("adminConsole.text.k2b4e7f3955", {
+          defaultValue: "No matching permissions found.",
+        })}
       </p>
     )
   }

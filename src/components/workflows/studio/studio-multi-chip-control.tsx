@@ -1,3 +1,5 @@
+import { useTranslation as useWorkflowTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import { PlusIcon, XIcon } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
@@ -17,13 +19,12 @@ export function StudioMultiChipControl({
   disabled?: boolean
   onChange: (next: string[]) => void
 }>) {
+  const { t: workflowT } = useWorkflowTranslation()
   const [draft, setDraft] = React.useState("")
   const items = normalizeStringList(value)
 
   const toggleItem = (target: string) => {
-    const next = items.includes(target)
-      ? items.filter((i) => i !== target)
-      : [...items, target]
+    const next = items.includes(target) ? items.filter((i) => i !== target) : [...items, target]
     onChange(next)
   }
 
@@ -80,7 +81,9 @@ export function StudioMultiChipControl({
         <Input
           value={draft}
           disabled={disabled}
-          placeholder="Add item and press +"
+          placeholder={workflowT("workflows.text.add_item_and_press", {
+            defaultValue: "Add item and press +",
+          })}
           onChange={(e) => setDraft(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === "Enter") {

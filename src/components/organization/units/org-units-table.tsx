@@ -1,3 +1,5 @@
+import { useTranslation as useAdminOrgTranslation } from "react-i18next"
+import "@/lib/i18n"
 import {
   CheckCircle2Icon,
   EyeIcon,
@@ -35,10 +37,7 @@ export interface OrgUnitsTableProps {
   onDelete: (unit: OrganizationUnitSummaryResponse) => void
 }
 
-function buildUnitActions(
-  unit: OrganizationUnitSummaryResponse,
-  props: OrgUnitsTableProps
-) {
+function buildUnitActions(unit: OrganizationUnitSummaryResponse, props: OrgUnitsTableProps) {
   return [
     {
       id: "inspect",
@@ -95,13 +94,11 @@ function buildUnitActions(
 }
 
 function OrgUnitsMobileList(props: Readonly<OrgUnitsTableProps>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   return (
     <div className="flex flex-col divide-y">
       {props.units.map((unit) => (
-        <div
-          key={unit.refId}
-          className="flex items-start justify-between gap-3 px-3.5 py-3"
-        >
+        <div key={unit.refId} className="flex items-start justify-between gap-3 px-3.5 py-3">
           <button
             type="button"
             onClick={() => props.onInspect(unit.refId)}
@@ -123,7 +120,7 @@ function OrgUnitsMobileList(props: Readonly<OrgUnitsTableProps>) {
             <span className="truncate text-xs text-muted-foreground">
               {unit.managerTitle
                 ? `Manager: ${unit.managerTitle}`
-                : "Vacant manager"}
+                : _adminOrgT("organization.text.k9ec495107e", { defaultValue: "Vacant manager" })}
             </span>
           </button>
           <OrgRowActions
@@ -138,6 +135,7 @@ function OrgUnitsMobileList(props: Readonly<OrgUnitsTableProps>) {
 }
 
 export function OrgUnitsTable(props: Readonly<OrgUnitsTableProps>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   const isMobile = useIsMobile()
   if (isMobile) {
     return <OrgUnitsMobileList {...props} />
@@ -147,12 +145,24 @@ export function OrgUnitsTable(props: Readonly<OrgUnitsTableProps>) {
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead className="pl-6">Unit</TableHead>
-          <TableHead>Type</TableHead>
-          <TableHead>Parent</TableHead>
-          <TableHead>Manager Position</TableHead>
-          <TableHead>Status</TableHead>
-          <TableHead className="w-14 pr-6 text-right">Actions</TableHead>
+          <TableHead className="pl-6">
+            {_adminOrgT("organization.text.kf6b935ab33", { defaultValue: "Unit" })}
+          </TableHead>
+          <TableHead>
+            {_adminOrgT("organization.text.k3deb745651", { defaultValue: "Type" })}
+          </TableHead>
+          <TableHead>
+            {_adminOrgT("organization.text.k23d692f07a", { defaultValue: "Parent" })}
+          </TableHead>
+          <TableHead>
+            {_adminOrgT("organization.text.k18eaa92200", { defaultValue: "Manager Position" })}
+          </TableHead>
+          <TableHead>
+            {_adminOrgT("organization.text.kbae7d5be70", { defaultValue: "Status" })}
+          </TableHead>
+          <TableHead className="w-14 pr-6 text-right">
+            {_adminOrgT("organization.text.kc3cd636a58", { defaultValue: "Actions" })}
+          </TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -165,28 +175,22 @@ export function OrgUnitsTable(props: Readonly<OrgUnitsTableProps>) {
             <TableCell className="pl-6">
               <div className="flex flex-col">
                 <div className="flex items-center gap-2">
-                  <span className="font-mono text-xs text-muted-foreground">
-                    {unit.code}
-                  </span>
+                  <span className="font-mono text-xs text-muted-foreground">{unit.code}</span>
                   <span className="font-medium">{unit.name}</span>
                 </div>
-                <span className="text-xs text-muted-foreground">
-                  {unit.intlName}
-                </span>
+                <span className="text-xs text-muted-foreground">{unit.intlName}</span>
               </div>
             </TableCell>
             <TableCell>
               <Badge variant="outline">{unit.typeName}</Badge>
             </TableCell>
-            <TableCell className="text-muted-foreground">
-              {unit.parentName ?? "Root"}
-            </TableCell>
+            <TableCell className="text-muted-foreground">{unit.parentName ?? "Root"}</TableCell>
             <TableCell>
               {unit.managerTitle ? (
                 <span>{unit.managerTitle}</span>
               ) : (
                 <span className="text-xs text-amber-600 dark:text-amber-400">
-                  Vacant
+                  {_adminOrgT("organization.text.k1966f9678d", { defaultValue: "Vacant" })}
                 </span>
               )}
             </TableCell>

@@ -1,12 +1,19 @@
+import { useTranslation as useAdminOrgTranslation } from "react-i18next"
+import "@/lib/i18n"
 import { Skeleton } from "@/components/ui/skeleton"
 
 const SKELETON_ROWS = ["r1", "r2", "r3", "r4", "r5", "r6"]
 const DETAIL_ROWS = ["d1", "d2", "d3", "d4", "d5", "d6", "d7", "d8"]
 
 export function OrgListSkeleton({ rows = 6 }: Readonly<{ rows?: number }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   const items = SKELETON_ROWS.slice(0, rows)
   return (
-    <div role="status" aria-live="polite" aria-label="Loading records">
+    <div
+      role="status"
+      aria-live="polite"
+      aria-label={_adminOrgT("organization.text.k84415cca0d", { defaultValue: "Loading records" })}
+    >
       <div className="flex flex-col divide-y md:hidden">
         {items.map((id, index) => (
           <div key={id} className="flex items-start justify-between gap-3 px-4 py-3">
@@ -60,11 +67,12 @@ export function OrgDetailSkeleton({
   rows?: number
   showActions?: boolean
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   return (
     <div
       role="status"
       aria-live="polite"
-      aria-label="Loading details"
+      aria-label={_adminOrgT("organization.text.k448da06512", { defaultValue: "Loading details" })}
       className="flex min-h-0 flex-1 flex-col"
     >
       {tabs > 0 && (

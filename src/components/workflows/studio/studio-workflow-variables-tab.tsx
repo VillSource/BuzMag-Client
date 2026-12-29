@@ -1,3 +1,7 @@
+import { useTranslation as useResumeTranslation } from "react-i18next"
+import "@/lib/i18n"
+import { useTranslation as useWorkflowTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import { DatabaseIcon, PlusIcon, Trash2Icon } from "lucide-react"
 import type { VariableDefinition } from "@/api/generated/types/VariableDefinition"
@@ -28,6 +32,8 @@ function AddVariableFormCard({
   nextIndex: number
   onAdd: (created: VariableDefinition) => void
 }>) {
+  const { t: _resumeT } = useResumeTranslation()
+  const { t: workflowT } = useWorkflowTranslation()
   const [newName, setNewName] = React.useState("")
   const [newType, setNewType] = React.useState("String")
   const [newDefault, setNewDefault] = React.useState("")
@@ -54,10 +60,16 @@ function AddVariableFormCard({
 
   return (
     <div className="flex flex-col gap-2.5 rounded-xl border bg-muted/20 p-3">
-      <Label className="text-xs font-semibold">Add Workflow Variable</Label>
+      <Label className="text-xs font-semibold">
+        {workflowT("workflows.text.add_workflow_variable", {
+          defaultValue: "Add Workflow Variable",
+        })}
+      </Label>
       <Input
         value={newName}
-        placeholder="Variable name (e.g. ApprovalStatus)"
+        placeholder={_resumeT("workflows.text.resume_4db8e3ef91", {
+          defaultValue: "Variable name (e.g. ApprovalStatus)",
+        })}
         onChange={(e) => setNewName(e.target.value)}
         className="h-8 text-xs"
       />
@@ -78,17 +90,23 @@ function AddVariableFormCard({
         </Select>
         <Input
           value={newDefault}
-          placeholder="Default value"
+          placeholder={_resumeT("workflows.text.resume_bdffe654f8", {
+            defaultValue: "Default value",
+          })}
           onChange={(e) => setNewDefault(e.target.value)}
           className="h-8 text-xs"
         />
       </div>
       <div className="flex flex-col gap-1">
-        <Label className="text-[11px] text-muted-foreground">Storage</Label>
+        <Label className="text-[11px] text-muted-foreground">
+          {workflowT("workflows.text.storage", { defaultValue: "Storage" })}
+        </Label>
         <StorageDriverSelect
           value={resolvedStorage}
           options={storageDriverOptions}
-          placeholder="Select storage driver"
+          placeholder={_resumeT("workflows.text.resume_2010b208f2", {
+            defaultValue: "Select storage driver",
+          })}
           showSelectedDescription
           onChange={(v) => setNewStorage(v || defaultStorage)}
         />
@@ -101,7 +119,7 @@ function AddVariableFormCard({
         onClick={handleAdd}
       >
         <PlusIcon className="size-3.5" />
-        Add Variable
+        {_resumeT("workflows.text.resume_4c2707bc32", { defaultValue: "Add Variable" })}
       </Button>
     </div>
   )
@@ -120,28 +138,25 @@ function VariableRowCard({
   onChangeStorage: (storageDriverTypeName: string | null) => void
   onRemove: () => void
 }>) {
-  const storageValue =
-    variable.storageDriverTypeName || storageDriverOptions[0]?.value || ""
+  const { t: _resumeT } = useResumeTranslation()
+  const storageValue = variable.storageDriverTypeName || storageDriverOptions[0]?.value || ""
 
   return (
     <div className="flex flex-col gap-2 rounded-xl border bg-card p-2.5">
       <div className="flex items-center justify-between gap-2">
         <div className="min-w-0 flex-1">
           <div className="flex min-w-0 items-center gap-1.5">
-            <span className="min-w-0 truncate text-xs font-semibold">
-              {variable.name}
-            </span>
+            <span className="min-w-0 truncate text-xs font-semibold">{variable.name}</span>
             <span className="max-w-[110px] shrink-0 truncate rounded bg-muted px-1.5 py-0.2 font-mono text-[10px] text-muted-foreground">
               {variable.typeName || "Object"}
             </span>
           </div>
-          {variable.value !== undefined &&
-            variable.value !== null &&
-            variable.value !== "" && (
-              <p className="mt-0.5 truncate font-mono text-[11px] text-muted-foreground">
-                default: {String(variable.value)}
-              </p>
-            )}
+          {variable.value !== undefined && variable.value !== null && variable.value !== "" && (
+            <p className="mt-0.5 truncate font-mono text-[11px] text-muted-foreground">
+              {_resumeT("workflows.text.resume_71b822126e", { defaultValue: "default:" })}{" "}
+              {String(variable.value)}
+            </p>
+          )}
         </div>
         {!readOnly && (
           <Button
@@ -159,10 +174,7 @@ function VariableRowCard({
         <DatabaseIcon className="size-3 shrink-0 text-muted-foreground" />
         {readOnly ? (
           <span className="truncate text-[11px] text-muted-foreground">
-            {resolveStorageLabel(
-              variable.storageDriverTypeName,
-              storageDriverOptions
-            )}
+            {resolveStorageLabel(variable.storageDriverTypeName, storageDriverOptions)}
           </span>
         ) : (
           <StorageDriverSelect
@@ -205,8 +217,8 @@ export function StudioWorkflowVariablesTab({
 
       {variables.length === 0 && (
         <p className="py-6 text-center text-xs text-muted-foreground">
-          No workflow variables defined yet. Variables let activities share data
-          across execution steps.
+          No workflow variables defined yet. Variables let activities share data across execution
+          steps.
         </p>
       )}
 
@@ -219,14 +231,10 @@ export function StudioWorkflowVariablesTab({
             readOnly={readOnly}
             onChangeStorage={(storageDriverTypeName) =>
               onChangeVariables(
-                variables.map((item, i) =>
-                  i === idx ? { ...item, storageDriverTypeName } : item
-                )
+                variables.map((item, i) => (i === idx ? { ...item, storageDriverTypeName } : item))
               )
             }
-            onRemove={() =>
-              onChangeVariables(variables.filter((_, i) => i !== idx))
-            }
+            onRemove={() => onChangeVariables(variables.filter((_, i) => i !== idx))}
           />
         ))}
       </div>

@@ -1,3 +1,5 @@
+import { useTranslation as useAdminOrgTranslation } from "react-i18next"
+import "@/lib/i18n"
 import type { RegionDto } from "@/api/generated/types/RegionDto"
 import {
   MasterDataDetailGrid,
@@ -23,6 +25,7 @@ export function RegionsMobileList({
   items: RegionDto[]
   onSelect: (item: RegionDto) => void
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   return (
     <>
       {items.map((item) => (
@@ -35,9 +38,7 @@ export function RegionsMobileList({
           <div className="min-w-0">
             <div className="flex items-center gap-2">
               <MasterDataFlag kind="country" code={item.countryAlpha2Code} />
-              <span className="font-mono text-xs font-semibold">
-                {item.code}
-              </span>
+              <span className="font-mono text-xs font-semibold">{item.code}</span>
               <span className="truncate text-sm font-medium">{item.name}</span>
             </div>
             <p className="truncate text-xs text-muted-foreground">
@@ -45,7 +46,9 @@ export function RegionsMobileList({
             </p>
           </div>
           <Badge variant={item.isActive ? "default" : "secondary"}>
-            {item.isActive ? "Active" : "Inactive"}
+            {item.isActive
+              ? _adminOrgT("adminConsole.text.ka733b809d2", { defaultValue: "Active" })
+              : _adminOrgT("adminConsole.text.k09af574c7f", { defaultValue: "Inactive" })}
           </Badge>
         </button>
       ))}
@@ -60,33 +63,38 @@ export function RegionsTable({
   items: RegionDto[]
   onSelect: (item: RegionDto) => void
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   return (
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead className="pl-6">Code</TableHead>
-          <TableHead>Name</TableHead>
-          <TableHead>Country</TableHead>
-          <TableHead>Type</TableHead>
-          <TableHead>Parent</TableHead>
-          <TableHead className="pr-6 text-right">Status</TableHead>
+          <TableHead className="pl-6">
+            {_adminOrgT("adminConsole.text.kadac69379a", { defaultValue: "Code" })}
+          </TableHead>
+          <TableHead>
+            {_adminOrgT("adminConsole.text.k709a23220f", { defaultValue: "Name" })}
+          </TableHead>
+          <TableHead>
+            {_adminOrgT("adminConsole.text.kd523ebbd10", { defaultValue: "Country" })}
+          </TableHead>
+          <TableHead>
+            {_adminOrgT("adminConsole.text.k3deb745651", { defaultValue: "Type" })}
+          </TableHead>
+          <TableHead>
+            {_adminOrgT("adminConsole.text.k23d692f07a", { defaultValue: "Parent" })}
+          </TableHead>
+          <TableHead className="pr-6 text-right">
+            {_adminOrgT("adminConsole.text.kbae7d5be70", { defaultValue: "Status" })}
+          </TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
         {items.map((item) => (
-          <TableRow
-            key={item.code}
-            className="cursor-pointer"
-            onClick={() => onSelect(item)}
-          >
-            <TableCell className="pl-6 font-mono font-medium">
-              {item.code}
-            </TableCell>
+          <TableRow key={item.code} className="cursor-pointer" onClick={() => onSelect(item)}>
+            <TableCell className="pl-6 font-mono font-medium">{item.code}</TableCell>
             <TableCell>
               <div className="font-medium">{item.name}</div>
-              <div className="text-xs text-muted-foreground">
-                {item.internationalName}
-              </div>
+              <div className="text-xs text-muted-foreground">{item.internationalName}</div>
             </TableCell>
             <TableCell className="font-mono text-xs">
               <span className="inline-flex items-center gap-1.5">
@@ -97,12 +105,12 @@ export function RegionsTable({
             <TableCell>
               <Badge variant="outline">{item.regionType}</Badge>
             </TableCell>
-            <TableCell className="font-mono text-xs">
-              {item.parentRegionCode ?? "—"}
-            </TableCell>
+            <TableCell className="font-mono text-xs">{item.parentRegionCode ?? "—"}</TableCell>
             <TableCell className="pr-6 text-right">
               <Badge variant={item.isActive ? "default" : "secondary"}>
-                {item.isActive ? "Active" : "Inactive"}
+                {item.isActive
+                  ? _adminOrgT("adminConsole.text.ka733b809d2", { defaultValue: "Active" })
+                  : _adminOrgT("adminConsole.text.k09af574c7f", { defaultValue: "Inactive" })}
               </Badge>
             </TableCell>
           </TableRow>

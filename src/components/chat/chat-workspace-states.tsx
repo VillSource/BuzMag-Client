@@ -1,27 +1,15 @@
+import { useTranslation } from "react-i18next"
+import "@/lib/i18n"
 import { AlertCircleIcon, ArrowLeftIcon, MessageSquareIcon, RefreshCwIcon } from "lucide-react"
 import { ChatMessagesSkeleton } from "@/components/chat/chat-scroller-helpers"
 import { ChatThreadHeader } from "@/components/chat/chat-thread-header"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
-import {
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from "@/components/ui/empty"
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty"
 import { Skeleton } from "@/components/ui/skeleton"
 import type { ResolvedChatConversation } from "@/lib/chat/chat-types"
 
-const CONVERSATION_ROW_KEYS = [
-  "conv-1",
-  "conv-2",
-  "conv-3",
-  "conv-4",
-  "conv-5",
-  "conv-6",
-  "conv-7",
-]
+const CONVERSATION_ROW_KEYS = ["conv-1", "conv-2", "conv-3", "conv-4", "conv-5", "conv-6", "conv-7"]
 
 function ChatThreadHeaderSkeleton({
   showMobileBack = false,
@@ -89,11 +77,12 @@ function ChatComposerSkeleton() {
 }
 
 export function ChatWorkspaceSkeleton() {
+  const { t } = useTranslation()
   return (
     <div
       role="status"
       aria-live="polite"
-      aria-label="Loading chats"
+      aria-label={t("chat.loadingChats")}
       className="flex h-full min-h-0 flex-1 overflow-hidden animate-in fade-in-0 duration-200"
     >
       <div className="flex h-full w-full flex-col bg-background md:w-[310px] md:shrink-0 md:border-r">
@@ -112,10 +101,7 @@ export function ChatWorkspaceSkeleton() {
         </div>
         <div className="flex min-h-0 flex-1 flex-col gap-1 overflow-hidden p-2">
           {CONVERSATION_ROW_KEYS.map((key, index) => (
-            <div
-              key={key}
-              className="flex items-center gap-3 rounded-lg px-2.5 py-2.5"
-            >
+            <div key={key} className="flex items-center gap-3 rounded-lg px-2.5 py-2.5">
               <Skeleton className="size-10 shrink-0 rounded-full" />
               <div className="flex min-w-0 flex-1 flex-col gap-1.5">
                 <div className="flex items-center justify-between gap-2">
@@ -139,6 +125,7 @@ export function ChatWorkspaceSkeleton() {
 }
 
 export function ChatEmptyThreadState() {
+  const { t } = useTranslation()
   return (
     <div className="flex h-full items-center justify-center p-6">
       <Empty>
@@ -146,10 +133,10 @@ export function ChatEmptyThreadState() {
           <EmptyMedia variant="icon">
             <MessageSquareIcon />
           </EmptyMedia>
-          <EmptyTitle>Select a conversation</EmptyTitle>
+          <EmptyTitle>{t("chat.selectConversation")}</EmptyTitle>
           <EmptyDescription>
-            Choose a thread from the list to view messages. Unread threads stay
-            unread until you open them.
+            Choose a thread from the list to view messages. Unread threads stay unread until you
+            open them.
           </EmptyDescription>
         </EmptyHeader>
       </Empty>
@@ -166,11 +153,12 @@ export function ChatThreadLoadingState({
   showBackButton?: boolean
   onBack?: () => void
 } = {}) {
+  const { t } = useTranslation()
   return (
     <div
       role="status"
       aria-live="polite"
-      aria-label="Loading conversation"
+      aria-label={t("chat.loadingConversation")}
       className="flex h-full min-h-0 flex-1 flex-col bg-background animate-in fade-in-0 duration-150"
     >
       {conversation ? (
@@ -179,7 +167,7 @@ export function ChatThreadLoadingState({
           typingLabel={null}
           showBackButton={showBackButton}
           isLoading
-          loadingLabel="Loading messages..."
+          loadingLabel={t("chat.loadingMessages")}
           onBack={onBack}
           onOpenPinned={() => undefined}
           onOpenSearch={() => undefined}
@@ -203,28 +191,26 @@ export function ChatThreadNotFoundState({
   onBack?: () => void
   onRetry?: () => void
 }>) {
+  const { t } = useTranslation()
   return (
     <div className="flex h-full items-center justify-center p-6">
       <div className="w-full max-w-md">
         <Alert variant="destructive">
           <AlertCircleIcon className="size-4" />
-          <AlertTitle>Conversation unavailable</AlertTitle>
+          <AlertTitle>{t("chat.unavailable")}</AlertTitle>
           <AlertDescription className="mt-2 flex flex-col gap-3">
-            <span>
-              This conversation could not be loaded or you no longer have access
-              to it.
-            </span>
+            <span>{t("chat.unavailableDescription")}</span>
             <div className="flex flex-wrap gap-2">
               {onRetry && (
                 <Button size="sm" variant="outline" onClick={onRetry}>
                   <RefreshCwIcon className="size-3.5" />
-                  Retry
+                  {t("chat.retry")}
                 </Button>
               )}
               {onBack && (
                 <Button size="sm" variant="secondary" onClick={onBack}>
                   <ArrowLeftIcon className="size-3.5" />
-                  Back to chats
+                  {t("chat.backToChats")}
                 </Button>
               )}
             </div>

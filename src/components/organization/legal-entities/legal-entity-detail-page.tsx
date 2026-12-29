@@ -1,3 +1,5 @@
+import { useTranslation as useAdminOrgTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import { useNavigate } from "@tanstack/react-router"
 import { PencilIcon, Trash2Icon } from "lucide-react"
@@ -13,6 +15,7 @@ import {
 } from "@/hooks/use-org-legal-entities"
 
 export function LegalEntityDetailPage({ refId }: Readonly<{ refId: string }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   const navigate = useNavigate()
   const detailQuery = useOrgLegalEntityDetailQuery(refId)
   const mutations = useOrgLegalEntityMutations()
@@ -52,14 +55,9 @@ export function LegalEntityDetailPage({ refId }: Readonly<{ refId: string }>) {
         actions={
           entity ? (
             <>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => setEditOpen(true)}
-              >
+              <Button type="button" variant="outline" size="sm" onClick={() => setEditOpen(true)}>
                 <PencilIcon />
-                Edit
+                {_adminOrgT("organization.text.k5301648dcf", { defaultValue: "Edit" })}
               </Button>
               <Button
                 type="button"
@@ -68,7 +66,7 @@ export function LegalEntityDetailPage({ refId }: Readonly<{ refId: string }>) {
                 onClick={() => setDeleteOpen(true)}
               >
                 <Trash2Icon />
-                Delete
+                {_adminOrgT("organization.text.kf6fdbe48dc", { defaultValue: "Delete" })}
               </Button>
             </>
           ) : undefined
@@ -99,7 +97,9 @@ export function LegalEntityDetailPage({ refId }: Readonly<{ refId: string }>) {
 
       <OrgDeleteDialog
         open={deleteOpen}
-        title="Delete legal entity?"
+        title={_adminOrgT("organization.text.k76858a31cb", {
+          defaultValue: "Delete legal entity?",
+        })}
         targetName={entity ? `${entity.code} — ${entity.legalName}` : refId}
         description="and all associated tax branches will be soft-deleted."
         isPending={mutations.isDeleting}

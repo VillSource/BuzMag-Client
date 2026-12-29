@@ -1,3 +1,5 @@
+import { useTranslation as useProfileTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import { SearchIcon, ShieldAlertIcon, ShieldCheckIcon } from "lucide-react"
 import {
@@ -22,6 +24,7 @@ function ChangePasswordForm({
     confirmNewPassword: string
   }) => Promise<unknown>
 }>) {
+  const { t: _profileT } = useProfileTranslation()
   const [password, setPassword] = React.useState("")
   const [newPassword, setNewPassword] = React.useState("")
   const [confirmNewPassword, setConfirmNewPassword] = React.useState("")
@@ -30,11 +33,11 @@ function ChangePasswordForm({
   const handleSubmit = async (e: React.SyntheticEvent) => {
     e.preventDefault()
     if ([password, newPassword, confirmNewPassword].some((value) => !value.trim())) {
-      setValidationError("Enter a non-blank password in each field.")
+      setValidationError("profile.dynamic.passwordBlank")
       return
     }
     if (newPassword !== confirmNewPassword) {
-      setValidationError("New password and confirmation do not match.")
+      setValidationError("profile.dynamic.passwordMismatch")
       return
     }
     setValidationError(null)
@@ -51,7 +54,9 @@ function ChangePasswordForm({
   return (
     <form onSubmit={(e) => void handleSubmit(e)} className="flex max-w-md flex-col gap-3.5">
       <div className="flex flex-col gap-1.5">
-        <Label htmlFor="gh-current-pw">Old password</Label>
+        <Label htmlFor="gh-current-pw">
+          {_profileT("profile.text.ke3053fbaa7", { defaultValue: "Old password" })}
+        </Label>
         <Input
           id="gh-current-pw"
           type="password"
@@ -61,7 +66,9 @@ function ChangePasswordForm({
         />
       </div>
       <div className="flex flex-col gap-1.5">
-        <Label htmlFor="gh-new-pw">New password</Label>
+        <Label htmlFor="gh-new-pw">
+          {_profileT("profile.text.kd850ee188c", { defaultValue: "New password" })}
+        </Label>
         <Input
           id="gh-new-pw"
           type="password"
@@ -71,7 +78,9 @@ function ChangePasswordForm({
         />
       </div>
       <div className="flex flex-col gap-1.5">
-        <Label htmlFor="gh-confirm-pw">Confirm new password</Label>
+        <Label htmlFor="gh-confirm-pw">
+          {_profileT("profile.text.kf85039fd8e", { defaultValue: "Confirm new password" })}
+        </Label>
         <Input
           id="gh-confirm-pw"
           type="password"
@@ -82,12 +91,12 @@ function ChangePasswordForm({
       </div>
       {validationError && (
         <p role="alert" className="text-xs font-medium text-destructive">
-          {validationError}
+          {_profileT(validationError)}
         </p>
       )}
       <div className="pt-1">
         <Button type="submit" variant="outline" disabled={isSaving}>
-          {isSaving ? "Updating..." : "Update password"}
+          {_profileT(isSaving ? "profile.dynamic.updating" : "profile.dynamic.updatePassword")}
         </Button>
       </div>
     </form>
@@ -107,6 +116,7 @@ export function ProfilePasswordSecuritySection({
     confirmNewPassword: string
   }) => Promise<unknown>
 }>) {
+  const { t: _profileT } = useProfileTranslation()
   const { identity } = viewModel
   const emailIcon = identity.emailConfirmed ? (
     <ShieldCheckIcon className="size-3.5 text-emerald-600 dark:text-emerald-400" />
@@ -118,8 +128,10 @@ export function ProfilePasswordSecuritySection({
     <div className="flex flex-col gap-8">
       <div>
         <ProfileSettingsSectionHeader
-          title="Change password"
-          description="Update your account password using the Identity API."
+          title={_profileT("profile.text.k8c684290ce", { defaultValue: "Change password" })}
+          description={_profileT("profile.text.k88a014e966", {
+            defaultValue: "Update your account password using the Identity API.",
+          })}
           dataSource="live"
         />
         <ChangePasswordForm isSaving={isChangingPassword} onSubmit={onChangePassword} />
@@ -127,24 +139,34 @@ export function ProfilePasswordSecuritySection({
 
       <div>
         <ProfileSettingsSectionHeader
-          title="Authentication status"
-          description="Email verification and multi-factor authentication state."
+          title={_profileT("profile.text.kcf4812f704", { defaultValue: "Authentication status" })}
+          description={_profileT("profile.text.k7ce48b2917", {
+            defaultValue: "Email verification and multi-factor authentication state.",
+          })}
           dataSource="live"
         />
         <div className="rounded-lg border px-4">
           <div className="flex flex-col divide-y">
             <ProfileSettingsRow
-              label="Email Verification"
-              value={identity.emailConfirmed ? "Verified" : "Pending"}
+              label={_profileT("profile.text.kfa4351a21b", { defaultValue: "Email Verification" })}
+              value={_profileT(
+                identity.emailConfirmed ? "profile.dynamic.verified" : "profile.dynamic.pending"
+              )}
               trailing={emailIcon}
             />
             <ProfileSettingsRow
-              label="Two-Factor Auth (2FA)"
-              value={identity.twoFactorEnabled ? "Enabled" : "Disabled"}
+              label={_profileT("profile.text.kba0bb494fa", {
+                defaultValue: "Two-Factor Auth (2FA)",
+              })}
+              value={_profileT(
+                identity.twoFactorEnabled ? "profile.dynamic.enabled" : "profile.dynamic.disabled"
+              )}
             />
             <ProfileSettingsRow
-              label="Account State"
-              value={identity.isActive ? "Active" : "Suspended"}
+              label={_profileT("profile.text.k47d555bbd1", { defaultValue: "Account State" })}
+              value={_profileT(
+                identity.isActive ? "profile.dynamic.active" : "profile.dynamic.suspended"
+              )}
             />
           </div>
         </div>
@@ -154,6 +176,7 @@ export function ProfilePasswordSecuritySection({
 }
 
 function PermissionsListCard({ permissions }: Readonly<{ permissions: string[] }>) {
+  const { t: _profileT } = useProfileTranslation()
   const [permQuery, setPermQuery] = React.useState("")
 
   const filteredPermissions = React.useMemo(() => {
@@ -167,8 +190,10 @@ function PermissionsListCard({ permissions }: Readonly<{ permissions: string[] }
   return (
     <div>
       <ProfileSettingsSectionHeader
-        title={`Granted permissions (${permissions.length})`}
-        description="Effective permission claims assigned to your account."
+        title={_profileT("profile.dynamic.permissions", { count: permissions.length })}
+        description={_profileT("profile.text.k78dcaafd9b", {
+          defaultValue: "Effective permission claims assigned to your account.",
+        })}
         dataSource="live"
         action={
           permissions.length > 0 ? (
@@ -177,7 +202,9 @@ function PermissionsListCard({ permissions }: Readonly<{ permissions: string[] }
               <Input
                 value={permQuery}
                 onChange={(e) => setPermQuery(e.target.value)}
-                placeholder="Filter permissions..."
+                placeholder={_profileT("profile.text.k867953898c", {
+                  defaultValue: "Filter permissions...",
+                })}
                 className="h-8 pl-8 text-xs"
               />
             </div>
@@ -187,8 +214,8 @@ function PermissionsListCard({ permissions }: Readonly<{ permissions: string[] }
       {filteredPermissions.length === 0 ? (
         <p className="text-sm text-muted-foreground">
           {permissions.length === 0
-            ? "No permission claims returned."
-            : "No permissions match your filter."}
+            ? _profileT("profile.dynamic.noClaims")
+            : _profileT("profile.dynamic.noMatches")}
         </p>
       ) : (
         <div className="flex flex-wrap gap-1.5 rounded-lg border p-4">
@@ -208,29 +235,39 @@ export function ProfileWorkspaceAccessSection({
 }: Readonly<{
   viewModel: ProfileViewModel
 }>) {
+  const { t: _profileT } = useProfileTranslation()
   const { tenantStatus, permissions } = viewModel
 
   return (
     <div className="flex flex-col gap-8">
       <div>
         <ProfileSettingsSectionHeader
-          title="Workspace & tenant"
-          description="Current tenant subscription and validity."
+          title={_profileT("profile.text.k603dd877e0", { defaultValue: "Workspace & tenant" })}
+          description={_profileT("profile.text.k9db18054ac", {
+            defaultValue: "Current tenant subscription and validity.",
+          })}
           dataSource="live"
         />
         <div className="rounded-lg border px-4">
           <div className="flex flex-col divide-y">
             <ProfileSettingsRow
-              label="Tenant Name"
+              label={_profileT("profile.text.kbf1fdc30e6", { defaultValue: "Tenant Name" })}
               value={tenantStatus?.name ?? "Northwind Retail"}
             />
-            <ProfileSettingsRow label="Plan" value={tenantStatus?.plan || "Enterprise"} />
             <ProfileSettingsRow
-              label="Tenant Status"
-              value={tenantStatus?.isActive === false ? "Inactive" : "Active"}
+              label={_profileT("profile.text.kae2f98a099", { defaultValue: "Plan" })}
+              value={tenantStatus?.plan || "Enterprise"}
             />
             <ProfileSettingsRow
-              label="Valid Through"
+              label={_profileT("profile.text.k3956ee87a5", { defaultValue: "Tenant Status" })}
+              value={_profileT(
+                tenantStatus?.isActive === false
+                  ? "profile.dynamic.inactive"
+                  : "profile.dynamic.active"
+              )}
+            />
+            <ProfileSettingsRow
+              label={_profileT("profile.text.ka51d3f5441", { defaultValue: "Valid Through" })}
               value={formatProfileDate(tenantStatus?.validUpto)}
             />
           </div>

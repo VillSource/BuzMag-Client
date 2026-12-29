@@ -1,3 +1,5 @@
+import { useTranslation as useAdminOrgTranslation } from "react-i18next"
+import "@/lib/i18n"
 import { BriefcaseIcon, PlusIcon, XIcon } from "lucide-react"
 import type { PositionSummaryResponse } from "@/api/generated/types/PositionSummaryResponse"
 import type { UnifiedOptionItemDto } from "@/api/generated/types/UnifiedOptionItemDto"
@@ -64,37 +66,104 @@ export function PositionsToolbar({
   onStatusChange: (v: PositionFilters["statusFilter"]) => void
   onClear: () => void
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   return (
     <div className="flex flex-wrap items-center gap-2 border-b px-3 py-2.5 md:px-6">
-      <OrgLookupSelect value={legalEntityRefId} options={legalEntityOptions} placeholder="All legal entities" emptyOptionValue="all" emptyOptionLabel="All legal entities" className="w-44" ariaLabel="Legal entity filter" onValueChange={onLegalEntityChange} />
-      <OrgSearchInput value={keyword} placeholder="Search positions..." onChange={onKeywordChange} className="min-w-40 flex-1 sm:max-w-xs" />
-      <OrgLookupSelect value={orgUnitRefId} options={unitOptions} placeholder="All units" emptyOptionValue="all" emptyOptionLabel="All units" className="w-40" onValueChange={onOrgUnitChange} />
-      <OrgLookupSelect value={jobRefId} options={jobOptions} placeholder="All jobs" emptyOptionValue="all" emptyOptionLabel="All jobs" className="w-36" onValueChange={onJobChange} />
-      <OrgLookupSelect value={jobGradeRefId} options={gradeOptions} placeholder="All grades" emptyOptionValue="all" emptyOptionLabel="All grades" className="w-32" onValueChange={onGradeChange} />
-      <Select value={leadershipFilter} onValueChange={(v) => onLeadershipChange((v ?? "all") as PositionFilters["leadershipFilter"])}>
+      <OrgLookupSelect
+        value={legalEntityRefId}
+        options={legalEntityOptions}
+        placeholder={_adminOrgT("organization.text.kf6d9ad9928", {
+          defaultValue: "All legal entities",
+        })}
+        emptyOptionValue="all"
+        emptyOptionLabel="All legal entities"
+        className="w-44"
+        ariaLabel="Legal entity filter"
+        onValueChange={onLegalEntityChange}
+      />
+      <OrgSearchInput
+        value={keyword}
+        placeholder={_adminOrgT("organization.text.k1246b3e033", {
+          defaultValue: "Search positions...",
+        })}
+        onChange={onKeywordChange}
+        className="min-w-40 flex-1 sm:max-w-xs"
+      />
+      <OrgLookupSelect
+        value={orgUnitRefId}
+        options={unitOptions}
+        placeholder={_adminOrgT("organization.text.kbe6dabeec5", { defaultValue: "All units" })}
+        emptyOptionValue="all"
+        emptyOptionLabel="All units"
+        className="w-40"
+        onValueChange={onOrgUnitChange}
+      />
+      <OrgLookupSelect
+        value={jobRefId}
+        options={jobOptions}
+        placeholder={_adminOrgT("organization.text.kd2262656d7", { defaultValue: "All jobs" })}
+        emptyOptionValue="all"
+        emptyOptionLabel="All jobs"
+        className="w-36"
+        onValueChange={onJobChange}
+      />
+      <OrgLookupSelect
+        value={jobGradeRefId}
+        options={gradeOptions}
+        placeholder={_adminOrgT("organization.text.k614d8ab38c", { defaultValue: "All grades" })}
+        emptyOptionValue="all"
+        emptyOptionLabel="All grades"
+        className="w-32"
+        onValueChange={onGradeChange}
+      />
+      <Select
+        value={leadershipFilter}
+        onValueChange={(v) =>
+          onLeadershipChange((v ?? "all") as PositionFilters["leadershipFilter"])
+        }
+      >
         <SelectTrigger className="w-34">
-          <SelectValue placeholder="Role type" />
+          <SelectValue
+            placeholder={_adminOrgT("organization.text.k5a4faa8d9d", { defaultValue: "Role type" })}
+          />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="all">All seats</SelectItem>
-          <SelectItem value="leadership">Leadership</SelectItem>
-          <SelectItem value="non-leadership">Individual</SelectItem>
+          <SelectItem value="all">
+            {_adminOrgT("organization.text.kab4aa5992c", { defaultValue: "All seats" })}
+          </SelectItem>
+          <SelectItem value="leadership">
+            {_adminOrgT("organization.text.kf5427e8f6f", { defaultValue: "Leadership" })}
+          </SelectItem>
+          <SelectItem value="non-leadership">
+            {_adminOrgT("organization.text.ka7abed83ed", { defaultValue: "Individual" })}
+          </SelectItem>
         </SelectContent>
       </Select>
-      <Select value={statusFilter} onValueChange={(v) => onStatusChange((v ?? "all") as PositionFilters["statusFilter"])}>
+      <Select
+        value={statusFilter}
+        onValueChange={(v) => onStatusChange((v ?? "all") as PositionFilters["statusFilter"])}
+      >
         <SelectTrigger className="w-28">
-          <SelectValue placeholder="Status" />
+          <SelectValue
+            placeholder={_adminOrgT("organization.text.kbae7d5be70", { defaultValue: "Status" })}
+          />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="all">All status</SelectItem>
-          <SelectItem value="active">Active</SelectItem>
-          <SelectItem value="inactive">Inactive</SelectItem>
+          <SelectItem value="all">
+            {_adminOrgT("organization.text.k543fccc982", { defaultValue: "All status" })}
+          </SelectItem>
+          <SelectItem value="active">
+            {_adminOrgT("organization.text.ka733b809d2", { defaultValue: "Active" })}
+          </SelectItem>
+          <SelectItem value="inactive">
+            {_adminOrgT("organization.text.k09af574c7f", { defaultValue: "Inactive" })}
+          </SelectItem>
         </SelectContent>
       </Select>
       {hasFilters && (
         <Button type="button" variant="ghost" size="sm" onClick={onClear}>
           <XIcon />
-          Clear
+          {_adminOrgT("organization.text.k719ea396ad", { defaultValue: "Clear" })}
         </Button>
       )}
     </div>
@@ -124,14 +193,19 @@ export function PositionsBody({
   onToggleActive: (item: PositionSummaryResponse) => void
   onDelete: (item: PositionSummaryResponse) => void
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   if (isLoading) {
     return <OrgListSkeleton />
   }
   if (isError) {
     return (
       <OrgErrorState
-        title="Could not load positions"
-        description="Check your connection or permissions and try again."
+        title={_adminOrgT("organization.text.kb4f50e604c", {
+          defaultValue: "Could not load positions",
+        })}
+        description={_adminOrgT("organization.text.kb915111f1a", {
+          defaultValue: "Check your connection or permissions and try again.",
+        })}
         onRetry={onRetry}
       />
     )
@@ -140,12 +214,14 @@ export function PositionsBody({
     return (
       <OrgEmptyState
         icon={<BriefcaseIcon />}
-        title="No positions found"
-        description="Create positions to establish reporting chains and headcount seats."
+        title={_adminOrgT("organization.text.k7cd87b5d57", { defaultValue: "No positions found" })}
+        description={_adminOrgT("organization.text.k5b3f8156e1", {
+          defaultValue: "Create positions to establish reporting chains and headcount seats.",
+        })}
         action={
           <Button size="sm" onClick={onCreate}>
             <PlusIcon />
-            Add position
+            {_adminOrgT("organization.text.ke1eb189e82", { defaultValue: "Add position" })}
           </Button>
         }
       />

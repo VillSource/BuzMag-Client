@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import type { CostAllocationScheduleDto } from "@/api/generated/types/CostAllocationScheduleDto"
 import type { EndCostScheduleBody } from "@/api/generated/types/EndCostScheduleBody"
@@ -51,6 +53,8 @@ function EndCostInner({
   onOpenChange: (open: boolean) => void
   onEnd: (scheduleRefId: string, body: EndCostScheduleBody) => Promise<unknown>
 }>) {
+  const { t: tPeople } = useTranslation()
+
   const [effTo, setEffTo] = React.useState(todayDateInputValue)
   const [reason, setReason] = React.useState("")
 
@@ -75,22 +79,42 @@ function EndCostInner({
     <OrgResponsiveModal
       open
       onOpenChange={(n) => !isPending && onOpenChange(n)}
-      title="Close cost allocation schedule"
+      title={tPeople("people.text_5a32b44e6b")}
       footer={
         <>
-          <Button type="button" variant="outline" disabled={isPending} onClick={() => onOpenChange(false)}>
-            Cancel
+          <Button
+            type="button"
+            variant="outline"
+            disabled={isPending}
+            onClick={() => onOpenChange(false)}
+          >
+            {tPeople("people.text_77dfd2135f")}
           </Button>
-          <Button type="submit" form="end-cost-form" variant="destructive" disabled={!effTo || isPending}>
+          <Button
+            type="submit"
+            form="end-cost-form"
+            variant="destructive"
+            disabled={!effTo || isPending}
+          >
             {isPending && <Spinner className="size-3.5" />}
-            Close schedule
+            {tPeople("people.text_5ccfbf0c42")}
           </Button>
         </>
       }
     >
-      <form id="end-cost-form" onSubmit={(e) => void handleSubmit(e)} className="flex flex-col gap-3">
-        <div className="flex flex-col gap-1.5"><Label>End effective date *</Label><PeopleDatePicker value={effTo} onChange={setEffTo} clearable={false} /></div>
-        <div className="flex flex-col gap-1.5"><Label>Reason</Label><Input value={reason} onChange={(e) => setReason(e.target.value)} /></div>
+      <form
+        id="end-cost-form"
+        onSubmit={(e) => void handleSubmit(e)}
+        className="flex flex-col gap-3"
+      >
+        <div className="flex flex-col gap-1.5">
+          <Label>{tPeople("people.text_d8cdb11c07")}</Label>
+          <PeopleDatePicker value={effTo} onChange={setEffTo} clearable={false} />
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <Label>{tPeople("people.text_f219cc0614")}</Label>
+          <Input value={reason} onChange={(e) => setReason(e.target.value)} />
+        </div>
       </form>
     </OrgResponsiveModal>
   )

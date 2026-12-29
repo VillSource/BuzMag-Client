@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next"
 import * as React from "react"
 import { ChatThreadMessageItem } from "@/components/chat/chat-message-item"
 import {
@@ -69,12 +70,9 @@ function ViewportEntryRow({
       canModerate={viewportProps.conversation.isCurrentUserAdmin}
       isPinning={viewportProps.isPinning}
       isSavingEdit={
-        viewportProps.isEditingMessage &&
-        entry.message.id === viewportProps.editingMessageId
+        viewportProps.isEditingMessage && entry.message.id === viewportProps.editingMessageId
       }
-      seenByCount={
-        viewportProps.seenCountByMessageId.get(entry.message.id) ?? 0
-      }
+      seenByCount={viewportProps.seenCountByMessageId.get(entry.message.id) ?? 0}
       isHighlighted={entry.message.id === viewportProps.highlightedMessageId}
       isExternallyEditing={entry.message.id === viewportProps.editingMessageId}
       onToggleReaction={viewportProps.onToggleReaction}
@@ -113,11 +111,7 @@ export interface ChatMessagesViewportProps {
   getUserSummary: (userId: string) => ChatUserSummary
   onRetry?: () => void
   onLoadOlder: (targetMessageId?: string) => void
-  onToggleReaction: (
-    messageId: string,
-    emoji: string,
-    alreadyReacted: boolean
-  ) => void
+  onToggleReaction: (messageId: string, emoji: string, alreadyReacted: boolean) => void
   onReplyMessage: (message: NormalizedChatMessage) => void
   onJumpToMessage: (messageId: string) => void
   onOpenMobileMenu: (message: NormalizedChatMessage) => void
@@ -129,9 +123,7 @@ export interface ChatMessagesViewportProps {
   onPreviewAttachment: (attachment: NormalizedChatAttachment) => void
 }
 
-function resolveEmptyOrErrorView(
-  props: ChatMessagesViewportProps
-): React.ReactNode | null {
+function resolveEmptyOrErrorView(props: ChatMessagesViewportProps): React.ReactNode | null {
   if (props.isLoadingMessages) {
     return <ChatMessagesSkeleton />
   }
@@ -144,10 +136,7 @@ function resolveEmptyOrErrorView(
   return null
 }
 
-function isPullingDownToOlder(
-  startY: number | null,
-  currentY: number | undefined
-): boolean {
+function isPullingDownToOlder(startY: number | null, currentY: number | undefined): boolean {
   return startY !== null && currentY !== undefined && currentY - startY > 12
 }
 
@@ -159,10 +148,12 @@ function shouldShowSyncingBanner(
 }
 
 export function ChatMessagesViewport(props: Readonly<ChatMessagesViewportProps>) {
+  const { i18n } = useTranslation()
+  const language = i18n.resolvedLanguage
   const touchStartYRef = React.useRef<number | null>(null)
   const groupedEntries = React.useMemo(
-    () => groupMessagesByDateAndBurst(props.messages),
-    [props.messages]
+    () => groupMessagesByDateAndBurst(props.messages, language),
+    [props.messages, language]
   )
   const isTargetPresent = Boolean(
     props.highlightedMessageId && props.messagesById.has(props.highlightedMessageId)
@@ -178,7 +169,9 @@ export function ChatMessagesViewport(props: Readonly<ChatMessagesViewportProps>)
   })
   const hasTarget = Boolean(props.highlightedMessageId)
   const isJumpingToUnloadedTarget =
-    hasTarget && !isTargetPresent && !isJumpExhausted &&
+    hasTarget &&
+    !isTargetPresent &&
+    !isJumpExhausted &&
     (props.hasMoreMessages || props.isLoadingOlder)
   const latestMessage = props.messages.at(-1)
   const { onLoadOlder } = props

@@ -1,3 +1,5 @@
+import { useTranslation as useWorkflowTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import { CopyIcon, Trash2Icon } from "lucide-react"
 import type { ActivityDescriptor } from "@/api/generated/types/ActivityDescriptor"
@@ -13,10 +15,7 @@ import { ScrollArea } from "@/components/ui/scroll-area"
 import { Switch } from "@/components/ui/switch"
 import { StudioActivitySlotCard } from "@/components/workflows/studio/studio-activity-slot-picker"
 import { StateOutboundSection } from "@/components/workflows/studio/studio-state-outbound-section"
-import {
-  type SubflowPathSegment,
-  toPreferredContainerType,
-} from "@/lib/workflows/elsa-subworkflow"
+import { type SubflowPathSegment, toPreferredContainerType } from "@/lib/workflows/elsa-subworkflow"
 import type {
   ElsaActivityJson,
   ElsaCanvasEdge,
@@ -68,19 +67,26 @@ function StateInspectorHeader({
   onCloneState: () => void
   onDeleteState: () => void
 }>) {
+  const { t: workflowT } = useWorkflowTranslation()
   return (
     <div className="flex items-center justify-between gap-2 border-b px-3.5 py-3">
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-1.5">
           <span className="truncate text-sm font-semibold">{stateId}</span>
           {isInitial && (
-            <Badge variant="outline" className="border-emerald-500/40 bg-emerald-500/10 text-[10px] text-emerald-700 dark:text-emerald-300">
-              Initial
+            <Badge
+              variant="outline"
+              className="border-emerald-500/40 bg-emerald-500/10 text-[10px] text-emerald-700 dark:text-emerald-300"
+            >
+              {workflowT("workflows.text.initial", { defaultValue: "Initial" })}
             </Badge>
           )}
           {isTerminal && (
-            <Badge variant="outline" className="border-amber-500/40 bg-amber-500/10 text-[10px] text-amber-700 dark:text-amber-300">
-              Terminal
+            <Badge
+              variant="outline"
+              className="border-amber-500/40 bg-amber-500/10 text-[10px] text-amber-700 dark:text-amber-300"
+            >
+              {workflowT("workflows.text.terminal", { defaultValue: "Terminal" })}
             </Badge>
           )}
         </div>
@@ -88,10 +94,22 @@ function StateInspectorHeader({
       </div>
       {!readOnly && (
         <div className="flex shrink-0 items-center gap-0.5">
-          <Button type="button" variant="ghost" size="icon-sm" title="Clone state" onClick={onCloneState}>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            title={workflowT("workflows.text.clone_state", { defaultValue: "Clone state" })}
+            onClick={onCloneState}
+          >
             <CopyIcon className="size-3.5" />
           </Button>
-          <Button type="button" variant="ghost" size="icon-sm" title="Delete state" onClick={onDeleteState}>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            title={workflowT("workflows.text.delete_state", { defaultValue: "Delete state" })}
+            onClick={onDeleteState}
+          >
             <Trash2Icon className="size-4 text-destructive" />
           </Button>
         </div>
@@ -109,13 +127,16 @@ function StateNameField({
   readOnly?: boolean
   onRenameState: (oldId: string, nextName: string) => string | null
 }>) {
+  const { t: workflowT } = useWorkflowTranslation()
   const [nameDraft, setNameDraft] = React.useState(stateId)
   const [renameError, setRenameError] = React.useState<string | null>(null)
   const commit = () => setRenameError(onRenameState(stateId, nameDraft))
 
   return (
     <div className="flex flex-col gap-1.5">
-      <Label className="text-xs">State Name</Label>
+      <Label className="text-xs">
+        {workflowT("workflows.text.state_name", { defaultValue: "State Name" })}
+      </Label>
       <Input
         value={nameDraft}
         disabled={readOnly}
@@ -133,6 +154,7 @@ function StateNameField({
 }
 
 export function StudioStateInspector(props: Readonly<StudioStateInspectorProps>) {
+  const { t: workflowT } = useWorkflowTranslation()
   const { node, readOnly } = props
   const isInitial = Boolean(node.data.stateMeta?.isInitial)
   const slotShared = {
@@ -171,20 +193,37 @@ export function StudioStateInspector(props: Readonly<StudioStateInspectorProps>)
       />
       <ScrollArea className="min-h-0 flex-1 overflow-y-auto">
         <div className="flex flex-col gap-3 p-3.5">
-          <StateNameField key={node.id} stateId={node.id} readOnly={readOnly} onRenameState={props.onRenameState} />
+          <StateNameField
+            key={node.id}
+            stateId={node.id}
+            readOnly={readOnly}
+            onRenameState={props.onRenameState}
+          />
           <div className="flex items-center justify-between gap-3 rounded-xl border bg-muted/20 p-3">
             <div className="min-w-0 flex-1">
-              <div className="text-xs font-semibold">Initial State</div>
-              <p className="text-[11px] text-muted-foreground">Start the state machine in this state.</p>
+              <div className="text-xs font-semibold">
+                {workflowT("workflows.text.initial_state", { defaultValue: "Initial State" })}
+              </div>
+              <p className="text-[11px] text-muted-foreground">
+                {workflowT("workflows.text.start_the_state_machine_in_this_state", {
+                  defaultValue: "Start the state machine in this state.",
+                })}
+              </p>
             </div>
-            <Switch checked={isInitial} disabled={readOnly} onCheckedChange={() => props.onSetInitial(node.id)} />
+            <Switch
+              checked={isInitial}
+              disabled={readOnly}
+              onCheckedChange={() => props.onSetInitial(node.id)}
+            />
           </div>
           <StudioActivitySlotCard
             {...slotShared}
             title="On Entry"
             hint="Runs automatically when entering this state."
             activity={(node.data.activity.entry as ElsaActivityJson | null) ?? null}
-            onChangeActivity={(next) => props.onUpdateActivity((prev) => ({ ...prev, entry: next }))}
+            onChangeActivity={(next) =>
+              props.onUpdateActivity((prev) => ({ ...prev, entry: next }))
+            }
             onOpenSubflow={makeSubflow("entry", "Entry")}
           />
           <StudioActivitySlotCard

@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import type { HireWorkerCommand } from "@/api/generated/types/HireWorkerCommand"
 import { OrgResponsiveModal } from "@/components/organization/shared/org-responsive-modal"
@@ -38,10 +40,7 @@ function isHireValid(form: HireWorkerFormState): boolean {
   return !form.hasProbation || form.probationEndDate.trim().length > 0
 }
 
-function buildInitialHireState(
-  personRefId: string,
-  legalEntityRefId: string
-): HireWorkerFormState {
+function buildInitialHireState(personRefId: string, legalEntityRefId: string): HireWorkerFormState {
   return {
     personRefId,
     legalEntityRefId: legalEntityRefId === "all" ? "" : legalEntityRefId,
@@ -62,10 +61,7 @@ function buildInitialHireState(
   }
 }
 
-function buildHirePayload(
-  form: HireWorkerFormState,
-  hireDateUtc: string
-): HireWorkerCommand {
+function buildHirePayload(form: HireWorkerFormState, hireDateUtc: string): HireWorkerCommand {
   return {
     personRefId: form.personRefId,
     legalEntityRefId: form.legalEntityRefId,
@@ -74,21 +70,15 @@ function buildHirePayload(
     engagementCategory: form.engagementCategory,
     hireDateUtc,
     hasProbation: form.hasProbation,
-    probationEndDateUtc: form.hasProbation
-      ? fromDateInputValue(form.probationEndDate)
-      : null,
+    probationEndDateUtc: form.hasProbation ? fromDateInputValue(form.probationEndDate) : null,
     expectedEndDateUtc: fromDateInputValue(form.expectedEndDate),
-    noticePeriodDays: form.noticePeriodDays.trim()
-      ? toSafeNumber(form.noticePeriodDays, 0)
-      : null,
+    noticePeriodDays: form.noticePeriodDays.trim() ? toSafeNumber(form.noticePeriodDays, 0) : null,
     isPrimaryRelationship: form.isPrimaryRelationship,
     initialPrimaryPosition: form.seedPositionRefId
       ? {
           positionRefId: form.seedPositionRefId,
           ftePercentage: toSafeNumber(form.seedFtePercentage, 100),
-          workLocationTaxBranchRefId: normalizeNullableText(
-            form.seedTaxBranchRefId
-          ),
+          workLocationTaxBranchRefId: normalizeNullableText(form.seedTaxBranchRefId),
         }
       : null,
     initialCostAllocations: form.seedCostCenterRefId
@@ -105,13 +95,13 @@ function WorkerHireInner({
   onOpenChange,
   onHire,
 }: Readonly<Omit<WorkerHireModalProps, "open">>) {
+  const { t: tPeople } = useTranslation()
+
   const [form, setForm] = React.useState<HireWorkerFormState>(() =>
     buildInitialHireState(defaultPersonRefId, defaultLegalEntityRefId)
   )
-  const setField = <K extends keyof HireWorkerFormState>(
-    key: K,
-    val: HireWorkerFormState[K]
-  ) => setForm((prev) => ({ ...prev, [key]: val }))
+  const setField = <K extends keyof HireWorkerFormState>(key: K, val: HireWorkerFormState[K]) =>
+    setForm((prev) => ({ ...prev, [key]: val }))
 
   const canSubmit = isHireValid(form)
 
@@ -133,17 +123,22 @@ function WorkerHireInner({
     <OrgResponsiveModal
       open
       onOpenChange={(n) => !isPending && onOpenChange(n)}
-      title="Hire worker into legal entity"
-      description="Create a company work relationship with optional atomic primary seat and cost center."
+      title={tPeople("people.text_711da041ee")}
+      description={tPeople("people.text_0763eb5959")}
       desktopMaxWidthClass="sm:max-w-2xl"
       footer={
         <>
-          <Button type="button" variant="outline" disabled={isPending} onClick={() => onOpenChange(false)}>
-            Cancel
+          <Button
+            type="button"
+            variant="outline"
+            disabled={isPending}
+            onClick={() => onOpenChange(false)}
+          >
+            {tPeople("people.text_77dfd2135f")}
           </Button>
           <Button type="submit" form="people-hire-worker-form" disabled={!canSubmit || isPending}>
             {isPending && <Spinner className="size-3.5" />}
-            Hire worker
+            {tPeople("people.text_25a4defd37")}
           </Button>
         </>
       }

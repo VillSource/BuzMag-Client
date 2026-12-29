@@ -1,3 +1,5 @@
+import { useTranslation as useWorkflowTranslation } from "react-i18next"
+import "@/lib/i18n"
 import { PlusIcon, Trash2Icon } from "lucide-react"
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
@@ -29,6 +31,7 @@ export function StudioForkBranchesField({
   readOnly,
   onChangeActivity,
 }: Readonly<StudioForkBranchesFieldProps>) {
+  const { t: workflowT } = useWorkflowTranslation()
   const branches = extractForkBranches(activity)
   const [draft, setDraft] = useState<BranchDraft | null>(null)
   const currentDraft =
@@ -60,7 +63,11 @@ export function StudioForkBranchesField({
   return (
     <div className="flex flex-col gap-2.5 rounded-xl border bg-muted/25 p-3">
       <div className="flex items-center justify-between gap-2">
-        <Label className="min-w-0 truncate text-xs font-semibold">Parallel Fork Branches</Label>
+        <Label className="min-w-0 truncate text-xs font-semibold">
+          {workflowT("workflows.text.parallel_fork_branches", {
+            defaultValue: "Parallel Fork Branches",
+          })}
+        </Label>
         <Button
           type="button"
           variant="outline"
@@ -70,13 +77,19 @@ export function StudioForkBranchesField({
           onClick={handleAdd}
         >
           <PlusIcon className="size-3.5" />
-          Add Branch
+          {workflowT("workflows.text.add_branch", { defaultValue: "Add Branch" })}
         </Button>
       </div>
 
       {rows.length === 0 && (
         <p className="text-xs text-muted-foreground">
-          No parallel branches configured yet. Each branch creates an output port on this Fork node.
+          {workflowT(
+            "workflows.text.no_parallel_branches_configured_yet_each_branch_creates_an_output_port",
+            {
+              defaultValue:
+                "No parallel branches configured yet. Each branch creates an output port on this Fork node.",
+            }
+          )}
         </p>
       )}
 
@@ -85,7 +98,7 @@ export function StudioForkBranchesField({
           <Input
             value={branch.name}
             disabled={readOnly}
-            placeholder="Branch name"
+            placeholder={workflowT("workflows.text.branch_name", { defaultValue: "Branch name" })}
             onChange={(e) =>
               commit(
                 rows.map((item) =>

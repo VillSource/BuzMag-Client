@@ -1,13 +1,12 @@
+import { useTranslation as useFilesExtraTranslation } from "react-i18next"
+import "@/lib/i18n"
 import { CheckCircle2Icon, OctagonAlertIcon, XIcon } from "lucide-react"
 import { FileTypeIcon } from "@/components/files/file-type-visual"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Progress } from "@/components/ui/progress"
 import { Spinner } from "@/components/ui/spinner"
-import {
-  formatFileSize,
-  type FileCategoryKey,
-} from "@/lib/files/file-categories"
+import { formatFileSize, type FileCategoryKey } from "@/lib/files/file-categories"
 
 export type UploadQueueStatus =
   | "ready"
@@ -41,11 +40,12 @@ function getBusyStageLabel(entry: UploadQueueEntry): string | null {
 }
 
 function UploadStatusIndicator({ entry }: Readonly<{ entry: UploadQueueEntry }>) {
+  const { t: _filesExtraT } = useFilesExtraTranslation()
   if (entry.status === "done") {
     return (
       <Badge variant="secondary" className="gap-1">
         <CheckCircle2Icon className="size-3 text-emerald-600" />
-        Uploaded
+        {_filesExtraT("filesExtra.text.k80c494898a", { defaultValue: "Uploaded" })}
       </Badge>
     )
   }
@@ -66,9 +66,7 @@ function UploadStatusIndicator({ entry }: Readonly<{ entry: UploadQueueEntry }>)
       </Badge>
     )
   }
-  return entry.category ? (
-    <Badge variant="outline">{entry.category}</Badge>
-  ) : null
+  return entry.category ? <Badge variant="outline">{entry.category}</Badge> : null
 }
 
 export function FileUploadQueueItem({
@@ -85,11 +83,7 @@ export function FileUploadQueueItem({
   return (
     <div className="flex flex-col gap-2 rounded-lg border bg-card p-2.5">
       <div className="flex items-center gap-2.5">
-        <FileTypeIcon
-          fileName={entry.file.name}
-          category={entry.category}
-          size="sm"
-        />
+        <FileTypeIcon fileName={entry.file.name} category={entry.category} size="sm" />
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-medium">{entry.file.name}</p>
           <p className="text-xs text-muted-foreground tabular-nums">
@@ -115,9 +109,7 @@ export function FileUploadQueueItem({
 
       {isBusy && <Progress value={entry.progress} />}
 
-      {entry.error && (
-        <p className="text-xs break-words text-destructive">{entry.error}</p>
-      )}
+      {entry.error && <p className="text-xs break-words text-destructive">{entry.error}</p>}
     </div>
   )
 }

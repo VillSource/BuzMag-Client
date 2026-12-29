@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next"
+import "@/lib/i18n"
 import { useNavigate } from "@tanstack/react-router"
 import { ActivityIcon, PencilIcon, UserIcon } from "lucide-react"
 import type { WorkRelationshipDetailDto } from "@/api/generated/types/WorkRelationshipDetailDto"
@@ -28,10 +30,7 @@ export interface WorkerDetailContentProps {
   isError: boolean
   onRetry: () => void
   onEditTerms: (item: WorkRelationshipDetailDto) => void
-  onTriggerLifecycle: (
-    item: WorkRelationshipDetailDto,
-    kind: WorkerLifecycleKind
-  ) => void
+  onTriggerLifecycle: (item: WorkRelationshipDetailDto, kind: WorkerLifecycleKind) => void
 }
 
 function WorkerActionButtons({
@@ -41,22 +40,18 @@ function WorkerActionButtons({
 }: Readonly<{
   item: WorkRelationshipDetailDto
   onEditTerms: (item: WorkRelationshipDetailDto) => void
-  onTriggerLifecycle: (
-    item: WorkRelationshipDetailDto,
-    kind: WorkerLifecycleKind
-  ) => void
+  onTriggerLifecycle: (item: WorkRelationshipDetailDto, kind: WorkerLifecycleKind) => void
 }>) {
+  const { t: tPeople } = useTranslation()
+
   const navigate = useNavigate()
-  const actions = getWorkerLifecycleActions(
-    item.currentStatus,
-    Boolean(item.probationEndDate)
-  )
+  const actions = getWorkerLifecycleActions(item.currentStatus, Boolean(item.probationEndDate))
 
   return (
     <div className="flex flex-wrap items-center gap-2">
       <Button size="sm" variant="outline" onClick={() => onEditTerms(item)}>
         <PencilIcon />
-        Edit terms
+        {tPeople("people.text_be01d17fd1")}
       </Button>
       {actions.map((act) => (
         <Button
@@ -79,7 +74,7 @@ function WorkerActionButtons({
         }
       >
         <UserIcon />
-        Person profile
+        {tPeople("people.text_f43ab2df80")}
       </Button>
       <Button
         size="sm"
@@ -92,7 +87,7 @@ function WorkerActionButtons({
         }
       >
         <ActivityIcon />
-        Transactions
+        {tPeople("people.text_1e3281a962")}
       </Button>
     </div>
   )
@@ -103,13 +98,16 @@ function WorkerStatusPeriodsList({
 }: Readonly<{
   periods: WorkRelationshipPeriodDto[]
 }>) {
+  const { t: tPeople } = useTranslation()
+
   if (periods.length === 0) {
     return null
   }
   return (
     <section className="flex flex-col gap-2">
       <h3 className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-        Status Periods ({periods.length})
+        {tPeople("people.text_b1824dcc96")}
+        {periods.length})
       </h3>
       <div className="divide-y rounded-lg border">
         {periods.map((period) => (
@@ -141,11 +139,10 @@ function WorkerOverviewTab({
 }: Readonly<{
   item: WorkRelationshipDetailDto
   onEditTerms: (item: WorkRelationshipDetailDto) => void
-  onTriggerLifecycle: (
-    item: WorkRelationshipDetailDto,
-    kind: WorkerLifecycleKind
-  ) => void
+  onTriggerLifecycle: (item: WorkRelationshipDetailDto, kind: WorkerLifecycleKind) => void
 }>) {
+  const { t: tPeople } = useTranslation()
+
   return (
     <ScrollArea className="min-h-0 flex-1">
       <div className="flex flex-col gap-4 p-4">
@@ -156,24 +153,48 @@ function WorkerOverviewTab({
         />
 
         <div className="divide-y rounded-lg border px-3">
-          <OrgDetailRow label="Worker code" value={<span className="font-mono">{item.workerCode}</span>} />
-          <OrgDetailRow label="Person" value={`${item.fullName} (${item.internationalFullName})`} />
-          <OrgDetailRow label="Work email" value={item.primaryWorkEmail} />
-          <OrgDetailRow label="Worker type" value={item.workerType} />
-          <OrgDetailRow label="Engagement category" value={item.engagementCategory} />
-          <OrgDetailRow label="Current status" value={<WorkerStatusBadge status={item.currentStatus} />} />
-          <OrgDetailRow label="Primary relationship" value={item.isPrimaryRelationship ? "Yes" : "No"} />
-          <OrgDetailRow label="Original hire date" value={formatPeopleDate(item.originalHireDate)} />
-          <OrgDetailRow label="Current hire date" value={formatPeopleDate(item.hireDate)} />
-          <OrgDetailRow label="Probation end date" value={formatPeopleDate(item.probationEndDate)} />
-          <OrgDetailRow label="Expected end date" value={formatPeopleDate(item.expectedEndDate)} />
           <OrgDetailRow
-            label="Notice period"
+            label={tPeople("people.text_45f3515515")}
+            value={<span className="font-mono">{item.workerCode}</span>}
+          />
+          <OrgDetailRow
+            label={tPeople("people.text_8c41ae8846")}
+            value={`${item.fullName} (${item.internationalFullName})`}
+          />
+          <OrgDetailRow label={tPeople("people.text_43205764a6")} value={item.primaryWorkEmail} />
+          <OrgDetailRow label={tPeople("people.text_a61bff7d3f")} value={item.workerType} />
+          <OrgDetailRow label={tPeople("people.text_82bd7e4f2e")} value={item.engagementCategory} />
+          <OrgDetailRow
+            label={tPeople("people.text_3aa1d93d61")}
+            value={<WorkerStatusBadge status={item.currentStatus} />}
+          />
+          <OrgDetailRow
+            label={tPeople("people.text_903f4c16c4")}
+            value={item.isPrimaryRelationship ? "Yes" : "No"}
+          />
+          <OrgDetailRow
+            label={tPeople("people.text_dc4b48177d")}
+            value={formatPeopleDate(item.originalHireDate)}
+          />
+          <OrgDetailRow
+            label={tPeople("people.text_4ee2b75b8b")}
+            value={formatPeopleDate(item.hireDate)}
+          />
+          <OrgDetailRow
+            label={tPeople("people.text_b7cd2333da")}
+            value={formatPeopleDate(item.probationEndDate)}
+          />
+          <OrgDetailRow
+            label={tPeople("people.text_1033ced98b")}
+            value={formatPeopleDate(item.expectedEndDate)}
+          />
+          <OrgDetailRow
+            label={tPeople("people.text_fc421f518c")}
             value={item.noticePeriodDays === null ? "—" : `${item.noticePeriodDays} days`}
           />
           {item.terminationDate && (
             <OrgDetailRow
-              label="Termination"
+              label={tPeople("people.text_2ee8521886")}
               value={`${formatPeopleDate(item.terminationDate)} (${item.terminationCategory ?? "—"})`}
             />
           )}
@@ -186,6 +207,8 @@ function WorkerOverviewTab({
 }
 
 export function WorkerDetailContent(props: Readonly<WorkerDetailContentProps>) {
+  const { t: tPeople } = useTranslation()
+
   const { item, isLoading, isError, onRetry } = props
   if (isLoading) {
     return <OrgDetailSkeleton tabs={3} rows={9} />
@@ -193,8 +216,8 @@ export function WorkerDetailContent(props: Readonly<WorkerDetailContentProps>) {
   if (isError || !item) {
     return (
       <OrgErrorState
-        title="Could not load work relationship"
-        description="Verify your connection or permissions and try again."
+        title={tPeople("people.text_7b987efe6b")}
+        description={tPeople("people.text_04b28b8b42")}
         onRetry={onRetry}
       />
     )
@@ -204,11 +227,11 @@ export function WorkerDetailContent(props: Readonly<WorkerDetailContentProps>) {
     <Tabs defaultValue="overview" className="flex min-h-0 flex-1 flex-col gap-0">
       <div className="border-b px-4 py-2">
         <TabsList>
-          <TabsTrigger value="overview">Overview</TabsTrigger>
-          <TabsTrigger value="positions">Positions</TabsTrigger>
-          <TabsTrigger value="costing">Costing</TabsTrigger>
-          <TabsTrigger value="schedule">Schedule</TabsTrigger>
-          <TabsTrigger value="leave">Leave</TabsTrigger>
+          <TabsTrigger value="overview">{tPeople("people.text_0efc2e6be4")}</TabsTrigger>
+          <TabsTrigger value="positions">{tPeople("people.text_cd4683fadf")}</TabsTrigger>
+          <TabsTrigger value="costing">{tPeople("people.text_490452e43f")}</TabsTrigger>
+          <TabsTrigger value="schedule">{tPeople("people.text_0a8adac9d6")}</TabsTrigger>
+          <TabsTrigger value="leave">{tPeople("people.text_7e3520a973")}</TabsTrigger>
         </TabsList>
       </div>
       <TabsContent value="overview" className="flex min-h-0 flex-1 flex-col">

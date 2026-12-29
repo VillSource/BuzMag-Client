@@ -1,13 +1,9 @@
+import { useTranslation as useWorkflowTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import { Panel } from "@xyflow/react"
 import { cn } from "cn"
-import {
-  ChevronDownIcon,
-  ChevronUpIcon,
-  GitBranchIcon,
-  ListTreeIcon,
-  MapIcon,
-} from "lucide-react"
+import { ChevronDownIcon, ChevronUpIcon, GitBranchIcon, ListTreeIcon, MapIcon } from "lucide-react"
 import type { WorkflowInspectViewMode } from "@/lib/workflows/workflow-types"
 
 const VIEW_MODES: Array<{
@@ -49,10 +45,13 @@ export function InspectViewModeSwitcher({
   onChange: (mode: WorkflowInspectViewMode) => void
   className?: string
 }>) {
+  const { t: workflowT } = useWorkflowTranslation()
   return (
     <div
       role="tablist"
-      aria-label="Execution visualization mode"
+      aria-label={workflowT("workflows.text.execution_visualization_mode", {
+        defaultValue: "Execution visualization mode",
+      })}
       className={cn(
         "inline-flex items-center rounded-xl border bg-card/95 p-0.5 shadow-xs backdrop-blur-xs",
         className
@@ -66,7 +65,7 @@ export function InspectViewModeSwitcher({
             type="button"
             role="tab"
             aria-selected={active}
-            title={title}
+            title={workflowT(`workflows.text.view_${modeValue}_title`, { defaultValue: title })}
             onClick={() => onChange(modeValue)}
             className={cn(
               "inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-medium transition-colors",
@@ -76,8 +75,12 @@ export function InspectViewModeSwitcher({
             )}
           >
             <Icon className="size-3 shrink-0" />
-            <span className="hidden xl:inline">{label}</span>
-            <span className="xl:hidden">{shortLabel}</span>
+            <span className="hidden xl:inline">
+              {workflowT(`workflows.text.view_${modeValue}`, { defaultValue: label })}
+            </span>
+            <span className="xl:hidden">
+              {workflowT(`workflows.text.view_${modeValue}_short`, { defaultValue: shortLabel })}
+            </span>
           </button>
         )
       })}
@@ -90,10 +93,14 @@ const LEGEND_ITEMS = [
   { label: "Waiting", dotClass: "bg-sky-500 animate-pulse" },
   { label: "Running", dotClass: "bg-sky-500" },
   { label: "Failed", dotClass: "bg-destructive" },
-  { label: "Not reached", dotClass: "border border-dashed border-muted-foreground/60 bg-transparent" },
+  {
+    label: "Not reached",
+    dotClass: "border border-dashed border-muted-foreground/60 bg-transparent",
+  },
 ] as const
 
 export function InspectStatusLegend() {
+  const { t: workflowT } = useWorkflowTranslation()
   const [collapsed, setCollapsed] = React.useState(false)
 
   return (
@@ -103,23 +110,18 @@ export function InspectStatusLegend() {
         onClick={() => setCollapsed((v) => !v)}
         className="inline-flex items-center gap-1 font-semibold text-muted-foreground hover:text-foreground"
       >
-        <span>Key</span>
-        {collapsed ? (
-          <ChevronUpIcon className="size-3" />
-        ) : (
-          <ChevronDownIcon className="size-3" />
-        )}
+        <span>{workflowT("workflows.text.key", { defaultValue: "Key" })}</span>
+        {collapsed ? <ChevronUpIcon className="size-3" /> : <ChevronDownIcon className="size-3" />}
       </button>
 
       {!collapsed && (
         <div className="flex flex-wrap items-center gap-2.5 border-l pl-2.5">
           {LEGEND_ITEMS.map((item) => (
-            <span
-              key={item.label}
-              className="inline-flex items-center gap-1 text-muted-foreground"
-            >
+            <span key={item.label} className="inline-flex items-center gap-1 text-muted-foreground">
               <span className={cn("size-2 rounded-full", item.dotClass)} />
-              <span>{item.label}</span>
+              <span>
+                {workflowT(`workflows.text.legend_${item.label}`, { defaultValue: item.label })}
+              </span>
             </span>
           ))}
         </div>

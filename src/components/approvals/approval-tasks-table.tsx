@@ -1,3 +1,5 @@
+import { useTranslation as useWorkflowTranslation } from "react-i18next"
+import "@/lib/i18n"
 import { ChevronRightIcon } from "lucide-react"
 import type { WorkflowTaskDto } from "@/api/generated/types/WorkflowTaskDto"
 import {
@@ -32,11 +34,11 @@ function resolveRowPersonDisplay(
   task: WorkflowTaskDto,
   mode: "awaiting" | "my-tasks",
   resolveUserName: (userId: string | null | undefined) => string
-): string {
+): string | undefined {
   if (mode === "awaiting") {
     return resolveUserName(task.ownerUserId)
   }
-  return task.assigneeUserId ? resolveUserName(task.assigneeUserId) : "Unassigned"
+  return task.assigneeUserId ? resolveUserName(task.assigneeUserId) : undefined
 }
 
 export function ApprovalTasksTable({
@@ -45,24 +47,39 @@ export function ApprovalTasksTable({
   resolveUserName,
   onSelectTask,
 }: Readonly<ApprovalTasksTableProps>) {
+  const { t: workflowT } = useWorkflowTranslation()
   return (
     <div className="hidden overflow-hidden rounded-lg border bg-card md:block">
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>Document</TableHead>
-            <TableHead>Source</TableHead>
-            <TableHead>{mode === "awaiting" ? "Owner" : "Assignee"}</TableHead>
-            <TableHead>Status &amp; Decision</TableHead>
-            <TableHead>Created</TableHead>
-            {mode === "my-tasks" && <TableHead>Closed</TableHead>}
+            <TableHead>
+              {workflowT("workflows.text.document", { defaultValue: "Document" })}
+            </TableHead>
+            <TableHead>{workflowT("workflows.text.source", { defaultValue: "Source" })}</TableHead>
+            <TableHead>
+              {workflowT(mode === "awaiting" ? "workflows.text.owner" : "workflows.text.assignee")}
+            </TableHead>
+            <TableHead>
+              {workflowT("workflows.text.status_decision", { defaultValue: "Status & Decision" })}
+            </TableHead>
+            <TableHead>
+              {workflowT("workflows.text.created", { defaultValue: "Created" })}
+            </TableHead>
+            {mode === "my-tasks" && (
+              <TableHead>
+                {workflowT("workflows.text.closed", { defaultValue: "Closed" })}
+              </TableHead>
+            )}
             <TableHead className="w-8" />
           </TableRow>
         </TableHeader>
         <TableBody>
           {tasks.map((task) => {
             const ref = getTaskDocumentReference(task)
-            const personDisplay = resolveRowPersonDisplay(task, mode, resolveUserName)
+            const personDisplay =
+              resolveRowPersonDisplay(task, mode, resolveUserName) ??
+              workflowT("workflows.text.unassigned")
             return (
               <TableRow
                 key={getTaskRowKey(task)}

@@ -1,3 +1,5 @@
+import { useTranslation as useFilesExtraTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import { GlobeIcon, LockIcon, UploadCloudIcon } from "lucide-react"
 import { cn } from "cn"
@@ -5,11 +7,7 @@ import type { VisibilityKey } from "@/api/generated/types/Visibility"
 import { Badge } from "@/components/ui/badge"
 import { Label } from "@/components/ui/label"
 import { Switch } from "@/components/ui/switch"
-import {
-  FILE_CATEGORY_LIST,
-  FILE_INPUT_ACCEPT,
-  formatFileSize,
-} from "@/lib/files/file-categories"
+import { FILE_CATEGORY_LIST, FILE_INPUT_ACCEPT, formatFileSize } from "@/lib/files/file-categories"
 
 export function UploadVisibilitySwitch({
   visibility,
@@ -33,16 +31,11 @@ export function UploadVisibilitySwitch({
           )}
         </span>
         <div className="min-w-0">
-          <Label
-            htmlFor="upload-visibility-switch"
-            className="cursor-pointer text-sm font-medium"
-          >
+          <Label htmlFor="upload-visibility-switch" className="cursor-pointer text-sm font-medium">
             {isPublic ? "Public file" : "Private file"}
           </Label>
           <p className="truncate text-xs text-muted-foreground">
-            {isPublic
-              ? "Shared across your workspace tenant"
-              : "Only authorized users can access"}
+            {isPublic ? "Shared across your workspace tenant" : "Only authorized users can access"}
           </p>
         </div>
       </div>
@@ -51,9 +44,7 @@ export function UploadVisibilitySwitch({
         id="upload-visibility-switch"
         checked={isPublic}
         disabled={disabled}
-        onCheckedChange={(checked) =>
-          onVisibilityChange(checked ? "Public" : "Private")
-        }
+        onCheckedChange={(checked) => onVisibilityChange(checked ? "Public" : "Private")}
       />
     </div>
   )
@@ -66,6 +57,7 @@ export function UploadDropzone({
   disabled: boolean
   onFilesAdded: (files: FileList | File[]) => void
 }>) {
+  const { t: _filesExtraT } = useFilesExtraTranslation()
   const fileInputRef = React.useRef<HTMLInputElement>(null)
   const [isDragOver, setIsDragOver] = React.useState(false)
 
@@ -96,14 +88,14 @@ export function UploadDropzone({
         }}
         className={cn(
           "flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed p-5 text-center transition-colors",
-          isDragOver
-            ? "border-primary bg-primary/5"
-            : "border-border bg-muted/25 hover:bg-muted/50"
+          isDragOver ? "border-primary bg-primary/5" : "border-border bg-muted/25 hover:bg-muted/50"
         )}
       >
         <UploadCloudIcon className="size-7 text-muted-foreground" />
         <div className="text-sm font-medium">
-          Choose files or drag and drop
+          {_filesExtraT("filesExtra.text.ka6411b39ee", {
+            defaultValue: "Choose files or drag and drop",
+          })}
         </div>
         <div className="flex flex-wrap justify-center gap-1.5 pt-0.5">
           {FILE_CATEGORY_LIST.map((cat) => (

@@ -1,3 +1,5 @@
+import { useTranslation as useWorkflowTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import { PencilIcon, PlusIcon, TagIcon, Trash2Icon } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -18,10 +20,7 @@ import {
   WorkflowPageHeader,
 } from "@/components/workflows/shared/workflow-list-primitives"
 import { WorkflowLabelPill } from "@/components/workflows/shared/workflow-status-badges"
-import {
-  useWorkflowLabelMutations,
-  useWorkflowLabelsQuery,
-} from "@/hooks/use-workflow-labels"
+import { useWorkflowLabelMutations, useWorkflowLabelsQuery } from "@/hooks/use-workflow-labels"
 import type { WorkflowLabelModel } from "@/lib/workflows/workflow-types"
 
 function LabelsMainBody({
@@ -41,6 +40,7 @@ function LabelsMainBody({
   onEdit: (label: WorkflowLabelModel) => void
   onDelete: (label: WorkflowLabelModel) => void
 }>) {
+  const { t: workflowT } = useWorkflowTranslation()
   if (isLoading) return <WorkflowListSkeleton rows={4} />
   if (isError) return <WorkflowErrorState onRetry={onRetry} />
   if (labels.length === 0) {
@@ -51,15 +51,22 @@ function LabelsMainBody({
             <EmptyMedia variant="icon">
               <TagIcon className="size-5" />
             </EmptyMedia>
-            <EmptyTitle>No workflow labels created</EmptyTitle>
+            <EmptyTitle>
+              {workflowT("workflows.text.no_workflow_labels_created", {
+                defaultValue: "No workflow labels created",
+              })}
+            </EmptyTitle>
             <EmptyDescription>
-              Create color-coded labels to group workflows across modules.
+              {workflowT(
+                "workflows.text.create_color_coded_labels_to_group_workflows_across_modules",
+                { defaultValue: "Create color-coded labels to group workflows across modules." }
+              )}
             </EmptyDescription>
           </EmptyHeader>
           <EmptyContent>
             <Button size="sm" onClick={onOpenNew}>
               <PlusIcon className="size-3.5" />
-              Create Label
+              {workflowT("workflows.text.create_label", { defaultValue: "Create Label" })}
             </Button>
           </EmptyContent>
         </Empty>
@@ -84,20 +91,10 @@ function LabelsMainBody({
               )}
             </div>
             <div className="flex shrink-0 items-center gap-1">
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon-sm"
-                onClick={() => onEdit(lbl)}
-              >
+              <Button type="button" variant="ghost" size="icon-sm" onClick={() => onEdit(lbl)}>
                 <PencilIcon className="size-3.5" />
               </Button>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon-sm"
-                onClick={() => onDelete(lbl)}
-              >
+              <Button type="button" variant="ghost" size="icon-sm" onClick={() => onDelete(lbl)}>
                 <Trash2Icon className="size-3.5 text-destructive" />
               </Button>
             </div>
@@ -109,13 +106,12 @@ function LabelsMainBody({
 }
 
 export function WorkflowLabelsWorkspace() {
+  const { t: workflowT } = useWorkflowTranslation()
   const labelsQuery = useWorkflowLabelsQuery()
   const mutations = useWorkflowLabelMutations()
   const [formOpen, setFormOpen] = React.useState(false)
   const [editing, setEditing] = React.useState<WorkflowLabelModel | null>(null)
-  const [deleting, setDeleting] = React.useState<WorkflowLabelModel | null>(
-    null
-  )
+  const [deleting, setDeleting] = React.useState<WorkflowLabelModel | null>(null)
 
   const openNew = () => {
     setEditing(null)
@@ -125,12 +121,17 @@ export function WorkflowLabelsWorkspace() {
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-hidden bg-background">
       <WorkflowPageHeader
-        title="Workflow Labels"
-        description="Color-coded tags used to classify and filter Elsa workflow definitions."
+        title={workflowT("workflows.text.workflow_labels", { defaultValue: "Workflow Labels" })}
+        description={workflowT(
+          "workflows.text.color_coded_tags_used_to_classify_and_filter_elsa_workflow_definitions",
+          {
+            defaultValue: "Color-coded tags used to classify and filter Elsa workflow definitions.",
+          }
+        )}
         actions={
           <Button size="sm" onClick={openNew}>
             <PlusIcon className="size-3.5" />
-            New Label
+            {workflowT("workflows.text.new_label", { defaultValue: "New Label" })}
           </Button>
         }
       />
@@ -166,7 +167,9 @@ export function WorkflowLabelsWorkspace() {
       <WorkflowConfirmDeleteDialog
         open={Boolean(deleting)}
         onOpenChange={(open) => !open && setDeleting(null)}
-        title="Delete workflow label?"
+        title={workflowT("workflows.text.delete_workflow_label", {
+          defaultValue: "Delete workflow label?",
+        })}
         description={`Remove "${deleting?.name}" from workflow label definitions?`}
         isPending={mutations.isDeletingLabel}
         onConfirm={() => {

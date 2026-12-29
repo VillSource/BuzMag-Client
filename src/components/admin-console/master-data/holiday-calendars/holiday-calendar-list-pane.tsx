@@ -1,10 +1,7 @@
+import { useTranslation as useAdminOrgTranslation } from "react-i18next"
+import "@/lib/i18n"
 import { cn } from "cn"
-import {
-  CheckCircle2Icon,
-  PencilIcon,
-  Trash2Icon,
-  XCircleIcon,
-} from "lucide-react"
+import { CheckCircle2Icon, PencilIcon, Trash2Icon, XCircleIcon } from "lucide-react"
 import type { HolidayCalendarSummaryDto } from "@/api/generated/types/HolidayCalendarSummaryDto"
 import { OrgRowActions } from "@/components/organization/shared/org-row-actions"
 import { MasterDataFlag } from "@/components/shared/master-data-flag"
@@ -32,6 +29,7 @@ export function HolidayCalendarListPane({
   onToggleActive,
   onDelete,
 }: Readonly<HolidayCalendarListPaneProps>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   if (isLoading) {
     return (
       <div className="flex flex-col gap-2 p-3">
@@ -45,7 +43,9 @@ export function HolidayCalendarListPane({
   if (items.length === 0) {
     return (
       <div className="p-6 text-center text-sm text-muted-foreground">
-        No holiday calendars match your filters.
+        {_adminOrgT("adminConsole.text.k92583d39ce", {
+          defaultValue: "No holiday calendars match your filters.",
+        })}
       </div>
     )
   }
@@ -76,7 +76,7 @@ export function HolidayCalendarListPane({
                 </span>
                 {cal.isSystemTemplate && (
                   <Badge variant="outline" className="h-4 px-1 text-[10px]">
-                    Template
+                    {_adminOrgT("adminConsole.text.k3ec1ae061c", { defaultValue: "Template" })}
                   </Badge>
                 )}
               </div>
@@ -87,7 +87,9 @@ export function HolidayCalendarListPane({
                   variant={cal.isActive ? "secondary" : "outline"}
                   className="ml-auto h-4 shrink-0 px-1.5 text-[10px]"
                 >
-                  {cal.isActive ? "Active" : "Inactive"}
+                  {cal.isActive
+                    ? _adminOrgT("adminConsole.text.ka733b809d2", { defaultValue: "Active" })
+                    : _adminOrgT("adminConsole.text.k09af574c7f", { defaultValue: "Inactive" })}
                 </Badge>
               </div>
             </button>
@@ -95,7 +97,12 @@ export function HolidayCalendarListPane({
               title={cal.name}
               subtitle={cal.code}
               items={[
-                { id: "edit", label: "Edit calendar", icon: <PencilIcon />, onSelect: () => onEdit(cal) },
+                {
+                  id: "edit",
+                  label: "Edit calendar",
+                  icon: <PencilIcon />,
+                  onSelect: () => onEdit(cal),
+                },
                 {
                   id: "toggle",
                   label: cal.isActive ? "Deactivate" : "Activate",

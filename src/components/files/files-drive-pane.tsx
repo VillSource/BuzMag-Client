@@ -1,3 +1,5 @@
+import { useTranslation as useFilesExtraTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import { PlusIcon, UploadCloudIcon } from "lucide-react"
 import { cn } from "cn"
@@ -9,10 +11,7 @@ import { FilesPaginationBar } from "@/components/files/files-workspace-states"
 import { Button } from "@/components/ui/button"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { toast } from "@/components/ui/toast"
-import type {
-  NormalizedFileAsset,
-  PagedFilesResult,
-} from "@/lib/files/file-api-parsers"
+import type { NormalizedFileAsset, PagedFilesResult } from "@/lib/files/file-api-parsers"
 import type {
   FilesCategoryFilter,
   FilesSortKey,
@@ -56,10 +55,7 @@ export interface FilesDrivePaneProps {
   onDownload: (file: NormalizedFileAsset) => void
   onInspect: (file: NormalizedFileAsset) => void
   onCopyPublicUrl: (file: NormalizedFileAsset) => void
-  onToggleVisibility: (
-    file: NormalizedFileAsset,
-    nextVisibility: VisibilityKey
-  ) => void
+  onToggleVisibility: (file: NormalizedFileAsset, nextVisibility: VisibilityKey) => void
   onRequestDelete: (file: NormalizedFileAsset) => void
   onRestore: (file: NormalizedFileAsset) => void
 }
@@ -82,6 +78,7 @@ function useResetScrollOnChange(
 }
 
 function MobileDrivePane(props: Readonly<FilesDrivePaneProps>) {
+  const { t: _filesExtraT } = useFilesExtraTranslation()
   const scrollContainerRef = React.useRef<HTMLDivElement>(null)
   const resetKey = `${props.activeView.viewId}:${props.pagedMeta?.page ?? 1}:${props.viewMode}:${props.search}:${props.category}:${props.visibility}:${props.sort}`
   useResetScrollOnChange(scrollContainerRef, resetKey)
@@ -110,12 +107,7 @@ function MobileDrivePane(props: Readonly<FilesDrivePaneProps>) {
 
       <div ref={scrollContainerRef} className="flex min-h-0 flex-1 flex-col">
         <ScrollArea className="min-h-0 flex-1">
-          <div
-            className={cn(
-              "flex flex-col p-3",
-              props.activeView.canUpload ? "pb-24" : "pb-6"
-            )}
-          >
+          <div className={cn("flex flex-col p-3", props.activeView.canUpload ? "pb-24" : "pb-6")}>
             <DriveBodyContent props={props} />
 
             {props.pagedMeta && (
@@ -135,7 +127,7 @@ function MobileDrivePane(props: Readonly<FilesDrivePaneProps>) {
         <Button
           size="icon-lg"
           onClick={() => props.onOpenUpload()}
-          aria-label="Upload files"
+          aria-label={_filesExtraT("filesExtra.text.k41aca16f90", { defaultValue: "Upload files" })}
           className="fixed right-4 bottom-5 z-30 size-14 rounded-2xl shadow-lg"
         >
           <PlusIcon className="size-6" />
@@ -146,12 +138,15 @@ function MobileDrivePane(props: Readonly<FilesDrivePaneProps>) {
 }
 
 function DriveDropOverlay({ title }: Readonly<{ title: string }>) {
+  const { t: _filesExtraT } = useFilesExtraTranslation()
   return (
     <div className="pointer-events-none absolute inset-3 z-20 flex flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-primary bg-background/90 backdrop-blur-xs">
       <UploadCloudIcon className="size-10 text-primary" />
       <p className="text-sm font-semibold">Drop files to upload to {title}</p>
       <p className="text-xs text-muted-foreground">
-        Supports Images, Documents, and ZIP Archives
+        {_filesExtraT("filesExtra.text.kc9b0aaaad0", {
+          defaultValue: "Supports Images, Documents, and ZIP Archives",
+        })}
       </p>
     </div>
   )

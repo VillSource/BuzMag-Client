@@ -1,29 +1,17 @@
+import { useTranslation as useChatExtraTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
-import {
-  AlertCircleIcon,
-  PinIcon,
-  PinOffIcon,
-  RefreshCwIcon,
-} from "lucide-react"
+import { AlertCircleIcon, PinIcon, PinOffIcon, RefreshCwIcon } from "lucide-react"
 import { ChatResponsivePanel } from "@/components/chat/chat-responsive-panel"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
-import {
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from "@/components/ui/empty"
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { Spinner } from "@/components/ui/spinner"
 import { useTogglePinMessageMutation } from "@/hooks/use-chat-mutations"
 import { usePinnedMessagesQuery } from "@/hooks/use-chat-queries"
 import { formatMessageDateTime } from "@/lib/chat/chat-formatters"
-import type {
-  ChatUserSummary,
-  NormalizedChatMessage,
-} from "@/lib/chat/chat-types"
+import type { ChatUserSummary, NormalizedChatMessage } from "@/lib/chat/chat-types"
 
 function PinnedMessageCard({
   msg,
@@ -40,6 +28,7 @@ function PinnedMessageCard({
   onJump: () => void
   onUnpin: () => void
 }>) {
+  const { t: chatExtraT } = useChatExtraTranslation()
   return (
     <div className="flex min-w-0 flex-col gap-2 rounded-xl border bg-card p-3">
       <div className="flex min-w-0 items-center justify-between gap-2 text-xs">
@@ -58,20 +47,11 @@ function PinnedMessageCard({
 
       <div className="flex items-center justify-end gap-1.5">
         <Button variant="ghost" size="xs" onClick={onJump}>
-          Jump to message
+          {chatExtraT("chatExtra.text.jump_to_message", { defaultValue: "Jump to message" })}
         </Button>
-        <Button
-          variant="outline"
-          size="xs"
-          disabled={isPending}
-          onClick={onUnpin}
-        >
-          {isRowUnpinning ? (
-            <Spinner className="size-3.5" />
-          ) : (
-            <PinOffIcon className="size-3.5" />
-          )}
-          Unpin
+        <Button variant="outline" size="xs" disabled={isPending} onClick={onUnpin}>
+          {isRowUnpinning ? <Spinner className="size-3.5" /> : <PinOffIcon className="size-3.5" />}
+          {chatExtraT("chatExtra.text.unpin", { defaultValue: "Unpin" })}
         </Button>
       </div>
     </div>
@@ -93,6 +73,7 @@ export function ChatPinnedSheet({
   getUserSummary,
   onJumpToMessage,
 }: Readonly<ChatPinnedSheetProps>) {
+  const { t: chatExtraT } = useChatExtraTranslation()
   const pinnedQuery = usePinnedMessagesQuery(channelId, open)
   const { unpinMut } = useTogglePinMessageMutation(channelId)
   const [unpinningId, setUnpinningId] = React.useState<string | null>(null)
@@ -103,24 +84,30 @@ export function ChatPinnedSheet({
     body = (
       <div className="flex items-center justify-center gap-2 py-12 text-xs text-muted-foreground">
         <Spinner className="size-4" />
-        <span>Loading pinned messages...</span>
+        <span>
+          {chatExtraT("chatExtra.text.loading_pinned_messages", {
+            defaultValue: "Loading pinned messages...",
+          })}
+        </span>
       </div>
     )
   } else if (pinnedQuery.isError) {
     body = (
       <Alert variant="destructive">
         <AlertCircleIcon className="size-4" />
-        <AlertTitle>Unable to load pinned messages</AlertTitle>
+        <AlertTitle>
+          {chatExtraT("chatExtra.text.unable_to_load_pinned_messages", {
+            defaultValue: "Unable to load pinned messages",
+          })}
+        </AlertTitle>
         <AlertDescription className="mt-2 flex flex-col gap-2">
-          <span>Please try again.</span>
+          <span>
+            {chatExtraT("chatExtra.text.please_try_again", { defaultValue: "Please try again." })}
+          </span>
           <div>
-            <Button
-              size="xs"
-              variant="outline"
-              onClick={() => void pinnedQuery.refetch()}
-            >
+            <Button size="xs" variant="outline" onClick={() => void pinnedQuery.refetch()}>
               <RefreshCwIcon className="size-3.5" />
-              Retry
+              {chatExtraT("chatExtra.text.retry", { defaultValue: "Retry" })}
             </Button>
           </div>
         </AlertDescription>
@@ -133,9 +120,16 @@ export function ChatPinnedSheet({
           <EmptyMedia variant="icon">
             <PinIcon />
           </EmptyMedia>
-          <EmptyTitle>No pinned messages</EmptyTitle>
+          <EmptyTitle>
+            {chatExtraT("chatExtra.text.no_pinned_messages", {
+              defaultValue: "No pinned messages",
+            })}
+          </EmptyTitle>
           <EmptyDescription>
-            Pin key announcements or references from any message menu.
+            {chatExtraT(
+              "chatExtra.text.pin_key_announcements_or_references_from_any_message_menu",
+              { defaultValue: "Pin key announcements or references from any message menu." }
+            )}
           </EmptyDescription>
         </EmptyHeader>
       </Empty>
@@ -154,10 +148,7 @@ export function ChatPinnedSheet({
         }}
         onUnpin={() => {
           setUnpinningId(msg.id)
-          unpinMut.mutate(
-            { path: { id: msg.id } },
-            { onSettled: () => setUnpinningId(null) }
-          )
+          unpinMut.mutate({ path: { id: msg.id } }, { onSettled: () => setUnpinningId(null) })
         }}
       />
     ))
@@ -167,8 +158,10 @@ export function ChatPinnedSheet({
     <ChatResponsivePanel
       open={open}
       onOpenChange={onOpenChange}
-      title="Pinned Messages"
-      description="Important messages pinned in this conversation."
+      title={chatExtraT("chatExtra.text.pinned_messages_2", { defaultValue: "Pinned Messages" })}
+      description={chatExtraT("chatExtra.text.important_messages_pinned_in_this_conversation", {
+        defaultValue: "Important messages pinned in this conversation.",
+      })}
     >
       <ScrollArea className="min-h-0 flex-1">
         <div className="flex flex-col gap-2.5 p-4">{body}</div>

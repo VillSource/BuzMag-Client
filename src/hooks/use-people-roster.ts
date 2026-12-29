@@ -1,3 +1,5 @@
+import { localizePeopleMessage } from "@/lib/people/people-message"
+import i18n from "@/lib/i18n"
 import * as React from "react"
 import { useQueries, useQueryClient } from "@tanstack/react-query"
 import { getEmployeeRosterRange } from "@/api/generated/clients/timeAttendance/getEmployeeRosterRange"
@@ -121,42 +123,68 @@ function useInvalidateAttendance() {
 }
 
 function notifyErr(title: string, err: unknown, fallback: string) {
-  toast.add({ type: "error", title, description: formatOrgError(err, fallback) })
+  toast.add({
+    type: "error",
+    title: localizePeopleMessage(title),
+    description: formatOrgError(err, localizePeopleMessage(fallback)),
+  })
 }
 
 export function useRosterMutations() {
   const inv = useInvalidateAttendance()
   const ok = (title: string, description?: string) => () => {
     inv()
-    toast.add({ type: "success", title, description })
+    toast.add({ type: "success", title: localizePeopleMessage(title), description })
   }
 
   const assign = useAssignEmployeeSchedule({
-    mutation: { onSuccess: ok("Work schedule assigned"), onError: (e) => notifyErr("Assign failed", e, "Failed.") },
+    mutation: {
+      onSuccess: ok("Work schedule assigned"),
+      onError: (e) => notifyErr("Assign failed", e, "Failed."),
+    },
   })
   const updateAssign = useUpdateEmployeeScheduleAssignment({
-    mutation: { onSuccess: ok("Schedule assignment updated"), onError: (e) => notifyErr("Update failed", e, "Failed.") },
+    mutation: {
+      onSuccess: ok("Schedule assignment updated"),
+      onError: (e) => notifyErr(i18n.t("people.toast.k4de04cd91a"), e, "Failed."),
+    },
   })
   const deleteAssign = useDeleteEmployeeScheduleAssignment({
-    mutation: { onSuccess: ok("Schedule assignment removed"), onError: (e) => notifyErr("Remove failed", e, "Failed.") },
+    mutation: {
+      onSuccess: ok("Schedule assignment removed"),
+      onError: (e) => notifyErr("Remove failed", e, "Failed."),
+    },
   })
   const upsert = useUpsertShiftRosterEntry({
-    mutation: { onSuccess: ok("Roster entry saved"), onError: (e) => notifyErr("Save failed", e, "Failed.") },
+    mutation: {
+      onSuccess: ok("Roster entry saved"),
+      onError: (e) => notifyErr("Save failed", e, "Failed."),
+    },
   })
   const publish = usePublishShiftRosterEntry({
-    mutation: { onSuccess: ok("Roster entry published"), onError: (e) => notifyErr("Publish failed", e, "Failed.") },
+    mutation: {
+      onSuccess: ok("Roster entry published"),
+      onError: (e) => notifyErr("Publish failed", e, "Failed."),
+    },
   })
   const bulk = useBulkPublishRosterEntries({
     mutation: {
       onSuccess: (count) => {
         inv()
-        toast.add({ type: "success", title: "Roster published", description: `Published ${count} draft entries.` })
+        toast.add({
+          type: "success",
+          title: i18n.t("people.toast.kb86af45e7a"),
+          description: `Published ${count} draft entries.`,
+        })
       },
       onError: (e) => notifyErr("Bulk publish failed", e, "Failed."),
     },
   })
   const remove = useDeleteShiftRosterEntry({
-    mutation: { onSuccess: ok("Roster entry removed"), onError: (e) => notifyErr("Remove failed", e, "Failed.") },
+    mutation: {
+      onSuccess: ok("Roster entry removed"),
+      onError: (e) => notifyErr("Remove failed", e, "Failed."),
+    },
   })
 
   return {

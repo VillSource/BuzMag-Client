@@ -1,3 +1,5 @@
+import { useTranslation as useWorkflowTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import { useNavigate } from "@tanstack/react-router"
 import { AlertTriangleIcon, ArrowLeftIcon } from "lucide-react"
@@ -29,6 +31,7 @@ export function ApprovalTaskDetailPage({
   assignmentId,
   fromList,
 }: Readonly<ApprovalTaskDetailPageProps>) {
+  const { t: workflowT } = useWorkflowTranslation()
   const navigate = useNavigate()
   const { task, isLoading, isError, error, isRefetching, refetchTask } = useApprovalTaskResolver(
     taskId,
@@ -47,7 +50,9 @@ export function ApprovalTaskDetailPage({
     })
   }, [fromList, navigate])
 
-  const backLabel = fromList === "my-tasks" ? "Back to My Tasks" : "Back to Awaiting My Action"
+  const backLabel = workflowT(
+    fromList === "my-tasks" ? "workflows.text.back_my_tasks" : "workflows.text.back_awaiting"
+  )
 
   if (isLoading) {
     return (
@@ -68,8 +73,14 @@ export function ApprovalTaskDetailPage({
           <ApprovalErrorState error={error} onRetry={() => void refetchTask()} />
         ) : (
           <ApprovalEmptyState
-            title="Task not found"
-            description="This assignment may have been removed, or it belongs to another user or tenant."
+            title={workflowT("workflows.text.task_not_found", { defaultValue: "Task not found" })}
+            description={workflowT(
+              "workflows.text.this_assignment_may_have_been_removed_or_it_belongs_to_another_user_or",
+              {
+                defaultValue:
+                  "This assignment may have been removed, or it belongs to another user or tenant.",
+              }
+            )}
           />
         )}
       </div>
@@ -98,7 +109,11 @@ export function ApprovalTaskDetailPage({
       {task.cancellationReason && (
         <Alert>
           <AlertTriangleIcon className="size-4" />
-          <AlertTitle>Cancellation reason</AlertTitle>
+          <AlertTitle>
+            {workflowT("workflows.text.cancellation_reason", {
+              defaultValue: "Cancellation reason",
+            })}
+          </AlertTitle>
           <AlertDescription>{task.cancellationReason}</AlertDescription>
         </Alert>
       )}

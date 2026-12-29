@@ -1,3 +1,5 @@
+import { useTranslation as useAdminOrgTranslation } from "react-i18next"
+import "@/lib/i18n"
 import type * as React from "react"
 import { AlertCircleIcon, RefreshCwIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -14,10 +16,15 @@ import { Skeleton } from "@/components/ui/skeleton"
 const SKELETON_ROW_IDS = ["r1", "r2", "r3", "r4", "r5", "r6"]
 
 export function AdminListSkeleton({ rows = 6 }: Readonly<{ rows?: number }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   const items = SKELETON_ROW_IDS.slice(0, rows)
 
   return (
-    <div role="status" aria-live="polite" aria-label="Loading list">
+    <div
+      role="status"
+      aria-live="polite"
+      aria-label={_adminOrgT("adminConsole.text.k1774929048", { defaultValue: "Loading list" })}
+    >
       <div className="flex flex-col divide-y md:hidden">
         {items.map((rowId, index) => (
           <div key={rowId} className="flex items-start justify-between gap-3 px-4 py-3">
@@ -75,6 +82,7 @@ export function AdminPanelError({
   message: string
   onRetry: () => void
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   return (
     <div className="flex flex-col items-start gap-2.5 p-4 text-sm">
       <div className="flex items-center gap-2 text-destructive">
@@ -83,7 +91,7 @@ export function AdminPanelError({
       </div>
       <Button variant="outline" size="sm" onClick={onRetry}>
         <RefreshCwIcon />
-        Retry
+        {_adminOrgT("adminConsole.text.k9f5cd8a2e8", { defaultValue: "Retry" })}
       </Button>
     </div>
   )
@@ -98,6 +106,7 @@ export function AdminErrorState({
   description: string
   onRetry: () => void
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   return (
     <div className="flex flex-1 items-center justify-center p-6">
       <Empty>
@@ -111,7 +120,7 @@ export function AdminErrorState({
         <EmptyContent>
           <Button variant="outline" size="sm" onClick={onRetry}>
             <RefreshCwIcon />
-            Retry
+            {_adminOrgT("adminConsole.text.k9f5cd8a2e8", { defaultValue: "Retry" })}
           </Button>
         </EmptyContent>
       </Empty>

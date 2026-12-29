@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import { useNavigate } from "@tanstack/react-router"
 import { PlusIcon } from "lucide-react"
@@ -82,7 +84,11 @@ function usePersonsWorkspaceState() {
   }
 
   const toggleActive = (person: { referenceId: string; isActive: boolean }) => {
-    if (person.isActive) { void mutations.deactivatePerson(person.referenceId) } else { void mutations.activatePerson(person.referenceId) }
+    if (person.isActive) {
+      void mutations.deactivatePerson(person.referenceId)
+    } else {
+      void mutations.activatePerson(person.referenceId)
+    }
   }
 
   return {
@@ -113,6 +119,8 @@ function usePersonsWorkspaceState() {
 }
 
 export function PersonsWorkspace() {
+  const { t: tPeople } = useTranslation()
+
   const isMobile = useIsMobile()
   const s = usePersonsWorkspaceState()
   const paged = s.listQuery.paged
@@ -120,21 +128,27 @@ export function PersonsWorkspace() {
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col overflow-hidden">
       <OrgPageHeader
-        title="Persons"
-        description="Manage workforce person profiles, contact directory, Identity user bindings, and PDPA records."
+        title={tPeople("people.text_f3cf96e919")}
+        description={tPeople("people.text_03b3423315")}
         count={paged.totalCount}
         action={
           <Button size="sm" onClick={() => s.setCreateOpen(true)}>
             <PlusIcon />
-            Add person
+            {tPeople("people.text_3b10561bca")}
           </Button>
         }
       />
       <PersonsToolbar
         isMobile={isMobile}
         state={s.toolbar}
-        onPatch={(p) => { s.setToolbar((prev) => ({ ...prev, ...p })); s.setPageNumber(1) }}
-        onReset={() => { s.setToolbar(INITIAL_TOOLBAR); s.setPageNumber(1) }}
+        onPatch={(p) => {
+          s.setToolbar((prev) => ({ ...prev, ...p }))
+          s.setPageNumber(1)
+        }}
+        onReset={() => {
+          s.setToolbar(INITIAL_TOOLBAR)
+          s.setPageNumber(1)
+        }}
         onOpenCreate={() => s.setCreateOpen(true)}
       />
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
@@ -146,7 +160,9 @@ export function PersonsWorkspace() {
           onCreate={() => s.setCreateOpen(true)}
           onInspect={s.setInspectRefId}
           onOpenFullPage={s.openFullPage}
-          onHire={(personRefId) => void s.navigate({ to: "/people/workers", search: { hirePersonRefId: personRefId } })}
+          onHire={(personRefId) =>
+            void s.navigate({ to: "/people/workers", search: { hirePersonRefId: personRefId } })
+          }
           onToggleActive={s.toggleActive}
           onDelete={(p) => s.setDeleteTarget({ refId: p.referenceId, label: p.fullName })}
         />
@@ -155,7 +171,7 @@ export function PersonsWorkspace() {
         pageNumber={paged.pageNumber}
         totalPages={paged.totalPages}
         totalCount={paged.totalCount}
-        itemLabel="persons"
+        itemLabel={tPeople("people.text_123349a8c9")}
         hasPrevious={paged.hasPrevious}
         hasNext={paged.hasNext}
         onPageChange={s.setPageNumber}
@@ -181,15 +197,38 @@ export function PersonsWorkspace() {
           onDelete={(t) => s.setDeleteTarget({ refId: t.referenceId, label: t.fullName })}
         />
       </OrgResponsivePanel>
-      <PersonCreateModal open={s.createOpen} isPending={s.mutations.isCreating} onOpenChange={s.setCreateOpen} onCreate={s.mutations.createPerson} />
-      <PersonContactModal open={s.contactOpen} person={s.detailQuery.data ?? null} isPending={s.mutations.isUpdatingContact} onOpenChange={s.setContactOpen} onSave={s.mutations.updateContactProfile} />
-      <PersonLegalNameModal open={s.nameOpen} person={s.detailQuery.data ?? null} isPending={s.mutations.isChangingName} onOpenChange={s.setNameOpen} onSave={s.mutations.changeLegalName} />
-      <PersonBindUserModal open={s.bindOpen} person={s.detailQuery.data ?? null} isPending={s.mutations.isBindingUser} onOpenChange={s.setBindOpen} onBind={s.mutations.bindUser} />
+      <PersonCreateModal
+        open={s.createOpen}
+        isPending={s.mutations.isCreating}
+        onOpenChange={s.setCreateOpen}
+        onCreate={s.mutations.createPerson}
+      />
+      <PersonContactModal
+        open={s.contactOpen}
+        person={s.detailQuery.data ?? null}
+        isPending={s.mutations.isUpdatingContact}
+        onOpenChange={s.setContactOpen}
+        onSave={s.mutations.updateContactProfile}
+      />
+      <PersonLegalNameModal
+        open={s.nameOpen}
+        person={s.detailQuery.data ?? null}
+        isPending={s.mutations.isChangingName}
+        onOpenChange={s.setNameOpen}
+        onSave={s.mutations.changeLegalName}
+      />
+      <PersonBindUserModal
+        open={s.bindOpen}
+        person={s.detailQuery.data ?? null}
+        isPending={s.mutations.isBindingUser}
+        onOpenChange={s.setBindOpen}
+        onBind={s.mutations.bindUser}
+      />
       <OrgDeleteDialog
         open={Boolean(s.deleteTarget)}
-        title="Delete person profile?"
+        title={tPeople("people.text_d4d7207c7e")}
         targetName={s.deleteTarget?.label ?? ""}
-        description="will be soft-deleted from the workforce directory."
+        description={tPeople("people.text_f9cfa001bd")}
         isPending={s.mutations.isDeleting}
         onOpenChange={(n) => !n && s.setDeleteTarget(null)}
         onConfirm={() => void s.handleConfirmDelete()}

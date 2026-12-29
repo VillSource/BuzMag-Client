@@ -1,3 +1,5 @@
+import { useTranslation as useFilesExtraTranslation } from "react-i18next"
+import "@/lib/i18n"
 import type { VisibilityKey } from "@/api/generated/types/Visibility"
 import { FileItemActionsMenu } from "@/components/files/file-item-actions-menu"
 import {
@@ -33,10 +35,7 @@ export interface FilesCollectionViewProps {
   onDownload: (file: NormalizedFileAsset) => void
   onInspect: (file: NormalizedFileAsset) => void
   onCopyPublicUrl: (file: NormalizedFileAsset) => void
-  onToggleVisibility: (
-    file: NormalizedFileAsset,
-    nextVisibility: VisibilityKey
-  ) => void
+  onToggleVisibility: (file: NormalizedFileAsset, nextVisibility: VisibilityKey) => void
   onRequestDelete: (file: NormalizedFileAsset) => void
   onRestore: (file: NormalizedFileAsset) => void
 }
@@ -66,9 +65,7 @@ function FileListRow({
   canMutate,
   actions,
 }: Readonly<FileListRowProps>) {
-  const displayDate = isTrashView
-    ? (file.deletedOnUtc ?? file.createdAtUtc)
-    : file.createdAtUtc
+  const displayDate = isTrashView ? (file.deletedOnUtc ?? file.createdAtUtc) : file.createdAtUtc
 
   return (
     <TableRow
@@ -102,16 +99,9 @@ function FileListRow({
     >
       <TableCell className="max-w-0 pl-4">
         <div className="flex min-w-0 items-center gap-3">
-          <FileTypeIcon
-            fileName={file.originalFileName}
-            category={file.category}
-            size="sm"
-          />
+          <FileTypeIcon fileName={file.originalFileName} category={file.category} size="sm" />
           <div className="flex min-w-0 flex-1 items-center gap-2">
-            <span
-              className="truncate font-medium"
-              title={file.originalFileName}
-            >
+            <span className="truncate font-medium" title={file.originalFileName}>
               {file.originalFileName}
             </span>
             <FileStatusBadge status={file.status} />
@@ -170,23 +160,36 @@ export function FilesListView({
   canMutateFile,
   ...actions
 }: Readonly<FilesCollectionViewProps>) {
+  const { t: _filesExtraT } = useFilesExtraTranslation()
   return (
     <div className="rounded-xl border bg-card">
       <Table>
         <TableHeader>
           <TableRow className="hover:bg-transparent">
-            <TableHead className="w-[40%] pl-4">Name</TableHead>
-            <TableHead className="hidden md:table-cell">Category</TableHead>
+            <TableHead className="w-[40%] pl-4">
+              {_filesExtraT("filesExtra.text.k709a23220f", { defaultValue: "Name" })}
+            </TableHead>
+            <TableHead className="hidden md:table-cell">
+              {_filesExtraT("filesExtra.text.ka3c686e711", { defaultValue: "Category" })}
+            </TableHead>
             {showOwnerTypeColumn && (
-              <TableHead className="hidden lg:table-cell">Resource</TableHead>
+              <TableHead className="hidden lg:table-cell">
+                {_filesExtraT("filesExtra.text.k021493f340", { defaultValue: "Resource" })}
+              </TableHead>
             )}
-            <TableHead className="hidden sm:table-cell">Visibility</TableHead>
-            <TableHead className="hidden md:table-cell">Size</TableHead>
+            <TableHead className="hidden sm:table-cell">
+              {_filesExtraT("filesExtra.text.k7d9ff4f0de", { defaultValue: "Visibility" })}
+            </TableHead>
+            <TableHead className="hidden md:table-cell">
+              {_filesExtraT("filesExtra.text.kb7152342a2", { defaultValue: "Size" })}
+            </TableHead>
             <TableHead className="hidden xl:table-cell">
               {isTrashView ? "Deleted" : "Uploaded"}
             </TableHead>
             <TableHead className="w-12 pr-3 text-right">
-              <span className="sr-only">Actions</span>
+              <span className="sr-only">
+                {_filesExtraT("filesExtra.text.kc3cd636a58", { defaultValue: "Actions" })}
+              </span>
             </TableHead>
           </TableRow>
         </TableHeader>

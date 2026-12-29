@@ -1,3 +1,5 @@
+import { useTranslation as useAdminOrgTranslation } from "react-i18next"
+import "@/lib/i18n"
 import {
   ChevronsDownUpIcon,
   ChevronsUpDownIcon,
@@ -26,23 +28,26 @@ export interface OrgUnitsHierarchyToolbarProps {
 }
 
 export function OrgUnitsHierarchyToolbar(props: Readonly<OrgUnitsHierarchyToolbarProps>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   return (
     <div className="flex flex-wrap items-center gap-2 border-b px-3 py-2.5 md:px-6">
       <OrgLookupSelect
         value={props.legalEntityValue}
         options={props.legalEntityOptions}
-        placeholder="Select legal entity"
+        placeholder={_adminOrgT("organization.text.kbc067cd06d", {
+          defaultValue: "Select legal entity",
+        })}
         emptyOptionValue={props.viewMode === "table" ? "all" : undefined}
-        emptyOptionLabel={
-          props.viewMode === "table" ? "All legal entities" : undefined
-        }
+        emptyOptionLabel={props.viewMode === "table" ? "All legal entities" : undefined}
         className="w-48"
         ariaLabel="Legal entity filter"
         onValueChange={props.onLegalEntityChange}
       />
       <OrgSearchInput
         value={props.keyword}
-        placeholder="Search units..."
+        placeholder={_adminOrgT("organization.text.k2c6e718422", {
+          defaultValue: "Search units...",
+        })}
         onChange={props.onKeywordChange}
         className="min-w-40 flex-1 sm:max-w-xs"
       />
@@ -55,7 +60,7 @@ export function OrgUnitsHierarchyToolbar(props: Readonly<OrgUnitsHierarchyToolba
           onClick={() => props.onViewModeChange("tree")}
         >
           <FolderTreeIcon className="size-3.5" />
-          Tree
+          {_adminOrgT("organization.text.k99f5ff6378", { defaultValue: "Tree" })}
         </Button>
         <Button
           type="button"
@@ -65,25 +70,20 @@ export function OrgUnitsHierarchyToolbar(props: Readonly<OrgUnitsHierarchyToolba
           onClick={() => props.onViewModeChange("table")}
         >
           <ListIcon className="size-3.5" />
-          Table
+          {_adminOrgT("organization.text.k0424f6e702", { defaultValue: "Table" })}
         </Button>
       </div>
       {props.viewMode === "tree" && (
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={props.onToggleExpandAll}
-        >
+        <Button type="button" variant="outline" size="sm" onClick={props.onToggleExpandAll}>
           {props.isExpanded ? (
             <>
               <ChevronsDownUpIcon className="size-3.5" />
-              Collapse
+              {_adminOrgT("organization.text.k9cf188d3a6", { defaultValue: "Collapse" })}
             </>
           ) : (
             <>
               <ChevronsUpDownIcon className="size-3.5" />
-              Expand
+              {_adminOrgT("organization.text.k9869e506c3", { defaultValue: "Expand" })}
             </>
           )}
         </Button>
@@ -94,16 +94,13 @@ export function OrgUnitsHierarchyToolbar(props: Readonly<OrgUnitsHierarchyToolba
         size="sm"
         onClick={props.onToggleActiveOnly}
       >
-        {props.activeOnly ? "Active only" : "All status"}
+        {props.activeOnly
+          ? _adminOrgT("organization.text.ke5a176ab92", { defaultValue: "Active only" })
+          : "All status"}
       </Button>
-      <Button
-        type="button"
-        size="sm"
-        className="ml-auto"
-        onClick={props.onOpenCreate}
-      >
+      <Button type="button" size="sm" className="ml-auto" onClick={props.onOpenCreate}>
         <PlusIcon />
-        Add unit
+        {_adminOrgT("organization.text.k91a7ed7e39", { defaultValue: "Add unit" })}
       </Button>
     </div>
   )

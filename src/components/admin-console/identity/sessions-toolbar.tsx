@@ -1,3 +1,5 @@
+import { useTranslation as useAdminOrgTranslation } from "react-i18next"
+import "@/lib/i18n"
 import { HistoryIcon, RefreshCwIcon, XIcon } from "lucide-react"
 import { AdminSearchInput } from "@/components/admin-console/shared/admin-search-bar"
 import { Button } from "@/components/ui/button"
@@ -23,6 +25,7 @@ export function SessionsToolbar({
   onRefresh,
   onReset,
 }: Readonly<SessionsToolbarProps>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   const isMobile = useIsMobile()
 
   if (isMobile) {
@@ -30,7 +33,9 @@ export function SessionsToolbar({
       <div className="flex items-center gap-2 border-b px-3 py-2.5">
         <AdminSearchInput
           value={search}
-          placeholder="Search user, email, or IP..."
+          placeholder={_adminOrgT("adminConsole.text.ke2b85e071b", {
+            defaultValue: "Search user, email, or IP...",
+          })}
           onChange={onSearchChange}
           className="min-w-0 flex-1"
         />
@@ -38,7 +43,9 @@ export function SessionsToolbar({
           type="button"
           variant={includeInactive ? "secondary" : "outline"}
           size="icon"
-          aria-label="Toggle inactive sessions"
+          aria-label={_adminOrgT("adminConsole.text.k259d82c329", {
+            defaultValue: "Toggle inactive sessions",
+          })}
           aria-pressed={includeInactive}
           className="shrink-0"
           onClick={() => onIncludeInactiveChange(!includeInactive)}
@@ -49,7 +56,9 @@ export function SessionsToolbar({
           type="button"
           variant="outline"
           size="icon"
-          aria-label="Refresh sessions"
+          aria-label={_adminOrgT("adminConsole.text.kfd90adfa88", {
+            defaultValue: "Refresh sessions",
+          })}
           disabled={isFetching}
           className="shrink-0"
           onClick={onRefresh}
@@ -66,7 +75,9 @@ export function SessionsToolbar({
     <div className="flex flex-wrap items-center gap-3 border-b px-6 py-2.5">
       <AdminSearchInput
         value={search}
-        placeholder="Search user, email, or IP..."
+        placeholder={_adminOrgT("adminConsole.text.ke2b85e071b", {
+          defaultValue: "Search user, email, or IP...",
+        })}
         onChange={onSearchChange}
         className="min-w-52 flex-1 sm:max-w-xs"
       />
@@ -76,12 +87,14 @@ export function SessionsToolbar({
           checked={includeInactive}
           onCheckedChange={(checked) => onIncludeInactiveChange(Boolean(checked))}
         />
-        <span>Include inactive</span>
+        <span>
+          {_adminOrgT("adminConsole.text.k1ccb2702ae", { defaultValue: "Include inactive" })}
+        </span>
       </label>
       {hasFilters && (
         <Button variant="ghost" size="sm" onClick={onReset}>
           <XIcon />
-          Clear
+          {_adminOrgT("adminConsole.text.k719ea396ad", { defaultValue: "Clear" })}
         </Button>
       )}
     </div>

@@ -1,3 +1,5 @@
+import { useTranslation as useAdminOrgTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import type { CreateJobGradeRequest } from "@/api/generated/types/CreateJobGradeRequest"
 import type { JobGradeDetailResponse } from "@/api/generated/types/JobGradeDetailResponse"
@@ -28,10 +30,13 @@ function GradeCodeAndRank({
   form: GradeFormState
   setField: <K extends keyof GradeFormState>(key: K, val: GradeFormState[K]) => void
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   return (
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
       <Field>
-        <FieldLabel>Code *</FieldLabel>
+        <FieldLabel>
+          {_adminOrgT("organization.text.k35c173445b", { defaultValue: "Code *" })}
+        </FieldLabel>
         <Input
           value={form.code}
           placeholder="e.g. G5"
@@ -39,7 +44,9 @@ function GradeCodeAndRank({
         />
       </Field>
       <Field>
-        <FieldLabel>Rank order *</FieldLabel>
+        <FieldLabel>
+          {_adminOrgT("organization.text.k9887605ff6", { defaultValue: "Rank order *" })}
+        </FieldLabel>
         <Input
           type="number"
           min={0}
@@ -102,6 +109,7 @@ function GradeFormFooter({
   isEdit: boolean
   onOpenChange: (open: boolean) => void
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   return (
     <>
       <Button
@@ -110,11 +118,13 @@ function GradeFormFooter({
         disabled={isPending}
         onClick={() => onOpenChange(false)}
       >
-        Cancel
+        {_adminOrgT("organization.text.k77dfd2135f", { defaultValue: "Cancel" })}
       </Button>
       <Button type="submit" form="org-job-grade-form" disabled={!canSubmit || isPending}>
         {isPending && <Spinner className="size-3.5" />}
-        {isEdit ? "Save changes" : "Create grade"}
+        {isEdit
+          ? _adminOrgT("organization.text.k179359b39e", { defaultValue: "Save changes" })
+          : _adminOrgT("organization.text.k47f2d9a421", { defaultValue: "Create grade" })}
       </Button>
     </>
   )
@@ -127,6 +137,7 @@ function JobGradeFormInner({
   onCreate,
   onUpdate,
 }: Readonly<Omit<JobGradeFormModalProps, "open">>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   const isEdit = Boolean(item)
   const [form, setForm] = React.useState(() => buildInitialGrade(item))
   const setField = <K extends keyof GradeFormState>(key: K, val: GradeFormState[K]) =>
@@ -168,8 +179,14 @@ function JobGradeFormInner({
     <OrgResponsiveModal
       open
       onOpenChange={(n) => !isPending && onOpenChange(n)}
-      title={isEdit ? "Edit job grade" : "Create job grade"}
-      description="Define seniority grade and authority rank order."
+      title={
+        isEdit
+          ? _adminOrgT("organization.text.kbe34bc0efe", { defaultValue: "Edit job grade" })
+          : _adminOrgT("organization.text.kc041a48529", { defaultValue: "Create job grade" })
+      }
+      description={_adminOrgT("organization.text.k5c494761ac", {
+        defaultValue: "Define seniority grade and authority rank order.",
+      })}
       desktopMaxWidthClass="sm:max-w-md"
       footer={
         <GradeFormFooter
@@ -187,26 +204,34 @@ function JobGradeFormInner({
       >
         <GradeCodeAndRank form={form} setField={setField} />
         <Field>
-          <FieldLabel>Name *</FieldLabel>
+          <FieldLabel>
+            {_adminOrgT("organization.text.kd145bb8309", { defaultValue: "Name *" })}
+          </FieldLabel>
           <Input value={form.name} onChange={(e) => setField("name", e.target.value)} />
         </Field>
         <Field>
-          <FieldLabel>International name *</FieldLabel>
+          <FieldLabel>
+            {_adminOrgT("organization.text.kdf411eb729", { defaultValue: "International name *" })}
+          </FieldLabel>
           <Input value={form.intlName} onChange={(e) => setField("intlName", e.target.value)} />
         </Field>
         <Field>
-          <FieldLabel>Level category</FieldLabel>
+          <FieldLabel>
+            {_adminOrgT("organization.text.kef5b5f0435", { defaultValue: "Level category" })}
+          </FieldLabel>
           <OrgLookupSelect
             value={form.category}
             options={categoryOptions}
-            placeholder="None"
+            placeholder={_adminOrgT("organization.text.k6eef664840", { defaultValue: "None" })}
             emptyOptionValue=""
             emptyOptionLabel="None"
             onValueChange={(v) => setField("category", v)}
           />
         </Field>
         <Field>
-          <FieldLabel>Description</FieldLabel>
+          <FieldLabel>
+            {_adminOrgT("organization.text.k55f8ebc805", { defaultValue: "Description" })}
+          </FieldLabel>
           <Textarea
             rows={2}
             value={form.description}

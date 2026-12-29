@@ -1,10 +1,8 @@
-import {
-  ActivityIcon,
-  BanIcon,
-  DownloadIcon,
-  PencilRulerIcon,
-  Trash2Icon,
-} from "lucide-react"
+import { useTranslation as useResumeTranslation } from "react-i18next"
+import "@/lib/i18n"
+import { useTranslation as useWorkflowTranslation } from "react-i18next"
+import "@/lib/i18n"
+import { ActivityIcon, BanIcon, DownloadIcon, PencilRulerIcon, Trash2Icon } from "lucide-react"
 import type { WorkflowInstanceSummary } from "@/api/generated/types/WorkflowInstanceSummary"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -45,11 +43,14 @@ function InstancePreviewActionButtons({
   onCancel: (instanceId: string) => void
   onExport: (instanceId: string) => void
 }>) {
+  const { t: workflowT } = useWorkflowTranslation()
   return (
     <div className="flex flex-wrap gap-2">
       <Button size="sm" onClick={() => onInspectExecution(id)}>
         <ActivityIcon className="size-3.5" />
-        Inspect Execution Graph & Steps
+        {workflowT("workflows.text.inspect_execution_graph_steps", {
+          defaultValue: "Inspect Execution Graph & Steps",
+        })}
       </Button>
       {summary.definitionId && (
         <Button
@@ -59,34 +60,26 @@ function InstancePreviewActionButtons({
           onClick={() => onOpenDefinition(summary.definitionId as string)}
         >
           <PencilRulerIcon className="size-3.5" />
-          Open Definition
+          {workflowT("workflows.text.open_definition", { defaultValue: "Open Definition" })}
         </Button>
       )}
       {summary.status === "Running" && (
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={() => onCancel(id)}
-        >
+        <Button type="button" variant="outline" size="sm" onClick={() => onCancel(id)}>
           <BanIcon className="size-3.5" />
-          Cancel
+          {workflowT("workflows.text.cancel", { defaultValue: "Cancel" })}
         </Button>
       )}
-      <Button
-        type="button"
-        variant="outline"
-        size="sm"
-        onClick={() => onExport(id)}
-      >
+      <Button type="button" variant="outline" size="sm" onClick={() => onExport(id)}>
         <DownloadIcon className="size-3.5" />
-        Export
+        {workflowT("workflows.text.export", { defaultValue: "Export" })}
       </Button>
     </div>
   )
 }
 
 export function InstancePreviewPanel(props: Readonly<InstancePreviewPanelProps>) {
+  const { t: _resumeT } = useResumeTranslation()
+  const { t: workflowT } = useWorkflowTranslation()
   const {
     summary,
     workflowTitle,
@@ -101,10 +94,7 @@ export function InstancePreviewPanel(props: Readonly<InstancePreviewPanelProps>)
 
   if (!summary?.id) return null
   const id = summary.id
-  const duration = computeInstanceDurationMs(
-    summary.createdAt,
-    summary.finishedAt
-  )
+  const duration = computeInstanceDurationMs(summary.createdAt, summary.finishedAt)
   const incidents = toSafeNumber(summary.incidentCount, 0)
 
   return (
@@ -119,10 +109,7 @@ export function InstancePreviewPanel(props: Readonly<InstancePreviewPanelProps>)
       <ScrollArea className="min-h-0 flex-1 overflow-y-auto">
         <div className="flex flex-col gap-4 p-4">
           <div className="flex flex-wrap items-center gap-2">
-            <InstanceStatusBadge
-              status={summary.status}
-              subStatus={summary.subStatus}
-            />
+            <InstanceStatusBadge status={summary.status} subStatus={summary.subStatus} />
             <Badge variant="secondary" className="font-mono text-xs">
               v{summary.version ?? 1}
             </Badge>
@@ -131,7 +118,8 @@ export function InstancePreviewPanel(props: Readonly<InstancePreviewPanelProps>)
                 variant="outline"
                 className="border-destructive/40 bg-destructive/10 text-xs text-destructive"
               >
-                {incidents} incident(s)
+                {incidents}{" "}
+                {_resumeT("workflows.text.resume_4091fc46ce", { defaultValue: "incident(s)" })}
               </Badge>
             )}
           </div>
@@ -147,26 +135,32 @@ export function InstancePreviewPanel(props: Readonly<InstancePreviewPanelProps>)
 
           <div className="grid grid-cols-2 gap-3 rounded-xl border bg-muted/20 p-3 text-xs">
             <div className="min-w-0">
-              <span className="text-muted-foreground">Instance ID</span>
+              <span className="text-muted-foreground">
+                {workflowT("workflows.text.instance_id", { defaultValue: "Instance ID" })}
+              </span>
               <p className="mt-0.5 truncate font-mono font-medium">{id}</p>
             </div>
             <div className="min-w-0">
-              <span className="text-muted-foreground">Correlation ID</span>
+              <span className="text-muted-foreground">
+                {workflowT("workflows.text.correlation_id", { defaultValue: "Correlation ID" })}
+              </span>
               <p className="mt-0.5 truncate font-mono font-medium">
                 {summary.correlationId || "—"}
               </p>
             </div>
             <div className="min-w-0">
-              <span className="text-muted-foreground">Started</span>
+              <span className="text-muted-foreground">
+                {workflowT("workflows.text.started", { defaultValue: "Started" })}
+              </span>
               <p className="mt-0.5 truncate font-medium">
                 {formatRelativeTimestamp(summary.createdAt)}
               </p>
             </div>
             <div className="min-w-0">
-              <span className="text-muted-foreground">Duration</span>
-              <p className="mt-0.5 truncate font-mono font-medium">
-                {formatDurationMs(duration)}
-              </p>
+              <span className="text-muted-foreground">
+                {workflowT("workflows.text.duration_2", { defaultValue: "Duration" })}
+              </span>
+              <p className="mt-0.5 truncate font-mono font-medium">{formatDurationMs(duration)}</p>
             </div>
           </div>
 
@@ -179,7 +173,9 @@ export function InstancePreviewPanel(props: Readonly<InstancePreviewPanelProps>)
               onClick={() => onDelete(summary)}
             >
               <Trash2Icon className="size-3.5" />
-              Delete Execution Record
+              {workflowT("workflows.text.delete_execution_record", {
+                defaultValue: "Delete Execution Record",
+              })}
             </Button>
           </div>
         </div>

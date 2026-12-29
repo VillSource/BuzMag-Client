@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next"
+import "@/lib/i18n"
 import { OrgLookupSelect } from "@/components/organization/shared/org-lookup-select"
 import { PeopleDatePicker } from "@/components/people/shared/people-date-picker"
 import { Input } from "@/components/ui/input"
@@ -36,11 +38,13 @@ function PersonNameGroupFields({
   form: CreatePersonFormState
   onChange: FieldUpdater
 }>) {
+  const { t: tPeople } = useTranslation()
+
   return (
     <>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="p-title">Local title *</Label>
+          <Label htmlFor="p-title">{tPeople("people.text_07452e2c45")}</Label>
           <Input
             id="p-title"
             placeholder="Mr. / Ms. / นาย"
@@ -49,7 +53,7 @@ function PersonNameGroupFields({
           />
         </div>
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="p-first">Local first name *</Label>
+          <Label htmlFor="p-first">{tPeople("people.text_9c31ba5d0a")}</Label>
           <Input
             id="p-first"
             value={form.firstName}
@@ -57,7 +61,7 @@ function PersonNameGroupFields({
           />
         </div>
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="p-last">Local last name *</Label>
+          <Label htmlFor="p-last">{tPeople("people.text_759afeec2b")}</Label>
           <Input
             id="p-last"
             value={form.lastName}
@@ -68,7 +72,7 @@ function PersonNameGroupFields({
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="p-ititle">Intl. title *</Label>
+          <Label htmlFor="p-ititle">{tPeople("people.text_be9fa0a610")}</Label>
           <Input
             id="p-ititle"
             placeholder="Mr. / Ms."
@@ -77,7 +81,7 @@ function PersonNameGroupFields({
           />
         </div>
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="p-ifirst">Intl. first name *</Label>
+          <Label htmlFor="p-ifirst">{tPeople("people.text_d899a57250")}</Label>
           <Input
             id="p-ifirst"
             value={form.internationalFirstName}
@@ -85,7 +89,7 @@ function PersonNameGroupFields({
           />
         </div>
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="p-ilast">Intl. last name *</Label>
+          <Label htmlFor="p-ilast">{tPeople("people.text_83728f84f6")}</Label>
           <Input
             id="p-ilast"
             value={form.internationalLastName}
@@ -104,13 +108,15 @@ function PersonContactAndBioFields({
   form: CreatePersonFormState
   onChange: FieldUpdater
 }>) {
+  const { t: tPeople } = useTranslation()
+
   const genderQuery = usePeopleGenderOptions()
 
   return (
     <>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="p-email">Primary work email *</Label>
+          <Label htmlFor="p-email">{tPeople("people.text_5132e3583c")}</Label>
           <Input
             id="p-email"
             type="email"
@@ -120,7 +126,7 @@ function PersonContactAndBioFields({
           />
         </div>
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="p-nick">Nickname</Label>
+          <Label htmlFor="p-nick">{tPeople("people.text_ce2bd99c47")}</Label>
           <Input
             id="p-nick"
             value={form.nickname}
@@ -131,7 +137,7 @@ function PersonContactAndBioFields({
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="p-wphone">Work phone</Label>
+          <Label htmlFor="p-wphone">{tPeople("people.text_16bc6c2ec5")}</Label>
           <Input
             id="p-wphone"
             value={form.workPhone}
@@ -139,7 +145,7 @@ function PersonContactAndBioFields({
           />
         </div>
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="p-mphone">Mobile phone</Label>
+          <Label htmlFor="p-mphone">{tPeople("people.text_e59c8a1b88")}</Label>
           <Input
             id="p-mphone"
             value={form.mobilePhone}
@@ -150,27 +156,27 @@ function PersonContactAndBioFields({
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="p-dob">Date of birth</Label>
+          <Label htmlFor="p-dob">{tPeople("people.text_9518425f41")}</Label>
           <PeopleDatePicker
             id="p-dob"
             value={form.dateOfBirth}
             onChange={(v) => onChange("dateOfBirth", v)}
-            placeholder="Select date of birth"
+            placeholder={tPeople("people.text_e4a5e43b61")}
           />
         </div>
         <div className="flex flex-col gap-1.5">
-          <Label>Gender</Label>
+          <Label>{tPeople("people.text_8a754c61c2")}</Label>
           <OrgLookupSelect
             value={form.gender}
             onValueChange={(v) => onChange("gender", v)}
             options={genderQuery.options}
-            placeholder="Select gender"
+            placeholder={tPeople("people.text_589b2bca4f")}
             emptyOptionValue=""
-            emptyOptionLabel="Unspecified"
+            emptyOptionLabel={tPeople("people.text_a6e7eb706e")}
           />
         </div>
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="p-nat">Nationality (ISO)</Label>
+          <Label htmlFor="p-nat">{tPeople("people.text_4f57d8a029")}</Label>
           <Input
             id="p-nat"
             placeholder="TH"

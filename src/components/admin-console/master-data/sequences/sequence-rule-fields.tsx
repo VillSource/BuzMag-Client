@@ -1,3 +1,5 @@
+import { useTranslation as useAdminOrgTranslation } from "react-i18next"
+import "@/lib/i18n"
 import type { NumberSequenceRuleDto } from "@/api/generated/types/NumberSequenceRuleDto"
 import {
   MasterDataEnumSelect,
@@ -82,10 +84,13 @@ function SequenceIdentityFields({
   isEditing: boolean
   patch: (next: Partial<SequenceRuleFormState>) => void
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   return (
     <>
       <div className="space-y-1.5">
-        <Label htmlFor="seq-code">Rule Code *</Label>
+        <Label htmlFor="seq-code">
+          {_adminOrgT("adminConsole.text.kdf6c14a757", { defaultValue: "Rule Code *" })}
+        </Label>
         <Input
           id="seq-code"
           value={form.code}
@@ -95,36 +100,50 @@ function SequenceIdentityFields({
         />
       </div>
       <div className="space-y-1.5">
-        <Label>Document Type *</Label>
+        <Label>
+          {_adminOrgT("adminConsole.text.kc63ea0db32", { defaultValue: "Document Type *" })}
+        </Label>
         <MasterDataLookupSelect
           lookupKey="documentTypes"
           value={form.documentTypeCode}
           onChange={(v) => patch({ documentTypeCode: v })}
           disabled={isEditing}
-          placeholder="Select document type…"
-          title="Select Document Type"
+          placeholder={_adminOrgT("adminConsole.text.ka288bdb645", {
+            defaultValue: "Select document type…",
+          })}
+          title={_adminOrgT("adminConsole.text.kcff5246887", {
+            defaultValue: "Select Document Type",
+          })}
         />
       </div>
       <div className="space-y-1.5">
-        <Label htmlFor="seq-name">Name *</Label>
+        <Label htmlFor="seq-name">
+          {_adminOrgT("adminConsole.text.kd145bb8309", { defaultValue: "Name *" })}
+        </Label>
         <Input
           id="seq-name"
           value={form.name}
           onChange={(e) => patch({ name: e.target.value })}
-          placeholder="Local name"
+          placeholder={_adminOrgT("adminConsole.text.k4d9006516e", { defaultValue: "Local name" })}
         />
       </div>
       <div className="space-y-1.5">
-        <Label htmlFor="seq-intl">International Name *</Label>
+        <Label htmlFor="seq-intl">
+          {_adminOrgT("adminConsole.text.ke9fa8e3e7f", { defaultValue: "International Name *" })}
+        </Label>
         <Input
           id="seq-intl"
           value={form.internationalName}
           onChange={(e) => patch({ internationalName: e.target.value })}
-          placeholder="English name"
+          placeholder={_adminOrgT("adminConsole.text.k6b26e75edd", {
+            defaultValue: "English name",
+          })}
         />
       </div>
       <div className="space-y-1.5 sm:col-span-2">
-        <Label htmlFor="seq-tpl">Format Template *</Label>
+        <Label htmlFor="seq-tpl">
+          {_adminOrgT("adminConsole.text.k879053fecd", { defaultValue: "Format Template *" })}
+        </Label>
         <Input
           id="seq-tpl"
           value={form.formatTemplate}
@@ -144,30 +163,45 @@ function SequencePolicyFields({
   form: SequenceRuleFormState
   patch: (next: Partial<SequenceRuleFormState>) => void
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   return (
     <>
       <div className="space-y-1.5">
-        <Label>Reset Policy *</Label>
+        <Label>
+          {_adminOrgT("adminConsole.text.kee2afb69b4", { defaultValue: "Reset Policy *" })}
+        </Label>
         <MasterDataEnumSelect
           enumKey="sequenceResetPolicies"
           value={form.resetPolicy}
           onChange={(v) => patch({ resetPolicy: v })}
-          placeholder="Select reset policy…"
-          title="Select Reset Policy"
+          placeholder={_adminOrgT("adminConsole.text.k760e218f9a", {
+            defaultValue: "Select reset policy…",
+          })}
+          title={_adminOrgT("adminConsole.text.k3381fdc44e", {
+            defaultValue: "Select Reset Policy",
+          })}
         />
       </div>
       <div className="space-y-1.5">
-        <Label>Overflow Policy</Label>
+        <Label>
+          {_adminOrgT("adminConsole.text.k5c7990f898", { defaultValue: "Overflow Policy" })}
+        </Label>
         <MasterDataEnumSelect
           enumKey="sequenceOverflowPolicies"
           value={form.overflowPolicy}
           onChange={(v) => patch({ overflowPolicy: v })}
-          placeholder="Select overflow policy…"
-          title="Select Overflow Policy"
+          placeholder={_adminOrgT("adminConsole.text.k39e671e731", {
+            defaultValue: "Select overflow policy…",
+          })}
+          title={_adminOrgT("adminConsole.text.k739fbf568d", {
+            defaultValue: "Select Overflow Policy",
+          })}
         />
       </div>
       <div className="space-y-1.5">
-        <Label htmlFor="seq-prefix">Prefix</Label>
+        <Label htmlFor="seq-prefix">
+          {_adminOrgT("adminConsole.text.k90eceb016c", { defaultValue: "Prefix" })}
+        </Label>
         <Input
           id="seq-prefix"
           value={form.prefix}
@@ -176,7 +210,9 @@ function SequencePolicyFields({
         />
       </div>
       <div className="space-y-1.5">
-        <Label htmlFor="seq-suffix">Suffix</Label>
+        <Label htmlFor="seq-suffix">
+          {_adminOrgT("adminConsole.text.k885db975a3", { defaultValue: "Suffix" })}
+        </Label>
         <Input
           id="seq-suffix"
           value={form.suffix}
@@ -184,7 +220,9 @@ function SequencePolicyFields({
         />
       </div>
       <div className="space-y-1.5">
-        <Label htmlFor="seq-start">Start Number</Label>
+        <Label htmlFor="seq-start">
+          {_adminOrgT("adminConsole.text.k4303f6cf35", { defaultValue: "Start Number" })}
+        </Label>
         <Input
           id="seq-start"
           type="number"
@@ -194,7 +232,9 @@ function SequencePolicyFields({
         />
       </div>
       <div className="space-y-1.5">
-        <Label htmlFor="seq-pad">Padding Length</Label>
+        <Label htmlFor="seq-pad">
+          {_adminOrgT("adminConsole.text.kc46edd2ae3", { defaultValue: "Padding Length" })}
+        </Label>
         <Input
           id="seq-pad"
           type="number"
@@ -205,16 +245,22 @@ function SequencePolicyFields({
         />
       </div>
       <div className="space-y-1.5">
-        <Label htmlFor="seq-scope">Scope Code</Label>
+        <Label htmlFor="seq-scope">
+          {_adminOrgT("adminConsole.text.kc39d3fe135", { defaultValue: "Scope Code" })}
+        </Label>
         <Input
           id="seq-scope"
           value={form.scopeCode}
           onChange={(e) => patch({ scopeCode: e.target.value })}
-          placeholder="Optional scope"
+          placeholder={_adminOrgT("adminConsole.text.k34c58d95d2", {
+            defaultValue: "Optional scope",
+          })}
         />
       </div>
       <div className="space-y-1.5">
-        <Label htmlFor="seq-tz">Time Zone</Label>
+        <Label htmlFor="seq-tz">
+          {_adminOrgT("adminConsole.text.ka30e720c37", { defaultValue: "Time Zone" })}
+        </Label>
         <Input
           id="seq-tz"
           value={form.timeZoneId}
@@ -227,7 +273,9 @@ function SequencePolicyFields({
             checked={form.isDefault}
             onCheckedChange={(v) => patch({ isDefault: Boolean(v) })}
           />
-          Default rule for this document type
+          {_adminOrgT("adminConsole.text.ka9f5f98a38", {
+            defaultValue: "Default rule for this document type",
+          })}
         </label>
       </div>
     </>

@@ -1,3 +1,5 @@
+import { useTranslation as useWorkflowTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import {
   ArrowRightIcon,
@@ -25,11 +27,7 @@ import type {
   InspectExecutionStatus,
 } from "@/lib/workflows/workflow-types"
 
-const CONTAINER_TYPES = new Set([
-  "Elsa.Flowchart",
-  "Elsa.Sequence",
-  "Elsa.StateMachine",
-])
+const CONTAINER_TYPES = new Set(["Elsa.Flowchart", "Elsa.Sequence", "Elsa.StateMachine"])
 
 const EDGE_STATUS_TO_EXEC: Record<InspectEdgeStatus, InspectExecutionStatus> = {
   taken: "completed",
@@ -96,13 +94,14 @@ function SlotCardHeader({
 }
 
 function SlotRunSummaryLine({ overlay }: Readonly<{ overlay?: ActivityExecutionOverlay }>) {
+  const { t: workflowT } = useWorkflowTranslation()
   if (!overlay) return null
   const completed = overlay.completedCount ?? 0
   const canceled = overlay.canceledCount ?? 0
   return (
     <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] text-muted-foreground">
       <span>
-        Completed {completed}
+        {workflowT("workflows.text.completed", { defaultValue: "Completed" })} {completed}
         {canceled > 0 ? ` · Canceled ${canceled}` : ""}
       </span>
       {overlay.durationMs !== null && overlay.durationMs !== undefined && (
@@ -112,15 +111,18 @@ function SlotRunSummaryLine({ overlay }: Readonly<{ overlay?: ActivityExecutionO
   )
 }
 
-function TransitionSlotCard(props: Readonly<{
-  instanceId: string
-  edgeId: string
-  slotKey: "trigger" | "action"
-  title: string
-  activity: ElsaActivityJson
-  overlay?: ActivityExecutionOverlay
-  onOpenSubflow?: (segment: SubflowPathSegment) => void
-}>) {
+function TransitionSlotCard(
+  props: Readonly<{
+    instanceId: string
+    edgeId: string
+    slotKey: "trigger" | "action"
+    title: string
+    activity: ElsaActivityJson
+    overlay?: ActivityExecutionOverlay
+    onOpenSubflow?: (segment: SubflowPathSegment) => void
+  }>
+) {
+  const { t: workflowT } = useWorkflowTranslation()
   const { instanceId, edgeId, slotKey, title, activity, overlay, onOpenSubflow } = props
   const [expanded, setExpanded] = React.useState(false)
   const displayName = activity.name?.trim() || shortActivityTypeName(activity.type)
@@ -133,21 +135,39 @@ function TransitionSlotCard(props: Readonly<{
       <div className="flex flex-wrap gap-1.5">
         {canOpenSubflow && (
           <Button
-            type="button" variant="outline" size="sm" className="h-7 text-xs"
-            onClick={() => onOpenSubflow?.({ ownerKind: "transition", nodeId: edgeId, slotKey, label: `${title}: ${displayName}` })}
+            type="button"
+            variant="outline"
+            size="sm"
+            className="h-7 text-xs"
+            onClick={() =>
+              onOpenSubflow?.({
+                ownerKind: "transition",
+                nodeId: edgeId,
+                slotKey,
+                label: `${title}: ${displayName}`,
+              })
+            }
           >
             <LayersIcon className="size-3" />
-            Open Subflow
+            {workflowT("workflows.text.open_subflow", { defaultValue: "Open Subflow" })}
           </Button>
         )}
-        <Button type="button" variant="ghost" size="sm" className="h-7 text-xs" onClick={() => setExpanded((v) => !v)}>
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          className="h-7 text-xs"
+          onClick={() => setExpanded((v) => !v)}
+        >
           {expanded ? <ChevronUpIcon className="size-3" /> : <ChevronDownIcon className="size-3" />}
           {expanded ? "Hide Technical Telemetry" : "Technical Telemetry"}
         </Button>
       </div>
       {expanded && (
         <div className="flex flex-col gap-1.5 border-t pt-2">
-          <span className="truncate font-mono text-[10px] text-muted-foreground">{activity.type} · #{activity.id}</span>
+          <span className="truncate font-mono text-[10px] text-muted-foreground">
+            {activity.type} · #{activity.id}
+          </span>
           <SlotTelemetrySection instanceId={instanceId} activity={activity} overlay={overlay} />
         </div>
       )}
@@ -155,14 +175,17 @@ function TransitionSlotCard(props: Readonly<{
   )
 }
 
-function TransitionPanelHeader(props: Readonly<{
-  friendlyName: string
-  inspectStatus: InspectExecutionStatus
-  from: string
-  to: string
-  firedCount: number
-  onClose?: () => void
-}>) {
+function TransitionPanelHeader(
+  props: Readonly<{
+    friendlyName: string
+    inspectStatus: InspectExecutionStatus
+    from: string
+    to: string
+    firedCount: number
+    onClose?: () => void
+  }>
+) {
+  const { t: workflowT } = useWorkflowTranslation()
   const { friendlyName, inspectStatus, from, to, firedCount, onClose } = props
   return (
     <div className="flex flex-col gap-1 border-b px-3.5 py-2.5">
@@ -172,7 +195,13 @@ function TransitionPanelHeader(props: Readonly<{
           <InspectStatusPill status={inspectStatus} compact />
         </div>
         {onClose && (
-          <Button type="button" variant="ghost" size="icon-xs" title="Close details" onClick={onClose}>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-xs"
+            title={workflowT("workflows.text.close_details", { defaultValue: "Close details" })}
+            onClick={onClose}
+          >
             <XIcon className="size-3.5" />
           </Button>
         )}
@@ -183,7 +212,11 @@ function TransitionPanelHeader(props: Readonly<{
           <ArrowRightIcon className="size-3 shrink-0" />
           <span className="truncate font-medium text-foreground">{to}</span>
         </div>
-        {firedCount > 0 && <span className="shrink-0 font-mono text-[10px]">Fired {firedCount}×</span>}
+        {firedCount > 0 && (
+          <span className="shrink-0 font-mono text-[10px]">
+            {workflowT("workflows.text.fired", { defaultValue: "Fired" })} {firedCount}×
+          </span>
+        )}
       </div>
     </div>
   )
@@ -202,6 +235,7 @@ export function InstanceTransitionPanel({
   onOpenSubflow?: (segment: SubflowPathSegment) => void
   onClose?: () => void
 }>) {
+  const { t: workflowT } = useWorkflowTranslation()
   const transition = edge.data?.transition
   if (!transition) return null
   const hasAnySlot = Boolean(transition.trigger || transition.action)
@@ -224,7 +258,7 @@ export function InstanceTransitionPanel({
               instanceId={instanceId}
               edgeId={edge.id}
               slotKey="trigger"
-              title="Trigger"
+              title={workflowT("workflows.text.trigger", { defaultValue: "Trigger" })}
               activity={transition.trigger}
               overlay={lookupOverlay(executionMap, transition.trigger)}
               onOpenSubflow={onOpenSubflow}
@@ -235,7 +269,7 @@ export function InstanceTransitionPanel({
               instanceId={instanceId}
               edgeId={edge.id}
               slotKey="action"
-              title="Action"
+              title={workflowT("workflows.text.action", { defaultValue: "Action" })}
               activity={transition.action}
               overlay={lookupOverlay(executionMap, transition.action)}
               onOpenSubflow={onOpenSubflow}
@@ -243,7 +277,13 @@ export function InstanceTransitionPanel({
           )}
           {!hasAnySlot && (
             <div className="rounded-xl border border-dashed p-4 text-center text-xs text-muted-foreground">
-              Automatic transition — executes immediately without waiting for a trigger.
+              {workflowT(
+                "workflows.text.automatic_transition_executes_immediately_without_waiting_for_a_trigge",
+                {
+                  defaultValue:
+                    "Automatic transition — executes immediately without waiting for a trigger.",
+                }
+              )}
             </div>
           )}
         </div>

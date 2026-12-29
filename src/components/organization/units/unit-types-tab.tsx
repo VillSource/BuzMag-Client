@@ -1,3 +1,5 @@
+import { useTranslation as useAdminOrgTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import { useNavigate } from "@tanstack/react-router"
 import type { OrganizationUnitTypeSummaryResponse } from "@/api/generated/types/OrganizationUnitTypeSummaryResponse"
@@ -27,12 +29,12 @@ const INITIAL_FILTERS: UnitTypeFilters = {
 }
 
 export function UnitTypesTab() {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   const navigate = useNavigate()
   const [filters, setFilters] = React.useState(INITIAL_FILTERS)
   const [inspectRefId, setInspectRefId] = React.useState<string | null>(null)
   const [formOpen, setFormOpen] = React.useState(false)
-  const [editing, setEditing] =
-    React.useState<OrganizationUnitTypeSummaryResponse | null>(null)
+  const [editing, setEditing] = React.useState<OrganizationUnitTypeSummaryResponse | null>(null)
   const [deleteTarget, setDeleteTarget] =
     React.useState<OrganizationUnitTypeSummaryResponse | null>(null)
 
@@ -73,7 +75,11 @@ export function UnitTypesTab() {
     setFormOpen(true)
   }
   const toggleActive = (item: OrganizationUnitTypeSummaryResponse) => {
-    if (item.isActive) { void mutations.deactivateUnitType(item.refId) } else { void mutations.activateUnitType(item.refId) }
+    if (item.isActive) {
+      void mutations.deactivateUnitType(item.refId)
+    } else {
+      void mutations.activateUnitType(item.refId)
+    }
   }
 
   return (
@@ -106,11 +112,23 @@ export function UnitTypesTab() {
         hasNext={listQuery.paged.hasNext}
         onPageChange={(pageNumber) => setFilters((p) => ({ ...p, pageNumber }))}
       />
-      <UnitTypeInspectPanel inspectRefId={inspectRefId} detail={detailQuery.data} onClose={() => setInspectRefId(null)} onOpenFullPage={openFullPage} />
-      <UnitTypeFormModal open={formOpen} item={editing} isPending={mutations.isCreating || mutations.isUpdating} onOpenChange={setFormOpen} onCreate={mutations.createUnitType} onUpdate={mutations.updateUnitType} />
+      <UnitTypeInspectPanel
+        inspectRefId={inspectRefId}
+        detail={detailQuery.data}
+        onClose={() => setInspectRefId(null)}
+        onOpenFullPage={openFullPage}
+      />
+      <UnitTypeFormModal
+        open={formOpen}
+        item={editing}
+        isPending={mutations.isCreating || mutations.isUpdating}
+        onOpenChange={setFormOpen}
+        onCreate={mutations.createUnitType}
+        onUpdate={mutations.updateUnitType}
+      />
       <OrgDeleteDialog
         open={Boolean(deleteTarget)}
-        title="Delete unit type?"
+        title={_adminOrgT("organization.text.kf99581b5da", { defaultValue: "Delete unit type?" })}
         targetName={deleteTarget ? `${deleteTarget.code} — ${deleteTarget.name}` : ""}
         description="will be removed if no active units depend on it."
         isPending={mutations.isDeleting}

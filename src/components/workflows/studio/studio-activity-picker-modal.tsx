@@ -1,3 +1,5 @@
+import { useTranslation as useWorkflowTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import { SearchIcon, ZapIcon } from "lucide-react"
 import type { ActivityDescriptor } from "@/api/generated/types/ActivityDescriptor"
@@ -34,10 +36,13 @@ function PickerGroupList({
   groups: Array<{ category: string; items: ActivityDescriptor[] }>
   onPick: (desc: ActivityDescriptor) => void
 }>) {
+  const { t: workflowT } = useWorkflowTranslation()
   if (groups.length === 0) {
     return (
       <p className="py-6 text-center text-xs text-muted-foreground">
-        No matching activities found.
+        {workflowT("workflows.text.no_matching_activities_found", {
+          defaultValue: "No matching activities found.",
+        })}
       </p>
     )
   }
@@ -96,15 +101,11 @@ export function ActivityPickerDialog({
   onOpenChange: (open: boolean) => void
   onPick: (desc: ActivityDescriptor) => void
 }>) {
+  const { t: workflowT } = useWorkflowTranslation()
   const [search, setSearch] = React.useState("")
   const [onlyTriggers, setOnlyTriggers] = React.useState(Boolean(preferTriggers))
   const groups = React.useMemo(
-    () =>
-      filterDescriptorGroups(
-        categorizedDescriptors,
-        search.trim().toLowerCase(),
-        onlyTriggers
-      ),
+    () => filterDescriptorGroups(categorizedDescriptors, search.trim().toLowerCase(), onlyTriggers),
     [categorizedDescriptors, onlyTriggers, search]
   )
 
@@ -116,7 +117,10 @@ export function ActivityPickerDialog({
         onOpenChange(next)
       }}
       title={`Select ${title}`}
-      description="Choose an Elsa activity descriptor to assign to this slot."
+      description={workflowT(
+        "workflows.text.choose_an_elsa_activity_descriptor_to_assign_to_this_slot",
+        { defaultValue: "Choose an Elsa activity descriptor to assign to this slot." }
+      )}
     >
       <div className="flex max-h-[60dvh] flex-col gap-2.5">
         <div className="flex items-center gap-2">
@@ -125,7 +129,9 @@ export function ActivityPickerDialog({
             <Input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search activities..."
+              placeholder={workflowT("workflows.text.search_activities", {
+                defaultValue: "Search activities...",
+              })}
               className="h-8 pl-8 text-xs"
             />
           </div>
@@ -138,7 +144,7 @@ export function ActivityPickerDialog({
               onClick={() => setOnlyTriggers((v) => !v)}
             >
               <ZapIcon className="size-3" />
-              Triggers
+              {workflowT("workflows.text.triggers", { defaultValue: "Triggers" })}
             </Button>
           )}
         </div>

@@ -1,3 +1,5 @@
+import { useTranslation as useAdminOrgTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import { LayersIcon, PlusIcon } from "lucide-react"
 import {
@@ -16,10 +18,7 @@ import { AdminPageHeader } from "@/components/admin-console/shared/admin-page-he
 import { AdminSearchBar } from "@/components/admin-console/shared/admin-search-bar"
 import { Button } from "@/components/ui/button"
 import { useDebouncedValue } from "@/hooks/use-debounced-value"
-import {
-  useIdentityGroupMutations,
-  useIdentityGroupsQuery,
-} from "@/hooks/use-identity-groups"
+import { useIdentityGroupMutations, useIdentityGroupsQuery } from "@/hooks/use-identity-groups"
 import { useAllIdentityRolesQuery } from "@/hooks/use-identity-roles"
 import type { IdentityGroup, IdentityRole } from "@/lib/identity/identity-api-parsers"
 
@@ -42,14 +41,19 @@ function GroupsListRegion({
   onEditGroup: (group: IdentityGroup) => void
   onRequestDelete: (group: IdentityGroup) => void
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   if (isLoading) {
     return <AdminListSkeleton />
   }
   if (isError) {
     return (
       <AdminErrorState
-        title="Could not load groups"
-        description="Check your permissions or try refreshing the groups list."
+        title={_adminOrgT("adminConsole.text.k9791fbd899", {
+          defaultValue: "Could not load groups",
+        })}
+        description={_adminOrgT("adminConsole.text.kbc5416a173", {
+          defaultValue: "Check your permissions or try refreshing the groups list.",
+        })}
         onRetry={onRetry}
       />
     )
@@ -58,12 +62,14 @@ function GroupsListRegion({
     return (
       <AdminEmptyState
         icon={<LayersIcon />}
-        title="No groups found"
-        description="Create a group to manage shared roles and memberships."
+        title={_adminOrgT("adminConsole.text.k115fe0fac7", { defaultValue: "No groups found" })}
+        description={_adminOrgT("adminConsole.text.kbaa228dc76", {
+          defaultValue: "Create a group to manage shared roles and memberships.",
+        })}
         action={
           <Button size="sm" onClick={onOpenCreate}>
             <PlusIcon />
-            New group
+            {_adminOrgT("adminConsole.text.kf9850c0b42", { defaultValue: "New group" })}
           </Button>
         }
       />
@@ -106,6 +112,7 @@ function GroupsOverlays({
   onCancelDelete: () => void
   onConfirmDelete: () => void
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   return (
     <>
       <GroupFormModal
@@ -122,16 +129,12 @@ function GroupsOverlays({
         isRemovingMember={mutations.isRemovingMember}
         onOpenChange={(open) => !open && onCloseMembers()}
         onEditGroup={onEditGroup}
-        onAddMembers={(groupId, userIds) =>
-          mutations.addUsersToGroup(groupId, userIds)
-        }
-        onRemoveMember={(groupId, userId) =>
-          mutations.removeUserFromGroup(groupId, userId)
-        }
+        onAddMembers={(groupId, userIds) => mutations.addUsersToGroup(groupId, userIds)}
+        onRemoveMember={(groupId, userId) => mutations.removeUserFromGroup(groupId, userId)}
       />
       <AdminDeleteDialog
         open={Boolean(deleteTarget)}
-        title="Delete group?"
+        title={_adminOrgT("adminConsole.text.k1d6345ce6b", { defaultValue: "Delete group?" })}
         targetName={deleteTarget?.name ?? ""}
         description="will be removed. Members will lose roles inherited from this group."
         confirmLabel="Delete group"
@@ -144,6 +147,7 @@ function GroupsOverlays({
 }
 
 export function GroupsWorkspace() {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   const [search, setSearch] = React.useState("")
   const [formOpen, setFormOpen] = React.useState(false)
   const [editingGroup, setEditingGroup] = React.useState<IdentityGroup | null>(null)
@@ -184,22 +188,31 @@ export function GroupsWorkspace() {
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col overflow-hidden">
       <AdminPageHeader
-        title="Groups"
-        description="Organize users into groups with shared role assignments."
+        title={_adminOrgT("adminConsole.text.kae9629f4eb", { defaultValue: "Groups" })}
+        description={_adminOrgT("adminConsole.text.k9a3386d1bf", {
+          defaultValue: "Organize users into groups with shared role assignments.",
+        })}
         count={groupsQuery.groups.length}
         action={
           <Button size="sm" onClick={openCreateModal}>
             <PlusIcon />
-            New group
+            {_adminOrgT("adminConsole.text.kf9850c0b42", { defaultValue: "New group" })}
           </Button>
         }
       />
       <AdminSearchBar
         value={search}
-        placeholder="Search groups..."
+        placeholder={_adminOrgT("adminConsole.text.ke3fa4ff662", {
+          defaultValue: "Search groups...",
+        })}
         onChange={setSearch}
         mobileAction={
-          <Button type="button" size="icon" aria-label="New group" onClick={openCreateModal}>
+          <Button
+            type="button"
+            size="icon"
+            aria-label={_adminOrgT("adminConsole.text.kf9850c0b42", { defaultValue: "New group" })}
+            onClick={openCreateModal}
+          >
             <PlusIcon />
           </Button>
         }
@@ -212,7 +225,10 @@ export function GroupsWorkspace() {
           onRetry={() => void groupsQuery.refetch()}
           onOpenCreate={openCreateModal}
           onSelectGroup={(group) => setSelectedGroupId(group.id)}
-          onEditGroup={(group) => { setEditingGroup(group); setFormOpen(true) }}
+          onEditGroup={(group) => {
+            setEditingGroup(group)
+            setFormOpen(true)
+          }}
           onRequestDelete={setDeleteTarget}
         />
       </div>
@@ -230,7 +246,10 @@ export function GroupsWorkspace() {
             : mutations.createGroup(payload)
         }
         onCloseMembers={() => setSelectedGroupId(null)}
-        onEditGroup={(group) => { setEditingGroup(group); setFormOpen(true) }}
+        onEditGroup={(group) => {
+          setEditingGroup(group)
+          setFormOpen(true)
+        }}
         onCancelDelete={() => setDeleteTarget(null)}
         onConfirmDelete={() => void handleConfirmDelete()}
       />

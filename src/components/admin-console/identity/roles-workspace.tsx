@@ -1,3 +1,5 @@
+import { useTranslation as useAdminOrgTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import { LockIcon, PlusIcon } from "lucide-react"
 import { AdminDeleteDialog } from "@/components/admin-console/shared/admin-delete-dialog"
@@ -14,10 +16,7 @@ import { RolePermissionsPanel } from "@/components/admin-console/identity/role-p
 import { RolesTable } from "@/components/admin-console/identity/roles-table"
 import { Button } from "@/components/ui/button"
 import { useDebouncedValue } from "@/hooks/use-debounced-value"
-import {
-  useIdentityRoleMutations,
-  useIdentityRolesQuery,
-} from "@/hooks/use-identity-roles"
+import { useIdentityRoleMutations, useIdentityRolesQuery } from "@/hooks/use-identity-roles"
 import type { IdentityRole } from "@/lib/identity/identity-api-parsers"
 
 const PAGE_SIZE = 10
@@ -41,14 +40,19 @@ function RolesListRegion({
   onEditRole: (role: IdentityRole) => void
   onRequestDelete: (role: IdentityRole) => void
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   if (isLoading) {
     return <AdminListSkeleton />
   }
   if (isError) {
     return (
       <AdminErrorState
-        title="Could not load roles"
-        description="Check your permissions or try refreshing the roles list."
+        title={_adminOrgT("adminConsole.text.k14ee812780", {
+          defaultValue: "Could not load roles",
+        })}
+        description={_adminOrgT("adminConsole.text.k7d0e6b0a38", {
+          defaultValue: "Check your permissions or try refreshing the roles list.",
+        })}
         onRetry={onRetry}
       />
     )
@@ -57,12 +61,14 @@ function RolesListRegion({
     return (
       <AdminEmptyState
         icon={<LockIcon />}
-        title="No roles found"
-        description="Create a role to start assigning permissions."
+        title={_adminOrgT("adminConsole.text.k951aa1fc6b", { defaultValue: "No roles found" })}
+        description={_adminOrgT("adminConsole.text.ke1d8fd791e", {
+          defaultValue: "Create a role to start assigning permissions.",
+        })}
         action={
           <Button size="sm" onClick={onOpenCreate}>
             <PlusIcon />
-            New role
+            {_adminOrgT("adminConsole.text.k165fb5e1e3", { defaultValue: "New role" })}
           </Button>
         }
       />
@@ -99,6 +105,7 @@ function RolesOverlays({
   onCancelDelete: () => void
   onConfirmDelete: () => void
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   return (
     <>
       <RoleFormModal
@@ -118,7 +125,7 @@ function RolesOverlays({
       />
       <AdminDeleteDialog
         open={Boolean(deleteTarget)}
-        title="Delete role?"
+        title={_adminOrgT("adminConsole.text.k1b1b2e3af3", { defaultValue: "Delete role?" })}
         targetName={deleteTarget?.name ?? ""}
         description="will be permanently removed and detached from assigned users."
         confirmLabel="Delete role"
@@ -131,6 +138,7 @@ function RolesOverlays({
 }
 
 export function RolesWorkspace() {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   const [search, setSearch] = React.useState("")
   const [pageNumber, setPageNumber] = React.useState(1)
   const [formOpen, setFormOpen] = React.useState(false)
@@ -178,22 +186,34 @@ export function RolesWorkspace() {
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col overflow-hidden">
       <AdminPageHeader
-        title="Roles"
-        description="Define tenant roles and configure permission policies."
+        title={_adminOrgT("adminConsole.text.k47dcc27d6e", { defaultValue: "Roles" })}
+        description={_adminOrgT("adminConsole.text.k1a8949b96c", {
+          defaultValue: "Define tenant roles and configure permission policies.",
+        })}
         count={rolesQuery.paged.totalCount}
         action={
           <Button size="sm" onClick={openCreateModal}>
             <PlusIcon />
-            New role
+            {_adminOrgT("adminConsole.text.k165fb5e1e3", { defaultValue: "New role" })}
           </Button>
         }
       />
       <AdminSearchBar
         value={search}
-        placeholder="Search roles..."
-        onChange={(value) => { setSearch(value); setPageNumber(1) }}
+        placeholder={_adminOrgT("adminConsole.text.k0167ccd1f1", {
+          defaultValue: "Search roles...",
+        })}
+        onChange={(value) => {
+          setSearch(value)
+          setPageNumber(1)
+        }}
         mobileAction={
-          <Button type="button" size="icon" aria-label="New role" onClick={openCreateModal}>
+          <Button
+            type="button"
+            size="icon"
+            aria-label={_adminOrgT("adminConsole.text.k165fb5e1e3", { defaultValue: "New role" })}
+            onClick={openCreateModal}
+          >
             <PlusIcon />
           </Button>
         }
@@ -206,7 +226,10 @@ export function RolesWorkspace() {
           onRetry={() => void rolesQuery.refetch()}
           onOpenCreate={openCreateModal}
           onManagePermissions={(role) => setPermissionsRoleId(role.id)}
-          onEditRole={(role) => { setEditingRole(role); setFormOpen(true) }}
+          onEditRole={(role) => {
+            setEditingRole(role)
+            setFormOpen(true)
+          }}
           onRequestDelete={setDeleteTarget}
         />
       </div>

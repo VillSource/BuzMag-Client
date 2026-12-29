@@ -1,3 +1,5 @@
+import { useTranslation as useProfileTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import { CameraIcon, Loader2Icon, PencilIcon, Trash2Icon } from "lucide-react"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
@@ -29,6 +31,7 @@ export function ProfileAvatarPreview({
   onUploadImage: (file: File) => Promise<unknown>
   onRemoveImage: () => Promise<unknown>
 }>) {
+  const { t: _profileT } = useProfileTranslation()
   const fileInputRef = React.useRef<HTMLInputElement | null>(null)
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -40,8 +43,8 @@ export function ProfileAvatarPreview({
     if (!PROFILE_IMAGE_TYPES.includes(file.type)) {
       toast.add({
         type: "error",
-        title: "Unsupported photo format",
-        description: "Choose a PNG, JPEG, WebP, or GIF image.",
+        title: _profileT("profile.dynamic.unsupportedPhoto"),
+        description: _profileT("profile.dynamic.choosePhoto"),
       })
       return
     }
@@ -50,7 +53,9 @@ export function ProfileAvatarPreview({
 
   return (
     <div className="flex flex-col items-start gap-3 lg:items-center lg:text-center">
-      <span className="text-xs font-medium text-muted-foreground">Profile picture</span>
+      <span className="text-xs font-medium text-muted-foreground">
+        {_profileT("profile.text.kaeb837104a", { defaultValue: "Profile picture" })}
+      </span>
 
       <div className="relative">
         <Avatar className="size-48 border text-4xl">
@@ -83,17 +88,23 @@ export function ProfileAvatarPreview({
             ) : (
               <PencilIcon className="size-3" />
             )}
-            <span>{isUpdatingImage ? "Saving..." : "Edit"}</span>
+            <span>
+              {_profileT(isUpdatingImage ? "profile.dynamic.saving" : "profile.dynamic.edit")}
+            </span>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="start">
             <DropdownMenuItem onClick={() => fileInputRef.current?.click()}>
               <CameraIcon />
-              <span>Upload a photo...</span>
+              <span>
+                {_profileT("profile.text.kcd6a6b657b", { defaultValue: "Upload a photo..." })}
+              </span>
             </DropdownMenuItem>
             {identity.imageUrl && (
               <DropdownMenuItem variant="destructive" onClick={() => void onRemoveImage()}>
                 <Trash2Icon />
-                <span>Remove photo</span>
+                <span>
+                  {_profileT("profile.text.kc8f5eda8ac", { defaultValue: "Remove photo" })}
+                </span>
               </DropdownMenuItem>
             )}
           </DropdownMenuContent>

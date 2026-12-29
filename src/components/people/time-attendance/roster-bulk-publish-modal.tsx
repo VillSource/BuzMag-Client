@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import type { BulkPublishRosterEntriesCommand } from "@/api/generated/types/BulkPublishRosterEntriesCommand"
 import type { UnifiedOptionItemDto } from "@/api/generated/types/UnifiedOptionItemDto"
@@ -27,9 +29,9 @@ function BulkPublishFormBody({
   onOpenChange,
   onBulkPublish,
 }: Readonly<Omit<RosterBulkPublishModalProps, "open" | "isPending">>) {
-  const [employeeId, setEmployeeId] = React.useState<string | null>(
-    defaultEmployeeId ?? null
-  )
+  const { t: tPeople } = useTranslation()
+
+  const [employeeId, setEmployeeId] = React.useState<string | null>(defaultEmployeeId ?? null)
   const [range, setRange] = React.useState({
     fromDate: defaultFromDate,
     toDate: defaultToDate,
@@ -55,26 +57,30 @@ function BulkPublishFormBody({
   }
 
   return (
-    <form id="roster-bulk-publish-form" onSubmit={(e) => void handleSubmit(e)} className="flex flex-col gap-3.5">
+    <form
+      id="roster-bulk-publish-form"
+      onSubmit={(e) => void handleSubmit(e)}
+      className="flex flex-col gap-3.5"
+    >
       {error && (
         <div className="rounded-md border border-destructive/40 bg-destructive/5 px-3 py-2 text-xs text-destructive">
           {error}
         </div>
       )}
       <Field>
-        <FieldLabel>Worker (leave empty for all workers)</FieldLabel>
+        <FieldLabel>{tPeople("people.text_88013d7591")}</FieldLabel>
         <OptionSelect
           value={employeeId}
           onChange={(v) => setEmployeeId(v)}
           options={workerOptions}
           filterLocally
           clearable
-          placeholder="All workers"
-          title="Select Worker"
+          placeholder={tPeople("people.text_f19073c08f")}
+          title={tPeople("people.text_949a892d2f")}
         />
       </Field>
       <Field>
-        <FieldLabel>Date Range *</FieldLabel>
+        <FieldLabel>{tPeople("people.text_d497ef7825")}</FieldLabel>
         <DateRangePicker
           fromDate={range.fromDate}
           toDate={range.toDate}
@@ -83,7 +89,7 @@ function BulkPublishFormBody({
             setRange(next)
           }}
           clearable={false}
-          ariaLabel="Bulk Publish Date Range"
+          ariaLabel={tPeople("people.text_070aa76c6b")}
         />
       </Field>
     </form>
@@ -91,17 +97,22 @@ function BulkPublishFormBody({
 }
 
 export function RosterBulkPublishModal(props: Readonly<RosterBulkPublishModalProps>) {
+  const { t: tPeople } = useTranslation()
+
   return (
     <OrgResponsiveModal
       open={props.open}
       onOpenChange={props.onOpenChange}
-      title="Bulk Publish Roster Entries"
-      description="Publish all draft roster entries within a date range"
+      title={tPeople("people.text_f532a70d44")}
+      description={tPeople("people.text_684ae8ce61")}
       footer={
         <>
-          <Button type="button" variant="outline" onClick={() => props.onOpenChange(false)}>Cancel</Button>
+          <Button type="button" variant="outline" onClick={() => props.onOpenChange(false)}>
+            {tPeople("people.text_77dfd2135f")}
+          </Button>
           <Button type="submit" form="roster-bulk-publish-form" disabled={props.isPending}>
-            {props.isPending && <Spinner className="size-3.5" />}Publish drafts
+            {props.isPending && <Spinner className="size-3.5" />}
+            {tPeople("people.text_1741d3e259")}
           </Button>
         </>
       }

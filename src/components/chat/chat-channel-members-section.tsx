@@ -1,3 +1,5 @@
+import { useTranslation as useChatExtraTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import { UserMinusIcon } from "lucide-react"
 import { ChannelMemberInviteBox } from "@/components/chat/chat-channel-invite-box"
@@ -16,10 +18,7 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
 import { useRemoveChatMemberMutation } from "@/hooks/use-chat-mutations"
-import type {
-  ChatUserSummary,
-  NormalizedChannelMember,
-} from "@/lib/chat/chat-types"
+import type { ChatUserSummary, NormalizedChannelMember } from "@/lib/chat/chat-types"
 
 function ChannelMemberRow({
   member,
@@ -36,6 +35,7 @@ function ChannelMemberRow({
   isRemoving: boolean
   onRemove: () => void
 }>) {
+  const { t: chatExtraT } = useChatExtraTranslation()
   return (
     <div className="flex items-center justify-between gap-2 rounded-lg border px-2.5 py-2">
       <div className="flex min-w-0 items-center gap-2.5">
@@ -52,11 +52,8 @@ function ChannelMemberRow({
               {isSelf ? " (You)" : ""}
             </span>
             {member.role === "admin" && (
-              <Badge
-                variant="secondary"
-                className="shrink-0 whitespace-nowrap text-[10px]"
-              >
-                Admin
+              <Badge variant="secondary" className="shrink-0 whitespace-nowrap text-[10px]">
+                {chatExtraT("chatExtra.text.admin", { defaultValue: "Admin" })}
               </Badge>
             )}
           </div>
@@ -97,6 +94,7 @@ function RemoveMemberConfirmDialog({
   onClose: () => void
   onConfirm: (userId: string) => void
 }>) {
+  const { t: chatExtraT } = useChatExtraTranslation()
   return (
     <AlertDialog
       open={Boolean(target)}
@@ -108,15 +106,21 @@ function RemoveMemberConfirmDialog({
     >
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Remove member?</AlertDialogTitle>
+          <AlertDialogTitle>
+            {chatExtraT("chatExtra.text.remove_member", { defaultValue: "Remove member?" })}
+          </AlertDialogTitle>
           <AlertDialogDescription>
-            Remove{" "}
+            {chatExtraT("chatExtra.text.remove", { defaultValue: "Remove" })}{" "}
             <span className="font-medium text-foreground">{target?.name}</span>{" "}
-            from this channel? They can be re-invited later.
+            {chatExtraT("chatExtra.text.from_this_channel_they_can_be_re_invited_later", {
+              defaultValue: "from this channel? They can be re-invited later.",
+            })}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel disabled={isPending}>Cancel</AlertDialogCancel>
+          <AlertDialogCancel disabled={isPending}>
+            {chatExtraT("chatExtra.text.cancel", { defaultValue: "Cancel" })}
+          </AlertDialogCancel>
           <AlertDialogAction
             variant="destructive"
             disabled={isPending || !target}
@@ -127,7 +131,7 @@ function RemoveMemberConfirmDialog({
             }}
           >
             {isPending && <Spinner className="size-3.5" />}
-            Remove
+            {chatExtraT("chatExtra.text.remove", { defaultValue: "Remove" })}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
@@ -144,26 +148,18 @@ export interface ChatChannelMembersSectionProps {
   isDirect: boolean
   isArchived?: boolean
   open?: boolean
-  getUserSummary: (
-    userId: string,
-    fallbackName?: string | null
-  ) => ChatUserSummary
+  getUserSummary: (userId: string, fallbackName?: string | null) => ChatUserSummary
 }
 
-export function ChatChannelMembersSection(
-  props: Readonly<ChatChannelMembersSectionProps>
-) {
+export function ChatChannelMembersSection(props: Readonly<ChatChannelMembersSectionProps>) {
   const [confirmRemove, setConfirmRemove] = React.useState<{
     userId: string
     name: string
   } | null>(null)
-  const [removingUserId, setRemovingUserId] = React.useState<string | null>(
-    null
-  )
-  const removeMutation = useRemoveChatMemberMutation(
-    () => setConfirmRemove(null),
-    { successTitle: "Member removed" }
-  )
+  const [removingUserId, setRemovingUserId] = React.useState<string | null>(null)
+  const removeMutation = useRemoveChatMemberMutation(() => setConfirmRemove(null), {
+    successTitle: "Member removed",
+  })
   const memberIds = React.useMemo(
     () => new Set(props.members.map((m) => m.userId)),
     [props.members]
@@ -187,26 +183,16 @@ export function ChatChannelMembersSection(
       <div className="flex flex-col gap-1.5">
         {props.members.map((member) => {
           const isSelf = member.userId === props.currentUserId
-          const summary = props.getUserSummary(
-            member.userId,
-            member.displayName
-          )
+          const summary = props.getUserSummary(member.userId, member.displayName)
           return (
             <ChannelMemberRow
               key={member.userId}
               member={member}
               user={summary}
               isSelf={isSelf}
-              showRemove={
-                props.canManageMembers &&
-                !isSelf &&
-                !props.isDirect &&
-                !props.isArchived
-              }
+              showRemove={props.canManageMembers && !isSelf && !props.isDirect && !props.isArchived}
               isRemoving={removingUserId === member.userId}
-              onRemove={() =>
-                setConfirmRemove({ userId: member.userId, name: summary.name })
-              }
+              onRemove={() => setConfirmRemove({ userId: member.userId, name: summary.name })}
             />
           )
         })}

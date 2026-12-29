@@ -1,18 +1,10 @@
+import { useTranslation as useAdminOrgTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
-import {
-  KeyRoundIcon,
-  MoreHorizontalIcon,
-  PencilIcon,
-  Trash2Icon,
-} from "lucide-react"
+import { KeyRoundIcon, MoreHorizontalIcon, PencilIcon, Trash2Icon } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import {
-  Drawer,
-  DrawerContent,
-  DrawerHeader,
-  DrawerTitle,
-} from "@/components/ui/drawer"
+import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from "@/components/ui/drawer"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -49,6 +41,7 @@ function DesktopRoleMenu({
   onEditRole: (role: IdentityRole) => void
   onRequestDelete: (role: IdentityRole) => void
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
@@ -66,19 +59,16 @@ function DesktopRoleMenu({
       <DropdownMenuContent align="end" onClick={(e) => e.stopPropagation()}>
         <DropdownMenuItem onClick={() => onManagePermissions(role)}>
           <KeyRoundIcon />
-          Manage permissions
+          {_adminOrgT("adminConsole.text.k3fcf22765c", { defaultValue: "Manage permissions" })}
         </DropdownMenuItem>
         <DropdownMenuItem onClick={() => onEditRole(role)}>
           <PencilIcon />
-          Edit role
+          {_adminOrgT("adminConsole.text.k61dd63e9c3", { defaultValue: "Edit role" })}
         </DropdownMenuItem>
         <DropdownMenuSeparator />
-        <DropdownMenuItem
-          variant="destructive"
-          onClick={() => onRequestDelete(role)}
-        >
+        <DropdownMenuItem variant="destructive" onClick={() => onRequestDelete(role)}>
           <Trash2Icon />
-          Delete role
+          {_adminOrgT("adminConsole.text.kfbf0667eaa", { defaultValue: "Delete role" })}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
@@ -98,6 +88,7 @@ function MobileRoleActionsDrawer({
   onEditRole: (role: IdentityRole) => void
   onRequestDelete: (role: IdentityRole) => void
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   return (
     <Drawer
       open={Boolean(role)}
@@ -124,7 +115,7 @@ function MobileRoleActionsDrawer({
               }}
             >
               <KeyRoundIcon />
-              Manage permissions
+              {_adminOrgT("adminConsole.text.k3fcf22765c", { defaultValue: "Manage permissions" })}
             </Button>
             <Button
               variant="ghost"
@@ -135,7 +126,7 @@ function MobileRoleActionsDrawer({
               }}
             >
               <PencilIcon />
-              Edit role
+              {_adminOrgT("adminConsole.text.k61dd63e9c3", { defaultValue: "Edit role" })}
             </Button>
             <Button
               variant="ghost"
@@ -146,7 +137,7 @@ function MobileRoleActionsDrawer({
               }}
             >
               <Trash2Icon />
-              Delete role
+              {_adminOrgT("adminConsole.text.kfbf0667eaa", { defaultValue: "Delete role" })}
             </Button>
           </div>
         )}
@@ -161,6 +152,7 @@ export function RolesTable({
   onEditRole,
   onRequestDelete,
 }: Readonly<RolesTableProps>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   const isMobile = useIsMobile()
   const [mobileMenuRole, setMobileMenuRole] = React.useState<IdentityRole | null>(null)
 
@@ -169,7 +161,10 @@ export function RolesTable({
       <>
         <div className="flex flex-col divide-y">
           {roles.map((role) => (
-            <div key={role.id} className="flex items-center justify-between gap-3 px-4 py-3 active:bg-muted/50">
+            <div
+              key={role.id}
+              className="flex items-center justify-between gap-3 px-4 py-3 active:bg-muted/50"
+            >
               <button
                 type="button"
                 onClick={() => onManagePermissions(role)}
@@ -214,10 +209,18 @@ export function RolesTable({
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead className="pl-6">Role</TableHead>
-          <TableHead>Description</TableHead>
-          <TableHead>Permissions</TableHead>
-          <TableHead className="w-14 pr-6 text-right">Actions</TableHead>
+          <TableHead className="pl-6">
+            {_adminOrgT("adminConsole.text.kc3f104d136", { defaultValue: "Role" })}
+          </TableHead>
+          <TableHead>
+            {_adminOrgT("adminConsole.text.k55f8ebc805", { defaultValue: "Description" })}
+          </TableHead>
+          <TableHead>
+            {_adminOrgT("adminConsole.text.kd06d555709", { defaultValue: "Permissions" })}
+          </TableHead>
+          <TableHead className="w-14 pr-6 text-right">
+            {_adminOrgT("adminConsole.text.kc3cd636a58", { defaultValue: "Actions" })}
+          </TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>

@@ -1,3 +1,7 @@
+import { useTranslation as useResumeTranslation } from "react-i18next"
+import "@/lib/i18n"
+import { useTranslation as useWorkflowTranslation } from "react-i18next"
+import "@/lib/i18n"
 import type { LinkedWorkflowDefinitionModel } from "@/api/generated/types/LinkedWorkflowDefinitionModel"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -65,10 +69,10 @@ function WorkflowLabelAssignField({
   targetId: string | null
   readOnly?: boolean
 }>) {
+  const { t: workflowT } = useWorkflowTranslation()
   const { labels } = useWorkflowLabelsQuery()
   const { labelIds } = useDefinitionLabelsQuery(targetId)
-  const { assignDefinitionLabels, isAssigningLabels } =
-    useWorkflowLabelMutations()
+  const { assignDefinitionLabels, isAssigningLabels } = useWorkflowLabelMutations()
 
   if (labels.length === 0) return null
 
@@ -82,7 +86,11 @@ function WorkflowLabelAssignField({
 
   return (
     <div className="flex flex-col gap-1.5">
-      <Label className="text-xs">Classification Labels</Label>
+      <Label className="text-xs">
+        {workflowT("workflows.text.classification_labels", {
+          defaultValue: "Classification Labels",
+        })}
+      </Label>
       <div className="flex flex-wrap gap-1.5">
         {labels.map((lbl) => {
           const active = labelIds.includes(lbl.id)
@@ -93,9 +101,7 @@ function WorkflowLabelAssignField({
               disabled={readOnly || isAssigningLabels}
               onClick={() => toggleLabel(lbl.id)}
               className={`max-w-full rounded-full transition-opacity ${
-                active
-                  ? "ring-2 ring-primary/40"
-                  : "opacity-55 hover:opacity-100"
+                active ? "ring-2 ring-primary/40" : "opacity-55 hover:opacity-100"
               }`}
             >
               <WorkflowLabelPill label={lbl} />
@@ -124,14 +130,16 @@ export function StudioWorkflowPropertiesTab({
   readOnly?: boolean
   onUpdateMeta: (patch: Partial<LinkedWorkflowDefinitionModel>) => void
 }>) {
-  const usable = Boolean(
-    model.usableAsActivity ?? model.options?.usableAsActivity
-  )
+  const { t: _resumeT } = useResumeTranslation()
+  const { t: workflowT } = useWorkflowTranslation()
+  const usable = Boolean(model.usableAsActivity ?? model.options?.usableAsActivity)
 
   return (
     <div className="flex flex-col gap-3.5 p-3.5">
       <div className="flex flex-col gap-1.5">
-        <Label className="text-xs">Workflow Name</Label>
+        <Label className="text-xs">
+          {workflowT("workflows.text.workflow_name", { defaultValue: "Workflow Name" })}
+        </Label>
         <Input
           value={model.name ?? ""}
           disabled={readOnly}
@@ -141,12 +149,16 @@ export function StudioWorkflowPropertiesTab({
       </div>
 
       <div className="flex flex-col gap-1.5">
-        <Label className="text-xs">Description</Label>
+        <Label className="text-xs">
+          {workflowT("workflows.text.description", { defaultValue: "Description" })}
+        </Label>
         <Textarea
           rows={3}
           value={model.description ?? ""}
           disabled={readOnly}
-          placeholder="Describe what this workflow automates..."
+          placeholder={_resumeT("workflows.text.resume_74406e0065", {
+            defaultValue: "Describe what this workflow automates...",
+          })}
           onChange={(e) => onUpdateMeta({ description: e.target.value })}
           className="text-xs"
         />
@@ -158,8 +170,12 @@ export function StudioWorkflowPropertiesTab({
       />
 
       <StrategySelectField
-        label="Activation Strategy"
-        placeholder="Default activation strategy"
+        label={_resumeT("workflows.text.resume_559c3ac177", {
+          defaultValue: "Activation Strategy",
+        })}
+        placeholder={_resumeT("workflows.text.resume_7b5ab2c7dd", {
+          defaultValue: "Default activation strategy",
+        })}
         value={toOptionalString(model.options?.activationStrategyType)}
         options={activationStrategies}
         disabled={readOnly}
@@ -171,8 +187,10 @@ export function StudioWorkflowPropertiesTab({
       />
 
       <StrategySelectField
-        label="Incident Strategy"
-        placeholder="Default incident handling"
+        label={_resumeT("workflows.text.resume_530da4b30c", { defaultValue: "Incident Strategy" })}
+        placeholder={_resumeT("workflows.text.resume_bf236bbe31", {
+          defaultValue: "Default incident handling",
+        })}
         value={toOptionalString(model.options?.incidentStrategyType)}
         options={incidentStrategies}
         disabled={readOnly}
@@ -185,9 +203,13 @@ export function StudioWorkflowPropertiesTab({
 
       <div className="flex items-center justify-between gap-3 rounded-xl border bg-muted/20 p-3">
         <div className="min-w-0 flex-1">
-          <div className="text-xs font-semibold">Usable as Activity</div>
+          <div className="text-xs font-semibold">
+            {workflowT("workflows.text.usable_as_activity", { defaultValue: "Usable as Activity" })}
+          </div>
           <p className="text-[11px] text-muted-foreground">
-            Expose this workflow inside the Studio Activity Toolbox.
+            {_resumeT("workflows.text.resume_cc5e53ed02", {
+              defaultValue: "Expose this workflow inside the Studio Activity Toolbox.",
+            })}
           </p>
         </div>
         <Switch

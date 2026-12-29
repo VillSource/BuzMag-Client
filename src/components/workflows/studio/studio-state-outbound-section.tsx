@@ -1,3 +1,5 @@
+import { useTranslation as useResumeTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import { ArrowDownIcon, ArrowRightIcon, ArrowUpIcon, PlusIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -27,6 +29,7 @@ function OutboundTransitionRow({
   onSelectTransition: (edgeId: string) => void
   onReorderTransition: (fromId: string, edgeId: string, dir: "up" | "down") => void
 }>) {
+  const { t: _resumeT } = useResumeTranslation()
   return (
     <div className="flex items-center gap-1 rounded-lg border bg-card px-2 py-1.5 text-xs">
       <button
@@ -34,9 +37,7 @@ function OutboundTransitionRow({
         onClick={() => onSelectTransition(edge.id)}
         className="flex min-w-0 flex-1 items-center gap-1.5 text-left hover:text-primary"
       >
-        <span className="truncate font-semibold">
-          {edge.data?.portLabel || "Transition"}
-        </span>
+        <span className="truncate font-semibold">{edge.data?.portLabel || "Transition"}</span>
         <ArrowRightIcon className="size-3 shrink-0 text-muted-foreground" />
         <span className="truncate text-muted-foreground">{edge.target}</span>
       </button>
@@ -47,7 +48,9 @@ function OutboundTransitionRow({
             variant="ghost"
             size="icon-xs"
             disabled={idx === 0}
-            title="Evaluate earlier"
+            title={_resumeT("workflows.text.resume_2c30716d4a", {
+              defaultValue: "Evaluate earlier",
+            })}
             onClick={() => onReorderTransition(nodeId, edge.id, "up")}
           >
             <ArrowUpIcon className="size-3" />
@@ -57,7 +60,7 @@ function OutboundTransitionRow({
             variant="ghost"
             size="icon-xs"
             disabled={idx === total - 1}
-            title="Evaluate later"
+            title={_resumeT("workflows.text.resume_7ce0c44489", { defaultValue: "Evaluate later" })}
             onClick={() => onReorderTransition(nodeId, edge.id, "down")}
           >
             <ArrowDownIcon className="size-3" />
@@ -85,8 +88,8 @@ export function StateOutboundSection({
   onSelectTransition: (edgeId: string) => void
   onReorderTransition: (fromId: string, edgeId: string, dir: "up" | "down") => void
 }>) {
-  const defaultTarget =
-    allStates.find((s) => s.id !== nodeId)?.id ?? allStates[0]?.id ?? null
+  const { t: _resumeT } = useResumeTranslation()
+  const defaultTarget = allStates.find((s) => s.id !== nodeId)?.id ?? allStates[0]?.id ?? null
   const [targetId, setTargetId] = React.useState<string | null>(defaultTarget)
   const resolvedTarget =
     targetId && allStates.some((s) => s.id === targetId) ? targetId : defaultTarget
@@ -94,11 +97,15 @@ export function StateOutboundSection({
   return (
     <div className="flex flex-col gap-2 rounded-xl border bg-muted/15 p-3">
       <span className="text-xs font-semibold">
-        Outbound Transitions ({outboundEdges.length})
+        {_resumeT("workflows.text.resume_8389c62b63", { defaultValue: "Outbound Transitions (" })}
+        {outboundEdges.length})
       </span>
       {outboundEdges.length === 0 ? (
         <p className="text-[11px] text-amber-700 dark:text-amber-300">
-          Terminal state — no outbound transitions. The state machine completes after Entry finishes.
+          {_resumeT("workflows.text.resume_d9bb2f6524", {
+            defaultValue:
+              "Terminal state — no outbound transitions. The state machine completes after Entry finishes.",
+          })}
         </p>
       ) : (
         <div className="flex flex-col gap-1.5">
@@ -120,11 +127,17 @@ export function StateOutboundSection({
         <div className="flex items-center gap-1.5 pt-1">
           <Select value={resolvedTarget} onValueChange={setTargetId}>
             <SelectTrigger className="h-8 flex-1 text-xs">
-              <SelectValue placeholder="Target state..." />
+              <SelectValue
+                placeholder={_resumeT("workflows.text.resume_e757aab0aa", {
+                  defaultValue: "Target state...",
+                })}
+              />
             </SelectTrigger>
             <SelectContent>
               {allStates.map((s) => (
-                <SelectItem key={s.id} value={s.id}>{s.id}</SelectItem>
+                <SelectItem key={s.id} value={s.id}>
+                  {s.id}
+                </SelectItem>
               ))}
             </SelectContent>
           </Select>
@@ -137,7 +150,7 @@ export function StateOutboundSection({
             onClick={() => resolvedTarget && onAddTransition(nodeId, resolvedTarget)}
           >
             <PlusIcon className="size-3.5" />
-            Add
+            {_resumeT("workflows.text.resume_61cc55aa04", { defaultValue: "Add" })}
           </Button>
         </div>
       )}

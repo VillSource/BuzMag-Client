@@ -1,3 +1,5 @@
+import { useTranslation as useAdminOrgTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import {
   CalendarIcon,
@@ -20,10 +22,7 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { useOrgHolidayCalendarMutations } from "@/hooks/use-org-holiday-calendar"
 import { useOrgTaxBranchMutations } from "@/hooks/use-org-legal-entities"
-import {
-  formatAddressSummary,
-  formatOrgDate,
-} from "@/lib/organization/org-api-parsers"
+import { formatAddressSummary, formatOrgDate } from "@/lib/organization/org-api-parsers"
 
 export { LegalEntityProfileTab } from "@/components/organization/legal-entities/legal-entity-profile-tab"
 
@@ -47,26 +46,27 @@ function TaxBranchRow({
   onToggle: (branch: TaxBranchResponse) => void
   onRemove: (branch: TaxBranchResponse) => void
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   const branchCalendarRefId = getBranchHolidayCalendarRefId(branch)
   return (
     <div className="flex items-start justify-between gap-3 p-3">
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="font-mono text-xs text-muted-foreground">
-            {branch.branchCode}
-          </span>
+          <span className="font-mono text-xs text-muted-foreground">{branch.branchCode}</span>
           <span className="truncate text-sm font-medium">{branch.name}</span>
-          {branch.isHeadOffice && <Badge variant="outline">Head Office</Badge>}
+          {branch.isHeadOffice && (
+            <Badge variant="outline">
+              {_adminOrgT("organization.text.k7556e1a9f6", { defaultValue: "Head Office" })}
+            </Badge>
+          )}
           <OrgStatusBadge active={branch.isActive} />
           {branchCalendarRefId && (
             <Badge variant="secondary" className="text-[10px]">
-              Custom holidays
+              {_adminOrgT("organization.text.k01b24d48c2", { defaultValue: "Custom holidays" })}
             </Badge>
           )}
         </div>
-        <span className="truncate text-xs text-muted-foreground">
-          {branch.intlName}
-        </span>
+        <span className="truncate text-xs text-muted-foreground">{branch.intlName}</span>
         <span className="text-xs text-muted-foreground">
           {formatAddressSummary(branch.address)}
         </span>
@@ -136,6 +136,7 @@ function BranchOverlays({
   onClearRemoveTarget: () => void
   onConfirmRemove: () => Promise<void>
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   return (
     <>
       <TaxBranchFormModal
@@ -148,7 +149,9 @@ function BranchOverlays({
       />
       <OrgHolidayCalendarModal
         open={Boolean(calendarBranch)}
-        title="Tax Branch Holiday Calendar"
+        title={_adminOrgT("organization.text.kc0b54e56a5", {
+          defaultValue: "Tax Branch Holiday Calendar",
+        })}
         description={
           calendarBranch
             ? `Override holiday calendar for ${calendarBranch.name} (leave empty to inherit legal entity)`
@@ -165,7 +168,7 @@ function BranchOverlays({
       />
       <OrgDeleteDialog
         open={Boolean(removeTarget)}
-        title="Remove tax branch?"
+        title={_adminOrgT("organization.text.k5a25f73ad8", { defaultValue: "Remove tax branch?" })}
         targetName={removeTarget ? `${removeTarget.branchCode} — ${removeTarget.name}` : ""}
         description="will be removed from this legal entity."
         confirmLabel="Remove"
@@ -182,6 +185,7 @@ export function LegalEntityBranchesTab({
 }: Readonly<{
   entity: LegalEntityDetailResponse
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   const mutations = useOrgTaxBranchMutations(entity.refId)
   const calendarMutations = useOrgHolidayCalendarMutations(entity.refId)
   const [formOpen, setFormOpen] = React.useState(false)
@@ -205,13 +209,23 @@ export function LegalEntityBranchesTab({
         <span className="text-xs font-medium text-muted-foreground">
           {entity.branches.length} registered {entity.branches.length === 1 ? "branch" : "branches"}
         </span>
-        <Button type="button" size="sm" onClick={() => { setEditing(null); setFormOpen(true) }}>
-          <PlusIcon />Add branch
+        <Button
+          type="button"
+          size="sm"
+          onClick={() => {
+            setEditing(null)
+            setFormOpen(true)
+          }}
+        >
+          <PlusIcon />
+          {_adminOrgT("organization.text.ke25a5e29f0", { defaultValue: "Add branch" })}
         </Button>
       </div>
       {entity.branches.length === 0 ? (
         <p className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">
-          No tax branches registered for this entity yet.
+          {_adminOrgT("organization.text.kfbebb1801e", {
+            defaultValue: "No tax branches registered for this entity yet.",
+          })}
         </p>
       ) : (
         <div className="flex flex-col divide-y rounded-lg border">
@@ -219,9 +233,18 @@ export function LegalEntityBranchesTab({
             <TaxBranchRow
               key={branch.refId}
               branch={branch}
-              onEdit={(b) => { setEditing(b); setFormOpen(true) }}
+              onEdit={(b) => {
+                setEditing(b)
+                setFormOpen(true)
+              }}
               onSetCalendar={setCalendarBranch}
-              onToggle={(b) => { if (b.isActive) { void mutations.closeBranch(b.refId) } else { void mutations.activateBranch(b.refId) } }}
+              onToggle={(b) => {
+                if (b.isActive) {
+                  void mutations.closeBranch(b.refId)
+                } else {
+                  void mutations.activateBranch(b.refId)
+                }
+              }}
               onRemove={setRemoveTarget}
             />
           ))}

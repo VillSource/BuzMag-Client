@@ -1,9 +1,6 @@
-import {
-  CheckCircle2Icon,
-  PencilIcon,
-  Trash2Icon,
-  XCircleIcon,
-} from "lucide-react"
+import { useTranslation as useAdminOrgTranslation } from "react-i18next"
+import "@/lib/i18n"
+import { CheckCircle2Icon, PencilIcon, Trash2Icon, XCircleIcon } from "lucide-react"
 import type { PositionDetailResponse } from "@/api/generated/types/PositionDetailResponse"
 import {
   PositionIncumbentsTab,
@@ -21,10 +18,7 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import {
-  formatOrgDate,
-  toSafeNumber,
-} from "@/lib/organization/org-api-parsers"
+import { formatOrgDate, toSafeNumber } from "@/lib/organization/org-api-parsers"
 
 export interface PositionDetailContentProps {
   item: PositionDetailResponse | undefined
@@ -57,21 +51,15 @@ function buildPositionRows(item: PositionDetailResponse) {
     },
     {
       label: "Cost center",
-      value: item.costCenter
-        ? `${item.costCenter.code} — ${item.costCenter.name}`
-        : "—",
+      value: item.costCenter ? `${item.costCenter.code} — ${item.costCenter.name}` : "—",
     },
     {
       label: "Reports to",
-      value: item.reportsTo
-        ? `${item.reportsTo.code} — ${item.reportsTo.title}`
-        : "Top-level",
+      value: item.reportsTo ? `${item.reportsTo.code} — ${item.reportsTo.title}` : "Top-level",
     },
     {
       label: "Dotted line",
-      value: item.dottedLine
-        ? `${item.dottedLine.code} — ${item.dottedLine.title}`
-        : "—",
+      value: item.dottedLine ? `${item.dottedLine.code} — ${item.dottedLine.title}` : "—",
     },
     { label: "Headcount", value: toSafeNumber(item.headcount) },
     { label: "Approval limit", value: approvalText },
@@ -97,6 +85,7 @@ function PositionOverviewTab({
   onToggleActive: (item: PositionDetailResponse) => void
   onDelete: (item: PositionDetailResponse) => void
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   const rows = buildPositionRows(item)
   return (
     <ScrollArea className="min-h-0 flex-1">
@@ -104,15 +93,17 @@ function PositionOverviewTab({
         <div className="flex flex-wrap items-center gap-2">
           <Button type="button" variant="outline" size="sm" onClick={() => onEdit(item)}>
             <PencilIcon />
-            Edit
+            {_adminOrgT("organization.text.k5301648dcf", { defaultValue: "Edit" })}
           </Button>
           <Button type="button" variant="outline" size="sm" onClick={() => onToggleActive(item)}>
             {item.isActive ? <XCircleIcon /> : <CheckCircle2Icon />}
-            {item.isActive ? "Deactivate" : "Activate"}
+            {item.isActive
+              ? _adminOrgT("organization.text.kd65ded9428", { defaultValue: "Deactivate" })
+              : _adminOrgT("organization.text.k92ef08325a", { defaultValue: "Activate" })}
           </Button>
           <Button type="button" variant="destructive" size="sm" onClick={() => onDelete(item)}>
             <Trash2Icon />
-            Delete
+            {_adminOrgT("organization.text.kf6fdbe48dc", { defaultValue: "Delete" })}
           </Button>
         </div>
         <div className="divide-y rounded-lg border px-3">
@@ -126,6 +117,7 @@ function PositionOverviewTab({
 }
 
 export function PositionDetailContent(props: Readonly<PositionDetailContentProps>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   const { item, isLoading, isError, onRetry } = props
   if (isLoading) {
     return <OrgDetailSkeleton tabs={5} rows={9} />
@@ -133,8 +125,12 @@ export function PositionDetailContent(props: Readonly<PositionDetailContentProps
   if (isError || !item) {
     return (
       <OrgErrorState
-        title="Could not load position"
-        description="Verify your connection or permissions and try again."
+        title={_adminOrgT("organization.text.k9b241d24cc", {
+          defaultValue: "Could not load position",
+        })}
+        description={_adminOrgT("organization.text.k04b28b8b42", {
+          defaultValue: "Verify your connection or permissions and try again.",
+        })}
         onRetry={onRetry}
       />
     )
@@ -144,16 +140,24 @@ export function PositionDetailContent(props: Readonly<PositionDetailContentProps
     <Tabs defaultValue="overview" className="flex min-h-0 flex-1 flex-col gap-0">
       <div className="border-b px-4 py-2">
         <TabsList>
-          <TabsTrigger value="overview">Overview</TabsTrigger>
-          <TabsTrigger value="incumbents">Incumbents</TabsTrigger>
+          <TabsTrigger value="overview">
+            {_adminOrgT("organization.text.k0efc2e6be4", { defaultValue: "Overview" })}
+          </TabsTrigger>
+          <TabsTrigger value="incumbents">
+            {_adminOrgT("organization.text.k256492e4dc", { defaultValue: "Incumbents" })}
+          </TabsTrigger>
           <TabsTrigger value="reports">
-            Direct
+            {_adminOrgT("organization.text.kbc81524a55", { defaultValue: "Direct" })}
             <Badge variant="secondary" className="ml-1 h-4 px-1 text-[10px]">
               {item.directReports.length}
             </Badge>
           </TabsTrigger>
-          <TabsTrigger value="chain">Reporting Chain</TabsTrigger>
-          <TabsTrigger value="subtree">Subtree</TabsTrigger>
+          <TabsTrigger value="chain">
+            {_adminOrgT("organization.text.kdb51d29a37", { defaultValue: "Reporting Chain" })}
+          </TabsTrigger>
+          <TabsTrigger value="subtree">
+            {_adminOrgT("organization.text.kc95aa4dcf8", { defaultValue: "Subtree" })}
+          </TabsTrigger>
         </TabsList>
       </div>
       <TabsContent value="overview" className="flex min-h-0 flex-1 flex-col">
@@ -180,18 +184,12 @@ export function PositionDetailContent(props: Readonly<PositionDetailContentProps
       </TabsContent>
       <TabsContent value="chain" className="flex min-h-0 flex-1 flex-col">
         <ScrollArea className="min-h-0 flex-1">
-          <PositionReportingChainTab
-            refId={item.refId}
-            onSelect={props.onNavigatePosition}
-          />
+          <PositionReportingChainTab refId={item.refId} onSelect={props.onNavigatePosition} />
         </ScrollArea>
       </TabsContent>
       <TabsContent value="subtree" className="flex min-h-0 flex-1 flex-col">
         <ScrollArea className="min-h-0 flex-1">
-          <PositionSubtreeTab
-            refId={item.refId}
-            onSelect={props.onNavigatePosition}
-          />
+          <PositionSubtreeTab refId={item.refId} onSelect={props.onNavigatePosition} />
         </ScrollArea>
       </TabsContent>
     </Tabs>

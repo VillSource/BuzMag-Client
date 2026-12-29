@@ -1,3 +1,7 @@
+import { useTranslation as useResumeTranslation } from "react-i18next"
+import "@/lib/i18n"
+import { useTranslation as useWorkflowTranslation } from "react-i18next"
+import "@/lib/i18n"
 import {
   ArrowLeftIcon,
   Code2Icon,
@@ -25,10 +29,7 @@ import { Input } from "@/components/ui/input"
 import { DefinitionPublishBadge } from "@/components/workflows/shared/workflow-status-badges"
 import { StudioAutoSaveBadge } from "@/components/workflows/studio/studio-auto-save-badge"
 import type { StudioAutoSaveStatus } from "@/hooks/use-workflow-auto-save"
-import {
-  detectWorkflowKind,
-  workflowKindLabel,
-} from "@/lib/workflows/elsa-multi-kind"
+import { detectWorkflowKind, workflowKindLabel } from "@/lib/workflows/elsa-multi-kind"
 import type { StudioInspectorTab } from "@/lib/workflows/workflow-types"
 
 export interface StudioTopBarProps {
@@ -63,6 +64,7 @@ function StudioOverflowMenu({
   onExportJson: () => void
   onRetract: () => void
 }>) {
+  const { t: _resumeT } = useResumeTranslation()
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
@@ -71,7 +73,9 @@ function StudioOverflowMenu({
             type="button"
             variant="outline"
             size="icon-sm"
-            aria-label="More studio actions"
+            aria-label={_resumeT("workflows.text.resume_9e4e8bc3e4", {
+              defaultValue: "More studio actions",
+            })}
           />
         }
       >
@@ -80,22 +84,24 @@ function StudioOverflowMenu({
       <DropdownMenuContent align="end" className="w-48">
         <DropdownMenuItem onClick={() => onOpenInspectorTab("json")}>
           <Code2Icon className="size-4" />
-          JSON Definition
+          {_resumeT("workflows.text.resume_5c24acb7c2", { defaultValue: "JSON Definition" })}
         </DropdownMenuItem>
         <DropdownMenuItem onClick={() => onOpenInspectorTab("versions")}>
           <HistoryIcon className="size-4" />
-          Version History
+          {_resumeT("workflows.text.resume_6974ab729b", { defaultValue: "Version History" })}
         </DropdownMenuItem>
         <DropdownMenuItem onClick={onExportJson}>
           <DownloadIcon className="size-4" />
-          Export .workflow.json
+          {_resumeT("workflows.text.resume_e01761a026", { defaultValue: "Export .workflow.json" })}
         </DropdownMenuItem>
         {canRetract && (
           <>
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={onRetract}>
               <UndoDotIcon className="size-4" />
-              Unpublish (Retract)
+              {_resumeT("workflows.text.resume_080032daa6", {
+                defaultValue: "Unpublish (Retract)",
+              })}
             </DropdownMenuItem>
           </>
         )}
@@ -104,18 +110,21 @@ function StudioOverflowMenu({
   )
 }
 
-function StudioTitleCluster(props: Readonly<{
-  model: LinkedWorkflowDefinitionModel
-  canEdit: boolean
-  isMobile: boolean
-  saveStatus: StudioAutoSaveStatus
-  lastSavedAt: Date | null
-  showToolbox?: boolean
-  onBack: () => void
-  onToggleToolbox?: () => void
-  onChangeName: (name: string) => void
-  onRetrySave: () => void
-}>) {
+function StudioTitleCluster(
+  props: Readonly<{
+    model: LinkedWorkflowDefinitionModel
+    canEdit: boolean
+    isMobile: boolean
+    saveStatus: StudioAutoSaveStatus
+    lastSavedAt: Date | null
+    showToolbox?: boolean
+    onBack: () => void
+    onToggleToolbox?: () => void
+    onChangeName: (name: string) => void
+    onRetrySave: () => void
+  }>
+) {
+  const { t: _resumeT } = useResumeTranslation()
   const { model, canEdit, isMobile, showToolbox, onBack, onToggleToolbox } = props
   return (
     <div className="flex min-w-0 flex-1 items-center gap-2">
@@ -123,7 +132,9 @@ function StudioTitleCluster(props: Readonly<{
         type="button"
         variant="ghost"
         size="icon-sm"
-        title="Back to Definitions"
+        title={_resumeT("workflows.text.resume_7605497e2e", {
+          defaultValue: "Back to Definitions",
+        })}
         onClick={onBack}
       >
         <ArrowLeftIcon className="size-4" />
@@ -134,7 +145,9 @@ function StudioTitleCluster(props: Readonly<{
           type="button"
           variant={showToolbox ? "secondary" : "ghost"}
           size="icon-sm"
-          title="Toggle Activity Toolbox"
+          title={_resumeT("workflows.text.resume_516d535d28", {
+            defaultValue: "Toggle Activity Toolbox",
+          })}
           onClick={onToggleToolbox}
         >
           <PanelLeftIcon className="size-4" />
@@ -144,8 +157,10 @@ function StudioTitleCluster(props: Readonly<{
       <Input
         value={model.name ?? ""}
         disabled={!canEdit}
-        aria-label="Workflow name"
-        placeholder="Untitled Workflow"
+        aria-label={_resumeT("workflows.text.resume_3d090d4f67", { defaultValue: "Workflow name" })}
+        placeholder={_resumeT("workflows.text.resume_b22ae037d3", {
+          defaultValue: "Untitled Workflow",
+        })}
         onChange={(e) => props.onChangeName(e.target.value)}
         className="h-8 max-w-[180px] border-transparent bg-transparent px-2 text-sm font-semibold hover:border-border focus-visible:border-ring md:max-w-xs"
       />
@@ -154,15 +169,10 @@ function StudioTitleCluster(props: Readonly<{
         v{model.version ?? 1}
       </Badge>
       <Badge variant="outline" className="hidden shrink-0 text-[10px] sm:inline-flex">
-        {workflowKindLabel(
-          detectWorkflowKind((model.root as { type?: string } | null)?.type)
-        )}
+        {workflowKindLabel(detectWorkflowKind((model.root as { type?: string } | null)?.type))}
       </Badge>
       <div className="hidden sm:block">
-        <DefinitionPublishBadge
-          isPublished={model.isPublished}
-          isReadonly={model.isReadonly}
-        />
+        <DefinitionPublishBadge isPublished={model.isPublished} isReadonly={model.isReadonly} />
       </div>
       <StudioAutoSaveBadge
         status={props.saveStatus}
@@ -174,6 +184,8 @@ function StudioTitleCluster(props: Readonly<{
 }
 
 export function StudioTopBar(props: Readonly<StudioTopBarProps>) {
+  const { t: _resumeT } = useResumeTranslation()
+  const { t: workflowT } = useWorkflowTranslation()
   const canEdit = Boolean(props.isEditableFlowchart && !props.model.isReadonly)
   const canRetract = Boolean(props.model.isPublished && !props.model.isReadonly)
 
@@ -193,14 +205,11 @@ export function StudioTopBar(props: Readonly<StudioTopBarProps>) {
       />
 
       <div className="flex shrink-0 items-center gap-1.5">
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={props.onOpenTestRun}
-        >
+        <Button type="button" variant="outline" size="sm" onClick={props.onOpenTestRun}>
           <PlayIcon className="size-3.5 text-emerald-600 dark:text-emerald-400" />
-          <span className="hidden sm:inline">Run</span>
+          <span className="hidden sm:inline">
+            {workflowT("workflows.text.run", { defaultValue: "Run" })}
+          </span>
         </Button>
 
         {canEdit && (
@@ -217,7 +226,9 @@ export function StudioTopBar(props: Readonly<StudioTopBarProps>) {
               <RocketIcon className="size-3.5" />
             )}
             <span className="hidden sm:inline">
-              {props.isPublishing ? "Publishing..." : "Publish"}
+              {workflowT(
+                props.isPublishing ? "workflows.text.publishing" : "workflows.text.publish_action"
+              )}
             </span>
           </Button>
         )}
@@ -234,7 +245,9 @@ export function StudioTopBar(props: Readonly<StudioTopBarProps>) {
             type="button"
             variant={props.showInspector ? "secondary" : "ghost"}
             size="icon-sm"
-            title="Toggle Inspector Panel"
+            title={_resumeT("workflows.text.resume_2cfb951ae4", {
+              defaultValue: "Toggle Inspector Panel",
+            })}
             onClick={props.onToggleInspector}
           >
             <PanelRightIcon className="size-4" />

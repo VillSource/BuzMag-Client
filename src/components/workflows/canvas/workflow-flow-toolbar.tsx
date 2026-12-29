@@ -1,3 +1,5 @@
+import { useTranslation as useWorkflowTranslation } from "react-i18next"
+import "@/lib/i18n"
 import { Panel } from "@xyflow/react"
 import {
   ArrowDownIcon,
@@ -77,6 +79,7 @@ export function CanvasFloatingToolbar({
   onUndo,
   onRedo,
 }: Readonly<CanvasFloatingToolbarProps>) {
+  const { t: workflowT } = useWorkflowTranslation()
   return (
     <Panel position="top-right" className="flex flex-wrap items-center justify-end gap-1.5">
       {!readOnly && onUndo && onRedo && (
@@ -86,7 +89,7 @@ export function CanvasFloatingToolbar({
             variant="ghost"
             size="icon-sm"
             disabled={!canUndo}
-            title="Undo"
+            title={workflowT("workflows.text.undo", { defaultValue: "Undo" })}
             onClick={onUndo}
           >
             <Undo2Icon className="size-3.5" />
@@ -96,7 +99,7 @@ export function CanvasFloatingToolbar({
             variant="ghost"
             size="icon-sm"
             disabled={!canRedo}
-            title="Redo"
+            title={workflowT("workflows.text.redo", { defaultValue: "Redo" })}
             onClick={onRedo}
           >
             <Redo2Icon className="size-3.5" />
@@ -105,10 +108,7 @@ export function CanvasFloatingToolbar({
       )}
 
       {onChangeLayoutDirection && hasNodes && (
-        <LayoutDirectionToggle
-          value={layoutDirection}
-          onChange={onChangeLayoutDirection}
-        />
+        <LayoutDirectionToggle value={layoutDirection} onChange={onChangeLayoutDirection} />
       )}
 
       {onAutoLayout && hasNodes && (
@@ -118,11 +118,15 @@ export function CanvasFloatingToolbar({
             variant="ghost"
             size="sm"
             className="h-7 gap-1 px-2 text-xs"
-            title="Auto-arrange nodes"
+            title={workflowT("workflows.text.auto_arrange_nodes", {
+              defaultValue: "Auto-arrange nodes",
+            })}
             onClick={() => onAutoLayout(layoutDirection)}
           >
             <LayoutGridIcon className="size-3.5" />
-            <span className="hidden sm:inline">Auto-Layout</span>
+            <span className="hidden sm:inline">
+              {workflowT("workflows.text.auto_layout", { defaultValue: "Auto-Layout" })}
+            </span>
           </Button>
         </div>
       )}
@@ -132,7 +136,9 @@ export function CanvasFloatingToolbar({
           type="button"
           variant="ghost"
           size="icon-sm"
-          title="Fit canvas to screen"
+          title={workflowT("workflows.text.fit_canvas_to_screen", {
+            defaultValue: "Fit canvas to screen",
+          })}
           onClick={onFitView}
         >
           <MaximizeIcon className="size-3.5" />
@@ -141,7 +147,7 @@ export function CanvasFloatingToolbar({
           type="button"
           variant={showMiniMap ? "secondary" : "ghost"}
           size="icon-sm"
-          title="Toggle MiniMap"
+          title={workflowT("workflows.text.toggle_minimap", { defaultValue: "Toggle MiniMap" })}
           onClick={onToggleMiniMap}
         >
           <MapIcon className="size-3.5" />

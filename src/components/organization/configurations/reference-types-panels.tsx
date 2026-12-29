@@ -1,3 +1,5 @@
+import { useTranslation as useAdminOrgTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import { BookOpenIcon, LockIcon } from "lucide-react"
 import {
@@ -29,11 +31,12 @@ import {
 } from "@/hooks/use-org-lookups"
 
 function ReadOnlyBanner({ count }: Readonly<{ count: number }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   return (
     <div className="ml-auto flex items-center gap-2 text-xs text-muted-foreground">
       <Badge variant="outline" className="gap-1 font-normal">
         <LockIcon className="size-3" />
-        System-managed
+        {_adminOrgT("organization.text.k0345b46a11", { defaultValue: "System-managed" })}
       </Badge>
       <span className="hidden sm:inline">{count} entries</span>
     </div>
@@ -55,14 +58,19 @@ function ReferenceTabState({
   onRetry: () => void
   children: React.ReactNode
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   if (isLoading) {
     return <OrgListSkeleton />
   }
   if (isError) {
     return (
       <OrgErrorState
-        title="Could not load reference types"
-        description="Check your connection or permissions and try again."
+        title={_adminOrgT("organization.text.k9d7afb2317", {
+          defaultValue: "Could not load reference types",
+        })}
+        description={_adminOrgT("organization.text.kb915111f1a", {
+          defaultValue: "Check your connection or permissions and try again.",
+        })}
         onRetry={onRetry}
       />
     )
@@ -72,7 +80,9 @@ function ReferenceTabState({
       <OrgEmptyState
         icon={<BookOpenIcon />}
         title={emptyTitle}
-        description="No system reference entries matched the current filter."
+        description={_adminOrgT("organization.text.kd85112146c", {
+          defaultValue: "No system reference entries matched the current filter.",
+        })}
       />
     )
   }
@@ -80,6 +90,7 @@ function ReferenceTabState({
 }
 
 export function FunctionTypesPanel() {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   const [keyword, setKeyword] = React.useState("")
   const query = useOrgCostCenterFunctionTypes(true)
   const filtered = React.useMemo(() => {
@@ -99,7 +110,9 @@ export function FunctionTypesPanel() {
       <div className="flex flex-wrap items-center gap-2 border-b px-3 py-2.5 md:px-6">
         <OrgSearchInput
           value={keyword}
-          placeholder="Filter accounting function types..."
+          placeholder={_adminOrgT("organization.text.kdbf74a7c7f", {
+            defaultValue: "Filter accounting function types...",
+          })}
           onChange={setKeyword}
           className="min-w-44 flex-1 sm:max-w-xs"
         />
@@ -110,7 +123,9 @@ export function FunctionTypesPanel() {
           isLoading={query.isLoading}
           isError={query.isError}
           count={filtered.length}
-          emptyTitle="No accounting function types found"
+          emptyTitle={_adminOrgT("organization.text.ke3d4ed1032", {
+            defaultValue: "No accounting function types found",
+          })}
           onRetry={() => void query.refetch()}
         >
           <FunctionTypesTable items={filtered} />
@@ -121,6 +136,7 @@ export function FunctionTypesPanel() {
 }
 
 export function JobLevelCategoriesPanel() {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   const [keyword, setKeyword] = React.useState("")
   const query = useOrgJobLevelCategories(true)
   const filtered = React.useMemo(() => {
@@ -138,7 +154,9 @@ export function JobLevelCategoriesPanel() {
       <div className="flex flex-wrap items-center gap-2 border-b px-3 py-2.5 md:px-6">
         <OrgSearchInput
           value={keyword}
-          placeholder="Filter job level categories..."
+          placeholder={_adminOrgT("organization.text.k894d91fd9c", {
+            defaultValue: "Filter job level categories...",
+          })}
           onChange={setKeyword}
           className="min-w-44 flex-1 sm:max-w-xs"
         />
@@ -149,7 +167,9 @@ export function JobLevelCategoriesPanel() {
           isLoading={query.isLoading}
           isError={query.isError}
           count={filtered.length}
-          emptyTitle="No job level categories found"
+          emptyTitle={_adminOrgT("organization.text.k4ffec82c2f", {
+            defaultValue: "No job level categories found",
+          })}
           onRetry={() => void query.refetch()}
         >
           <JobLevelCategoriesTable items={filtered} />
@@ -160,6 +180,7 @@ export function JobLevelCategoriesPanel() {
 }
 
 export function DocumentTypesPanel() {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   const [keyword, setKeyword] = React.useState("")
   const [moduleFilter, setModuleFilter] = React.useState("all")
   const debouncedKeyword = useDebouncedValue(keyword, 250)
@@ -170,9 +191,9 @@ export function DocumentTypesPanel() {
   )
   const modules = React.useMemo(
     () =>
-      Array.from(
-        new Set(allQuery.items.map((item) => item.moduleName))
-      ).toSorted((a, b) => a.localeCompare(b)),
+      Array.from(new Set(allQuery.items.map((item) => item.moduleName))).toSorted((a, b) =>
+        a.localeCompare(b)
+      ),
     [allQuery.items]
   )
 
@@ -181,19 +202,29 @@ export function DocumentTypesPanel() {
       <div className="flex flex-wrap items-center gap-2 border-b px-3 py-2.5 md:px-6">
         <OrgSearchInput
           value={keyword}
-          placeholder="Search document types..."
+          placeholder={_adminOrgT("organization.text.k8fef14cbd3", {
+            defaultValue: "Search document types...",
+          })}
           onChange={setKeyword}
           className="min-w-44 flex-1 sm:max-w-xs"
         />
-        <Select
-          value={moduleFilter}
-          onValueChange={(v) => setModuleFilter(v ?? "all")}
-        >
-          <SelectTrigger className="w-40" aria-label="Module filter">
-            <SelectValue placeholder="All modules" />
+        <Select value={moduleFilter} onValueChange={(v) => setModuleFilter(v ?? "all")}>
+          <SelectTrigger
+            className="w-40"
+            aria-label={_adminOrgT("organization.text.k77e20b1355", {
+              defaultValue: "Module filter",
+            })}
+          >
+            <SelectValue
+              placeholder={_adminOrgT("organization.text.kd52b5af06a", {
+                defaultValue: "All modules",
+              })}
+            />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">All modules</SelectItem>
+            <SelectItem value="all">
+              {_adminOrgT("organization.text.kd52b5af06a", { defaultValue: "All modules" })}
+            </SelectItem>
             {modules.map((mod) => (
               <SelectItem key={mod} value={mod}>
                 {mod}
@@ -208,7 +239,9 @@ export function DocumentTypesPanel() {
           isLoading={filteredQuery.isLoading}
           isError={filteredQuery.isError}
           count={filteredQuery.items.length}
-          emptyTitle="No document types found"
+          emptyTitle={_adminOrgT("organization.text.k51f9e21e6e", {
+            defaultValue: "No document types found",
+          })}
           onRetry={() => void filteredQuery.refetch()}
         >
           <DocumentTypesTable items={filteredQuery.items} />
@@ -219,6 +252,7 @@ export function DocumentTypesPanel() {
 }
 
 export function DelegationTypesPanel() {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   const [keyword, setKeyword] = React.useState("")
   const query = useOrgDelegationTypes(true)
   const filtered = React.useMemo(() => {
@@ -236,7 +270,9 @@ export function DelegationTypesPanel() {
       <div className="flex flex-wrap items-center gap-2 border-b px-3 py-2.5 md:px-6">
         <OrgSearchInput
           value={keyword}
-          placeholder="Filter delegation types..."
+          placeholder={_adminOrgT("organization.text.k3ad2704830", {
+            defaultValue: "Filter delegation types...",
+          })}
           onChange={setKeyword}
           className="min-w-44 flex-1 sm:max-w-xs"
         />
@@ -247,7 +283,9 @@ export function DelegationTypesPanel() {
           isLoading={query.isLoading}
           isError={query.isError}
           count={filtered.length}
-          emptyTitle="No delegation types found"
+          emptyTitle={_adminOrgT("organization.text.kc92a51c29c", {
+            defaultValue: "No delegation types found",
+          })}
           onRetry={() => void query.refetch()}
         >
           <DelegationTypesTable items={filtered} />

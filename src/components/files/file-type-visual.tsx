@@ -1,3 +1,5 @@
+import { useTranslation as useFilesExtraTranslation } from "react-i18next"
+import "@/lib/i18n"
 import {
   FileArchiveIcon,
   FileIcon,
@@ -19,10 +21,7 @@ import type { FileResourceIconKey } from "@/adapters/file-owner-type-adapter"
 import type { FileAssetStatusKey } from "@/api/generated/types/FileAssetStatus"
 import type { VisibilityKey } from "@/api/generated/types/Visibility"
 import { Badge } from "@/components/ui/badge"
-import {
-  getFileExtension,
-  type FileCategoryKey,
-} from "@/lib/files/file-categories"
+import { getFileExtension, type FileCategoryKey } from "@/lib/files/file-categories"
 
 export function FileResourceIcon({
   icon,
@@ -49,10 +48,7 @@ interface VisualSpec {
   iconClass: string
 }
 
-function resolveFileVisual(
-  fileName: string,
-  category: FileCategoryKey | null
-): VisualSpec {
+function resolveFileVisual(fileName: string, category: FileCategoryKey | null): VisualSpec {
   const ext = getFileExtension(fileName)
   if (category === "Image") {
     return {
@@ -148,23 +144,25 @@ export function FileVisibilityBadge({
 }: Readonly<{
   visibility: VisibilityKey
 }>) {
+  const { t: _filesExtraT } = useFilesExtraTranslation()
   if (visibility === "Public") {
     return (
       <Badge variant="secondary" className="gap-1">
         <GlobeIcon className="size-3" />
-        Public
+        {_filesExtraT("filesExtra.text.kdc5eb704bb", { defaultValue: "Public" })}
       </Badge>
     )
   }
   return (
     <Badge variant="outline" className="gap-1 text-muted-foreground">
       <LockIcon className="size-3" />
-      Private
+      {_filesExtraT("filesExtra.text.k237dfa0a21", { defaultValue: "Private" })}
     </Badge>
   )
 }
 
 export function FileStatusBadge({ status }: Readonly<{ status: FileAssetStatusKey }>) {
+  const { t: _filesExtraT } = useFilesExtraTranslation()
   if (status === "Available") {
     return null
   }
@@ -172,14 +170,14 @@ export function FileStatusBadge({ status }: Readonly<{ status: FileAssetStatusKe
     return (
       <Badge variant="destructive" className="gap-1">
         <ShieldAlertIcon className="size-3" />
-        Quarantined
+        {_filesExtraT("filesExtra.text.k15f4df9f56", { defaultValue: "Quarantined" })}
       </Badge>
     )
   }
   return (
     <Badge variant="outline" className="gap-1">
       <ClockIcon className="size-3" />
-      Pending
+      {_filesExtraT("filesExtra.text.k96f608c16c", { defaultValue: "Pending" })}
     </Badge>
   )
 }

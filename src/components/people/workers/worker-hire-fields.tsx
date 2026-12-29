@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next"
+import "@/lib/i18n"
 import { OrgLookupSelect } from "@/components/organization/shared/org-lookup-select"
 import { PeopleDatePicker } from "@/components/people/shared/people-date-picker"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -46,6 +48,8 @@ function HireCoreFields({
   form: HireWorkerFormState
   onChange: HireUpdater
 }>) {
+  const { t: tPeople } = useTranslation()
+
   const personOpts = usePeoplePersonOptions()
   const leOpts = useOrgLegalEntityOptions()
   const workerTypes = usePeopleWorkerTypeOptions()
@@ -55,16 +59,16 @@ function HireCoreFields({
     <>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div className="flex flex-col gap-1.5">
-          <Label>Person *</Label>
+          <Label>{tPeople("people.text_88c1775f1a")}</Label>
           <OrgLookupSelect
             value={form.personRefId}
             onValueChange={(v) => onChange("personRefId", v)}
             options={personOpts.options}
-            placeholder="Select person..."
+            placeholder={tPeople("people.text_f9d6ced977")}
           />
         </div>
         <div className="flex flex-col gap-1.5">
-          <Label>Legal entity *</Label>
+          <Label>{tPeople("people.text_b5e057ee0c")}</Label>
           <OrgLookupSelect
             value={form.legalEntityRefId}
             onValueChange={(v) => {
@@ -74,56 +78,99 @@ function HireCoreFields({
               onChange("seedCostCenterRefId", "")
             }}
             options={leOpts.options}
-            placeholder="Select legal entity..."
+            placeholder={tPeople("people.text_b96700feb8")}
           />
         </div>
       </div>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="hw-code">Worker code *</Label>
-          <Input id="hw-code" placeholder="EMP-0001" value={form.workerCode} onChange={(e) => onChange("workerCode", e.target.value)} />
+          <Label htmlFor="hw-code">{tPeople("people.text_274f5392ff")}</Label>
+          <Input
+            id="hw-code"
+            placeholder="EMP-0001"
+            value={form.workerCode}
+            onChange={(e) => onChange("workerCode", e.target.value)}
+          />
         </div>
         <div className="flex flex-col gap-1.5">
-          <Label>Worker type *</Label>
-          <OrgLookupSelect value={form.workerType} onValueChange={(v) => onChange("workerType", v)} options={workerTypes.options} placeholder="Worker type" />
+          <Label>{tPeople("people.text_2a1d2aa9b9")}</Label>
+          <OrgLookupSelect
+            value={form.workerType}
+            onValueChange={(v) => onChange("workerType", v)}
+            options={workerTypes.options}
+            placeholder={tPeople("people.text_a61bff7d3f")}
+          />
         </div>
         <div className="flex flex-col gap-1.5">
-          <Label>Engagement category *</Label>
-          <OrgLookupSelect value={form.engagementCategory} onValueChange={(v) => onChange("engagementCategory", v)} options={categories.options} placeholder="Category" />
+          <Label>{tPeople("people.text_816a23c505")}</Label>
+          <OrgLookupSelect
+            value={form.engagementCategory}
+            onValueChange={(v) => onChange("engagementCategory", v)}
+            options={categories.options}
+            placeholder={tPeople("people.text_a3c686e711")}
+          />
         </div>
       </div>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="hw-date">Hire date *</Label>
-          <PeopleDatePicker id="hw-date" value={form.hireDate} onChange={(v) => onChange("hireDate", v)} clearable={false} />
+          <Label htmlFor="hw-date">{tPeople("people.text_189867819e")}</Label>
+          <PeopleDatePicker
+            id="hw-date"
+            value={form.hireDate}
+            onChange={(v) => onChange("hireDate", v)}
+            clearable={false}
+          />
         </div>
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="hw-exp">Expected end date</Label>
-          <PeopleDatePicker id="hw-exp" value={form.expectedEndDate} onChange={(v) => onChange("expectedEndDate", v)} placeholder="Optional end date" />
+          <Label htmlFor="hw-exp">{tPeople("people.text_1033ced98b")}</Label>
+          <PeopleDatePicker
+            id="hw-exp"
+            value={form.expectedEndDate}
+            onChange={(v) => onChange("expectedEndDate", v)}
+            placeholder={tPeople("people.text_ea72403842")}
+          />
         </div>
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="hw-notice">Notice period (days)</Label>
-          <Input id="hw-notice" type="number" min={0} placeholder="30" value={form.noticePeriodDays} onChange={(e) => onChange("noticePeriodDays", e.target.value)} />
+          <Label htmlFor="hw-notice">{tPeople("people.text_3afd92420c")}</Label>
+          <Input
+            id="hw-notice"
+            type="number"
+            min={0}
+            placeholder="30"
+            value={form.noticePeriodDays}
+            onChange={(e) => onChange("noticePeriodDays", e.target.value)}
+          />
         </div>
       </div>
 
       <div className="flex flex-wrap items-center gap-4">
         <label className="flex items-center gap-2 text-sm">
-          <Checkbox checked={form.hasProbation} onCheckedChange={(c) => onChange("hasProbation", Boolean(c))} />
-          Probation period
+          <Checkbox
+            checked={form.hasProbation}
+            onCheckedChange={(c) => onChange("hasProbation", Boolean(c))}
+          />
+          {tPeople("people.text_d4527c04ce")}
         </label>
         <label className="flex items-center gap-2 text-sm">
-          <Checkbox checked={form.isPrimaryRelationship} onCheckedChange={(c) => onChange("isPrimaryRelationship", Boolean(c))} />
-          Primary company relationship
+          <Checkbox
+            checked={form.isPrimaryRelationship}
+            onCheckedChange={(c) => onChange("isPrimaryRelationship", Boolean(c))}
+          />
+          {tPeople("people.text_84226a9b24")}
         </label>
       </div>
 
       {form.hasProbation && (
         <div className="flex flex-col gap-1.5 sm:max-w-xs">
-          <Label htmlFor="hw-prob">Probation end date *</Label>
-          <PeopleDatePicker id="hw-prob" value={form.probationEndDate} onChange={(v) => onChange("probationEndDate", v)} clearable={false} />
+          <Label htmlFor="hw-prob">{tPeople("people.text_77e2601d4f")}</Label>
+          <PeopleDatePicker
+            id="hw-prob"
+            value={form.probationEndDate}
+            onChange={(v) => onChange("probationEndDate", v)}
+            clearable={false}
+          />
         </div>
       )}
     </>
@@ -137,6 +184,8 @@ function HireSeedFields({
   form: HireWorkerFormState
   onChange: HireUpdater
 }>) {
+  const { t: tPeople } = useTranslation()
+
   const hasLe = Boolean(form.legalEntityRefId)
   const posOpts = useOrgPositionLookupOptions(form.legalEntityRefId, hasLe)
   const branchOpts = usePeopleTaxBranchOptions(form.legalEntityRefId, hasLe)
@@ -149,26 +198,26 @@ function HireSeedFields({
       </span>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div className="flex flex-col gap-1.5">
-          <Label>Initial primary position</Label>
+          <Label>{tPeople("people.text_8063f7cca4")}</Label>
           <OrgLookupSelect
             value={form.seedPositionRefId}
             onValueChange={(v) => onChange("seedPositionRefId", v)}
             options={posOpts.options}
-            placeholder="None (assign later)"
+            placeholder={tPeople("people.text_b1acaa0b57")}
             emptyOptionValue=""
-            emptyOptionLabel="None (assign later)"
+            emptyOptionLabel={tPeople("people.text_b1acaa0b57")}
             disabled={!hasLe}
           />
         </div>
         <div className="flex flex-col gap-1.5">
-          <Label>Initial 100% cost center</Label>
+          <Label>{tPeople("people.text_b5fbcec7f1")}</Label>
           <OrgLookupSelect
             value={form.seedCostCenterRefId}
             onValueChange={(v) => onChange("seedCostCenterRefId", v)}
             options={ccOpts.options}
-            placeholder="Fallback to position default"
+            placeholder={tPeople("people.text_6611b00a6c")}
             emptyOptionValue=""
-            emptyOptionLabel="Fallback to position default"
+            emptyOptionLabel={tPeople("people.text_6611b00a6c")}
             disabled={!hasLe}
           />
         </div>
@@ -176,18 +225,25 @@ function HireSeedFields({
       {form.seedPositionRefId && (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="hw-fte">FTE %</Label>
-            <Input id="hw-fte" type="number" min={1} max={100} value={form.seedFtePercentage} onChange={(e) => onChange("seedFtePercentage", e.target.value)} />
+            <Label htmlFor="hw-fte">{tPeople("people.text_3c575193c0")}</Label>
+            <Input
+              id="hw-fte"
+              type="number"
+              min={1}
+              max={100}
+              value={form.seedFtePercentage}
+              onChange={(e) => onChange("seedFtePercentage", e.target.value)}
+            />
           </div>
           <div className="flex flex-col gap-1.5">
-            <Label>Work location tax branch</Label>
+            <Label>{tPeople("people.text_c37c56a037")}</Label>
             <OrgLookupSelect
               value={form.seedTaxBranchRefId}
               onValueChange={(v) => onChange("seedTaxBranchRefId", v)}
               options={branchOpts.options}
-              placeholder="Default branch"
+              placeholder={tPeople("people.text_80f8aa6ac7")}
               emptyOptionValue=""
-              emptyOptionLabel="Default branch"
+              emptyOptionLabel={tPeople("people.text_80f8aa6ac7")}
             />
           </div>
         </div>

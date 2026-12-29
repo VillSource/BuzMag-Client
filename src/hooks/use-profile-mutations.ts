@@ -1,3 +1,4 @@
+import i18n from "@/lib/i18n"
 import { useQueryClient } from "@tanstack/react-query"
 import { useChangePassword } from "@/api/generated/hooks/identity/useChangePassword"
 import { getCurrentUserProfileQueryKey } from "@/api/generated/hooks/identity/useGetCurrentUserProfile"
@@ -24,14 +25,16 @@ function useProfileImageMutations() {
         })
         toast.add({
           type: "success",
-          title: variables.body.imageUrl ? "Profile picture updated" : "Profile picture removed",
+          title: variables.body.imageUrl
+            ? i18n.t("profile.feedback.photoUpdated")
+            : i18n.t("profile.feedback.photoRemoved"),
         })
       },
       onError: (err) => {
         toast.add({
           type: "error",
-          title: "Failed to update profile picture",
-          description: formatProfileError(err, "Could not save profile picture."),
+          title: i18n.t("profile.feedback.photoUpdateFailed"),
+          description: formatProfileError(err, i18n.t("profile.feedback.photoSaveFallback")),
         })
       },
     },
@@ -47,14 +50,14 @@ function useProfileImageMutations() {
         visibility: "Public",
       })
       if (!uploaded?.publicUrl) {
-        throw new Error("Uploaded file did not return a public URL.")
+        throw new Error(i18n.t("profile.feedback.photoMissingUrl"))
       }
       imageUrl = uploaded.publicUrl
     } catch (err) {
       toast.add({
         type: "error",
-        title: "Failed to upload profile picture",
-        description: formatProfileError(err, "Could not upload profile picture."),
+        title: i18n.t("profile.feedback.photoUploadFailed"),
+        description: formatProfileError(err, i18n.t("profile.feedback.photoUploadFallback")),
       })
       return
     }
@@ -82,13 +85,13 @@ function useProfileSessionMutations() {
         void queryClient.invalidateQueries({
           queryKey: getMySessionsQueryKey(),
         })
-        toast.add({ type: "success", title: "Session revoked" })
+        toast.add({ type: "success", title: i18n.t("profile.feedback.sessionRevoked") })
       },
       onError: (err) => {
         toast.add({
           type: "error",
-          title: "Failed to revoke session",
-          description: formatProfileError(err, "Could not revoke session."),
+          title: i18n.t("profile.feedback.sessionRevokeFailed"),
+          description: formatProfileError(err, i18n.t("profile.feedback.sessionRevokeFallback")),
         })
       },
     },
@@ -102,15 +105,15 @@ function useProfileSessionMutations() {
         })
         toast.add({
           type: "success",
-          title: "Other sessions revoked",
-          description: "All other active sessions have been signed out.",
+          title: i18n.t("profile.feedback.othersRevoked"),
+          description: i18n.t("profile.feedback.othersDescription"),
         })
       },
       onError: (err) => {
         toast.add({
           type: "error",
-          title: "Failed to revoke sessions",
-          description: formatProfileError(err, "Could not revoke sessions."),
+          title: i18n.t("profile.feedback.sessionsFailed"),
+          description: formatProfileError(err, i18n.t("profile.feedback.sessionsFallback")),
         })
       },
     },
@@ -137,15 +140,15 @@ export function useProfileMutations() {
         })
         toast.add({
           type: "success",
-          title: "Profile updated",
-          description: "Your personal details have been saved.",
+          title: i18n.t("profile.feedback.profileUpdated"),
+          description: i18n.t("profile.feedback.profileSaved"),
         })
       },
       onError: (err) => {
         toast.add({
           type: "error",
-          title: "Failed to update profile",
-          description: formatProfileError(err, "Could not update your profile."),
+          title: i18n.t("profile.feedback.profileFailed"),
+          description: formatProfileError(err, i18n.t("profile.feedback.profileFallback")),
         })
       },
     },
@@ -156,18 +159,15 @@ export function useProfileMutations() {
       onSuccess: () => {
         toast.add({
           type: "success",
-          title: "Password changed",
-          description: "Your password has been updated successfully.",
+          title: i18n.t("profile.feedback.passwordChanged"),
+          description: i18n.t("profile.feedback.passwordUpdated"),
         })
       },
       onError: (err) => {
         toast.add({
           type: "error",
-          title: "Failed to change password",
-          description: formatProfileError(
-            err,
-            "Could not change password. Verify your current password."
-          ),
+          title: i18n.t("profile.feedback.passwordFailed"),
+          description: formatProfileError(err, i18n.t("profile.feedback.passwordFallback")),
         })
       },
     },

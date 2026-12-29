@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import type { WorkRelationshipDetailDto } from "@/api/generated/types/WorkRelationshipDetailDto"
 import { OrgLookupSelect } from "@/components/organization/shared/org-lookup-select"
@@ -130,6 +132,8 @@ function LifecycleKindFields({
   rehirePositionId: string
   onRehirePositionId: (v: string) => void
 }>) {
+  const { t: tPeople } = useTranslation()
+
   const termCategories = usePeopleTerminationCategoryOptions(kind === "terminate")
   const engCategories = usePeopleEngagementCategoryOptions(kind === "rehire")
   const posOpts = useOrgPositionLookupOptions(legalEntityRefId, kind === "rehire")
@@ -138,12 +142,20 @@ function LifecycleKindFields({
     return (
       <>
         <div className="flex flex-col gap-1.5">
-          <Label>Termination category *</Label>
-          <OrgLookupSelect value={termCategory} onValueChange={onTermCategory} options={termCategories.options} placeholder="Category" />
+          <Label>{tPeople("people.text_a52dd85c53")}</Label>
+          <OrgLookupSelect
+            value={termCategory}
+            onValueChange={onTermCategory}
+            options={termCategories.options}
+            placeholder={tPeople("people.text_a3c686e711")}
+          />
         </div>
         <label className="flex items-center gap-2 text-sm">
-          <Checkbox checked={eligibleRehire} onCheckedChange={(c) => onEligibleRehire(Boolean(c))} />
-          Eligible for future rehire
+          <Checkbox
+            checked={eligibleRehire}
+            onCheckedChange={(c) => onEligibleRehire(Boolean(c))}
+          />
+          {tPeople("people.text_c60dc7c911")}
         </label>
       </>
     )
@@ -152,12 +164,24 @@ function LifecycleKindFields({
     return (
       <>
         <div className="flex flex-col gap-1.5">
-          <Label>Engagement category *</Label>
-          <OrgLookupSelect value={rehireCategory} onValueChange={onRehireCategory} options={engCategories.options} placeholder="Category" />
+          <Label>{tPeople("people.text_816a23c505")}</Label>
+          <OrgLookupSelect
+            value={rehireCategory}
+            onValueChange={onRehireCategory}
+            options={engCategories.options}
+            placeholder={tPeople("people.text_a3c686e711")}
+          />
         </div>
         <div className="flex flex-col gap-1.5">
-          <Label>Initial primary position</Label>
-          <OrgLookupSelect value={rehirePositionId} onValueChange={onRehirePositionId} options={posOpts.options} placeholder="None (assign later)" emptyOptionValue="" emptyOptionLabel="None (assign later)" />
+          <Label>{tPeople("people.text_8063f7cca4")}</Label>
+          <OrgLookupSelect
+            value={rehirePositionId}
+            onValueChange={onRehirePositionId}
+            options={posOpts.options}
+            placeholder={tPeople("people.text_b1acaa0b57")}
+            emptyOptionValue=""
+            emptyOptionLabel={tPeople("people.text_b1acaa0b57")}
+          />
         </div>
       </>
     )
@@ -176,6 +200,8 @@ function WorkerLifecycleInner({
   mutations: ReturnType<typeof usePeopleWorkerMutations>
   onClose: () => void
 }>) {
+  const { t: tPeople } = useTranslation()
+
   const [dateVal, setDateVal] = React.useState(todayDateInputValue)
   const [termCategory, setTermCategory] = React.useState("Voluntary")
   const [eligibleRehire, setEligibleRehire] = React.useState(true)
@@ -218,18 +244,36 @@ function WorkerLifecycleInner({
       description={`${worker.workerCode} — ${worker.fullName}`}
       footer={
         <>
-          <Button type="button" variant="outline" disabled={mutations.isTransitionPending} onClick={onClose}>Cancel</Button>
-          <Button type="submit" form="worker-lifecycle-form" variant={isDestructive ? "destructive" : "default"} disabled={!canSubmit || mutations.isTransitionPending}>
+          <Button
+            type="button"
+            variant="outline"
+            disabled={mutations.isTransitionPending}
+            onClick={onClose}
+          >
+            {tPeople("people.text_77dfd2135f")}
+          </Button>
+          <Button
+            type="submit"
+            form="worker-lifecycle-form"
+            variant={isDestructive ? "destructive" : "default"}
+            disabled={!canSubmit || mutations.isTransitionPending}
+          >
             {mutations.isTransitionPending && <Spinner className="size-3.5" />}
-            Confirm
+            {tPeople("people.text_04a212215e")}
           </Button>
         </>
       }
     >
-      <form id="worker-lifecycle-form" onSubmit={(e) => void handleSubmit(e)} className="flex flex-col gap-3">
+      <form
+        id="worker-lifecycle-form"
+        onSubmit={(e) => void handleSubmit(e)}
+        className="flex flex-col gap-3"
+      >
         {needsDate && (
           <div className="flex flex-col gap-1.5">
-            <Label>{kind === "extend-probation" ? "New probation end date *" : "Effective date *"}</Label>
+            <Label>
+              {kind === "extend-probation" ? "New probation end date *" : "Effective date *"}
+            </Label>
             <PeopleDatePicker value={dateVal} onChange={setDateVal} clearable={false} />
           </div>
         )}
@@ -246,8 +290,12 @@ function WorkerLifecycleInner({
           onRehirePositionId={setRehirePositionId}
         />
         <div className="flex flex-col gap-1.5">
-          <Label>Reason / audit note</Label>
-          <Input placeholder="Record business reason..." value={reason} onChange={(e) => setReason(e.target.value)} />
+          <Label>{tPeople("people.text_53913303e3")}</Label>
+          <Input
+            placeholder={tPeople("people.text_1d064d9756")}
+            value={reason}
+            onChange={(e) => setReason(e.target.value)}
+          />
         </div>
       </form>
     </OrgResponsiveModal>

@@ -1,3 +1,5 @@
+import { useTranslation as useWorkflowTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import { useNavigate } from "@tanstack/react-router"
 import type { WorkflowInstanceSummary } from "@/api/generated/types/WorkflowInstanceSummary"
@@ -52,14 +54,13 @@ function InstancesWorkspaceOverlays({
   onInspectInstance: (instanceId: string) => void
   onOpenDefinition: (definitionId: string) => void
 }>) {
+  const { t: workflowT } = useWorkflowTranslation()
   return (
     <>
       <InstancePreviewPanel
         summary={previewItem}
         workflowTitle={
-          previewItem?.definitionId
-            ? definitionNameById.get(previewItem.definitionId)
-            : undefined
+          previewItem?.definitionId ? definitionNameById.get(previewItem.definitionId) : undefined
         }
         open={Boolean(previewItem)}
         onOpenChange={(open) => !open && setPreviewItem(null)}
@@ -76,14 +77,20 @@ function InstancesWorkspaceOverlays({
       <WorkflowConfirmDeleteDialog
         open={Boolean(deleteTarget)}
         onOpenChange={(open) => !open && setDeleteTarget(null)}
-        title="Delete workflow instance?"
-        description="This permanently removes this execution instance and its journal history."
+        title={workflowT("workflows.text.delete_workflow_instance", {
+          defaultValue: "Delete workflow instance?",
+        })}
+        description={workflowT(
+          "workflows.text.this_permanently_removes_this_execution_instance_and_its_journal_histo",
+          {
+            defaultValue:
+              "This permanently removes this execution instance and its journal history.",
+          }
+        )}
         isPending={mutations.isMutatingInstance}
         onConfirm={() => {
           if (deleteTarget?.id) {
-            void mutations
-              .deleteInstance(deleteTarget.id)
-              .then(() => setDeleteTarget(null))
+            void mutations.deleteInstance(deleteTarget.id).then(() => setDeleteTarget(null))
           }
         }}
       />
@@ -92,7 +99,10 @@ function InstancesWorkspaceOverlays({
         open={bulkDeleteOpen}
         onOpenChange={setBulkDeleteOpen}
         title={`Delete ${selectedIds.size} selected instances?`}
-        description="This permanently removes all selected workflow instances."
+        description={workflowT(
+          "workflows.text.this_permanently_removes_all_selected_workflow_instances",
+          { defaultValue: "This permanently removes all selected workflow instances." }
+        )}
         isPending={mutations.isMutatingInstance}
         onConfirm={() =>
           void mutations.bulkDeleteInstances([...selectedIds]).then(() => {
@@ -149,22 +159,15 @@ function useInstancesWorkspaceData() {
 }
 
 export function WorkflowInstancesWorkspace() {
+  const { t: workflowT } = useWorkflowTranslation()
   const isMobile = useIsMobile()
   const navigate = useNavigate()
-  const {
-    filters,
-    setFilters,
-    instancesQuery,
-    defsQuery,
-    mutations,
-    definitionNameById,
-  } = useInstancesWorkspaceData()
+  const { filters, setFilters, instancesQuery, defsQuery, mutations, definitionNameById } =
+    useInstancesWorkspaceData()
 
   const [selectedIds, setSelectedIds] = React.useState<Set<string>>(new Set())
-  const [previewItem, setPreviewItem] =
-    React.useState<WorkflowInstanceSummary | null>(null)
-  const [deleteTarget, setDeleteTarget] =
-    React.useState<WorkflowInstanceSummary | null>(null)
+  const [previewItem, setPreviewItem] = React.useState<WorkflowInstanceSummary | null>(null)
+  const [deleteTarget, setDeleteTarget] = React.useState<WorkflowInstanceSummary | null>(null)
   const [bulkDeleteOpen, setBulkDeleteOpen] = React.useState(false)
 
   const items = instancesQuery.paged.items
@@ -177,8 +180,16 @@ export function WorkflowInstancesWorkspace() {
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-hidden bg-background">
       <WorkflowPageHeader
-        title="Running & Executed Workflows"
-        description="Monitor live workflow runs, inspect step execution paths, and diagnose incidents."
+        title={workflowT("workflows.text.running_executed_workflows", {
+          defaultValue: "Running & Executed Workflows",
+        })}
+        description={workflowT(
+          "workflows.text.monitor_live_workflow_runs_inspect_step_execution_paths_and_diagnose_i",
+          {
+            defaultValue:
+              "Monitor live workflow runs, inspect step execution paths, and diagnose incidents.",
+          }
+        )}
       />
       <InstancesToolbar
         filters={filters}
@@ -189,9 +200,7 @@ export function WorkflowInstancesWorkspace() {
         onChangeFilters={(patch) => setFilters((p) => ({ ...p, ...patch }))}
         onRefresh={() => void instancesQuery.refetch()}
         onBulkCancel={() =>
-          void mutations
-            .bulkCancelInstances([...selectedIds])
-            .then(() => setSelectedIds(new Set()))
+          void mutations.bulkCancelInstances([...selectedIds]).then(() => setSelectedIds(new Set()))
         }
         onBulkDelete={() => setBulkDeleteOpen(true)}
       />

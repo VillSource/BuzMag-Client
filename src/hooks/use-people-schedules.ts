@@ -1,3 +1,4 @@
+import i18n from "@/lib/i18n"
 import * as React from "react"
 import { useQueryClient } from "@tanstack/react-query"
 import { useActivateWorkScheduleTemplate } from "@/api/generated/hooks/timeAttendance/useActivateWorkScheduleTemplate"
@@ -77,54 +78,57 @@ export function useWorkScheduleTemplateMutations() {
     mutation: {
       onSuccess: () => {
         inv()
-        toast.add({ type: "success", title: "Work schedule template created" })
+        toast.add({ type: "success", title: i18n.t("people.toast.k05c3520627") })
       },
-      onError: (e) => notifyErr("Create failed", e, "Could not create template."),
+      onError: (e) =>
+        notifyErr(i18n.t("people.toast.kaac8c9cce6"), e, "Could not create template."),
     },
   })
   const update = useUpdateWorkScheduleTemplate({
     mutation: {
       onSuccess: (_, v) => {
         inv(v.path.refId)
-        toast.add({ type: "success", title: "Work schedule template updated" })
+        toast.add({ type: "success", title: i18n.t("people.toast.k70ee314660") })
       },
-      onError: (e) => notifyErr("Update failed", e, "Could not update template."),
+      onError: (e) =>
+        notifyErr(i18n.t("people.toast.k4de04cd91a"), e, "Could not update template."),
     },
   })
   const remove = useDeleteWorkScheduleTemplate({
     mutation: {
       onSuccess: () => {
         inv()
-        toast.add({ type: "success", title: "Work schedule template deleted" })
+        toast.add({ type: "success", title: i18n.t("people.toast.kf67c34c0bb") })
       },
-      onError: (e) => notifyErr("Delete failed", e, "Could not delete template."),
+      onError: (e) =>
+        notifyErr(i18n.t("people.toast.k64513b47d4"), e, "Could not delete template."),
     },
   })
   const activate = useActivateWorkScheduleTemplate({
     mutation: {
       onSuccess: (_, v) => {
         inv(v.path.refId)
-        toast.add({ type: "success", title: "Schedule template activated" })
+        toast.add({ type: "success", title: i18n.t("people.toast.k6747c6be24") })
       },
-      onError: (e) => notifyErr("Activate failed", e, "Could not activate."),
+      onError: (e) => notifyErr(i18n.t("people.toast.k22fce9109c"), e, "Could not activate."),
     },
   })
   const deactivate = useDeactivateWorkScheduleTemplate({
     mutation: {
       onSuccess: (_, v) => {
         inv(v.path.refId)
-        toast.add({ type: "success", title: "Schedule template deactivated" })
+        toast.add({ type: "success", title: i18n.t("people.toast.k31567383b4") })
       },
-      onError: (e) => notifyErr("Deactivate failed", e, "Could not deactivate."),
+      onError: (e) => notifyErr(i18n.t("people.toast.k41d3fb04d5"), e, "Could not deactivate."),
     },
   })
   const replacePattern = useReplaceSchedulePatternDays({
     mutation: {
       onSuccess: (_, v) => {
         inv(v.path.refId)
-        toast.add({ type: "success", title: "Schedule pattern days saved" })
+        toast.add({ type: "success", title: i18n.t("people.toast.k3358b956c2") })
       },
-      onError: (e) => notifyErr("Save pattern failed", e, "Could not save pattern."),
+      onError: (e) => notifyErr(i18n.t("people.toast.k0ad8a794b8"), e, "Could not save pattern."),
     },
   })
 

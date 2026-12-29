@@ -1,3 +1,5 @@
+import { useTranslation as useAdminOrgTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import { ActivityIcon, RefreshCwIcon } from "lucide-react"
 import { AdminDeleteDialog } from "@/components/admin-console/shared/admin-delete-dialog"
@@ -48,14 +50,19 @@ function SessionsListRegion({
   onRevokeSession: (session: IdentitySession) => void
   onRevokeAllForUser: (session: IdentitySession) => void
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   if (isLoading) {
     return <AdminListSkeleton />
   }
   if (isError) {
     return (
       <AdminErrorState
-        title="Could not load sessions"
-        description="Check your permissions or try refreshing the session list."
+        title={_adminOrgT("adminConsole.text.k94f5b73955", {
+          defaultValue: "Could not load sessions",
+        })}
+        description={_adminOrgT("adminConsole.text.k733b8b0399", {
+          defaultValue: "Check your permissions or try refreshing the session list.",
+        })}
         onRetry={onRetry}
       />
     )
@@ -64,8 +71,10 @@ function SessionsListRegion({
     return (
       <AdminEmptyState
         icon={<ActivityIcon />}
-        title="No sessions found"
-        description="No active sessions match your current search or filter."
+        title={_adminOrgT("adminConsole.text.k7a6259c3a6", { defaultValue: "No sessions found" })}
+        description={_adminOrgT("adminConsole.text.k058c2431dd", {
+          defaultValue: "No active sessions match your current search or filter.",
+        })}
       />
     )
   }
@@ -104,6 +113,7 @@ function SessionsOverlays({
   onCancelRevokeAll: () => void
   onConfirmRevokeAll: (userId: string, reason: string | null) => Promise<void>
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   const revokeLabel = revokeTarget
     ? `${revokeTarget.userName || revokeTarget.userEmail || "Session"} (${revokeTarget.deviceSummary})`
     : ""
@@ -119,7 +129,7 @@ function SessionsOverlays({
       />
       <AdminDeleteDialog
         open={Boolean(revokeTarget)}
-        title="Revoke session?"
+        title={_adminOrgT("adminConsole.text.k3c0e5c6e17", { defaultValue: "Revoke session?" })}
         targetName={revokeLabel}
         description={
           revokeTarget?.isCurrentSession
@@ -142,6 +152,7 @@ function SessionsOverlays({
 }
 
 export function SessionsWorkspace() {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   const [filters, setFilters] = React.useState<SessionSearchFilters>(INITIAL_FILTERS)
   const [selectedSessionId, setSelectedSessionId] = React.useState<string | null>(null)
   const [revokeTarget, setRevokeTarget] = React.useState<IdentitySession | null>(null)
@@ -173,7 +184,11 @@ export function SessionsWorkspace() {
     try {
       await mutations.revokeSession(revokeTarget.userId, revokeTarget.id)
       setRevokeTarget(null)
-      if (!filters.includeInactive && sessionsQuery.paged.items.length === 1 && filters.pageNumber > 1) {
+      if (
+        !filters.includeInactive &&
+        sessionsQuery.paged.items.length === 1 &&
+        filters.pageNumber > 1
+      ) {
         setFilters((prev) => ({ ...prev, pageNumber: prev.pageNumber - 1 }))
       }
     } catch {
@@ -184,8 +199,10 @@ export function SessionsWorkspace() {
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col overflow-hidden">
       <AdminPageHeader
-        title="Active Sessions"
-        description="Monitor tenant sign-in sessions and revoke compromised access."
+        title={_adminOrgT("adminConsole.text.kc71ffaf9d9", { defaultValue: "Active Sessions" })}
+        description={_adminOrgT("adminConsole.text.kad199352f4", {
+          defaultValue: "Monitor tenant sign-in sessions and revoke compromised access.",
+        })}
         count={sessionsQuery.paged.totalCount}
         action={
           <Button
@@ -195,7 +212,7 @@ export function SessionsWorkspace() {
             onClick={() => void sessionsQuery.refetch()}
           >
             <RefreshCwIcon className={sessionsQuery.isFetching ? "animate-spin" : undefined} />
-            Refresh
+            {_adminOrgT("adminConsole.text.k56e3badc4e", { defaultValue: "Refresh" })}
           </Button>
         }
       />
@@ -204,7 +221,9 @@ export function SessionsWorkspace() {
         includeInactive={filters.includeInactive}
         isFetching={sessionsQuery.isFetching}
         onSearchChange={(v) => setFilters((prev) => ({ ...prev, search: v, pageNumber: 1 }))}
-        onIncludeInactiveChange={(v) => setFilters((prev) => ({ ...prev, includeInactive: v, pageNumber: 1 }))}
+        onIncludeInactiveChange={(v) =>
+          setFilters((prev) => ({ ...prev, includeInactive: v, pageNumber: 1 }))
+        }
         onRefresh={() => void sessionsQuery.refetch()}
         onReset={() => setFilters(INITIAL_FILTERS)}
       />

@@ -1,3 +1,5 @@
+import { useTranslation as useAdminOrgTranslation } from "react-i18next"
+import "@/lib/i18n"
 import type * as React from "react"
 import { PencilIcon, PowerIcon, StarIcon, Trash2Icon } from "lucide-react"
 import {
@@ -71,23 +73,31 @@ export function MasterDataDetailActions({
   isTogglingActive?: boolean
   onDelete: () => void
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   return (
     <div className="flex flex-wrap items-center gap-1.5">
       {onSetDefault && !isDefault && isActive && (
         <Button size="sm" variant="outline" disabled={isSettingDefault} onClick={onSetDefault}>
           <StarIcon />
-          Set Default
+          {_adminOrgT("adminConsole.text.k6eaa24bb52", { defaultValue: "Set Default" })}
         </Button>
       )}
       <Button size="sm" variant="outline" onClick={onEdit}>
         <PencilIcon />
-        Edit
+        {_adminOrgT("adminConsole.text.k5301648dcf", { defaultValue: "Edit" })}
       </Button>
       <Button size="sm" variant="outline" disabled={isTogglingActive} onClick={onToggleActive}>
         <PowerIcon />
-        {isActive ? "Deactivate" : "Activate"}
+        {isActive
+          ? _adminOrgT("adminConsole.text.kd65ded9428", { defaultValue: "Deactivate" })
+          : _adminOrgT("adminConsole.text.k92ef08325a", { defaultValue: "Activate" })}
       </Button>
-      <Button size="sm" variant="destructive" aria-label="Delete" onClick={onDelete}>
+      <Button
+        size="sm"
+        variant="destructive"
+        aria-label={_adminOrgT("adminConsole.text.kf6fdbe48dc", { defaultValue: "Delete" })}
+        onClick={onDelete}
+      >
         <Trash2Icon />
       </Button>
     </div>

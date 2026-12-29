@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next"
+import "@/lib/i18n"
 import { BriefcaseIcon, PlusIcon, XIcon } from "lucide-react"
 import type { WorkRelationshipSummaryDto } from "@/api/generated/types/WorkRelationshipSummaryDto"
 import { OrgLookupSelect } from "@/components/organization/shared/org-lookup-select"
@@ -36,20 +38,19 @@ export function WorkersToolbar({
   onReset: () => void
   onOpenHire: () => void
 }>) {
+  const { t: tPeople } = useTranslation()
+
   const workerTypes = usePeopleWorkerTypeOptions()
   const statusOptions = usePeopleRelationshipStatusOptions()
   const hasFilters = Boolean(
-    state.keyword.trim() ||
-      state.workerType !== "all" ||
-      state.status !== "all" ||
-      state.asOfDate
+    state.keyword.trim() || state.workerType !== "all" || state.status !== "all" || state.asOfDate
   )
 
   return (
     <div className="flex flex-wrap items-center gap-2 border-b px-3 py-2.5 md:px-6">
       <OrgSearchInput
         value={state.keyword}
-        placeholder="Search worker code, name, or email..."
+        placeholder={tPeople("people.text_43c9bd371c")}
         onChange={(keyword) => onPatch({ keyword })}
         className="min-w-44 flex-1 sm:max-w-xs"
       />
@@ -58,24 +59,24 @@ export function WorkersToolbar({
         value={state.workerType}
         onValueChange={(v) => onPatch({ workerType: v || "all" })}
         options={workerTypes.options}
-        placeholder="Worker type"
+        placeholder={tPeople("people.text_a61bff7d3f")}
         emptyOptionValue="all"
-        emptyOptionLabel="All types"
+        emptyOptionLabel={tPeople("people.text_30c8a0fc9c")}
         className="w-40"
       />
       <OrgLookupSelect
         value={state.status}
         onValueChange={(v) => onPatch({ status: v || "all" })}
         options={statusOptions.options}
-        placeholder="Status"
+        placeholder={tPeople("people.text_bae7d5be70")}
         emptyOptionValue="all"
-        emptyOptionLabel="All statuses"
+        emptyOptionLabel={tPeople("people.text_6405179d24")}
         className="w-36"
       />
       <PeopleDatePicker
-        ariaLabel="As-of date"
-        title="Point-in-time As-Of date evaluation"
-        placeholder="As-of date"
+        ariaLabel={tPeople("people.text_d362764e00")}
+        title={tPeople("people.text_13f4349e90")}
+        placeholder={tPeople("people.text_d362764e00")}
         value={state.asOfDate}
         onChange={(asOfDate) => onPatch({ asOfDate })}
         className="w-40"
@@ -83,13 +84,13 @@ export function WorkersToolbar({
       {hasFilters && (
         <Button type="button" variant="ghost" size="sm" onClick={onReset}>
           <XIcon />
-          Clear
+          {tPeople("people.text_719ea396ad")}
         </Button>
       )}
       {isMobile && (
         <Button
           size="icon"
-          aria-label="Hire worker"
+          aria-label={tPeople("people.text_25a4defd37")}
           className="ml-auto shrink-0"
           onClick={onOpenHire}
         >
@@ -119,14 +120,16 @@ export function WorkersListBody({
   onOpenFullPage: (refId: string) => void
   onOpenPerson: (personRefId: string) => void
 }>) {
+  const { t: tPeople } = useTranslation()
+
   if (isLoading) {
     return <OrgListSkeleton />
   }
   if (isError) {
     return (
       <OrgErrorState
-        title="Could not load workers"
-        description="Verify your connection and retry."
+        title={tPeople("people.text_f76fc5c0f2")}
+        description={tPeople("people.text_4ca80d42aa")}
         onRetry={onRetry}
       />
     )
@@ -135,12 +138,12 @@ export function WorkersListBody({
     return (
       <OrgEmptyState
         icon={<BriefcaseIcon />}
-        title="No work relationships found"
-        description="Hire an existing person into a legal entity to manage seats, lifecycle, and costing."
+        title={tPeople("people.text_20f48e4055")}
+        description={tPeople("people.text_5121b86f64")}
         action={
           <Button size="sm" onClick={onOpenHire}>
             <PlusIcon />
-            Hire worker
+            {tPeople("people.text_25a4defd37")}
           </Button>
         }
       />

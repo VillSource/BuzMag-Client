@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import type { NotificationItem } from "@/adapters/types"
 import { NotificationListView } from "@/components/shell/notification-list-view"
@@ -27,6 +29,7 @@ export function DesktopNotificationDrawer({
   onSelectNotification,
   onMarkAllRead,
 }: Readonly<DesktopNotificationDrawerProps>) {
+  const { t } = useTranslation()
   const handleClose = React.useCallback(() => {
     onOpenChange(false)
   }, [onOpenChange])
@@ -57,10 +60,8 @@ export function DesktopNotificationDrawer({
         }
       >
         <DrawerHeader className="sr-only">
-          <DrawerTitle>Notifications</DrawerTitle>
-          <DrawerDescription>
-            Recent updates across your authorized modules.
-          </DrawerDescription>
+          <DrawerTitle>{t("notifications")}</DrawerTitle>
+          <DrawerDescription>{t("shell.updates")}</DrawerDescription>
         </DrawerHeader>
         <NotificationListView
           notifications={notifications}

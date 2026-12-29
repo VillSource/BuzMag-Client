@@ -1,3 +1,4 @@
+import i18n from "@/lib/i18n"
 import * as React from "react"
 import { useQueryClient } from "@tanstack/react-query"
 import { useCancelScheduledWorkforceTransaction } from "@/api/generated/hooks/people/useCancelScheduledWorkforceTransaction"
@@ -56,19 +57,14 @@ export function usePeopleTransactionsQuery(filters: TransactionSearchFilters) {
   return { ...query, paged }
 }
 
-export function usePeopleTransactionDetailQuery(
-  transactionRefId: string | null
-) {
+export function usePeopleTransactionDetailQuery(transactionRefId: string | null) {
   return useGetWorkforceTransactionByRefId(
     { path: { transactionRefId: transactionRefId ?? "" } },
     { query: { enabled: Boolean(transactionRefId) } }
   )
 }
 
-export function usePeoplePersonTimelineQuery(
-  personRefId: string | null,
-  enabled = true
-) {
+export function usePeoplePersonTimelineQuery(personRefId: string | null, enabled = true) {
   return useGetPersonTransactionTimeline(
     { path: { personRefId: personRefId ?? "" } },
     { query: { enabled: enabled && Boolean(personRefId) } }
@@ -93,26 +89,21 @@ export function usePeopleTransactionMutations() {
         void queryClient.invalidateQueries({
           queryKey: searchWorkRelationshipsQueryKey(),
         })
-        toast.add({ type: "success", title: "Scheduled transaction cancelled" })
+        toast.add({ type: "success", title: i18n.t("people.toast.k3a5202f34f") })
       },
       onError: (err) => {
         toast.add({
           type: "error",
-          title: "Cancel failed",
-          description: formatPeopleError(
-            err,
-            "Could not cancel scheduled workforce transaction."
-          ),
+          title: i18n.t("people.toast.k63378e3240"),
+          description: formatPeopleError(err, "Could not cancel scheduled workforce transaction."),
         })
       },
     },
   })
 
   return {
-    cancelScheduledTransaction: (
-      transactionRefId: string,
-      body: ReasonOnlyRequest
-    ) => cancelMut.mutateAsync({ path: { transactionRefId }, body }),
+    cancelScheduledTransaction: (transactionRefId: string, body: ReasonOnlyRequest) =>
+      cancelMut.mutateAsync({ path: { transactionRefId }, body }),
     isCancelling: cancelMut.isPending,
   }
 }

@@ -1,3 +1,5 @@
+import { useTranslation as useWorkflowTranslation } from "react-i18next"
+import "@/lib/i18n"
 import { cn } from "cn"
 import {
   AlertTriangleIcon,
@@ -21,10 +23,7 @@ import type { ActivityStatusKey } from "@/api/generated/types/ActivityStatus"
 import type { WorkflowStatusKey } from "@/api/generated/types/WorkflowStatus"
 import type { WorkflowSubStatusKey } from "@/api/generated/types/WorkflowSubStatus"
 import { Badge } from "@/components/ui/badge"
-import type {
-  CategoryIconKey,
-  WorkflowLabelModel,
-} from "@/lib/workflows/workflow-types"
+import type { CategoryIconKey, WorkflowLabelModel } from "@/lib/workflows/workflow-types"
 
 export function CategoryIcon({
   iconKey,
@@ -64,11 +63,12 @@ export function DefinitionPublishBadge({
   isPublished?: boolean
   isReadonly?: boolean
 }>) {
+  const { t: workflowT } = useWorkflowTranslation()
   if (isReadonly) {
     return (
       <Badge variant="outline" className="gap-1 text-muted-foreground">
         <LockIcon className="size-3" />
-        System
+        {workflowT("workflows.text.system", { defaultValue: "System" })}
       </Badge>
     )
   }
@@ -101,6 +101,7 @@ export function InstanceStatusBadge({
   status?: WorkflowStatusKey
   subStatus?: WorkflowSubStatusKey
 }>) {
+  const { t: workflowT } = useWorkflowTranslation()
   const effective = String(subStatus || status || "Unknown")
   if (effective === "Faulted") {
     return (
@@ -109,7 +110,7 @@ export function InstanceStatusBadge({
         className="gap-1 border-destructive/40 bg-destructive/10 text-destructive"
       >
         <AlertTriangleIcon className="size-3" />
-        Faulted
+        {workflowT("workflows.text.faulted", { defaultValue: "Faulted" })}
       </Badge>
     )
   }
@@ -117,7 +118,7 @@ export function InstanceStatusBadge({
     return (
       <Badge variant="outline" className="gap-1 text-muted-foreground">
         <BanIcon className="size-3" />
-        Cancelled
+        {workflowT("workflows.text.cancelled", { defaultValue: "Cancelled" })}
       </Badge>
     )
   }
@@ -128,7 +129,7 @@ export function InstanceStatusBadge({
         className="gap-1 border-amber-500/35 bg-amber-500/10 text-amber-700 dark:text-amber-300"
       >
         <PauseCircleIcon className="size-3" />
-        Suspended
+        {workflowT("workflows.text.suspended", { defaultValue: "Suspended" })}
       </Badge>
     )
   }
@@ -149,7 +150,7 @@ export function InstanceStatusBadge({
       className="gap-1 border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
     >
       <CheckCircle2Icon className="size-3" />
-      Finished
+      {workflowT("workflows.text.finished", { defaultValue: "Finished" })}
     </Badge>
   )
 }
@@ -159,6 +160,7 @@ export function ActivityStatusBadge({
 }: Readonly<{
   status?: ActivityStatusKey
 }>) {
+  const { t: workflowT } = useWorkflowTranslation()
   if (status === "Faulted") {
     return (
       <Badge
@@ -166,7 +168,7 @@ export function ActivityStatusBadge({
         className="gap-1 border-destructive/40 bg-destructive/10 text-[11px] text-destructive"
       >
         <AlertTriangleIcon className="size-3" />
-        Faulted
+        {workflowT("workflows.text.faulted", { defaultValue: "Faulted" })}
       </Badge>
     )
   }
@@ -177,14 +179,14 @@ export function ActivityStatusBadge({
         className="gap-1 border-sky-500/35 bg-sky-500/10 text-[11px] text-sky-700 dark:text-sky-300"
       >
         <Loader2Icon className="size-3 animate-spin" />
-        Running
+        {workflowT("workflows.text.running", { defaultValue: "Running" })}
       </Badge>
     )
   }
   if (status === "Canceled") {
     return (
       <Badge variant="outline" className="text-[11px] text-muted-foreground">
-        Canceled
+        {workflowT("workflows.text.canceled", { defaultValue: "Canceled" })}
       </Badge>
     )
   }
@@ -194,7 +196,7 @@ export function ActivityStatusBadge({
         variant="outline"
         className="border-amber-500/35 bg-amber-500/10 text-[11px] text-amber-700 dark:text-amber-300"
       >
-        Pending
+        {workflowT("workflows.text.pending", { defaultValue: "Pending" })}
       </Badge>
     )
   }
@@ -204,7 +206,7 @@ export function ActivityStatusBadge({
       className="gap-1 border-emerald-500/30 bg-emerald-500/10 text-[11px] text-emerald-700 dark:text-emerald-300"
     >
       <CheckCircle2Icon className="size-3" />
-      Completed
+      {workflowT("workflows.text.completed", { defaultValue: "Completed" })}
     </Badge>
   )
 }
@@ -227,10 +229,7 @@ export function WorkflowLabelPill({
         backgroundColor: `${label.color}18`,
       }}
     >
-      <span
-        className="size-2 shrink-0 rounded-full"
-        style={{ backgroundColor: label.color }}
-      />
+      <span className="size-2 shrink-0 rounded-full" style={{ backgroundColor: label.color }} />
       <span className="truncate">{label.name}</span>
     </span>
   )

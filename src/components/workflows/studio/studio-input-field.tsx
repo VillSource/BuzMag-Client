@@ -1,3 +1,5 @@
+import { useTranslation as useWorkflowTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import { AlertTriangleIcon, Link2Icon } from "lucide-react"
 import type { ExpressionDescriptorModel } from "@/api/generated/types/ExpressionDescriptorModel"
@@ -41,10 +43,7 @@ function buildSyntaxChoices(
     .filter((item) => item.type !== "Input")
     .map((item) => ({
       value: item.type,
-      label:
-        item.type.toLowerCase() === "literal"
-          ? literalLabel
-          : item.displayName || item.type,
+      label: item.type.toLowerCase() === "literal" ? literalLabel : item.displayName || item.type,
     }))
   if (!base.some((b) => b.value.toLowerCase() === "literal")) {
     base.unshift({ value: "Literal", label: literalLabel })
@@ -59,9 +58,19 @@ function buildSyntaxChoices(
 }
 
 function InputFieldHeader({
-  title, typeName, syntax, isWrapped, disabled, syntaxChoices, onChangeSyntax,
+  title,
+  typeName,
+  syntax,
+  isWrapped,
+  disabled,
+  syntaxChoices,
+  onChangeSyntax,
 }: Readonly<{
-  title: string; typeName: string; syntax: string; isWrapped: boolean; disabled: boolean
+  title: string
+  typeName: string
+  syntax: string
+  isWrapped: boolean
+  disabled: boolean
   syntaxChoices: Array<{ value: string; label: string }>
   onChangeSyntax: (nextSyntax: string) => void
 }>) {
@@ -74,7 +83,11 @@ function InputFieldHeader({
         </span>
       </div>
       {isWrapped && (
-        <Select value={syntax} disabled={disabled} onValueChange={(next) => next && onChangeSyntax(next)}>
+        <Select
+          value={syntax}
+          disabled={disabled}
+          onValueChange={(next) => next && onChangeSyntax(next)}
+        >
           <SelectTrigger size="sm" className="h-6 max-w-[140px] shrink-0 px-2 text-[11px]">
             <SelectValue>
               {syntaxChoices.find((c) => c.value === syntax)?.label ?? syntax}
@@ -82,7 +95,9 @@ function InputFieldHeader({
           </SelectTrigger>
           <SelectContent align="end">
             {syntaxChoices.map((choice) => (
-              <SelectItem key={choice.value} value={choice.value}>{choice.label}</SelectItem>
+              <SelectItem key={choice.value} value={choice.value}>
+                {choice.label}
+              </SelectItem>
             ))}
           </SelectContent>
         </Select>
@@ -108,14 +123,10 @@ function useResolvedInputOptions(
   descriptor: InputDescriptor,
   uiHintKind: UiHintKind
 ) {
-  const staticOptions = React.useMemo(
-    () => extractStaticUiOptions(descriptor),
-    [descriptor]
-  )
+  const staticOptions = React.useMemo(() => extractStaticUiOptions(descriptor), [descriptor])
   const needsRefresh = hasRefreshUiSpec(descriptor)
   const shouldFetch =
-    shouldFetchServerOptions(uiHintKind) &&
-    (staticOptions.length === 0 || needsRefresh)
+    shouldFetchServerOptions(uiHintKind) && (staticOptions.length === 0 || needsRefresh)
   const dynamicQuery = useActivityPropertyOptions({
     activityTypeName: activityType,
     propertyName: descriptor.name,
@@ -150,21 +161,44 @@ function isEmptyCorrelation(decoded: ReturnType<typeof readActivityInputValue>):
   )
 }
 
-function CorrelationIdHint({ showWarning, disabled, onUseCurrent }: Readonly<{
-  showWarning: boolean; disabled: boolean; onUseCurrent: () => void
+function CorrelationIdHint({
+  showWarning,
+  disabled,
+  onUseCurrent,
+}: Readonly<{
+  showWarning: boolean
+  disabled: boolean
+  onUseCurrent: () => void
 }>) {
+  const { t: workflowT } = useWorkflowTranslation()
   return (
     <div className="flex flex-col gap-1.5 pt-0.5">
       {showWarning && (
         <div className="flex items-start gap-1.5 rounded-md border border-amber-500/30 bg-amber-500/10 px-2 py-1.5 text-[11px] leading-snug text-amber-700 dark:text-amber-300">
           <AlertTriangleIcon className="mt-0.5 size-3.5 shrink-0" />
-          <span>Empty correlation ID triggers all waiting instances with this event name.</span>
+          <span>
+            {workflowT(
+              "workflows.text.empty_correlation_id_triggers_all_waiting_instances_with_this_event_na",
+              {
+                defaultValue:
+                  "Empty correlation ID triggers all waiting instances with this event name.",
+              }
+            )}
+          </span>
         </div>
       )}
       {!disabled && (
-        <Button type="button" variant="ghost" size="sm" className="h-6 self-start px-1.5 text-[11px] text-primary" onClick={onUseCurrent}>
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          className="h-6 self-start px-1.5 text-[11px] text-primary"
+          onClick={onUseCurrent}
+        >
           <Link2Icon className="size-3" />
-          Use current correlation ID
+          {workflowT("workflows.text.use_current_correlation_id", {
+            defaultValue: "Use current correlation ID",
+          })}
         </Button>
       )}
     </div>
@@ -212,7 +246,9 @@ export function StudioInputField(props: Readonly<StudioInputFieldProps>) {
         }
       />
       {descriptor.description && (
-        <p className="break-words text-[11px] leading-snug text-muted-foreground">{descriptor.description}</p>
+        <p className="break-words text-[11px] leading-snug text-muted-foreground">
+          {descriptor.description}
+        </p>
       )}
       <StudioInputValueBody
         activity={activity}
@@ -232,11 +268,18 @@ export function StudioInputField(props: Readonly<StudioInputFieldProps>) {
       />
       {isCorrelationInput(descriptor) && (
         <CorrelationIdHint
-          showWarning={/PublishEvent/i.test(activity.type) && isEmptyCorrelation(decoded) && !isLocalEventEnabled(activity)}
+          showWarning={
+            /PublishEvent/i.test(activity.type) &&
+            isEmptyCorrelation(decoded) &&
+            !isLocalEventEnabled(activity)
+          }
           disabled={disabled}
           onUseCurrent={() =>
             props.onChangeActivity(
-              writeActivityInputValue(activity, descriptor, { syntax: "JavaScript", value: "getCorrelationId()" })
+              writeActivityInputValue(activity, descriptor, {
+                syntax: "JavaScript",
+                value: "getCorrelationId()",
+              })
             )
           }
         />

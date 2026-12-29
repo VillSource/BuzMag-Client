@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next"
+import "@/lib/i18n"
 import { CheckIcon } from "lucide-react"
 import type { ModuleConfig } from "@/adapters/types"
 import { Badge } from "@/components/ui/badge"
@@ -12,11 +14,8 @@ export interface ModuleGridCardProps {
   onSelect: (module: ModuleConfig) => void
 }
 
-export function ModuleGridCard({
-  module,
-  isActive,
-  onSelect,
-}: Readonly<ModuleGridCardProps>) {
+export function ModuleGridCard({ module, isActive, onSelect }: Readonly<ModuleGridCardProps>) {
+  const { t } = useTranslation()
   const badgeText = formatBadgeCount(module.badgeCount)
 
   return (
@@ -58,7 +57,7 @@ export function ModuleGridCard({
           <div className="flex min-w-0 flex-col gap-0.5">
             <span className="truncate text-sm font-medium">{module.name}</span>
             <span className="truncate text-xs text-muted-foreground">
-              {getModuleSummary(module)}
+              {getModuleSummary(module, t)}
             </span>
           </div>
         </CardContent>

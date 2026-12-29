@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import type { TransferWorkerPrimaryPositionCommand } from "@/api/generated/types/TransferWorkerPrimaryPositionCommand"
 import { OrgLookupSelect } from "@/components/organization/shared/org-lookup-select"
@@ -59,6 +61,8 @@ function TransferPrimaryInner({
   onOpenChange: (open: boolean) => void
   onTransfer: (body: TransferWorkerPrimaryPositionCommand) => Promise<unknown>
 }>) {
+  const { t: tPeople } = useTranslation()
+
   const posOpts = useOrgPositionLookupOptions(legalEntityRefId)
   const branchOpts = usePeopleTaxBranchOptions(legalEntityRefId)
   const [newPosId, setNewPosId] = React.useState("")
@@ -96,38 +100,74 @@ function TransferPrimaryInner({
     <OrgResponsiveModal
       open
       onOpenChange={(n) => !isPending && onOpenChange(n)}
-      title="Transfer / promote primary position"
-      description="Atomically closes current primary seat and opens the new primary seat."
+      title={tPeople("people.text_9e34b4a96a")}
+      description={tPeople("people.text_b147e980f7")}
       footer={
         <>
-          <Button type="button" variant="outline" disabled={isPending} onClick={() => onOpenChange(false)}>
-            Cancel
+          <Button
+            type="button"
+            variant="outline"
+            disabled={isPending}
+            onClick={() => onOpenChange(false)}
+          >
+            {tPeople("people.text_77dfd2135f")}
           </Button>
           <Button type="submit" form="transfer-primary-form" disabled={!canSubmit || isPending}>
             {isPending && <Spinner className="size-3.5" />}
-            Transfer primary seat
+            {tPeople("people.text_6c9c369a9c")}
           </Button>
         </>
       }
     >
-      <form id="transfer-primary-form" onSubmit={(e) => void handleSubmit(e)} className="flex flex-col gap-3">
+      <form
+        id="transfer-primary-form"
+        onSubmit={(e) => void handleSubmit(e)}
+        className="flex flex-col gap-3"
+      >
         <div className="flex flex-col gap-1.5">
-          <Label>New primary position *</Label>
-          <OrgLookupSelect value={newPosId} onValueChange={setNewPosId} options={posOpts.options} placeholder="Select target position..." />
+          <Label>{tPeople("people.text_9993de984e")}</Label>
+          <OrgLookupSelect
+            value={newPosId}
+            onValueChange={setNewPosId}
+            options={posOpts.options}
+            placeholder={tPeople("people.text_285cd69c3f")}
+          />
         </div>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <div className="flex flex-col gap-1.5"><Label>Effective date *</Label><PeopleDatePicker value={effDate} onChange={setEffDate} clearable={false} /></div>
-          <div className="flex flex-col gap-1.5"><Label>FTE %</Label><Input type="number" min={1} max={100} value={fte} onChange={(e) => setFte(e.target.value)} /></div>
+          <div className="flex flex-col gap-1.5">
+            <Label>{tPeople("people.text_fef2dd9409")}</Label>
+            <PeopleDatePicker value={effDate} onChange={setEffDate} clearable={false} />
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <Label>{tPeople("people.text_3c575193c0")}</Label>
+            <Input
+              type="number"
+              min={1}
+              max={100}
+              value={fte}
+              onChange={(e) => setFte(e.target.value)}
+            />
+          </div>
         </div>
         <div className="flex flex-col gap-1.5">
-          <Label>Work location tax branch</Label>
-          <OrgLookupSelect value={branchRefId} onValueChange={setBranchRefId} options={branchOpts.options} placeholder="Default branch" emptyOptionValue="" emptyOptionLabel="Default branch" />
+          <Label>{tPeople("people.text_c37c56a037")}</Label>
+          <OrgLookupSelect
+            value={branchRefId}
+            onValueChange={setBranchRefId}
+            options={branchOpts.options}
+            placeholder={tPeople("people.text_80f8aa6ac7")}
+            emptyOptionValue=""
+            emptyOptionLabel={tPeople("people.text_80f8aa6ac7")}
+          />
         </div>
         <label className="flex items-center gap-2 text-sm">
           <Checkbox checked={isPromotion} onCheckedChange={(c) => setIsPromotion(Boolean(c))} />
-          Record as promotion
+          {tPeople("people.text_f2bd47d4cd")}
         </label>
-        <div className="flex flex-col gap-1.5"><Label>Reason</Label><Input value={reason} onChange={(e) => setReason(e.target.value)} /></div>
+        <div className="flex flex-col gap-1.5">
+          <Label>{tPeople("people.text_f219cc0614")}</Label>
+          <Input value={reason} onChange={(e) => setReason(e.target.value)} />
+        </div>
       </form>
     </OrgResponsiveModal>
   )

@@ -1,3 +1,5 @@
+import { useTranslation as useAdminOrgTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import { useNavigate } from "@tanstack/react-router"
 import type { JobFamilyDetailResponse } from "@/api/generated/types/JobFamilyDetailResponse"
@@ -14,14 +16,8 @@ import {
   useOrgJobGradeDetailQuery,
   useOrgJobGradeMutations,
 } from "@/hooks/use-org-job-catalogs"
-import {
-  useOrgUnitTypeDetailQuery,
-  useOrgUnitTypeMutations,
-} from "@/hooks/use-org-unit-types"
-import {
-  formatOrgDate,
-  toSafeNumber,
-} from "@/lib/organization/org-api-parsers"
+import { useOrgUnitTypeDetailQuery, useOrgUnitTypeMutations } from "@/hooks/use-org-unit-types"
+import { formatOrgDate, toSafeNumber } from "@/lib/organization/org-api-parsers"
 
 function buildFamilyRows(item: JobFamilyDetailResponse | undefined) {
   if (!item) {
@@ -69,6 +65,7 @@ function buildUnitTypeRows(item: OrganizationUnitTypeDetailResponse | undefined)
 }
 
 export function FamilyDetailView({ refId }: Readonly<{ refId: string }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   const navigate = useNavigate()
   const query = useOrgJobFamilyDetailQuery(refId)
   const mut = useOrgJobFamilyMutations()
@@ -94,7 +91,11 @@ export function FamilyDetailView({ refId }: Readonly<{ refId: string }>) {
         onEdit={() => setEditOpen(true)}
         onToggleActive={() => {
           if (!item) return
-          if (item.isActive) { void mut.deactivateFamily(refId) } else { void mut.activateFamily(refId) }
+          if (item.isActive) {
+            void mut.deactivateFamily(refId)
+          } else {
+            void mut.activateFamily(refId)
+          }
         }}
         onDelete={() => setDelOpen(true)}
         rows={buildFamilyRows(item)}
@@ -109,7 +110,7 @@ export function FamilyDetailView({ refId }: Readonly<{ refId: string }>) {
       />
       <OrgDeleteDialog
         open={delOpen}
-        title="Delete job family?"
+        title={_adminOrgT("organization.text.kebed7a8c71", { defaultValue: "Delete job family?" })}
         targetName={targetName}
         description="will be soft-deleted."
         isPending={mut.isDeleting}
@@ -124,6 +125,7 @@ export function FamilyDetailView({ refId }: Readonly<{ refId: string }>) {
 }
 
 export function GradeDetailView({ refId }: Readonly<{ refId: string }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   const navigate = useNavigate()
   const query = useOrgJobGradeDetailQuery(refId)
   const mut = useOrgJobGradeMutations()
@@ -149,7 +151,11 @@ export function GradeDetailView({ refId }: Readonly<{ refId: string }>) {
         onEdit={() => setEditOpen(true)}
         onToggleActive={() => {
           if (!item) return
-          if (item.isActive) { void mut.deactivateGrade(refId) } else { void mut.activateGrade(refId) }
+          if (item.isActive) {
+            void mut.deactivateGrade(refId)
+          } else {
+            void mut.activateGrade(refId)
+          }
         }}
         onDelete={() => setDelOpen(true)}
         rows={buildGradeRows(item)}
@@ -164,7 +170,7 @@ export function GradeDetailView({ refId }: Readonly<{ refId: string }>) {
       />
       <OrgDeleteDialog
         open={delOpen}
-        title="Delete job grade?"
+        title={_adminOrgT("organization.text.ka1bc8f5b70", { defaultValue: "Delete job grade?" })}
         targetName={targetName}
         description="will be soft-deleted."
         isPending={mut.isDeleting}
@@ -179,6 +185,7 @@ export function GradeDetailView({ refId }: Readonly<{ refId: string }>) {
 }
 
 export function UnitTypeDetailView({ refId }: Readonly<{ refId: string }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   const navigate = useNavigate()
   const query = useOrgUnitTypeDetailQuery(refId)
   const mut = useOrgUnitTypeMutations()
@@ -204,7 +211,11 @@ export function UnitTypeDetailView({ refId }: Readonly<{ refId: string }>) {
         onEdit={() => setEditOpen(true)}
         onToggleActive={() => {
           if (!item) return
-          if (item.isActive) { void mut.deactivateUnitType(refId) } else { void mut.activateUnitType(refId) }
+          if (item.isActive) {
+            void mut.deactivateUnitType(refId)
+          } else {
+            void mut.activateUnitType(refId)
+          }
         }}
         onDelete={() => setDelOpen(true)}
         rows={buildUnitTypeRows(item)}
@@ -219,7 +230,7 @@ export function UnitTypeDetailView({ refId }: Readonly<{ refId: string }>) {
       />
       <OrgDeleteDialog
         open={delOpen}
-        title="Delete unit type?"
+        title={_adminOrgT("organization.text.kf99581b5da", { defaultValue: "Delete unit type?" })}
         targetName={targetName}
         description="will be removed."
         isPending={mut.isDeleting}

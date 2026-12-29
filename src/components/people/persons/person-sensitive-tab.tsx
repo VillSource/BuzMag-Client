@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import type { EmergencyContactDto } from "@/api/generated/types/EmergencyContactDto"
 import type { PersonIdentificationDto } from "@/api/generated/types/PersonIdentificationDto"
@@ -31,6 +33,8 @@ function RevealedSensitiveBody({
   personRefId: string
   profile: PersonSensitiveProfileDto | null
 }>) {
+  const { t: tPeople } = useTranslation()
+
   const mutations = usePeoplePersonSensitiveMutations(personRefId)
   const [editDemoOpen, setEditDemoOpen] = React.useState(false)
   const [idModalOpen, setIdModalOpen] = React.useState(false)
@@ -42,12 +46,18 @@ function RevealedSensitiveBody({
 
   const handleRemoveId = () => {
     if (deleteId) {
-      void mutations.removeIdentification(deleteId.referenceId).then(() => setDeleteId(null)).catch(() => undefined)
+      void mutations
+        .removeIdentification(deleteId.referenceId)
+        .then(() => setDeleteId(null))
+        .catch(() => undefined)
     }
   }
   const handleRemoveEc = () => {
     if (deleteEc) {
-      void mutations.removeEmergencyContact(deleteEc.referenceId).then(() => setDeleteEc(null)).catch(() => undefined)
+      void mutations
+        .removeEmergencyContact(deleteEc.referenceId)
+        .then(() => setDeleteEc(null))
+        .catch(() => undefined)
     }
   }
 
@@ -57,26 +67,56 @@ function RevealedSensitiveBody({
         <DemographicsSection profile={profile} onEdit={() => setEditDemoOpen(true)} />
         <IdentificationsSection
           items={profile?.identifications ?? []}
-          onAdd={() => { setEditingId(null); setIdModalOpen(true) }}
-          onEdit={(doc) => { setEditingId(doc); setIdModalOpen(true) }}
+          onAdd={() => {
+            setEditingId(null)
+            setIdModalOpen(true)
+          }}
+          onEdit={(doc) => {
+            setEditingId(doc)
+            setIdModalOpen(true)
+          }}
           onDelete={setDeleteId}
         />
         <EmergencyContactsSection
           items={profile?.emergencyContacts ?? []}
-          onAdd={() => { setEditingEc(null); setEcModalOpen(true) }}
-          onEdit={(ec) => { setEditingEc(ec); setEcModalOpen(true) }}
+          onAdd={() => {
+            setEditingEc(null)
+            setEcModalOpen(true)
+          }}
+          onEdit={(ec) => {
+            setEditingEc(ec)
+            setEcModalOpen(true)
+          }}
           onDelete={setDeleteEc}
         />
       </div>
 
-      <PersonDemographicsModal open={editDemoOpen} profile={profile} isPending={mutations.isUpdatingSensitive} onOpenChange={setEditDemoOpen} onSave={mutations.updateSensitiveProfile} />
-      <PersonIdentificationModal open={idModalOpen} item={editingId} isPending={mutations.isSavingIdentification} onOpenChange={setIdModalOpen} onSave={mutations.upsertIdentification} />
-      <PersonEmergencyContactModal open={ecModalOpen} item={editingEc} isPending={mutations.isSavingEmergencyContact} onOpenChange={setEcModalOpen} onSave={mutations.upsertEmergencyContact} />
+      <PersonDemographicsModal
+        open={editDemoOpen}
+        profile={profile}
+        isPending={mutations.isUpdatingSensitive}
+        onOpenChange={setEditDemoOpen}
+        onSave={mutations.updateSensitiveProfile}
+      />
+      <PersonIdentificationModal
+        open={idModalOpen}
+        item={editingId}
+        isPending={mutations.isSavingIdentification}
+        onOpenChange={setIdModalOpen}
+        onSave={mutations.upsertIdentification}
+      />
+      <PersonEmergencyContactModal
+        open={ecModalOpen}
+        item={editingEc}
+        isPending={mutations.isSavingEmergencyContact}
+        onOpenChange={setEcModalOpen}
+        onSave={mutations.upsertEmergencyContact}
+      />
       <OrgDeleteDialog
         open={Boolean(deleteId)}
-        title="Remove identification?"
+        title={tPeople("people.text_2382e10e3f")}
         targetName={deleteId?.documentNumber ?? ""}
-        description="will be permanently removed from this profile."
+        description={tPeople("people.text_303742ce65")}
         confirmLabel="Remove"
         isPending={mutations.isRemovingIdentification}
         onOpenChange={(n) => !n && setDeleteId(null)}
@@ -84,9 +124,9 @@ function RevealedSensitiveBody({
       />
       <OrgDeleteDialog
         open={Boolean(deleteEc)}
-        title="Remove emergency contact?"
+        title={tPeople("people.text_e01df853df")}
         targetName={deleteEc?.contactName ?? ""}
-        description="will be removed from emergency contacts."
+        description={tPeople("people.text_54aff3c2e1")}
         confirmLabel="Remove"
         isPending={mutations.isRemovingEmergencyContact}
         onOpenChange={(n) => !n && setDeleteEc(null)}
@@ -97,6 +137,8 @@ function RevealedSensitiveBody({
 }
 
 export function PersonSensitiveTab({ personRefId }: Readonly<{ personRefId: string }>) {
+  const { t: tPeople } = useTranslation()
+
   const [revealed, setRevealed] = React.useState(false)
   const query = usePeoplePersonSensitiveQuery(personRefId, revealed)
 
@@ -143,8 +185,8 @@ export function PersonSensitiveTab({ personRefId }: Readonly<{ personRefId: stri
   if (query.isError) {
     return (
       <OrgErrorState
-        title="Could not load sensitive profile"
-        description="You may lack PDPA sensitive-read permission or connection was lost."
+        title={tPeople("people.text_28bb3aab2a")}
+        description={tPeople("people.text_6e80c2f877")}
         onRetry={() => void query.refetch()}
       />
     )

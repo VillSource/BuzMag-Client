@@ -1,4 +1,11 @@
 import {
+  CATEGORY_OPTIONS,
+  SORT_OPTIONS,
+  VISIBILITY_OPTIONS,
+} from "@/components/files/files-toolbar-options"
+import { useTranslation } from "react-i18next"
+import "@/lib/i18n"
+import {
   LayoutGridIcon,
   LayoutListIcon,
   PanelLeftIcon,
@@ -23,11 +30,7 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip"
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import type {
   FilesCategoryFilter,
   FilesSortKey,
@@ -56,24 +59,16 @@ export interface FilesToolbarProps {
   onOpenUpload: () => void
 }
 
-const CATEGORY_OPTIONS: readonly { value: FilesCategoryFilter; label: string }[] = [
-  { value: "all", label: "All types" }, { value: "Image", label: "Images" },
-  { value: "Document", label: "Documents" }, { value: "Archive", label: "Archives" },
-]
-
-const VISIBILITY_OPTIONS: readonly { value: FilesVisibilityFilter; label: string }[] = [
-  { value: "all", label: "All visibility" }, { value: "Public", label: "Public" }, { value: "Private", label: "Private" },
-]
-
-const SORT_OPTIONS: readonly { value: FilesSortKey; label: string }[] = [
-  { value: "newest", label: "Newest first" }, { value: "oldest", label: "Oldest first" },
-  { value: "name-asc", label: "Name (A–Z)" }, { value: "size-desc", label: "Largest first" },
-]
-
 function ToolbarSelect<T extends string>({
-  value, ariaLabel, options, onChange,
+  value,
+  ariaLabel,
+  options,
+  onChange,
 }: Readonly<{
-  value: T; ariaLabel: string; options: readonly { value: T; label: string }[]; onChange: (next: T) => void
+  value: T
+  ariaLabel: string
+  options: readonly { value: T; label: string }[]
+  onChange: (next: T) => void
 }>) {
   const currentLabel = options.find((opt) => opt.value === value)?.label ?? value
 
@@ -102,10 +97,19 @@ function ToolbarSelect<T extends string>({
 
 type FilesToolbarHeaderProps = Pick<
   FilesToolbarProps,
-  "activeView" | "visibleCount" | "viewMode" | "isFetching" | "showMobileMenuButton" | "onOpenMobileSidebar" | "onViewModeChange" | "onRefresh" | "onOpenUpload"
+  | "activeView"
+  | "visibleCount"
+  | "viewMode"
+  | "isFetching"
+  | "showMobileMenuButton"
+  | "onOpenMobileSidebar"
+  | "onViewModeChange"
+  | "onRefresh"
+  | "onOpenUpload"
 >
 
 function FilesToolbarHeader(props: Readonly<FilesToolbarHeaderProps>) {
+  const { t } = useTranslation()
   return (
     <div className="flex flex-wrap items-center justify-between gap-2">
       <div className="flex min-w-0 items-center gap-2">
@@ -114,16 +118,14 @@ function FilesToolbarHeader(props: Readonly<FilesToolbarHeaderProps>) {
             variant="ghost"
             size="icon-sm"
             onClick={props.onOpenMobileSidebar}
-            aria-label="Open file resources"
+            aria-label={t("files.openResources")}
           >
             <PanelLeftIcon className="size-4" />
           </Button>
         )}
         <div className="min-w-0">
           <div className="flex items-center gap-2">
-            <h1 className="truncate text-base font-semibold">
-              {props.activeView.title}
-            </h1>
+            <h1 className="truncate text-base font-semibold">{props.activeView.title}</h1>
             {props.activeView.ownerType && (
               <Badge variant="outline" className="hidden sm:inline-flex">
                 {props.activeView.ownerType}
@@ -131,22 +133,15 @@ function FilesToolbarHeader(props: Readonly<FilesToolbarHeaderProps>) {
             )}
             <Badge variant="secondary">{props.visibleCount}</Badge>
           </div>
-          <p className="truncate text-xs text-muted-foreground">
-            {props.activeView.description}
-          </p>
+          <p className="truncate text-xs text-muted-foreground">{props.activeView.description}</p>
         </div>
       </div>
 
       <div className="flex items-center gap-1.5">
         {props.activeView.canUpload && (
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={props.onOpenUpload}
-            className="gap-1.5"
-          >
+          <Button size="sm" variant="outline" onClick={props.onOpenUpload} className="gap-1.5">
             <UploadIcon className="size-3.5" />
-            <span className="hidden sm:inline">Upload</span>
+            <span className="hidden sm:inline">{t("files.upload")}</span>
           </Button>
         )}
 
@@ -158,15 +153,13 @@ function FilesToolbarHeader(props: Readonly<FilesToolbarHeaderProps>) {
                 variant="ghost"
                 disabled={props.isFetching}
                 onClick={props.onRefresh}
-                aria-label="Refresh files"
+                aria-label={t("files.refreshFiles")}
               />
             }
           >
-            <RefreshCwIcon
-              className={props.isFetching ? "size-4 animate-spin" : "size-4"}
-            />
+            <RefreshCwIcon className={props.isFetching ? "size-4 animate-spin" : "size-4"} />
           </TooltipTrigger>
-          <TooltipContent>Refresh</TooltipContent>
+          <TooltipContent>{t("files.refresh")}</TooltipContent>
         </Tooltip>
 
         <ToggleGroup
@@ -181,10 +174,10 @@ function FilesToolbarHeader(props: Readonly<FilesToolbarHeaderProps>) {
             }
           }}
         >
-          <ToggleGroupItem value="list" aria-label="List view">
+          <ToggleGroupItem value="list" aria-label={t("files.listView")}>
             <LayoutListIcon className="size-4" />
           </ToggleGroupItem>
-          <ToggleGroupItem value="grid" aria-label="Grid view">
+          <ToggleGroupItem value="grid" aria-label={t("files.gridView")}>
             <LayoutGridIcon className="size-4" />
           </ToggleGroupItem>
         </ToggleGroup>
@@ -194,13 +187,19 @@ function FilesToolbarHeader(props: Readonly<FilesToolbarHeaderProps>) {
 }
 
 export function FilesToolbar(props: Readonly<FilesToolbarProps>) {
+  const { t } = useTranslation()
   return (
     <div className="flex shrink-0 flex-col gap-3 border-b bg-background px-4 py-3">
       <FilesToolbarHeader
-        activeView={props.activeView} visibleCount={props.visibleCount} viewMode={props.viewMode}
-        isFetching={props.isFetching} showMobileMenuButton={props.showMobileMenuButton}
-        onOpenMobileSidebar={props.onOpenMobileSidebar} onViewModeChange={props.onViewModeChange}
-        onRefresh={props.onRefresh} onOpenUpload={props.onOpenUpload}
+        activeView={props.activeView}
+        visibleCount={props.visibleCount}
+        viewMode={props.viewMode}
+        isFetching={props.isFetching}
+        showMobileMenuButton={props.showMobileMenuButton}
+        onOpenMobileSidebar={props.onOpenMobileSidebar}
+        onViewModeChange={props.onViewModeChange}
+        onRefresh={props.onRefresh}
+        onOpenUpload={props.onOpenUpload}
       />
 
       <div className="flex flex-wrap items-center gap-2">
@@ -212,14 +211,14 @@ export function FilesToolbar(props: Readonly<FilesToolbarProps>) {
             <InputGroupInput
               value={props.search}
               onChange={(event) => props.onSearchChange(event.target.value)}
-              placeholder={`Search in ${props.activeView.title}...`}
-              aria-label="Search files"
+              placeholder={t("files.searchIn", { title: props.activeView.title })}
+              aria-label={t("files.searchFiles")}
             />
             {props.search.length > 0 && (
               <InputGroupAddon align="inline-end">
                 <InputGroupButton
                   size="icon-xs"
-                  aria-label="Clear search"
+                  aria-label={t("files.clearSearch")}
                   onClick={() => props.onSearchChange("")}
                 >
                   <XIcon className="size-3.5" />
@@ -232,22 +231,31 @@ export function FilesToolbar(props: Readonly<FilesToolbarProps>) {
         <div className="flex flex-wrap items-center gap-2">
           <ToolbarSelect
             value={props.category}
-            ariaLabel="Filter by category"
-            options={CATEGORY_OPTIONS}
+            ariaLabel={t("files.filterCategory")}
+            options={CATEGORY_OPTIONS.map((opt) => ({
+              value: opt.value,
+              label: t(`files.category.${opt.value}`),
+            }))}
             onChange={props.onCategoryChange}
           />
           {props.activeView.canFilterVisibility && (
             <ToolbarSelect
               value={props.visibility}
-              ariaLabel="Filter by visibility"
-              options={VISIBILITY_OPTIONS}
+              ariaLabel={t("files.filterVisibility")}
+              options={VISIBILITY_OPTIONS.map((opt) => ({
+                value: opt.value,
+                label: t(`files.visibility.${opt.value}`),
+              }))}
               onChange={props.onVisibilityChange}
             />
           )}
           <ToolbarSelect
             value={props.sort}
-            ariaLabel="Sort files"
-            options={SORT_OPTIONS}
+            ariaLabel={t("files.sortFiles")}
+            options={SORT_OPTIONS.map((opt) => ({
+              value: opt.value,
+              label: t(`files.sort.${opt.value}`),
+            }))}
             onChange={props.onSortChange}
           />
         </div>

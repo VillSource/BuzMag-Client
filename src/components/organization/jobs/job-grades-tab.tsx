@@ -1,3 +1,5 @@
+import { useTranslation as useAdminOrgTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import { useNavigate } from "@tanstack/react-router"
 import { LayersIcon, PlusIcon } from "lucide-react"
@@ -52,14 +54,19 @@ function JobGradesBody({
   onToggleActive: (item: JobGradeSummaryResponse) => void
   onDelete: (item: JobGradeSummaryResponse) => void
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   if (isLoading) {
     return <OrgListSkeleton />
   }
   if (isError) {
     return (
       <OrgErrorState
-        title="Could not load job grades"
-        description="Check your connection or permissions and try again."
+        title={_adminOrgT("organization.text.kbb4f8f3ef0", {
+          defaultValue: "Could not load job grades",
+        })}
+        description={_adminOrgT("organization.text.kb915111f1a", {
+          defaultValue: "Check your connection or permissions and try again.",
+        })}
         onRetry={onRetry}
       />
     )
@@ -68,12 +75,14 @@ function JobGradesBody({
     return (
       <OrgEmptyState
         icon={<LayersIcon />}
-        title="No job grades yet"
-        description="Define seniority grades and authority rank order."
+        title={_adminOrgT("organization.text.k2d813b0711", { defaultValue: "No job grades yet" })}
+        description={_adminOrgT("organization.text.kb63ef7a227", {
+          defaultValue: "Define seniority grades and authority rank order.",
+        })}
         action={
           <Button size="sm" onClick={onCreate}>
             <PlusIcon />
-            Add grade
+            {_adminOrgT("organization.text.k1d5a89c343", { defaultValue: "Add grade" })}
           </Button>
         }
       />
@@ -92,13 +101,13 @@ function JobGradesBody({
 }
 
 export function JobGradesTab() {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   const navigate = useNavigate()
   const [filters, setFilters] = React.useState(INITIAL_FILTERS)
   const [inspectRefId, setInspectRefId] = React.useState<string | null>(null)
   const [editRefId, setEditRefId] = React.useState<string | null>(null)
   const [createOpen, setCreateOpen] = React.useState(false)
-  const [deleteTarget, setDeleteTarget] =
-    React.useState<JobGradeSummaryResponse | null>(null)
+  const [deleteTarget, setDeleteTarget] = React.useState<JobGradeSummaryResponse | null>(null)
 
   const listQuery = useOrgJobGradesQuery({
     ...filters,
@@ -138,7 +147,9 @@ export function JobGradesTab() {
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
       <JobCatalogToolbar
-        placeholder="Search job grades..."
+        placeholder={_adminOrgT("organization.text.kd4f353792b", {
+          defaultValue: "Search job grades...",
+        })}
         addLabel="Add grade"
         filters={filters}
         onPatch={(patch) => setFilters((p) => ({ ...p, ...patch }))}
@@ -154,7 +165,13 @@ export function JobGradesTab() {
           onInspect={setInspectRefId}
           onOpenFullPage={openFullPage}
           onEdit={setEditRefId}
-          onToggleActive={(i) => { if (i.isActive) { void mutations.deactivateGrade(i.refId) } else { void mutations.activateGrade(i.refId) } }}
+          onToggleActive={(i) => {
+            if (i.isActive) {
+              void mutations.deactivateGrade(i.refId)
+            } else {
+              void mutations.activateGrade(i.refId)
+            }
+          }}
           onDelete={setDeleteTarget}
         />
       </div>
@@ -183,7 +200,7 @@ export function JobGradesTab() {
       />
       <OrgDeleteDialog
         open={Boolean(deleteTarget)}
-        title="Delete job grade?"
+        title={_adminOrgT("organization.text.ka1bc8f5b70", { defaultValue: "Delete job grade?" })}
         targetName={deleteTarget ? `${deleteTarget.code} — ${deleteTarget.name}` : ""}
         description="will be soft-deleted."
         isPending={mutations.isDeleting}

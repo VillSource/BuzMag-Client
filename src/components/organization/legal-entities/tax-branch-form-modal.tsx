@@ -1,3 +1,5 @@
+import { useTranslation as useAdminOrgTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import type { AddTaxBranchRequest } from "@/api/generated/types/AddTaxBranchRequest"
 import type { TaxBranchResponse } from "@/api/generated/types/TaxBranchResponse"
@@ -64,13 +66,12 @@ function TaxBranchFormInner({
   onAdd,
   onUpdate,
 }: Readonly<Omit<TaxBranchFormModalProps, "open">>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   const isEdit = Boolean(branch)
   const [form, setForm] = React.useState(() => buildInitialBranch(branch))
 
-  const setField = <K extends keyof BranchFormState>(
-    key: K,
-    val: BranchFormState[K]
-  ) => setForm((prev) => ({ ...prev, [key]: val }))
+  const setField = <K extends keyof BranchFormState>(key: K, val: BranchFormState[K]) =>
+    setForm((prev) => ({ ...prev, [key]: val }))
 
   const canSubmit =
     Boolean(form.name.trim()) &&
@@ -115,7 +116,11 @@ function TaxBranchFormInner({
           onOpenChange(n)
         }
       }}
-      title={isEdit ? "Edit tax branch" : "Add tax branch"}
+      title={
+        isEdit
+          ? _adminOrgT("organization.text.k5e3fcbb803", { defaultValue: "Edit tax branch" })
+          : _adminOrgT("organization.text.keb00302f56", { defaultValue: "Add tax branch" })
+      }
       description={
         branch
           ? `Update registration for branch ${branch.branchCode}.`
@@ -123,17 +128,28 @@ function TaxBranchFormInner({
       }
       footer={
         <>
-          <Button type="button" variant="outline" disabled={isPending} onClick={() => onOpenChange(false)}>
-            Cancel
+          <Button
+            type="button"
+            variant="outline"
+            disabled={isPending}
+            onClick={() => onOpenChange(false)}
+          >
+            {_adminOrgT("organization.text.k77dfd2135f", { defaultValue: "Cancel" })}
           </Button>
           <Button type="submit" form="org-tax-branch-form" disabled={!canSubmit || isPending}>
             {isPending && <Spinner className="size-3.5" />}
-            {isEdit ? "Save branch" : "Add branch"}
+            {isEdit
+              ? _adminOrgT("organization.text.k8e659110df", { defaultValue: "Save branch" })
+              : _adminOrgT("organization.text.ke25a5e29f0", { defaultValue: "Add branch" })}
           </Button>
         </>
       }
     >
-      <form id="org-tax-branch-form" onSubmit={(e) => void handleSubmit(e)} className="flex flex-col gap-3.5">
+      <form
+        id="org-tax-branch-form"
+        onSubmit={(e) => void handleSubmit(e)}
+        className="flex flex-col gap-3.5"
+      >
         <TaxBranchFields form={form} isEdit={isEdit} onChange={setField} />
       </form>
     </OrgResponsiveModal>

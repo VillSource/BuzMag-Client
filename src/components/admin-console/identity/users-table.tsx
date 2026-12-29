@@ -1,3 +1,5 @@
+import { useTranslation as useAdminOrgTranslation } from "react-i18next"
+import "@/lib/i18n"
 import {
   MailCheckIcon,
   MoreHorizontalIcon,
@@ -49,6 +51,7 @@ function DesktopUserMenu({
   onConfirmEmail: (userId: string) => void
   onRequestDelete: (user: IdentityUser) => void
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
@@ -66,25 +69,24 @@ function DesktopUserMenu({
       <DropdownMenuContent align="end" onClick={(e) => e.stopPropagation()}>
         <DropdownMenuItem onClick={() => onSelectUser(user)}>
           <ShieldCheckIcon />
-          Manage roles &amp; details
+          {_adminOrgT("adminConsole.text.k5f0e5389ee", { defaultValue: "Manage roles & details" })}
         </DropdownMenuItem>
         {!user.emailConfirmed && (
           <DropdownMenuItem onClick={() => onConfirmEmail(user.id)}>
             <MailCheckIcon />
-            Confirm email
+            {_adminOrgT("adminConsole.text.kbfdda476b6", { defaultValue: "Confirm email" })}
           </DropdownMenuItem>
         )}
         <DropdownMenuItem onClick={() => onToggleStatus(user)}>
           {user.isActive ? <UserXIcon /> : <UserCheckIcon />}
-          {user.isActive ? "Deactivate" : "Activate"}
+          {user.isActive
+            ? _adminOrgT("adminConsole.text.kd65ded9428", { defaultValue: "Deactivate" })
+            : _adminOrgT("adminConsole.text.k92ef08325a", { defaultValue: "Activate" })}
         </DropdownMenuItem>
         <DropdownMenuSeparator />
-        <DropdownMenuItem
-          variant="destructive"
-          onClick={() => onRequestDelete(user)}
-        >
+        <DropdownMenuItem variant="destructive" onClick={() => onRequestDelete(user)}>
           <Trash2Icon />
-          Delete user
+          {_adminOrgT("adminConsole.text.k9afe6c7b95", { defaultValue: "Delete user" })}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
@@ -92,6 +94,7 @@ function DesktopUserMenu({
 }
 
 export function UsersTable(props: Readonly<UsersTableProps>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   const isMobile = useIsMobile()
 
   if (isMobile) {
@@ -102,11 +105,19 @@ export function UsersTable(props: Readonly<UsersTableProps>) {
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead className="pl-6">User</TableHead>
-          <TableHead>Email</TableHead>
-          <TableHead>Status</TableHead>
+          <TableHead className="pl-6">
+            {_adminOrgT("adminConsole.text.k9f8a2389a2", { defaultValue: "User" })}
+          </TableHead>
+          <TableHead>
+            {_adminOrgT("adminConsole.text.k84add5b295", { defaultValue: "Email" })}
+          </TableHead>
+          <TableHead>
+            {_adminOrgT("adminConsole.text.kbae7d5be70", { defaultValue: "Status" })}
+          </TableHead>
           <TableHead>2FA</TableHead>
-          <TableHead className="w-14 pr-6 text-right">Actions</TableHead>
+          <TableHead className="w-14 pr-6 text-right">
+            {_adminOrgT("adminConsole.text.kc3cd636a58", { defaultValue: "Actions" })}
+          </TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -119,16 +130,12 @@ export function UsersTable(props: Readonly<UsersTableProps>) {
             <TableCell className="pl-6">
               <div className="flex items-center gap-3">
                 <Avatar>
-                  {user.imageUrl && (
-                    <AvatarImage src={user.imageUrl} alt={user.fullName} />
-                  )}
+                  {user.imageUrl && <AvatarImage src={user.imageUrl} alt={user.fullName} />}
                   <AvatarFallback>{user.initials}</AvatarFallback>
                 </Avatar>
                 <div className="flex min-w-0 flex-col">
                   <span className="truncate font-medium">{user.fullName}</span>
-                  <span className="truncate text-xs text-muted-foreground">
-                    @{user.userName}
-                  </span>
+                  <span className="truncate text-xs text-muted-foreground">@{user.userName}</span>
                 </div>
               </div>
             </TableCell>
@@ -136,13 +143,17 @@ export function UsersTable(props: Readonly<UsersTableProps>) {
               <div className="flex items-center gap-2">
                 <span className="truncate">{user.email}</span>
                 {!user.emailConfirmed && (
-                  <Badge variant="outline">Unverified</Badge>
+                  <Badge variant="outline">
+                    {_adminOrgT("adminConsole.text.keb27a190c0", { defaultValue: "Unverified" })}
+                  </Badge>
                 )}
               </div>
             </TableCell>
             <TableCell>
               <Badge variant={user.isActive ? "default" : "secondary"}>
-                {user.isActive ? "Active" : "Inactive"}
+                {user.isActive
+                  ? _adminOrgT("adminConsole.text.ka733b809d2", { defaultValue: "Active" })
+                  : _adminOrgT("adminConsole.text.k09af574c7f", { defaultValue: "Inactive" })}
               </Badge>
             </TableCell>
             <TableCell className="text-muted-foreground">

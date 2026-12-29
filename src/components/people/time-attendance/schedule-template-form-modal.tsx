@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import type { CreateWorkScheduleTemplateCommand } from "@/api/generated/types/CreateWorkScheduleTemplateCommand"
 import type { UpdateWorkScheduleTemplateRequest } from "@/api/generated/types/UpdateWorkScheduleTemplateRequest"
@@ -19,10 +21,7 @@ export interface ScheduleTemplateFormModalProps {
   isPending: boolean
   onOpenChange: (open: boolean) => void
   onCreate: (body: CreateWorkScheduleTemplateCommand) => Promise<unknown>
-  onUpdate: (
-    id: string,
-    body: UpdateWorkScheduleTemplateRequest
-  ) => Promise<unknown>
+  onUpdate: (id: string, body: UpdateWorkScheduleTemplateRequest) => Promise<unknown>
 }
 
 function initialTemplateState(template: WorkScheduleTemplateSummaryDto | null) {
@@ -50,6 +49,8 @@ function ScheduleTemplateFormBody({
   onCreate,
   onUpdate,
 }: Readonly<Omit<ScheduleTemplateFormModalProps, "open" | "isPending">>) {
+  const { t: tPeople } = useTranslation()
+
   const isEdit = Boolean(template)
   const [form, setForm] = React.useState(() => initialTemplateState(template))
   const scheduleModes = useScheduleModeOptions()
@@ -83,33 +84,61 @@ function ScheduleTemplateFormBody({
   }
 
   return (
-    <form id="schedule-template-form" onSubmit={(e) => void handleSubmit(e)} className="flex flex-col gap-3.5">
+    <form
+      id="schedule-template-form"
+      onSubmit={(e) => void handleSubmit(e)}
+      className="flex flex-col gap-3.5"
+    >
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <Field><FieldLabel>Code *</FieldLabel><Input value={form.code} disabled={isEdit} required placeholder="OFFICE-5D" onChange={(e) => patch({ code: e.target.value })} /></Field>
-        <Field><FieldLabel>Name *</FieldLabel><Input value={form.name} required placeholder="Mon–Fri Standard Office" onChange={(e) => patch({ name: e.target.value })} /></Field>
+        <Field>
+          <FieldLabel>{tPeople("people.text_35c173445b")}</FieldLabel>
+          <Input
+            value={form.code}
+            disabled={isEdit}
+            required
+            placeholder="OFFICE-5D"
+            onChange={(e) => patch({ code: e.target.value })}
+          />
+        </Field>
+        <Field>
+          <FieldLabel>{tPeople("people.text_d145bb8309")}</FieldLabel>
+          <Input
+            value={form.name}
+            required
+            placeholder="Mon–Fri Standard Office"
+            onChange={(e) => patch({ name: e.target.value })}
+          />
+        </Field>
       </div>
       <Field>
-        <FieldLabel>Schedule Mode *</FieldLabel>
+        <FieldLabel>{tPeople("people.text_462e2b6384")}</FieldLabel>
         <LabeledSelect
           value={form.scheduleMode}
           onValueChange={(v) => v && patch({ scheduleMode: v })}
           options={scheduleModes.selectOptions}
-          ariaLabel="Schedule Mode"
+          ariaLabel={tPeople("people.text_b4193405e1")}
         />
       </Field>
       <Field>
-        <FieldLabel>Public Holiday Behavior *</FieldLabel>
+        <FieldLabel>{tPeople("people.text_921a51bdee")}</FieldLabel>
         <LabeledSelect
           value={form.holidayBehavior}
           onValueChange={(v) => v && patch({ holidayBehavior: v })}
           options={holidayBehaviors.selectOptions}
-          ariaLabel="Public Holiday Behavior"
+          ariaLabel={tPeople("people.text_6f4a31e93c")}
         />
       </Field>
       {needsCycle && (
         <Field>
-          <FieldLabel>Cycle Length (days) *</FieldLabel>
-          <Input type="number" min={2} max={60} required value={form.cycleLengthDays} onChange={(e) => patch({ cycleLengthDays: e.target.value })} />
+          <FieldLabel>{tPeople("people.text_33f42fe1b7")}</FieldLabel>
+          <Input
+            type="number"
+            min={2}
+            max={60}
+            required
+            value={form.cycleLengthDays}
+            onChange={(e) => patch({ cycleLengthDays: e.target.value })}
+          />
         </Field>
       )}
     </form>
@@ -117,16 +146,20 @@ function ScheduleTemplateFormBody({
 }
 
 export function ScheduleTemplateFormModal(props: Readonly<ScheduleTemplateFormModalProps>) {
+  const { t: tPeople } = useTranslation()
+
   const isEdit = Boolean(props.template)
   return (
     <OrgResponsiveModal
       open={props.open}
       onOpenChange={props.onOpenChange}
       title={isEdit ? "Edit Schedule Template" : "New Work Schedule Template"}
-      description="Define schedule cadence and public holiday behavior"
+      description={tPeople("people.text_8f89e186dd")}
       footer={
         <>
-          <Button type="button" variant="outline" onClick={() => props.onOpenChange(false)}>Cancel</Button>
+          <Button type="button" variant="outline" onClick={() => props.onOpenChange(false)}>
+            {tPeople("people.text_77dfd2135f")}
+          </Button>
           <Button type="submit" form="schedule-template-form" disabled={props.isPending}>
             {props.isPending && <Spinner className="size-3.5" />}
             {isEdit ? "Save template" : "Create template"}

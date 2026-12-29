@@ -1,18 +1,10 @@
+import { useTranslation as useAdminOrgTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
-import {
-  MoreHorizontalIcon,
-  PencilIcon,
-  Trash2Icon,
-  UsersIcon,
-} from "lucide-react"
+import { MoreHorizontalIcon, PencilIcon, Trash2Icon, UsersIcon } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import {
-  Drawer,
-  DrawerContent,
-  DrawerHeader,
-  DrawerTitle,
-} from "@/components/ui/drawer"
+import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from "@/components/ui/drawer"
 import type { IdentityGroup } from "@/lib/identity/identity-api-parsers"
 
 export interface GroupsMobileListProps {
@@ -35,6 +27,7 @@ function MobileGroupActionsDrawer({
   onEditGroup: (group: IdentityGroup) => void
   onRequestDelete: (group: IdentityGroup) => void
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   return (
     <Drawer
       open={Boolean(group)}
@@ -61,7 +54,7 @@ function MobileGroupActionsDrawer({
               }}
             >
               <UsersIcon />
-              Manage members
+              {_adminOrgT("adminConsole.text.k0331250c29", { defaultValue: "Manage members" })}
             </Button>
             <Button
               variant="ghost"
@@ -72,7 +65,7 @@ function MobileGroupActionsDrawer({
               }}
             >
               <PencilIcon />
-              Edit group
+              {_adminOrgT("adminConsole.text.kedb57d8eef", { defaultValue: "Edit group" })}
             </Button>
             {!group.isSystemGroup && (
               <Button
@@ -84,7 +77,7 @@ function MobileGroupActionsDrawer({
                 }}
               >
                 <Trash2Icon />
-                Delete group
+                {_adminOrgT("adminConsole.text.kb6f15b2f40", { defaultValue: "Delete group" })}
               </Button>
             )}
           </div>
@@ -100,6 +93,7 @@ export function GroupsMobileList({
   onEditGroup,
   onRequestDelete,
 }: Readonly<GroupsMobileListProps>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   const [menuGroup, setMenuGroup] = React.useState<IdentityGroup | null>(null)
 
   return (
@@ -117,7 +111,11 @@ export function GroupsMobileList({
             >
               <div className="flex items-center gap-1.5">
                 <span className="truncate text-sm font-medium">{group.name}</span>
-                {group.isDefault && <Badge variant="secondary">Default</Badge>}
+                {group.isDefault && (
+                  <Badge variant="secondary">
+                    {_adminOrgT("adminConsole.text.k808d7dca8a", { defaultValue: "Default" })}
+                  </Badge>
+                )}
               </div>
               <span className="truncate text-xs text-muted-foreground">
                 {group.description || `${group.memberCount} members`}

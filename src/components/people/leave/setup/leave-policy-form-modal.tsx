@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import type { CreateLeavePolicyCommand } from "@/api/generated/types/CreateLeavePolicyCommand"
 import type { LeavePolicyDto } from "@/api/generated/types/LeavePolicyDto"
@@ -10,10 +12,7 @@ import { Field, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Spinner } from "@/components/ui/spinner"
 import { Switch } from "@/components/ui/switch"
-import {
-  useAccrualTypeOptions,
-  useLeaveTypeLookupOptions,
-} from "@/hooks/use-leave-options"
+import { useAccrualTypeOptions, useLeaveTypeLookupOptions } from "@/hooks/use-leave-options"
 
 export interface LeavePolicyFormModalProps {
   open: boolean
@@ -35,7 +34,10 @@ interface PolicyState {
   blockOnUnscheduledDay: boolean
 }
 
-function initialPolicyState(policy: LeavePolicyDto | null, leaveTypes: LeaveTypeDto[]): PolicyState {
+function initialPolicyState(
+  policy: LeavePolicyDto | null,
+  leaveTypes: LeaveTypeDto[]
+): PolicyState {
   if (!policy) {
     return {
       leaveTypeId: leaveTypes[0]?.refId ?? null,
@@ -66,6 +68,8 @@ function LeavePolicyFormBody({
   onCreate,
   onUpdate,
 }: Readonly<Omit<LeavePolicyFormModalProps, "open" | "isPending">>) {
+  const { t: tPeople } = useTranslation()
+
   const isEdit = Boolean(policy)
   const [form, setForm] = React.useState(() => initialPolicyState(policy, leaveTypes))
   const [error, setError] = React.useState<string | null>(null)
@@ -93,7 +97,12 @@ function LeavePolicyFormBody({
       if (policy) {
         await onUpdate(policy.refId, base)
       } else if (form.leaveTypeId) {
-        await onCreate({ leaveTypeRefId: form.leaveTypeId, code: form.code.trim().toUpperCase(), ...base, entitlementRules: null })
+        await onCreate({
+          leaveTypeRefId: form.leaveTypeId,
+          code: form.code.trim().toUpperCase(),
+          ...base,
+          entitlementRules: null,
+        })
       }
       onOpenChange(false)
     } catch {
@@ -102,7 +111,11 @@ function LeavePolicyFormBody({
   }
 
   return (
-    <form id="leave-policy-form" onSubmit={(e) => void handleSubmit(e)} className="flex flex-col gap-3.5">
+    <form
+      id="leave-policy-form"
+      onSubmit={(e) => void handleSubmit(e)}
+      className="flex flex-col gap-3.5"
+    >
       {error && (
         <div className="rounded-md border border-destructive/40 bg-destructive/5 px-3 py-2 text-xs text-destructive">
           {error}
@@ -110,55 +123,97 @@ function LeavePolicyFormBody({
       )}
       {!isEdit && (
         <Field>
-          <FieldLabel>Leave Type *</FieldLabel>
+          <FieldLabel>{tPeople("people.text_ec3b708dd5")}</FieldLabel>
           <LabeledSelect
             value={form.leaveTypeId}
             onValueChange={(v) => patch({ leaveTypeId: v })}
             options={leaveTypeLookup.selectOptions}
-            placeholder="Select leave type..."
-            ariaLabel="Leave Type"
+            placeholder={tPeople("people.text_883847aeaa")}
+            ariaLabel={tPeople("people.text_a83a577b10")}
           />
         </Field>
       )}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <Field><FieldLabel>Code *</FieldLabel><Input value={form.code} disabled={isEdit} required placeholder="TH-ANNUAL-STD" onChange={(e) => patch({ code: e.target.value })} /></Field>
-        <Field><FieldLabel>Name *</FieldLabel><Input value={form.name} required placeholder="Thailand Annual Policy" onChange={(e) => patch({ name: e.target.value })} /></Field>
+        <Field>
+          <FieldLabel>{tPeople("people.text_35c173445b")}</FieldLabel>
+          <Input
+            value={form.code}
+            disabled={isEdit}
+            required
+            placeholder="TH-ANNUAL-STD"
+            onChange={(e) => patch({ code: e.target.value })}
+          />
+        </Field>
+        <Field>
+          <FieldLabel>{tPeople("people.text_d145bb8309")}</FieldLabel>
+          <Input
+            value={form.name}
+            required
+            placeholder="Thailand Annual Policy"
+            onChange={(e) => patch({ name: e.target.value })}
+          />
+        </Field>
       </div>
       <Field>
-        <FieldLabel>Accrual Type *</FieldLabel>
+        <FieldLabel>{tPeople("people.text_082fd00e44")}</FieldLabel>
         <LabeledSelect
           value={form.accrualType}
           onValueChange={(v) => v && patch({ accrualType: v })}
           options={accrualTypes.selectOptions}
-          ariaLabel="Accrual Type"
+          ariaLabel={tPeople("people.text_8d08a78987")}
         />
       </Field>
       <div className="grid grid-cols-2 gap-3">
-        <Field><FieldLabel>Max Carry-Over Days</FieldLabel><Input type="number" min={0} step="0.5" value={form.maxCarryOverDays} onChange={(e) => patch({ maxCarryOverDays: e.target.value })} /></Field>
-        <Field><FieldLabel>Carry-Over Expiry (months)</FieldLabel><Input type="number" min={1} placeholder="Never" value={form.carryOverExpiryMonths} onChange={(e) => patch({ carryOverExpiryMonths: e.target.value })} /></Field>
+        <Field>
+          <FieldLabel>{tPeople("people.text_947b390884")}</FieldLabel>
+          <Input
+            type="number"
+            min={0}
+            step="0.5"
+            value={form.maxCarryOverDays}
+            onChange={(e) => patch({ maxCarryOverDays: e.target.value })}
+          />
+        </Field>
+        <Field>
+          <FieldLabel>{tPeople("people.text_79c8b8e029")}</FieldLabel>
+          <Input
+            type="number"
+            min={1}
+            placeholder={tPeople("people.text_80c3052d33")}
+            value={form.carryOverExpiryMonths}
+            onChange={(e) => patch({ carryOverExpiryMonths: e.target.value })}
+          />
+        </Field>
       </div>
       <label className="flex items-center justify-between gap-3 rounded-lg border p-3 text-sm">
         <div>
-          <div className="font-medium">Block on unscheduled days</div>
-          <div className="text-xs text-muted-foreground">Prevent leave requests on days with no active work schedule</div>
+          <div className="font-medium">{tPeople("people.text_c7abb242fc")}</div>
+          <div className="text-xs text-muted-foreground">{tPeople("people.text_2d919855a9")}</div>
         </div>
-        <Switch checked={form.blockOnUnscheduledDay} onCheckedChange={(v) => patch({ blockOnUnscheduledDay: v })} />
+        <Switch
+          checked={form.blockOnUnscheduledDay}
+          onCheckedChange={(v) => patch({ blockOnUnscheduledDay: v })}
+        />
       </label>
     </form>
   )
 }
 
 export function LeavePolicyFormModal(props: Readonly<LeavePolicyFormModalProps>) {
+  const { t: tPeople } = useTranslation()
+
   const isEdit = Boolean(props.policy)
   return (
     <OrgResponsiveModal
       open={props.open}
       onOpenChange={props.onOpenChange}
       title={isEdit ? "Edit Leave Policy" : "New Leave Policy"}
-      description="Configure accrual method, carry-over limits, and scheduling rules"
+      description={tPeople("people.text_6735691540")}
       footer={
         <>
-          <Button type="button" variant="outline" onClick={() => props.onOpenChange(false)}>Cancel</Button>
+          <Button type="button" variant="outline" onClick={() => props.onOpenChange(false)}>
+            {tPeople("people.text_77dfd2135f")}
+          </Button>
           <Button type="submit" form="leave-policy-form" disabled={props.isPending}>
             {props.isPending && <Spinner className="size-3.5" />}
             {isEdit ? "Save policy" : "Create policy"}

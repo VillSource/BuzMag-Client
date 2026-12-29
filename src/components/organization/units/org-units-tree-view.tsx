@@ -1,3 +1,5 @@
+import { useTranslation as useAdminOrgTranslation } from "react-i18next"
+import "@/lib/i18n"
 import {
   CheckCircle2Icon,
   ChevronDownIcon,
@@ -33,10 +35,7 @@ export interface OrgUnitsTreeViewProps {
 
 type TreeNodeRowCallbacks = Omit<OrgUnitsTreeViewProps, "nodes">
 
-function buildTreeNodeActions(
-  node: OrganizationTreeNodeResponse,
-  props: TreeNodeRowCallbacks
-) {
+function buildTreeNodeActions(node: OrganizationTreeNodeResponse, props: TreeNodeRowCallbacks) {
   return [
     {
       id: "inspect",
@@ -93,6 +92,7 @@ function buildTreeNodeActions(
 }
 
 function TreeNodeLabel({ node }: Readonly<{ node: OrganizationTreeNodeResponse }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   let managerText: string | null = null
   if (node.managerTitle) {
     const codeSuffix = node.managerCode ? ` (${node.managerCode})` : ""
@@ -102,9 +102,7 @@ function TreeNodeLabel({ node }: Readonly<{ node: OrganizationTreeNodeResponse }
   return (
     <div className="flex min-w-0 flex-1 flex-col gap-0.5">
       <div className="flex flex-wrap items-center gap-1.5">
-        <span className="font-mono text-xs text-muted-foreground">
-          {node.code}
-        </span>
+        <span className="font-mono text-xs text-muted-foreground">{node.code}</span>
         <span className="truncate text-sm font-medium">{node.name}</span>
         <Badge variant="outline" className="text-[11px]">
           {node.typeName}
@@ -118,7 +116,7 @@ function TreeNodeLabel({ node }: Readonly<{ node: OrganizationTreeNodeResponse }
           <span className="truncate">{managerText}</span>
         ) : (
           <span className="text-amber-600 dark:text-amber-400">
-            Vacant manager
+            {_adminOrgT("organization.text.k9ec495107e", { defaultValue: "Vacant manager" })}
           </span>
         )}
       </div>
@@ -130,10 +128,13 @@ function TreeNodeRow({
   node,
   level,
   ...rowProps
-}: Readonly<TreeNodeRowCallbacks & {
-  node: OrganizationTreeNodeResponse
-  level: number
-}>) {
+}: Readonly<
+  TreeNodeRowCallbacks & {
+    node: OrganizationTreeNodeResponse
+    level: number
+  }
+>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   const hasChildren = node.children.length > 0
   const isExpanded = rowProps.expandedIds.has(node.refId)
 
@@ -149,7 +150,11 @@ function TreeNodeRow({
               type="button"
               variant="ghost"
               size="icon-xs"
-              aria-label={isExpanded ? "Collapse" : "Expand"}
+              aria-label={
+                isExpanded
+                  ? _adminOrgT("organization.text.k9cf188d3a6", { defaultValue: "Collapse" })
+                  : _adminOrgT("organization.text.k9869e506c3", { defaultValue: "Expand" })
+              }
               onClick={(e) => {
                 e.stopPropagation()
                 rowProps.onToggleExpand(node.refId)
@@ -186,12 +191,7 @@ function TreeNodeRow({
       {hasChildren && isExpanded && (
         <div className="flex flex-col">
           {node.children.map((child) => (
-            <TreeNodeRow
-              key={child.refId}
-              node={child}
-              level={level + 1}
-              {...rowProps}
-            />
+            <TreeNodeRow key={child.refId} node={child} level={level + 1} {...rowProps} />
           ))}
         </div>
       )}

@@ -1,3 +1,5 @@
+import { useTranslation as useChatExtraTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import { CheckIcon, RefreshCwIcon, UserPlusIcon, XIcon } from "lucide-react"
 import { ChatPresenceAvatar } from "@/components/chat/chat-presence-avatar"
@@ -8,8 +10,7 @@ import { ScrollArea } from "@/components/ui/scroll-area"
 import { Spinner } from "@/components/ui/spinner"
 import type { ChatUserSummary } from "@/lib/chat/chat-types"
 
-const UUID_REGEX =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 export function SelectedRecipientsBar({
   selectedIds,
@@ -20,6 +21,7 @@ export function SelectedRecipientsBar({
   users: ChatUserSummary[]
   onToggle: (userId: string) => void
 }>) {
+  const { t: chatExtraT } = useChatExtraTranslation()
   if (selectedIds.length === 0) {
     return null
   }
@@ -29,14 +31,14 @@ export function SelectedRecipientsBar({
         const found = users.find((u) => u.id === id)
         return (
           <Badge key={id} variant="secondary" className="gap-1 pr-1">
-            <span className="max-w-36 truncate">
-              {found?.name ?? id.slice(0, 12)}
-            </span>
+            <span className="max-w-36 truncate">{found?.name ?? id.slice(0, 12)}</span>
             <button
               type="button"
               onClick={() => onToggle(id)}
               className="rounded-full p-0.5 hover:bg-muted"
-              aria-label="Remove recipient"
+              aria-label={chatExtraT("chatExtra.text.remove_recipient", {
+                defaultValue: "Remove recipient",
+              })}
             >
               <XIcon className="size-3" />
             </button>
@@ -62,29 +64,39 @@ export function UserPickerScrollList({
   onRetry?: () => void
   onToggle: (userId: string) => void
 }>) {
+  const { t: chatExtraT } = useChatExtraTranslation()
   return (
     <ScrollArea className="h-52 rounded-lg border">
       <div className="flex flex-col gap-1 p-2">
         {isLoading && (
           <div className="flex items-center justify-center gap-2 py-8 text-xs text-muted-foreground">
             <Spinner className="size-4" />
-            <span>Loading people...</span>
+            <span>
+              {chatExtraT("chatExtra.text.loading_people", { defaultValue: "Loading people..." })}
+            </span>
           </div>
         )}
         {!isLoading && isError && users.length === 0 && (
           <div className="flex flex-col items-center gap-2 py-8 text-center text-xs text-muted-foreground">
-            <span>Unable to load user directory.</span>
+            <span>
+              {chatExtraT("chatExtra.text.unable_to_load_user_directory", {
+                defaultValue: "Unable to load user directory.",
+              })}
+            </span>
             {onRetry && (
               <Button size="xs" variant="outline" onClick={onRetry}>
                 <RefreshCwIcon className="size-3.5" />
-                Retry
+                {chatExtraT("chatExtra.text.retry", { defaultValue: "Retry" })}
               </Button>
             )}
           </div>
         )}
         {!isLoading && !isError && users.length === 0 && (
           <p className="py-8 text-center text-xs text-muted-foreground">
-            No directory matches found. You can also add a User ID below.
+            {chatExtraT(
+              "chatExtra.text.no_directory_matches_found_you_can_also_add_a_user_id_below",
+              { defaultValue: "No directory matches found. You can also add a User ID below." }
+            )}
           </p>
         )}
         {!isLoading &&
@@ -108,15 +120,11 @@ export function UserPickerScrollList({
                   <div className="flex min-w-0 flex-col">
                     <span className="truncate font-medium">{user.name}</span>
                     {user.email && (
-                      <span className="truncate text-xs text-muted-foreground">
-                        {user.email}
-                      </span>
+                      <span className="truncate text-xs text-muted-foreground">{user.email}</span>
                     )}
                   </div>
                 </div>
-                {isSelected && (
-                  <CheckIcon className="size-4 shrink-0 text-primary" />
-                )}
+                {isSelected && <CheckIcon className="size-4 shrink-0 text-primary" />}
               </button>
             )
           })}
@@ -132,6 +140,7 @@ export function ManualUserIdAdder({
   currentUserId: string
   onAddId: (id: string) => void
 }>) {
+  const { t: chatExtraT } = useChatExtraTranslation()
   const [manualUserId, setManualUserId] = React.useState("")
   const [hint, setHint] = React.useState<string | null>(null)
   const submit = () => {
@@ -162,7 +171,9 @@ export function ManualUserIdAdder({
               setHint(null)
             }
           }}
-          placeholder="Or enter User ID (UUID)..."
+          placeholder={chatExtraT("chatExtra.text.or_enter_user_id_uuid", {
+            defaultValue: "Or enter User ID (UUID)...",
+          })}
           onKeyDown={(e) => {
             if (e.nativeEvent.isComposing || e.key === "Process") {
               return
@@ -181,7 +192,7 @@ export function ManualUserIdAdder({
           onClick={submit}
         >
           <UserPlusIcon className="size-4" />
-          Add
+          {chatExtraT("chatExtra.text.add_2", { defaultValue: "Add" })}
         </Button>
       </div>
       {hint && <p className="text-xs text-destructive">{hint}</p>}

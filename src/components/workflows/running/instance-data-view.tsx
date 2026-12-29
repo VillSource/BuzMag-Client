@@ -1,3 +1,5 @@
+import { useTranslation as useWorkflowTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import { cn } from "cn"
 import { SearchIcon } from "lucide-react"
@@ -19,6 +21,7 @@ import {
 type DataSectionTab = "variables" | "properties" | "input" | "output"
 
 function VariablesTabBody({ variables }: Readonly<{ variables: ResolvedVariableModel[] }>) {
+  const { t: workflowT } = useWorkflowTranslation()
   const [query, setQuery] = React.useState("")
   const [hideEmpty, setHideEmpty] = React.useState(false)
   const normalized = query.trim().toLowerCase()
@@ -42,7 +45,9 @@ function VariablesTabBody({ variables }: Readonly<{ variables: ResolvedVariableM
           <Input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Filter variables..."
+            placeholder={workflowT("workflows.text.filter_variables", {
+              defaultValue: "Filter variables...",
+            })}
             className="h-8 pl-8 text-xs"
           />
         </div>
@@ -56,15 +61,15 @@ function VariablesTabBody({ variables }: Readonly<{ variables: ResolvedVariableM
               : "bg-card text-muted-foreground hover:text-foreground"
           )}
         >
-          {hideEmpty ? "Populated" : "All"}
+          {workflowT(hideEmpty ? "workflows.text.populated" : "workflows.text.all")}
         </button>
       </div>
 
       {filtered.length === 0 ? (
         <div className="rounded-xl border border-dashed p-5 text-center text-xs text-muted-foreground">
           {variables.length === 0
-            ? "No variables recorded on this workflow instance."
-            : "No variables match your current filter."}
+            ? workflowT("workflows.text.no_variables_recorded")
+            : workflowT("workflows.text.no_variables_match")}
         </div>
       ) : (
         filtered.map((variable, idx) => (
@@ -177,6 +182,7 @@ export function InstanceDataView({
   instance: WorkflowInstanceModel
   variables: ResolvedVariableModel[]
 }>) {
+  const { t: workflowT } = useWorkflowTranslation()
   const [section, setSection] = React.useState<DataSectionTab>("variables")
   const inputPayload = instance.workflowState?.input
   const outputPayload = instance.workflowState?.output
@@ -215,14 +221,14 @@ export function InstanceDataView({
         {section === "properties" && <InstancePropertiesTab instance={instance} />}
         {section === "input" && (
           <PayloadEntriesTabBody
-            title="Workflow Input"
+            title={workflowT("workflows.text.workflow_input", { defaultValue: "Workflow Input" })}
             emptyLabel="No workflow input was provided for this run."
             payload={inputPayload}
           />
         )}
         {section === "output" && (
           <PayloadEntriesTabBody
-            title="Workflow Output"
+            title={workflowT("workflows.text.workflow_output", { defaultValue: "Workflow Output" })}
             emptyLabel="No workflow output has been produced yet."
             payload={outputPayload}
           />

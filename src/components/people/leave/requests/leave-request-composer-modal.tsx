@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import type { CreateLeaveRequestDraftCommand } from "@/api/generated/types/CreateLeaveRequestDraftCommand"
 import type { LeaveCalculationResultDto } from "@/api/generated/types/LeaveCalculationResultDto"
@@ -171,10 +173,12 @@ function ComposerFooter({
   onClose: () => void
   onPersist: (alsoSubmit: boolean) => void
 }>) {
+  const { t: tPeople } = useTranslation()
+
   return (
     <>
       <Button type="button" variant="outline" onClick={onClose}>
-        Cancel
+        {tPeople("people.text_77dfd2135f")}
       </Button>
       <Button
         type="button"
@@ -182,7 +186,7 @@ function ComposerFooter({
         disabled={!canSave || isPending}
         onClick={() => onPersist(false)}
       >
-        Save Draft
+        {tPeople("people.text_cc1316dd19")}
       </Button>
       <Button type="button" disabled={!canSubmit || isPending} onClick={() => onPersist(true)}>
         {isPending && <Spinner className="size-3.5" />}Save &amp; Submit
@@ -192,6 +196,8 @@ function ComposerFooter({
 }
 
 function ComposerInner(props: Readonly<LeaveRequestComposerModalProps>) {
+  const { t: tPeople } = useTranslation()
+
   const [form, setForm] = React.useState(() => initialComposerState(props))
   const [savedDraftId, setSavedDraftId] = React.useState<string | null>(props.draft?.refId ?? null)
   const patch = (p: Partial<ComposerFormState>) => setForm((s) => ({ ...s, ...p }))
@@ -229,7 +235,7 @@ function ComposerInner(props: Readonly<LeaveRequestComposerModalProps>) {
       open={props.open}
       onOpenChange={props.onOpenChange}
       title={props.draft ? `Edit Draft · ${props.draft.requestNo}` : "New Leave Request"}
-      description="Live day-by-day calculation updates automatically as you pick dates"
+      description={tPeople("people.text_069a45b691")}
       desktopMaxWidthClass="sm:max-w-lg"
       footer={
         <ComposerFooter

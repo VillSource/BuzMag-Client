@@ -1,3 +1,5 @@
+import { useTranslation as useAdminOrgTranslation } from "react-i18next"
+import "@/lib/i18n"
 import { Building2Icon, PlusIcon } from "lucide-react"
 import type { LegalEntityDetailResponse } from "@/api/generated/types/LegalEntityDetailResponse"
 import type { LegalEntitySummaryResponse } from "@/api/generated/types/LegalEntitySummaryResponse"
@@ -35,14 +37,19 @@ export function LegalEntitiesBody({
   onEdit: (refId: string) => void
   onDelete: (item: LegalEntitySummaryResponse) => void
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   if (isLoading) {
     return <OrgListSkeleton />
   }
   if (isError) {
     return (
       <OrgErrorState
-        title="Could not load legal entities"
-        description="Check your connection or permissions and try again."
+        title={_adminOrgT("organization.text.k96e6a41a49", {
+          defaultValue: "Could not load legal entities",
+        })}
+        description={_adminOrgT("organization.text.kb915111f1a", {
+          defaultValue: "Check your connection or permissions and try again.",
+        })}
         onRetry={onRetry}
       />
     )
@@ -51,12 +58,17 @@ export function LegalEntitiesBody({
     return (
       <OrgEmptyState
         icon={<Building2Icon />}
-        title="No legal entities found"
-        description="Create your first legal entity to set up company profiles and tax branches."
+        title={_adminOrgT("organization.text.kb0c3c3b0e2", {
+          defaultValue: "No legal entities found",
+        })}
+        description={_adminOrgT("organization.text.k9cd61a2438", {
+          defaultValue:
+            "Create your first legal entity to set up company profiles and tax branches.",
+        })}
         action={
           <Button size="sm" onClick={onCreate}>
             <PlusIcon />
-            Add legal entity
+            {_adminOrgT("organization.text.k7b89950092", { defaultValue: "Add legal entity" })}
           </Button>
         }
       />
@@ -161,6 +173,7 @@ export function LegalEntitiesOverlays({
   onSetDeleteTarget: (t: { refId: string; label: string } | null) => void
   onConfirmDelete: () => void
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   const formEntity = editRefId ? (detail ?? null) : null
   const formOpen = createOpen || Boolean(formEntity)
 
@@ -192,7 +205,9 @@ export function LegalEntitiesOverlays({
       />
       <OrgDeleteDialog
         open={Boolean(deleteTarget)}
-        title="Delete legal entity?"
+        title={_adminOrgT("organization.text.k76858a31cb", {
+          defaultValue: "Delete legal entity?",
+        })}
         targetName={deleteTarget?.label ?? ""}
         description="and all associated tax branches will be soft-deleted."
         isPending={mutations.isDeleting}

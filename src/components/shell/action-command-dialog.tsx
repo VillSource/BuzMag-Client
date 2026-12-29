@@ -1,14 +1,11 @@
+import { useTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import { ArrowLeftIcon, XIcon } from "lucide-react"
 import type { ModuleConfig, SearchActionItem } from "@/adapters/types"
 import { ActionCommandResults } from "@/components/shell/action-command-results"
 import { Button } from "@/components/ui/button"
-import {
-  Command,
-  CommandDialog,
-  CommandInput,
-  CommandList,
-} from "@/components/ui/command"
+import { Command, CommandDialog, CommandInput, CommandList } from "@/components/ui/command"
 import {
   Drawer,
   DrawerContent,
@@ -44,14 +41,13 @@ function MobileCommandDrawer({
   onOpenChange,
   children,
 }: Readonly<MobileCommandDrawerProps>) {
+  const { t } = useTranslation()
   return (
     <Drawer open={open} onOpenChange={onOpenChange} swipeDirection="right">
       <DrawerContent className="bg-background data-[swipe-axis=x]:[--drawer-content-width:100vw] data-[swipe-axis=x]:sm:[--drawer-content-width:100vw] data-[swipe-direction=right]:rounded-none data-[swipe-direction=right]:border-l-0">
         <DrawerHeader className="sr-only">
-          <DrawerTitle>Search menus, actions, records</DrawerTitle>
-          <DrawerDescription>
-            Jump to any authorized module, view, or shell action.
-          </DrawerDescription>
+          <DrawerTitle>{t("shell.searchTitle")}</DrawerTitle>
+          <DrawerDescription>{t("shell.searchDescription")}</DrawerDescription>
         </DrawerHeader>
 
         <Command className="flex h-full min-h-0 flex-1 flex-col rounded-none! bg-background p-0">
@@ -60,7 +56,7 @@ function MobileCommandDrawer({
               variant="ghost"
               size="icon"
               onClick={() => onOpenChange(false)}
-              aria-label="Close search"
+              aria-label={t("shell.closeSearch")}
             >
               <ArrowLeftIcon />
             </Button>
@@ -70,7 +66,7 @@ function MobileCommandDrawer({
                 autoFocus
                 value={searchQuery}
                 onValueChange={onSearchQueryChange}
-                placeholder="Search menus, actions, records..."
+                placeholder={t("shell.search")}
               />
             </div>
 
@@ -79,16 +75,14 @@ function MobileCommandDrawer({
                 variant="ghost"
                 size="icon"
                 onClick={() => onSearchQueryChange("")}
-                aria-label="Clear search"
+                aria-label={t("shell.clearSearch")}
               >
                 <XIcon />
               </Button>
             )}
           </div>
 
-          <CommandList className="min-h-0 max-h-none flex-1 px-2 py-2">
-            {children}
-          </CommandList>
+          <CommandList className="min-h-0 max-h-none flex-1 px-2 py-2">{children}</CommandList>
         </Command>
       </DrawerContent>
     </Drawer>
@@ -105,6 +99,7 @@ export function ActionCommandDialog({
   onSelectMenu,
   onSelectAction,
 }: Readonly<ActionCommandDialogProps>) {
+  const { t } = useTranslation()
   const [searchQuery, setSearchQuery] = React.useState("")
 
   const handleOpenChange = React.useCallback(
@@ -169,14 +164,14 @@ export function ActionCommandDialog({
     <CommandDialog
       open={open}
       onOpenChange={handleOpenChange}
-      title="Search menus, actions, records"
-      description="Jump to any authorized module, view, or shell action."
+      title={t("shell.searchTitle")}
+      description={t("shell.searchDescription")}
     >
       <Command>
         <CommandInput
           value={searchQuery}
           onValueChange={setSearchQuery}
-          placeholder="Search menus, actions, records..."
+          placeholder={t("shell.search")}
         />
         <CommandList>{results}</CommandList>
       </Command>

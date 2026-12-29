@@ -1,3 +1,5 @@
+import { useTranslation as useChatExtraTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import { CheckCheckIcon } from "lucide-react"
 import { ChatMessageBubbleStack } from "@/components/chat/chat-message-bubble"
@@ -20,8 +22,7 @@ import type {
 
 function isMessageTombstoned(message: NormalizedChatMessage): boolean {
   return (
-    Boolean(message.deletedAtUtc) ||
-    (message.body === null && message.attachments.length === 0)
+    Boolean(message.deletedAtUtc) || (message.body === null && message.attachments.length === 0)
   )
 }
 
@@ -36,19 +37,15 @@ function resolveHighlightClass(isHighlighted?: boolean): string {
     : "relative overflow-x-clip"
 }
 
-function resolveSwipeStyle(
-  swipeOffsetX: number,
-  isSwiping: boolean
-): React.CSSProperties {
+function resolveSwipeStyle(swipeOffsetX: number, isSwiping: boolean): React.CSSProperties {
   return {
     transform: swipeOffsetX ? `translate3d(${swipeOffsetX}px, 0, 0)` : undefined,
-    transition: isSwiping
-      ? "none"
-      : "transform 200ms cubic-bezier(0.22, 1, 0.36, 1)",
+    transition: isSwiping ? "none" : "transform 200ms cubic-bezier(0.22, 1, 0.36, 1)",
   }
 }
 
 function SeenIndicatorFooter({ show }: Readonly<{ show: boolean }>) {
+  const { t: chatExtraT } = useChatExtraTranslation()
   if (!show) {
     return null
   }
@@ -56,7 +53,7 @@ function SeenIndicatorFooter({ show }: Readonly<{ show: boolean }>) {
     <MessageFooter>
       <span className="inline-flex items-center gap-1 text-[11px] text-muted-foreground">
         <CheckCheckIcon className="size-3.5 text-primary" />
-        Seen
+        {chatExtraT("chatExtra.text.seen", { defaultValue: "Seen" })}
       </span>
     </MessageFooter>
   )
@@ -77,11 +74,7 @@ export interface ChatThreadMessageItemProps {
   seenByCount?: number
   isHighlighted?: boolean
   isExternallyEditing?: boolean
-  onToggleReaction: (
-    messageId: string,
-    emoji: string,
-    alreadyReacted: boolean
-  ) => void
+  onToggleReaction: (messageId: string, emoji: string, alreadyReacted: boolean) => void
   onReplyMessage: (message: NormalizedChatMessage) => void
   onJumpToMessage: (messageId: string) => void
   onOpenMobileMenu?: (message: NormalizedChatMessage) => void
@@ -119,11 +112,7 @@ export const ChatThreadMessageItem = React.memo(function ChatThreadMessageItem(
       props.onCancelExternalEdit?.()
     }
   }
-  const handleToggleReaction = (
-    messageId: string,
-    emoji: string,
-    alreadyReacted: boolean
-  ) => {
+  const handleToggleReaction = (messageId: string, emoji: string, alreadyReacted: boolean) => {
     if (!props.isArchived) {
       props.onToggleReaction(messageId, emoji, alreadyReacted)
     }
@@ -132,7 +121,10 @@ export const ChatThreadMessageItem = React.memo(function ChatThreadMessageItem(
   return (
     <MessageScrollerItem messageId={message.id} className={resolveRowClass(isGrouped)}>
       <div id={`chat-msg-${message.id}`} className={resolveHighlightClass(props.isHighlighted)}>
-        <SwipeReplyBackdrop swipeOffsetX={gestures.swipeOffsetX} isReplyReady={gestures.isReplyReady} />
+        <SwipeReplyBackdrop
+          swipeOffsetX={gestures.swipeOffsetX}
+          isReplyReady={gestures.isReplyReady}
+        />
         <div
           {...gestures.touchHandlers}
           className={props.isMobile ? "touch-pan-y" : undefined}

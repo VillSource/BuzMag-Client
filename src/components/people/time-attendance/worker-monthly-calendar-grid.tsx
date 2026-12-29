@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import { cn } from "cn"
 import type { EffectiveDayScheduleDto } from "@/api/generated/types/EffectiveDayScheduleDto"
@@ -17,14 +19,8 @@ import {
 } from "@/components/kibo-ui/calendar"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import {
-  getOptionLabel,
-  useRosterStatusOptions,
-} from "@/hooks/use-time-attendance-options"
-import {
-  buildRosterCalendarFeatures,
-  checkIsDayOff,
-} from "@/lib/people/roster-calendar-features"
+import { getOptionLabel, useRosterStatusOptions } from "@/hooks/use-time-attendance-options"
+import { buildRosterCalendarFeatures, checkIsDayOff } from "@/lib/people/roster-calendar-features"
 import { toIsoDateString } from "@/lib/people/time-attendance-helpers"
 
 export interface WorkerMonthlyCalendarGridProps {
@@ -54,6 +50,8 @@ export function WorkerMonthlyCalendarGrid({
   shiftsById,
   onSelectDay,
 }: Readonly<WorkerMonthlyCalendarGridProps>) {
+  const { t: tPeople, i18n } = useTranslation()
+
   const rosterStatuses = useRosterStatusOptions()
   const [currentYear] = React.useState(() => new Date().getFullYear())
 
@@ -74,6 +72,7 @@ export function WorkerMonthlyCalendarGrid({
     <div className="overflow-x-auto rounded-xl border bg-card">
       <div className="min-w-170">
         <CalendarProvider
+          locale={i18n.resolvedLanguage === "th" ? "th-TH-u-ca-gregory" : "en-US"}
           startDay={1}
           month={monthIndex as CalendarState["month"]}
           year={year}
@@ -83,10 +82,7 @@ export function WorkerMonthlyCalendarGrid({
           <CalendarDate>
             <CalendarDatePicker>
               <CalendarMonthPicker />
-              <CalendarYearPicker
-                start={currentYear - 3}
-                end={currentYear + 3}
-              />
+              <CalendarYearPicker start={currentYear - 3} end={currentYear + 3} />
               <Button
                 type="button"
                 variant="outline"
@@ -94,7 +90,7 @@ export function WorkerMonthlyCalendarGrid({
                 className="ml-1 h-8"
                 onClick={onJumpToday}
               >
-                Today
+                {tPeople("people.text_24345a1437")}
               </Button>
             </CalendarDatePicker>
             <CalendarDatePagination />
@@ -129,7 +125,7 @@ export function WorkerMonthlyCalendarGrid({
             }}
             renderEmptyDay={() => (
               <span className={cn("text-[10px] text-muted-foreground/60")}>
-                Unscheduled
+                {tPeople("people.text_339bd1ec7e")}
               </span>
             )}
           >

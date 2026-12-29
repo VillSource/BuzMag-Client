@@ -1,3 +1,5 @@
+import { useTranslation as useAdminOrgTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import type { CreateLegalEntityRequest } from "@/api/generated/types/CreateLegalEntityRequest"
 import type { LegalEntityDetailResponse } from "@/api/generated/types/LegalEntityDetailResponse"
@@ -9,10 +11,7 @@ import {
 import { OrgResponsiveModal } from "@/components/organization/shared/org-responsive-modal"
 import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
-import {
-  normalizeNullableText,
-  safeStr,
-} from "@/lib/organization/org-api-parsers"
+import { normalizeNullableText, safeStr } from "@/lib/organization/org-api-parsers"
 
 const EMPTY_ENTITY_FORM: LegalEntityFormState = {
   code: "",
@@ -31,16 +30,11 @@ const EMPTY_ENTITY_FORM: LegalEntityFormState = {
   hoRawAddress: "",
 }
 
-function buildInitialState(
-  entity: LegalEntityDetailResponse | null
-): LegalEntityFormState {
+function buildInitialState(entity: LegalEntityDetailResponse | null): LegalEntityFormState {
   if (!entity) {
     return EMPTY_ENTITY_FORM
   }
-  const month =
-    entity.fiscalYearStartMonth === null
-      ? "1"
-      : String(entity.fiscalYearStartMonth)
+  const month = entity.fiscalYearStartMonth === null ? "1" : String(entity.fiscalYearStartMonth)
   return {
     ...EMPTY_ENTITY_FORM,
     code: entity.code,
@@ -57,9 +51,7 @@ function buildInitialState(
 }
 
 function buildCreateBody(form: LegalEntityFormState): CreateLegalEntityRequest {
-  const fiscalMonth = form.fiscalYearStartMonth.trim()
-    ? Number(form.fiscalYearStartMonth)
-    : null
+  const fiscalMonth = form.fiscalYearStartMonth.trim() ? Number(form.fiscalYearStartMonth) : null
   return {
     code: form.code.trim(),
     countryCode: form.countryCode.trim().toUpperCase(),
@@ -74,16 +66,12 @@ function buildCreateBody(form: LegalEntityFormState): CreateLegalEntityRequest {
     hoBranchCode: normalizeNullableText(form.hoBranchCode),
     hoName: normalizeNullableText(form.hoName),
     hoIntlName: normalizeNullableText(form.hoIntlName),
-    hoAddress: form.hoRawAddress.trim()
-      ? { rawAddress: form.hoRawAddress.trim() }
-      : null,
+    hoAddress: form.hoRawAddress.trim() ? { rawAddress: form.hoRawAddress.trim() } : null,
   }
 }
 
 function buildUpdateBody(form: LegalEntityFormState): UpdateLegalEntityRequest {
-  const fiscalMonth = form.fiscalYearStartMonth.trim()
-    ? Number(form.fiscalYearStartMonth)
-    : null
+  const fiscalMonth = form.fiscalYearStartMonth.trim() ? Number(form.fiscalYearStartMonth) : null
   return {
     code: form.code.trim(),
     legalName: form.legalName.trim(),
@@ -106,30 +94,19 @@ export interface LegalEntityFormModalProps {
 }
 
 function isFormValid(form: LegalEntityFormState, isEdit: boolean): boolean {
-  const required = [
-    form.code,
-    form.legalName,
-    form.intlName,
-    form.taxId,
-    form.baseCurrency,
-  ]
+  const required = [form.code, form.legalName, form.intlName, form.taxId, form.baseCurrency]
   const hasBase = required.every((v) => v.trim().length > 0)
   return hasBase && (isEdit || form.countryCode.trim().length > 0)
 }
 
-function LegalEntityFormModalInner(
-  props: Readonly<Omit<LegalEntityFormModalProps, "open">>
-) {
+function LegalEntityFormModalInner(props: Readonly<Omit<LegalEntityFormModalProps, "open">>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   const { entity, isPending, onOpenChange, onCreate, onUpdate } = props
   const isEdit = Boolean(entity)
-  const [form, setForm] = React.useState<LegalEntityFormState>(() =>
-    buildInitialState(entity)
-  )
+  const [form, setForm] = React.useState<LegalEntityFormState>(() => buildInitialState(entity))
 
-  const setField = <K extends keyof LegalEntityFormState>(
-    key: K,
-    value: LegalEntityFormState[K]
-  ) => setForm((prev) => ({ ...prev, [key]: value }))
+  const setField = <K extends keyof LegalEntityFormState>(key: K, value: LegalEntityFormState[K]) =>
+    setForm((prev) => ({ ...prev, [key]: value }))
 
   const canSubmit = isFormValid(form, isEdit)
 
@@ -158,7 +135,11 @@ function LegalEntityFormModalInner(
           onOpenChange(next)
         }
       }}
-      title={isEdit ? "Edit legal entity" : "Create legal entity"}
+      title={
+        isEdit
+          ? _adminOrgT("organization.text.k57942dce35", { defaultValue: "Edit legal entity" })
+          : _adminOrgT("organization.text.kf698553448", { defaultValue: "Create legal entity" })
+      }
       description={
         entity
           ? `Update legal registration for ${entity.code}.`
@@ -173,15 +154,13 @@ function LegalEntityFormModalInner(
             disabled={isPending}
             onClick={() => onOpenChange(false)}
           >
-            Cancel
+            {_adminOrgT("organization.text.k77dfd2135f", { defaultValue: "Cancel" })}
           </Button>
-          <Button
-            type="submit"
-            form="org-legal-entity-form"
-            disabled={!canSubmit || isPending}
-          >
+          <Button type="submit" form="org-legal-entity-form" disabled={!canSubmit || isPending}>
             {isPending && <Spinner className="size-3.5" />}
-            {isEdit ? "Save changes" : "Create entity"}
+            {isEdit
+              ? _adminOrgT("organization.text.k179359b39e", { defaultValue: "Save changes" })
+              : _adminOrgT("organization.text.kc362917fb4", { defaultValue: "Create entity" })}
           </Button>
         </>
       }
@@ -191,27 +170,15 @@ function LegalEntityFormModalInner(
         onSubmit={(e) => void handleSubmit(e)}
         className="flex flex-col gap-3.5"
       >
-        <LegalEntityFormFields
-          form={form}
-          isEdit={isEdit}
-          onChange={setField}
-        />
+        <LegalEntityFormFields form={form} isEdit={isEdit} onChange={setField} />
       </form>
     </OrgResponsiveModal>
   )
 }
 
-export function LegalEntityFormModal({
-  open,
-  ...rest
-}: Readonly<LegalEntityFormModalProps>) {
+export function LegalEntityFormModal({ open, ...rest }: Readonly<LegalEntityFormModalProps>) {
   if (!open) {
     return null
   }
-  return (
-    <LegalEntityFormModalInner
-      key={rest.entity?.refId ?? "new"}
-      {...rest}
-    />
-  )
+  return <LegalEntityFormModalInner key={rest.entity?.refId ?? "new"} {...rest} />
 }

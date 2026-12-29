@@ -1,3 +1,5 @@
+import { useTranslation as useAdminOrgTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import { useNavigate } from "@tanstack/react-router"
 import { CostCenterDetailContent } from "@/components/organization/cost-centers/cost-center-detail-content"
@@ -14,6 +16,7 @@ import {
 } from "@/hooks/use-org-cost-centers"
 
 export function CostCenterDetailPage({ refId }: Readonly<{ refId: string }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   const navigate = useNavigate()
   const detailQuery = useOrgCostCenterDetailQuery(refId)
   const mutations = useOrgCostCenterMutations()
@@ -47,7 +50,9 @@ export function CostCenterDetailPage({ refId }: Readonly<{ refId: string }>) {
               </Badge>
               <OrgStatusBadge active={item.isActive} />
               {item.isPostingBlocked && (
-                <Badge variant="destructive">Posting blocked</Badge>
+                <Badge variant="destructive">
+                  {_adminOrgT("organization.text.k0950f1f108", { defaultValue: "Posting blocked" })}
+                </Badge>
               )}
             </>
           ) : undefined
@@ -62,10 +67,18 @@ export function CostCenterDetailPage({ refId }: Readonly<{ refId: string }>) {
           onRetry={() => void detailQuery.refetch()}
           onEdit={() => setEditOpen(true)}
           onTogglePosting={(target) => {
-            if (target.isPostingBlocked) { void mutations.unblockPosting(target.refId) } else { void mutations.blockPosting(target.refId) }
+            if (target.isPostingBlocked) {
+              void mutations.unblockPosting(target.refId)
+            } else {
+              void mutations.blockPosting(target.refId)
+            }
           }}
           onToggleActive={(target) => {
-            if (target.isActive) { void mutations.deactivateCostCenter(target.refId) } else { void mutations.activateCostCenter(target.refId) }
+            if (target.isActive) {
+              void mutations.deactivateCostCenter(target.refId)
+            } else {
+              void mutations.activateCostCenter(target.refId)
+            }
           }}
           onDelete={() => setDeleteOpen(true)}
           onNavigateChild={(childId) =>
@@ -88,7 +101,7 @@ export function CostCenterDetailPage({ refId }: Readonly<{ refId: string }>) {
 
       <OrgDeleteDialog
         open={deleteOpen}
-        title="Delete cost center?"
+        title={_adminOrgT("organization.text.k8eb6a3d9e2", { defaultValue: "Delete cost center?" })}
         targetName={item ? `${item.code} — ${item.name}` : refId}
         description="will be soft-deleted from this legal entity."
         isPending={mutations.isDeleting}

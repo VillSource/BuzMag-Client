@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import type { PersonIdentificationDto } from "@/api/generated/types/PersonIdentificationDto"
 import type { PersonSensitiveProfileDto } from "@/api/generated/types/PersonSensitiveProfileDto"
@@ -41,7 +43,14 @@ export function PersonDemographicsModal({
   if (!open) {
     return null
   }
-  return <DemographicsInner profile={profile} isPending={isPending} onOpenChange={onOpenChange} onSave={onSave} />
+  return (
+    <DemographicsInner
+      profile={profile}
+      isPending={isPending}
+      onOpenChange={onOpenChange}
+      onSave={onSave}
+    />
+  )
 }
 
 function DemographicsInner({
@@ -55,6 +64,8 @@ function DemographicsInner({
   onOpenChange: (open: boolean) => void
   onSave: (body: UpdatePersonSensitiveRequest) => Promise<unknown>
 }>) {
+  const { t: tPeople } = useTranslation()
+
   const genderQuery = usePeopleGenderOptions()
   const [dob, setDob] = React.useState(() => toDateInputValue(profile?.dateOfBirth))
   const [gender, setGender] = React.useState(() => safeStr(profile?.gender))
@@ -90,32 +101,78 @@ function DemographicsInner({
     <OrgResponsiveModal
       open
       onOpenChange={(n) => !isPending && onOpenChange(n)}
-      title="Edit sensitive demographics"
-      description="PDPA-protected personal contact, demographics, and home address."
+      title={tPeople("people.text_0988972d51")}
+      description={tPeople("people.text_61d9b119eb")}
       footer={
         <>
-          <Button type="button" variant="outline" disabled={isPending} onClick={() => onOpenChange(false)}>Cancel</Button>
+          <Button
+            type="button"
+            variant="outline"
+            disabled={isPending}
+            onClick={() => onOpenChange(false)}
+          >
+            {tPeople("people.text_77dfd2135f")}
+          </Button>
           <Button type="submit" form="person-sensitive-form" disabled={isPending}>
             {isPending && <Spinner className="size-3.5" />}
-            Save sensitive profile
+            {tPeople("people.text_75d4909173")}
           </Button>
         </>
       }
     >
-      <form id="person-sensitive-form" onSubmit={(e) => void handleSubmit(e)} className="flex flex-col gap-3">
+      <form
+        id="person-sensitive-form"
+        onSubmit={(e) => void handleSubmit(e)}
+        className="flex flex-col gap-3"
+      >
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-          <div className="flex flex-col gap-1.5"><Label>Date of birth</Label><PeopleDatePicker value={dob} onChange={setDob} placeholder="Select DOB" /></div>
           <div className="flex flex-col gap-1.5">
-            <Label>Gender</Label>
-            <OrgLookupSelect value={gender} onValueChange={setGender} options={genderQuery.options} placeholder="Gender" emptyOptionValue="" emptyOptionLabel="Unspecified" />
+            <Label>{tPeople("people.text_9518425f41")}</Label>
+            <PeopleDatePicker
+              value={dob}
+              onChange={setDob}
+              placeholder={tPeople("people.text_b64a36736c")}
+            />
           </div>
-          <div className="flex flex-col gap-1.5"><Label>Nationality (ISO)</Label><Input maxLength={3} className="uppercase" value={nat} onChange={(e) => setNat(e.target.value)} /></div>
+          <div className="flex flex-col gap-1.5">
+            <Label>{tPeople("people.text_8a754c61c2")}</Label>
+            <OrgLookupSelect
+              value={gender}
+              onValueChange={setGender}
+              options={genderQuery.options}
+              placeholder={tPeople("people.text_8a754c61c2")}
+              emptyOptionValue=""
+              emptyOptionLabel={tPeople("people.text_a6e7eb706e")}
+            />
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <Label>{tPeople("people.text_4f57d8a029")}</Label>
+            <Input
+              maxLength={3}
+              className="uppercase"
+              value={nat}
+              onChange={(e) => setNat(e.target.value)}
+            />
+          </div>
         </div>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <div className="flex flex-col gap-1.5"><Label>Personal email</Label><Input type="email" value={personalEmail} onChange={(e) => setPersonalEmail(e.target.value)} /></div>
-          <div className="flex flex-col gap-1.5"><Label>Mobile phone</Label><Input value={mobilePhone} onChange={(e) => setMobilePhone(e.target.value)} /></div>
+          <div className="flex flex-col gap-1.5">
+            <Label>{tPeople("people.text_09d8de9592")}</Label>
+            <Input
+              type="email"
+              value={personalEmail}
+              onChange={(e) => setPersonalEmail(e.target.value)}
+            />
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <Label>{tPeople("people.text_e59c8a1b88")}</Label>
+            <Input value={mobilePhone} onChange={(e) => setMobilePhone(e.target.value)} />
+          </div>
         </div>
-        <div className="flex flex-col gap-1.5"><Label>Residential address</Label><Textarea rows={2} value={rawAddress} onChange={(e) => setRawAddress(e.target.value)} /></div>
+        <div className="flex flex-col gap-1.5">
+          <Label>{tPeople("people.text_40679b7602")}</Label>
+          <Textarea rows={2} value={rawAddress} onChange={(e) => setRawAddress(e.target.value)} />
+        </div>
       </form>
     </OrgResponsiveModal>
   )
@@ -137,7 +194,15 @@ export function PersonIdentificationModal({
   if (!open) {
     return null
   }
-  return <IdentificationInner key={item?.referenceId ?? "new"} item={item} isPending={isPending} onOpenChange={onOpenChange} onSave={onSave} />
+  return (
+    <IdentificationInner
+      key={item?.referenceId ?? "new"}
+      item={item}
+      isPending={isPending}
+      onOpenChange={onOpenChange}
+      onSave={onSave}
+    />
+  )
 }
 
 function IdentificationInner({
@@ -151,6 +216,8 @@ function IdentificationInner({
   onOpenChange: (open: boolean) => void
   onSave: (body: UpsertIdentificationRequest) => Promise<unknown>
 }>) {
+  const { t: tPeople } = useTranslation()
+
   const idTypes = usePeopleIdentificationTypeOptions()
   const [idType, setIdType] = React.useState(() => item?.identificationType ?? "NationalId")
   const [country, setCountry] = React.useState(() => item?.issuingCountryCode ?? "TH")
@@ -189,27 +256,71 @@ function IdentificationInner({
       title={item ? "Edit identification" : "Add identification"}
       footer={
         <>
-          <Button type="button" variant="outline" disabled={isPending} onClick={() => onOpenChange(false)}>Cancel</Button>
+          <Button
+            type="button"
+            variant="outline"
+            disabled={isPending}
+            onClick={() => onOpenChange(false)}
+          >
+            {tPeople("people.text_77dfd2135f")}
+          </Button>
           <Button type="submit" form="person-id-form" disabled={!canSubmit || isPending}>
             {isPending && <Spinner className="size-3.5" />}
-            Save document
+            {tPeople("people.text_e1d6afa60b")}
           </Button>
         </>
       }
     >
-      <form id="person-id-form" onSubmit={(e) => void handleSubmit(e)} className="flex flex-col gap-3">
+      <form
+        id="person-id-form"
+        onSubmit={(e) => void handleSubmit(e)}
+        className="flex flex-col gap-3"
+      >
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <div className="flex flex-col gap-1.5"><Label>Document type *</Label><OrgLookupSelect value={idType} onValueChange={setIdType} options={idTypes.options} placeholder="Type" /></div>
-          <div className="flex flex-col gap-1.5"><Label>Issuing country *</Label><Input maxLength={3} className="uppercase" value={country} onChange={(e) => setCountry(e.target.value)} /></div>
+          <div className="flex flex-col gap-1.5">
+            <Label>{tPeople("people.text_ddf2dc5966")}</Label>
+            <OrgLookupSelect
+              value={idType}
+              onValueChange={setIdType}
+              options={idTypes.options}
+              placeholder={tPeople("people.text_3deb745651")}
+            />
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <Label>{tPeople("people.text_ff3533439d")}</Label>
+            <Input
+              maxLength={3}
+              className="uppercase"
+              value={country}
+              onChange={(e) => setCountry(e.target.value)}
+            />
+          </div>
         </div>
-        <div className="flex flex-col gap-1.5"><Label>Document number *</Label><Input value={docNo} onChange={(e) => setDocNo(e.target.value)} /></div>
+        <div className="flex flex-col gap-1.5">
+          <Label>{tPeople("people.text_05ddb3eedc")}</Label>
+          <Input value={docNo} onChange={(e) => setDocNo(e.target.value)} />
+        </div>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <div className="flex flex-col gap-1.5"><Label>Issued date</Label><PeopleDatePicker value={issuedDate} onChange={setIssuedDate} placeholder="Issued date" /></div>
-          <div className="flex flex-col gap-1.5"><Label>Expiry date</Label><PeopleDatePicker value={expiryDate} onChange={setExpiryDate} placeholder="Expiry date" /></div>
+          <div className="flex flex-col gap-1.5">
+            <Label>{tPeople("people.text_0e49b07f73")}</Label>
+            <PeopleDatePicker
+              value={issuedDate}
+              onChange={setIssuedDate}
+              placeholder={tPeople("people.text_0e49b07f73")}
+            />
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <Label>{tPeople("people.text_6b440cd506")}</Label>
+            <PeopleDatePicker
+              value={expiryDate}
+              onChange={setExpiryDate}
+              placeholder={tPeople("people.text_6b440cd506")}
+            />
+          </div>
         </div>
         <label className="flex items-center gap-2 text-sm">
           <Checkbox checked={isPrimary} onCheckedChange={(c) => setIsPrimary(Boolean(c))} />
-          Primary identification document
+          {tPeople("people.text_02be665dd6")}
         </label>
       </form>
     </OrgResponsiveModal>

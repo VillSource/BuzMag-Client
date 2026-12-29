@@ -1,3 +1,5 @@
+import { useTranslation as useAdminOrgTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import { useNavigate } from "@tanstack/react-router"
 import type { OrganizationUnitDetailResponse } from "@/api/generated/types/OrganizationUnitDetailResponse"
@@ -13,10 +15,7 @@ import {
 import { OrgUnitDetailContent } from "@/components/organization/units/org-unit-detail-content"
 import { OrgUnitFormModal } from "@/components/organization/units/org-unit-form-modal"
 import { Badge } from "@/components/ui/badge"
-import {
-  useOrgUnitDetailQuery,
-  useOrgUnitMutations,
-} from "@/hooks/use-org-units"
+import { useOrgUnitDetailQuery, useOrgUnitMutations } from "@/hooks/use-org-units"
 
 type OrgUnitModal = "edit" | "move" | "manager" | "delete" | null
 
@@ -86,6 +85,7 @@ function OrgUnitDetailModals({
   onClose: () => void
   onConfirmDelete: () => void
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   const label = unit ? `${unit.code} — ${unit.name}` : refId
   const closeIfFalse = (open: boolean) => {
     if (!open) {
@@ -112,7 +112,9 @@ function OrgUnitDetailModals({
       />
       <OrgDeleteDialog
         open={modal === "delete"}
-        title="Delete organization unit?"
+        title={_adminOrgT("organization.text.kc7274d2962", {
+          defaultValue: "Delete organization unit?",
+        })}
         targetName={label}
         description="will be soft-deleted from the hierarchy."
         isPending={mutations.isDeleting}
@@ -170,7 +172,11 @@ export function OrgUnitDetailPage({ refId }: Readonly<{ refId: string }>) {
           onMove={() => setModal("move")}
           onAssignManager={() => setModal("manager")}
           onToggleActive={(item) => {
-            if (item.isActive) { void mutations.deactivateUnit(item.refId) } else { void mutations.activateUnit(item.refId) }
+            if (item.isActive) {
+              void mutations.deactivateUnit(item.refId)
+            } else {
+              void mutations.activateUnit(item.refId)
+            }
           }}
           onDelete={() => setModal("delete")}
           onNavigateUnit={(childRefId) =>

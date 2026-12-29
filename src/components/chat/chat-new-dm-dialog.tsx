@@ -1,3 +1,5 @@
+import { useTranslation as useChatExtraTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import { SearchIcon } from "lucide-react"
 import {
@@ -42,6 +44,7 @@ function filterDmCandidates(
 }
 
 export function ChatNewDmDialog(props: Readonly<ChatNewDmDialogProps>) {
+  const { t: chatExtraT } = useChatExtraTranslation()
   const isMobile = useIsMobile()
   const [search, setSearch] = React.useState("")
   const [selectedIds, setSelectedIds] = React.useState<string[]>([])
@@ -80,9 +83,7 @@ export function ChatNewDmDialog(props: Readonly<ChatNewDmDialogProps>) {
 
   const toggleUser = (userId: string) => {
     setSelectedIds((prev) =>
-      prev.includes(userId)
-        ? prev.filter((id) => id !== userId)
-        : [...prev, userId]
+      prev.includes(userId) ? prev.filter((id) => id !== userId) : [...prev, userId]
     )
   }
 
@@ -90,12 +91,17 @@ export function ChatNewDmDialog(props: Readonly<ChatNewDmDialogProps>) {
     <ChatResponsiveModal
       open={props.open}
       onOpenChange={handleOpenChange}
-      title="New Direct Message"
-      description="Select one teammate for a 1:1 chat or multiple for a group DM."
+      title={chatExtraT("chatExtra.text.new_direct_message", {
+        defaultValue: "New Direct Message",
+      })}
+      description={chatExtraT(
+        "chatExtra.text.select_one_teammate_for_a_1_1_chat_or_multiple_for_a_group_dm",
+        { defaultValue: "Select one teammate for a 1:1 chat or multiple for a group DM." }
+      )}
       footer={
         <>
           <Button type="button" variant="outline" onClick={() => handleOpenChange(false)}>
-            Cancel
+            {chatExtraT("chatExtra.text.cancel", { defaultValue: "Cancel" })}
           </Button>
           <Button
             type="button"
@@ -103,7 +109,9 @@ export function ChatNewDmDialog(props: Readonly<ChatNewDmDialogProps>) {
             onClick={() => dmMutation.mutate({ body: { userIds: selectedIds } })}
           >
             {dmMutation.isPending && <Spinner className="size-4" />}
-            Start conversation
+            {chatExtraT("chatExtra.text.start_conversation", {
+              defaultValue: "Start conversation",
+            })}
           </Button>
         </>
       }
@@ -115,7 +123,9 @@ export function ChatNewDmDialog(props: Readonly<ChatNewDmDialogProps>) {
           ref={searchInputRef}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search people by name or email..."
+          placeholder={chatExtraT("chatExtra.text.search_people_by_name_or_email", {
+            defaultValue: "Search people by name or email...",
+          })}
           className="pl-8"
         />
       </div>
@@ -130,9 +140,7 @@ export function ChatNewDmDialog(props: Readonly<ChatNewDmDialogProps>) {
       <ManualUserIdAdder
         key={resetKey}
         currentUserId={props.currentUserId}
-        onAddId={(id) =>
-          setSelectedIds((prev) => (prev.includes(id) ? prev : [...prev, id]))
-        }
+        onAddId={(id) => setSelectedIds((prev) => (prev.includes(id) ? prev : [...prev, id]))}
       />
     </ChatResponsiveModal>
   )

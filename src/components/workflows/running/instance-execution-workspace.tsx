@@ -1,3 +1,5 @@
+import { useTranslation as useWorkflowTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import { useNavigate } from "@tanstack/react-router"
 import { ReactFlowProvider } from "@xyflow/react"
@@ -125,24 +127,45 @@ function useWorkspacePanels(isMobile: boolean) {
   }
 
   return {
-    showJournal, setShowJournal, showInspector, setShowInspector,
-    inspectorTab, setInspectorTab, mobileJournalOpen, setMobileJournalOpen,
-    mobileInspectorOpen, setMobileInspectorOpen, openInspector, toggleDataPanel,
+    showJournal,
+    setShowJournal,
+    showInspector,
+    setShowInspector,
+    inspectorTab,
+    setInspectorTab,
+    mobileJournalOpen,
+    setMobileJournalOpen,
+    mobileInspectorOpen,
+    setMobileInspectorOpen,
+    openInspector,
+    toggleDataPanel,
   }
 }
 
-export function WorkflowInstanceExecutionWorkspace({ instanceId }: Readonly<{ instanceId: string }>) {
+export function WorkflowInstanceExecutionWorkspace({
+  instanceId,
+}: Readonly<{ instanceId: string }>) {
+  const { t: workflowT } = useWorkflowTranslation()
   const navigate = useNavigate()
   const viewer = useWorkflowInstanceExecutionViewer(instanceId)
   const mutations = useWorkflowInstanceMutations()
   const panels = useWorkspacePanels(viewer.isMobile)
   const focus = useInstanceFocusState()
 
-  if (viewer.isLoading) return <WorkflowCanvasSkeleton label="Loading workflow instance..." />
+  if (viewer.isLoading)
+    return (
+      <WorkflowCanvasSkeleton
+        label={workflowT("workflows.text.loading_workflow_instance", {
+          defaultValue: "Loading workflow instance...",
+        })}
+      />
+    )
   if (viewer.isError || !viewer.instance) {
     return (
       <WorkflowErrorState
-        title="Workflow instance not found"
+        title={workflowT("workflows.text.workflow_instance_not_found", {
+          defaultValue: "Workflow instance not found",
+        })}
         description={`Could not load execution instance "${instanceId}".`}
         onRetry={viewer.refreshAll}
       />
@@ -151,7 +174,11 @@ export function WorkflowInstanceExecutionWorkspace({ instanceId }: Readonly<{ in
 
   const { instance, definition } = viewer
   const openDefinition = instance.definitionId
-    ? () => void navigate({ to: "/workflows/definitions/$definitionId", params: { definitionId: instance.definitionId as string } })
+    ? () =>
+        void navigate({
+          to: "/workflows/definitions/$definitionId",
+          params: { definitionId: instance.definitionId as string },
+        })
     : undefined
   const handlers = createWorkspaceSelectionHandlers({
     viewer,
@@ -190,7 +217,11 @@ export function WorkflowInstanceExecutionWorkspace({ instanceId }: Readonly<{ in
         <InstanceStatusJourneyBar
           summary={viewer.summary}
           selectedNodeId={viewer.selectedNodeId}
-          onSelectNode={(nodeId) => { viewer.setSelectedNodeId(nodeId); focus.focusStep(nodeId); panels.openInspector() }}
+          onSelectNode={(nodeId) => {
+            viewer.setSelectedNodeId(nodeId)
+            focus.focusStep(nodeId)
+            panels.openInspector()
+          }}
           onHoverTarget={viewer.setHoverTarget}
         />
         <div className="relative flex min-h-0 flex-1 overflow-hidden">
@@ -204,8 +235,14 @@ export function WorkflowInstanceExecutionWorkspace({ instanceId }: Readonly<{ in
             focusKey={focus.focusKey}
             onSelectMilestone={handlers.selectMilestone}
             onSelectJournalStep={handlers.selectStep}
-            onSelectCanvasNode={(id) => { viewer.setSelectedNodeId(id); if (id) panels.openInspector() }}
-            onSelectCanvasEdge={(id) => { viewer.setSelectedEdgeId(id); if (id) panels.openInspector() }}
+            onSelectCanvasNode={(id) => {
+              viewer.setSelectedNodeId(id)
+              if (id) panels.openInspector()
+            }}
+            onSelectCanvasEdge={(id) => {
+              viewer.setSelectedEdgeId(id)
+              if (id) panels.openInspector()
+            }}
             onCloseInspector={() => panels.setShowInspector(false)}
           />
           {viewer.isMobile && (
@@ -219,7 +256,10 @@ export function WorkflowInstanceExecutionWorkspace({ instanceId }: Readonly<{ in
               onChangeInspectorTab={panels.setInspectorTab}
               onSelectMilestone={handlers.selectMilestone}
               onSelectStep={handlers.selectStep}
-              onSelectEdge={(edgeId) => { viewer.setSelectedEdgeId(edgeId); panels.openInspector() }}
+              onSelectEdge={(edgeId) => {
+                viewer.setSelectedEdgeId(edgeId)
+                panels.openInspector()
+              }}
             />
           )}
         </div>
@@ -228,7 +268,10 @@ export function WorkflowInstanceExecutionWorkspace({ instanceId }: Readonly<{ in
         autoPoll={viewer.autoPoll}
         status={instance.status}
         onPause={() => viewer.setAutoPoll(false)}
-        onResume={() => { viewer.setAutoPoll(true); viewer.refreshAll() }}
+        onResume={() => {
+          viewer.setAutoPoll(true)
+          viewer.refreshAll()
+        }}
       />
     </ReactFlowProvider>
   )

@@ -1,3 +1,5 @@
+import { useTranslation as useAdminOrgTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import { LanguagesIcon } from "lucide-react"
 import type { LanguageDto } from "@/api/generated/types/LanguageDto"
@@ -31,24 +33,31 @@ function LanguagesTable({
   items: LanguageDto[]
   onSelect: (item: LanguageDto) => void
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   return (
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead className="w-24 pl-6">Code</TableHead>
-          <TableHead>Name</TableHead>
-          <TableHead>Native Name</TableHead>
-          <TableHead>Direction</TableHead>
-          <TableHead className="pr-6 text-right">Status</TableHead>
+          <TableHead className="w-24 pl-6">
+            {_adminOrgT("adminConsole.text.kadac69379a", { defaultValue: "Code" })}
+          </TableHead>
+          <TableHead>
+            {_adminOrgT("adminConsole.text.k709a23220f", { defaultValue: "Name" })}
+          </TableHead>
+          <TableHead>
+            {_adminOrgT("adminConsole.text.k60967d69e1", { defaultValue: "Native Name" })}
+          </TableHead>
+          <TableHead>
+            {_adminOrgT("adminConsole.text.kfd8e45bac7", { defaultValue: "Direction" })}
+          </TableHead>
+          <TableHead className="pr-6 text-right">
+            {_adminOrgT("adminConsole.text.kbae7d5be70", { defaultValue: "Status" })}
+          </TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
         {items.map((item) => (
-          <TableRow
-            key={item.code}
-            className="cursor-pointer"
-            onClick={() => onSelect(item)}
-          >
+          <TableRow key={item.code} className="cursor-pointer" onClick={() => onSelect(item)}>
             <TableCell className="pl-6 font-mono font-medium">
               <span className="inline-flex items-center gap-2">
                 <MasterDataFlag kind="language" code={item.code} />
@@ -57,19 +66,17 @@ function LanguagesTable({
             </TableCell>
             <TableCell>
               <div className="font-medium">{item.name}</div>
-              <div className="text-xs text-muted-foreground">
-                {item.internationalName}
-              </div>
+              <div className="text-xs text-muted-foreground">{item.internationalName}</div>
             </TableCell>
             <TableCell className="text-sm">{item.nativeName ?? "—"}</TableCell>
             <TableCell>
-              <Badge variant="outline">
-                {item.isRightToLeft ? "RTL" : "LTR"}
-              </Badge>
+              <Badge variant="outline">{item.isRightToLeft ? "RTL" : "LTR"}</Badge>
             </TableCell>
             <TableCell className="pr-6 text-right">
               <Badge variant={item.isActive ? "default" : "secondary"}>
-                {item.isActive ? "Active" : "Inactive"}
+                {item.isActive
+                  ? _adminOrgT("adminConsole.text.ka733b809d2", { defaultValue: "Active" })
+                  : _adminOrgT("adminConsole.text.k09af574c7f", { defaultValue: "Inactive" })}
               </Badge>
             </TableCell>
           </TableRow>
@@ -114,9 +121,7 @@ function LanguageDetailPanel({
               { label: "ISO 639-2/T", value: selected.part2TCode, mono: true },
               {
                 label: "Text Direction",
-                value: selected.isRightToLeft
-                  ? "Right-to-Left (RTL)"
-                  : "Left-to-Right (LTR)",
+                value: selected.isRightToLeft ? "Right-to-Left (RTL)" : "Left-to-Right (LTR)",
               },
               { label: "Sort Order", value: String(selected.sortOrder) },
             ]}
@@ -128,6 +133,7 @@ function LanguageDetailPanel({
 }
 
 export function LanguagesTab() {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   const [page, setPage] = React.useState(1)
   const [search, setSearch] = React.useState("")
   const [status, setStatus] = React.useState("all")
@@ -145,7 +151,9 @@ export function LanguagesTab() {
       <div className="flex flex-wrap items-center gap-2 border-b px-3 py-2.5 md:px-6">
         <AdminSearchInput
           value={search}
-          placeholder="Search languages…"
+          placeholder={_adminOrgT("adminConsole.text.k902af9fce7", {
+            defaultValue: "Search languages…",
+          })}
           onChange={(v) => {
             setSearch(v)
             setPage(1)
@@ -168,8 +176,12 @@ export function LanguagesTab() {
         errorDescription="Could not fetch ISO languages."
         onRetry={() => void query.refetch()}
         emptyIcon={<LanguagesIcon />}
-        emptyTitle="No languages found"
-        emptyDescription="Try adjusting your search or seed default master data."
+        emptyTitle={_adminOrgT("adminConsole.text.kdc547064c9", {
+          defaultValue: "No languages found",
+        })}
+        emptyDescription={_adminOrgT("adminConsole.text.kc8eef0aec0", {
+          defaultValue: "Try adjusting your search or seed default master data.",
+        })}
         mobileContent={query.items.map((item) => (
           <button
             key={item.code}
@@ -180,9 +192,7 @@ export function LanguagesTab() {
             <div className="min-w-0">
               <div className="flex items-center gap-2">
                 <MasterDataFlag kind="language" code={item.code} />
-                <span className="font-mono text-xs font-semibold">
-                  {item.code}
-                </span>
+                <span className="font-mono text-xs font-semibold">{item.code}</span>
                 <span className="truncate text-sm font-medium">{item.name}</span>
               </div>
               <p className="truncate text-xs text-muted-foreground">
@@ -190,13 +200,13 @@ export function LanguagesTab() {
               </p>
             </div>
             <Badge variant={item.isActive ? "default" : "secondary"}>
-              {item.isActive ? "Active" : "Inactive"}
+              {item.isActive
+                ? _adminOrgT("adminConsole.text.ka733b809d2", { defaultValue: "Active" })
+                : _adminOrgT("adminConsole.text.k09af574c7f", { defaultValue: "Inactive" })}
             </Badge>
           </button>
         ))}
-        desktopContent={
-          <LanguagesTable items={query.items} onSelect={setSelected} />
-        }
+        desktopContent={<LanguagesTable items={query.items} onSelect={setSelected} />}
       />
 
       <AdminPagination
@@ -208,10 +218,7 @@ export function LanguagesTab() {
         hasNext={query.meta.hasNext}
         onPageChange={setPage}
       />
-      <LanguageDetailPanel
-        selected={selected}
-        onClose={() => setSelected(null)}
-      />
+      <LanguageDetailPanel selected={selected} onClose={() => setSelected(null)} />
     </div>
   )
 }

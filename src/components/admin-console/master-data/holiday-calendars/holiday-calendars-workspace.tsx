@@ -1,3 +1,5 @@
+import { useTranslation as useAdminOrgTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import { PlusIcon } from "lucide-react"
 import type { HolidayCalendarSummaryDto } from "@/api/generated/types/HolidayCalendarSummaryDto"
@@ -21,33 +23,38 @@ import {
 } from "@/hooks/use-master-data-holiday-calendars"
 import { useIsMobile } from "@/hooks/use-mobile"
 
-function HolidayCalendarDirectory(props: Readonly<{
-  keyword: string
-  countryCode: string | null
-  statusFilter: string
-  list: ReturnType<typeof useHolidayCalendarsList>
-  activeCalendarId: string | null
-  onKeywordChange: (v: string) => void
-  onCountryChange: (v: string | null) => void
-  onStatusChange: (v: string) => void
-  onPageChange: (p: number) => void
-  onCreate: () => void
-  onSelect: (cal: HolidayCalendarSummaryDto) => void
-  onEdit: (cal: HolidayCalendarSummaryDto) => void
-  onToggleActive: (cal: HolidayCalendarSummaryDto) => void
-  onDelete: (cal: HolidayCalendarSummaryDto) => void
-}>) {
+function HolidayCalendarDirectory(
+  props: Readonly<{
+    keyword: string
+    countryCode: string | null
+    statusFilter: string
+    list: ReturnType<typeof useHolidayCalendarsList>
+    activeCalendarId: string | null
+    onKeywordChange: (v: string) => void
+    onCountryChange: (v: string | null) => void
+    onStatusChange: (v: string) => void
+    onPageChange: (p: number) => void
+    onCreate: () => void
+    onSelect: (cal: HolidayCalendarSummaryDto) => void
+    onEdit: (cal: HolidayCalendarSummaryDto) => void
+    onToggleActive: (cal: HolidayCalendarSummaryDto) => void
+    onDelete: (cal: HolidayCalendarSummaryDto) => void
+  }>
+) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   return (
     <div className="flex w-full shrink-0 flex-col border-r md:w-84 lg:w-96">
       <div className="flex flex-col gap-2 border-b p-3">
         <AdminSearchBar
           value={props.keyword}
           onChange={props.onKeywordChange}
-          placeholder="Search calendars..."
+          placeholder={_adminOrgT("adminConsole.text.k493f4461fa", {
+            defaultValue: "Search calendars...",
+          })}
           mobileAction={
             <Button size="sm" onClick={props.onCreate}>
               <PlusIcon />
-              New
+              {_adminOrgT("adminConsole.text.k6403f2b7eb", { defaultValue: "New" })}
             </Button>
           }
         />
@@ -57,14 +64,13 @@ function HolidayCalendarDirectory(props: Readonly<{
               lookupKey="countries"
               value={props.countryCode}
               onChange={props.onCountryChange}
-              placeholder="All countries"
+              placeholder={_adminOrgT("adminConsole.text.kb5fccc286f", {
+                defaultValue: "All countries",
+              })}
               clearable
             />
           </div>
-          <MasterDataStatusFilter
-            value={props.statusFilter}
-            onChange={props.onStatusChange}
-          />
+          <MasterDataStatusFilter value={props.statusFilter} onChange={props.onStatusChange} />
         </div>
       </div>
       <ScrollArea className="min-h-0 flex-1">
@@ -111,11 +117,7 @@ function DetailContainer({
   children: React.ReactNode
 }>) {
   if (!isMobile) {
-    return (
-      <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
-        {children}
-      </div>
-    )
+    return <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">{children}</div>
   }
   return (
     <AdminResponsivePanel
@@ -130,6 +132,7 @@ function DetailContainer({
 }
 
 export function HolidayCalendarsWorkspace() {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   const isMobile = useIsMobile()
   const [pageNumber, setPageNumber] = React.useState(1)
   const [keyword, setKeyword] = React.useState("")
@@ -138,13 +141,28 @@ export function HolidayCalendarsWorkspace() {
   const [selectedId, setSelectedId] = React.useState<string | null>(null)
   const [mobileDetailOpen, setMobileDetailOpen] = React.useState(false)
   const [year, setYear] = React.useState(() => new Date().getFullYear())
-  const [formState, setFormState] = React.useState<{ open: boolean; cal: HolidayCalendarSummaryDto | null }>({ open: false, cal: null })
-  const [deleteCalTarget, setDeleteCalTarget] = React.useState<HolidayCalendarSummaryDto | null>(null)
-  const [entryModal, setEntryModal] = React.useState<{ open: boolean; entry: HolidayEntryDto | null; defaultDate?: string }>({ open: false, entry: null })
+  const [formState, setFormState] = React.useState<{
+    open: boolean
+    cal: HolidayCalendarSummaryDto | null
+  }>({ open: false, cal: null })
+  const [deleteCalTarget, setDeleteCalTarget] = React.useState<HolidayCalendarSummaryDto | null>(
+    null
+  )
+  const [entryModal, setEntryModal] = React.useState<{
+    open: boolean
+    entry: HolidayEntryDto | null
+    defaultDate?: string
+  }>({ open: false, entry: null })
   const [deleteEntryTarget, setDeleteEntryTarget] = React.useState<HolidayEntryDto | null>(null)
   const [cloneOpen, setCloneOpen] = React.useState(false)
 
-  const list = useHolidayCalendarsList({ pageNumber, pageSize: 20, keyword: useDebouncedValue(keyword, 250), countryCode, isActive: resolveStatusBoolean(statusFilter) })
+  const list = useHolidayCalendarsList({
+    pageNumber,
+    pageSize: 20,
+    keyword: useDebouncedValue(keyword, 250),
+    countryCode,
+    isActive: resolveStatusBoolean(statusFilter),
+  })
   const selectedCalendar = list.items.find((c) => c.refId === selectedId) ?? list.items[0] ?? null
   const activeCalendarId = selectedCalendar?.refId ?? null
   const entriesQuery = useHolidayEntriesByYear(activeCalendarId, year)
@@ -160,10 +178,17 @@ export function HolidayCalendarsWorkspace() {
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
       <AdminPageHeader
-        title="Holiday Calendars"
-        description="Manage country and company holiday calendars and yearly schedules"
+        title={_adminOrgT("adminConsole.text.kbafd7efe43", { defaultValue: "Holiday Calendars" })}
+        description={_adminOrgT("adminConsole.text.k925d510637", {
+          defaultValue: "Manage country and company holiday calendars and yearly schedules",
+        })}
         count={list.meta.totalCount}
-        action={<Button size="sm" onClick={openCreate}><PlusIcon />New Calendar</Button>}
+        action={
+          <Button size="sm" onClick={openCreate}>
+            <PlusIcon />
+            {_adminOrgT("adminConsole.text.kfe0b9a9de6", { defaultValue: "New Calendar" })}
+          </Button>
+        }
       />
       <div className="flex min-h-0 flex-1 overflow-hidden">
         <HolidayCalendarDirectory
@@ -172,17 +197,34 @@ export function HolidayCalendarsWorkspace() {
           statusFilter={statusFilter}
           list={list}
           activeCalendarId={activeCalendarId}
-          onKeywordChange={(v) => { setKeyword(v); setPageNumber(1) }}
-          onCountryChange={(v) => { setCountryCode(v); setPageNumber(1) }}
-          onStatusChange={(v) => { setStatusFilter(v); setPageNumber(1) }}
+          onKeywordChange={(v) => {
+            setKeyword(v)
+            setPageNumber(1)
+          }}
+          onCountryChange={(v) => {
+            setCountryCode(v)
+            setPageNumber(1)
+          }}
+          onStatusChange={(v) => {
+            setStatusFilter(v)
+            setPageNumber(1)
+          }}
           onPageChange={setPageNumber}
           onCreate={openCreate}
-          onSelect={(cal) => { setSelectedId(cal.refId); setMobileDetailOpen(isMobile) }}
+          onSelect={(cal) => {
+            setSelectedId(cal.refId)
+            setMobileDetailOpen(isMobile)
+          }}
           onEdit={openEdit}
           onToggleActive={toggleCal}
           onDelete={setDeleteCalTarget}
         />
-        <DetailContainer isMobile={isMobile} open={mobileDetailOpen} calendar={selectedCalendar} onOpenChange={setMobileDetailOpen}>
+        <DetailContainer
+          isMobile={isMobile}
+          open={mobileDetailOpen}
+          calendar={selectedCalendar}
+          onOpenChange={setMobileDetailOpen}
+        >
           <HolidayCalendarDetailPane
             calendar={selectedCalendar}
             description={selectedCalendar?.description}

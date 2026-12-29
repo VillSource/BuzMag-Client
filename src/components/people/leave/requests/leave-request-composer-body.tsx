@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import type { LeaveCalculationResultDto } from "@/api/generated/types/LeaveCalculationResultDto"
 import type { LeaveTypeDto } from "@/api/generated/types/LeaveTypeDto"
@@ -49,9 +51,11 @@ function WorkerField({
   workerOptions: UnifiedOptionItemDto[]
   isEdit: boolean
 }>) {
+  const { t: tPeople } = useTranslation()
+
   return (
     <Field>
-      <FieldLabel>Worker *</FieldLabel>
+      <FieldLabel>{tPeople("people.text_7988194030")}</FieldLabel>
       <OptionSelect
         value={form.employeeId}
         onChange={(v) => onPatch({ employeeId: v })}
@@ -59,8 +63,8 @@ function WorkerField({
         filterLocally
         clearable={false}
         disabled={isEdit}
-        placeholder="Select worker..."
-        title="Select Worker"
+        placeholder={tPeople("people.text_9117c50550")}
+        title={tPeople("people.text_949a892d2f")}
       />
     </Field>
   )
@@ -75,14 +79,16 @@ function LeaveRequestNotes({
   onPatch: (p: Partial<ComposerFormState>) => void
   required: boolean | undefined
 }>) {
+  const { t: tPeople } = useTranslation()
+
   return (
     <>
       <Field>
-        <FieldLabel>Reason</FieldLabel>
+        <FieldLabel>{tPeople("people.text_f219cc0614")}</FieldLabel>
         <Textarea
           rows={2}
           value={form.reason}
-          placeholder="Optional note for your manager..."
+          placeholder={tPeople("people.text_1b4642b79d")}
           onChange={(e) => onPatch({ reason: e.target.value })}
         />
       </Field>
@@ -115,6 +121,8 @@ export function LeaveRequestComposerFields({
   previewError: string | null
   onPatch: (p: Partial<ComposerFormState>) => void
 }>) {
+  const { t: tPeople } = useTranslation()
+
   const leaveTypeLookup = useLeaveTypeLookupOptions({ isActive: true })
   const portionEnum = useLeaveDayPortionOptions()
   const portionOptions = portionEnum.options.length ? portionEnum.options : DEFAULT_PORTION_OPTIONS
@@ -143,42 +151,40 @@ export function LeaveRequestComposerFields({
       <WorkerField form={form} onPatch={onPatch} workerOptions={workerOptions} isEdit={isEdit} />
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <Field>
-          <FieldLabel>Leave Type *</FieldLabel>
+          <FieldLabel>{tPeople("people.text_ec3b708dd5")}</FieldLabel>
           <LabeledSelect
             value={form.leaveTypeId}
             onValueChange={handleLeaveTypeChange}
             options={leaveTypeLookup.selectOptions}
-            placeholder="Select leave type..."
-            ariaLabel="Leave Type"
+            placeholder={tPeople("people.text_883847aeaa")}
+            ariaLabel={tPeople("people.text_a83a577b10")}
           />
         </Field>
         <Field>
-          <FieldLabel>Portion *</FieldLabel>
+          <FieldLabel>{tPeople("people.text_019eb3b9c0")}</FieldLabel>
           <LabeledSelect
             value={noPortionsAvailable ? null : form.portion}
             onValueChange={(v) => v && onPatch({ portion: v })}
             options={allowedPortions}
             disabled={noPortionsAvailable}
-            ariaLabel="Portion"
+            ariaLabel={tPeople("people.text_63b4f99a0b")}
           />
-          {noPortionsAvailable && (
-            <FieldError>This leave type has no available portions.</FieldError>
-          )}
+          {noPortionsAvailable && <FieldError>{tPeople("people.text_c58bdaece3")}</FieldError>}
         </Field>
       </div>
       <Field>
-        <FieldLabel>Leave Period *</FieldLabel>
+        <FieldLabel>{tPeople("people.text_e66ed6be25")}</FieldLabel>
         <DateRangePicker
           fromDate={form.startDate}
           toDate={form.endDate}
           onChange={({ fromDate, toDate }) => onPatch({ startDate: fromDate, endDate: toDate })}
           clearable={false}
-          ariaLabel="Leave Period"
+          ariaLabel={tPeople("people.text_745bdee070")}
         />
       </Field>
       {!noPortionsAvailable && form.portion === "HOURS" && (
         <Field>
-          <FieldLabel>Hours Per Day *</FieldLabel>
+          <FieldLabel>{tPeople("people.text_b8863fc8af")}</FieldLabel>
           <Input
             type="number"
             min={0.5}

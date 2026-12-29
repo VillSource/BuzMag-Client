@@ -1,3 +1,7 @@
+import { useTranslation as useResumeTranslation } from "react-i18next"
+import "@/lib/i18n"
+import { useTranslation as useWorkflowTranslation } from "react-i18next"
+import "@/lib/i18n"
 import { cn } from "cn"
 import {
   BracesIcon,
@@ -7,12 +11,7 @@ import {
   XIcon,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import {
-  Drawer,
-  DrawerContent,
-  DrawerHeader,
-  DrawerTitle,
-} from "@/components/ui/drawer"
+import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from "@/components/ui/drawer"
 import { countPayloadEntries } from "@/lib/workflows/elsa-instance-data-helpers"
 import { InstanceDataView } from "@/components/workflows/running/instance-data-view"
 import { InstanceExecutionStory } from "@/components/workflows/running/instance-execution-story"
@@ -27,9 +26,7 @@ export type InspectorPanelTab = "details" | "data"
 type ViewerState = ReturnType<typeof useWorkflowInstanceExecutionViewer>
 
 function resolveActiveTransitionEdge(viewer: ViewerState) {
-  return viewer.selectedGraphEdge?.data?.transition
-    ? viewer.selectedGraphEdge
-    : null
+  return viewer.selectedGraphEdge?.data?.transition ? viewer.selectedGraphEdge : null
 }
 
 function resolveDetailsLabel(viewer: ViewerState): string {
@@ -94,10 +91,11 @@ export function InstanceInspectorContent({
   onSelectEdge?: (edgeId: string) => void
   onClose?: () => void
 }>) {
+  const { t: _resumeT } = useResumeTranslation()
+  const { t: workflowT } = useWorkflowTranslation()
   if (!viewer.instance) return null
   const dataCount =
-    viewer.variables.length +
-    countPayloadEntries(viewer.instance.workflowState?.properties)
+    viewer.variables.length + countPayloadEntries(viewer.instance.workflowState?.properties)
 
   return (
     <div className="flex h-full min-h-0 flex-col bg-background">
@@ -113,7 +111,7 @@ export function InstanceInspectorContent({
                 : "text-muted-foreground hover:text-foreground"
             )}
           >
-            Details
+            {workflowT("workflows.text.details", { defaultValue: "Details" })}
           </button>
           <button
             type="button"
@@ -125,11 +123,18 @@ export function InstanceInspectorContent({
                 : "text-muted-foreground hover:text-foreground"
             )}
           >
-            Data ({dataCount})
+            {_resumeT("workflows.text.resume_b0d3c9c4b2", { defaultValue: "Data (" })}
+            {dataCount})
           </button>
         </div>
         {onClose && (
-          <Button type="button" variant="ghost" size="icon-xs" title="Close panel" onClick={onClose}>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-xs"
+            title={workflowT("workflows.text.close_panel", { defaultValue: "Close panel" })}
+            onClick={onClose}
+          >
             <XIcon className="size-3.5" />
           </Button>
         )}
@@ -142,26 +147,52 @@ export function InstanceInspectorContent({
   )
 }
 
-function MobileBottomDock(props: Readonly<{
-  storyCount: number; detailsLabel: string
-  onOpenStory: () => void; onOpenDetails: () => void
-  onOpenData: () => void; onRefresh: () => void
-}>) {
+function MobileBottomDock(
+  props: Readonly<{
+    storyCount: number
+    detailsLabel: string
+    onOpenStory: () => void
+    onOpenDetails: () => void
+    onOpenData: () => void
+    onRefresh: () => void
+  }>
+) {
+  const { t: _resumeT } = useResumeTranslation()
+  const { t: workflowT } = useWorkflowTranslation()
   const { storyCount, detailsLabel, onOpenStory, onOpenDetails, onOpenData, onRefresh } = props
   return (
     <div className="pointer-events-none absolute inset-x-3 bottom-3 z-20 flex justify-center">
       <div className="pointer-events-auto flex items-center gap-1.5 rounded-2xl border bg-card/95 p-1.5 shadow-lg backdrop-blur-md">
-        <Button type="button" variant="default" size="sm" className="rounded-xl text-xs" onClick={onOpenStory}>
+        <Button
+          type="button"
+          variant="default"
+          size="sm"
+          className="rounded-xl text-xs"
+          onClick={onOpenStory}
+        >
           <ListOrderedIcon className="size-3.5" />
-          Story ({storyCount})
+          {_resumeT("workflows.text.resume_5004758896", { defaultValue: "Story (" })}
+          {storyCount})
         </Button>
-        <Button type="button" variant="outline" size="sm" className="rounded-xl text-xs" onClick={onOpenDetails}>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          className="rounded-xl text-xs"
+          onClick={onOpenDetails}
+        >
           <SlidersHorizontalIcon className="size-3.5" />
           <span className="max-w-[90px] truncate">{detailsLabel}</span>
         </Button>
-        <Button type="button" variant="outline" size="sm" className="rounded-xl text-xs" onClick={onOpenData}>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          className="rounded-xl text-xs"
+          onClick={onOpenData}
+        >
           <BracesIcon className="size-3.5" />
-          Data
+          {workflowT("workflows.text.data", { defaultValue: "Data" })}
         </Button>
         <Button type="button" variant="ghost" size="icon-sm" onClick={onRefresh}>
           <RefreshCwIcon className="size-4" />
@@ -171,17 +202,32 @@ function MobileBottomDock(props: Readonly<{
   )
 }
 
-export function InstanceMobileExecutionOverlays(props: Readonly<{
-  viewer: ViewerState; journalOpen: boolean; inspectorOpen: boolean; inspectorTab: InspectorPanelTab
-  onJournalOpenChange: (open: boolean) => void; onInspectorOpenChange: (open: boolean) => void
-  onChangeInspectorTab: (tab: InspectorPanelTab) => void
-  onSelectMilestone: (milestone: ExecutionStoryMilestone) => void
-  onSelectStep: (activityId: string) => void; onSelectEdge: (edgeId: string) => void
-}>) {
+export function InstanceMobileExecutionOverlays(
+  props: Readonly<{
+    viewer: ViewerState
+    journalOpen: boolean
+    inspectorOpen: boolean
+    inspectorTab: InspectorPanelTab
+    onJournalOpenChange: (open: boolean) => void
+    onInspectorOpenChange: (open: boolean) => void
+    onChangeInspectorTab: (tab: InspectorPanelTab) => void
+    onSelectMilestone: (milestone: ExecutionStoryMilestone) => void
+    onSelectStep: (activityId: string) => void
+    onSelectEdge: (edgeId: string) => void
+  }>
+) {
+  const { t: workflowT } = useWorkflowTranslation()
   const {
-    viewer, journalOpen, inspectorOpen, inspectorTab,
-    onJournalOpenChange, onInspectorOpenChange, onChangeInspectorTab,
-    onSelectMilestone, onSelectStep, onSelectEdge,
+    viewer,
+    journalOpen,
+    inspectorOpen,
+    inspectorTab,
+    onJournalOpenChange,
+    onInspectorOpenChange,
+    onChangeInspectorTab,
+    onSelectMilestone,
+    onSelectStep,
+    onSelectEdge,
   } = props
   if (!viewer.instance) return null
   const detailsLabel = resolveDetailsLabel(viewer)
@@ -193,15 +239,30 @@ export function InstanceMobileExecutionOverlays(props: Readonly<{
         storyCount={viewer.story.length}
         detailsLabel={detailsLabel}
         onOpenStory={() => onJournalOpenChange(true)}
-        onOpenDetails={() => { onChangeInspectorTab("details"); onInspectorOpenChange(true) }}
-        onOpenData={() => { onChangeInspectorTab("data"); onInspectorOpenChange(true) }}
+        onOpenDetails={() => {
+          onChangeInspectorTab("details")
+          onInspectorOpenChange(true)
+        }}
+        onOpenData={() => {
+          onChangeInspectorTab("data")
+          onInspectorOpenChange(true)
+        }}
         onRefresh={viewer.refreshAll}
       />
 
-      <Drawer open={journalOpen} onOpenChange={onJournalOpenChange} swipeDirection="down" showSwipeHandle>
+      <Drawer
+        open={journalOpen}
+        onOpenChange={onJournalOpenChange}
+        swipeDirection="down"
+        showSwipeHandle
+      >
         <DrawerContent className="[--drawer-height:86dvh]">
           <DrawerHeader className="border-b pb-3 text-left group-data-[swipe-axis=y]/drawer-popup:text-left">
-            <DrawerTitle>Execution Story & Logs</DrawerTitle>
+            <DrawerTitle>
+              {workflowT("workflows.text.execution_story_logs", {
+                defaultValue: "Execution Story & Logs",
+              })}
+            </DrawerTitle>
           </DrawerHeader>
           <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
             <InstanceExecutionStory
@@ -217,7 +278,12 @@ export function InstanceMobileExecutionOverlays(props: Readonly<{
         </DrawerContent>
       </Drawer>
 
-      <Drawer open={inspectorOpen} onOpenChange={onInspectorOpenChange} swipeDirection="down" showSwipeHandle>
+      <Drawer
+        open={inspectorOpen}
+        onOpenChange={onInspectorOpenChange}
+        swipeDirection="down"
+        showSwipeHandle
+      >
         <DrawerContent className="[--drawer-height:86dvh]">
           <DrawerHeader className="border-b pb-3 text-left group-data-[swipe-axis=y]/drawer-popup:text-left">
             <DrawerTitle>{drawerTitle}</DrawerTitle>

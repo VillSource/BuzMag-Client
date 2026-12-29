@@ -1,3 +1,7 @@
+import { useTranslation as useResumeTranslation } from "react-i18next"
+import "@/lib/i18n"
+import { useTranslation as useWorkflowTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import { cn } from "cn"
 import {
@@ -16,10 +20,7 @@ import {
 } from "@/components/workflows/canvas/elsa-inspect-node-parts"
 import { InspectViewModeSwitcher } from "@/components/workflows/canvas/workflow-inspect-overlays"
 import { INSPECT_STATUS_STYLES } from "@/lib/workflows/elsa-inspect-styles"
-import {
-  formatDurationMs,
-  formatRelativeTimestamp,
-} from "@/lib/workflows/elsa-instance-parsers"
+import { formatDurationMs, formatRelativeTimestamp } from "@/lib/workflows/elsa-instance-parsers"
 import type {
   ExecutionStoryMilestone,
   InspectExecutionStatus,
@@ -43,6 +44,7 @@ const JOURNEY_CARD_BORDER: Record<InspectExecutionStatus, string> = {
 }
 
 function JourneyRunsAccordion({ milestone }: Readonly<{ milestone: ExecutionStoryMilestone }>) {
+  const { t: workflowT } = useWorkflowTranslation()
   const [expanded, setExpanded] = React.useState(false)
   if (!milestone.isLoopGroup || !milestone.runs?.length) return null
 
@@ -53,8 +55,14 @@ function JourneyRunsAccordion({ milestone }: Readonly<{ milestone: ExecutionStor
         onClick={() => setExpanded((v) => !v)}
         className="inline-flex items-center gap-1 text-[11px] font-medium text-muted-foreground hover:text-foreground"
       >
-        {expanded ? <ChevronDownIcon className="size-3.5" /> : <ChevronRightIcon className="size-3.5" />}
-        {expanded ? "Hide individual loop runs" : `Expand ${milestone.count} repeated runs`}
+        {expanded ? (
+          <ChevronDownIcon className="size-3.5" />
+        ) : (
+          <ChevronRightIcon className="size-3.5" />
+        )}
+        {expanded
+          ? workflowT("workflows.text.hide_loop_runs")
+          : workflowT("workflows.text.expand_runs", { count: milestone.count })}
       </button>
 
       {expanded && (
@@ -64,9 +72,15 @@ function JourneyRunsAccordion({ milestone }: Readonly<{ milestone: ExecutionStor
               key={run.id}
               className="flex items-center justify-between gap-2 rounded-lg border bg-muted/30 px-2.5 py-1.5 text-[11px]"
             >
-              <span className="font-medium">Run #{run.runNumber}</span>
-              <span className="text-muted-foreground">{formatRelativeTimestamp(run.startedAt)}</span>
-              <span className="font-mono text-muted-foreground">{formatDurationMs(run.durationMs)}</span>
+              <span className="font-medium">
+                {workflowT("workflows.text.run_number", { number: run.runNumber })}
+              </span>
+              <span className="text-muted-foreground">
+                {formatRelativeTimestamp(run.startedAt)}
+              </span>
+              <span className="font-mono text-muted-foreground">
+                {formatDurationMs(run.durationMs)}
+              </span>
             </div>
           ))}
         </div>
@@ -90,7 +104,9 @@ function JourneyStepCard({
   const hasDuration = milestone.durationMs !== null && milestone.durationMs !== undefined
 
   return (
-    <div className={cn("w-full rounded-2xl border bg-card p-3.5 shadow-xs transition-all", cardRing)}>
+    <div
+      className={cn("w-full rounded-2xl border bg-card p-3.5 shadow-xs transition-all", cardRing)}
+    >
       <button
         type="button"
         onClick={() => onSelect(milestone)}
@@ -110,11 +126,17 @@ function JourneyStepCard({
           <InspectStatusPill status={milestone.status} />
         </div>
 
-        {milestone.subtitle && <p className="text-xs text-muted-foreground">{milestone.subtitle}</p>}
+        {milestone.subtitle && (
+          <p className="text-xs text-muted-foreground">{milestone.subtitle}</p>
+        )}
 
         <div className="flex items-center justify-between gap-2 pt-0.5 text-[11px] text-muted-foreground">
-          <span>{milestone.startedAt ? formatRelativeTimestamp(milestone.startedAt) : "Active"}</span>
-          {hasDuration && <span className="font-mono">{formatDurationMs(milestone.durationMs)}</span>}
+          <span>
+            {milestone.startedAt ? formatRelativeTimestamp(milestone.startedAt) : "Active"}
+          </span>
+          {hasDuration && (
+            <span className="font-mono">{formatDurationMs(milestone.durationMs)}</span>
+          )}
         </div>
       </button>
 
@@ -130,6 +152,8 @@ function NextActionsBranchSection({
   actions: WaitingActionSummary[]
   onSelectEdge: (edgeId: string) => void
 }>) {
+  const { t: _resumeT } = useResumeTranslation()
+  const { t: workflowT } = useWorkflowTranslation()
   if (actions.length === 0) return null
   return (
     <div className="flex w-full flex-col items-center">
@@ -139,7 +163,8 @@ function NextActionsBranchSection({
       </div>
       <div className="w-full rounded-2xl border border-dashed border-sky-500/50 bg-sky-500/[0.05] p-3.5">
         <div className="mb-2.5 text-xs font-semibold text-sky-700 dark:text-sky-300">
-          What can happen next ({actions.length})
+          {_resumeT("workflows.text.resume_c7eecdd5fd", { defaultValue: "What can happen next (" })}
+          {actions.length})
         </div>
         <div className="grid gap-2 sm:grid-cols-2">
           {actions.map((act) => (
@@ -156,7 +181,10 @@ function NextActionsBranchSection({
                   {act.targetState && (
                     <div className="flex items-center gap-1 text-[10px] text-muted-foreground">
                       <ArrowRightIcon className="size-2.5 shrink-0" />
-                      <span className="truncate">Moves to {act.targetState}</span>
+                      <span className="truncate">
+                        {workflowT("workflows.text.moves_to", { defaultValue: "Moves to" })}{" "}
+                        {act.targetState}
+                      </span>
                     </div>
                   )}
                 </div>
@@ -191,12 +219,15 @@ export function InstanceLinearJourneyView({
   onSelectMilestone,
   onSelectEdge,
 }: Readonly<InstanceLinearJourneyViewProps>) {
+  const { t: workflowT } = useWorkflowTranslation()
   return (
     <div className="relative flex min-h-0 min-w-0 flex-1 flex-col bg-muted/20">
       <div className="flex shrink-0 items-center justify-between gap-2 border-b bg-background/80 px-3 py-2 backdrop-blur-xs">
         <InspectViewModeSwitcher value={viewMode} onChange={onChangeViewMode} />
         <span className="hidden text-xs text-muted-foreground sm:inline">
-          Click any step to inspect details & telemetry
+          {workflowT("workflows.text.click_any_step_to_inspect_details_telemetry", {
+            defaultValue: "Click any step to inspect details & telemetry",
+          })}
         </span>
       </div>
 
@@ -204,13 +235,15 @@ export function InstanceLinearJourneyView({
         <div className="mx-auto flex max-w-xl flex-col items-center px-4 py-6 pb-20 sm:pb-8">
           {milestones.length === 0 ? (
             <div className="rounded-2xl border border-dashed bg-card px-6 py-10 text-center text-xs text-muted-foreground">
-              No execution steps recorded for this workflow run yet.
+              {workflowT("workflows.text.no_execution_steps_recorded_for_this_workflow_run_yet", {
+                defaultValue: "No execution steps recorded for this workflow run yet.",
+              })}
             </div>
           ) : (
             milestones.map((ms, idx) => {
               const isSelected = Boolean(
                 (ms.edgeId && ms.edgeId === selectedEdgeId) ||
-                  (!ms.edgeId && ms.nodeId && ms.nodeId === selectedNodeId)
+                (!ms.edgeId && ms.nodeId && ms.nodeId === selectedNodeId)
               )
               return (
                 <div key={ms.id} className="flex w-full flex-col items-center">
@@ -220,7 +253,11 @@ export function InstanceLinearJourneyView({
                       <ArrowDownIcon className="size-3.5" />
                     </div>
                   )}
-                  <JourneyStepCard milestone={ms} isSelected={isSelected} onSelect={onSelectMilestone} />
+                  <JourneyStepCard
+                    milestone={ms}
+                    isSelected={isSelected}
+                    onSelect={onSelectMilestone}
+                  />
                 </div>
               )
             })

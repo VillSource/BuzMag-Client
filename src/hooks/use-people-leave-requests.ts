@@ -1,3 +1,4 @@
+import i18n from "@/lib/i18n"
 import * as React from "react"
 import { useQueryClient } from "@tanstack/react-query"
 import { useApproveLeaveRequest } from "@/api/generated/hooks/leave/useApproveLeaveRequest"
@@ -100,7 +101,7 @@ function notifyOutcome(title: string, res: LeaveOutcomeResultDto) {
   } else {
     toast.add({
       type: "info",
-      title: "Action not applied",
+      title: i18n.t("people.toast.k709363b9b6"),
       description: res.message || `Current status is ${res.status}.`,
     })
   }
@@ -118,13 +119,27 @@ export function useLeaveRequestMutations() {
       notifyOutcome(title, res)
     }
 
-  const createDraft = useCreateLeaveRequestDraft({ mutation: { onSuccess: ok("Leave draft saved"), onError: onErr("Save draft failed") } })
-  const updateDraft = useUpdateLeaveRequestDraft({ mutation: { onSuccess: ok("Leave draft updated"), onError: onErr("Update failed") } })
-  const submit = useSubmitLeaveRequest({ mutation: { onSuccess: ok("Leave request submitted"), onError: onErr("Submit failed") } })
-  const approve = useApproveLeaveRequest({ mutation: { onSuccess: okOutcome("Leave request approved"), onError: onErr("Approve failed") } })
-  const reject = useRejectLeaveRequest({ mutation: { onSuccess: okOutcome("Leave request rejected"), onError: onErr("Reject failed") } })
-  const returnReq = useReturnLeaveRequest({ mutation: { onSuccess: okOutcome("Leave request returned"), onError: onErr("Return failed") } })
-  const cancel = useCancelLeaveRequest({ mutation: { onSuccess: okOutcome("Leave request cancelled"), onError: onErr("Cancel failed") } })
+  const createDraft = useCreateLeaveRequestDraft({
+    mutation: { onSuccess: ok("Leave draft saved"), onError: onErr("Save draft failed") },
+  })
+  const updateDraft = useUpdateLeaveRequestDraft({
+    mutation: { onSuccess: ok("Leave draft updated"), onError: onErr("Update failed") },
+  })
+  const submit = useSubmitLeaveRequest({
+    mutation: { onSuccess: ok("Leave request submitted"), onError: onErr("Submit failed") },
+  })
+  const approve = useApproveLeaveRequest({
+    mutation: { onSuccess: okOutcome("Leave request approved"), onError: onErr("Approve failed") },
+  })
+  const reject = useRejectLeaveRequest({
+    mutation: { onSuccess: okOutcome("Leave request rejected"), onError: onErr("Reject failed") },
+  })
+  const returnReq = useReturnLeaveRequest({
+    mutation: { onSuccess: okOutcome("Leave request returned"), onError: onErr("Return failed") },
+  })
+  const cancel = useCancelLeaveRequest({
+    mutation: { onSuccess: okOutcome("Leave request cancelled"), onError: onErr("Cancel failed") },
+  })
   const previewMutation = usePreviewLeaveRequest()
   const previewMutateAsync = previewMutation.mutateAsync
   const preview = React.useCallback(
@@ -134,14 +149,25 @@ export function useLeaveRequestMutations() {
 
   return {
     createDraft: (body: CreateLeaveRequestDraftCommand) => createDraft.mutateAsync({ body }),
-    updateDraft: (refId: string, body: UpdateLeaveRequestDraftRequest) => updateDraft.mutateAsync({ path: { refId }, body }),
-    submit: (refId: string, body?: SubmitLeaveRequestBody) => submit.mutateAsync({ path: { refId }, body }),
-    approve: (refId: string, body: ApproveLeaveRequestBody) => approve.mutateAsync({ path: { refId }, body }),
-    reject: (refId: string, body: RejectLeaveRequestBody) => reject.mutateAsync({ path: { refId }, body }),
-    returnRequest: (refId: string, body: ReturnLeaveRequestBody) => returnReq.mutateAsync({ path: { refId }, body }),
-    cancel: (refId: string, body?: CancelLeaveRequestBody) => cancel.mutateAsync({ path: { refId }, body }),
+    updateDraft: (refId: string, body: UpdateLeaveRequestDraftRequest) =>
+      updateDraft.mutateAsync({ path: { refId }, body }),
+    submit: (refId: string, body?: SubmitLeaveRequestBody) =>
+      submit.mutateAsync({ path: { refId }, body }),
+    approve: (refId: string, body: ApproveLeaveRequestBody) =>
+      approve.mutateAsync({ path: { refId }, body }),
+    reject: (refId: string, body: RejectLeaveRequestBody) =>
+      reject.mutateAsync({ path: { refId }, body }),
+    returnRequest: (refId: string, body: ReturnLeaveRequestBody) =>
+      returnReq.mutateAsync({ path: { refId }, body }),
+    cancel: (refId: string, body?: CancelLeaveRequestBody) =>
+      cancel.mutateAsync({ path: { refId }, body }),
     preview,
     isSaving: createDraft.isPending || updateDraft.isPending || submit.isPending,
-    isActing: approve.isPending || reject.isPending || returnReq.isPending || cancel.isPending || submit.isPending,
+    isActing:
+      approve.isPending ||
+      reject.isPending ||
+      returnReq.isPending ||
+      cancel.isPending ||
+      submit.isPending,
   }
 }

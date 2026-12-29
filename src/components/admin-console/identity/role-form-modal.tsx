@@ -1,3 +1,5 @@
+import { useTranslation as useAdminOrgTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import type { UpsertRoleCommand } from "@/api/generated/types/UpsertRoleCommand"
 import { AdminResponsiveModal } from "@/components/admin-console/shared/admin-responsive-modal"
@@ -27,10 +29,9 @@ function RoleFormBody({
   onClose: () => void
   onSubmit: (payload: UpsertRoleCommand) => Promise<unknown>
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   const [name, setName] = React.useState(editingRole?.name ?? "")
-  const [description, setDescription] = React.useState(
-    editingRole?.description ?? ""
-  )
+  const [description, setDescription] = React.useState(editingRole?.description ?? "")
   const [error, setError] = React.useState<string | null>(null)
 
   const handleSubmit = async (event: React.SyntheticEvent) => {
@@ -52,13 +53,11 @@ function RoleFormBody({
   }
 
   return (
-    <form
-      id="identity-role-form"
-      onSubmit={handleSubmit}
-      className="flex flex-col gap-3.5"
-    >
+    <form id="identity-role-form" onSubmit={handleSubmit} className="flex flex-col gap-3.5">
       <Field>
-        <FieldLabel htmlFor="role-name">Role name</FieldLabel>
+        <FieldLabel htmlFor="role-name">
+          {_adminOrgT("adminConsole.text.k4204d81854", { defaultValue: "Role name" })}
+        </FieldLabel>
         <Input
           id="role-name"
           value={name}
@@ -73,13 +72,15 @@ function RoleFormBody({
 
       <Field>
         <FieldLabel htmlFor="role-description">
-          Description (optional)
+          {_adminOrgT("adminConsole.text.k388de6fa3a", { defaultValue: "Description (optional)" })}
         </FieldLabel>
         <Textarea
           id="role-description"
           value={description}
           onChange={(e) => setDescription(e.target.value)}
-          placeholder="Describe what this role can access..."
+          placeholder={_adminOrgT("adminConsole.text.k2800caf32b", {
+            defaultValue: "Describe what this role can access...",
+          })}
           rows={3}
           disabled={isPending}
         />
@@ -97,6 +98,7 @@ export function RoleFormModal({
   onOpenChange,
   onSubmit,
 }: Readonly<RoleFormModalProps>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   return (
     <AdminResponsiveModal
       open={open}
@@ -119,11 +121,13 @@ export function RoleFormModal({
             disabled={isPending}
             onClick={() => onOpenChange(false)}
           >
-            Cancel
+            {_adminOrgT("adminConsole.text.k77dfd2135f", { defaultValue: "Cancel" })}
           </Button>
           <Button type="submit" form="identity-role-form" disabled={isPending}>
             {isPending && <Spinner className="size-3.5" />}
-            {editingRole ? "Save changes" : "Create role"}
+            {editingRole
+              ? _adminOrgT("adminConsole.text.k179359b39e", { defaultValue: "Save changes" })
+              : "Create role"}
           </Button>
         </>
       }

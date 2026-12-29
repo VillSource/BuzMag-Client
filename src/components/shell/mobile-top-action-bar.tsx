@@ -1,9 +1,6 @@
-import {
-  BellIcon,
-  CheckIcon,
-  ChevronDownIcon,
-  SearchIcon,
-} from "lucide-react"
+import { useTranslation } from "react-i18next"
+import "@/lib/i18n"
+import { BellIcon, CheckIcon, ChevronDownIcon, SearchIcon } from "lucide-react"
 import type {
   ModuleConfig,
   ModuleMenuItem,
@@ -43,18 +40,11 @@ function MobileSectionDropdown({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        render={
-          <Button
-            variant="ghost"
-            className="h-auto min-w-0 px-2 py-1 text-left"
-          />
-        }
+        render={<Button variant="ghost" className="h-auto min-w-0 px-2 py-1 text-left" />}
       >
         <div className="flex min-w-0 flex-col items-start">
           <span className="flex items-center gap-1 text-sm font-semibold leading-tight">
-            <span className="truncate">
-              {activeSection?.label ?? activeModule.name}
-            </span>
+            <span className="truncate">{activeSection?.label ?? activeModule.name}</span>
             <ChevronDownIcon className="size-3.5 text-muted-foreground" />
           </span>
           <span className="flex items-center gap-1 text-xs text-muted-foreground">
@@ -71,15 +61,10 @@ function MobileSectionDropdown({
               {section.label}
             </DropdownMenuLabel>
             {section.items.map((item) => (
-              <DropdownMenuItem
-                key={item.id}
-                onClick={() => onSelectMenu(item.id)}
-              >
+              <DropdownMenuItem key={item.id} onClick={() => onSelectMenu(item.id)}>
                 <AppIcon name={item.icon} />
                 <span className="min-w-0 flex-1 truncate">{item.label}</span>
-                {item.id === activeMenu?.id && (
-                  <CheckIcon className="ml-auto" />
-                )}
+                {item.id === activeMenu?.id && <CheckIcon className="ml-auto" />}
               </DropdownMenuItem>
             ))}
           </DropdownMenuGroup>
@@ -108,12 +93,13 @@ function MobileTopActions({
   onOpenNotifications,
   onOpenProfile,
 }: Readonly<MobileTopActionsProps>) {
+  const { t } = useTranslation()
   return (
     <div className="flex shrink-0 items-center gap-1">
       {isLoading && (
         <Spinner
           className="mr-0.5 size-3.5 text-muted-foreground"
-          aria-label="Loading page"
+          aria-label={t("shell.loadingPage")}
         />
       )}
 
@@ -121,7 +107,7 @@ function MobileTopActions({
         variant="ghost"
         size="icon"
         onClick={onOpenSearch}
-        aria-label="Search menus, actions, records"
+        aria-label={t("shell.searchTitle")}
       >
         <SearchIcon />
       </Button>
@@ -130,7 +116,7 @@ function MobileTopActions({
         variant={isNotificationsPage ? "secondary" : "ghost"}
         size="icon"
         onClick={onOpenNotifications}
-        aria-label="Notifications"
+        aria-label={t("notifications")}
         className="relative"
       >
         <BellIcon />
@@ -149,12 +135,10 @@ function MobileTopActions({
         size="icon"
         className="rounded-full"
         onClick={onOpenProfile}
-        aria-label={`Account menu for ${user.name}`}
+        aria-label={t("shell.accountMenu", { name: user.name })}
       >
         <Avatar size="default">
-          {user.avatarUrl && (
-            <AvatarImage src={user.avatarUrl} alt={user.name} />
-          )}
+          {user.avatarUrl && <AvatarImage src={user.avatarUrl} alt={user.name} />}
           <AvatarFallback>{user.initials}</AvatarFallback>
         </Avatar>
       </Button>
@@ -193,6 +177,7 @@ export function MobileTopActionBar({
   onOpenNotifications,
   onOpenProfile,
 }: Readonly<MobileTopActionBarProps>) {
+  const { t } = useTranslation()
   const canShowSectionMenu =
     !isNotificationsPage &&
     activeModule !== undefined &&
@@ -200,7 +185,7 @@ export function MobileTopActionBar({
     activeModule.sections.length > 0
 
   const fallbackTitle = isNotificationsPage
-    ? "Notifications"
+    ? t("notifications")
     : (activeModule?.name ?? tenant.name)
 
   return (
@@ -233,12 +218,8 @@ export function MobileTopActionBar({
           />
         ) : (
           <div className="flex min-w-0 flex-col">
-            <span className="truncate text-sm font-semibold leading-tight">
-              {fallbackTitle}
-            </span>
-            <span className="truncate text-xs text-muted-foreground">
-              {tenant.name}
-            </span>
+            <span className="truncate text-sm font-semibold leading-tight">{fallbackTitle}</span>
+            <span className="truncate text-xs text-muted-foreground">{tenant.name}</span>
           </div>
         )}
       </div>

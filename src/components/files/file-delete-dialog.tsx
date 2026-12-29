@@ -1,3 +1,5 @@
+import { useTranslation as useFilesExtraTranslation } from "react-i18next"
+import "@/lib/i18n"
 import { Trash2Icon } from "lucide-react"
 import {
   AlertDialog,
@@ -26,6 +28,7 @@ export function FileDeleteDialog({
   onOpenChange,
   onConfirmDelete,
 }: Readonly<FileDeleteDialogProps>) {
+  const { t: _filesExtraT } = useFilesExtraTranslation()
   return (
     <AlertDialog
       open={Boolean(file)}
@@ -40,21 +43,25 @@ export function FileDeleteDialog({
           <AlertDialogMedia>
             <Trash2Icon className="text-destructive" />
           </AlertDialogMedia>
-          <AlertDialogTitle>Move file to Trash?</AlertDialogTitle>
+          <AlertDialogTitle>
+            {_filesExtraT("filesExtra.text.k4aff3c68e0", { defaultValue: "Move file to Trash?" })}
+          </AlertDialogTitle>
           <AlertDialogDescription>
             {file ? (
               <>
                 <span className="font-medium break-all text-foreground">
                   {file.originalFileName}
                 </span>{" "}
-                will be soft-deleted and moved to Trash. It can be restored
-                before retention cleanup.
+                will be soft-deleted and moved to Trash. It can be restored before retention
+                cleanup.
               </>
             ) : null}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel disabled={isPending}>Cancel</AlertDialogCancel>
+          <AlertDialogCancel disabled={isPending}>
+            {_filesExtraT("filesExtra.text.k77dfd2135f", { defaultValue: "Cancel" })}
+          </AlertDialogCancel>
           <AlertDialogAction
             variant="destructive"
             disabled={isPending || !file}
@@ -65,7 +72,7 @@ export function FileDeleteDialog({
             }}
           >
             {isPending && <Spinner className="size-3.5" />}
-            Move to Trash
+            {_filesExtraT("filesExtra.text.kdffd3b9a8a", { defaultValue: "Move to Trash" })}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

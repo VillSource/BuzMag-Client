@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import { PlusIcon, Trash2Icon } from "lucide-react"
 import type { ScheduleWorkerCostAllocationCommand } from "@/api/generated/types/ScheduleWorkerCostAllocationCommand"
@@ -34,10 +36,12 @@ function CostSplitLinesField({
   options: UnifiedOptionItemDto[]
   onChangeRows: React.Dispatch<React.SetStateAction<SplitRow[]>>
 }>) {
+  const { t: tPeople } = useTranslation()
+
   return (
     <div className="flex flex-col gap-2">
       <div className="flex items-center justify-between">
-        <Label>Allocation lines (must total 100%)</Label>
+        <Label>{tPeople("people.text_11f3b9f1f4")}</Label>
         <Button
           type="button"
           size="sm"
@@ -50,7 +54,7 @@ function CostSplitLinesField({
           }
         >
           <PlusIcon />
-          Add line
+          {tPeople("people.text_a147e4e01e")}
         </Button>
       </div>
       {rows.map((row) => (
@@ -64,7 +68,7 @@ function CostSplitLinesField({
                 )
               }
               options={options}
-              placeholder="Select cost center..."
+              placeholder={tPeople("people.text_712a1d520e")}
             />
           </div>
           <Input
@@ -75,9 +79,7 @@ function CostSplitLinesField({
             value={row.percentage}
             onChange={(e) =>
               onChangeRows((p) =>
-                p.map((x) =>
-                  x.id === row.id ? { ...x, percentage: e.target.value } : x
-                )
+                p.map((x) => (x.id === row.id ? { ...x, percentage: e.target.value } : x))
               )
             }
           />
@@ -86,7 +88,7 @@ function CostSplitLinesField({
               type="button"
               size="icon-sm"
               variant="ghost"
-              aria-label="Remove line"
+              aria-label={tPeople("people.text_c54cf886e3")}
               onClick={() => onChangeRows((p) => p.filter((x) => x.id !== row.id))}
             >
               <Trash2Icon className="text-destructive" />
@@ -140,6 +142,8 @@ function ScheduleCostInner({
   onOpenChange: (open: boolean) => void
   onSchedule: (body: ScheduleWorkerCostAllocationCommand) => Promise<unknown>
 }>) {
+  const { t: tPeople } = useTranslation()
+
   const ccOpts = useOrgCostCenterOptions(legalEntityRefId)
   const [effFrom, setEffFrom] = React.useState(todayDateInputValue)
   const [effTo, setEffTo] = React.useState("")
@@ -182,26 +186,51 @@ function ScheduleCostInner({
     <OrgResponsiveModal
       open
       onOpenChange={(n) => !isPending && onOpenChange(n)}
-      title="Schedule 100% cost center split"
-      description="Distribute worker payroll/costing across one or more cost centers."
+      title={tPeople("people.text_b6f6e88410")}
+      description={tPeople("people.text_b668cc8c64")}
       desktopMaxWidthClass="sm:max-w-xl"
       footer={
         <>
-          <Button type="button" variant="outline" disabled={isPending} onClick={() => onOpenChange(false)}>Cancel</Button>
+          <Button
+            type="button"
+            variant="outline"
+            disabled={isPending}
+            onClick={() => onOpenChange(false)}
+          >
+            {tPeople("people.text_77dfd2135f")}
+          </Button>
           <Button type="submit" form="schedule-cost-form" disabled={!allValid || isPending}>
             {isPending && <Spinner className="size-3.5" />}
-            Schedule ({totalPct}%)
+            {tPeople("people.text_3527bab628")}
+            {totalPct}%)
           </Button>
         </>
       }
     >
-      <form id="schedule-cost-form" onSubmit={(e) => void handleSubmit(e)} className="flex flex-col gap-3">
+      <form
+        id="schedule-cost-form"
+        onSubmit={(e) => void handleSubmit(e)}
+        className="flex flex-col gap-3"
+      >
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <div className="flex flex-col gap-1.5"><Label>Effective from *</Label><PeopleDatePicker value={effFrom} onChange={setEffFrom} clearable={false} /></div>
-          <div className="flex flex-col gap-1.5"><Label>Effective to</Label><PeopleDatePicker value={effTo} onChange={setEffTo} placeholder="Optional end date" /></div>
+          <div className="flex flex-col gap-1.5">
+            <Label>{tPeople("people.text_d0e71fd981")}</Label>
+            <PeopleDatePicker value={effFrom} onChange={setEffFrom} clearable={false} />
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <Label>{tPeople("people.text_07f1b26975")}</Label>
+            <PeopleDatePicker
+              value={effTo}
+              onChange={setEffTo}
+              placeholder={tPeople("people.text_ea72403842")}
+            />
+          </div>
         </div>
         <CostSplitLinesField rows={rows} options={ccOpts.options} onChangeRows={setRows} />
-        <div className="flex flex-col gap-1.5"><Label>Reason</Label><Input value={reason} onChange={(e) => setReason(e.target.value)} /></div>
+        <div className="flex flex-col gap-1.5">
+          <Label>{tPeople("people.text_f219cc0614")}</Label>
+          <Input value={reason} onChange={(e) => setReason(e.target.value)} />
+        </div>
       </form>
     </OrgResponsiveModal>
   )

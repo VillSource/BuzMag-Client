@@ -1,9 +1,6 @@
-import {
-  MoreHorizontalIcon,
-  PencilIcon,
-  Trash2Icon,
-  UsersIcon,
-} from "lucide-react"
+import { useTranslation as useAdminOrgTranslation } from "react-i18next"
+import "@/lib/i18n"
+import { MoreHorizontalIcon, PencilIcon, Trash2Icon, UsersIcon } from "lucide-react"
 import { GroupsMobileList } from "@/components/admin-console/identity/groups-mobile-list"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -43,6 +40,7 @@ function DesktopGroupMenu({
   onEditGroup: (group: IdentityGroup) => void
   onRequestDelete: (group: IdentityGroup) => void
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
@@ -60,11 +58,11 @@ function DesktopGroupMenu({
       <DropdownMenuContent align="end" onClick={(e) => e.stopPropagation()}>
         <DropdownMenuItem onClick={() => onSelectGroup(group)}>
           <UsersIcon />
-          Manage members
+          {_adminOrgT("adminConsole.text.k0331250c29", { defaultValue: "Manage members" })}
         </DropdownMenuItem>
         <DropdownMenuItem onClick={() => onEditGroup(group)}>
           <PencilIcon />
-          Edit group
+          {_adminOrgT("adminConsole.text.kedb57d8eef", { defaultValue: "Edit group" })}
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem
@@ -73,7 +71,7 @@ function DesktopGroupMenu({
           onClick={() => onRequestDelete(group)}
         >
           <Trash2Icon />
-          Delete group
+          {_adminOrgT("adminConsole.text.kb6f15b2f40", { defaultValue: "Delete group" })}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
@@ -91,14 +89,13 @@ function GroupRolesCell({ roleNames }: Readonly<{ roleNames: string[] }>) {
           {roleName}
         </Badge>
       ))}
-      {roleNames.length > 3 && (
-        <Badge variant="secondary">+{roleNames.length - 3}</Badge>
-      )}
+      {roleNames.length > 3 && <Badge variant="secondary">+{roleNames.length - 3}</Badge>}
     </div>
   )
 }
 
 export function GroupsTable(props: Readonly<GroupsTableProps>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   const isMobile = useIsMobile()
 
   if (isMobile) {
@@ -109,10 +106,18 @@ export function GroupsTable(props: Readonly<GroupsTableProps>) {
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead className="pl-6">Group</TableHead>
-          <TableHead>Roles</TableHead>
-          <TableHead>Members</TableHead>
-          <TableHead className="w-14 pr-6 text-right">Actions</TableHead>
+          <TableHead className="pl-6">
+            {_adminOrgT("adminConsole.text.k171a0606f7", { defaultValue: "Group" })}
+          </TableHead>
+          <TableHead>
+            {_adminOrgT("adminConsole.text.k47dcc27d6e", { defaultValue: "Roles" })}
+          </TableHead>
+          <TableHead>
+            {_adminOrgT("adminConsole.text.k1cb449c112", { defaultValue: "Members" })}
+          </TableHead>
+          <TableHead className="w-14 pr-6 text-right">
+            {_adminOrgT("adminConsole.text.kc3cd636a58", { defaultValue: "Actions" })}
+          </TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -126,7 +131,11 @@ export function GroupsTable(props: Readonly<GroupsTableProps>) {
               <div className="flex flex-col gap-0.5">
                 <div className="flex items-center gap-1.5">
                   <span className="font-medium">{group.name}</span>
-                  {group.isDefault && <Badge variant="secondary">Default</Badge>}
+                  {group.isDefault && (
+                    <Badge variant="secondary">
+                      {_adminOrgT("adminConsole.text.k808d7dca8a", { defaultValue: "Default" })}
+                    </Badge>
+                  )}
                   {group.isSystemGroup && <Badge variant="outline">System</Badge>}
                 </div>
                 {group.description && (

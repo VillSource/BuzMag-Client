@@ -1,3 +1,5 @@
+import { useTranslation as useFilesExtraTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import {
   ChevronLeftIcon,
@@ -19,11 +21,7 @@ import {
 import { Spinner } from "@/components/ui/spinner"
 import { useFileInlinePreviewUrlQuery } from "@/hooks/use-files-queries"
 import type { NormalizedFileAsset } from "@/lib/files/file-api-parsers"
-import {
-  formatFileSize,
-  getFileExtension,
-  isInlinePreviewable,
-} from "@/lib/files/file-categories"
+import { formatFileSize, getFileExtension, isInlinePreviewable } from "@/lib/files/file-categories"
 
 export interface FilePreviewDialogProps {
   file: NormalizedFileAsset | null
@@ -52,33 +50,34 @@ function PreviewHeaderActions({
   isDownloading?: boolean
   onDownload: (file: NormalizedFileAsset) => void
 }>) {
+  const { t: _filesExtraT } = useFilesExtraTranslation()
   return (
     <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
       {previewUrl && (
         <Button
           variant="outline"
           size="sm"
-          aria-label="Open in new tab"
-          render={
-            <a href={previewUrl} target="_blank" rel="noopener noreferrer" />
-          }
+          aria-label={_filesExtraT("filesExtra.text.k71bf47a728", {
+            defaultValue: "Open in new tab",
+          })}
+          render={<a href={previewUrl} target="_blank" rel="noopener noreferrer" />}
         >
           <ExternalLinkIcon className="size-4" />
-          <span className="hidden sm:inline">Open in new tab</span>
+          <span className="hidden sm:inline">
+            {_filesExtraT("filesExtra.text.k71bf47a728", { defaultValue: "Open in new tab" })}
+          </span>
         </Button>
       )}
       <Button
         size="sm"
         disabled={isDownloading}
-        aria-label="Download"
+        aria-label={_filesExtraT("filesExtra.text.ka479c9c34e", { defaultValue: "Download" })}
         onClick={() => onDownload(file)}
       >
-        {isDownloading ? (
-          <Spinner className="size-4" />
-        ) : (
-          <DownloadIcon className="size-4" />
-        )}
-        <span className="hidden sm:inline">Download</span>
+        {isDownloading ? <Spinner className="size-4" /> : <DownloadIcon className="size-4" />}
+        <span className="hidden sm:inline">
+          {_filesExtraT("filesExtra.text.ka479c9c34e", { defaultValue: "Download" })}
+        </span>
       </Button>
       <DialogClose
         render={
@@ -86,7 +85,9 @@ function PreviewHeaderActions({
             variant="secondary"
             size="icon"
             className="size-8 rounded-full sm:size-9"
-            aria-label="Close preview"
+            aria-label={_filesExtraT("filesExtra.text.kbaa5503537", {
+              defaultValue: "Close preview",
+            })}
           />
         }
       >
@@ -109,10 +110,8 @@ function OpenFilePreviewBody({
   onDownload: (file: NormalizedFileAsset) => void
   onNavigate?: (direction: "prev" | "next") => void
 }>) {
-  const canPreview = isInlinePreviewable(
-    file.originalFileName,
-    file.contentType
-  )
+  const { t: _filesExtraT } = useFilesExtraTranslation()
+  const canPreview = isInlinePreviewable(file.originalFileName, file.contentType)
   const needsPresignedUrl = canPreview && !file.publicUrl
   const urlQuery = useFileInlinePreviewUrlQuery({
     fileId: file.id,
@@ -120,19 +119,14 @@ function OpenFilePreviewBody({
   })
   const previewUrl = file.publicUrl ?? urlQuery.data ?? null
   const displaySubtitle =
-    subtitle ??
-    `${file.ownerType} · ${formatFileSize(file.sizeBytes)} · ${file.visibility}`
+    subtitle ?? `${file.ownerType} · ${formatFileSize(file.sizeBytes)} · ${file.visibility}`
   const showFileNav = Boolean(onNavigate) && !isPdfAsset(file)
 
   return (
     <>
       <header className="flex shrink-0 items-center justify-between gap-3 border-b bg-background/80 px-3 py-2.5 pt-[max(0.625rem,env(safe-area-inset-top))] backdrop-blur-md sm:px-5 sm:py-3">
         <div className="flex min-w-0 items-center gap-2.5">
-          <FileTypeIcon
-            fileName={file.originalFileName}
-            category={file.category}
-            size="sm"
-          />
+          <FileTypeIcon fileName={file.originalFileName} category={file.category} size="sm" />
           <div className="min-w-0">
             <DialogTitle className="truncate text-sm font-medium sm:text-base">
               {file.originalFileName}
@@ -166,7 +160,9 @@ function OpenFilePreviewBody({
             <Button
               variant="secondary"
               size="icon"
-              aria-label="Previous file"
+              aria-label={_filesExtraT("filesExtra.text.kaf212ed0f7", {
+                defaultValue: "Previous file",
+              })}
               onClick={() => onNavigate("prev")}
               className="absolute top-1/2 left-3 z-10 hidden -translate-y-1/2 rounded-full bg-background/80 shadow-md backdrop-blur-md sm:inline-flex"
             >
@@ -175,7 +171,9 @@ function OpenFilePreviewBody({
             <Button
               variant="secondary"
               size="icon"
-              aria-label="Next file"
+              aria-label={_filesExtraT("filesExtra.text.k4b222166ab", {
+                defaultValue: "Next file",
+              })}
               onClick={() => onNavigate("next")}
               className="absolute top-1/2 right-3 z-10 hidden -translate-y-1/2 rounded-full bg-background/80 shadow-md backdrop-blur-md sm:inline-flex"
             >

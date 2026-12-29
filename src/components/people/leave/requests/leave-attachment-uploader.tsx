@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import { PaperclipIcon, UploadIcon, XIcon } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
@@ -20,6 +22,8 @@ export function LeaveAttachmentUploader({
   required,
   onChange,
 }: Readonly<LeaveAttachmentUploaderProps>) {
+  const { t: tPeople } = useTranslation()
+
   const inputRef = React.useRef<HTMLInputElement>(null)
   const [labels, setLabels] = React.useState<Record<string, string>>({})
   const uploadMutation = useUploadFilePipelineMutation()
@@ -68,10 +72,10 @@ export function LeaveAttachmentUploader({
       <div className="flex items-center justify-between gap-2">
         <span className="flex items-center gap-1.5 text-xs font-medium">
           <PaperclipIcon className="size-3.5 text-muted-foreground" />
-          Attachments
+          {tPeople("people.text_6771ade6e8")}
           {required && (
             <Badge variant="outline" className="h-4 px-1 text-[10px] text-amber-600">
-              Required
+              {tPeople("people.text_eed6bfb410")}
             </Badge>
           )}
         </span>
@@ -82,8 +86,12 @@ export function LeaveAttachmentUploader({
           disabled={uploadMutation.isPending}
           onClick={() => inputRef.current?.click()}
         >
-          {uploadMutation.isPending ? <Spinner className="size-3" /> : <UploadIcon className="size-3" />}
-          Upload file
+          {uploadMutation.isPending ? (
+            <Spinner className="size-3" />
+          ) : (
+            <UploadIcon className="size-3" />
+          )}
+          {tPeople("people.text_503a3d8ca2")}
         </Button>
         <input
           ref={inputRef}
@@ -101,7 +109,7 @@ export function LeaveAttachmentUploader({
               <span className="max-w-44 truncate">{labels[ref] ?? ref}</span>
               <button
                 type="button"
-                aria-label="Remove attachment"
+                aria-label={tPeople("people.text_0fcc6594fc")}
                 onClick={() => onChange(attachmentRefs.filter((item) => item !== ref))}
                 className="rounded-full p-0.5 hover:bg-background/70"
               >

@@ -1,10 +1,6 @@
+import { useTranslation } from "react-i18next"
 import * as React from "react"
-import {
-  CalendarIcon,
-  PencilIcon,
-  PlusIcon,
-  Trash2Icon,
-} from "lucide-react"
+import { CalendarIcon } from "lucide-react"
 import type { EffectiveDayScheduleDto } from "@/api/generated/types/EffectiveDayScheduleDto"
 import type { EmployeeScheduleAssignmentDto } from "@/api/generated/types/EmployeeScheduleAssignmentDto"
 import type { ShiftDefinitionDto } from "@/api/generated/types/ShiftDefinitionDto"
@@ -12,10 +8,10 @@ import type { ShiftRosterEntryDto } from "@/api/generated/types/ShiftRosterEntry
 import type { UnifiedOptionItemDto } from "@/api/generated/types/UnifiedOptionItemDto"
 import { OrgErrorState } from "@/components/organization/shared/org-list-primitives"
 import { PeopleLegalEntityFilter } from "@/components/people/shared/people-primitives"
+import { AssignmentsSection } from "@/components/people/time-attendance/worker-schedule-assignments-section"
 import { WorkerMonthlyCalendarGrid } from "@/components/people/time-attendance/worker-monthly-calendar-grid"
 import { OptionSelect } from "@/components/shared/option-select"
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useHolidayCalendarDetail } from "@/hooks/use-master-data-holiday-calendars"
@@ -42,82 +38,6 @@ export interface WorkerScheduleCalendarViewProps {
     resolved?: EffectiveDayScheduleDto,
     roster?: ShiftRosterEntryDto
   ) => void
-}
-
-function AssignmentsSection({
-  items,
-  isLoading,
-  isError,
-  error,
-  onRetry,
-  onAdd,
-  onEdit,
-  onDelete,
-}: Readonly<{
-  items: EmployeeScheduleAssignmentDto[]
-  isLoading: boolean
-  isError: boolean
-  error: unknown
-  onRetry: () => void
-  onAdd: () => void
-  onEdit: (a: EmployeeScheduleAssignmentDto) => void
-  onDelete: (a: EmployeeScheduleAssignmentDto) => void
-}>) {
-  let body: React.ReactNode
-  if (isLoading) {
-    body = <Skeleton className="h-20 w-full rounded-lg" />
-  } else if (isError) {
-    body = (
-      <OrgErrorState
-        title="Could not load schedule assignments"
-        description={formatOrgError(error, "Verify worker identifier or permissions and try again.")}
-        onRetry={onRetry}
-      />
-    )
-  } else if (items.length === 0) {
-    body = (
-      <div className="rounded-lg border border-dashed p-5 text-center text-xs text-muted-foreground">
-        No schedule template assigned to this worker yet.
-      </div>
-    )
-  } else {
-    body = (
-      <div className="divide-y rounded-lg border bg-card">
-        {items.map((item) => (
-          <div key={item.refId} className="flex flex-wrap items-center justify-between gap-3 px-3.5 py-2.5">
-            <div className="flex flex-col gap-0.5">
-              <div className="flex items-center gap-2">
-                <span className="font-mono text-xs text-muted-foreground">{item.workScheduleTemplateCode || "TPL"}</span>
-                <span className="text-sm font-medium">{item.workScheduleTemplateName || "Schedule Template"}</span>
-                {item.holidayCalendarOverrideRefId && <Badge variant="secondary" className="text-[10px]">Holiday Override</Badge>}
-              </div>
-              <span className="text-xs text-muted-foreground">
-                {item.effectiveFrom.slice(0, 10)} → {item.effectiveTo?.slice(0, 10) || "Ongoing"}
-                {item.cycleAnchorDate ? ` · Anchor ${item.cycleAnchorDate.slice(0, 10)}` : ""}
-              </span>
-            </div>
-            <div className="flex items-center gap-1">
-              <Button type="button" size="icon-sm" variant="ghost" onClick={() => onEdit(item)}><PencilIcon className="size-3.5" /></Button>
-              <Button type="button" size="icon-sm" variant="ghost" onClick={() => onDelete(item)}><Trash2Icon className="size-3.5 text-destructive" /></Button>
-            </div>
-          </div>
-        ))}
-      </div>
-    )
-  }
-
-  return (
-    <section className="flex flex-col gap-2.5">
-      <div className="flex items-center justify-between gap-2">
-        <div>
-          <h3 className="text-sm font-semibold">Schedule Assignments</h3>
-          <p className="text-xs text-muted-foreground">Effective-dated work schedule templates and holiday overrides</p>
-        </div>
-        <Button size="sm" variant="outline" onClick={onAdd}><PlusIcon />Assign Schedule</Button>
-      </div>
-      {body}
-    </section>
-  )
 }
 
 function CalendarViewport({
@@ -148,10 +68,12 @@ function CalendarViewport({
     roster?: ShiftRosterEntryDto
   ) => void
 }>) {
+  const { t: tPeople } = useTranslation()
+
   if (!employeeId) {
     return (
       <div className="rounded-xl border border-dashed p-10 text-center text-sm text-muted-foreground">
-        Select a worker above to view their resolved schedule, holidays, and roster overrides.
+        {tPeople("people.text_270744a453")}
       </div>
     )
   }
@@ -161,7 +83,7 @@ function CalendarViewport({
   if (resolvedQuery.isError || rosterQuery.isError) {
     return (
       <OrgErrorState
-        title="Could not resolve employee schedule"
+        title={tPeople("people.text_14f410596c")}
         description={formatOrgError(
           resolvedQuery.error ?? rosterQuery.error,
           "Failed to load schedule or roster for this worker."
@@ -189,6 +111,8 @@ function CalendarViewport({
 }
 
 export function WorkerScheduleCalendarView(props: Readonly<WorkerScheduleCalendarViewProps>) {
+  const { t: tPeople } = useTranslation()
+
   const { employeeId, workerOptions, shiftsById } = props
   const [cursor, setCursor] = React.useState(() => {
     const d = new Date()
@@ -200,8 +124,16 @@ export function WorkerScheduleCalendarView(props: Readonly<WorkerScheduleCalenda
   )
 
   const assignmentsQuery = useEmployeeScheduleAssignmentsQuery(employeeId)
-  const resolvedQuery = useEmployeeResolvedScheduleQuery({ employeeId, fromDate: range.fromDate, toDate: range.toDate })
-  const rosterQuery = useEmployeeRosterRangeQuery({ employeeId, fromDate: range.fromDate, toDate: range.toDate })
+  const resolvedQuery = useEmployeeResolvedScheduleQuery({
+    employeeId,
+    fromDate: range.fromDate,
+    toDate: range.toDate,
+  })
+  const rosterQuery = useEmployeeRosterRangeQuery({
+    employeeId,
+    fromDate: range.fromDate,
+    toDate: range.toDate,
+  })
   const calIdQuery = useEmployeeHolidayCalendarIdQuery(employeeId)
   const calDetail = useHolidayCalendarDetail(calIdQuery.data ?? null)
 
@@ -217,7 +149,15 @@ export function WorkerScheduleCalendarView(props: Readonly<WorkerScheduleCalenda
           <div className="flex flex-wrap items-center gap-2">
             <PeopleLegalEntityFilter className="w-44" />
             <div className="w-64 sm:w-72">
-              <OptionSelect value={employeeId} onChange={(v) => props.onEmployeeChange(v)} options={workerOptions} filterLocally clearable={false} placeholder="Select a worker..." title="Select Worker" />
+              <OptionSelect
+                value={employeeId}
+                onChange={(v) => props.onEmployeeChange(v)}
+                options={workerOptions}
+                filterLocally
+                clearable={false}
+                placeholder={tPeople("people.text_852ebe7116")}
+                title={tPeople("people.text_949a892d2f")}
+              />
             </div>
             {calDetail.data && (
               <Badge variant="outline" className="gap-1.5 py-1">

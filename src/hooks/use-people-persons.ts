@@ -1,3 +1,5 @@
+import { localizePeopleMessage } from "@/lib/people/people-message"
+import i18n from "@/lib/i18n"
 import * as React from "react"
 import { useQueryClient } from "@tanstack/react-query"
 import { useActivatePerson } from "@/api/generated/hooks/people/useActivatePerson"
@@ -52,13 +54,13 @@ function personToastOpts<TVars extends { path: { personRefId: string } }>(
     mutation: {
       onSuccess: (_: unknown, vars: TVars) => {
         invalidate(vars.path.personRefId)
-        toast.add({ type: "success" as const, title: successTitle })
+        toast.add({ type: "success" as const, title: localizePeopleMessage(successTitle) })
       },
       onError: (err: unknown) =>
         toast.add({
           type: "error" as const,
-          title: errorTitle,
-          description: formatPeopleError(err, fallback),
+          title: localizePeopleMessage(errorTitle),
+          description: formatPeopleError(err, localizePeopleMessage(fallback)),
         }),
     },
   }
@@ -71,14 +73,8 @@ export function usePeoplePersonsQuery(filters: PersonSearchFilters) {
       PageSize: filters.pageSize,
       Keyword: optionalFilterParam(filters.keyword),
       LegalEntityRefId: optionalFilterParam(filters.legalEntityRefId),
-      HasBoundUser:
-        filters.boundFilter === "all"
-          ? undefined
-          : filters.boundFilter === "bound",
-      IsActive:
-        filters.statusFilter === "all"
-          ? undefined
-          : filters.statusFilter === "active",
+      HasBoundUser: filters.boundFilter === "all" ? undefined : filters.boundFilter === "bound",
+      IsActive: filters.statusFilter === "all" ? undefined : filters.statusFilter === "active",
     },
   })
   const paged = React.useMemo(
@@ -95,33 +91,43 @@ export function usePeoplePersonDetailQuery(personRefId: string | null) {
   )
 }
 
-export function usePeoplePersonNameHistoryQuery(
-  personRefId: string | null,
-  enabled = true
-) {
+export function usePeoplePersonNameHistoryQuery(personRefId: string | null, enabled = true) {
   return useGetPersonNameHistory(
     { path: { personRefId: personRefId ?? "" } },
     { query: { enabled: enabled && Boolean(personRefId) } }
   )
 }
 
-function usePersonLifecycleAndBindMutations(
-  invalidate: (personRefId?: string) => void
-) {
+function usePersonLifecycleAndBindMutations(invalidate: (personRefId?: string) => void) {
   const activateMut = useActivatePerson(
     personToastOpts(invalidate, "Person activated", "Activate failed", "Could not activate person.")
   )
   const deactivateMut = useDeactivatePerson(
-    personToastOpts(invalidate, "Person deactivated", "Deactivate failed", "Could not deactivate person.")
+    personToastOpts(
+      invalidate,
+      "Person deactivated",
+      "Deactivate failed",
+      "Could not deactivate person."
+    )
   )
   const deleteMut = useDeletePerson(
     personToastOpts(invalidate, "Person deleted", "Delete failed", "Could not delete person.")
   )
   const bindMut = useBindPersonUser(
-    personToastOpts(invalidate, "Identity user bound", "Bind user failed", "Could not bind user account.")
+    personToastOpts(
+      invalidate,
+      "Identity user bound",
+      "Bind user failed",
+      "Could not bind user account."
+    )
   )
   const unbindMut = useUnbindPersonUser(
-    personToastOpts(invalidate, "Identity user unbound", "Unbind failed", "Could not unbind user account.")
+    personToastOpts(
+      invalidate,
+      "Identity user unbound",
+      "Unbind failed",
+      "Could not unbind user account."
+    )
   )
 
   return {
@@ -146,8 +152,12 @@ export function usePeoplePersonMutations() {
       void queryClient.invalidateQueries({ queryKey: getPeoplePersonLookupOptionsQueryKey() })
       void queryClient.invalidateQueries({ queryKey: searchWorkforceTransactionsQueryKey() })
       if (personRefId) {
-        void queryClient.invalidateQueries({ queryKey: getPersonByRefIdQueryKey({ path: { personRefId } }) })
-        void queryClient.invalidateQueries({ queryKey: getPersonNameHistoryQueryKey({ path: { personRefId } }) })
+        void queryClient.invalidateQueries({
+          queryKey: getPersonByRefIdQueryKey({ path: { personRefId } }),
+        })
+        void queryClient.invalidateQueries({
+          queryKey: getPersonNameHistoryQueryKey({ path: { personRefId } }),
+        })
       }
     },
     [queryClient]
@@ -157,21 +167,31 @@ export function usePeoplePersonMutations() {
     mutation: {
       onSuccess: () => {
         invalidate()
-        toast.add({ type: "success", title: "Person created" })
+        toast.add({ type: "success", title: i18n.t("people.toast.kab3d80797d") })
       },
       onError: (err) =>
         toast.add({
           type: "error",
-          title: "Create failed",
+          title: i18n.t("people.toast.kaac8c9cce6"),
           description: formatPeopleError(err, "Could not create person profile."),
         }),
     },
   })
   const contactMut = useUpdatePersonContactProfile(
-    personToastOpts(invalidate, "Contact profile updated", "Update failed", "Could not update contact profile.")
+    personToastOpts(
+      invalidate,
+      "Contact profile updated",
+      "Update failed",
+      "Could not update contact profile."
+    )
   )
   const nameMut = useChangePersonLegalName(
-    personToastOpts(invalidate, "Legal name change recorded", "Name change failed", "Could not record legal name.")
+    personToastOpts(
+      invalidate,
+      "Legal name change recorded",
+      "Name change failed",
+      "Could not record legal name."
+    )
   )
   const rest = usePersonLifecycleAndBindMutations(invalidate)
 

@@ -1,3 +1,5 @@
+import { useTranslation as useAdminOrgTranslation } from "react-i18next"
+import "@/lib/i18n"
 import type * as React from "react"
 import { cn } from "cn"
 import {
@@ -46,6 +48,7 @@ export function OrgSearchInput({
   onChange: (value: string) => void
   className?: string
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   return (
     <InputGroup className={cn("h-8", className)}>
       <InputGroupAddon align="inline-start">
@@ -61,7 +64,9 @@ export function OrgSearchInput({
           <InputGroupButton
             type="button"
             size="icon-xs"
-            aria-label="Clear search"
+            aria-label={_adminOrgT("organization.text.k67300d0fed", {
+              defaultValue: "Clear search",
+            })}
             onClick={() => onChange("")}
           >
             <XIcon />
@@ -73,9 +78,12 @@ export function OrgSearchInput({
 }
 
 export function OrgStatusBadge({ active }: Readonly<{ active: boolean }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   return (
     <Badge variant={active ? "default" : "secondary"}>
-      {active ? "Active" : "Inactive"}
+      {active
+        ? _adminOrgT("organization.text.ka733b809d2", { defaultValue: "Active" })
+        : _adminOrgT("organization.text.k09af574c7f", { defaultValue: "Inactive" })}
     </Badge>
   )
 }
@@ -89,6 +97,7 @@ export function OrgErrorState({
   description: string
   onRetry: () => void
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   return (
     <div className="flex flex-1 items-center justify-center p-6">
       <Empty>
@@ -102,7 +111,7 @@ export function OrgErrorState({
         <EmptyContent>
           <Button type="button" variant="outline" size="sm" onClick={onRetry}>
             <RefreshCwIcon />
-            Retry
+            {_adminOrgT("organization.text.k9f5cd8a2e8", { defaultValue: "Retry" })}
           </Button>
         </EmptyContent>
       </Empty>
@@ -152,6 +161,7 @@ export function OrgPagination({
   hasNext: boolean
   onPageChange: (page: number) => void
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   if (totalCount === 0) {
     return null
   }
@@ -172,7 +182,9 @@ export function OrgPagination({
             onClick={() => onPageChange(Math.max(1, pageNumber - 1))}
           >
             <ChevronLeftIcon />
-            <span className="hidden sm:inline">Previous</span>
+            <span className="hidden sm:inline">
+              {_adminOrgT("organization.text.k50f94286ba", { defaultValue: "Previous" })}
+            </span>
           </Button>
           <Button
             type="button"
@@ -181,7 +193,9 @@ export function OrgPagination({
             disabled={!hasNext}
             onClick={() => onPageChange(pageNumber + 1)}
           >
-            <span className="hidden sm:inline">Next</span>
+            <span className="hidden sm:inline">
+              {_adminOrgT("organization.text.kbc981983e7", { defaultValue: "Next" })}
+            </span>
             <ChevronRightIcon />
           </Button>
         </div>

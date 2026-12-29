@@ -1,3 +1,5 @@
+import { useTranslation as useAdminOrgTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import { AdminResponsiveModal } from "@/components/admin-console/shared/admin-responsive-modal"
 import { Button } from "@/components/ui/button"
@@ -35,12 +37,17 @@ function GroupDefaultToggle({
   disabled: boolean
   onChange: (checked: boolean) => void
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   return (
     <div className="flex items-center justify-between gap-3 rounded-lg border px-3 py-2.5">
       <div className="flex flex-col gap-0.5">
-        <span className="text-sm font-medium">Default group</span>
+        <span className="text-sm font-medium">
+          {_adminOrgT("adminConsole.text.k8c7ebbfa7b", { defaultValue: "Default group" })}
+        </span>
         <span className="text-xs text-muted-foreground">
-          Automatically assign newly registered users.
+          {_adminOrgT("adminConsole.text.kb76d1ad998", {
+            defaultValue: "Automatically assign newly registered users.",
+          })}
         </span>
       </div>
       <Switch
@@ -63,12 +70,17 @@ function GroupRolesSelector({
   isPending: boolean
   onToggleRole: (roleId: string, checked: boolean) => void
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   return (
     <Field>
-      <FieldLabel>Assigned roles</FieldLabel>
+      <FieldLabel>
+        {_adminOrgT("adminConsole.text.kff80b7c5da", { defaultValue: "Assigned roles" })}
+      </FieldLabel>
       {roles.length === 0 ? (
         <p className="text-xs text-muted-foreground">
-          No roles available to assign.
+          {_adminOrgT("adminConsole.text.k3307bd1b34", {
+            defaultValue: "No roles available to assign.",
+          })}
         </p>
       ) : (
         <ScrollArea className="max-h-44 rounded-lg border">
@@ -81,9 +93,7 @@ function GroupRolesSelector({
                 <Checkbox
                   checked={selectedRoleIds.has(role.id)}
                   disabled={isPending}
-                  onCheckedChange={(checked) =>
-                    onToggleRole(role.id, Boolean(checked))
-                  }
+                  onCheckedChange={(checked) => onToggleRole(role.id, Boolean(checked))}
                 />
                 <span className="truncate font-medium">{role.name}</span>
               </label>
@@ -108,13 +118,10 @@ function GroupFormBody({
   onClose: () => void
   onSubmit: (payload: GroupFormPayload) => Promise<unknown>
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   const [name, setName] = React.useState(editingGroup?.name ?? "")
-  const [description, setDescription] = React.useState(
-    editingGroup?.description ?? ""
-  )
-  const [isDefault, setIsDefault] = React.useState(
-    editingGroup?.isDefault ?? false
-  )
+  const [description, setDescription] = React.useState(editingGroup?.description ?? "")
+  const [isDefault, setIsDefault] = React.useState(editingGroup?.isDefault ?? false)
   const [selectedRoleIds, setSelectedRoleIds] = React.useState<Set<string>>(
     () => new Set(editingGroup?.roleIds ?? [])
   )
@@ -152,13 +159,11 @@ function GroupFormBody({
   }
 
   return (
-    <form
-      id="identity-group-form"
-      onSubmit={handleSubmit}
-      className="flex flex-col gap-4"
-    >
+    <form id="identity-group-form" onSubmit={handleSubmit} className="flex flex-col gap-4">
       <Field>
-        <FieldLabel htmlFor="group-name">Group name</FieldLabel>
+        <FieldLabel htmlFor="group-name">
+          {_adminOrgT("adminConsole.text.kebb7e14b1c", { defaultValue: "Group name" })}
+        </FieldLabel>
         <Input
           id="group-name"
           value={name}
@@ -172,22 +177,20 @@ function GroupFormBody({
       </Field>
       <Field>
         <FieldLabel htmlFor="group-description">
-          Description (optional)
+          {_adminOrgT("adminConsole.text.k388de6fa3a", { defaultValue: "Description (optional)" })}
         </FieldLabel>
         <Textarea
           id="group-description"
           value={description}
           onChange={(e) => setDescription(e.target.value)}
-          placeholder="Describe this group..."
+          placeholder={_adminOrgT("adminConsole.text.k9545447d05", {
+            defaultValue: "Describe this group...",
+          })}
           rows={2}
           disabled={isPending}
         />
       </Field>
-      <GroupDefaultToggle
-        checked={isDefault}
-        disabled={isPending}
-        onChange={setIsDefault}
-      />
+      <GroupDefaultToggle checked={isDefault} disabled={isPending} onChange={setIsDefault} />
       <GroupRolesSelector
         roles={roles}
         selectedRoleIds={selectedRoleIds}
@@ -207,6 +210,7 @@ export function GroupFormModal({
   onOpenChange,
   onSubmit,
 }: Readonly<GroupFormModalProps>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   return (
     <AdminResponsiveModal
       open={open}
@@ -229,11 +233,13 @@ export function GroupFormModal({
             disabled={isPending}
             onClick={() => onOpenChange(false)}
           >
-            Cancel
+            {_adminOrgT("adminConsole.text.k77dfd2135f", { defaultValue: "Cancel" })}
           </Button>
           <Button type="submit" form="identity-group-form" disabled={isPending}>
             {isPending && <Spinner className="size-3.5" />}
-            {editingGroup ? "Save changes" : "Create group"}
+            {editingGroup
+              ? _adminOrgT("adminConsole.text.k179359b39e", { defaultValue: "Save changes" })
+              : "Create group"}
           </Button>
         </>
       }

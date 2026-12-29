@@ -1,18 +1,11 @@
+import { useTranslation as useWorkflowTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import { BaseEdge, EdgeLabelRenderer, type EdgeProps } from "@xyflow/react"
 import { cn } from "cn"
-import {
-  AlertTriangleIcon,
-  ClockIcon,
-  HelpCircleIcon,
-  XIcon,
-  ZapIcon,
-} from "lucide-react"
+import { AlertTriangleIcon, ClockIcon, HelpCircleIcon, XIcon, ZapIcon } from "lucide-react"
 import { buildWorkflowEdgePath } from "@/lib/workflows/elsa-edge-routing"
-import {
-  resolveEdgeBadgeTone,
-  resolveEdgeStrokeStyle,
-} from "@/lib/workflows/elsa-inspect-styles"
+import { resolveEdgeBadgeTone, resolveEdgeStrokeStyle } from "@/lib/workflows/elsa-inspect-styles"
 import type { ElsaCanvasEdge } from "@/lib/workflows/workflow-types"
 
 function resolveEdgeIconKind(
@@ -30,7 +23,8 @@ function resolveEdgeIconKind(
 function EdgeLeadingIcon({ data }: Readonly<{ data: ElsaCanvasEdge["data"] }>) {
   const kind = resolveEdgeIconKind(data)
   if (kind === "fault") return <AlertTriangleIcon className="size-2.5 shrink-0 text-destructive" />
-  if (kind === "waiting") return <ClockIcon className="size-2.5 shrink-0 text-sky-600 dark:text-sky-400" />
+  if (kind === "waiting")
+    return <ClockIcon className="size-2.5 shrink-0 text-sky-600 dark:text-sky-400" />
   if (kind === "trigger") return <ZapIcon className="size-2.5 shrink-0 text-emerald-500" />
   if (kind === "condition") return <HelpCircleIcon className="size-2.5 shrink-0 text-amber-500" />
   return null
@@ -137,6 +131,7 @@ function EdgeOverlayContainer({
   data: ElsaCanvasEdge["data"]
   selected: boolean
 }>) {
+  const { t: workflowT } = useWorkflowTranslation()
   const { showLabel, showDelete, elevated } = resolveOverlayVisibility(data, selected)
   if (!showLabel && !showDelete) return null
 
@@ -154,7 +149,9 @@ function EdgeOverlayContainer({
         {showDelete && (
           <button
             type="button"
-            aria-label="Delete connection"
+            aria-label={workflowT("workflows.text.delete_connection", {
+              defaultValue: "Delete connection",
+            })}
             onClick={(e) => {
               e.stopPropagation()
               data?.onDeleteEdge?.(id)
@@ -182,8 +179,17 @@ export const ElsaDeletableEdge = React.memo(function ElsaDeletableEdge({
   data,
 }: EdgeProps<ElsaCanvasEdge>) {
   const isSelected = Boolean(selected)
-  const { path: edgePath, labelX, labelY } = buildWorkflowEdgePath({
-    sourceX, sourceY, sourcePosition, targetX, targetY, targetPosition,
+  const {
+    path: edgePath,
+    labelX,
+    labelY,
+  } = buildWorkflowEdgePath({
+    sourceX,
+    sourceY,
+    sourcePosition,
+    targetX,
+    targetY,
+    targetPosition,
     portIndex: data?.portIndex,
     portCount: data?.portCount,
     isStateTransition: Boolean(data?.isStateTransition),

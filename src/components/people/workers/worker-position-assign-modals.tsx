@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import type { AssignWorkerPositionCommand } from "@/api/generated/types/AssignWorkerPositionCommand"
 import { OrgLookupSelect } from "@/components/organization/shared/org-lookup-select"
@@ -42,6 +44,8 @@ function AssignSeatFormFields({
   state: AssignSeatState
   onPatch: (patch: Partial<AssignSeatState>) => void
 }>) {
+  const { t: tPeople } = useTranslation()
+
   const posOpts = useOrgPositionLookupOptions(legalEntityRefId)
   const assignTypes = usePeopleAssignmentTypeOptions()
   const branchOpts = usePeopleTaxBranchOptions(legalEntityRefId)
@@ -49,12 +53,17 @@ function AssignSeatFormFields({
   return (
     <>
       <div className="flex flex-col gap-1.5">
-        <Label>Position *</Label>
-        <OrgLookupSelect value={state.positionRefId} onValueChange={(positionRefId) => onPatch({ positionRefId })} options={posOpts.options} placeholder="Select position..." />
+        <Label>{tPeople("people.text_213153c8e5")}</Label>
+        <OrgLookupSelect
+          value={state.positionRefId}
+          onValueChange={(positionRefId) => onPatch({ positionRefId })}
+          options={posOpts.options}
+          placeholder={tPeople("people.text_7a0abbbd89")}
+        />
       </div>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div className="flex flex-col gap-1.5">
-          <Label>Assignment type *</Label>
+          <Label>{tPeople("people.text_a88dbfe543")}</Label>
           <OrgLookupSelect
             value={state.assignmentType}
             onValueChange={(assignmentType) =>
@@ -64,27 +73,60 @@ function AssignSeatFormFields({
               })
             }
             options={assignTypes.options}
-            placeholder="Type"
+            placeholder={tPeople("people.text_3deb745651")}
           />
         </div>
         <div className="flex flex-col gap-1.5">
-          <Label>FTE %</Label>
-          <Input type="number" min={1} max={100} value={state.fte} onChange={(e) => onPatch({ fte: e.target.value })} />
+          <Label>{tPeople("people.text_3c575193c0")}</Label>
+          <Input
+            type="number"
+            min={1}
+            max={100}
+            value={state.fte}
+            onChange={(e) => onPatch({ fte: e.target.value })}
+          />
         </div>
       </div>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <div className="flex flex-col gap-1.5"><Label>Effective from *</Label><PeopleDatePicker value={state.effectiveFrom} onChange={(effectiveFrom) => onPatch({ effectiveFrom })} clearable={false} /></div>
-        <div className="flex flex-col gap-1.5"><Label>Effective to</Label><PeopleDatePicker value={state.effectiveTo} onChange={(effectiveTo) => onPatch({ effectiveTo })} placeholder="Optional end date" /></div>
+        <div className="flex flex-col gap-1.5">
+          <Label>{tPeople("people.text_d0e71fd981")}</Label>
+          <PeopleDatePicker
+            value={state.effectiveFrom}
+            onChange={(effectiveFrom) => onPatch({ effectiveFrom })}
+            clearable={false}
+          />
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <Label>{tPeople("people.text_07f1b26975")}</Label>
+          <PeopleDatePicker
+            value={state.effectiveTo}
+            onChange={(effectiveTo) => onPatch({ effectiveTo })}
+            placeholder={tPeople("people.text_ea72403842")}
+          />
+        </div>
       </div>
       <div className="flex flex-col gap-1.5">
-        <Label>Work location tax branch</Label>
-        <OrgLookupSelect value={state.branchRefId} onValueChange={(branchRefId) => onPatch({ branchRefId })} options={branchOpts.options} placeholder="Default branch" emptyOptionValue="" emptyOptionLabel="Default branch" />
+        <Label>{tPeople("people.text_c37c56a037")}</Label>
+        <OrgLookupSelect
+          value={state.branchRefId}
+          onValueChange={(branchRefId) => onPatch({ branchRefId })}
+          options={branchOpts.options}
+          placeholder={tPeople("people.text_80f8aa6ac7")}
+          emptyOptionValue=""
+          emptyOptionLabel={tPeople("people.text_80f8aa6ac7")}
+        />
       </div>
       <label className="flex items-center gap-2 text-sm">
-        <Checkbox checked={state.isPrimary} onCheckedChange={(c) => onPatch({ isPrimary: Boolean(c) })} />
-        Mark as primary seat
+        <Checkbox
+          checked={state.isPrimary}
+          onCheckedChange={(c) => onPatch({ isPrimary: Boolean(c) })}
+        />
+        {tPeople("people.text_cbbe7e568d")}
       </label>
-      <div className="flex flex-col gap-1.5"><Label>Reason</Label><Input value={state.reason} onChange={(e) => onPatch({ reason: e.target.value })} /></div>
+      <div className="flex flex-col gap-1.5">
+        <Label>{tPeople("people.text_f219cc0614")}</Label>
+        <Input value={state.reason} onChange={(e) => onPatch({ reason: e.target.value })} />
+      </div>
     </>
   )
 }
@@ -131,6 +173,8 @@ function AssignSeatInner({
   onOpenChange: (open: boolean) => void
   onAssign: (body: AssignWorkerPositionCommand) => Promise<unknown>
 }>) {
+  const { t: tPeople } = useTranslation()
+
   const [state, setState] = React.useState<AssignSeatState>(() => ({
     positionRefId: "",
     assignmentType: "Secondary",
@@ -172,19 +216,30 @@ function AssignSeatInner({
     <OrgResponsiveModal
       open
       onOpenChange={(n) => !isPending && onOpenChange(n)}
-      title="Assign position seat"
-      description="Assign a primary, secondary, acting, or secondment seat."
+      title={tPeople("people.text_4b540399ba")}
+      description={tPeople("people.text_b3d5d5cf4b")}
       footer={
         <>
-          <Button type="button" variant="outline" disabled={isPending} onClick={() => onOpenChange(false)}>Cancel</Button>
+          <Button
+            type="button"
+            variant="outline"
+            disabled={isPending}
+            onClick={() => onOpenChange(false)}
+          >
+            {tPeople("people.text_77dfd2135f")}
+          </Button>
           <Button type="submit" form="assign-seat-form" disabled={!canSubmit || isPending}>
             {isPending && <Spinner className="size-3.5" />}
-            Assign seat
+            {tPeople("people.text_a3c630e8e0")}
           </Button>
         </>
       }
     >
-      <form id="assign-seat-form" onSubmit={(e) => void handleSubmit(e)} className="flex flex-col gap-3">
+      <form
+        id="assign-seat-form"
+        onSubmit={(e) => void handleSubmit(e)}
+        className="flex flex-col gap-3"
+      >
         <AssignSeatFormFields
           legalEntityRefId={legalEntityRefId}
           state={state}

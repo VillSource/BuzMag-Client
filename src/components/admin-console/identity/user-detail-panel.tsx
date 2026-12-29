@@ -1,10 +1,9 @@
+import { useTranslation as useAdminOrgTranslation } from "react-i18next"
+import "@/lib/i18n"
 import { MailCheckIcon, ShieldCheckIcon, Trash2Icon } from "lucide-react"
 import type { UserRoleDto } from "@/api/generated/types/UserRoleDto"
 import { AdminResponsivePanel } from "@/components/admin-console/shared/admin-responsive-panel"
-import {
-  UserGroupsTab,
-  UserRolesTab,
-} from "@/components/admin-console/identity/user-detail-tabs"
+import { UserGroupsTab, UserRolesTab } from "@/components/admin-console/identity/user-detail-tabs"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -26,10 +25,13 @@ export interface UserDetailPanelProps {
 }
 
 function UserStatusBadges({ user }: Readonly<{ user: IdentityUser }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   return (
     <div className="flex flex-wrap items-center gap-1.5">
       <Badge variant={user.isActive ? "default" : "secondary"}>
-        {user.isActive ? "Active" : "Inactive"}
+        {user.isActive
+          ? _adminOrgT("adminConsole.text.ka733b809d2", { defaultValue: "Active" })
+          : _adminOrgT("adminConsole.text.k09af574c7f", { defaultValue: "Inactive" })}
       </Badge>
       <Badge variant={user.emailConfirmed ? "outline" : "secondary"}>
         {user.emailConfirmed ? "Verified" : "Unverified"}
@@ -59,6 +61,7 @@ function UserSummaryHeader({
   onConfirmEmail: (userId: string) => void
   onRequestDelete: (user: IdentityUser) => void
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   const phoneSuffix = user.phoneNumber ? ` · ${user.phoneNumber}` : ""
   return (
     <div className="flex flex-col gap-3 border-b p-4">
@@ -84,7 +87,9 @@ function UserSummaryHeader({
           onClick={() => onToggleStatus(user)}
         >
           {isTogglingStatus && <Spinner className="size-3.5" />}
-          {user.isActive ? "Deactivate" : "Activate"}
+          {user.isActive
+            ? _adminOrgT("adminConsole.text.kd65ded9428", { defaultValue: "Deactivate" })
+            : _adminOrgT("adminConsole.text.k92ef08325a", { defaultValue: "Activate" })}
         </Button>
         {!user.emailConfirmed && (
           <Button
@@ -94,7 +99,7 @@ function UserSummaryHeader({
             onClick={() => onConfirmEmail(user.id)}
           >
             {isConfirmingEmail ? <Spinner className="size-3.5" /> : <MailCheckIcon />}
-            Confirm email
+            {_adminOrgT("adminConsole.text.kbfdda476b6", { defaultValue: "Confirm email" })}
           </Button>
         )}
         <Button
@@ -104,7 +109,7 @@ function UserSummaryHeader({
           onClick={() => onRequestDelete(user)}
         >
           <Trash2Icon />
-          Delete
+          {_adminOrgT("adminConsole.text.kf6fdbe48dc", { defaultValue: "Delete" })}
         </Button>
       </div>
     </div>
@@ -122,6 +127,7 @@ export function UserDetailPanel({
   onSaveRoles,
   onRequestDelete,
 }: Readonly<UserDetailPanelProps>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   const details = useIdentityUserDetailQueries(user?.id ?? null)
 
   return (
@@ -144,10 +150,10 @@ export function UserDetailPanel({
           <Tabs defaultValue="roles" className="flex min-h-0 flex-1 flex-col gap-0">
             <div className="border-b px-4 py-2">
               <TabsList>
-                <TabsTrigger value="roles">Roles</TabsTrigger>
-                <TabsTrigger value="groups">
-                  Groups ({details.groups.length})
+                <TabsTrigger value="roles">
+                  {_adminOrgT("adminConsole.text.k47dcc27d6e", { defaultValue: "Roles" })}
                 </TabsTrigger>
+                <TabsTrigger value="groups">Groups ({details.groups.length})</TabsTrigger>
               </TabsList>
             </div>
             <TabsContent value="roles" className="flex min-h-0 flex-1 flex-col">

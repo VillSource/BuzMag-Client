@@ -1,3 +1,5 @@
+import { useTranslation as useAdminOrgTranslation } from "react-i18next"
+import "@/lib/i18n"
 import {
   CheckCircle2Icon,
   EyeIcon,
@@ -32,10 +34,7 @@ export interface CostCentersTableProps {
   onDelete: (item: CostCenterSummaryResponse) => void
 }
 
-function buildActions(
-  item: CostCenterSummaryResponse,
-  props: CostCentersTableProps
-) {
+function buildActions(item: CostCenterSummaryResponse, props: CostCentersTableProps) {
   return [
     {
       id: "inspect",
@@ -80,13 +79,11 @@ function buildActions(
 }
 
 function CostCentersMobileList(props: Readonly<CostCentersTableProps>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   return (
     <div className="flex flex-col divide-y">
       {props.items.map((item) => (
-        <div
-          key={item.refId}
-          className="flex items-start justify-between gap-3 px-3.5 py-3"
-        >
+        <div key={item.refId} className="flex items-start justify-between gap-3 px-3.5 py-3">
           <button
             type="button"
             onClick={() => props.onInspect(item.refId)}
@@ -99,7 +96,7 @@ function CostCentersMobileList(props: Readonly<CostCentersTableProps>) {
               <OrgStatusBadge active={item.isActive} />
               {item.isPostingBlocked && (
                 <Badge variant="destructive" className="text-[11px]">
-                  Posting blocked
+                  {_adminOrgT("organization.text.k0950f1f108", { defaultValue: "Posting blocked" })}
                 </Badge>
               )}
             </div>
@@ -108,11 +105,7 @@ function CostCentersMobileList(props: Readonly<CostCentersTableProps>) {
               {item.legalEntityName} · {item.functionType}
             </span>
           </button>
-          <OrgRowActions
-            title={item.name}
-            subtitle={item.code}
-            items={buildActions(item, props)}
-          />
+          <OrgRowActions title={item.name} subtitle={item.code} items={buildActions(item, props)} />
         </div>
       ))}
     </div>
@@ -120,6 +113,7 @@ function CostCentersMobileList(props: Readonly<CostCentersTableProps>) {
 }
 
 export function CostCentersTable(props: Readonly<CostCentersTableProps>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   const isMobile = useIsMobile()
   if (isMobile) {
     return <CostCentersMobileList {...props} />
@@ -129,12 +123,24 @@ export function CostCentersTable(props: Readonly<CostCentersTableProps>) {
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead className="pl-6">Cost Center</TableHead>
-          <TableHead>Legal Entity</TableHead>
-          <TableHead>Function</TableHead>
-          <TableHead>Posting</TableHead>
-          <TableHead>Status</TableHead>
-          <TableHead className="w-14 pr-6 text-right">Actions</TableHead>
+          <TableHead className="pl-6">
+            {_adminOrgT("organization.text.k0bb51c57ed", { defaultValue: "Cost Center" })}
+          </TableHead>
+          <TableHead>
+            {_adminOrgT("organization.text.k676b9f8436", { defaultValue: "Legal Entity" })}
+          </TableHead>
+          <TableHead>
+            {_adminOrgT("organization.text.kf1e410ad14", { defaultValue: "Function" })}
+          </TableHead>
+          <TableHead>
+            {_adminOrgT("organization.text.kb5bb5e2a72", { defaultValue: "Posting" })}
+          </TableHead>
+          <TableHead>
+            {_adminOrgT("organization.text.kbae7d5be70", { defaultValue: "Status" })}
+          </TableHead>
+          <TableHead className="w-14 pr-6 text-right">
+            {_adminOrgT("organization.text.kc3cd636a58", { defaultValue: "Actions" })}
+          </TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -147,27 +153,25 @@ export function CostCentersTable(props: Readonly<CostCentersTableProps>) {
             <TableCell className="pl-6">
               <div className="flex flex-col">
                 <div className="flex items-center gap-2">
-                  <span className="font-mono text-xs text-muted-foreground">
-                    {item.code}
-                  </span>
+                  <span className="font-mono text-xs text-muted-foreground">{item.code}</span>
                   <span className="font-medium">{item.name}</span>
                 </div>
-                <span className="text-xs text-muted-foreground">
-                  {item.intlName}
-                </span>
+                <span className="text-xs text-muted-foreground">{item.intlName}</span>
               </div>
             </TableCell>
-            <TableCell className="text-muted-foreground">
-              {item.legalEntityName}
-            </TableCell>
+            <TableCell className="text-muted-foreground">{item.legalEntityName}</TableCell>
             <TableCell>
               <Badge variant="outline">{item.functionType}</Badge>
             </TableCell>
             <TableCell>
               {item.isPostingBlocked ? (
-                <Badge variant="destructive">Blocked</Badge>
+                <Badge variant="destructive">
+                  {_adminOrgT("organization.text.k99613c74ce", { defaultValue: "Blocked" })}
+                </Badge>
               ) : (
-                <Badge variant="secondary">Open</Badge>
+                <Badge variant="secondary">
+                  {_adminOrgT("organization.text.kcf9b77061f", { defaultValue: "Open" })}
+                </Badge>
               )}
             </TableCell>
             <TableCell>

@@ -1,3 +1,7 @@
+import { useTranslation as useResumeTranslation } from "react-i18next"
+import "@/lib/i18n"
+import { useTranslation as useWorkflowTranslation } from "react-i18next"
+import "@/lib/i18n"
 import { Trash2Icon } from "lucide-react"
 import type { LinkedWorkflowDefinitionModel } from "@/api/generated/types/LinkedWorkflowDefinitionModel"
 import type { LinkedWorkflowDefinitionSummary } from "@/api/generated/types/LinkedWorkflowDefinitionSummary"
@@ -15,10 +19,7 @@ import {
   useWorkflowDefinitionVersions,
 } from "@/hooks/use-workflow-definitions"
 import { formatRelativeTimestamp } from "@/lib/workflows/elsa-instance-parsers"
-import {
-  detectWorkflowKind,
-  workflowKindLabel,
-} from "@/lib/workflows/elsa-multi-kind"
+import { detectWorkflowKind, workflowKindLabel } from "@/lib/workflows/elsa-multi-kind"
 
 export interface DefinitionPreviewPanelProps {
   summary: LinkedWorkflowDefinitionSummary | null
@@ -37,9 +38,7 @@ function countArrayProp(obj: Record<string, unknown> | undefined, key: string): 
   return Array.isArray(val) ? val.length : 0
 }
 
-function resolveDefinitionCounts(
-  detail: LinkedWorkflowDefinitionModel | null | undefined
-) {
+function resolveDefinitionCounts(detail: LinkedWorkflowDefinitionModel | null | undefined) {
   const rootObj = detail?.root as Record<string, unknown> | undefined
   const rootType = typeof rootObj?.type === "string" ? rootObj.type : undefined
   const kind = detectWorkflowKind(rootType)
@@ -73,12 +72,16 @@ function DefinitionPreviewScrollContent({
   onRetract,
   onExport,
   onDelete,
-}: Readonly<DefinitionPreviewActionProps & {
-  summary: LinkedWorkflowDefinitionSummary
-  defId: string
-  detail: LinkedWorkflowDefinitionModel | null | undefined
-  versions: LinkedWorkflowDefinitionSummary[]
-}>) {
+}: Readonly<
+  DefinitionPreviewActionProps & {
+    summary: LinkedWorkflowDefinitionSummary
+    defId: string
+    detail: LinkedWorkflowDefinitionModel | null | undefined
+    versions: LinkedWorkflowDefinitionSummary[]
+  }
+>) {
+  const { t: _resumeT } = useResumeTranslation()
+  const { t: workflowT } = useWorkflowTranslation()
   const { kind, summaryText, varCount } = resolveDefinitionCounts(detail)
 
   return (
@@ -93,7 +96,8 @@ function DefinitionPreviewScrollContent({
             {workflowKindLabel(kind)}
           </Badge>
           <Badge variant="secondary" className="font-mono text-xs">
-            Version v{summary.version ?? 1}
+            {_resumeT("workflows.text.resume_60c1b3ddc2", { defaultValue: "Version v" })}
+            {summary.version ?? 1}
           </Badge>
           <Badge variant="outline" className="text-xs">
             {summaryText}
@@ -112,24 +116,32 @@ function DefinitionPreviewScrollContent({
 
         <div className="grid grid-cols-2 gap-2.5 rounded-xl border bg-muted/20 p-3 text-xs">
           <div className="min-w-0">
-            <span className="text-muted-foreground">Definition ID</span>
+            <span className="text-muted-foreground">
+              {workflowT("workflows.text.definition_id", { defaultValue: "Definition ID" })}
+            </span>
             <p className="mt-0.5 truncate font-mono font-medium">{defId}</p>
           </div>
           <div className="min-w-0">
-            <span className="text-muted-foreground">Created</span>
+            <span className="text-muted-foreground">
+              {workflowT("workflows.text.created", { defaultValue: "Created" })}
+            </span>
             <p className="mt-0.5 truncate font-medium">
               {formatRelativeTimestamp(summary.createdAt)}
             </p>
           </div>
           <div className="min-w-0">
-            <span className="text-muted-foreground">Materializer</span>
-            <p className="mt-0.5 truncate font-medium">
-              {summary.materializerName || "Json"}
-            </p>
+            <span className="text-muted-foreground">
+              {workflowT("workflows.text.materializer", { defaultValue: "Materializer" })}
+            </span>
+            <p className="mt-0.5 truncate font-medium">{summary.materializerName || "Json"}</p>
           </div>
           <div className="min-w-0">
-            <span className="text-muted-foreground">Variables</span>
-            <p className="mt-0.5 truncate font-medium">{varCount} defined</p>
+            <span className="text-muted-foreground">
+              {workflowT("workflows.text.variables", { defaultValue: "Variables" })}
+            </span>
+            <p className="mt-0.5 truncate font-medium">
+              {varCount} {_resumeT("workflows.text.resume_9bc7938261", { defaultValue: "defined" })}
+            </p>
           </div>
         </div>
 
@@ -149,7 +161,9 @@ function DefinitionPreviewScrollContent({
               onClick={() => onDelete(summary)}
             >
               <Trash2Icon className="size-3.5" />
-              Delete Workflow Definition
+              {workflowT("workflows.text.delete_workflow_definition", {
+                defaultValue: "Delete Workflow Definition",
+              })}
             </Button>
           </div>
         )}

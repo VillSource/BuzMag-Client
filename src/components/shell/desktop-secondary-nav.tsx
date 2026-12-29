@@ -1,13 +1,11 @@
+import { useTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import { ChevronDownIcon, PanelLeftCloseIcon } from "lucide-react"
 import type { ModuleConfig, ModuleSection } from "@/adapters/types"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from "@/components/ui/collapsible"
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible"
 import { Kbd } from "@/components/ui/kbd"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { Separator } from "@/components/ui/separator"
@@ -42,9 +40,7 @@ function SecondaryNavSection({
         <span className="truncate">{section.label}</span>
         <ChevronDownIcon
           className={
-            isOpen
-              ? "size-3.5 transition-transform"
-              : "size-3.5 -rotate-90 transition-transform"
+            isOpen ? "size-3.5 transition-transform" : "size-3.5 -rotate-90 transition-transform"
           }
         />
       </CollapsibleTrigger>
@@ -63,9 +59,7 @@ function SecondaryNavSection({
               className="w-full justify-start"
             >
               <AppIcon name={item.icon} />
-              <span className="min-w-0 flex-1 truncate text-left">
-                {item.label}
-              </span>
+              <span className="min-w-0 flex-1 truncate text-left">{item.label}</span>
               {badgeText && <Badge variant="secondary">{badgeText}</Badge>}
             </Button>
           )
@@ -81,9 +75,8 @@ export function DesktopSecondaryNav({
   onSelectMenu,
   onCollapse,
 }: Readonly<DesktopSecondaryNavProps>) {
-  const [openSections, setOpenSections] = React.useState<
-    Record<string, boolean>
-  >({})
+  const { t } = useTranslation()
+  const [openSections, setOpenSections] = React.useState<Record<string, boolean>>({})
 
   return (
     <aside
@@ -102,11 +95,9 @@ export function DesktopSecondaryNav({
             <AppIcon name={module.icon} />
           </Button>
           <div className="flex min-w-0 flex-col">
-            <span className="truncate text-sm font-semibold leading-tight">
-              {module.name}
-            </span>
+            <span className="truncate text-sm font-semibold leading-tight">{module.name}</span>
             <span className="truncate text-xs text-muted-foreground">
-              {getModuleSummary(module)}
+              {getModuleSummary(module, t)}
             </span>
           </div>
         </div>
@@ -114,7 +105,7 @@ export function DesktopSecondaryNav({
           variant="ghost"
           size="icon-sm"
           onClick={onCollapse}
-          aria-label="Collapse menu"
+          aria-label={t("shell.collapseMenu")}
         >
           <PanelLeftCloseIcon />
         </Button>
@@ -124,8 +115,7 @@ export function DesktopSecondaryNav({
         <div className="flex flex-col gap-3 px-2 py-1">
           {module.sections.map((section) => {
             const sectionKey = `${module.id}:${section.id}`
-            const isOpen =
-              openSections[sectionKey] ?? section.defaultOpen ?? true
+            const isOpen = openSections[sectionKey] ?? section.defaultOpen ?? true
             return (
               <SecondaryNavSection
                 key={section.id}
@@ -152,7 +142,7 @@ export function DesktopSecondaryNav({
         >
           <span className="flex items-center gap-2">
             <PanelLeftCloseIcon />
-            <span>Collapse menu</span>
+            <span>{t("shell.collapseMenu")}</span>
           </span>
           <Kbd>⌘B</Kbd>
         </Button>

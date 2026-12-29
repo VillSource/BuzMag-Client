@@ -1,15 +1,21 @@
+import { useTranslation as useWorkflowTranslation } from "react-i18next"
+import "@/lib/i18n"
 import { Skeleton } from "@/components/ui/skeleton"
 
 export function WorkflowListSkeleton({ rows = 6 }: Readonly<{ rows?: number }>) {
+  const { t: workflowT } = useWorkflowTranslation()
   const rowKeys = Array.from({ length: rows }, (_, idx) => `wf-skel-${idx}`)
   return (
-    <div role="status" aria-live="polite" aria-label="Loading workflows">
+    <div
+      role="status"
+      aria-live="polite"
+      aria-label={workflowT("workflows.text.loading_workflows", {
+        defaultValue: "Loading workflows",
+      })}
+    >
       <div className="flex flex-col gap-2.5 p-4 md:hidden">
         {rowKeys.map((rowKey, idx) => (
-          <div
-            key={rowKey}
-            className="flex flex-col gap-2 rounded-xl border bg-card p-3.5"
-          >
+          <div key={rowKey} className="flex flex-col gap-2 rounded-xl border bg-card p-3.5">
             <div className="flex items-start justify-between gap-2">
               <div className="flex min-w-0 flex-1 flex-col gap-1.5">
                 <Skeleton className={idx % 2 === 0 ? "h-4 w-40" : "h-4 w-32"} />

@@ -1,3 +1,5 @@
+import { useTranslation as useAdminOrgTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import { useNavigate } from "@tanstack/react-router"
 import { LayersIcon, PlusIcon } from "lucide-react"
@@ -52,14 +54,19 @@ function JobFamiliesBody({
   onToggleActive: (item: JobFamilySummaryResponse) => void
   onDelete: (item: JobFamilySummaryResponse) => void
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   if (isLoading) {
     return <OrgListSkeleton />
   }
   if (isError) {
     return (
       <OrgErrorState
-        title="Could not load job families"
-        description="Check your connection or permissions and try again."
+        title={_adminOrgT("organization.text.kea6e5b5857", {
+          defaultValue: "Could not load job families",
+        })}
+        description={_adminOrgT("organization.text.kb915111f1a", {
+          defaultValue: "Check your connection or permissions and try again.",
+        })}
         onRetry={onRetry}
       />
     )
@@ -68,12 +75,14 @@ function JobFamiliesBody({
     return (
       <OrgEmptyState
         icon={<LayersIcon />}
-        title="No job families yet"
-        description="Create job families (Engineering, Finance, Sales) to classify jobs."
+        title={_adminOrgT("organization.text.k900c8e3a0d", { defaultValue: "No job families yet" })}
+        description={_adminOrgT("organization.text.ka6f59197e8", {
+          defaultValue: "Create job families (Engineering, Finance, Sales) to classify jobs.",
+        })}
         action={
           <Button size="sm" onClick={onCreate}>
             <PlusIcon />
-            Add family
+            {_adminOrgT("organization.text.k5d56f9c01a", { defaultValue: "Add family" })}
           </Button>
         }
       />
@@ -92,14 +101,13 @@ function JobFamiliesBody({
 }
 
 export function JobFamiliesTab() {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   const navigate = useNavigate()
   const [filters, setFilters] = React.useState(INITIAL_FILTERS)
   const [inspectRefId, setInspectRefId] = React.useState<string | null>(null)
   const [formOpen, setFormOpen] = React.useState(false)
-  const [editing, setEditing] =
-    React.useState<JobFamilySummaryResponse | null>(null)
-  const [deleteTarget, setDeleteTarget] =
-    React.useState<JobFamilySummaryResponse | null>(null)
+  const [editing, setEditing] = React.useState<JobFamilySummaryResponse | null>(null)
+  const [deleteTarget, setDeleteTarget] = React.useState<JobFamilySummaryResponse | null>(null)
 
   const listQuery = useOrgJobFamiliesQuery({
     ...filters,
@@ -143,7 +151,9 @@ export function JobFamiliesTab() {
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
       <JobCatalogToolbar
-        placeholder="Search job families..."
+        placeholder={_adminOrgT("organization.text.ke7bf598855", {
+          defaultValue: "Search job families...",
+        })}
         addLabel="Add family"
         filters={filters}
         onPatch={(patch) => setFilters((p) => ({ ...p, ...patch }))}
@@ -159,7 +169,13 @@ export function JobFamiliesTab() {
           onInspect={setInspectRefId}
           onOpenFullPage={openFullPage}
           onEdit={openEdit}
-          onToggleActive={(i) => { if (i.isActive) { void mutations.deactivateFamily(i.refId) } else { void mutations.activateFamily(i.refId) } }}
+          onToggleActive={(i) => {
+            if (i.isActive) {
+              void mutations.deactivateFamily(i.refId)
+            } else {
+              void mutations.activateFamily(i.refId)
+            }
+          }}
           onDelete={setDeleteTarget}
         />
       </div>
@@ -172,11 +188,23 @@ export function JobFamiliesTab() {
         hasNext={paged.hasNext}
         onPageChange={(pageNumber) => setFilters((p) => ({ ...p, pageNumber }))}
       />
-      <JobFamilyInspectPanel inspectRefId={inspectRefId} detail={detailQuery.data} onClose={() => setInspectRefId(null)} onOpenFullPage={openFullPage} />
-      <JobFamilyFormModal open={formOpen} item={editing} isPending={mutations.isCreating || mutations.isUpdating} onOpenChange={setFormOpen} onCreate={mutations.createFamily} onUpdate={mutations.updateFamily} />
+      <JobFamilyInspectPanel
+        inspectRefId={inspectRefId}
+        detail={detailQuery.data}
+        onClose={() => setInspectRefId(null)}
+        onOpenFullPage={openFullPage}
+      />
+      <JobFamilyFormModal
+        open={formOpen}
+        item={editing}
+        isPending={mutations.isCreating || mutations.isUpdating}
+        onOpenChange={setFormOpen}
+        onCreate={mutations.createFamily}
+        onUpdate={mutations.updateFamily}
+      />
       <OrgDeleteDialog
         open={Boolean(deleteTarget)}
-        title="Delete job family?"
+        title={_adminOrgT("organization.text.kebed7a8c71", { defaultValue: "Delete job family?" })}
         targetName={deleteTarget ? `${deleteTarget.code} — ${deleteTarget.name}` : ""}
         description="will be soft-deleted."
         isPending={mutations.isDeleting}

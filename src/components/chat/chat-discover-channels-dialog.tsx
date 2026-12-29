@@ -1,3 +1,5 @@
+import { useTranslation as useChatExtraTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import {
   AlertCircleIcon,
@@ -33,14 +35,13 @@ function DiscoverChannelRow({
   isRowJoining: boolean
   onJoin: () => void
 }>) {
+  const { t: chatExtraT } = useChatExtraTranslation()
   return (
     <div className="flex items-center justify-between gap-3 rounded-lg border p-3">
       <div className="flex min-w-0 flex-col gap-0.5">
         <div className="flex items-center gap-1.5">
           <HashIcon className="size-4 shrink-0 text-muted-foreground" />
-          <span className="truncate text-sm font-medium">
-            {ch.name || "Untitled"}
-          </span>
+          <span className="truncate text-sm font-medium">{ch.name || "Untitled"}</span>
           {ch.memberCount > 0 && (
             <Badge variant="outline" className="shrink-0 gap-1 text-[10px]">
               <UsersIcon className="size-3" />
@@ -49,19 +50,12 @@ function DiscoverChannelRow({
           )}
         </div>
         {ch.description && (
-          <p className="line-clamp-1 text-xs text-muted-foreground">
-            {ch.description}
-          </p>
+          <p className="line-clamp-1 text-xs text-muted-foreground">{ch.description}</p>
         )}
       </div>
-      <Button
-        size="xs"
-        className="shrink-0"
-        disabled={!canJoin || isJoining}
-        onClick={onJoin}
-      >
+      <Button size="xs" className="shrink-0" disabled={!canJoin || isJoining} onClick={onJoin}>
         {isRowJoining && <Spinner className="size-3" />}
-        Join
+        {chatExtraT("chatExtra.text.join", { defaultValue: "Join" })}
       </Button>
     </div>
   )
@@ -88,11 +82,14 @@ function DiscoverChannelsList({
   onRetry: () => void
   onJoin: (channelId: string) => void
 }>) {
+  const { t: chatExtraT } = useChatExtraTranslation()
   if (isLoading) {
     return (
       <div className="flex items-center justify-center gap-2 py-12 text-xs text-muted-foreground">
         <Spinner className="size-4" />
-        <span>Loading channels...</span>
+        <span>
+          {chatExtraT("chatExtra.text.loading_channels", { defaultValue: "Loading channels..." })}
+        </span>
       </div>
     )
   }
@@ -100,13 +97,21 @@ function DiscoverChannelsList({
     return (
       <Alert variant="destructive">
         <AlertCircleIcon className="size-4" />
-        <AlertTitle>Unable to load channels</AlertTitle>
+        <AlertTitle>
+          {chatExtraT("chatExtra.text.unable_to_load_channels", {
+            defaultValue: "Unable to load channels",
+          })}
+        </AlertTitle>
         <AlertDescription className="mt-2 flex flex-col gap-2">
-          <span>Could not fetch public channels right now.</span>
+          <span>
+            {chatExtraT("chatExtra.text.could_not_fetch_public_channels_right_now", {
+              defaultValue: "Could not fetch public channels right now.",
+            })}
+          </span>
           <div>
             <Button size="xs" variant="outline" onClick={onRetry}>
               <RefreshCwIcon className="size-3.5" />
-              Retry
+              {chatExtraT("chatExtra.text.retry", { defaultValue: "Retry" })}
             </Button>
           </div>
         </AlertDescription>
@@ -158,6 +163,7 @@ export function ChatDiscoverChannelsDialog({
   currentUserId,
   onJoinedChannel,
 }: Readonly<ChatDiscoverChannelsDialogProps>) {
+  const { t: chatExtraT } = useChatExtraTranslation()
   const isMobile = useIsMobile()
   const [search, setSearch] = React.useState("")
   const [debouncedSearch, setDebouncedSearch] = React.useState("")
@@ -213,8 +219,13 @@ export function ChatDiscoverChannelsDialog({
     <ChatResponsiveModal
       open={open}
       onOpenChange={handleOpenChange}
-      title="Browse Public Channels"
-      description="Discover and join open channels across your workspace."
+      title={chatExtraT("chatExtra.text.browse_public_channels", {
+        defaultValue: "Browse Public Channels",
+      })}
+      description={chatExtraT(
+        "chatExtra.text.discover_and_join_open_channels_across_your_workspace",
+        { defaultValue: "Discover and join open channels across your workspace." }
+      )}
       desktopMaxWidthClass="sm:max-w-lg"
     >
       <div className="relative">
@@ -223,7 +234,9 @@ export function ChatDiscoverChannelsDialog({
           ref={searchInputRef}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="Filter public channels..."
+          placeholder={chatExtraT("chatExtra.text.filter_public_channels", {
+            defaultValue: "Filter public channels...",
+          })}
           className="pr-8 pl-8"
         />
         {discoverQuery.isFetching && !discoverQuery.isLoading && (

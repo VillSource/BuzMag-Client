@@ -1,3 +1,5 @@
+import { useTranslation as useAdminOrgTranslation } from "react-i18next"
+import "@/lib/i18n"
 import type { DelegationTypeResponse } from "@/api/generated/types/DelegationTypeResponse"
 import type { DocumentTypeDto } from "@/api/generated/types/DocumentTypeDto"
 import type { JobLevelCategoryResponse } from "@/api/generated/types/JobLevelCategoryResponse"
@@ -18,17 +20,32 @@ export function FunctionTypesTable({
 }: Readonly<{
   items: CostCenterFunctionTypeItem[]
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   return (
     <>
       <div className="hidden md:block">
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead className="pl-6">Key</TableHead>
-              <TableHead>Display Name</TableHead>
-              <TableHead>Financial Statement Line</TableHead>
-              <TableHead>Direct Operating</TableHead>
-              <TableHead className="pr-6">Period-End Allocation</TableHead>
+              <TableHead className="pl-6">
+                {_adminOrgT("organization.text.kc67dd20ee8", { defaultValue: "Key" })}
+              </TableHead>
+              <TableHead>
+                {_adminOrgT("organization.text.k8d6b34815b", { defaultValue: "Display Name" })}
+              </TableHead>
+              <TableHead>
+                {_adminOrgT("organization.text.k98da54d57e", {
+                  defaultValue: "Financial Statement Line",
+                })}
+              </TableHead>
+              <TableHead>
+                {_adminOrgT("organization.text.kbf7cd31d37", { defaultValue: "Direct Operating" })}
+              </TableHead>
+              <TableHead className="pr-6">
+                {_adminOrgT("organization.text.ke2c526ae0f", {
+                  defaultValue: "Period-End Allocation",
+                })}
+              </TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -43,12 +60,18 @@ export function FunctionTypesTable({
                 </TableCell>
                 <TableCell>
                   <Badge variant={item.isDirectOperatingCost ? "secondary" : "outline"}>
-                    {item.isDirectOperatingCost ? "Direct" : "Indirect"}
+                    {item.isDirectOperatingCost
+                      ? _adminOrgT("organization.text.kbc81524a55", { defaultValue: "Direct" })
+                      : _adminOrgT("organization.text.k8cbe1b6160", { defaultValue: "Indirect" })}
                   </Badge>
                 </TableCell>
                 <TableCell className="pr-6">
                   <Badge variant={item.requiresPeriodEndAllocation ? "secondary" : "outline"}>
-                    {item.requiresPeriodEndAllocation ? "Required" : "Not required"}
+                    {item.requiresPeriodEndAllocation
+                      ? _adminOrgT("organization.text.keed6bfb410", { defaultValue: "Required" })
+                      : _adminOrgT("organization.text.k45240f7ab7", {
+                          defaultValue: "Not required",
+                        })}
                   </Badge>
                 </TableCell>
               </TableRow>
@@ -66,10 +89,18 @@ export function FunctionTypesTable({
             <p className="text-xs text-muted-foreground">{item.financialStatementLine}</p>
             <div className="flex flex-wrap gap-1.5 pt-0.5">
               <Badge variant={item.isDirectOperatingCost ? "secondary" : "outline"}>
-                {item.isDirectOperatingCost ? "Direct operating" : "Indirect"}
+                {item.isDirectOperatingCost
+                  ? _adminOrgT("organization.text.k0e8efce54a", {
+                      defaultValue: "Direct operating",
+                    })
+                  : _adminOrgT("organization.text.k8cbe1b6160", { defaultValue: "Indirect" })}
               </Badge>
               <Badge variant={item.requiresPeriodEndAllocation ? "secondary" : "outline"}>
-                {item.requiresPeriodEndAllocation ? "Period-end allocation" : "No allocation"}
+                {item.requiresPeriodEndAllocation
+                  ? _adminOrgT("organization.text.kcd4de0b860", {
+                      defaultValue: "Period-end allocation",
+                    })
+                  : _adminOrgT("organization.text.k2c1d989087", { defaultValue: "No allocation" })}
               </Badge>
             </div>
           </div>
@@ -84,18 +115,23 @@ export function JobLevelCategoriesTable({
 }: Readonly<{
   items: JobLevelCategoryResponse[]
 }>) {
-  const sorted = items.toSorted(
-    (a, b) => toSafeNumber(a.sortOrder) - toSafeNumber(b.sortOrder)
-  )
+  const { t: _adminOrgT } = useAdminOrgTranslation()
+  const sorted = items.toSorted((a, b) => toSafeNumber(a.sortOrder) - toSafeNumber(b.sortOrder))
   return (
     <>
       <div className="hidden md:block">
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead className="w-28 pl-6">Sort Order</TableHead>
-              <TableHead>Key</TableHead>
-              <TableHead className="pr-6">Display Name</TableHead>
+              <TableHead className="w-28 pl-6">
+                {_adminOrgT("organization.text.k5b5417c8f8", { defaultValue: "Sort Order" })}
+              </TableHead>
+              <TableHead>
+                {_adminOrgT("organization.text.kc67dd20ee8", { defaultValue: "Key" })}
+              </TableHead>
+              <TableHead className="pr-6">
+                {_adminOrgT("organization.text.k8d6b34815b", { defaultValue: "Display Name" })}
+              </TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -129,16 +165,25 @@ export function JobLevelCategoriesTable({
 }
 
 export function DocumentTypesTable({ items }: Readonly<{ items: DocumentTypeDto[] }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   return (
     <>
       <div className="hidden md:block">
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead className="pl-6">Code</TableHead>
-              <TableHead>Name</TableHead>
-              <TableHead>Module</TableHead>
-              <TableHead className="pr-6">Description</TableHead>
+              <TableHead className="pl-6">
+                {_adminOrgT("organization.text.kadac69379a", { defaultValue: "Code" })}
+              </TableHead>
+              <TableHead>
+                {_adminOrgT("organization.text.k709a23220f", { defaultValue: "Name" })}
+              </TableHead>
+              <TableHead>
+                {_adminOrgT("organization.text.kb8ff028929", { defaultValue: "Module" })}
+              </TableHead>
+              <TableHead className="pr-6">
+                {_adminOrgT("organization.text.k55f8ebc805", { defaultValue: "Description" })}
+              </TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -182,15 +227,22 @@ export function DelegationTypesTable({
 }: Readonly<{
   items: DelegationTypeResponse[]
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   return (
     <>
       <div className="hidden md:block">
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead className="pl-6">Key</TableHead>
-              <TableHead>Display Name</TableHead>
-              <TableHead className="pr-6">Document Scope</TableHead>
+              <TableHead className="pl-6">
+                {_adminOrgT("organization.text.kc67dd20ee8", { defaultValue: "Key" })}
+              </TableHead>
+              <TableHead>
+                {_adminOrgT("organization.text.k8d6b34815b", { defaultValue: "Display Name" })}
+              </TableHead>
+              <TableHead className="pr-6">
+                {_adminOrgT("organization.text.k7e3d5f62a3", { defaultValue: "Document Scope" })}
+              </TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -202,7 +254,13 @@ export function DelegationTypesTable({
                 <TableCell className="font-medium">{item.displayName}</TableCell>
                 <TableCell className="pr-6">
                   <Badge variant={item.requiresDocScope ? "secondary" : "outline"}>
-                    {item.requiresDocScope ? "Document-scoped" : "General authority"}
+                    {item.requiresDocScope
+                      ? _adminOrgT("organization.text.kcbcc454793", {
+                          defaultValue: "Document-scoped",
+                        })
+                      : _adminOrgT("organization.text.k0fe8e5a394", {
+                          defaultValue: "General authority",
+                        })}
                   </Badge>
                 </TableCell>
               </TableRow>
@@ -218,7 +276,9 @@ export function DelegationTypesTable({
               <p className="font-mono text-xs text-muted-foreground">{item.key}</p>
             </div>
             <Badge variant={item.requiresDocScope ? "secondary" : "outline"}>
-              {item.requiresDocScope ? "Doc-scoped" : "General"}
+              {item.requiresDocScope
+                ? _adminOrgT("organization.text.k6cb046540b", { defaultValue: "Doc-scoped" })
+                : _adminOrgT("organization.text.k9239ee2cda", { defaultValue: "General" })}
             </Badge>
           </div>
         ))}

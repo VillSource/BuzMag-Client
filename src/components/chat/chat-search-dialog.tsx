@@ -1,3 +1,5 @@
+import { useTranslation as useChatExtraTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import { SearchIcon } from "lucide-react"
 import { ChatResponsiveModal } from "@/components/chat/chat-responsive-modal"
@@ -22,11 +24,7 @@ function handleSearchInputKeyDown(options: {
   onPick: (channelId: string, messageId: string) => void
 }) {
   const { event, results, selectedIndex, setSelectedIndex, onPick } = options
-  if (
-    event.nativeEvent.isComposing ||
-    event.key === "Process" ||
-    results.length === 0
-  ) {
+  if (event.nativeEvent.isComposing || event.key === "Process" || results.length === 0) {
     return
   }
   if (event.key === "ArrowDown") {
@@ -54,6 +52,7 @@ export interface ChatSearchDialogProps {
 }
 
 export function ChatSearchDialog(props: Readonly<ChatSearchDialogProps>) {
+  const { t: chatExtraT } = useChatExtraTranslation()
   const { open, onOpenChange, activeChannelId, conversations } = props
   const isMobile = useIsMobile()
   const [query, setQuery] = React.useState("")
@@ -102,14 +101,22 @@ export function ChatSearchDialog(props: Readonly<ChatSearchDialogProps>) {
   }
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) =>
-    handleSearchInputKeyDown({ event, results, selectedIndex, setSelectedIndex, onPick: handlePick })
+    handleSearchInputKeyDown({
+      event,
+      results,
+      selectedIndex,
+      setSelectedIndex,
+      onPick: handlePick,
+    })
 
   return (
     <ChatResponsiveModal
       open={open}
       onOpenChange={handleOpenChange}
-      title="Search Messages"
-      description="Find messages across conversations you belong to."
+      title={chatExtraT("chatExtra.text.search_messages", { defaultValue: "Search Messages" })}
+      description={chatExtraT("chatExtra.text.find_messages_across_conversations_you_belong_to", {
+        defaultValue: "Find messages across conversations you belong to.",
+      })}
       desktopMaxWidthClass="sm:max-w-lg"
     >
       <div className="flex flex-col gap-2.5">
@@ -120,7 +127,9 @@ export function ChatSearchDialog(props: Readonly<ChatSearchDialogProps>) {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder="Type at least 2 characters to search..."
+            placeholder={chatExtraT("chatExtra.text.type_at_least_2_characters_to_search", {
+              defaultValue: "Type at least 2 characters to search...",
+            })}
             className="pr-8 pl-8"
           />
           {searchQuery.isFetching && !searchQuery.isLoading && (
@@ -128,10 +137,21 @@ export function ChatSearchDialog(props: Readonly<ChatSearchDialogProps>) {
           )}
         </div>
         {activeChannelId && (
-          <Tabs value={effectiveScope} onValueChange={(v) => setScope(v === "current" ? "current" : "all")}>
+          <Tabs
+            value={effectiveScope}
+            onValueChange={(v) => setScope(v === "current" ? "current" : "all")}
+          >
             <TabsList>
-              <TabsTrigger value="all">All conversations</TabsTrigger>
-              <TabsTrigger value="current">Current conversation</TabsTrigger>
+              <TabsTrigger value="all">
+                {chatExtraT("chatExtra.text.all_conversations", {
+                  defaultValue: "All conversations",
+                })}
+              </TabsTrigger>
+              <TabsTrigger value="current">
+                {chatExtraT("chatExtra.text.current_conversation", {
+                  defaultValue: "Current conversation",
+                })}
+              </TabsTrigger>
             </TabsList>
           </Tabs>
         )}

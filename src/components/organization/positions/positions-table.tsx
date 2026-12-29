@@ -1,3 +1,5 @@
+import { useTranslation as useAdminOrgTranslation } from "react-i18next"
+import "@/lib/i18n"
 import {
   CheckCircle2Icon,
   EyeIcon,
@@ -30,10 +32,7 @@ export interface PositionsTableProps {
   onDelete: (item: PositionSummaryResponse) => void
 }
 
-function buildActions(
-  item: PositionSummaryResponse,
-  props: PositionsTableProps
-) {
+function buildActions(item: PositionSummaryResponse, props: PositionsTableProps) {
   return [
     {
       id: "inspect",
@@ -72,13 +71,11 @@ function buildActions(
 }
 
 function PositionsMobileList(props: Readonly<PositionsTableProps>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   return (
     <div className="flex flex-col divide-y">
       {props.items.map((item) => (
-        <div
-          key={item.refId}
-          className="flex items-start justify-between gap-3 px-3.5 py-3"
-        >
+        <div key={item.refId} className="flex items-start justify-between gap-3 px-3.5 py-3">
           <button
             type="button"
             onClick={() => props.onInspect(item.refId)}
@@ -93,15 +90,14 @@ function PositionsMobileList(props: Readonly<PositionsTableProps>) {
               </Badge>
               {item.isLeadership && (
                 <Badge variant="outline" className="text-[11px]">
-                  Leadership
+                  {_adminOrgT("organization.text.kf5427e8f6f", { defaultValue: "Leadership" })}
                 </Badge>
               )}
               <OrgStatusBadge active={item.isActive} />
             </div>
             <span className="truncate text-sm font-medium">{item.title}</span>
             <span className="truncate text-xs text-muted-foreground">
-              {item.legalEntityName} · Job: {item.jobCode} · HC{" "}
-              {toSafeNumber(item.headcount)}
+              {item.legalEntityName} · Job: {item.jobCode} · HC {toSafeNumber(item.headcount)}
             </span>
           </button>
           <OrgRowActions
@@ -116,6 +112,7 @@ function PositionsMobileList(props: Readonly<PositionsTableProps>) {
 }
 
 export function PositionsTable(props: Readonly<PositionsTableProps>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   const isMobile = useIsMobile()
   if (isMobile) {
     return <PositionsMobileList {...props} />
@@ -125,12 +122,24 @@ export function PositionsTable(props: Readonly<PositionsTableProps>) {
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead className="pl-6">Position</TableHead>
-          <TableHead>Job / Grade</TableHead>
-          <TableHead>Reports To</TableHead>
-          <TableHead>Headcount</TableHead>
-          <TableHead>Status</TableHead>
-          <TableHead className="w-14 pr-6 text-right">Actions</TableHead>
+          <TableHead className="pl-6">
+            {_adminOrgT("organization.text.kcf1c85adba", { defaultValue: "Position" })}
+          </TableHead>
+          <TableHead>
+            {_adminOrgT("organization.text.k18985e0e03", { defaultValue: "Job / Grade" })}
+          </TableHead>
+          <TableHead>
+            {_adminOrgT("organization.text.k75defa3dfe", { defaultValue: "Reports To" })}
+          </TableHead>
+          <TableHead>
+            {_adminOrgT("organization.text.k69f0dd6e7a", { defaultValue: "Headcount" })}
+          </TableHead>
+          <TableHead>
+            {_adminOrgT("organization.text.kbae7d5be70", { defaultValue: "Status" })}
+          </TableHead>
+          <TableHead className="w-14 pr-6 text-right">
+            {_adminOrgT("organization.text.kc3cd636a58", { defaultValue: "Actions" })}
+          </TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -143,13 +152,11 @@ export function PositionsTable(props: Readonly<PositionsTableProps>) {
             <TableCell className="pl-6">
               <div className="flex flex-col">
                 <div className="flex items-center gap-2">
-                  <span className="font-mono text-xs text-muted-foreground">
-                    {item.code}
-                  </span>
+                  <span className="font-mono text-xs text-muted-foreground">{item.code}</span>
                   <span className="font-medium">{item.title}</span>
                   {item.isLeadership && (
                     <Badge variant="outline" className="text-[11px]">
-                      Leadership
+                      {_adminOrgT("organization.text.kf5427e8f6f", { defaultValue: "Leadership" })}
                     </Badge>
                   )}
                 </div>
@@ -167,9 +174,7 @@ export function PositionsTable(props: Readonly<PositionsTableProps>) {
             <TableCell className="font-mono text-xs text-muted-foreground">
               {item.reportsToCode ?? "—"}
             </TableCell>
-            <TableCell className="tabular-nums">
-              {toSafeNumber(item.headcount)}
-            </TableCell>
+            <TableCell className="tabular-nums">{toSafeNumber(item.headcount)}</TableCell>
             <TableCell>
               <OrgStatusBadge active={item.isActive} />
             </TableCell>

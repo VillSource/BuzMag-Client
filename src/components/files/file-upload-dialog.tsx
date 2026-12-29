@@ -1,9 +1,8 @@
+import { useTranslation as useFilesExtraTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import type { FileOwnerTypeResource } from "@/adapters/file-owner-type-adapter"
-import {
-  UploadDropzone,
-  UploadVisibilitySwitch,
-} from "@/components/files/file-upload-controls"
+import { UploadDropzone, UploadVisibilitySwitch } from "@/components/files/file-upload-controls"
 import { FileUploadQueueItem } from "@/components/files/file-upload-queue-item"
 import { Button } from "@/components/ui/button"
 import {
@@ -38,18 +37,23 @@ export interface FileUploadDialogProps {
 }
 
 function UploadHeader({ variant }: Readonly<{ variant: "dialog" | "drawer" }>) {
+  const { t: _filesExtraT } = useFilesExtraTranslation()
   const description = "Drop files or browse from your device to upload to My Files."
   if (variant === "drawer") {
     return (
       <DrawerHeader className="border-b pb-3 text-left group-data-[swipe-axis=y]/drawer-popup:text-left">
-        <DrawerTitle>Upload files</DrawerTitle>
+        <DrawerTitle>
+          {_filesExtraT("filesExtra.text.k41aca16f90", { defaultValue: "Upload files" })}
+        </DrawerTitle>
         <DrawerDescription>{description}</DrawerDescription>
       </DrawerHeader>
     )
   }
   return (
     <DialogHeader>
-      <DialogTitle>Upload files</DialogTitle>
+      <DialogTitle>
+        {_filesExtraT("filesExtra.text.k41aca16f90", { defaultValue: "Upload files" })}
+      </DialogTitle>
       <DialogDescription>{description}</DialogDescription>
     </DialogHeader>
   )
@@ -68,6 +72,7 @@ function UploadFooter({
   onClose: () => void
   onCancelUpload: () => void
 }>) {
+  const { t: _filesExtraT } = useFilesExtraTranslation()
   const buttons = (
     <>
       <Button
@@ -84,7 +89,8 @@ function UploadFooter({
         className={variant === "drawer" ? "flex-1" : undefined}
       >
         {isUploading && <Spinner className="size-3.5" />}
-        Upload{readyCount > 0 ? ` (${readyCount})` : ""}
+        {_filesExtraT("filesExtra.text.k8bdf057f91", { defaultValue: "Upload" })}
+        {readyCount > 0 ? ` (${readyCount})` : ""}
       </Button>
     </>
   )
@@ -140,10 +146,7 @@ function FileUploadBody({
         onVisibilityChange={upload.setVisibility}
       />
 
-      <UploadDropzone
-        disabled={upload.isUploading}
-        onFilesAdded={upload.appendFiles}
-      />
+      <UploadDropzone disabled={upload.isUploading} onFilesAdded={upload.appendFiles} />
 
       {upload.queue.length > 0 && (
         <div
@@ -169,9 +172,7 @@ function FileUploadBody({
   return (
     <form
       className={
-        variant === "drawer"
-          ? "flex min-h-0 flex-1 flex-col"
-          : "flex min-w-0 flex-col gap-4"
+        variant === "drawer" ? "flex min-h-0 flex-1 flex-col" : "flex min-w-0 flex-col gap-4"
       }
       onSubmit={(event) => {
         event.preventDefault()

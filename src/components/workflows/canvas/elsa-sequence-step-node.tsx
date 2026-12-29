@@ -1,3 +1,5 @@
+import { useTranslation as useWorkflowTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import { Handle, type NodeProps, Position } from "@xyflow/react"
 import { cn } from "cn"
@@ -22,10 +24,7 @@ import {
   resolveInspectCardClass,
 } from "@/lib/workflows/elsa-inspect-styles"
 import { detectSubflowSlots } from "@/lib/workflows/elsa-subworkflow"
-import type {
-  ElsaCanvasNode,
-  ElsaSequenceStepMeta,
-} from "@/lib/workflows/workflow-types"
+import type { ElsaCanvasNode, ElsaSequenceStepMeta } from "@/lib/workflows/workflow-types"
 
 function SequenceStepActions({
   id,
@@ -36,6 +35,7 @@ function SequenceStepActions({
   meta?: ElsaSequenceStepMeta
   readOnly: boolean
 }>) {
+  const { t: workflowT } = useWorkflowTranslation()
   if (readOnly || !meta) return null
   const isFirst = meta.stepIndex <= 0
   const isLast = meta.stepIndex >= meta.totalSteps - 1
@@ -46,7 +46,7 @@ function SequenceStepActions({
         type="button"
         variant="ghost"
         size="icon-xs"
-        title="Insert step after"
+        title={workflowT("workflows.text.insert_step_after", { defaultValue: "Insert step after" })}
         onClick={(e) => {
           e.stopPropagation()
           meta.onInsertAfter?.(id)
@@ -58,7 +58,7 @@ function SequenceStepActions({
         type="button"
         variant="ghost"
         size="icon-xs"
-        title="Move step up"
+        title={workflowT("workflows.text.move_step_up", { defaultValue: "Move step up" })}
         disabled={isFirst}
         onClick={(e) => {
           e.stopPropagation()
@@ -71,7 +71,7 @@ function SequenceStepActions({
         type="button"
         variant="ghost"
         size="icon-xs"
-        title="Move step down"
+        title={workflowT("workflows.text.move_step_down", { defaultValue: "Move step down" })}
         disabled={isLast}
         onClick={(e) => {
           e.stopPropagation()
@@ -84,7 +84,7 @@ function SequenceStepActions({
         type="button"
         variant="ghost"
         size="icon-xs"
-        title="Clone step"
+        title={workflowT("workflows.text.clone_step", { defaultValue: "Clone step" })}
         onClick={(e) => {
           e.stopPropagation()
           meta.onCloneNode?.(id)
@@ -96,7 +96,7 @@ function SequenceStepActions({
         type="button"
         variant="ghost"
         size="icon-xs"
-        title="Delete step"
+        title={workflowT("workflows.text.delete_step", { defaultValue: "Delete step" })}
         onClick={(e) => {
           e.stopPropagation()
           meta.onDeleteNode?.(id)
@@ -155,7 +155,10 @@ export const ElsaSequenceStepNode = React.memo(function ElsaSequenceStepNode({
   const stepNumber = (meta?.stepIndex ?? 0) + 1
   const subflowCount = detectSubflowSlots(data.activity, data.descriptor).length
   const inspectMeta = data.inspectMeta
-  const cardClass = resolveSequenceCardClass(inspectMeta, Boolean(selected || data.isHighlightedStep))
+  const cardClass = resolveSequenceCardClass(
+    inspectMeta,
+    Boolean(selected || data.isHighlightedStep)
+  )
 
   return (
     <div

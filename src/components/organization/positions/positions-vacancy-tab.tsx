@@ -1,3 +1,5 @@
+import { useTranslation as useAdminOrgTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import { BriefcaseIcon } from "lucide-react"
 import type { PositionVacancyResponse } from "@/api/generated/types/PositionVacancyResponse"
@@ -13,10 +15,7 @@ import {
 import { OrgLookupSelect } from "@/components/organization/shared/org-lookup-select"
 import { Button } from "@/components/ui/button"
 import { useIsMobile } from "@/hooks/use-mobile"
-import {
-  useOrgLegalEntityOptions,
-  useOrgUnitOptions,
-} from "@/hooks/use-org-lookups"
+import { useOrgLegalEntityOptions, useOrgUnitOptions } from "@/hooks/use-org-lookups"
 import { useOrgPositionVacancyQuery } from "@/hooks/use-org-positions"
 import { toSafeNumber } from "@/lib/organization/org-api-parsers"
 import {
@@ -41,12 +40,17 @@ function VacancyBody({
   onRetry: () => void
   onInspect: (refId: string) => void
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   if (!leRefId && !isLoading) {
     return (
       <OrgEmptyState
         icon={<BriefcaseIcon />}
-        title="Select a legal entity"
-        description="Vacancy capacity is calculated per legal entity."
+        title={_adminOrgT("organization.text.k8b8b41482f", {
+          defaultValue: "Select a legal entity",
+        })}
+        description={_adminOrgT("organization.text.kb64cb1fa9b", {
+          defaultValue: "Vacancy capacity is calculated per legal entity.",
+        })}
       />
     )
   }
@@ -56,8 +60,12 @@ function VacancyBody({
   if (isError) {
     return (
       <OrgErrorState
-        title="Could not load vacancy status"
-        description="Check your connection or permissions and try again."
+        title={_adminOrgT("organization.text.k6a73929b9a", {
+          defaultValue: "Could not load vacancy status",
+        })}
+        description={_adminOrgT("organization.text.kb915111f1a", {
+          defaultValue: "Check your connection or permissions and try again.",
+        })}
         onRetry={onRetry}
       />
     )
@@ -66,8 +74,10 @@ function VacancyBody({
     return (
       <OrgEmptyState
         icon={<BriefcaseIcon />}
-        title="No positions found"
-        description="Create positions for this legal entity to track headcount and vacancies."
+        title={_adminOrgT("organization.text.k7cd87b5d57", { defaultValue: "No positions found" })}
+        description={_adminOrgT("organization.text.kb29f35bc48", {
+          defaultValue: "Create positions for this legal entity to track headcount and vacancies.",
+        })}
       />
     )
   }
@@ -83,9 +93,9 @@ export function PositionsVacancyTab({
 }: Readonly<{
   onInspectPosition: (refId: string) => void
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   const isMobile = useIsMobile()
-  const { activeLegalEntityRefId, setActiveLegalEntityRefId } =
-    useOrganizationContext()
+  const { activeLegalEntityRefId, setActiveLegalEntityRefId } = useOrganizationContext()
   const leOptions = useOrgLegalEntityOptions()
   const resolvedLeId = React.useMemo(
     () => resolveRequiredLegalEntityRefId(activeLegalEntityRefId, leOptions.options),
@@ -119,7 +129,9 @@ export function PositionsVacancyTab({
         <OrgLookupSelect
           value={resolvedLeId}
           options={leOptions.options}
-          placeholder="Select legal entity"
+          placeholder={_adminOrgT("organization.text.kbc067cd06d", {
+            defaultValue: "Select legal entity",
+          })}
           className="w-48"
           ariaLabel="Legal entity filter"
           onValueChange={(val) => {
@@ -130,7 +142,9 @@ export function PositionsVacancyTab({
         <OrgLookupSelect
           value={orgUnitRefId}
           options={unitOptions.options}
-          placeholder="All organization units"
+          placeholder={_adminOrgT("organization.text.k8972e8b9a0", {
+            defaultValue: "All organization units",
+          })}
           emptyOptionValue="all"
           emptyOptionLabel="All organization units"
           className="w-48"
@@ -142,7 +156,9 @@ export function PositionsVacancyTab({
           variant={activeOnly ? "secondary" : "outline"}
           onClick={() => setActiveOnly((prev) => !prev)}
         >
-          {activeOnly ? "Active only" : "Include inactive"}
+          {activeOnly
+            ? _adminOrgT("organization.text.ke5a176ab92", { defaultValue: "Active only" })
+            : _adminOrgT("organization.text.k1ccb2702ae", { defaultValue: "Include inactive" })}
         </Button>
         {vacancyQuery.items.length > 0 && (
           <div className="ml-auto flex items-center gap-2 text-xs text-muted-foreground tabular-nums">

@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next"
+import "@/lib/i18n"
 import type { ModuleConfig, SearchActionItem } from "@/adapters/types"
 import {
   CommandEmpty,
@@ -25,13 +27,14 @@ export function ActionCommandResults({
   onSelectMenu,
   onSelectAction,
 }: Readonly<ActionCommandResultsProps>) {
+  const { t } = useTranslation()
   const itemClassName = isMobile ? "py-2.5" : undefined
 
   return (
     <>
-      <CommandEmpty>No matching modules, views, or actions.</CommandEmpty>
+      <CommandEmpty>{t("shell.noResults")}</CommandEmpty>
 
-      <CommandGroup heading="Quick Actions">
+      <CommandGroup heading={t("shell.quickActions")}>
         {quickActions.map((action) => (
           <CommandItem
             key={action.id}
@@ -41,16 +44,14 @@ export function ActionCommandResults({
           >
             <AppIcon name={action.icon} />
             <span>{action.label}</span>
-            {action.shortcut && (
-              <CommandShortcut>{action.shortcut.join("")}</CommandShortcut>
-            )}
+            {action.shortcut && <CommandShortcut>{action.shortcut.join("")}</CommandShortcut>}
           </CommandItem>
         ))}
       </CommandGroup>
 
       <CommandSeparator />
 
-      <CommandGroup heading="Modules">
+      <CommandGroup heading={t("shell.modules")}>
         {modules.map((mod) => (
           <CommandItem
             key={mod.id}
@@ -67,7 +68,7 @@ export function ActionCommandResults({
 
       <CommandSeparator />
 
-      <CommandGroup heading="Menus & Views">
+      <CommandGroup heading={t("shell.menus")}>
         {modules.flatMap((mod) =>
           mod.fullWorkspace
             ? []

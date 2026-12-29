@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import type { EmergencyContactDto } from "@/api/generated/types/EmergencyContactDto"
 import type { UpsertEmergencyContactRequest } from "@/api/generated/types/UpsertEmergencyContactRequest"
@@ -6,11 +8,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Spinner } from "@/components/ui/spinner"
-import {
-  normalizeNullableText,
-  safeStr,
-  toSafeNumber,
-} from "@/lib/people/people-api-parsers"
+import { normalizeNullableText, safeStr, toSafeNumber } from "@/lib/people/people-api-parsers"
 
 export function PersonEmergencyContactModal({
   open,
@@ -50,13 +48,13 @@ function EmergencyInner({
   onOpenChange: (open: boolean) => void
   onSave: (body: UpsertEmergencyContactRequest) => Promise<unknown>
 }>) {
+  const { t: tPeople } = useTranslation()
+
   const [name, setName] = React.useState(() => safeStr(item?.contactName))
   const [rel, setRel] = React.useState(() => safeStr(item?.relationship))
   const [phone, setPhone] = React.useState(() => safeStr(item?.primaryPhone))
   const [secPhone, setSecPhone] = React.useState(() => safeStr(item?.secondaryPhone))
-  const [priority, setPriority] = React.useState(() =>
-    String(toSafeNumber(item?.priorityOrder, 1))
-  )
+  const [priority, setPriority] = React.useState(() => String(toSafeNumber(item?.priorityOrder, 1)))
 
   const canSubmit = [name, rel, phone].every((v) => v.trim().length > 0)
 
@@ -87,23 +85,58 @@ function EmergencyInner({
       title={item ? "Edit emergency contact" : "Add emergency contact"}
       footer={
         <>
-          <Button type="button" variant="outline" disabled={isPending} onClick={() => onOpenChange(false)}>Cancel</Button>
+          <Button
+            type="button"
+            variant="outline"
+            disabled={isPending}
+            onClick={() => onOpenChange(false)}
+          >
+            {tPeople("people.text_77dfd2135f")}
+          </Button>
           <Button type="submit" form="person-ec-form" disabled={!canSubmit || isPending}>
             {isPending && <Spinner className="size-3.5" />}
-            Save contact
+            {tPeople("people.text_dbd673c6a7")}
           </Button>
         </>
       }
     >
-      <form id="person-ec-form" onSubmit={(e) => void handleSubmit(e)} className="flex flex-col gap-3">
+      <form
+        id="person-ec-form"
+        onSubmit={(e) => void handleSubmit(e)}
+        className="flex flex-col gap-3"
+      >
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <div className="flex flex-col gap-1.5"><Label>Contact name *</Label><Input value={name} onChange={(e) => setName(e.target.value)} /></div>
-          <div className="flex flex-col gap-1.5"><Label>Relationship *</Label><Input placeholder="Spouse, Parent, Sibling..." value={rel} onChange={(e) => setRel(e.target.value)} /></div>
+          <div className="flex flex-col gap-1.5">
+            <Label>{tPeople("people.text_b5737a5302")}</Label>
+            <Input value={name} onChange={(e) => setName(e.target.value)} />
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <Label>{tPeople("people.text_901dacc248")}</Label>
+            <Input
+              placeholder={tPeople("people.text_bf2ca24737")}
+              value={rel}
+              onChange={(e) => setRel(e.target.value)}
+            />
+          </div>
         </div>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-          <div className="flex flex-col gap-1.5"><Label>Primary phone *</Label><Input value={phone} onChange={(e) => setPhone(e.target.value)} /></div>
-          <div className="flex flex-col gap-1.5"><Label>Secondary phone</Label><Input value={secPhone} onChange={(e) => setSecPhone(e.target.value)} /></div>
-          <div className="flex flex-col gap-1.5"><Label>Priority order</Label><Input type="number" min={1} value={priority} onChange={(e) => setPriority(e.target.value)} /></div>
+          <div className="flex flex-col gap-1.5">
+            <Label>{tPeople("people.text_97330fff53")}</Label>
+            <Input value={phone} onChange={(e) => setPhone(e.target.value)} />
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <Label>{tPeople("people.text_8714c92f0e")}</Label>
+            <Input value={secPhone} onChange={(e) => setSecPhone(e.target.value)} />
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <Label>{tPeople("people.text_2845f29c17")}</Label>
+            <Input
+              type="number"
+              min={1}
+              value={priority}
+              onChange={(e) => setPriority(e.target.value)}
+            />
+          </div>
         </div>
       </form>
     </OrgResponsiveModal>

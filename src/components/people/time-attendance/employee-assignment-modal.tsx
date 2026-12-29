@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import type { AssignEmployeeScheduleCommand } from "@/api/generated/types/AssignEmployeeScheduleCommand"
 import type { EmployeeScheduleAssignmentDto } from "@/api/generated/types/EmployeeScheduleAssignmentDto"
@@ -21,10 +23,7 @@ export interface EmployeeAssignmentModalProps {
   isPending: boolean
   onOpenChange: (open: boolean) => void
   onCreate: (body: AssignEmployeeScheduleCommand) => Promise<unknown>
-  onUpdate: (
-    id: string,
-    body: UpdateEmployeeScheduleAssignmentRequest
-  ) => Promise<unknown>
+  onUpdate: (id: string, body: UpdateEmployeeScheduleAssignmentRequest) => Promise<unknown>
 }
 
 function initialAssignmentState(
@@ -50,7 +49,12 @@ function initialAssignmentState(
 }
 
 function validateAssignmentForm(
-  form: { templateId: string | null; effectiveFrom: string; effectiveTo: string; cycleAnchorDate: string },
+  form: {
+    templateId: string | null
+    effectiveFrom: string
+    effectiveTo: string
+    cycleAnchorDate: string
+  },
   employeeId: string,
   isRotating: boolean
 ): string | null {
@@ -74,6 +78,8 @@ function EmployeeAssignmentFormBody({
   onCreate,
   onUpdate,
 }: Readonly<Omit<EmployeeAssignmentModalProps, "open" | "isPending">>) {
+  const { t: tPeople } = useTranslation()
+
   const [form, setForm] = React.useState(() => initialAssignmentState(assignment, templates))
   const [error, setError] = React.useState<string | null>(null)
   const templateLookup = useScheduleTemplateLookupOptions({ isActive: true })
@@ -82,12 +88,10 @@ function EmployeeAssignmentFormBody({
     setForm((s) => ({ ...s, ...p }))
   }
 
-  const selectedTemplateOpt = templateLookup.options.find(
-    (o) => o.value === form.templateId
-  )
+  const selectedTemplateOpt = templateLookup.options.find((o) => o.value === form.templateId)
   const isRotating =
-    (selectedTemplateOpt?.metadata as Record<string, unknown> | undefined)
-      ?.scheduleMode === "ROTATING_CYCLE"
+    (selectedTemplateOpt?.metadata as Record<string, unknown> | undefined)?.scheduleMode ===
+    "ROTATING_CYCLE"
 
   const handleSubmit = async (e: React.SyntheticEvent) => {
     e.preventDefault()
@@ -113,59 +117,86 @@ function EmployeeAssignmentFormBody({
   }
 
   return (
-    <form id="employee-assignment-form" onSubmit={(e) => void handleSubmit(e)} className="flex flex-col gap-3.5">
+    <form
+      id="employee-assignment-form"
+      onSubmit={(e) => void handleSubmit(e)}
+      className="flex flex-col gap-3.5"
+    >
       {error && (
         <div className="rounded-md border border-destructive/40 bg-destructive/5 px-3 py-2 text-xs text-destructive">
           {error}
         </div>
       )}
       <Field>
-        <FieldLabel>Work Schedule Template *</FieldLabel>
+        <FieldLabel>{tPeople("people.text_371461bfb0")}</FieldLabel>
         <LabeledSelect
           value={form.templateId}
           onValueChange={(v) => patch({ templateId: v })}
           options={templateLookup.selectOptions}
-          placeholder="Select schedule template..."
-          ariaLabel="Work Schedule Template"
+          placeholder={tPeople("people.text_413889a384")}
+          ariaLabel={tPeople("people.text_99a00f3e7b")}
         />
       </Field>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <Field>
-          <FieldLabel>Effective From *</FieldLabel>
-          <DatePicker value={form.effectiveFrom} onChange={(v) => patch({ effectiveFrom: v })} clearable={false} ariaLabel="Effective From" />
+          <FieldLabel>{tPeople("people.text_688c7112f7")}</FieldLabel>
+          <DatePicker
+            value={form.effectiveFrom}
+            onChange={(v) => patch({ effectiveFrom: v })}
+            clearable={false}
+            ariaLabel={tPeople("people.text_3b43abd5f1")}
+          />
         </Field>
         <Field>
-          <FieldLabel>Effective To</FieldLabel>
-          <DatePicker value={form.effectiveTo} onChange={(v) => patch({ effectiveTo: v })} placeholder="Ongoing" ariaLabel="Effective To" />
+          <FieldLabel>{tPeople("people.text_36f150c296")}</FieldLabel>
+          <DatePicker
+            value={form.effectiveTo}
+            onChange={(v) => patch({ effectiveTo: v })}
+            placeholder={tPeople("people.text_2e0254c28e")}
+            ariaLabel={tPeople("people.text_36f150c296")}
+          />
         </Field>
       </div>
       <Field>
         <FieldLabel>
-          {isRotating
-            ? "Cycle Anchor Date *"
-            : "Cycle Anchor Date (for Rotating Cycle)"}
+          {isRotating ? "Cycle Anchor Date *" : "Cycle Anchor Date (for Rotating Cycle)"}
         </FieldLabel>
-        <DatePicker value={form.cycleAnchorDate} onChange={(v) => patch({ cycleAnchorDate: v })} placeholder="Optional anchor date" ariaLabel="Cycle Anchor Date" clearable={!isRotating} />
+        <DatePicker
+          value={form.cycleAnchorDate}
+          onChange={(v) => patch({ cycleAnchorDate: v })}
+          placeholder={tPeople("people.text_716e4e0a16")}
+          ariaLabel={tPeople("people.text_6bba014254")}
+          clearable={!isRotating}
+        />
       </Field>
       <Field>
-        <FieldLabel>Holiday Calendar Override (optional)</FieldLabel>
-        <HolidayCalendarSelect value={form.holidayCalendarOverrideRefId} onChange={(v) => patch({ holidayCalendarOverrideRefId: v })} placeholder="Inherit from Branch / Legal Entity" clearable />
+        <FieldLabel>{tPeople("people.text_cba6706cb5")}</FieldLabel>
+        <HolidayCalendarSelect
+          value={form.holidayCalendarOverrideRefId}
+          onChange={(v) => patch({ holidayCalendarOverrideRefId: v })}
+          placeholder={tPeople("people.text_99e8dfbe1e")}
+          clearable
+        />
       </Field>
     </form>
   )
 }
 
 export function EmployeeAssignmentModal(props: Readonly<EmployeeAssignmentModalProps>) {
+  const { t: tPeople } = useTranslation()
+
   const isEdit = Boolean(props.assignment)
   return (
     <OrgResponsiveModal
       open={props.open}
       onOpenChange={props.onOpenChange}
       title={isEdit ? "Edit Schedule Assignment" : "Assign Work Schedule"}
-      description="Link a work schedule template and optional holiday calendar override"
+      description={tPeople("people.text_df0c42df6b")}
       footer={
         <>
-          <Button type="button" variant="outline" onClick={() => props.onOpenChange(false)}>Cancel</Button>
+          <Button type="button" variant="outline" onClick={() => props.onOpenChange(false)}>
+            {tPeople("people.text_77dfd2135f")}
+          </Button>
           <Button type="submit" form="employee-assignment-form" disabled={props.isPending}>
             {props.isPending && <Spinner className="size-3.5" />}
             {isEdit ? "Save assignment" : "Assign schedule"}

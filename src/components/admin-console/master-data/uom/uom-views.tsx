@@ -1,3 +1,5 @@
+import { useTranslation as useAdminOrgTranslation } from "react-i18next"
+import "@/lib/i18n"
 import type { UnitOfMeasureDto } from "@/api/generated/types/UnitOfMeasureDto"
 import {
   MasterDataDetailGrid,
@@ -22,6 +24,7 @@ export function UomMobileList({
   items: UnitOfMeasureDto[]
   onSelect: (item: UnitOfMeasureDto) => void
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   return (
     <>
       {items.map((item) => (
@@ -41,7 +44,9 @@ export function UomMobileList({
             </p>
           </div>
           <Badge variant={item.isActive ? "default" : "secondary"}>
-            {item.isActive ? "Active" : "Inactive"}
+            {item.isActive
+              ? _adminOrgT("adminConsole.text.ka733b809d2", { defaultValue: "Active" })
+              : _adminOrgT("adminConsole.text.k09af574c7f", { defaultValue: "Inactive" })}
           </Badge>
         </button>
       ))}
@@ -56,25 +61,34 @@ export function UomTable({
   items: UnitOfMeasureDto[]
   onSelect: (item: UnitOfMeasureDto) => void
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   return (
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead className="pl-6">Code</TableHead>
-          <TableHead>Name</TableHead>
-          <TableHead>Symbol</TableHead>
-          <TableHead>Dimension</TableHead>
-          <TableHead>Base</TableHead>
-          <TableHead className="pr-6 text-right">Status</TableHead>
+          <TableHead className="pl-6">
+            {_adminOrgT("adminConsole.text.kadac69379a", { defaultValue: "Code" })}
+          </TableHead>
+          <TableHead>
+            {_adminOrgT("adminConsole.text.k709a23220f", { defaultValue: "Name" })}
+          </TableHead>
+          <TableHead>
+            {_adminOrgT("adminConsole.text.k3f84ef531f", { defaultValue: "Symbol" })}
+          </TableHead>
+          <TableHead>
+            {_adminOrgT("adminConsole.text.k45e147abd9", { defaultValue: "Dimension" })}
+          </TableHead>
+          <TableHead>
+            {_adminOrgT("adminConsole.text.k077fe9c54e", { defaultValue: "Base" })}
+          </TableHead>
+          <TableHead className="pr-6 text-right">
+            {_adminOrgT("adminConsole.text.kbae7d5be70", { defaultValue: "Status" })}
+          </TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
         {items.map((item) => (
-          <TableRow
-            key={item.code}
-            className="cursor-pointer"
-            onClick={() => onSelect(item)}
-          >
+          <TableRow key={item.code} className="cursor-pointer" onClick={() => onSelect(item)}>
             <TableCell className="pl-6 font-mono font-medium">{item.code}</TableCell>
             <TableCell>
               <div className="font-medium">{item.name}</div>
@@ -84,10 +98,16 @@ export function UomTable({
             <TableCell>
               <Badge variant="outline">{item.dimension}</Badge>
             </TableCell>
-            <TableCell className="text-xs">{item.isBaseUnit ? "Base" : "—"}</TableCell>
+            <TableCell className="text-xs">
+              {item.isBaseUnit
+                ? _adminOrgT("adminConsole.text.k077fe9c54e", { defaultValue: "Base" })
+                : "—"}
+            </TableCell>
             <TableCell className="pr-6 text-right">
               <Badge variant={item.isActive ? "default" : "secondary"}>
-                {item.isActive ? "Active" : "Inactive"}
+                {item.isActive
+                  ? _adminOrgT("adminConsole.text.ka733b809d2", { defaultValue: "Active" })
+                  : _adminOrgT("adminConsole.text.k09af574c7f", { defaultValue: "Inactive" })}
               </Badge>
             </TableCell>
           </TableRow>

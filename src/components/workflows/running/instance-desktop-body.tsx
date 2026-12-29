@@ -1,3 +1,5 @@
+import { useTranslation as useWorkflowTranslation } from "react-i18next"
+import "@/lib/i18n"
 import { WorkflowFlowCanvas } from "@/components/workflows/canvas/workflow-flow-canvas"
 import { WorkflowInspectCanvasOverlays } from "@/components/workflows/canvas/workflow-inspect-overlays"
 import { InstanceExecutionStory } from "@/components/workflows/running/instance-execution-story"
@@ -39,6 +41,7 @@ export function InstanceDesktopSplitBody({
   onSelectCanvasEdge: (edgeId: string | null) => void
   onCloseInspector: () => void
 }>) {
+  const { t: workflowT } = useWorkflowTranslation()
   if (!viewer.instance) return null
   const canvasKey = `${buildSubflowCanvasKey(viewer.instance.id ?? "instance", viewer.subflowPath)}::${viewer.viewMode}`
   const canvasEdges = viewer.displayGraph.edges.map((edge) =>
@@ -85,8 +88,13 @@ export function InstanceDesktopSplitBody({
           focusKey={focusKey}
           layoutDirection={viewer.displayGraph.layoutDirection}
           onChangeLayoutDirection={viewer.setLayoutDirection}
-          emptyTitle="No visual activities on this definition version"
-          emptyDescription="Use the Execution Story and Summary panels to inspect step logs."
+          emptyTitle={workflowT("workflows.text.no_visual_activities_on_this_definition_version", {
+            defaultValue: "No visual activities on this definition version",
+          })}
+          emptyDescription={workflowT(
+            "workflows.text.use_the_execution_story_and_summary_panels_to_inspect_step_logs",
+            { defaultValue: "Use the Execution Story and Summary panels to inspect step logs." }
+          )}
           canvasOverlay={
             <WorkflowInspectCanvasOverlays
               viewMode={viewer.viewMode}

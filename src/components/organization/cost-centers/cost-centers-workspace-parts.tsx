@@ -1,3 +1,5 @@
+import { useTranslation as useAdminOrgTranslation } from "react-i18next"
+import "@/lib/i18n"
 import { PlusIcon, WalletIcon, XIcon } from "lucide-react"
 import type { CostCenterSummaryResponse } from "@/api/generated/types/CostCenterSummaryResponse"
 import type { UnifiedOptionItemDto } from "@/api/generated/types/UnifiedOptionItemDto"
@@ -39,14 +41,21 @@ function CostCenterSelectFilters({
   onPostingChange: (v: CostCenterFilters["postingFilter"]) => void
   onStatusChange: (v: CostCenterFilters["statusFilter"]) => void
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   return (
     <>
       <Select value={functionType} onValueChange={(v) => onFunctionTypeChange(v ?? "all")}>
         <SelectTrigger className="w-40">
-          <SelectValue placeholder="All functions" />
+          <SelectValue
+            placeholder={_adminOrgT("organization.text.ka7b25de0b0", {
+              defaultValue: "All functions",
+            })}
+          />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="all">All functions</SelectItem>
+          <SelectItem value="all">
+            {_adminOrgT("organization.text.ka7b25de0b0", { defaultValue: "All functions" })}
+          </SelectItem>
           {fnTypes.map((ft) => (
             <SelectItem key={ft.key} value={ft.key}>
               {ft.displayName}
@@ -56,32 +65,44 @@ function CostCenterSelectFilters({
       </Select>
       <Select
         value={postingFilter}
-        onValueChange={(v) =>
-          onPostingChange((v ?? "all") as CostCenterFilters["postingFilter"])
-        }
+        onValueChange={(v) => onPostingChange((v ?? "all") as CostCenterFilters["postingFilter"])}
       >
         <SelectTrigger className="w-32">
-          <SelectValue placeholder="Posting" />
+          <SelectValue
+            placeholder={_adminOrgT("organization.text.kb5bb5e2a72", { defaultValue: "Posting" })}
+          />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="all">All posting</SelectItem>
-          <SelectItem value="open">Open</SelectItem>
-          <SelectItem value="blocked">Blocked</SelectItem>
+          <SelectItem value="all">
+            {_adminOrgT("organization.text.ke1957bbe57", { defaultValue: "All posting" })}
+          </SelectItem>
+          <SelectItem value="open">
+            {_adminOrgT("organization.text.kcf9b77061f", { defaultValue: "Open" })}
+          </SelectItem>
+          <SelectItem value="blocked">
+            {_adminOrgT("organization.text.k99613c74ce", { defaultValue: "Blocked" })}
+          </SelectItem>
         </SelectContent>
       </Select>
       <Select
         value={statusFilter}
-        onValueChange={(v) =>
-          onStatusChange((v ?? "all") as CostCenterFilters["statusFilter"])
-        }
+        onValueChange={(v) => onStatusChange((v ?? "all") as CostCenterFilters["statusFilter"])}
       >
         <SelectTrigger className="w-28">
-          <SelectValue placeholder="Status" />
+          <SelectValue
+            placeholder={_adminOrgT("organization.text.kbae7d5be70", { defaultValue: "Status" })}
+          />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="all">All status</SelectItem>
-          <SelectItem value="active">Active</SelectItem>
-          <SelectItem value="inactive">Inactive</SelectItem>
+          <SelectItem value="all">
+            {_adminOrgT("organization.text.k543fccc982", { defaultValue: "All status" })}
+          </SelectItem>
+          <SelectItem value="active">
+            {_adminOrgT("organization.text.ka733b809d2", { defaultValue: "Active" })}
+          </SelectItem>
+          <SelectItem value="inactive">
+            {_adminOrgT("organization.text.k09af574c7f", { defaultValue: "Inactive" })}
+          </SelectItem>
         </SelectContent>
       </Select>
     </>
@@ -123,12 +144,15 @@ export function CostCentersToolbar({
   onClear: () => void
   onOpenCreate: () => void
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   return (
     <div className="flex flex-wrap items-center gap-2 border-b px-3 py-2.5 md:px-6">
       <OrgLookupSelect
         value={legalEntityRefId}
         options={legalEntityOptions}
-        placeholder="All legal entities"
+        placeholder={_adminOrgT("organization.text.kf6d9ad9928", {
+          defaultValue: "All legal entities",
+        })}
         emptyOptionValue="all"
         emptyOptionLabel="All legal entities"
         className="w-44"
@@ -137,7 +161,9 @@ export function CostCentersToolbar({
       />
       <OrgSearchInput
         value={keyword}
-        placeholder="Search cost centers..."
+        placeholder={_adminOrgT("organization.text.k87f9fba3b9", {
+          defaultValue: "Search cost centers...",
+        })}
         onChange={onKeywordChange}
         className="min-w-40 flex-1 sm:max-w-xs"
       />
@@ -153,11 +179,19 @@ export function CostCentersToolbar({
       {hasFilters && (
         <Button type="button" variant="ghost" size="sm" onClick={onClear}>
           <XIcon />
-          Clear
+          {_adminOrgT("organization.text.k719ea396ad", { defaultValue: "Clear" })}
         </Button>
       )}
       {isMobile && (
-        <Button type="button" size="icon" aria-label="Add cost center" className="ml-auto shrink-0" onClick={onOpenCreate}>
+        <Button
+          type="button"
+          size="icon"
+          aria-label={_adminOrgT("organization.text.kc4aeed290d", {
+            defaultValue: "Add cost center",
+          })}
+          className="ml-auto shrink-0"
+          onClick={onOpenCreate}
+        >
           <PlusIcon />
         </Button>
       )}
@@ -190,14 +224,19 @@ export function CostCentersBody({
   onTogglePosting: (item: CostCenterSummaryResponse) => void
   onDelete: (item: CostCenterSummaryResponse) => void
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   if (isLoading) {
     return <OrgListSkeleton />
   }
   if (isError) {
     return (
       <OrgErrorState
-        title="Could not load cost centers"
-        description="Check your connection or permissions and try again."
+        title={_adminOrgT("organization.text.kb2f1eb5890", {
+          defaultValue: "Could not load cost centers",
+        })}
+        description={_adminOrgT("organization.text.kb915111f1a", {
+          defaultValue: "Check your connection or permissions and try again.",
+        })}
         onRetry={onRetry}
       />
     )
@@ -206,12 +245,16 @@ export function CostCentersBody({
     return (
       <OrgEmptyState
         icon={<WalletIcon />}
-        title="No cost centers found"
-        description="Create a cost center to map financial functions and posting controls."
+        title={_adminOrgT("organization.text.k0084625a8d", {
+          defaultValue: "No cost centers found",
+        })}
+        description={_adminOrgT("organization.text.k8f8ac9d989", {
+          defaultValue: "Create a cost center to map financial functions and posting controls.",
+        })}
         action={
           <Button size="sm" onClick={onCreate}>
             <PlusIcon />
-            Add cost center
+            {_adminOrgT("organization.text.kc4aeed290d", { defaultValue: "Add cost center" })}
           </Button>
         }
       />

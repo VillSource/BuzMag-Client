@@ -1,3 +1,5 @@
+import { useTranslation as useAdminOrgTranslation } from "react-i18next"
+import "@/lib/i18n"
 import type { PaymentTermDto } from "@/api/generated/types/PaymentTermDto"
 import {
   MasterDataDetailGrid,
@@ -21,6 +23,7 @@ export function PaymentTermsMobileList({
   items: PaymentTermDto[]
   onSelect: (item: PaymentTermDto) => void
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   return (
     <>
       {items.map((item) => (
@@ -36,7 +39,8 @@ export function PaymentTermsMobileList({
               <span className="truncate text-sm font-medium">{item.name}</span>
             </div>
             <p className="text-xs text-muted-foreground">
-              Net {item.netDays}d{item.isCashOnDelivery ? " · COD" : ""}
+              {_adminOrgT("adminConsole.text.k9bb81c2ecc", { defaultValue: "Net" })} {item.netDays}d
+              {item.isCashOnDelivery ? " · COD" : ""}
             </p>
           </div>
           <MasterDataStatusBadges isActive={item.isActive} isDefault={item.isDefault} />
@@ -53,25 +57,32 @@ export function PaymentTermsTable({
   items: PaymentTermDto[]
   onSelect: (item: PaymentTermDto) => void
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   return (
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead className="pl-6">Code</TableHead>
-          <TableHead>Name</TableHead>
-          <TableHead>Net Days</TableHead>
-          <TableHead>Discount</TableHead>
+          <TableHead className="pl-6">
+            {_adminOrgT("adminConsole.text.kadac69379a", { defaultValue: "Code" })}
+          </TableHead>
+          <TableHead>
+            {_adminOrgT("adminConsole.text.k709a23220f", { defaultValue: "Name" })}
+          </TableHead>
+          <TableHead>
+            {_adminOrgT("adminConsole.text.k047ab9a491", { defaultValue: "Net Days" })}
+          </TableHead>
+          <TableHead>
+            {_adminOrgT("adminConsole.text.kb524936d7a", { defaultValue: "Discount" })}
+          </TableHead>
           <TableHead>COD</TableHead>
-          <TableHead className="pr-6 text-right">Status</TableHead>
+          <TableHead className="pr-6 text-right">
+            {_adminOrgT("adminConsole.text.kbae7d5be70", { defaultValue: "Status" })}
+          </TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
         {items.map((item) => (
-          <TableRow
-            key={item.code}
-            className="cursor-pointer"
-            onClick={() => onSelect(item)}
-          >
+          <TableRow key={item.code} className="cursor-pointer" onClick={() => onSelect(item)}>
             <TableCell className="pl-6 font-mono font-medium">{item.code}</TableCell>
             <TableCell>
               <div className="font-medium">{item.name}</div>

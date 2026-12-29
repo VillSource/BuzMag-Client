@@ -1,13 +1,10 @@
+import { useTranslation as useResumeTranslation } from "react-i18next"
+import "@/lib/i18n"
+import { useTranslation as useWorkflowTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import { cn } from "cn"
-import {
-  GripVerticalIcon,
-  PlusIcon,
-  SearchIcon,
-  WaypointsIcon,
-  XIcon,
-  ZapIcon,
-} from "lucide-react"
+import { GripVerticalIcon, PlusIcon, SearchIcon, WaypointsIcon, XIcon, ZapIcon } from "lucide-react"
 import type { ActivityDescriptor } from "@/api/generated/types/ActivityDescriptor"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -42,7 +39,12 @@ function matchesFilter(desc: ActivityDescriptor, query: string, kindFilter: Kind
     .includes(query)
 }
 
-function AddStateToolboxCard({ readOnly, onAddState }: Readonly<{ readOnly?: boolean; onAddState?: () => void }>) {
+function AddStateToolboxCard({
+  readOnly,
+  onAddState,
+}: Readonly<{ readOnly?: boolean; onAddState?: () => void }>) {
+  const { t: _resumeT } = useResumeTranslation()
+  const { t: workflowT } = useWorkflowTranslation()
   return (
     <div className="flex flex-col gap-1.5">
       <button
@@ -63,13 +65,22 @@ function AddStateToolboxCard({ readOnly, onAddState }: Readonly<{ readOnly?: boo
           <WaypointsIcon className="size-4" />
         </span>
         <div className="min-w-0 flex-1">
-          <div className="truncate text-xs font-semibold">Add State</div>
-          <p className="truncate text-[10px] text-muted-foreground">Drag or click to add a state</p>
+          <div className="truncate text-xs font-semibold">
+            {workflowT("workflows.text.add_state", { defaultValue: "Add State" })}
+          </div>
+          <p className="truncate text-[10px] text-muted-foreground">
+            {workflowT("workflows.text.drag_or_click_to_add_a_state", {
+              defaultValue: "Drag or click to add a state",
+            })}
+          </p>
         </div>
         <PlusIcon className="size-4 shrink-0 text-primary" />
       </button>
       <p className="px-1 text-[10px] leading-snug text-muted-foreground">
-        Select a state or transition to assign Entry, Exit, WHEN trigger, or THEN action slots.
+        {_resumeT("workflows.text.resume_21f0b23f7d", {
+          defaultValue:
+            "Select a state or transition to assign Entry, Exit, WHEN trigger, or THEN action slots.",
+        })}
       </p>
     </div>
   )
@@ -87,7 +98,10 @@ function ToolboxCardMeta({
   return (
     <div className="min-w-0 flex-1">
       <div className="flex items-center gap-1.5">
-        <CategoryIcon iconKey={visual.iconKey} className={cn("size-3.5 shrink-0", visual.iconTextClass)} />
+        <CategoryIcon
+          iconKey={visual.iconKey}
+          className={cn("size-3.5 shrink-0", visual.iconTextClass)}
+        />
         <span className="truncate text-xs font-semibold">{title}</span>
         {descriptor.kind === "Trigger" && <ZapIcon className="size-3 shrink-0 text-emerald-500" />}
       </div>
@@ -132,9 +146,13 @@ function ToolboxActivityCard({
         readOnly && "pointer-events-none opacity-60"
       )}
     >
-      {!isStateMachine && <GripVerticalIcon className="mt-0.5 hidden size-3.5 shrink-0 text-muted-foreground/50 md:block" />}
+      {!isStateMachine && (
+        <GripVerticalIcon className="mt-0.5 hidden size-3.5 shrink-0 text-muted-foreground/50 md:block" />
+      )}
       <ToolboxCardMeta descriptor={descriptor} title={title} visual={visual} />
-      {!isStateMachine && <PlusIcon className="mt-0.5 size-3.5 shrink-0 text-muted-foreground opacity-70 group-hover:text-primary group-hover:opacity-100" />}
+      {!isStateMachine && (
+        <PlusIcon className="mt-0.5 size-3.5 shrink-0 text-muted-foreground opacity-70 group-hover:text-primary group-hover:opacity-100" />
+      )}
     </button>
   )
 }
@@ -152,15 +170,33 @@ function ToolboxDescriptorGroups({
   isStateMachine: boolean
   onAddActivity: (descriptor: ActivityDescriptor) => void
 }>) {
-  if (isLoading) return <p className="py-6 text-center text-xs text-muted-foreground">Loading activity descriptors...</p>
-  if (groups.length === 0) return <p className="py-6 text-center text-xs text-muted-foreground">No matching activities found.</p>
+  const { t: workflowT } = useWorkflowTranslation()
+  if (isLoading)
+    return (
+      <p className="py-6 text-center text-xs text-muted-foreground">
+        {workflowT("workflows.text.loading_activity_descriptors", {
+          defaultValue: "Loading activity descriptors...",
+        })}
+      </p>
+    )
+  if (groups.length === 0)
+    return (
+      <p className="py-6 text-center text-xs text-muted-foreground">
+        {workflowT("workflows.text.no_matching_activities_found", {
+          defaultValue: "No matching activities found.",
+        })}
+      </p>
+    )
 
   return groups.map((group) => {
     const visual = resolveCategoryVisual(group.category)
     return (
       <div key={group.category} className="flex flex-col gap-1.5">
         <div className="flex min-w-0 items-center gap-1.5 px-1 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
-          <CategoryIcon iconKey={visual.iconKey} className={cn("size-3.5 shrink-0", visual.iconTextClass)} />
+          <CategoryIcon
+            iconKey={visual.iconKey}
+            className={cn("size-3.5 shrink-0", visual.iconTextClass)}
+          />
           <span className="min-w-0 truncate">{group.category}</span>
           <span className="ml-auto shrink-0 font-mono text-[10px]">{group.items.length}</span>
         </div>
@@ -181,6 +217,7 @@ function ToolboxDescriptorGroups({
 }
 
 export function StudioToolboxPanel(props: Readonly<StudioToolboxPanelProps>) {
+  const { t: _resumeT } = useResumeTranslation()
   const { activeKind = "flowchart", categorizedDescriptors, readOnly } = props
   const [search, setSearch] = React.useState("")
   const [kindFilter, setKindFilter] = React.useState<KindFilter>("all")
@@ -190,7 +227,10 @@ export function StudioToolboxPanel(props: Readonly<StudioToolboxPanelProps>) {
   const filteredGroups = React.useMemo(
     () =>
       categorizedDescriptors
-        .map((group) => ({ category: group.category, items: group.items.filter((item) => matchesFilter(item, query, kindFilter)) }))
+        .map((group) => ({
+          category: group.category,
+          items: group.items.filter((item) => matchesFilter(item, query, kindFilter)),
+        }))
         .filter((group) => group.items.length > 0),
     [categorizedDescriptors, kindFilter, query]
   )
@@ -198,18 +238,38 @@ export function StudioToolboxPanel(props: Readonly<StudioToolboxPanelProps>) {
   return (
     <div className="flex h-full min-h-0 flex-col bg-background">
       <div className="flex flex-col gap-2 border-b p-3">
-        {isStateMachine && <AddStateToolboxCard readOnly={readOnly} onAddState={props.onAddState} />}
+        {isStateMachine && (
+          <AddStateToolboxCard readOnly={readOnly} onAddState={props.onAddState} />
+        )}
         {activeKind === "sequence" && props.insertAfterLabel && (
           <div className="flex items-center justify-between gap-2 rounded-lg border border-primary/30 bg-primary/5 px-2.5 py-1.5 text-[11px]">
-            <span className="truncate font-medium text-primary">Inserting after {props.insertAfterLabel}</span>
-            <Button type="button" variant="ghost" size="icon-xs" title="Append to end instead" onClick={props.onClearInsertAfter}>
+            <span className="truncate font-medium text-primary">
+              {_resumeT("workflows.text.resume_21d99e0d96", { defaultValue: "Inserting after" })}{" "}
+              {props.insertAfterLabel}
+            </span>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-xs"
+              title={_resumeT("workflows.text.resume_60904a9b5c", {
+                defaultValue: "Append to end instead",
+              })}
+              onClick={props.onClearInsertAfter}
+            >
               <XIcon className="size-3" />
             </Button>
           </div>
         )}
         <div className="relative">
           <SearchIcon className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
-          <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search Elsa activities..." className="h-8 pl-8 text-xs" />
+          <Input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder={_resumeT("workflows.text.resume_0d85c38cfc", {
+              defaultValue: "Search Elsa activities...",
+            })}
+            className="h-8 pl-8 text-xs"
+          />
         </div>
         <div className="grid grid-cols-3 gap-1 rounded-lg bg-muted p-0.5 text-xs">
           {(["all", "triggers", "actions"] as const).map((tab) => (
@@ -219,7 +279,9 @@ export function StudioToolboxPanel(props: Readonly<StudioToolboxPanelProps>) {
               onClick={() => setKindFilter(tab)}
               className={cn(
                 "rounded-md py-1 font-medium capitalize transition-colors",
-                kindFilter === tab ? "bg-background text-foreground shadow-2xs" : "text-muted-foreground hover:text-foreground"
+                kindFilter === tab
+                  ? "bg-background text-foreground shadow-2xs"
+                  : "text-muted-foreground hover:text-foreground"
               )}
             >
               {tab}

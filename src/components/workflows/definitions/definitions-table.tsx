@@ -1,3 +1,5 @@
+import { useTranslation as useWorkflowTranslation } from "react-i18next"
+import "@/lib/i18n"
 import {
   DownloadIcon,
   MoreHorizontalIcon,
@@ -62,6 +64,7 @@ function DefinitionRowActions({
   onExport: (item: LinkedWorkflowDefinitionSummary) => void
   onDelete: (item: LinkedWorkflowDefinitionSummary) => void
 }>) {
+  const { t: workflowT } = useWorkflowTranslation()
   return (
     <div className="flex items-center justify-end gap-1">
       <Button
@@ -72,7 +75,7 @@ function DefinitionRowActions({
         onClick={() => onOpenStudio(defId)}
       >
         <PencilRulerIcon className="size-3.5" />
-        Studio
+        {workflowT("workflows.text.studio", { defaultValue: "Studio" })}
       </Button>
 
       <DropdownMenu>
@@ -82,7 +85,9 @@ function DefinitionRowActions({
               type="button"
               variant="ghost"
               size="icon-sm"
-              aria-label="Workflow actions"
+              aria-label={workflowT("workflows.text.workflow_actions", {
+                defaultValue: "Workflow actions",
+              })}
             />
           }
         >
@@ -91,33 +96,30 @@ function DefinitionRowActions({
         <DropdownMenuContent align="end" className="w-44">
           <DropdownMenuItem onClick={() => onRunTest(item)}>
             <PlayIcon className="size-4 text-emerald-600" />
-            Run
+            {workflowT("workflows.text.run", { defaultValue: "Run" })}
           </DropdownMenuItem>
           {!item.isReadonly &&
             (item.isPublished ? (
               <DropdownMenuItem onClick={() => onRetract(defId)}>
                 <UndoDotIcon className="size-4" />
-                Unpublish
+                {workflowT("workflows.text.unpublish", { defaultValue: "Unpublish" })}
               </DropdownMenuItem>
             ) : (
               <DropdownMenuItem onClick={() => onPublish(defId)}>
                 <RocketIcon className="size-4" />
-                Publish
+                {workflowT("workflows.text.publish", { defaultValue: "Publish" })}
               </DropdownMenuItem>
             ))}
           <DropdownMenuItem onClick={() => onExport(item)}>
             <DownloadIcon className="size-4" />
-            Export JSON
+            {workflowT("workflows.text.export_json", { defaultValue: "Export JSON" })}
           </DropdownMenuItem>
           {!item.isReadonly && (
             <>
               <DropdownMenuSeparator />
-              <DropdownMenuItem
-                variant="destructive"
-                onClick={() => onDelete(item)}
-              >
+              <DropdownMenuItem variant="destructive" onClick={() => onDelete(item)}>
                 <Trash2Icon className="size-4" />
-                Delete
+                {workflowT("workflows.text.delete", { defaultValue: "Delete" })}
               </DropdownMenuItem>
             </>
           )}
@@ -147,12 +149,11 @@ export function DefinitionsTable({
   onExport,
   onDelete,
 }: Readonly<DefinitionsTableProps>) {
+  const { t: workflowT } = useWorkflowTranslation()
   const selectableIds = items
     .filter((i) => !i.isReadonly && Boolean(i.definitionId))
     .map((i) => i.definitionId as string)
-  const allSelected =
-    selectableIds.length > 0 &&
-    selectableIds.every((id) => selectedIds.has(id))
+  const allSelected = selectableIds.length > 0 && selectableIds.every((id) => selectedIds.has(id))
 
   return (
     <Table>
@@ -162,14 +163,20 @@ export function DefinitionsTable({
             <Checkbox
               checked={allSelected}
               onCheckedChange={onToggleSelectAll}
-              aria-label="Select all workflows"
+              aria-label={workflowT("workflows.text.select_all_workflows", {
+                defaultValue: "Select all workflows",
+              })}
             />
           </TableHead>
-          <TableHead>Workflow</TableHead>
-          <TableHead>Version</TableHead>
-          <TableHead>Status</TableHead>
-          <TableHead>Updated</TableHead>
-          <TableHead className="text-right">Actions</TableHead>
+          <TableHead>
+            {workflowT("workflows.text.workflow", { defaultValue: "Workflow" })}
+          </TableHead>
+          <TableHead>{workflowT("workflows.text.version", { defaultValue: "Version" })}</TableHead>
+          <TableHead>{workflowT("workflows.text.status", { defaultValue: "Status" })}</TableHead>
+          <TableHead>{workflowT("workflows.text.updated", { defaultValue: "Updated" })}</TableHead>
+          <TableHead className="text-right">
+            {workflowT("workflows.text.actions", { defaultValue: "Actions" })}
+          </TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -192,9 +199,7 @@ export function DefinitionsTable({
                 />
               </TableCell>
               <TableCell className="min-w-0 max-w-[260px] lg:max-w-md">
-                <div className="truncate font-medium">
-                  {item.name || "Untitled Workflow"}
-                </div>
+                <div className="truncate font-medium">{item.name || "Untitled Workflow"}</div>
                 <div className="truncate text-xs text-muted-foreground">
                   {item.description || defId}
                 </div>

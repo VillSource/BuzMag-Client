@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import {
   CheckCircle2Icon,
@@ -42,19 +44,27 @@ function WorkflowBindingRow({
   onToggle: () => void
   onDelete: () => void
 }>) {
+  const { t: tPeople } = useTranslation()
+
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <div className="flex flex-wrap items-center gap-2">
           <span className="font-mono text-xs font-medium">{item.triggerKey}</span>
-          <Badge variant="outline">Priority {item.priority}</Badge>
+          <Badge variant="outline">
+            {tPeople("people.text_886cbff9d9")} {item.priority}
+          </Badge>
           <OrgStatusBadge active={item.isActive} />
         </div>
         <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
           <span>
-            Leave Type: <strong>{item.leaveTypeRefId ? (leaveTypeName ?? item.leaveTypeRefId) : "All"}</strong>
+            {tPeople("people.text_3c97e382c7")}{" "}
+            <strong>{item.leaveTypeRefId ? (leaveTypeName ?? item.leaveTypeRefId) : "All"}</strong>
           </span>
-          <span>· Workflow: <span className="font-mono">{item.workflowDefinitionId}</span></span>
+          <span>
+            {tPeople("people.text_6517d8041e")}{" "}
+            <span className="font-mono">{item.workflowDefinitionId}</span>
+          </span>
         </div>
       </div>
       <OrgRowActions
@@ -62,8 +72,20 @@ function WorkflowBindingRow({
         subtitle={`Priority ${item.priority}`}
         items={[
           { id: "edit", label: "Edit binding", icon: <PencilIcon />, onSelect: onEdit },
-          { id: "toggle", label: item.isActive ? "Deactivate" : "Activate", icon: item.isActive ? <XCircleIcon /> : <CheckCircle2Icon />, onSelect: onToggle },
-          { id: "delete", label: "Delete", icon: <Trash2Icon />, variant: "destructive", separatorBefore: true, onSelect: onDelete },
+          {
+            id: "toggle",
+            label: item.isActive ? "Deactivate" : "Activate",
+            icon: item.isActive ? <XCircleIcon /> : <CheckCircle2Icon />,
+            onSelect: onToggle,
+          },
+          {
+            id: "delete",
+            label: "Delete",
+            icon: <Trash2Icon />,
+            variant: "destructive",
+            separatorBefore: true,
+            onSelect: onDelete,
+          },
         ]}
       />
     </div>
@@ -71,6 +93,8 @@ function WorkflowBindingRow({
 }
 
 export function LeaveWorkflowBindingsTab() {
+  const { t: tPeople } = useTranslation()
+
   const { activeLegalEntityRefId } = useOrganizationContext()
   const [formOpen, setFormOpen] = React.useState(false)
   const [editing, setEditing] = React.useState<LeaveWorkflowBindingDto | null>(null)
@@ -81,7 +105,10 @@ export function LeaveWorkflowBindingsTab() {
   const branchQuery = usePeopleTaxBranchOptions(activeLegalEntityRefId)
   const mutations = useLeaveWorkflowBindingMutations()
   const items = query.paged.items
-  const openCreate = () => { setEditing(null); setFormOpen(true) }
+  const openCreate = () => {
+    setEditing(null)
+    setFormOpen(true)
+  }
 
   const leaveTypeNameById = React.useMemo(
     () => new Map(leaveTypesQuery.paged.items.map((lt) => [lt.refId, lt.name])),
@@ -92,18 +119,31 @@ export function LeaveWorkflowBindingsTab() {
   if (query.isLoading) {
     content = (
       <div className="flex flex-col gap-2">
-        {["a", "b", "c", "d"].map((k) => <Skeleton key={k} className="h-16 rounded-lg" />)}
+        {["a", "b", "c", "d"].map((k) => (
+          <Skeleton key={k} className="h-16 rounded-lg" />
+        ))}
       </div>
     )
   } else if (query.isError) {
-    content = <OrgErrorState title="Could not load workflow bindings" description="Verify your connection or permissions and try again." onRetry={() => void query.refetch()} />
+    content = (
+      <OrgErrorState
+        title={tPeople("people.text_2b182cf682")}
+        description={tPeople("people.text_04b28b8b42")}
+        onRetry={() => void query.refetch()}
+      />
+    )
   } else if (items.length === 0) {
     content = (
       <OrgEmptyState
         icon={<WorkflowIcon className="size-6" />}
-        title="No workflow bindings yet"
-        description="Connect Elsa approval workflows to Leave.RequestSubmitted events."
-        action={<Button size="sm" onClick={openCreate}><PlusIcon />New Binding</Button>}
+        title={tPeople("people.text_44abd63c3c")}
+        description={tPeople("people.text_1ff42c8cb8")}
+        action={
+          <Button size="sm" onClick={openCreate}>
+            <PlusIcon />
+            {tPeople("people.text_45ac50278b")}
+          </Button>
+        }
       />
     )
   } else {
@@ -113,9 +153,20 @@ export function LeaveWorkflowBindingsTab() {
           <WorkflowBindingRow
             key={item.refId}
             item={item}
-            leaveTypeName={item.leaveTypeRefId ? leaveTypeNameById.get(item.leaveTypeRefId) : undefined}
-            onEdit={() => { setEditing(item); setFormOpen(true) }}
-            onToggle={() => { if (item.isActive) { void mutations.deactivate(item.refId) } else { void mutations.activate(item.refId) } }}
+            leaveTypeName={
+              item.leaveTypeRefId ? leaveTypeNameById.get(item.leaveTypeRefId) : undefined
+            }
+            onEdit={() => {
+              setEditing(item)
+              setFormOpen(true)
+            }}
+            onToggle={() => {
+              if (item.isActive) {
+                void mutations.deactivate(item.refId)
+              } else {
+                void mutations.activate(item.refId)
+              }
+            }}
             onDelete={() => setDeleteTarget(item)}
           />
         ))}
@@ -128,17 +179,31 @@ export function LeaveWorkflowBindingsTab() {
       <div className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3 sm:px-6">
         <div className="flex flex-wrap items-center gap-2">
           <PeopleLegalEntityFilter className="w-48" />
-          <span className="text-xs text-muted-foreground">Higher priority bindings match first.</span>
+          <span className="text-xs text-muted-foreground">{tPeople("people.text_6a4682ec7d")}</span>
         </div>
-        <Button size="sm" onClick={openCreate}><PlusIcon />New Binding</Button>
+        <Button size="sm" onClick={openCreate}>
+          <PlusIcon />
+          {tPeople("people.text_45ac50278b")}
+        </Button>
       </div>
-      <ScrollArea className="min-h-0 flex-1"><div className="p-4 sm:p-6">{content}</div></ScrollArea>
-      <LeaveWorkflowBindingModal open={formOpen} binding={editing} leaveTypes={leaveTypesQuery.paged.items} branchOptions={branchQuery.options} isPending={mutations.isSaving} onOpenChange={setFormOpen} onCreate={mutations.create} onUpdate={mutations.update} />
+      <ScrollArea className="min-h-0 flex-1">
+        <div className="p-4 sm:p-6">{content}</div>
+      </ScrollArea>
+      <LeaveWorkflowBindingModal
+        open={formOpen}
+        binding={editing}
+        leaveTypes={leaveTypesQuery.paged.items}
+        branchOptions={branchQuery.options}
+        isPending={mutations.isSaving}
+        onOpenChange={setFormOpen}
+        onCreate={mutations.create}
+        onUpdate={mutations.update}
+      />
       <OrgDeleteDialog
         open={Boolean(deleteTarget)}
-        title="Delete workflow binding?"
+        title={tPeople("people.text_f7763f2d5e")}
         targetName={deleteTarget?.triggerKey ?? ""}
-        description="will be permanently removed."
+        description={tPeople("people.text_4fcc0b44e3")}
         isPending={mutations.isDeleting}
         onOpenChange={(n) => !n && setDeleteTarget(null)}
         onConfirm={async () => {

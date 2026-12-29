@@ -1,3 +1,5 @@
+import { useTranslation as useAdminOrgTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import { cn } from "cn"
 import type { UnifiedOptionItemDto } from "@/api/generated/types/UnifiedOptionItemDto"
@@ -33,6 +35,7 @@ export function OrgLookupSelect({
   className,
   ariaLabel,
 }: Readonly<OrgLookupSelectProps>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   const items = React.useMemo(() => {
     const extra =
       emptyOptionValue !== undefined && emptyOptionLabel
@@ -41,8 +44,7 @@ export function OrgLookupSelect({
     return buildOptionItemsMap(options, extra)
   }, [emptyOptionLabel, emptyOptionValue, options])
 
-  const hasEmptyOption =
-    emptyOptionValue !== undefined && Boolean(emptyOptionLabel)
+  const hasEmptyOption = emptyOptionValue !== undefined && Boolean(emptyOptionLabel)
   const selectValue = value === "" && !hasEmptyOption ? null : value
 
   return (
@@ -56,12 +58,10 @@ export function OrgLookupSelect({
         <SelectValue placeholder={placeholder} />
       </SelectTrigger>
       <SelectContent>
-        {hasEmptyOption && (
-          <SelectItem value={emptyOptionValue}>{emptyOptionLabel}</SelectItem>
-        )}
+        {hasEmptyOption && <SelectItem value={emptyOptionValue}>{emptyOptionLabel}</SelectItem>}
         {options.length === 0 && !hasEmptyOption && (
           <div className="px-2 py-2 text-center text-xs text-muted-foreground">
-            No options available
+            {_adminOrgT("organization.text.k7a19b6deae", { defaultValue: "No options available" })}
           </div>
         )}
         {options.map((opt) => (

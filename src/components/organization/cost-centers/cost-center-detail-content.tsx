@@ -1,3 +1,5 @@
+import { useTranslation as useAdminOrgTranslation } from "react-i18next"
+import "@/lib/i18n"
 import {
   CheckCircle2Icon,
   LockIcon,
@@ -92,6 +94,7 @@ function CostCenterOverviewTab({
   onToggleActive: (item: CostCenterDetailResponse) => void
   onDelete: (item: CostCenterDetailResponse) => void
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   const rows = buildOverviewRows(item)
   return (
     <ScrollArea className="min-h-0 flex-1">
@@ -99,19 +102,23 @@ function CostCenterOverviewTab({
         <div className="flex flex-wrap items-center gap-2">
           <Button type="button" variant="outline" size="sm" onClick={() => onEdit(item)}>
             <PencilIcon />
-            Edit
+            {_adminOrgT("organization.text.k5301648dcf", { defaultValue: "Edit" })}
           </Button>
           <Button type="button" variant="outline" size="sm" onClick={() => onTogglePosting(item)}>
             {item.isPostingBlocked ? <LockOpenIcon /> : <LockIcon />}
-            {item.isPostingBlocked ? "Unblock posting" : "Block posting"}
+            {item.isPostingBlocked
+              ? _adminOrgT("organization.text.k1659440adf", { defaultValue: "Unblock posting" })
+              : _adminOrgT("organization.text.kb8fb60b9fa", { defaultValue: "Block posting" })}
           </Button>
           <Button type="button" variant="outline" size="sm" onClick={() => onToggleActive(item)}>
             {item.isActive ? <XCircleIcon /> : <CheckCircle2Icon />}
-            {item.isActive ? "Deactivate" : "Activate"}
+            {item.isActive
+              ? _adminOrgT("organization.text.kd65ded9428", { defaultValue: "Deactivate" })
+              : _adminOrgT("organization.text.k92ef08325a", { defaultValue: "Activate" })}
           </Button>
           <Button type="button" variant="destructive" size="sm" onClick={() => onDelete(item)}>
             <Trash2Icon />
-            Delete
+            {_adminOrgT("organization.text.kf6fdbe48dc", { defaultValue: "Delete" })}
           </Button>
         </div>
         <div className="divide-y rounded-lg border px-3">
@@ -131,10 +138,13 @@ function CostCenterChildrenTab({
   item: CostCenterDetailResponse
   onNavigateChild?: (refId: string) => void
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   if (item.children.length === 0) {
     return (
       <p className="p-4 text-sm text-muted-foreground">
-        No child cost centers under this node.
+        {_adminOrgT("organization.text.kc64a386882", {
+          defaultValue: "No child cost centers under this node.",
+        })}
       </p>
     )
   }
@@ -152,8 +162,13 @@ function CostCenterChildrenTab({
           <div className="flex items-center gap-2">
             <OrgStatusBadge active={child.isActive} />
             {onNavigateChild && (
-              <Button type="button" variant="ghost" size="sm" onClick={() => onNavigateChild(child.refId)}>
-                Open
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => onNavigateChild(child.refId)}
+              >
+                {_adminOrgT("organization.text.kcf9b77061f", { defaultValue: "Open" })}
               </Button>
             )}
           </div>
@@ -164,6 +179,7 @@ function CostCenterChildrenTab({
 }
 
 export function CostCenterDetailContent(props: Readonly<CostCenterDetailContentProps>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   const { item, isLoading, isError, onRetry } = props
   if (isLoading) {
     return <OrgDetailSkeleton tabs={2} rows={8} />
@@ -171,8 +187,12 @@ export function CostCenterDetailContent(props: Readonly<CostCenterDetailContentP
   if (isError || !item) {
     return (
       <OrgErrorState
-        title="Could not load cost center"
-        description="Verify your connection or permissions and try again."
+        title={_adminOrgT("organization.text.kb413e1661b", {
+          defaultValue: "Could not load cost center",
+        })}
+        description={_adminOrgT("organization.text.k04b28b8b42", {
+          defaultValue: "Verify your connection or permissions and try again.",
+        })}
         onRetry={onRetry}
       />
     )
@@ -182,9 +202,11 @@ export function CostCenterDetailContent(props: Readonly<CostCenterDetailContentP
     <Tabs defaultValue="overview" className="flex min-h-0 flex-1 flex-col gap-0">
       <div className="border-b px-4 py-2">
         <TabsList>
-          <TabsTrigger value="overview">Overview</TabsTrigger>
+          <TabsTrigger value="overview">
+            {_adminOrgT("organization.text.k0efc2e6be4", { defaultValue: "Overview" })}
+          </TabsTrigger>
           <TabsTrigger value="children">
-            Child Cost Centers
+            {_adminOrgT("organization.text.k3ece1f63f5", { defaultValue: "Child Cost Centers" })}
             <Badge variant="secondary" className="ml-1 h-4 px-1 text-[10px]">
               {item.children.length}
             </Badge>

@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next"
+import "@/lib/i18n"
 import {
   AlertCircleIcon,
   ChevronLeftIcon,
@@ -18,10 +20,7 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty"
 import type { ResolvedFilesView } from "@/lib/files/file-view-helpers"
-export {
-  FilesContentSkeleton,
-  FilesWorkspaceSkeleton,
-} from "@/components/files/files-skeletons"
+export { FilesContentSkeleton, FilesWorkspaceSkeleton } from "@/components/files/files-skeletons"
 
 export function FilesErrorState({
   message,
@@ -32,27 +31,19 @@ export function FilesErrorState({
   isRetrying?: boolean
   onRetry: () => void
 }>) {
+  const { t } = useTranslation()
   return (
     <div className="flex flex-1 items-center justify-center p-6">
       <div className="w-full max-w-md">
         <Alert variant="destructive">
           <AlertCircleIcon className="size-4" />
-          <AlertTitle>Unable to load files</AlertTitle>
+          <AlertTitle>{t("files.loadError")}</AlertTitle>
           <AlertDescription className="mt-2 flex flex-col gap-3">
             <span>{message}</span>
             <div>
-              <Button
-                size="sm"
-                variant="outline"
-                disabled={isRetrying}
-                onClick={onRetry}
-              >
-                <RefreshCwIcon
-                  className={
-                    isRetrying ? "size-3.5 animate-spin" : "size-3.5"
-                  }
-                />
-                Try again
+              <Button size="sm" variant="outline" disabled={isRetrying} onClick={onRetry}>
+                <RefreshCwIcon className={isRetrying ? "size-3.5 animate-spin" : "size-3.5"} />
+                {t("files.tryAgain")}
               </Button>
             </div>
           </AlertDescription>
@@ -62,23 +53,20 @@ export function FilesErrorState({
   )
 }
 
-function resolveEmptyDescription(
-  activeView: ResolvedFilesView,
-  hasActiveFilters: boolean
-): string {
+function resolveEmptyDescription(activeView: ResolvedFilesView, hasActiveFilters: boolean): string {
   if (hasActiveFilters) {
-    return "Try clearing your search query or adjusting the category and visibility filters."
+    return "files.emptyFiltered"
   }
   if (activeView.kind === "trash") {
-    return "Soft-deleted files will appear here until retention cleanup."
+    return "files.emptyTrash"
   }
   if (activeView.kind === "shared") {
-    return "Public files shared across your tenant will appear here."
+    return "files.emptyShared"
   }
   if (!activeView.canUpload) {
-    return "Files associated with this resource will appear here automatically."
+    return "files.emptyResource"
   }
-  return "Upload images, documents, or zip archives, or drag and drop files right here."
+  return "files.emptyUpload"
 }
 
 export function FilesEmptyState({
@@ -92,34 +80,33 @@ export function FilesEmptyState({
   onClearFilters: () => void
   onOpenUpload: () => void
 }>) {
+  const { t } = useTranslation()
   const isTrash = activeView.kind === "trash"
 
   return (
     <div className="flex min-h-[280px] flex-1 items-center justify-center p-6">
       <Empty>
         <EmptyHeader>
-          <EmptyMedia variant="icon">
-            {isTrash ? <Trash2Icon /> : <FolderOpenIcon />}
-          </EmptyMedia>
+          <EmptyMedia variant="icon">{isTrash ? <Trash2Icon /> : <FolderOpenIcon />}</EmptyMedia>
           <EmptyTitle>
-            {hasActiveFilters && "No matching files"}
-            {!hasActiveFilters && isTrash && "Trash is empty"}
-            {!hasActiveFilters && !isTrash && `No files in ${activeView.title}`}
+            {hasActiveFilters && t("files.noMatching")}
+            {!hasActiveFilters && isTrash && t("files.trashEmpty")}
+            {!hasActiveFilters && !isTrash && t("files.noFilesIn", { title: activeView.title })}
           </EmptyTitle>
           <EmptyDescription>
-            {resolveEmptyDescription(activeView, hasActiveFilters)}
+            {t(resolveEmptyDescription(activeView, hasActiveFilters))}
           </EmptyDescription>
         </EmptyHeader>
         <EmptyContent>
           {hasActiveFilters && (
             <Button variant="outline" onClick={onClearFilters}>
-              Clear filters
+              {t("files.clearFilters")}
             </Button>
           )}
           {!hasActiveFilters && activeView.canUpload && (
             <Button onClick={onOpenUpload} className="gap-2">
               <UploadCloudIcon className="size-4" />
-              Upload files
+              {t("files.uploadFiles")}
             </Button>
           )}
         </EmptyContent>
@@ -145,6 +132,7 @@ export function FilesPaginationBar({
   isFetching?: boolean
   onPageChange: (nextPage: number) => void
 }>) {
+  const { t } = useTranslation()
   if (totalPages <= 1 && !hasPrevious && !hasNext) {
     return null
   }
@@ -152,9 +140,7 @@ export function FilesPaginationBar({
   return (
     <div className="flex shrink-0 items-center justify-between border-t bg-background px-4 py-2.5 text-xs text-muted-foreground">
       <span>
-        Page <strong className="text-foreground">{page}</strong> of{" "}
-        <strong className="text-foreground">{Math.max(1, totalPages)}</strong>{" "}
-        · {totalCount} total files
+        {t("files.pagination", { page, totalPages: Math.max(1, totalPages), count: totalCount })}
       </span>
       <div className="flex items-center gap-1.5">
         <Button
@@ -164,7 +150,7 @@ export function FilesPaginationBar({
           onClick={() => onPageChange(Math.max(1, page - 1))}
         >
           <ChevronLeftIcon className="size-3.5" />
-          Previous
+          {t("files.previous")}
         </Button>
         <Button
           size="sm"
@@ -172,7 +158,7 @@ export function FilesPaginationBar({
           disabled={!hasNext || isFetching}
           onClick={() => onPageChange(page + 1)}
         >
-          Next
+          {t("files.next")}
           <ChevronRightIcon className="size-3.5" />
         </Button>
       </div>

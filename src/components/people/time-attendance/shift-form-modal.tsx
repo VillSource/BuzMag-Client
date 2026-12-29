@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import { cn } from "cn"
 import type { CreateShiftDefinitionCommand } from "@/api/generated/types/CreateShiftDefinitionCommand"
@@ -62,7 +64,9 @@ function initialShiftState(shift: ShiftDefinitionDto | null): ShiftFormState {
     expectedWorkMinutes: String(shift.expectedWorkMinutes),
     crossesMidnight: shift.crossesMidnight,
     firstHalfEndTime: shift.firstHalfEndTime ? formatTimeShort(shift.firstHalfEndTime) : "",
-    secondHalfStartTime: shift.secondHalfStartTime ? formatTimeShort(shift.secondHalfStartTime) : "",
+    secondHalfStartTime: shift.secondHalfStartTime
+      ? formatTimeShort(shift.secondHalfStartTime)
+      : "",
     colorHex: shift.colorHex ?? SHIFT_COLOR_PRESETS[0],
   }
 }
@@ -76,7 +80,9 @@ function buildShiftPayload(form: ShiftFormState): UpdateShiftDefinitionRequest {
     expectedWorkMinutes: Number(form.expectedWorkMinutes) || 0,
     crossesMidnight: form.crossesMidnight,
     firstHalfEndTime: form.firstHalfEndTime ? normalizeTimeForApi(form.firstHalfEndTime) : null,
-    secondHalfStartTime: form.secondHalfStartTime ? normalizeTimeForApi(form.secondHalfStartTime) : null,
+    secondHalfStartTime: form.secondHalfStartTime
+      ? normalizeTimeForApi(form.secondHalfStartTime)
+      : null,
     colorHex: form.colorHex || null,
   }
 }
@@ -87,6 +93,8 @@ function ShiftFormBody({
   onCreate,
   onUpdate,
 }: Readonly<Omit<ShiftFormModalProps, "open" | "isPending">>) {
+  const { t: tPeople } = useTranslation()
+
   const isEdit = Boolean(shift)
   const [form, setForm] = React.useState(() => initialShiftState(shift))
   const patch = (p: Partial<ShiftFormState>) => setForm((s) => ({ ...s, ...p }))
@@ -126,32 +134,102 @@ function ShiftFormBody({
   }
 
   return (
-    <form id="shift-definition-form" onSubmit={(e) => void handleSubmit(e)} className="flex flex-col gap-3.5">
+    <form
+      id="shift-definition-form"
+      onSubmit={(e) => void handleSubmit(e)}
+      className="flex flex-col gap-3.5"
+    >
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <Field><FieldLabel>Code *</FieldLabel><Input value={form.code} disabled={isEdit} required placeholder="DAY-09" onChange={(e) => patch({ code: e.target.value })} /></Field>
-        <Field><FieldLabel>Name *</FieldLabel><Input value={form.name} required placeholder="Standard Day Shift" onChange={(e) => patch({ name: e.target.value })} /></Field>
+        <Field>
+          <FieldLabel>{tPeople("people.text_35c173445b")}</FieldLabel>
+          <Input
+            value={form.code}
+            disabled={isEdit}
+            required
+            placeholder="DAY-09"
+            onChange={(e) => patch({ code: e.target.value })}
+          />
+        </Field>
+        <Field>
+          <FieldLabel>{tPeople("people.text_d145bb8309")}</FieldLabel>
+          <Input
+            value={form.name}
+            required
+            placeholder="Standard Day Shift"
+            onChange={(e) => patch({ name: e.target.value })}
+          />
+        </Field>
       </div>
       <div className="grid grid-cols-2 gap-3">
-        <Field><FieldLabel>Start Time *</FieldLabel><Input type="time" required value={form.startTime} onChange={(e) => patchTiming({ startTime: e.target.value })} /></Field>
-        <Field><FieldLabel>End Time *</FieldLabel><Input type="time" required value={form.endTime} onChange={(e) => patchTiming({ endTime: e.target.value })} /></Field>
+        <Field>
+          <FieldLabel>{tPeople("people.text_0ba2ac13cb")}</FieldLabel>
+          <Input
+            type="time"
+            required
+            value={form.startTime}
+            onChange={(e) => patchTiming({ startTime: e.target.value })}
+          />
+        </Field>
+        <Field>
+          <FieldLabel>{tPeople("people.text_3efdf83f35")}</FieldLabel>
+          <Input
+            type="time"
+            required
+            value={form.endTime}
+            onChange={(e) => patchTiming({ endTime: e.target.value })}
+          />
+        </Field>
       </div>
       <div className="grid grid-cols-2 gap-3">
-        <Field><FieldLabel>Break (minutes)</FieldLabel><Input type="number" min={0} value={form.breakMinutes} onChange={(e) => patchTiming({ breakMinutes: e.target.value })} /></Field>
-        <Field><FieldLabel>Expected Work (minutes)</FieldLabel><Input type="number" min={0} value={form.expectedWorkMinutes} onChange={(e) => patch({ expectedWorkMinutes: e.target.value })} /></Field>
+        <Field>
+          <FieldLabel>{tPeople("people.text_2986582c1e")}</FieldLabel>
+          <Input
+            type="number"
+            min={0}
+            value={form.breakMinutes}
+            onChange={(e) => patchTiming({ breakMinutes: e.target.value })}
+          />
+        </Field>
+        <Field>
+          <FieldLabel>{tPeople("people.text_3621aed9f3")}</FieldLabel>
+          <Input
+            type="number"
+            min={0}
+            value={form.expectedWorkMinutes}
+            onChange={(e) => patch({ expectedWorkMinutes: e.target.value })}
+          />
+        </Field>
       </div>
       <div className="grid grid-cols-2 gap-3">
-        <Field><FieldLabel>1st Half End Time</FieldLabel><Input type="time" value={form.firstHalfEndTime} onChange={(e) => patch({ firstHalfEndTime: e.target.value })} /></Field>
-        <Field><FieldLabel>2nd Half Start Time</FieldLabel><Input type="time" value={form.secondHalfStartTime} onChange={(e) => patch({ secondHalfStartTime: e.target.value })} /></Field>
+        <Field>
+          <FieldLabel>{tPeople("people.text_ef1aa6ccac")}</FieldLabel>
+          <Input
+            type="time"
+            value={form.firstHalfEndTime}
+            onChange={(e) => patch({ firstHalfEndTime: e.target.value })}
+          />
+        </Field>
+        <Field>
+          <FieldLabel>{tPeople("people.text_1be02f4904")}</FieldLabel>
+          <Input
+            type="time"
+            value={form.secondHalfStartTime}
+            onChange={(e) => patch({ secondHalfStartTime: e.target.value })}
+          />
+        </Field>
       </div>
       <label className="flex items-center justify-between gap-3 rounded-lg border p-3 text-sm">
         <div>
-          <div className="font-medium">Crosses midnight</div>
-          <div className="text-xs text-muted-foreground">Shift ends on the following calendar day (+1d)</div>
+          <div className="font-medium">{tPeople("people.text_76e9a765a7")}</div>
+          <div className="text-xs text-muted-foreground">{tPeople("people.text_e17a5a2268")}</div>
         </div>
-        <Switch checked={form.crossesMidnight} onCheckedChange={(v) => patchTiming({ crossesMidnight: v })} />
+        <Switch
+          checked={form.crossesMidnight}
+          onCheckedChange={(v) => patchTiming({ crossesMidnight: v })}
+        />
       </label>
       <Field>
-        <FieldLabel>Badge Color</FieldLabel>
+        <FieldLabel>{tPeople("people.text_23da3efc82")}</FieldLabel>
         <div className="flex flex-wrap items-center gap-2">
           {SHIFT_COLOR_PRESETS.map((preset) => (
             <button
@@ -159,11 +237,18 @@ function ShiftFormBody({
               type="button"
               aria-label={`Color ${preset}`}
               onClick={() => patch({ colorHex: preset })}
-              className={cn("size-7 rounded-full border-2 transition-transform", form.colorHex === preset ? "scale-110 border-foreground" : "border-transparent")}
+              className={cn(
+                "size-7 rounded-full border-2 transition-transform",
+                form.colorHex === preset ? "scale-110 border-foreground" : "border-transparent"
+              )}
               style={{ backgroundColor: preset }}
             />
           ))}
-          <Input value={form.colorHex} onChange={(e) => patch({ colorHex: e.target.value })} className="h-8 w-24 font-mono text-xs" />
+          <Input
+            value={form.colorHex}
+            onChange={(e) => patch({ colorHex: e.target.value })}
+            className="h-8 w-24 font-mono text-xs"
+          />
         </div>
       </Field>
     </form>
@@ -171,16 +256,20 @@ function ShiftFormBody({
 }
 
 export function ShiftFormModal(props: Readonly<ShiftFormModalProps>) {
+  const { t: tPeople } = useTranslation()
+
   const isEdit = Boolean(props.shift)
   return (
     <OrgResponsiveModal
       open={props.open}
       onOpenChange={props.onOpenChange}
       title={isEdit ? "Edit Shift Definition" : "New Shift Definition"}
-      description="Configure shift timing, break duration, half-day split, and color"
+      description={tPeople("people.text_85c4854ef7")}
       footer={
         <>
-          <Button type="button" variant="outline" onClick={() => props.onOpenChange(false)}>Cancel</Button>
+          <Button type="button" variant="outline" onClick={() => props.onOpenChange(false)}>
+            {tPeople("people.text_77dfd2135f")}
+          </Button>
           <Button type="submit" form="shift-definition-form" disabled={props.isPending}>
             {props.isPending && <Spinner className="size-3.5" />}
             {isEdit ? "Save shift" : "Create shift"}

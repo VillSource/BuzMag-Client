@@ -1,3 +1,5 @@
+import { useTranslation as useAdminOrgTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import type { UnitOfMeasureDto } from "@/api/generated/types/UnitOfMeasureDto"
 import { AdminResponsiveModal } from "@/components/admin-console/shared/admin-responsive-modal"
@@ -63,40 +65,106 @@ function UomFields({
   isEditing: boolean
   patch: (next: Partial<UomFormState>) => void
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   return (
     <>
       <div className="space-y-1.5">
-        <Label htmlFor="uom-code">Code *</Label>
-        <Input id="uom-code" value={form.code} disabled={isEditing} onChange={(e) => patch({ code: e.target.value })} placeholder="e.g. KG" />
+        <Label htmlFor="uom-code">
+          {_adminOrgT("adminConsole.text.k35c173445b", { defaultValue: "Code *" })}
+        </Label>
+        <Input
+          id="uom-code"
+          value={form.code}
+          disabled={isEditing}
+          onChange={(e) => patch({ code: e.target.value })}
+          placeholder="e.g. KG"
+        />
       </div>
       <div className="space-y-1.5">
-        <Label htmlFor="uom-symbol">Symbol *</Label>
-        <Input id="uom-symbol" value={form.symbol} onChange={(e) => patch({ symbol: e.target.value })} placeholder="e.g. kg" />
+        <Label htmlFor="uom-symbol">
+          {_adminOrgT("adminConsole.text.kf78d50fc63", { defaultValue: "Symbol *" })}
+        </Label>
+        <Input
+          id="uom-symbol"
+          value={form.symbol}
+          onChange={(e) => patch({ symbol: e.target.value })}
+          placeholder="e.g. kg"
+        />
       </div>
       <div className="space-y-1.5">
-        <Label htmlFor="uom-name">Name *</Label>
-        <Input id="uom-name" value={form.name} onChange={(e) => patch({ name: e.target.value })} placeholder="Local name" />
+        <Label htmlFor="uom-name">
+          {_adminOrgT("adminConsole.text.kd145bb8309", { defaultValue: "Name *" })}
+        </Label>
+        <Input
+          id="uom-name"
+          value={form.name}
+          onChange={(e) => patch({ name: e.target.value })}
+          placeholder={_adminOrgT("adminConsole.text.k4d9006516e", { defaultValue: "Local name" })}
+        />
       </div>
       <div className="space-y-1.5">
-        <Label htmlFor="uom-intl">International Name *</Label>
-        <Input id="uom-intl" value={form.internationalName} onChange={(e) => patch({ internationalName: e.target.value })} placeholder="English name" />
+        <Label htmlFor="uom-intl">
+          {_adminOrgT("adminConsole.text.ke9fa8e3e7f", { defaultValue: "International Name *" })}
+        </Label>
+        <Input
+          id="uom-intl"
+          value={form.internationalName}
+          onChange={(e) => patch({ internationalName: e.target.value })}
+          placeholder={_adminOrgT("adminConsole.text.k6b26e75edd", {
+            defaultValue: "English name",
+          })}
+        />
       </div>
       <div className="space-y-1.5">
-        <Label>Dimension *</Label>
-        <MasterDataEnumSelect enumKey="uomDimensions" value={form.dimension} onChange={(v) => patch({ dimension: v })} placeholder="Select dimension…" title="Select Dimension" />
+        <Label>
+          {_adminOrgT("adminConsole.text.ke6ab67e26c", { defaultValue: "Dimension *" })}
+        </Label>
+        <MasterDataEnumSelect
+          enumKey="uomDimensions"
+          value={form.dimension}
+          onChange={(v) => patch({ dimension: v })}
+          placeholder={_adminOrgT("adminConsole.text.kd6b811f646", {
+            defaultValue: "Select dimension…",
+          })}
+          title={_adminOrgT("adminConsole.text.k694efa70a5", { defaultValue: "Select Dimension" })}
+        />
       </div>
       <div className="space-y-1.5">
-        <Label>Rounding Mode</Label>
-        <MasterDataEnumSelect enumKey="roundingModes" value={form.roundingMode} onChange={(v) => patch({ roundingMode: v })} placeholder="Select rounding…" title="Select Rounding Mode" />
+        <Label>
+          {_adminOrgT("adminConsole.text.k9a0fe65fd4", { defaultValue: "Rounding Mode" })}
+        </Label>
+        <MasterDataEnumSelect
+          enumKey="roundingModes"
+          value={form.roundingMode}
+          onChange={(v) => patch({ roundingMode: v })}
+          placeholder={_adminOrgT("adminConsole.text.k7deecedd85", {
+            defaultValue: "Select rounding…",
+          })}
+          title={_adminOrgT("adminConsole.text.k1b602c728c", {
+            defaultValue: "Select Rounding Mode",
+          })}
+        />
       </div>
       <div className="space-y-1.5">
-        <Label htmlFor="uom-decimals">Decimal Places</Label>
-        <Input id="uom-decimals" type="number" min="0" max="8" value={form.decimalPlaces} onChange={(e) => patch({ decimalPlaces: e.target.value })} />
+        <Label htmlFor="uom-decimals">
+          {_adminOrgT("adminConsole.text.ka41ae3aa16", { defaultValue: "Decimal Places" })}
+        </Label>
+        <Input
+          id="uom-decimals"
+          type="number"
+          min="0"
+          max="8"
+          value={form.decimalPlaces}
+          onChange={(e) => patch({ decimalPlaces: e.target.value })}
+        />
       </div>
       <div className="flex items-end pb-2">
         <label className="flex items-center gap-2 text-sm">
-          <Checkbox checked={form.isBaseUnit} onCheckedChange={(v) => patch({ isBaseUnit: Boolean(v) })} />
-          Base Unit for Dimension
+          <Checkbox
+            checked={form.isBaseUnit}
+            onCheckedChange={(v) => patch({ isBaseUnit: Boolean(v) })}
+          />
+          {_adminOrgT("adminConsole.text.k95eb61832c", { defaultValue: "Base Unit for Dimension" })}
         </label>
       </div>
     </>
@@ -141,7 +209,10 @@ function UomFormBody({
       update.mutate({ path: { code: editing.code }, body: common }, { onSuccess: onClose })
       return
     }
-    create.mutate({ body: { code: form.code.trim(), ...common, isActive: true } }, { onSuccess: onClose })
+    create.mutate(
+      { body: { code: form.code.trim(), ...common, isActive: true } },
+      { onSuccess: onClose }
+    )
   }
 
   return (
@@ -160,6 +231,7 @@ export function UomFormModal({
   editing: UnitOfMeasureDto | null
   onOpenChange: (open: boolean) => void
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   const [isPending, setIsPending] = React.useState(false)
 
   return (
@@ -171,16 +243,25 @@ export function UomFormModal({
         }
       }}
       title={editing ? `Edit UoM ${editing.code}` : "Create Unit of Measure"}
-      description="Define measurement units across dimensions like count, weight, or length."
+      description={_adminOrgT("adminConsole.text.kf975ddfcfd", {
+        defaultValue: "Define measurement units across dimensions like count, weight, or length.",
+      })}
       desktopMaxWidthClass="sm:max-w-lg"
       footer={
         <>
-          <Button type="button" variant="outline" disabled={isPending} onClick={() => onOpenChange(false)}>
-            Cancel
+          <Button
+            type="button"
+            variant="outline"
+            disabled={isPending}
+            onClick={() => onOpenChange(false)}
+          >
+            {_adminOrgT("adminConsole.text.k77dfd2135f", { defaultValue: "Cancel" })}
           </Button>
           <Button type="submit" form="uom-form" disabled={isPending}>
             {isPending && <Spinner className="size-3.5" />}
-            {editing ? "Save Changes" : "Create UoM"}
+            {editing
+              ? _adminOrgT("adminConsole.text.kfa2984b367", { defaultValue: "Save Changes" })
+              : _adminOrgT("adminConsole.text.k07ce244030", { defaultValue: "Create UoM" })}
           </Button>
         </>
       }

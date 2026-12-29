@@ -1,3 +1,5 @@
+import { useTranslation as useChatExtraTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import {
   MessageSquareReplyIcon,
@@ -16,15 +18,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover"
-import {
-  type NormalizedChatMessage,
-  QUICK_REACTION_EMOJIS,
-} from "@/lib/chat/chat-types"
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import { type NormalizedChatMessage, QUICK_REACTION_EMOJIS } from "@/lib/chat/chat-types"
 
 function QuickEmojiPopover({
   open,
@@ -35,6 +30,7 @@ function QuickEmojiPopover({
   onOpenChange: (open: boolean) => void
   onPick: (emoji: string) => void
 }>) {
+  const { t: chatExtraT } = useChatExtraTranslation()
   const [mounted, setMounted] = React.useState(false)
 
   if (!mounted && !open) {
@@ -42,7 +38,7 @@ function QuickEmojiPopover({
       <Button
         variant="ghost"
         size="icon-xs"
-        aria-label="Add reaction"
+        aria-label={chatExtraT("chatExtra.text.add_reaction", { defaultValue: "Add reaction" })}
         onClick={() => {
           setMounted(true)
           onOpenChange(true)
@@ -57,7 +53,11 @@ function QuickEmojiPopover({
     <Popover open={open} onOpenChange={onOpenChange}>
       <PopoverTrigger
         render={
-          <Button variant="ghost" size="icon-xs" aria-label="Add reaction" />
+          <Button
+            variant="ghost"
+            size="icon-xs"
+            aria-label={chatExtraT("chatExtra.text.add_reaction", { defaultValue: "Add reaction" })}
+          />
         }
       >
         <SmilePlusIcon className="size-3.5" />
@@ -68,7 +68,7 @@ function QuickEmojiPopover({
             <button
               key={emoji}
               type="button"
-              aria-label={`React with ${emoji}`}
+              aria-label={chatExtraT("chatExtra.dynamic.reactWith", { emoji })}
               onClick={() => {
                 onPick(emoji)
                 onOpenChange(false)
@@ -118,6 +118,7 @@ function MessageActionsDropdown({
   onEdit: () => void
   onDelete: () => void
 }>) {
+  const { t: chatExtraT } = useChatExtraTranslation()
   const [mounted, setMounted] = React.useState(false)
 
   if (!mounted && !open) {
@@ -125,7 +126,9 @@ function MessageActionsDropdown({
       <Button
         variant="ghost"
         size="icon-xs"
-        aria-label="Message actions"
+        aria-label={chatExtraT("chatExtra.text.message_actions", {
+          defaultValue: "Message actions",
+        })}
         onClick={() => {
           setMounted(true)
           onOpenChange(true)
@@ -140,7 +143,13 @@ function MessageActionsDropdown({
     <DropdownMenu open={open} onOpenChange={onOpenChange}>
       <DropdownMenuTrigger
         render={
-          <Button variant="ghost" size="icon-xs" aria-label="Message actions" />
+          <Button
+            variant="ghost"
+            size="icon-xs"
+            aria-label={chatExtraT("chatExtra.text.message_actions", {
+              defaultValue: "Message actions",
+            })}
+          />
         }
       >
         <MoreHorizontalIcon className="size-3.5" />
@@ -148,12 +157,18 @@ function MessageActionsDropdown({
       <DropdownMenuContent align={isMe ? "end" : "start"}>
         <DropdownMenuItem disabled={isPinning} onClick={onTogglePin}>
           {message.isPinned ? <PinOffIcon /> : <PinIcon />}
-          <span>{message.isPinned ? "Unpin message" : "Pin message"}</span>
+          <span>
+            {message.isPinned
+              ? chatExtraT("chatExtra.dynamic.unpin")
+              : chatExtraT("chatExtra.dynamic.pin")}
+          </span>
         </DropdownMenuItem>
         {isMe && (
           <DropdownMenuItem onClick={onEdit}>
             <PencilIcon />
-            <span>Edit message</span>
+            <span>
+              {chatExtraT("chatExtra.text.edit_message", { defaultValue: "Edit message" })}
+            </span>
           </DropdownMenuItem>
         )}
         {canDelete && (
@@ -161,7 +176,9 @@ function MessageActionsDropdown({
             <DropdownMenuSeparator />
             <DropdownMenuItem variant="destructive" onClick={onDelete}>
               <Trash2Icon />
-              <span>Delete message</span>
+              <span>
+                {chatExtraT("chatExtra.text.delete_message", { defaultValue: "Delete message" })}
+              </span>
             </DropdownMenuItem>
           </>
         )}
@@ -182,6 +199,7 @@ export function ChatMessageActions({
   onDelete,
   onTogglePin,
 }: Readonly<ChatMessageActionsProps>) {
+  const { t: chatExtraT } = useChatExtraTranslation()
   const [emojiOpen, setEmojiOpen] = React.useState(false)
   const [menuOpen, setMenuOpen] = React.useState(false)
   const keepVisible = emojiOpen || menuOpen
@@ -194,17 +212,15 @@ export function ChatMessageActions({
           : "opacity-0 group-focus-within/message:opacity-100 group-hover/message:opacity-100"
       }`}
     >
-      <QuickEmojiPopover
-        open={emojiOpen}
-        onOpenChange={setEmojiOpen}
-        onPick={onReact}
-      />
+      <QuickEmojiPopover open={emojiOpen} onOpenChange={setEmojiOpen} onPick={onReact} />
       {allowReply && onReply && (
         <Button
           variant="ghost"
           size="icon-xs"
           onClick={onReply}
-          aria-label="Reply in thread"
+          aria-label={chatExtraT("chatExtra.text.reply_in_thread", {
+            defaultValue: "Reply in thread",
+          })}
         >
           <MessageSquareReplyIcon className="size-3.5" />
         </Button>

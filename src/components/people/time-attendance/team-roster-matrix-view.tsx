@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react"
 import type { ShiftDefinitionDto } from "@/api/generated/types/ShiftDefinitionDto"
@@ -10,10 +12,7 @@ import { Input } from "@/components/ui/input"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useTeamWeeklyRosterQueries } from "@/hooks/use-people-roster"
-import {
-  getOptionLabel,
-  useRosterEntryTypeOptions,
-} from "@/hooks/use-time-attendance-options"
+import { getOptionLabel, useRosterEntryTypeOptions } from "@/hooks/use-time-attendance-options"
 import { formatOrgError } from "@/lib/organization/org-api-parsers"
 import {
   formatTimeShort,
@@ -44,9 +43,9 @@ function RosterMatrixCell({
   entryTypeLabels: Record<string, string>
   onClick: () => void
 }>) {
-  let content: React.ReactNode = (
-    <span className="text-[10px] text-muted-foreground/40">+</span>
-  )
+  const { t: tPeople } = useTranslation()
+
+  let content: React.ReactNode = <span className="text-[10px] text-muted-foreground/40">+</span>
   if (shift) {
     content = (
       <>
@@ -56,7 +55,10 @@ function RosterMatrixCell({
         >
           <span className="truncate">{shift.code}</span>
           {entry?.status !== "PUBLISHED" && (
-            <span className="size-1.5 shrink-0 rounded-full bg-amber-300" title="Draft" />
+            <span
+              className="size-1.5 shrink-0 rounded-full bg-amber-300"
+              title={tPeople("people.text_23d33e22ac")}
+            />
           )}
         </span>
         <span className="mt-0.5 text-[9px] text-muted-foreground">
@@ -90,6 +92,8 @@ export function TeamRosterMatrixView({
   shiftsById,
   onSelectCell,
 }: Readonly<TeamRosterMatrixViewProps>) {
+  const { t: tPeople } = useTranslation()
+
   const [search, setSearch] = React.useState("")
   const entryTypes = useRosterEntryTypeOptions()
   const [weekStart, setWeekStart] = React.useState(() => getWeekStartMonday(new Date()))
@@ -100,26 +104,31 @@ export function TeamRosterMatrixView({
     return list.slice(0, 25)
   }, [workerOptions, search])
 
-  const { rosterByEmployee, isLoading, firstError, refetchAll } =
-    useTeamWeeklyRosterQueries({
-      employeeIds: filteredWorkers.map((w) => w.value),
-      fromDate: weekDates[0],
-      toDate: weekDates[6],
-    })
+  const { rosterByEmployee, isLoading, firstError, refetchAll } = useTeamWeeklyRosterQueries({
+    employeeIds: filteredWorkers.map((w) => w.value),
+    fromDate: weekDates[0],
+    toDate: weekDates[6],
+  })
 
   const stepWeek = (deltaDays: number) => {
-    setWeekStart((prev) => new Date(prev.getFullYear(), prev.getMonth(), prev.getDate() + deltaDays))
+    setWeekStart(
+      (prev) => new Date(prev.getFullYear(), prev.getMonth(), prev.getDate() + deltaDays)
+    )
   }
 
   let body: React.ReactNode
   if (filteredWorkers.length === 0) {
-    body = <div className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">No workers found for the selected Legal Entity.</div>
+    body = (
+      <div className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">
+        {tPeople("people.text_7ac01a4b31")}
+      </div>
+    )
   } else if (isLoading) {
     body = <Skeleton className="h-72 w-full rounded-xl" />
   } else if (firstError) {
     body = (
       <OrgErrorState
-        title="Could not load team roster"
+        title={tPeople("people.text_003d540e30")}
         description={formatOrgError(firstError, "Failed to fetch shift roster entries.")}
         onRetry={refetchAll}
       />
@@ -130,7 +139,9 @@ export function TeamRosterMatrixView({
         <table className="w-full min-w-192 border-collapse text-xs">
           <thead>
             <tr className="border-b bg-muted/30">
-              <th className="w-52 px-3 py-2.5 text-left font-semibold">Worker</th>
+              <th className="w-52 px-3 py-2.5 text-left font-semibold">
+                {tPeople("people.text_99edd8c8e6")}
+              </th>
               {weekDates.map((iso, idx) => (
                 <th key={iso} className="px-2 py-2.5 text-center font-medium text-muted-foreground">
                   <div>{WEEKDAY_SHORT[idx]}</div>
@@ -141,7 +152,9 @@ export function TeamRosterMatrixView({
           </thead>
           <tbody className="divide-y">
             {filteredWorkers.map((worker) => {
-              const byDate = new Map((rosterByEmployee.get(worker.value) ?? []).map((e) => [e.workDate.slice(0, 10), e]))
+              const byDate = new Map(
+                (rosterByEmployee.get(worker.value) ?? []).map((e) => [e.workDate.slice(0, 10), e])
+              )
               return (
                 <tr key={worker.value} className="hover:bg-muted/20">
                   <td className="max-w-52 truncate px-3 py-2 font-medium">{worker.label}</td>
@@ -174,16 +187,36 @@ export function TeamRosterMatrixView({
       <div className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3 sm:px-6">
         <div className="flex flex-wrap items-center gap-2">
           <PeopleLegalEntityFilter className="w-44" />
-          <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Filter workers (up to 25 shown)..." className="w-52 sm:w-64" />
+          <Input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder={tPeople("people.text_33225141b9")}
+            className="w-52 sm:w-64"
+          />
         </div>
         <div className="flex items-center gap-1.5">
-          <Button type="button" variant="outline" size="xs" onClick={() => setWeekStart(getWeekStartMonday(new Date()))}>This Week</Button>
-          <Button type="button" variant="outline" size="icon-sm" onClick={() => stepWeek(-7)}><ChevronLeftIcon className="size-4" /></Button>
-          <span className="min-w-44 text-center text-xs font-semibold tabular-nums">{weekDates[0]} → {weekDates[6]}</span>
-          <Button type="button" variant="outline" size="icon-sm" onClick={() => stepWeek(7)}><ChevronRightIcon className="size-4" /></Button>
+          <Button
+            type="button"
+            variant="outline"
+            size="xs"
+            onClick={() => setWeekStart(getWeekStartMonday(new Date()))}
+          >
+            {tPeople("people.text_4e68dca8ab")}
+          </Button>
+          <Button type="button" variant="outline" size="icon-sm" onClick={() => stepWeek(-7)}>
+            <ChevronLeftIcon className="size-4" />
+          </Button>
+          <span className="min-w-44 text-center text-xs font-semibold tabular-nums">
+            {weekDates[0]} → {weekDates[6]}
+          </span>
+          <Button type="button" variant="outline" size="icon-sm" onClick={() => stepWeek(7)}>
+            <ChevronRightIcon className="size-4" />
+          </Button>
         </div>
       </div>
-      <ScrollArea className="min-h-0 flex-1"><div className="p-4 sm:p-6">{body}</div></ScrollArea>
+      <ScrollArea className="min-h-0 flex-1">
+        <div className="p-4 sm:p-6">{body}</div>
+      </ScrollArea>
     </div>
   )
 }

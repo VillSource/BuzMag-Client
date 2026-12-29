@@ -1,3 +1,5 @@
+import { useTranslation as useAdminOrgTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import { GlobeIcon } from "lucide-react"
 import type { CountryDto } from "@/api/generated/types/CountryDto"
@@ -31,25 +33,32 @@ function CountriesTable({
   items: CountryDto[]
   onSelect: (item: CountryDto) => void
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   return (
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead className="w-24 pl-6">Code</TableHead>
-          <TableHead>Name</TableHead>
+          <TableHead className="w-24 pl-6">
+            {_adminOrgT("adminConsole.text.kadac69379a", { defaultValue: "Code" })}
+          </TableHead>
+          <TableHead>
+            {_adminOrgT("adminConsole.text.k709a23220f", { defaultValue: "Name" })}
+          </TableHead>
           <TableHead>Alpha-3</TableHead>
-          <TableHead>Dial Code</TableHead>
-          <TableHead>Currency</TableHead>
-          <TableHead className="pr-6 text-right">Status</TableHead>
+          <TableHead>
+            {_adminOrgT("adminConsole.text.k5049e521d2", { defaultValue: "Dial Code" })}
+          </TableHead>
+          <TableHead>
+            {_adminOrgT("adminConsole.text.ke070de2244", { defaultValue: "Currency" })}
+          </TableHead>
+          <TableHead className="pr-6 text-right">
+            {_adminOrgT("adminConsole.text.kbae7d5be70", { defaultValue: "Status" })}
+          </TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
         {items.map((item) => (
-          <TableRow
-            key={item.alpha2Code}
-            className="cursor-pointer"
-            onClick={() => onSelect(item)}
-          >
+          <TableRow key={item.alpha2Code} className="cursor-pointer" onClick={() => onSelect(item)}>
             <TableCell className="pl-6 font-mono font-medium">
               <span className="inline-flex items-center gap-2">
                 <MasterDataFlag kind="country" code={item.alpha2Code} />
@@ -58,16 +67,10 @@ function CountriesTable({
             </TableCell>
             <TableCell>
               <div className="font-medium">{item.name}</div>
-              <div className="text-xs text-muted-foreground">
-                {item.internationalName}
-              </div>
+              <div className="text-xs text-muted-foreground">{item.internationalName}</div>
             </TableCell>
-            <TableCell className="font-mono text-xs">
-              {item.alpha3Code}
-            </TableCell>
-            <TableCell className="text-xs">
-              {item.phoneDialCode ?? "—"}
-            </TableCell>
+            <TableCell className="font-mono text-xs">{item.alpha3Code}</TableCell>
+            <TableCell className="text-xs">{item.phoneDialCode ?? "—"}</TableCell>
             <TableCell className="font-mono text-xs">
               {item.defaultCurrencyCode ? (
                 <span className="inline-flex items-center gap-1.5">
@@ -80,7 +83,9 @@ function CountriesTable({
             </TableCell>
             <TableCell className="pr-6 text-right">
               <Badge variant={item.isActive ? "default" : "secondary"}>
-                {item.isActive ? "Active" : "Inactive"}
+                {item.isActive
+                  ? _adminOrgT("adminConsole.text.ka733b809d2", { defaultValue: "Active" })
+                  : _adminOrgT("adminConsole.text.k09af574c7f", { defaultValue: "Inactive" })}
               </Badge>
             </TableCell>
           </TableRow>
@@ -149,6 +154,7 @@ function CountryDetailPanel({
 }
 
 export function CountriesTab() {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   const [page, setPage] = React.useState(1)
   const [search, setSearch] = React.useState("")
   const [status, setStatus] = React.useState("all")
@@ -166,7 +172,9 @@ export function CountriesTab() {
       <div className="flex flex-wrap items-center gap-2 border-b px-3 py-2.5 md:px-6">
         <AdminSearchInput
           value={search}
-          placeholder="Search countries by code or name…"
+          placeholder={_adminOrgT("adminConsole.text.k3b2014a076", {
+            defaultValue: "Search countries by code or name…",
+          })}
           onChange={(v) => {
             setSearch(v)
             setPage(1)
@@ -189,8 +197,12 @@ export function CountriesTab() {
         errorDescription="Could not fetch ISO countries. Please try again."
         onRetry={() => void query.refetch()}
         emptyIcon={<GlobeIcon />}
-        emptyTitle="No countries found"
-        emptyDescription="Try adjusting your search or seed default master data."
+        emptyTitle={_adminOrgT("adminConsole.text.kce5758956c", {
+          defaultValue: "No countries found",
+        })}
+        emptyDescription={_adminOrgT("adminConsole.text.kc8eef0aec0", {
+          defaultValue: "Try adjusting your search or seed default master data.",
+        })}
         mobileContent={query.items.map((item) => (
           <button
             key={item.alpha2Code}
@@ -201,9 +213,7 @@ export function CountriesTab() {
             <div className="min-w-0">
               <div className="flex items-center gap-2">
                 <MasterDataFlag kind="country" code={item.alpha2Code} />
-                <span className="font-mono text-xs font-semibold">
-                  {item.alpha2Code}
-                </span>
+                <span className="font-mono text-xs font-semibold">{item.alpha2Code}</span>
                 <span className="truncate text-sm font-medium">{item.name}</span>
               </div>
               <p className="truncate text-xs text-muted-foreground">
@@ -212,13 +222,13 @@ export function CountriesTab() {
               </p>
             </div>
             <Badge variant={item.isActive ? "default" : "secondary"}>
-              {item.isActive ? "Active" : "Inactive"}
+              {item.isActive
+                ? _adminOrgT("adminConsole.text.ka733b809d2", { defaultValue: "Active" })
+                : _adminOrgT("adminConsole.text.k09af574c7f", { defaultValue: "Inactive" })}
             </Badge>
           </button>
         ))}
-        desktopContent={
-          <CountriesTable items={query.items} onSelect={setSelected} />
-        }
+        desktopContent={<CountriesTable items={query.items} onSelect={setSelected} />}
       />
 
       <AdminPagination

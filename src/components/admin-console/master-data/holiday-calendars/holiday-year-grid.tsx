@@ -1,11 +1,9 @@
+import { useTranslation as useAdminOrgTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import { cn } from "cn"
 import type { HolidayEntryDto } from "@/api/generated/types/HolidayEntryDto"
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip"
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import {
   buildMonthCells,
   formatHolidayTypeLabel,
@@ -45,9 +43,7 @@ function MiniMonthCard({
 
   return (
     <div className="flex flex-col gap-2 rounded-lg border bg-card p-3">
-      <div className="text-xs font-semibold tracking-tight">
-        {MONTH_NAMES[monthIndex]}
-      </div>
+      <div className="text-xs font-semibold tracking-tight">{MONTH_NAMES[monthIndex]}</div>
       <div className="grid grid-cols-7 gap-0.5 text-center text-[10px] font-medium text-muted-foreground">
         {WEEKDAY_SHORT_LABELS.map((label) => (
           <div key={label} className="py-0.5">
@@ -97,32 +93,23 @@ function MiniMonthCard({
   )
 }
 
-export function HolidayYearGrid({
-  year,
-  entries,
-  onSelectDate,
-}: Readonly<HolidayYearGridProps>) {
-  const entryMap = React.useMemo(
-    () => indexHolidayEntriesByDate(entries),
-    [entries]
-  )
+export function HolidayYearGrid({ year, entries, onSelectDate }: Readonly<HolidayYearGridProps>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
+  const entryMap = React.useMemo(() => indexHolidayEntriesByDate(entries), [entries])
 
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
         {HOLIDAY_TYPE_OPTIONS.map((opt) => (
           <span key={opt.value} className="flex items-center gap-1.5">
-            <span
-              className={cn(
-                "size-2.5 rounded-full",
-                getHolidayDotClassName(opt.value)
-              )}
-            />
+            <span className={cn("size-2.5 rounded-full", getHolidayDotClassName(opt.value))} />
             {opt.label}
           </span>
         ))}
         <span className="ml-auto text-[11px]">
-          Click any date to add or edit a holiday
+          {_adminOrgT("adminConsole.text.kd76bcab838", {
+            defaultValue: "Click any date to add or edit a holiday",
+          })}
         </span>
       </div>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">

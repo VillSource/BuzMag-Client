@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import type { AdjustLeaveBalanceCommand } from "@/api/generated/types/AdjustLeaveBalanceCommand"
 import type { LeaveTypeDto } from "@/api/generated/types/LeaveTypeDto"
@@ -27,6 +29,8 @@ function AdjustFormBody({
   onOpenChange,
   onAdjust,
 }: Readonly<AdjustFormProps>) {
+  const { t: tPeople } = useTranslation()
+
   const [leaveTypeId, setLeaveTypeId] = React.useState<string | null>(
     defaultLeaveTypeId ?? leaveTypes[0]?.refId ?? null
   )
@@ -47,7 +51,13 @@ function AdjustFormBody({
       return
     }
     try {
-      await onAdjust({ employeeRefId: employeeId, leaveTypeRefId: leaveTypeId, policyYear, deltaUnits: numDelta, remark: remark.trim() || null })
+      await onAdjust({
+        employeeRefId: employeeId,
+        leaveTypeRefId: leaveTypeId,
+        policyYear,
+        deltaUnits: numDelta,
+        remark: remark.trim() || null,
+      })
       onOpenChange(false)
     } catch {
       // Handled by toast.
@@ -55,24 +65,51 @@ function AdjustFormBody({
   }
 
   return (
-    <form id="leave-adjust-form" onSubmit={(e) => void handleSubmit(e)} className="flex flex-col gap-3.5">
+    <form
+      id="leave-adjust-form"
+      onSubmit={(e) => void handleSubmit(e)}
+      className="flex flex-col gap-3.5"
+    >
       {error && (
         <div className="rounded-md border border-destructive/40 bg-destructive/5 px-3 py-2 text-xs text-destructive">
           {error}
         </div>
       )}
       <Field>
-        <FieldLabel>Leave Type *</FieldLabel>
+        <FieldLabel>{tPeople("people.text_ec3b708dd5")}</FieldLabel>
         <LabeledSelect
           value={leaveTypeId}
-          onValueChange={(v) => { setError(null); setLeaveTypeId(v) }}
+          onValueChange={(v) => {
+            setError(null)
+            setLeaveTypeId(v)
+          }}
           options={leaveTypeLookup.selectOptions}
-          placeholder="Select leave type..."
-          ariaLabel="Leave Type"
+          placeholder={tPeople("people.text_883847aeaa")}
+          ariaLabel={tPeople("people.text_a83a577b10")}
         />
       </Field>
-      <Field><FieldLabel>Delta Units (+ to credit, - to deduct) *</FieldLabel><Input type="number" step="0.5" required value={deltaUnits} onChange={(e) => { setError(null); setDeltaUnits(e.target.value) }} /></Field>
-      <Field><FieldLabel>Remark</FieldLabel><Textarea rows={2} value={remark} placeholder="Reason for manual balance adjustment..." onChange={(e) => setRemark(e.target.value)} /></Field>
+      <Field>
+        <FieldLabel>{tPeople("people.text_5366196bb5")}</FieldLabel>
+        <Input
+          type="number"
+          step="0.5"
+          required
+          value={deltaUnits}
+          onChange={(e) => {
+            setError(null)
+            setDeltaUnits(e.target.value)
+          }}
+        />
+      </Field>
+      <Field>
+        <FieldLabel>{tPeople("people.text_a2653dac4a")}</FieldLabel>
+        <Textarea
+          rows={2}
+          value={remark}
+          placeholder={tPeople("people.text_06b5d90187")}
+          onChange={(e) => setRemark(e.target.value)}
+        />
+      </Field>
     </form>
   )
 }
@@ -80,17 +117,22 @@ function AdjustFormBody({
 export function LeaveAdjustModal(
   props: Readonly<AdjustFormProps & { open: boolean; isPending: boolean }>
 ) {
+  const { t: tPeople } = useTranslation()
+
   return (
     <OrgResponsiveModal
       open={props.open}
       onOpenChange={props.onOpenChange}
       title={`Adjust Leave Balance · ${props.policyYear}`}
-      description="Add (+) or deduct (-) units with an audit remark"
+      description={tPeople("people.text_545daa0c3c")}
       footer={
         <>
-          <Button type="button" variant="outline" onClick={() => props.onOpenChange(false)}>Cancel</Button>
+          <Button type="button" variant="outline" onClick={() => props.onOpenChange(false)}>
+            {tPeople("people.text_77dfd2135f")}
+          </Button>
           <Button type="submit" form="leave-adjust-form" disabled={props.isPending}>
-            {props.isPending && <Spinner className="size-3.5" />}Apply adjustment
+            {props.isPending && <Spinner className="size-3.5" />}
+            {tPeople("people.text_da0cd984ae")}
           </Button>
         </>
       }

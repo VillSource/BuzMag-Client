@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import {
   BookOpenIcon,
@@ -25,10 +27,7 @@ import { Input } from "@/components/ui/input"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useDebouncedValue } from "@/hooks/use-debounced-value"
-import {
-  useAccrualTypeOptions,
-  useLeaveTypeLookupOptions,
-} from "@/hooks/use-leave-options"
+import { useAccrualTypeOptions, useLeaveTypeLookupOptions } from "@/hooks/use-leave-options"
 import {
   useLeavePoliciesQuery,
   useLeavePolicyMutations,
@@ -53,6 +52,8 @@ function PolicyRow({
   onToggle: () => void
   onDelete: () => void
 }>) {
+  const { t: tPeople } = useTranslation()
+
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
       <div className="flex min-w-0 flex-1 flex-col gap-1">
@@ -64,22 +65,52 @@ function PolicyRow({
         <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
           <Badge variant="outline">{leaveTypeLabel}</Badge>
           <span>{accrualTypeLabel}</span>
-          <span>· Carry-over max {pol.maxCarryOverDays}d</span>
-          <span>· {pol.entitlementRules.length} tenure tiers</span>
+          <span>
+            {tPeople("people.text_17ed44558a")} {pol.maxCarryOverDays}d
+          </span>
+          <span>
+            · {pol.entitlementRules.length} {tPeople("people.text_53ee72e03e")}
+          </span>
         </div>
       </div>
       <div className="flex items-center gap-1">
         <Button type="button" size="xs" variant="outline" onClick={onRules}>
-          <SlidersHorizontalIcon className="size-3" />Rules ({pol.entitlementRules.length})
+          <SlidersHorizontalIcon className="size-3" />
+          {tPeople("people.text_0c95553b30")}
+          {pol.entitlementRules.length})
         </Button>
         <OrgRowActions
           title={pol.name}
           subtitle={pol.code}
           items={[
-            { id: "rules", label: "Entitlement rules", icon: <SlidersHorizontalIcon />, onSelect: onRules },
-            { id: "edit", label: "Edit policy", icon: <PencilIcon />, onSelect: onEdit },
-            { id: "toggle", label: pol.isActive ? "Deactivate" : "Activate", icon: pol.isActive ? <XCircleIcon /> : <CheckCircle2Icon />, onSelect: onToggle },
-            { id: "delete", label: "Delete", icon: <Trash2Icon />, variant: "destructive", separatorBefore: true, onSelect: onDelete },
+            {
+              id: "rules",
+              label: tPeople("people.actions.entitlementRules"),
+              icon: <SlidersHorizontalIcon />,
+              onSelect: onRules,
+            },
+            {
+              id: "edit",
+              label: tPeople("people.actions.editPolicy"),
+              icon: <PencilIcon />,
+              onSelect: onEdit,
+            },
+            {
+              id: "toggle",
+              label: pol.isActive
+                ? tPeople("people.actions.deactivate")
+                : tPeople("people.actions.activate"),
+              icon: pol.isActive ? <XCircleIcon /> : <CheckCircle2Icon />,
+              onSelect: onToggle,
+            },
+            {
+              id: "delete",
+              label: tPeople("people.actions.delete"),
+              icon: <Trash2Icon />,
+              variant: "destructive",
+              separatorBefore: true,
+              onSelect: onDelete,
+            },
           ]}
         />
       </div>
@@ -88,6 +119,8 @@ function PolicyRow({
 }
 
 export function LeavePoliciesTab() {
+  const { t: tPeople } = useTranslation()
+
   const [keyword, setKeyword] = React.useState("")
   const [formOpen, setFormOpen] = React.useState(false)
   const [editing, setEditing] = React.useState<LeavePolicyDto | null>(null)
@@ -100,7 +133,10 @@ export function LeavePoliciesTab() {
   const accrualTypes = useAccrualTypeOptions()
   const mutations = useLeavePolicyMutations()
   const items = query.paged.items
-  const openCreate = () => { setEditing(null); setFormOpen(true) }
+  const openCreate = () => {
+    setEditing(null)
+    setFormOpen(true)
+  }
 
   const activeRulesPolicy = items.find((p) => p.refId === rulesPolicyId) ?? null
 
@@ -108,18 +144,31 @@ export function LeavePoliciesTab() {
   if (query.isLoading) {
     content = (
       <div className="flex flex-col gap-2">
-        {["a", "b", "c", "d"].map((k) => <Skeleton key={k} className="h-16 rounded-lg" />)}
+        {["a", "b", "c", "d"].map((k) => (
+          <Skeleton key={k} className="h-16 rounded-lg" />
+        ))}
       </div>
     )
   } else if (query.isError) {
-    content = <OrgErrorState title="Could not load leave policies" description="Verify your connection or permissions and try again." onRetry={() => void query.refetch()} />
+    content = (
+      <OrgErrorState
+        title={tPeople("people.text_78b0d8add3")}
+        description={tPeople("people.text_04b28b8b42")}
+        onRetry={() => void query.refetch()}
+      />
+    )
   } else if (items.length === 0) {
     content = (
       <OrgEmptyState
         icon={<BookOpenIcon className="size-6" />}
-        title="No leave policies yet"
-        description="Create accrual policies and tenure-based entitlement rules for your leave types."
-        action={<Button size="sm" onClick={openCreate}><PlusIcon />New Policy</Button>}
+        title={tPeople("people.text_8e31619f5c")}
+        description={tPeople("people.text_1580dfa024")}
+        action={
+          <Button size="sm" onClick={openCreate}>
+            <PlusIcon />
+            {tPeople("people.text_d5d4357ab6")}
+          </Button>
+        }
       />
     )
   } else {
@@ -132,8 +181,17 @@ export function LeavePoliciesTab() {
             leaveTypeLabel={leaveTypeLookup.labelMap[pol.leaveTypeRefId] ?? "Leave Type"}
             accrualTypeLabel={getOptionLabel(accrualTypes.labelMap, pol.accrualType)}
             onRules={() => setRulesPolicyId(pol.refId)}
-            onEdit={() => { setEditing(pol); setFormOpen(true) }}
-            onToggle={() => { if (pol.isActive) { void mutations.deactivate(pol.refId) } else { void mutations.activate(pol.refId) } }}
+            onEdit={() => {
+              setEditing(pol)
+              setFormOpen(true)
+            }}
+            onToggle={() => {
+              if (pol.isActive) {
+                void mutations.deactivate(pol.refId)
+              } else {
+                void mutations.activate(pol.refId)
+              }
+            }}
             onDelete={() => setDeleteTarget(pol)}
           />
         ))}
@@ -144,11 +202,27 @@ export function LeavePoliciesTab() {
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3 sm:px-6">
-        <Input value={keyword} onChange={(e) => setKeyword(e.target.value)} placeholder="Search leave policies..." className="max-w-xs" />
-        <Button size="sm" onClick={openCreate}><PlusIcon />New Policy</Button>
+        <Input
+          value={keyword}
+          onChange={(e) => setKeyword(e.target.value)}
+          placeholder={tPeople("people.text_06a300e09c")}
+          className="max-w-xs"
+        />
+        <Button size="sm" onClick={openCreate}>
+          <PlusIcon />
+          {tPeople("people.text_d5d4357ab6")}
+        </Button>
       </div>
-      <ScrollArea className="min-h-0 flex-1"><div className="p-4 sm:p-6">{content}</div></ScrollArea>
-      <OrgResponsivePanel open={Boolean(activeRulesPolicy)} onOpenChange={(o) => !o && setRulesPolicyId(null)} title={activeRulesPolicy?.name ?? "Entitlement Rules"} description={activeRulesPolicy?.code} desktopMaxWidthClass="sm:max-w-xl">
+      <ScrollArea className="min-h-0 flex-1">
+        <div className="p-4 sm:p-6">{content}</div>
+      </ScrollArea>
+      <OrgResponsivePanel
+        open={Boolean(activeRulesPolicy)}
+        onOpenChange={(o) => !o && setRulesPolicyId(null)}
+        title={activeRulesPolicy?.name ?? "Entitlement Rules"}
+        description={activeRulesPolicy?.code}
+        desktopMaxWidthClass="sm:max-w-xl"
+      >
         <ScrollArea className="min-h-0 flex-1">
           <div className="p-4">
             {activeRulesPolicy && (
@@ -162,12 +236,20 @@ export function LeavePoliciesTab() {
           </div>
         </ScrollArea>
       </OrgResponsivePanel>
-      <LeavePolicyFormModal open={formOpen} policy={editing} leaveTypes={leaveTypesQuery.paged.items} isPending={mutations.isSaving} onOpenChange={setFormOpen} onCreate={mutations.create} onUpdate={mutations.update} />
+      <LeavePolicyFormModal
+        open={formOpen}
+        policy={editing}
+        leaveTypes={leaveTypesQuery.paged.items}
+        isPending={mutations.isSaving}
+        onOpenChange={setFormOpen}
+        onCreate={mutations.create}
+        onUpdate={mutations.update}
+      />
       <OrgDeleteDialog
         open={Boolean(deleteTarget)}
-        title="Delete leave policy?"
+        title={tPeople("people.text_ca7b1ab3af")}
         targetName={deleteTarget ? `${deleteTarget.code} — ${deleteTarget.name}` : ""}
-        description="will be permanently removed."
+        description={tPeople("people.text_4fcc0b44e3")}
         isPending={mutations.isDeleting}
         onOpenChange={(n) => !n && setDeleteTarget(null)}
         onConfirm={async () => {

@@ -1,12 +1,7 @@
+import { useTranslation as useChatExtraTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
-import {
-  CopyIcon,
-  PencilIcon,
-  PinIcon,
-  PinOffIcon,
-  ReplyIcon,
-  Trash2Icon,
-} from "lucide-react"
+import { CopyIcon, PencilIcon, PinIcon, PinOffIcon, ReplyIcon, Trash2Icon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
   Drawer,
@@ -31,6 +26,7 @@ function ReactionStickerRow({
   reactions: GroupedChatReaction[]
   onSelectEmoji: (emoji: string, alreadyReacted: boolean) => void
 }>) {
+  const { t: chatExtraT } = useChatExtraTranslation()
   return (
     <div className="flex items-center justify-between gap-1 px-4 pt-2 pb-3">
       {QUICK_REACTION_EMOJIS.map((emoji) => {
@@ -42,11 +38,9 @@ function ReactionStickerRow({
             type="button"
             onClick={() => onSelectEmoji(emoji, reacted)}
             className={`flex size-11 items-center justify-center rounded-full text-2xl transition-transform active:scale-95 ${
-              reacted
-                ? "bg-primary/15 ring-2 ring-primary"
-                : "bg-muted/70 hover:bg-accent"
+              reacted ? "bg-primary/15 ring-2 ring-primary" : "bg-muted/70 hover:bg-accent"
             }`}
-            aria-label={`React with ${emoji}`}
+            aria-label={chatExtraT("chatExtra.dynamic.reactWith", { emoji })}
           >
             {emoji}
           </button>
@@ -77,15 +71,12 @@ function MobileActionButtons({
   onEdit: () => void
   onDelete: () => void
 }>) {
+  const { t: chatExtraT } = useChatExtraTranslation()
   return (
     <div className="flex flex-col gap-1 p-2 pb-4">
-      <Button
-        variant="ghost"
-        className="h-11 justify-start gap-3 px-3 text-sm"
-        onClick={onReply}
-      >
+      <Button variant="ghost" className="h-11 justify-start gap-3 px-3 text-sm" onClick={onReply}>
         <ReplyIcon className="size-4" />
-        <span>Reply</span>
+        <span>{chatExtraT("chatExtra.text.reply", { defaultValue: "Reply" })}</span>
       </Button>
 
       <Button
@@ -94,33 +85,25 @@ function MobileActionButtons({
         className="h-11 justify-start gap-3 px-3 text-sm"
         onClick={onTogglePin}
       >
-        {message.isPinned ? (
-          <PinOffIcon className="size-4" />
-        ) : (
-          <PinIcon className="size-4" />
-        )}
-        <span>{message.isPinned ? "Unpin message" : "Pin message"}</span>
+        {message.isPinned ? <PinOffIcon className="size-4" /> : <PinIcon className="size-4" />}
+        <span>
+          {message.isPinned
+            ? chatExtraT("chatExtra.dynamic.unpin")
+            : chatExtraT("chatExtra.dynamic.pin")}
+        </span>
       </Button>
 
       {message.body && (
-        <Button
-          variant="ghost"
-          className="h-11 justify-start gap-3 px-3 text-sm"
-          onClick={onCopy}
-        >
+        <Button variant="ghost" className="h-11 justify-start gap-3 px-3 text-sm" onClick={onCopy}>
           <CopyIcon className="size-4" />
-          <span>Copy text</span>
+          <span>{chatExtraT("chatExtra.text.copy_text", { defaultValue: "Copy text" })}</span>
         </Button>
       )}
 
       {isMe && (
-        <Button
-          variant="ghost"
-          className="h-11 justify-start gap-3 px-3 text-sm"
-          onClick={onEdit}
-        >
+        <Button variant="ghost" className="h-11 justify-start gap-3 px-3 text-sm" onClick={onEdit}>
           <PencilIcon className="size-4" />
-          <span>Edit message</span>
+          <span>{chatExtraT("chatExtra.text.edit_message", { defaultValue: "Edit message" })}</span>
         </Button>
       )}
 
@@ -133,7 +116,9 @@ function MobileActionButtons({
             onClick={onDelete}
           >
             <Trash2Icon className="size-4" />
-            <span>Delete message</span>
+            <span>
+              {chatExtraT("chatExtra.text.delete_message", { defaultValue: "Delete message" })}
+            </span>
           </Button>
         </>
       )}
@@ -147,11 +132,7 @@ export interface ChatMobileMessageDrawerProps {
   canModerate: boolean
   isPinning?: boolean
   onOpenChange: (open: boolean) => void
-  onToggleReaction: (
-    messageId: string,
-    emoji: string,
-    alreadyReacted: boolean
-  ) => void
+  onToggleReaction: (messageId: string, emoji: string, alreadyReacted: boolean) => void
   onReply: (message: NormalizedChatMessage) => void
   onTogglePin: (message: NormalizedChatMessage) => void
   onStartEdit: (message: NormalizedChatMessage) => void
@@ -159,11 +140,10 @@ export interface ChatMobileMessageDrawerProps {
 }
 
 export function ChatMobileMessageDrawer(props: Readonly<ChatMobileMessageDrawerProps>) {
+  const { t: chatExtraT } = useChatExtraTranslation()
   const { message, currentUserId, canModerate, onOpenChange } = props
   const isTombstoned = Boolean(
-    message &&
-      (message.deletedAtUtc ||
-        (message.body === null && message.attachments.length === 0))
+    message && (message.deletedAtUtc || (message.body === null && message.attachments.length === 0))
   )
   const open = Boolean(message && !isTombstoned)
 
@@ -176,27 +156,23 @@ export function ChatMobileMessageDrawer(props: Readonly<ChatMobileMessageDrawerP
   const activeMessage = open ? message : null
 
   const reactions = React.useMemo(
-    () =>
-      activeMessage
-        ? groupMessageReactions(activeMessage.reactions, currentUserId)
-        : [],
+    () => (activeMessage ? groupMessageReactions(activeMessage.reactions, currentUserId) : []),
     [activeMessage, currentUserId]
   )
 
   const close = () => onOpenChange(false)
 
   return (
-    <Drawer
-      open={open}
-      onOpenChange={onOpenChange}
-      swipeDirection="down"
-      showSwipeHandle
-    >
+    <Drawer open={open} onOpenChange={onOpenChange} swipeDirection="down" showSwipeHandle>
       <DrawerContent>
         <DrawerHeader className="sr-only">
-          <DrawerTitle>Message actions</DrawerTitle>
+          <DrawerTitle>
+            {chatExtraT("chatExtra.text.message_actions", { defaultValue: "Message actions" })}
+          </DrawerTitle>
           <DrawerDescription>
-            React, reply, pin, or manage this message.
+            {chatExtraT("chatExtra.text.react_reply_pin_or_manage_this_message", {
+              defaultValue: "React, reply, pin, or manage this message.",
+            })}
           </DrawerDescription>
         </DrawerHeader>
 
@@ -215,9 +191,7 @@ export function ChatMobileMessageDrawer(props: Readonly<ChatMobileMessageDrawerP
             <MobileActionButtons
               message={activeMessage}
               isMe={activeMessage.authorUserId === currentUserId}
-              canDelete={
-                activeMessage.authorUserId === currentUserId || canModerate
-              }
+              canDelete={activeMessage.authorUserId === currentUserId || canModerate}
               isPinning={props.isPinning}
               onReply={() => {
                 props.onReply(activeMessage)

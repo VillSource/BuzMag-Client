@@ -1,3 +1,4 @@
+import i18n from "@/lib/i18n"
 import * as React from "react"
 import { useQueryClient } from "@tanstack/react-query"
 import { useActivateShiftDefinition } from "@/api/generated/hooks/timeAttendance/useActivateShiftDefinition"
@@ -52,12 +53,12 @@ export function useShiftDefinitionMutations() {
     mutation: {
       onSuccess: () => {
         invalidate()
-        toast.add({ type: "success", title: "Shift definition created" })
+        toast.add({ type: "success", title: i18n.t("people.toast.keab552b1fd") })
       },
       onError: (err) =>
         toast.add({
           type: "error",
-          title: "Create shift failed",
+          title: i18n.t("people.toast.k619005b8e1"),
           description: formatOrgError(err, "Could not create shift definition."),
         }),
     },
@@ -67,12 +68,12 @@ export function useShiftDefinitionMutations() {
     mutation: {
       onSuccess: () => {
         invalidate()
-        toast.add({ type: "success", title: "Shift definition updated" })
+        toast.add({ type: "success", title: i18n.t("people.toast.kf47377af5b") })
       },
       onError: (err) =>
         toast.add({
           type: "error",
-          title: "Update shift failed",
+          title: i18n.t("people.toast.k77c29cb837"),
           description: formatOrgError(err, "Could not update shift definition."),
         }),
     },
@@ -82,12 +83,12 @@ export function useShiftDefinitionMutations() {
     mutation: {
       onSuccess: () => {
         invalidate()
-        toast.add({ type: "success", title: "Shift definition deleted" })
+        toast.add({ type: "success", title: i18n.t("people.toast.kaeb89f1c20") })
       },
       onError: (err) =>
         toast.add({
           type: "error",
-          title: "Delete shift failed",
+          title: i18n.t("people.toast.kde7306eb8b"),
           description: formatOrgError(err, "Could not delete shift definition."),
         }),
     },
@@ -97,12 +98,12 @@ export function useShiftDefinitionMutations() {
     mutation: {
       onSuccess: () => {
         invalidate()
-        toast.add({ type: "success", title: "Shift activated" })
+        toast.add({ type: "success", title: i18n.t("people.toast.k2b3ff6f767") })
       },
       onError: (err) =>
         toast.add({
           type: "error",
-          title: "Activate failed",
+          title: i18n.t("people.toast.k22fce9109c"),
           description: formatOrgError(err, "Could not activate shift."),
         }),
     },
@@ -112,28 +113,24 @@ export function useShiftDefinitionMutations() {
     mutation: {
       onSuccess: () => {
         invalidate()
-        toast.add({ type: "success", title: "Shift deactivated" })
+        toast.add({ type: "success", title: i18n.t("people.toast.k401b8ef4b7") })
       },
       onError: (err) =>
         toast.add({
           type: "error",
-          title: "Deactivate failed",
+          title: i18n.t("people.toast.k41d3fb04d5"),
           description: formatOrgError(err, "Could not deactivate shift."),
         }),
     },
   })
 
   return {
-    createShift: (body: CreateShiftDefinitionCommand) =>
-      createMutation.mutateAsync({ body }),
+    createShift: (body: CreateShiftDefinitionCommand) => createMutation.mutateAsync({ body }),
     updateShift: (refId: string, body: UpdateShiftDefinitionRequest) =>
       updateMutation.mutateAsync({ path: { refId }, body }),
-    deleteShift: (refId: string) =>
-      deleteMutation.mutateAsync({ path: { refId } }),
-    activateShift: (refId: string) =>
-      activateMutation.mutateAsync({ path: { refId } }),
-    deactivateShift: (refId: string) =>
-      deactivateMutation.mutateAsync({ path: { refId } }),
+    deleteShift: (refId: string) => deleteMutation.mutateAsync({ path: { refId } }),
+    activateShift: (refId: string) => activateMutation.mutateAsync({ path: { refId } }),
+    deactivateShift: (refId: string) => deactivateMutation.mutateAsync({ path: { refId } }),
     isSaving: createMutation.isPending || updateMutation.isPending,
     isDeleting: deleteMutation.isPending,
   }

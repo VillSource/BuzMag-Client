@@ -1,3 +1,5 @@
+import i18n from "@/lib/i18n"
+import { th } from "date-fns/locale"
 import { format, isToday, isYesterday } from "date-fns"
 import type {
   ChatUserSummary,
@@ -39,7 +41,10 @@ export function formatMessageTimestamp(isoUtc: string): string {
   return format(date, "HH:mm")
 }
 
-export function formatChannelActivityTime(isoUtc: string | null): string {
+export function formatChannelActivityTime(
+  isoUtc: string | null,
+  language = i18n.resolvedLanguage ?? "en"
+): string {
   const date = safeParseDate(isoUtc)
   if (!date) {
     return ""
@@ -48,9 +53,9 @@ export function formatChannelActivityTime(isoUtc: string | null): string {
     return format(date, "HH:mm")
   }
   if (isYesterday(date)) {
-    return "Yesterday"
+    return i18n.getFixedT(language)("chatExtra.dynamic.yesterday")
   }
-  return format(date, "MMM d")
+  return language === "th" ? format(date, "d MMM", { locale: th }) : format(date, "MMM d")
 }
 
 export function formatMessageDateTime(isoUtc: string): string {
@@ -62,23 +67,30 @@ export function formatMessageDateTime(isoUtc: string): string {
     return format(date, "HH:mm")
   }
   if (isYesterday(date)) {
-    return `Yesterday ${format(date, "HH:mm")}`
+    return `${i18n.t("chatExtra.dynamic.yesterday")} ${format(date, "HH:mm")}`
   }
-  return format(date, "MMM d, HH:mm")
+  return i18n.resolvedLanguage === "th"
+    ? format(date, "d MMM, HH:mm", { locale: th })
+    : format(date, "MMM d, HH:mm")
 }
 
-export function formatMessageDateGroup(isoUtc: string): string {
+export function formatMessageDateGroup(
+  isoUtc: string,
+  language = i18n.resolvedLanguage ?? "en"
+): string {
   const date = safeParseDate(isoUtc)
   if (!date) {
-    return "Recent"
+    return i18n.getFixedT(language)("chatExtra.dynamic.recent")
   }
   if (isToday(date)) {
-    return "Today"
+    return i18n.getFixedT(language)("chatExtra.dynamic.today")
   }
   if (isYesterday(date)) {
-    return "Yesterday"
+    return i18n.getFixedT(language)("chatExtra.dynamic.yesterday")
   }
-  return format(date, "MMMM d, yyyy")
+  return language === "th"
+    ? format(date, "d MMMM yyyy", { locale: th })
+    : format(date, "MMMM d, yyyy")
 }
 
 export function groupMessageReactions(
@@ -146,9 +158,7 @@ function resolveDirectConversationMeta(
     }
   }
   const names = others.map((m) => getUser(m.userId, m.displayName).name)
-  const anyOnline = others.some(
-    (m) => getUser(m.userId, m.displayName).online
-  )
+  const anyOnline = others.some((m) => getUser(m.userId, m.displayName).online)
   return {
     title: names.join(", "),
     subtitle: `${members.length} members in group DM`,
@@ -159,9 +169,7 @@ function resolveDirectConversationMeta(
 
 function resolveNamedChannelMeta(channel: NormalizedChatChannel) {
   const title = channel.name || "Untitled Channel"
-  const visibilityLabel = channel.isPrivate
-    ? "Private channel"
-    : "Public channel"
+  const visibilityLabel = channel.isPrivate ? "Private channel" : "Public channel"
   return {
     title,
     subtitle: channel.description || visibilityLabel,
@@ -174,11 +182,11 @@ export function resolveChannelConversation(options: {
   channel: NormalizedChatChannel
   currentUserId: string
   getUser: (userId: string, fallbackName?: string | null) => ChatUserSummary
+  language?: string
 }): ResolvedChatConversation {
   const { channel, currentUserId, getUser } = options
   const meMember = channel.members.find((m) => m.userId === currentUserId)
-  const isCurrentUserAdmin =
-    meMember?.role === "admin" || channel.createdByUserId === currentUserId
+  const isCurrentUserAdmin = meMember?.role === "admin" || channel.createdByUserId === currentUserId
 
   const meta =
     channel.kind === "direct" && !channel.name
@@ -186,8 +194,7 @@ export function resolveChannelConversation(options: {
       : resolveNamedChannelMeta(channel)
 
   const memberCount = Math.max(channel.memberCount, channel.members.length)
-  const fallbackPreview =
-    channel.kind === "direct" ? "Start a conversation" : meta.subtitle
+  const fallbackPreview = channel.kind === "direct" ? "Start a conversation" : meta.subtitle
 
   return {
     id: channel.id,
@@ -201,7 +208,7 @@ export function resolveChannelConversation(options: {
     online: meta.online,
     unreadCount: channel.unreadCount,
     lastMessagePreview: channel.lastMessagePreview || fallbackPreview,
-    lastMessageAt: formatChannelActivityTime(channel.lastActivityAtUtc),
+    lastMessageAt: formatChannelActivityTime(channel.lastActivityAtUtc, options.language),
     memberCount,
     isCurrentUserAdmin,
   }
@@ -217,8 +224,7 @@ export function isConsecutiveSameAuthor(
     return false
   }
   if (
-    formatMessageDateGroup(previous.createdAtUtc) !==
-    formatMessageDateGroup(current.createdAtUtc)
+    formatMessageDateGroup(previous.createdAtUtc) !== formatMessageDateGroup(current.createdAtUtc)
   ) {
     return false
   }
@@ -232,17 +238,24 @@ export function isConsecutiveSameAuthor(
 
 export function formatTypingUsersLabel(
   typingUserIds: readonly string[],
-  getUserName: (userId: string) => string
+  getUserName: (userId: string) => string,
+  language = i18n.resolvedLanguage ?? "en"
 ): string | null {
   if (typingUserIds.length === 0) {
     return null
   }
   const names = typingUserIds.map(getUserName)
   if (names.length === 1) {
-    return `${names[0]} is typing...`
+    return i18n.getFixedT(language)("chatExtra.dynamic.typingOne", { name: names[0] })
   }
   if (names.length === 2) {
-    return `${names[0]} and ${names[1]} are typing...`
+    return i18n.getFixedT(language)("chatExtra.dynamic.typingTwo", {
+      first: names[0],
+      second: names[1],
+    })
   }
-  return `${names[0]} and ${names.length - 1} others are typing...`
+  return i18n.getFixedT(language)("chatExtra.dynamic.typingMany", {
+    name: names[0],
+    count: names.length - 1,
+  })
 }

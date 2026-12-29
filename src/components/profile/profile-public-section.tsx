@@ -1,3 +1,5 @@
+import { useTranslation as useProfileTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import { CheckCircle2Icon } from "lucide-react"
 import { ProfileAvatarPreview } from "@/components/profile/profile-avatar-preview"
@@ -17,15 +19,18 @@ function ProfilePublicEmail({
   isVerified: boolean
   onChange: (value: string) => void
 }>) {
+  const { t: _profileT } = useProfileTranslation()
   return (
     <div className="flex flex-col gap-1.5">
       <div className="flex items-center justify-between">
-        <Label htmlFor="gh-email">Email</Label>
+        <Label htmlFor="gh-email">
+          {_profileT("profile.text.k84add5b295", { defaultValue: "Email" })}
+        </Label>
         <Badge variant={isVerified ? "secondary" : "outline"} className="gap-1 text-[10px]">
           {isVerified && (
             <CheckCircle2Icon className="size-3 text-emerald-600 dark:text-emerald-400" />
           )}
-          {isVerified ? "Verified" : "Unverified"}
+          {_profileT(isVerified ? "profile.dynamic.verified" : "profile.dynamic.unverified")}
         </Badge>
       </div>
       <Input
@@ -54,6 +59,7 @@ function ProfilePublicForm({
     email: string
   }) => Promise<unknown>
 }>) {
+  const { t: _profileT } = useProfileTranslation()
   const [firstName, setFirstName] = React.useState(identity.firstName)
   const [lastName, setLastName] = React.useState(identity.lastName)
   const [email, setEmail] = React.useState(identity.email)
@@ -82,7 +88,9 @@ function ProfilePublicForm({
     <form onSubmit={(e) => void handleSubmit(e)} className="flex max-w-xl flex-col gap-4">
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="gh-first-name">First name</Label>
+          <Label htmlFor="gh-first-name">
+            {_profileT("profile.text.k7e568a9022", { defaultValue: "First name" })}
+          </Label>
           <Input
             id="gh-first-name"
             value={firstName}
@@ -91,7 +99,9 @@ function ProfilePublicForm({
           />
         </div>
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="gh-last-name">Last name</Label>
+          <Label htmlFor="gh-last-name">
+            {_profileT("profile.text.kadec36a821", { defaultValue: "Last name" })}
+          </Label>
           <Input
             id="gh-last-name"
             value={lastName}
@@ -103,22 +113,30 @@ function ProfilePublicForm({
 
       {showNameError && (
         <p role="alert" className="text-xs font-medium text-destructive">
-          Enter your first and last names.
+          {_profileT("profile.text.k8039fc73eb", {
+            defaultValue: "Enter your first and last names.",
+          })}
         </p>
       )}
 
       <div className="flex flex-col gap-1.5">
-        <Label htmlFor="gh-username">Username</Label>
+        <Label htmlFor="gh-username">
+          {_profileT("profile.text.k84c29015de", { defaultValue: "Username" })}
+        </Label>
         <Input id="gh-username" value={`@${identity.userName}`} disabled />
         <p className="text-xs text-muted-foreground">
-          Your account handle is managed by your identity provider.
+          {_profileT("profile.text.kd6cb956ecd", {
+            defaultValue: "Your account handle is managed by your identity provider.",
+          })}
         </p>
       </div>
 
       <ProfilePublicEmail value={email} isVerified={identity.emailConfirmed} onChange={setEmail} />
 
       <div className="flex flex-col gap-1.5">
-        <Label htmlFor="gh-phone">Phone number</Label>
+        <Label htmlFor="gh-phone">
+          {_profileT("profile.text.k8961d3bf56", { defaultValue: "Phone number" })}
+        </Label>
         <Input
           id="gh-phone"
           type="tel"
@@ -130,7 +148,7 @@ function ProfilePublicForm({
 
       <div className="pt-2">
         <Button type="submit" disabled={isSaving}>
-          {isSaving ? "Updating..." : "Update profile"}
+          {_profileT(isSaving ? "profile.dynamic.updating" : "profile.dynamic.updateProfile")}
         </Button>
       </div>
     </form>
@@ -158,13 +176,16 @@ export function ProfilePublicSection({
   onUploadImage: (file: File) => Promise<unknown>
   onRemoveImage: () => Promise<unknown>
 }>) {
+  const { t: _profileT } = useProfileTranslation()
   const { identity, erpMock } = viewModel
 
   return (
     <div>
       <ProfileSettingsSectionHeader
-        title="Public profile"
-        description="Manage your personal identity and contact information."
+        title={_profileT("profile.text.k219f3b54df", { defaultValue: "Public profile" })}
+        description={_profileT("profile.text.k07a94b1434", {
+          defaultValue: "Manage your personal identity and contact information.",
+        })}
         dataSource="live"
       />
 

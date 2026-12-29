@@ -1,3 +1,5 @@
+import { useTranslation as useAdminOrgTranslation } from "react-i18next"
+import "@/lib/i18n"
 import {
   CheckCircle2Icon,
   EyeIcon,
@@ -30,10 +32,7 @@ export interface UnitTypesTableProps {
   onDelete: (item: OrganizationUnitTypeSummaryResponse) => void
 }
 
-function buildActions(
-  item: OrganizationUnitTypeSummaryResponse,
-  props: UnitTypesTableProps
-) {
+function buildActions(item: OrganizationUnitTypeSummaryResponse, props: UnitTypesTableProps) {
   return [
     {
       id: "inspect",
@@ -71,13 +70,11 @@ function buildActions(
 }
 
 function UnitTypesMobileList(props: Readonly<UnitTypesTableProps>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   return (
     <div className="flex flex-col divide-y">
       {props.items.map((item) => (
-        <div
-          key={item.refId}
-          className="flex items-start justify-between gap-3 px-3.5 py-3"
-        >
+        <div key={item.refId} className="flex items-start justify-between gap-3 px-3.5 py-3">
           <button
             type="button"
             onClick={() => props.onInspect(item.refId)}
@@ -88,20 +85,15 @@ function UnitTypesMobileList(props: Readonly<UnitTypesTableProps>) {
                 {item.code}
               </Badge>
               <Badge variant="secondary" className="text-[11px]">
-                Level {toSafeNumber(item.level)}
+                {_adminOrgT("organization.text.k7c7f5d049f", { defaultValue: "Level" })}{" "}
+                {toSafeNumber(item.level)}
               </Badge>
               <OrgStatusBadge active={item.isActive} />
             </div>
             <span className="truncate text-sm font-medium">{item.name}</span>
-            <span className="truncate text-xs text-muted-foreground">
-              {item.intlName}
-            </span>
+            <span className="truncate text-xs text-muted-foreground">{item.intlName}</span>
           </button>
-          <OrgRowActions
-            title={item.name}
-            subtitle={item.code}
-            items={buildActions(item, props)}
-          />
+          <OrgRowActions title={item.name} subtitle={item.code} items={buildActions(item, props)} />
         </div>
       ))}
     </div>
@@ -109,6 +101,7 @@ function UnitTypesMobileList(props: Readonly<UnitTypesTableProps>) {
 }
 
 export function UnitTypesTable(props: Readonly<UnitTypesTableProps>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   const isMobile = useIsMobile()
   if (isMobile) {
     return <UnitTypesMobileList {...props} />
@@ -118,11 +111,21 @@ export function UnitTypesTable(props: Readonly<UnitTypesTableProps>) {
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead className="pl-6">Unit Type</TableHead>
-          <TableHead>Level</TableHead>
-          <TableHead>Description</TableHead>
-          <TableHead>Status</TableHead>
-          <TableHead className="w-14 pr-6 text-right">Actions</TableHead>
+          <TableHead className="pl-6">
+            {_adminOrgT("organization.text.k9698ba1ce7", { defaultValue: "Unit Type" })}
+          </TableHead>
+          <TableHead>
+            {_adminOrgT("organization.text.k7c7f5d049f", { defaultValue: "Level" })}
+          </TableHead>
+          <TableHead>
+            {_adminOrgT("organization.text.k55f8ebc805", { defaultValue: "Description" })}
+          </TableHead>
+          <TableHead>
+            {_adminOrgT("organization.text.kbae7d5be70", { defaultValue: "Status" })}
+          </TableHead>
+          <TableHead className="w-14 pr-6 text-right">
+            {_adminOrgT("organization.text.kc3cd636a58", { defaultValue: "Actions" })}
+          </TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -135,19 +138,13 @@ export function UnitTypesTable(props: Readonly<UnitTypesTableProps>) {
             <TableCell className="pl-6">
               <div className="flex flex-col">
                 <div className="flex items-center gap-2">
-                  <span className="font-mono text-xs text-muted-foreground">
-                    {item.code}
-                  </span>
+                  <span className="font-mono text-xs text-muted-foreground">{item.code}</span>
                   <span className="font-medium">{item.name}</span>
                 </div>
-                <span className="text-xs text-muted-foreground">
-                  {item.intlName}
-                </span>
+                <span className="text-xs text-muted-foreground">{item.intlName}</span>
               </div>
             </TableCell>
-            <TableCell className="tabular-nums">
-              {toSafeNumber(item.level)}
-            </TableCell>
+            <TableCell className="tabular-nums">{toSafeNumber(item.level)}</TableCell>
             <TableCell className="max-w-xs truncate text-muted-foreground">
               {item.description || "—"}
             </TableCell>

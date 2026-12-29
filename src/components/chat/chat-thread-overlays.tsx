@@ -1,3 +1,5 @@
+import { useTranslation as useChatExtraTranslation } from "react-i18next"
+import "@/lib/i18n"
 import { ChatAttachmentPreviewModal } from "@/components/chat/chat-attachment-preview-modal"
 import { ChatMobileMessageDrawer } from "@/components/chat/chat-mobile-message-drawer"
 import {
@@ -11,10 +13,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
 import { Spinner } from "@/components/ui/spinner"
-import type {
-  NormalizedChatMessage,
-  ResolvedChatConversation,
-} from "@/lib/chat/chat-types"
+import type { NormalizedChatMessage, ResolvedChatConversation } from "@/lib/chat/chat-types"
 import type { NormalizedFileAsset } from "@/lib/files/file-api-parsers"
 
 export interface ChatThreadOverlaysProps {
@@ -29,11 +28,7 @@ export interface ChatThreadOverlaysProps {
   onCloseMobileMenu: () => void
   onClosePreview: () => void
   onCloseDeleteConfirm: () => void
-  onToggleReaction: (
-    messageId: string,
-    emoji: string,
-    alreadyReacted: boolean
-  ) => void
+  onToggleReaction: (messageId: string, emoji: string, alreadyReacted: boolean) => void
   onReply: (msg: NormalizedChatMessage) => void
   onTogglePin: (msg: NormalizedChatMessage) => void
   onStartEdit: (msg: NormalizedChatMessage) => void
@@ -43,6 +38,7 @@ export interface ChatThreadOverlaysProps {
 }
 
 export function ChatThreadOverlays(props: Readonly<ChatThreadOverlaysProps>) {
+  const { t: chatExtraT } = useChatExtraTranslation()
   const isDeleting = Boolean(props.isDeletingMessage)
 
   return (
@@ -77,14 +73,23 @@ export function ChatThreadOverlays(props: Readonly<ChatThreadOverlaysProps>) {
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete message?</AlertDialogTitle>
+            <AlertDialogTitle>
+              {chatExtraT("chatExtra.text.delete_message_2", { defaultValue: "Delete message?" })}
+            </AlertDialogTitle>
             <AlertDialogDescription>
-              This message will be permanently deleted for everyone in this
-              conversation.
+              {chatExtraT(
+                "chatExtra.text.this_message_will_be_permanently_deleted_for_everyone_in_this_conversa",
+                {
+                  defaultValue:
+                    "This message will be permanently deleted for everyone in this conversation.",
+                }
+              )}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={isDeleting}>Cancel</AlertDialogCancel>
+            <AlertDialogCancel disabled={isDeleting}>
+              {chatExtraT("chatExtra.text.cancel", { defaultValue: "Cancel" })}
+            </AlertDialogCancel>
             <AlertDialogAction
               variant="destructive"
               disabled={isDeleting || !props.pendingDeleteId}
@@ -95,7 +100,7 @@ export function ChatThreadOverlays(props: Readonly<ChatThreadOverlaysProps>) {
               }}
             >
               {isDeleting && <Spinner className="size-3.5" />}
-              Delete
+              {chatExtraT("chatExtra.text.delete", { defaultValue: "Delete" })}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

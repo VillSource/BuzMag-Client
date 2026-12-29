@@ -1,3 +1,5 @@
+import { useTranslation as useWorkflowTranslation } from "react-i18next"
+import "@/lib/i18n"
 import { AlertTriangleIcon, FileTextIcon } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -8,6 +10,7 @@ export function ApprovalDocumentSnapshotCard({
 }: Readonly<{
   documentSnapshot: string | null | undefined
 }>) {
+  const { t: workflowT } = useWorkflowTranslation()
   const parsed = parseDocumentSnapshot(documentSnapshot)
 
   return (
@@ -15,10 +18,16 @@ export function ApprovalDocumentSnapshotCard({
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center gap-2 text-base">
           <FileTextIcon className="size-4 text-muted-foreground" />
-          Document Summary
+          {workflowT("workflows.text.document_summary", { defaultValue: "Document Summary" })}
         </CardTitle>
         <CardDescription>
-          Snapshot of document details captured when this assignment was created.
+          {workflowT(
+            "workflows.text.snapshot_of_document_details_captured_when_this_assignment_was_created",
+            {
+              defaultValue:
+                "Snapshot of document details captured when this assignment was created.",
+            }
+          )}
         </CardDescription>
       </CardHeader>
 
@@ -27,15 +36,23 @@ export function ApprovalDocumentSnapshotCard({
           <div className="flex items-start gap-2 rounded-md border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-800 dark:text-amber-200">
             <AlertTriangleIcon className="mt-0.5 size-4 shrink-0" />
             <span>
-              The attached document snapshot could not be parsed. Open the source document to
-              inspect full details.
+              {workflowT(
+                "workflows.text.the_attached_document_snapshot_could_not_be_parsed_open_the_source_doc",
+                {
+                  defaultValue:
+                    "The attached document snapshot could not be parsed. Open the source document to inspect full details.",
+                }
+              )}
             </span>
           </div>
         )}
 
         {!parsed.isMalformed && !parsed.hasData && (
           <p className="text-sm text-muted-foreground">
-            No additional document snapshot fields were attached to this task.
+            {workflowT(
+              "workflows.text.no_additional_document_snapshot_fields_were_attached_to_this_task",
+              { defaultValue: "No additional document snapshot fields were attached to this task." }
+            )}
           </p>
         )}
 

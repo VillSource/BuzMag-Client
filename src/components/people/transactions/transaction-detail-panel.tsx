@@ -1,11 +1,10 @@
+import { useTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import { useNavigate } from "@tanstack/react-router"
 import { BriefcaseIcon, UserIcon, XCircleIcon } from "lucide-react"
 import type { WorkforceTransactionDetailDto } from "@/api/generated/types/WorkforceTransactionDetailDto"
-import {
-  OrgDetailRow,
-  OrgErrorState,
-} from "@/components/organization/shared/org-list-primitives"
+import { OrgDetailRow, OrgErrorState } from "@/components/organization/shared/org-list-primitives"
 import { OrgResponsiveModal } from "@/components/organization/shared/org-responsive-modal"
 import { OrgResponsivePanel } from "@/components/organization/shared/org-responsive-panel"
 import { TransactionStateBadge } from "@/components/people/shared/people-primitives"
@@ -76,14 +75,16 @@ function TransactionDetailBody({
   onOpenWorker: (workRelationshipRefId: string) => void
   onRequestCancel: () => void
 }>) {
+  const { t: tPeople } = useTranslation()
+
   if (isLoading) {
     return <TransactionDetailSkeleton />
   }
   if (isError || !tx) {
     return (
       <OrgErrorState
-        title="Could not load transaction"
-        description="Retry to inspect snapshots and audit details."
+        title={tPeople("people.text_1870a3c2db")}
+        description={tPeople("people.text_c0369f6df1")}
         onRetry={onRetry}
       />
     )
@@ -97,42 +98,65 @@ function TransactionDetailBody({
         <div className="flex flex-wrap items-center gap-2">
           <Button size="sm" variant="outline" onClick={() => onOpenPerson(tx.personRefId)}>
             <UserIcon />
-            Person profile
+            {tPeople("people.text_f43ab2df80")}
           </Button>
           {tx.workRelationshipRefId && (
-            <Button size="sm" variant="outline" onClick={() => onOpenWorker(tx.workRelationshipRefId!)}>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => onOpenWorker(tx.workRelationshipRefId!)}
+            >
               <BriefcaseIcon />
-              Work relationship
+              {tPeople("people.text_be13195aac")}
             </Button>
           )}
           {canCancel && (
             <Button size="sm" variant="destructive" onClick={onRequestCancel}>
               <XCircleIcon />
-              Cancel scheduled
+              {tPeople("people.text_81d287f2ba")}
             </Button>
           )}
         </div>
 
         <div className="divide-y rounded-lg border px-3">
-          <OrgDetailRow label="Action type" value={<Badge variant="outline">{tx.actionType}</Badge>} />
-          <OrgDetailRow label="Lifecycle state" value={<TransactionStateBadge state={tx.lifecycleState} />} />
-          <OrgDetailRow label="Effective date (UTC)" value={formatPeopleDateTime(tx.effectiveDateUtc)} />
-          <OrgDetailRow label="Recorded on (UTC)" value={formatPeopleDateTime(tx.recordedOnUtc)} />
-          <OrgDetailRow label="Source channel" value={tx.sourceChannel} />
-          <OrgDetailRow label="Source document" value={tx.sourceDocumentRef || "—"} />
-          <OrgDetailRow label="Reason code" value={tx.reasonCode || "—"} />
-          <OrgDetailRow label="Notes" value={tx.notes || "—"} />
+          <OrgDetailRow
+            label={tPeople("people.text_fece43d15e")}
+            value={<Badge variant="outline">{tx.actionType}</Badge>}
+          />
+          <OrgDetailRow
+            label={tPeople("people.text_4f8f781b18")}
+            value={<TransactionStateBadge state={tx.lifecycleState} />}
+          />
+          <OrgDetailRow
+            label={tPeople("people.text_7c4c16d05b")}
+            value={formatPeopleDateTime(tx.effectiveDateUtc)}
+          />
+          <OrgDetailRow
+            label={tPeople("people.text_8b9e69803f")}
+            value={formatPeopleDateTime(tx.recordedOnUtc)}
+          />
+          <OrgDetailRow label={tPeople("people.text_ecd58e752b")} value={tx.sourceChannel} />
+          <OrgDetailRow
+            label={tPeople("people.text_e1e25124a9")}
+            value={tx.sourceDocumentRef || "—"}
+          />
+          <OrgDetailRow label={tPeople("people.text_1949253467")} value={tx.reasonCode || "—"} />
+          <OrgDetailRow label={tPeople("people.text_70440046a3")} value={tx.notes || "—"} />
         </div>
 
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
           <div className="flex flex-col gap-1.5">
-            <span className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">Before Snapshot</span>
+            <span className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+              {tPeople("people.text_e60aa978c7")}
+            </span>
             <pre className="max-h-64 overflow-auto rounded-lg border bg-muted/40 p-3 font-mono text-[11px] leading-relaxed">
               {formatSnapshotJson(tx.beforeSnapshotJson)}
             </pre>
           </div>
           <div className="flex flex-col gap-1.5">
-            <span className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">After Snapshot</span>
+            <span className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+              {tPeople("people.text_1f15eff181")}
+            </span>
             <pre className="max-h-64 overflow-auto rounded-lg border bg-muted/40 p-3 font-mono text-[11px] leading-relaxed">
               {formatSnapshotJson(tx.afterSnapshotJson)}
             </pre>
@@ -150,6 +174,8 @@ export function TransactionDetailPanel({
   transactionRefId: string | null
   onClose: () => void
 }>) {
+  const { t: tPeople } = useTranslation()
+
   const navigate = useNavigate()
   const query = usePeopleTransactionDetailQuery(transactionRefId)
   const mutations = usePeopleTransactionMutations()
@@ -202,22 +228,43 @@ export function TransactionDetailPanel({
       <OrgResponsiveModal
         open={cancelOpen}
         onOpenChange={(n) => !mutations.isCancelling && setCancelOpen(n)}
-        title="Cancel scheduled workforce transaction?"
-        description="Reverts pending future-dated slices created by this scheduled transaction."
+        title={tPeople("people.text_7098dcaf7b")}
+        description={tPeople("people.text_faa43054e3")}
         footer={
           <>
-            <Button type="button" variant="outline" disabled={mutations.isCancelling} onClick={() => setCancelOpen(false)}>Keep scheduled</Button>
-            <Button type="submit" form="cancel-tx-form" variant="destructive" disabled={mutations.isCancelling}>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={mutations.isCancelling}
+              onClick={() => setCancelOpen(false)}
+            >
+              {tPeople("people.text_01d8681862")}
+            </Button>
+            <Button
+              type="submit"
+              form="cancel-tx-form"
+              variant="destructive"
+              disabled={mutations.isCancelling}
+            >
               {mutations.isCancelling && <Spinner className="size-3.5" />}
-              Cancel transaction
+              {tPeople("people.text_c5e946412d")}
             </Button>
           </>
         }
       >
-        <form id="cancel-tx-form" onSubmit={(e) => void handleCancelScheduled(e)} className="flex flex-col gap-3">
+        <form
+          id="cancel-tx-form"
+          onSubmit={(e) => void handleCancelScheduled(e)}
+          className="flex flex-col gap-3"
+        >
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="cancel-tx-reason">Cancellation reason</Label>
-            <Input id="cancel-tx-reason" placeholder="Optional audit note..." value={reason} onChange={(e) => setReason(e.target.value)} />
+            <Label htmlFor="cancel-tx-reason">{tPeople("people.text_e212c93cd5")}</Label>
+            <Input
+              id="cancel-tx-reason"
+              placeholder={tPeople("people.text_d09508e00b")}
+              value={reason}
+              onChange={(e) => setReason(e.target.value)}
+            />
           </div>
         </form>
       </OrgResponsiveModal>

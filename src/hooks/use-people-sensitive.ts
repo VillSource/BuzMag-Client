@@ -1,3 +1,4 @@
+import { localizePeopleMessage } from "@/lib/people/people-message"
 import * as React from "react"
 import { useQueryClient } from "@tanstack/react-query"
 import { getPersonByRefIdQueryKey } from "@/api/generated/hooks/people/useGetPersonByRefId"
@@ -27,22 +28,19 @@ function sensitiveToastOpts(
     mutation: {
       onSuccess: () => {
         invalidate()
-        toast.add({ type: "success" as const, title: successTitle })
+        toast.add({ type: "success" as const, title: localizePeopleMessage(successTitle) })
       },
       onError: (err: unknown) =>
         toast.add({
           type: "error" as const,
-          title: errorTitle,
-          description: formatPeopleError(err, fallback),
+          title: localizePeopleMessage(errorTitle),
+          description: formatPeopleError(err, localizePeopleMessage(fallback)),
         }),
     },
   }
 }
 
-export function usePeoplePersonSensitiveQuery(
-  personRefId: string | null,
-  revealed: boolean
-) {
+export function usePeoplePersonSensitiveQuery(personRefId: string | null, revealed: boolean) {
   return useGetPersonWithSensitiveProfile(
     { path: { personRefId: personRefId ?? "" } },
     { query: { enabled: Boolean(personRefId) && revealed } }
@@ -65,19 +63,44 @@ export function usePeoplePersonSensitiveMutations(personRefId: string) {
   }, [personRefId, queryClient])
 
   const updateMut = useUpdatePersonSensitiveProfile(
-    sensitiveToastOpts(invalidate, "Sensitive profile updated", "Update failed", "Could not update sensitive profile.")
+    sensitiveToastOpts(
+      invalidate,
+      "Sensitive profile updated",
+      "Update failed",
+      "Could not update sensitive profile."
+    )
   )
   const upsertIdMut = useUpsertPersonIdentification(
-    sensitiveToastOpts(invalidate, "Identification saved", "Save identification failed", "Could not save identification document.")
+    sensitiveToastOpts(
+      invalidate,
+      "Identification saved",
+      "Save identification failed",
+      "Could not save identification document."
+    )
   )
   const removeIdMut = useRemovePersonIdentification(
-    sensitiveToastOpts(invalidate, "Identification removed", "Remove failed", "Could not remove identification document.")
+    sensitiveToastOpts(
+      invalidate,
+      "Identification removed",
+      "Remove failed",
+      "Could not remove identification document."
+    )
   )
   const upsertContactMut = useUpsertPersonEmergencyContact(
-    sensitiveToastOpts(invalidate, "Emergency contact saved", "Save contact failed", "Could not save emergency contact.")
+    sensitiveToastOpts(
+      invalidate,
+      "Emergency contact saved",
+      "Save contact failed",
+      "Could not save emergency contact."
+    )
   )
   const removeContactMut = useRemovePersonEmergencyContact(
-    sensitiveToastOpts(invalidate, "Emergency contact removed", "Remove failed", "Could not remove emergency contact.")
+    sensitiveToastOpts(
+      invalidate,
+      "Emergency contact removed",
+      "Remove failed",
+      "Could not remove emergency contact."
+    )
   )
 
   return {

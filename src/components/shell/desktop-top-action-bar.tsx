@@ -1,10 +1,6 @@
-import {
-  BellIcon,
-  MoonIcon,
-  PanelLeftOpenIcon,
-  SearchIcon,
-  SunIcon,
-} from "lucide-react"
+import { useTranslation } from "react-i18next"
+import "@/lib/i18n"
+import { BellIcon, MoonIcon, PanelLeftOpenIcon, SearchIcon, SunIcon } from "lucide-react"
 import type { ModuleConfig, ModuleMenuItem } from "@/adapters/types"
 import type { ThemeMode } from "@/components/theme-context"
 import { Badge } from "@/components/ui/badge"
@@ -67,9 +63,7 @@ function DesktopBreadcrumb({
           <>
             <BreadcrumbSeparator />
             <BreadcrumbItem className="min-w-0">
-              <BreadcrumbPage className="truncate font-medium">
-                {activeMenu.label}
-              </BreadcrumbPage>
+              <BreadcrumbPage className="truncate font-medium">{activeMenu.label}</BreadcrumbPage>
             </BreadcrumbItem>
           </>
         )}
@@ -105,6 +99,7 @@ export function DesktopTopActionBar({
   onToggleTheme,
   onOpenNotifications,
 }: Readonly<DesktopTopActionBarProps>) {
+  const { t } = useTranslation()
   const isDark = theme === "dark"
 
   return (
@@ -115,7 +110,7 @@ export function DesktopTopActionBar({
             variant="ghost"
             size="icon-sm"
             onClick={onExpandSecondaryNav}
-            aria-label="Expand menu"
+            aria-label={t("shell.expandMenu")}
           >
             <PanelLeftOpenIcon />
           </Button>
@@ -130,7 +125,7 @@ export function DesktopTopActionBar({
         {isLoading && (
           <Spinner
             className="size-3.5 shrink-0 text-muted-foreground"
-            aria-label="Loading page"
+            aria-label={t("shell.loadingPage")}
           />
         )}
       </div>
@@ -143,7 +138,7 @@ export function DesktopTopActionBar({
       >
         <span className="flex min-w-0 items-center gap-2">
           <SearchIcon />
-          <span className="truncate">Search menus, actions, records...</span>
+          <span className="truncate">{t("shell.search")}</span>
         </span>
         <KbdGroup>
           <Kbd>⌘</Kbd>
@@ -156,7 +151,7 @@ export function DesktopTopActionBar({
           variant="ghost"
           size="icon"
           onClick={onToggleTheme}
-          aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
+          aria-label={t(isDark ? "shell.lightMode" : "shell.darkMode")}
         >
           {isDark ? <SunIcon /> : <MoonIcon />}
         </Button>
@@ -165,7 +160,7 @@ export function DesktopTopActionBar({
           variant="ghost"
           size="icon"
           onClick={onOpenNotifications}
-          aria-label="Open notifications"
+          aria-label={t("shell.openNotifications")}
           className="relative"
         >
           <BellIcon />

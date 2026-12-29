@@ -1,3 +1,8 @@
+import type { TFunction } from "i18next"
+import type { FileOwnerTypeResource } from "@/adapters/file-owner-type-adapter"
+import { STATIC_FILE_OWNER_TYPES } from "@/adapters/file-owner-type-adapter"
+import { useTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import { useNavigate } from "@tanstack/react-router"
 import { useFilesActions } from "@/hooks/use-files-actions"
@@ -26,8 +31,7 @@ const MY_FILES_PAGE_SIZE = 50
 const SECONDARY_VIEW_PAGE_SIZE = 24
 
 function useActiveFilesData(activeView: ResolvedFilesView, page: number) {
-  const isMyFilesView =
-    activeView.kind === "resource" || activeView.kind === "all"
+  const isMyFilesView = activeView.kind === "resource" || activeView.kind === "all"
 
   const myFilesQuery = useMyFilesPagedQuery({
     page: isMyFilesView ? page : 1,
@@ -45,55 +49,64 @@ function useActiveFilesData(activeView: ResolvedFilesView, page: number) {
     enabled: activeView.kind === "trash",
   })
 
-  let activeQuery:
-    | typeof myFilesQuery
-    | typeof sharedFilesQuery
-    | typeof trashedFilesQuery = myFilesQuery
+  let activeQuery: typeof myFilesQuery | typeof sharedFilesQuery | typeof trashedFilesQuery =
+    myFilesQuery
   if (activeView.kind === "shared") {
     activeQuery = sharedFilesQuery
   } else if (activeView.kind === "trash") {
     activeQuery = trashedFilesQuery
   }
 
-  const myFilesItems = React.useMemo(
-    () => myFilesQuery.data?.items ?? [],
-    [myFilesQuery.data]
-  )
-  const storageSummary = React.useMemo(
-    () => computeStorageSummary(myFilesItems),
-    [myFilesItems]
-  )
+  const myFilesItems = React.useMemo(() => myFilesQuery.data?.items ?? [], [myFilesQuery.data])
+  const storageSummary = React.useMemo(() => computeStorageSummary(myFilesItems), [myFilesItems])
 
   return { activeQuery, storageSummary }
 }
 
+function localizeFileResources(resources: FileOwnerTypeResource[], t: TFunction) {
+  return resources.map((resource) => {
+    const original = STATIC_FILE_OWNER_TYPES.find(
+      (item) =>
+        item.ownerType === resource.ownerType &&
+        item.label === resource.label &&
+        item.description === resource.description
+    )
+    if (!original) return resource
+    return {
+      ...resource,
+      label: t(`files.resources.${resource.ownerType}.title`),
+      description: t(`files.resources.${resource.ownerType}.description`),
+    }
+  })
+}
+
 export function useFilesWorkspace(viewParam?: string) {
+  const { t } = useTranslation()
   const navigate = useNavigate()
   const { user, userProfile } = useAuth()
   const currentUserId = user?.profile.sub ?? userProfile?.id ?? null
 
   const ownerTypesQuery = useFileOwnerTypesQuery()
   const resources = React.useMemo(
-    () => ownerTypesQuery.data ?? [],
-    [ownerTypesQuery.data]
+    () => localizeFileResources(ownerTypesQuery.data ?? [], t),
+    [ownerTypesQuery.data, t]
   )
   const uploadableResources = React.useMemo(
     () => resources.filter((res) => res.allowUpload && !res.isReadOnly),
     [resources]
   )
-  const activeView = React.useMemo(
-    () => resolveActiveFilesView(viewParam, resources),
-    [viewParam, resources]
-  )
+  const activeView = React.useMemo(() => {
+    const view = resolveActiveFilesView(viewParam, resources)
+    if (view.kind === "resource") return view
+    return {
+      ...view,
+      title: t(`files.${view.kind}Title`),
+      description: t(`files.${view.kind}Description`),
+    }
+  }, [viewParam, resources, t])
 
-  const filters = useFilesFilterState(
-    activeView.viewId,
-    activeView.canFilterVisibility
-  )
-  const { activeQuery, storageSummary } = useActiveFilesData(
-    activeView,
-    filters.page
-  )
+  const filters = useFilesFilterState(activeView.viewId, activeView.canFilterVisibility)
+  const { activeQuery, storageSummary } = useActiveFilesData(activeView, filters.page)
   const dialogs = useFilesDialogState()
   const actions = useFilesActions({
     onFileRemoved: dialogs.handleFileRemoved,
@@ -109,10 +122,7 @@ export function useFilesWorkspace(viewParam?: string) {
     resetOverlays: dialogs.resetOverlays,
   })
 
-  const rawItems = React.useMemo(
-    () => activeQuery.data?.items ?? [],
-    [activeQuery.data]
-  )
+  const rawItems = React.useMemo(() => activeQuery.data?.items ?? [], [activeQuery.data])
   const visibleFiles = React.useMemo(
     () =>
       filterAndSortFiles(rawItems, {

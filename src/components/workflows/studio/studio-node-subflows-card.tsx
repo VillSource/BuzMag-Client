@@ -1,11 +1,10 @@
+import { useTranslation as useWorkflowTranslation } from "react-i18next"
+import "@/lib/i18n"
 import { ArrowRightIcon, LayersIcon } from "lucide-react"
 import type { ActivityDescriptor } from "@/api/generated/types/ActivityDescriptor"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import {
-  detectSubflowSlots,
-  type SubflowPathSegment,
-} from "@/lib/workflows/elsa-subworkflow"
+import { detectSubflowSlots, type SubflowPathSegment } from "@/lib/workflows/elsa-subworkflow"
 import type { ElsaCanvasNode } from "@/lib/workflows/workflow-types"
 
 export interface StudioNodeSubflowsCardProps {
@@ -19,6 +18,7 @@ export function StudioNodeSubflowsCard({
   descriptor,
   onOpenSubflow,
 }: Readonly<StudioNodeSubflowsCardProps>) {
+  const { t: workflowT } = useWorkflowTranslation()
   const slots = detectSubflowSlots(node.data.activity, descriptor)
   if (slots.length === 0) return null
 
@@ -26,7 +26,9 @@ export function StudioNodeSubflowsCard({
     <div className="flex flex-col gap-2 border-b bg-muted/15 px-3.5 py-3">
       <div className="flex items-center gap-1.5 text-xs font-semibold">
         <LayersIcon className="size-3.5 shrink-0 text-primary" />
-        <span className="truncate">Sub-Workflows</span>
+        <span className="truncate">
+          {workflowT("workflows.text.sub_workflows", { defaultValue: "Sub-Workflows" })}
+        </span>
       </div>
 
       <div className="flex flex-col gap-1.5">
@@ -36,13 +38,8 @@ export function StudioNodeSubflowsCard({
             className="flex items-center justify-between gap-2 rounded-lg border bg-card px-2.5 py-2"
           >
             <div className="flex min-w-0 items-center gap-2">
-              <span className="truncate text-xs font-medium">
-                {slot.displayName}
-              </span>
-              <Badge
-                variant="secondary"
-                className="shrink-0 font-mono text-[10px]"
-              >
+              <span className="truncate text-xs font-medium">{slot.displayName}</span>
+              <Badge variant="secondary" className="shrink-0 font-mono text-[10px]">
                 {slot.childCount} {slot.childCount === 1 ? "step" : "steps"}
               </Badge>
             </div>
@@ -61,7 +58,7 @@ export function StudioNodeSubflowsCard({
                 })
               }
             >
-              Open
+              {workflowT("workflows.text.open", { defaultValue: "Open" })}
               <ArrowRightIcon className="size-3" />
             </Button>
           </div>

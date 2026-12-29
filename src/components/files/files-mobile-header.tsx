@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next"
+import "@/lib/i18n"
 import {
   ArrowLeftIcon,
   LayoutGridIcon,
@@ -79,8 +81,7 @@ function CompactSelect<T extends string>({
   options: readonly { value: T; label: string }[]
   onChange: (next: T) => void
 }>) {
-  const currentLabel =
-    options.find((opt) => opt.value === value)?.label ?? value
+  const currentLabel = options.find((opt) => opt.value === value)?.label ?? value
 
   return (
     <Select
@@ -106,17 +107,20 @@ function CompactSelect<T extends string>({
 }
 
 function MobileHeaderTopRow(
-  props: Readonly<Pick<
-    FilesMobileHeaderProps,
-    | "activeView"
-    | "visibleCount"
-    | "viewMode"
-    | "isFetching"
-    | "onBack"
-    | "onViewModeChange"
-    | "onRefresh"
-  >>
+  props: Readonly<
+    Pick<
+      FilesMobileHeaderProps,
+      | "activeView"
+      | "visibleCount"
+      | "viewMode"
+      | "isFetching"
+      | "onBack"
+      | "onViewModeChange"
+      | "onRefresh"
+    >
+  >
 ) {
+  const { t } = useTranslation()
   return (
     <div className="flex items-center justify-between gap-1.5">
       <div className="flex min-w-0 items-center gap-1.5">
@@ -124,14 +128,12 @@ function MobileHeaderTopRow(
           variant="ghost"
           size="icon-sm"
           onClick={props.onBack}
-          aria-label="Back to resources"
+          aria-label={t("files.backResources")}
           className="-ml-1.5 shrink-0"
         >
           <ArrowLeftIcon className="size-4" />
         </Button>
-        <h1 className="truncate text-sm font-semibold">
-          {props.activeView.title}
-        </h1>
+        <h1 className="truncate text-sm font-semibold">{props.activeView.title}</h1>
         <Badge variant="secondary" className="h-5 px-1.5 text-[11px]">
           {props.visibleCount}
         </Badge>
@@ -143,11 +145,9 @@ function MobileHeaderTopRow(
           variant="ghost"
           disabled={props.isFetching}
           onClick={props.onRefresh}
-          aria-label="Refresh files"
+          aria-label={t("files.refreshFiles")}
         >
-          <RefreshCwIcon
-            className={props.isFetching ? "size-3.5 animate-spin" : "size-3.5"}
-          />
+          <RefreshCwIcon className={props.isFetching ? "size-3.5 animate-spin" : "size-3.5"} />
         </Button>
 
         <ToggleGroup
@@ -162,18 +162,10 @@ function MobileHeaderTopRow(
             }
           }}
         >
-          <ToggleGroupItem
-            value="list"
-            aria-label="List view"
-            className="h-7 px-2"
-          >
+          <ToggleGroupItem value="list" aria-label={t("files.listView")} className="h-7 px-2">
             <LayoutListIcon className="size-3.5" />
           </ToggleGroupItem>
-          <ToggleGroupItem
-            value="grid"
-            aria-label="Grid view"
-            className="h-7 px-2"
-          >
+          <ToggleGroupItem value="grid" aria-label={t("files.gridView")} className="h-7 px-2">
             <LayoutGridIcon className="size-3.5" />
           </ToggleGroupItem>
         </ToggleGroup>
@@ -183,6 +175,7 @@ function MobileHeaderTopRow(
 }
 
 export function FilesMobileHeader(props: Readonly<FilesMobileHeaderProps>) {
+  const { t } = useTranslation()
   return (
     <div className="mb-3 flex flex-col gap-2">
       <MobileHeaderTopRow
@@ -202,15 +195,15 @@ export function FilesMobileHeader(props: Readonly<FilesMobileHeaderProps>) {
         <InputGroupInput
           value={props.search}
           onChange={(event) => props.onSearchChange(event.target.value)}
-          placeholder={`Search ${props.activeView.title}...`}
-          aria-label="Search files"
+          placeholder={t("files.searchIn", { title: props.activeView.title })}
+          aria-label={t("files.searchFiles")}
           className="text-xs"
         />
         {props.search.length > 0 && (
           <InputGroupAddon align="inline-end">
             <InputGroupButton
               size="icon-xs"
-              aria-label="Clear search"
+              aria-label={t("files.clearSearch")}
               onClick={() => props.onSearchChange("")}
             >
               <XIcon className="size-3" />
@@ -222,22 +215,31 @@ export function FilesMobileHeader(props: Readonly<FilesMobileHeaderProps>) {
       <div className="flex flex-wrap items-center gap-1.5">
         <CompactSelect
           value={props.category}
-          ariaLabel="Filter by category"
-          options={CATEGORY_OPTIONS}
+          ariaLabel={t("files.filterCategory")}
+          options={CATEGORY_OPTIONS.map((opt) => ({
+            value: opt.value,
+            label: t(`files.category.${opt.value}`),
+          }))}
           onChange={props.onCategoryChange}
         />
         {props.activeView.canFilterVisibility && (
           <CompactSelect
             value={props.visibility}
-            ariaLabel="Filter by visibility"
-            options={VISIBILITY_OPTIONS}
+            ariaLabel={t("files.filterVisibility")}
+            options={VISIBILITY_OPTIONS.map((opt) => ({
+              value: opt.value,
+              label: t(`files.visibility.${opt.value}`),
+            }))}
             onChange={props.onVisibilityChange}
           />
         )}
         <CompactSelect
           value={props.sort}
-          ariaLabel="Sort files"
-          options={SORT_OPTIONS}
+          ariaLabel={t("files.sortFiles")}
+          options={SORT_OPTIONS.map((opt) => ({
+            value: opt.value,
+            label: t(`files.sort.${opt.value}`),
+          }))}
           onChange={props.onSortChange}
         />
       </div>

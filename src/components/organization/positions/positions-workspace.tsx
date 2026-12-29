@@ -1,3 +1,5 @@
+import { useTranslation as useAdminOrgTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import { useNavigate } from "@tanstack/react-router"
 import { PlusIcon } from "lucide-react"
@@ -8,10 +10,7 @@ import { OrgPageHeader } from "@/components/organization/shared/org-page-header"
 import { Button } from "@/components/ui/button"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { useOrgLegalEntityOptions } from "@/hooks/use-org-lookups"
-import {
-  useOrgPositionDetailQuery,
-  useOrgPositionMutations,
-} from "@/hooks/use-org-positions"
+import { useOrgPositionDetailQuery, useOrgPositionMutations } from "@/hooks/use-org-positions"
 import {
   resolveRequiredLegalEntityRefId,
   useOrganizationContext,
@@ -89,18 +88,22 @@ export function PositionsWorkspace({
 }: Readonly<{
   initialTab?: PositionsWorkspaceTab
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   const s = usePositionsWorkspaceState(initialTab)
 
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col overflow-hidden">
       <OrgPageHeader
-        title="Positions"
-        description="Manage organizational seats, reporting hierarchies, approval limits, and headcount capacity."
+        title={_adminOrgT("organization.text.kcd4683fadf", { defaultValue: "Positions" })}
+        description={_adminOrgT("organization.text.k89fa44513e", {
+          defaultValue:
+            "Manage organizational seats, reporting hierarchies, approval limits, and headcount capacity.",
+        })}
         count={s.tab === "directory" ? s.totalCount : undefined}
         action={
           <Button size="sm" onClick={() => s.setCreateOpen(true)}>
             <PlusIcon />
-            Add position
+            {_adminOrgT("organization.text.ke1eb189e82", { defaultValue: "Add position" })}
           </Button>
         }
       />
@@ -111,12 +114,21 @@ export function PositionsWorkspace({
       >
         <div className="flex items-center justify-between gap-2 border-b px-3 py-2 md:px-6">
           <TabsList>
-            <TabsTrigger value="directory">Positions Directory</TabsTrigger>
-            <TabsTrigger value="vacancies">Vacancy &amp; Capacity</TabsTrigger>
+            <TabsTrigger value="directory">
+              {_adminOrgT("organization.text.k9cbd9b38d1", { defaultValue: "Positions Directory" })}
+            </TabsTrigger>
+            <TabsTrigger value="vacancies">
+              {_adminOrgT("organization.text.k604f12c5b4", { defaultValue: "Vacancy & Capacity" })}
+            </TabsTrigger>
           </TabsList>
-          <Button type="button" size="sm" className="md:hidden" onClick={() => s.setCreateOpen(true)}>
+          <Button
+            type="button"
+            size="sm"
+            className="md:hidden"
+            onClick={() => s.setCreateOpen(true)}
+          >
             <PlusIcon />
-            Add
+            {_adminOrgT("organization.text.k61cc55aa04", { defaultValue: "Add" })}
           </Button>
         </div>
         <TabsContent value="directory" className="flex min-h-0 flex-1 flex-col overflow-hidden">

@@ -1,23 +1,12 @@
+import { useTranslation as useAdminOrgTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
-import {
-  EyeIcon,
-  LogOutIcon,
-  MoreHorizontalIcon,
-  ShieldOffIcon,
-} from "lucide-react"
+import { EyeIcon, LogOutIcon, MoreHorizontalIcon, ShieldOffIcon } from "lucide-react"
 import { SessionDeviceIcon } from "@/components/admin-console/identity/session-device-icon"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import {
-  Drawer,
-  DrawerContent,
-  DrawerHeader,
-  DrawerTitle,
-} from "@/components/ui/drawer"
-import {
-  formatSessionRelativeTime,
-  type IdentitySession,
-} from "@/lib/identity/session-api-parsers"
+import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from "@/components/ui/drawer"
+import { formatSessionRelativeTime, type IdentitySession } from "@/lib/identity/session-api-parsers"
 
 export interface SessionsMobileListProps {
   sessions: IdentitySession[]
@@ -39,6 +28,7 @@ function MobileSessionActionsContent({
   onRevokeSession: (session: IdentitySession) => void
   onRevokeAllForUser: (session: IdentitySession) => void
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   const canRevoke = Boolean(session.userId) && session.isActive
 
   return (
@@ -52,7 +42,9 @@ function MobileSessionActionsContent({
         }}
       >
         <EyeIcon />
-        Inspect session &amp; user devices
+        {_adminOrgT("adminConsole.text.k653a98e808", {
+          defaultValue: "Inspect session & user devices",
+        })}
       </Button>
       {canRevoke && (
         <Button
@@ -64,7 +56,7 @@ function MobileSessionActionsContent({
           }}
         >
           <LogOutIcon />
-          Revoke this session
+          {_adminOrgT("adminConsole.text.ke73a1898c6", { defaultValue: "Revoke this session" })}
         </Button>
       )}
       {session.userId && (
@@ -77,7 +69,9 @@ function MobileSessionActionsContent({
           }}
         >
           <ShieldOffIcon />
-          Revoke all sessions for user
+          {_adminOrgT("adminConsole.text.kd17074d1c6", {
+            defaultValue: "Revoke all sessions for user",
+          })}
         </Button>
       )}
     </div>
@@ -130,9 +124,8 @@ export function SessionsMobileList({
   onRevokeSession,
   onRevokeAllForUser,
 }: Readonly<SessionsMobileListProps>) {
-  const [menuSession, setMenuSession] = React.useState<IdentitySession | null>(
-    null
-  )
+  const { t: _adminOrgT } = useAdminOrgTranslation()
+  const [menuSession, setMenuSession] = React.useState<IdentitySession | null>(null)
 
   return (
     <>
@@ -157,7 +150,7 @@ export function SessionsMobileList({
                   </span>
                   {session.isCurrentSession && (
                     <Badge variant="outline" className="h-4 px-1.5 text-[10px]">
-                      Current
+                      {_adminOrgT("adminConsole.text.k4fc0e2bc80", { defaultValue: "Current" })}
                     </Badge>
                   )}
                 </div>
@@ -171,7 +164,9 @@ export function SessionsMobileList({
             </button>
             <div className="flex shrink-0 items-center gap-1">
               <Badge variant={session.isActive ? "default" : "secondary"}>
-                {session.isActive ? "Active" : "Ended"}
+                {session.isActive
+                  ? _adminOrgT("adminConsole.text.ka733b809d2", { defaultValue: "Active" })
+                  : "Ended"}
               </Badge>
               <Button
                 variant="ghost"

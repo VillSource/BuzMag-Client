@@ -1,0 +1,106 @@
+{
+  "chat": {
+    "messages": "ข้อความ",
+    "searchMessages": "ค้นหาข้อความ",
+    "browseChannels": "ค้นหาช่องสาธารณะ",
+    "newDirect": "ข้อความส่วนตัวใหม่",
+    "createChannel": "สร้างช่อง",
+    "filterConversations": "กรองบทสนทนา",
+    "filterPlaceholder": "กรองบทสนทนา...",
+    "clearFilter": "ล้างตัวกรอง",
+    "all": "ทั้งหมด",
+    "unread": "ยังไม่อ่าน",
+    "channels": "ช่อง",
+    "direct": "DM",
+    "loadingChats": "กำลังโหลดแชต",
+    "selectConversation": "เลือกบทสนทนา",
+    "selectDescription": "เลือกบทสนทนาจากรายการเพื่อดูข้อความ ข้อความที่ยังไม่อ่านจะยังคงสถานะเดิมจนกว่าคุณจะเปิด",
+    "loadingConversation": "กำลังโหลดบทสนทนา",
+    "loadingMessages": "กำลังโหลดข้อความ...",
+    "unavailable": "ไม่พบบทสนทนา",
+    "unavailableDescription": "ไม่สามารถโหลดบทสนทนานี้ได้ หรือคุณไม่มีสิทธิ์เข้าถึงแล้ว",
+    "retry": "ลองอีกครั้ง",
+    "backToChats": "กลับไปที่แชต",
+    "noMatching": "ไม่พบบทสนทนาที่ตรงกัน",
+    "noMatchingDescription": "ลองใช้คำค้นอื่นหรือล้างตัวกรอง",
+    "allCaughtUp": "อ่านครบแล้ว",
+    "noUnread": "ไม่มีข้อความที่ยังไม่อ่าน",
+    "noConversations": "ไม่มีบทสนทนา",
+    "noConversationsDescription": "สร้างช่อง เริ่มข้อความส่วนตัว หรือค้นหาช่องสาธารณะ",
+    "loadError": "ไม่สามารถโหลดบทสนทนา",
+    "checkConnection": "โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
+    "archived": "เก็บถาวรแล้ว",
+    "typing": "กำลังพิมพ์..."
+  },
+  "files": {
+    "upload": "อัปโหลด",
+    "refresh": "รีเฟรช",
+    "refreshFiles": "รีเฟรชไฟล์",
+    "listView": "มุมมองรายการ",
+    "gridView": "มุมมองตาราง",
+    "searchFiles": "ค้นหาไฟล์",
+    "searchIn": "ค้นหาใน {{title}}...",
+    "clearSearch": "ล้างการค้นหา",
+    "filterCategory": "กรองตามประเภท",
+    "filterVisibility": "กรองตามการมองเห็น",
+    "sortFiles": "เรียงลำดับไฟล์",
+    "openResources": "เปิดแหล่งไฟล์",
+    "backResources": "กลับไปยังแหล่งไฟล์",
+    "loadError": "ไม่สามารถโหลดไฟล์",
+    "tryAgain": "ลองอีกครั้ง",
+    "clearFilters": "ล้างตัวกรอง",
+    "uploadFiles": "อัปโหลดไฟล์",
+    "noMatching": "ไม่พบไฟล์ที่ตรงกัน",
+    "trashEmpty": "ถังขยะว่างเปล่า",
+    "noFilesIn": "ไม่มีไฟล์ใน {{title}}",
+    "emptyFiltered": "ลองล้างคำค้นหรือปรับตัวกรองประเภทและการมองเห็น",
+    "emptyTrash": "ไฟล์ที่ลบจะปรากฏที่นี่จนกว่าจะถูกล้างตามนโยบาย",
+    "emptyShared": "ไฟล์สาธารณะที่แชร์ในองค์กรจะแสดงที่นี่",
+    "emptyResource": "ไฟล์ที่เกี่ยวข้องกับรายการนี้จะแสดงที่นี่โดยอัตโนมัติ",
+    "emptyUpload": "อัปโหลดรูปภาพ เอกสาร หรือไฟล์ zip หรือลากไฟล์มาวางที่นี่",
+    "previous": "ก่อนหน้า",
+    "next": "ถัดไป",
+    "pagination": "หน้า {{page}} จาก {{totalPages}} · ทั้งหมด {{count}} ไฟล์",
+    "category": {
+      "all": "ทุกประเภท",
+      "Image": "รูปภาพ",
+      "Document": "เอกสาร",
+      "Archive": "ไฟล์บีบอัด"
+    },
+    "visibility": {
+      "all": "การมองเห็นทั้งหมด",
+      "Public": "สาธารณะ",
+      "Private": "ส่วนตัว"
+    },
+    "sort": {
+      "newest": "ใหม่ล่าสุด",
+      "oldest": "เก่าที่สุด",
+      "name-asc": "ชื่อ (A–Z)",
+      "size-desc": "ขนาดใหญ่ที่สุด"
+    },
+    "allTitle": "ไฟล์ทั้งหมดของฉัน",
+    "allDescription": "ไฟล์ทั้งหมดที่คุณอัปโหลดในทุกแหล่ง",
+    "sharedTitle": "แชร์กับฉัน",
+    "sharedDescription": "ไฟล์สาธารณะในพื้นที่ทำงานของคุณ",
+    "trashTitle": "ถังขยะ",
+    "trashDescription": "ไฟล์ที่ลบและรอการล้างตามนโยบาย",
+    "imagesCount": "{{count}} รูปภาพ",
+    "docsCount": "{{count}} เอกสาร",
+    "archivesCount": "{{count}} ไฟล์บีบอัด",
+    "itemsCount": "{{count}} รายการ",
+    "resources": {
+      "MyFiles": {
+        "title": "ไฟล์ของฉัน",
+        "description": "เอกสาร รูปภาพ และไฟล์บีบอัดส่วนตัว"
+      },
+      "ChatChannel": {
+        "title": "ช่องแชต",
+        "description": "ไฟล์แนบที่อัปโหลดในช่องแชต"
+      },
+      "User": {
+        "title": "รูปโปรไฟล์",
+        "description": "รูปโปรไฟล์และอวตารของผู้ใช้"
+      }
+    }
+  }
+}

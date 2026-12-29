@@ -1,10 +1,7 @@
+import { useTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
-import {
-  ChevronLeftIcon,
-  ChevronRightIcon,
-  PlusIcon,
-  SlidersHorizontalIcon,
-} from "lucide-react"
+import { ChevronLeftIcon, ChevronRightIcon, PlusIcon, SlidersHorizontalIcon } from "lucide-react"
 import type { LeaveBalanceDto } from "@/api/generated/types/LeaveBalanceDto"
 import type { LeaveTypeDto } from "@/api/generated/types/LeaveTypeDto"
 import { OrgErrorState } from "@/components/organization/shared/org-list-primitives"
@@ -59,21 +56,32 @@ function BalancesViewport({
   onAccrue: (ltId: string) => void
   onAdjust: (ltId: string) => void
 }>) {
+  const { t: tPeople } = useTranslation()
+
   if (!employeeId) {
-    return <div className="rounded-xl border border-dashed p-10 text-center text-sm text-muted-foreground">Select a worker above to view their leave balances.</div>
+    return (
+      <div className="rounded-xl border border-dashed p-10 text-center text-sm text-muted-foreground">
+        {tPeople("people.text_d72c1370a1")}
+      </div>
+    )
   }
   if (isLoading) {
     return (
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-        {["a", "b", "c"].map((k) => <Skeleton key={k} className="h-44 rounded-xl" />)}
+        {["a", "b", "c"].map((k) => (
+          <Skeleton key={k} className="h-44 rounded-xl" />
+        ))}
       </div>
     )
   }
   if (isError) {
     return (
       <OrgErrorState
-        title="Could not load leave balances"
-        description={formatOrgError(error, "Verify worker identifier or permissions and try again.")}
+        title={tPeople("people.text_375a2d4066")}
+        description={formatOrgError(
+          error,
+          "Verify worker identifier or permissions and try again."
+        )}
         onRetry={onRetry}
       />
     )
@@ -96,10 +104,18 @@ function BalanceActionButtons({
   onAdjust: () => void
   onAccrue: () => void
 }>) {
+  const { t: tPeople } = useTranslation()
+
   return (
     <div className="flex items-center gap-2">
-      <Button size="sm" variant="outline" onClick={onAdjust}><SlidersHorizontalIcon />Adjust</Button>
-      <Button size="sm" onClick={onAccrue}><PlusIcon />Accrue Balance</Button>
+      <Button size="sm" variant="outline" onClick={onAdjust}>
+        <SlidersHorizontalIcon />
+        {tPeople("people.text_ab166bd5e8")}
+      </Button>
+      <Button size="sm" onClick={onAccrue}>
+        <PlusIcon />
+        {tPeople("people.text_64005b46a5")}
+      </Button>
     </div>
   )
 }
@@ -108,12 +124,19 @@ export function LeaveBalancesWorkspace({
   initialEmployeeId,
   initialYear,
 }: Readonly<LeaveBalancesWorkspaceProps>) {
+  const { t: tPeople } = useTranslation()
+
   const isMobile = useIsMobile()
   const { activeLegalEntityRefId } = useOrganizationContext()
-  const [pickedEmployeeId, setPickedEmployeeId] = React.useState<string | null>(initialEmployeeId ?? null)
+  const [pickedEmployeeId, setPickedEmployeeId] = React.useState<string | null>(
+    initialEmployeeId ?? null
+  )
   const [policyYear, setPolicyYear] = React.useState(() => initialYear ?? new Date().getFullYear())
   const [ledgerBalance, setLedgerBalance] = React.useState<LeaveBalanceDto | null>(null)
-  const [modal, setModal] = React.useState<{ kind: "accrue" | "adjust" | null; leaveTypeId: string | null }>({ kind: null, leaveTypeId: null })
+  const [modal, setModal] = React.useState<{
+    kind: "accrue" | "adjust" | null
+    leaveTypeId: string | null
+  }>({ kind: null, leaveTypeId: null })
 
   const workersQuery = usePeopleWorkerOptions({ legalEntityRefId: activeLegalEntityRefId })
   const workerOptions = React.useMemo(
@@ -139,24 +162,50 @@ export function LeaveBalancesWorkspace({
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
       <OrgPageHeader
-        title="Leave Balances"
-        description="Inspect worker entitlements, pending/used leave, accruals, manual adjustments, and audit ledger"
+        title={tPeople("people.text_84ea3feefd")}
+        description={tPeople("people.text_4d7292dee2")}
         action={employeeId && <BalanceActionButtons onAdjust={openAdjust} onAccrue={openAccrue} />}
       />
       <div className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3 sm:px-6">
         <div className="flex flex-wrap items-center gap-2">
           <PeopleLegalEntityFilter className="w-44" />
           <div className="w-64 sm:w-72">
-            <OptionSelect value={employeeId} onChange={(v) => setPickedEmployeeId(v)} options={workerOptions} filterLocally clearable={false} placeholder="Select a worker..." title="Select Worker" />
+            <OptionSelect
+              value={employeeId}
+              onChange={(v) => setPickedEmployeeId(v)}
+              options={workerOptions}
+              filterLocally
+              clearable={false}
+              placeholder={tPeople("people.text_852ebe7116")}
+              title={tPeople("people.text_949a892d2f")}
+            />
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <div className="flex items-center gap-1.5">
-            <Button type="button" variant="outline" size="icon-sm" onClick={() => setPolicyYear((y) => y - 1)}><ChevronLeftIcon className="size-4" /></Button>
-            <span className="min-w-16 text-center text-sm font-semibold tabular-nums">{policyYear}</span>
-            <Button type="button" variant="outline" size="icon-sm" onClick={() => setPolicyYear((y) => y + 1)}><ChevronRightIcon className="size-4" /></Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="icon-sm"
+              onClick={() => setPolicyYear((y) => y - 1)}
+            >
+              <ChevronLeftIcon className="size-4" />
+            </Button>
+            <span className="min-w-16 text-center text-sm font-semibold tabular-nums">
+              {policyYear}
+            </span>
+            <Button
+              type="button"
+              variant="outline"
+              size="icon-sm"
+              onClick={() => setPolicyYear((y) => y + 1)}
+            >
+              <ChevronRightIcon className="size-4" />
+            </Button>
           </div>
-          {isMobile && employeeId && <BalanceActionButtons onAdjust={openAdjust} onAccrue={openAccrue} />}
+          {isMobile && employeeId && (
+            <BalanceActionButtons onAdjust={openAdjust} onAccrue={openAccrue} />
+          )}
         </div>
       </div>
       <ScrollArea className="min-h-0 flex-1">
@@ -175,11 +224,33 @@ export function LeaveBalancesWorkspace({
           />
         </div>
       </ScrollArea>
-      <LeaveLedgerPanel balance={ledgerBalance} leaveTypeName={ledgerName} onOpenChange={(o) => !o && setLedgerBalance(null)} />
+      <LeaveLedgerPanel
+        balance={ledgerBalance}
+        leaveTypeName={ledgerName}
+        onOpenChange={(o) => !o && setLedgerBalance(null)}
+      />
       {employeeId && (
         <>
-          <LeaveAccrueModal open={modal.kind === "accrue"} employeeId={employeeId} policyYear={policyYear} defaultLeaveTypeId={modal.leaveTypeId} leaveTypes={leaveTypesQuery.paged.items} isPending={mutations.isAccruing} onOpenChange={(o) => !o && setModal({ kind: null, leaveTypeId: null })} onAccrue={mutations.accrueBalance} />
-          <LeaveAdjustModal open={modal.kind === "adjust"} employeeId={employeeId} policyYear={policyYear} defaultLeaveTypeId={modal.leaveTypeId} leaveTypes={leaveTypesQuery.paged.items} isPending={mutations.isAdjusting} onOpenChange={(o) => !o && setModal({ kind: null, leaveTypeId: null })} onAdjust={mutations.adjustBalance} />
+          <LeaveAccrueModal
+            open={modal.kind === "accrue"}
+            employeeId={employeeId}
+            policyYear={policyYear}
+            defaultLeaveTypeId={modal.leaveTypeId}
+            leaveTypes={leaveTypesQuery.paged.items}
+            isPending={mutations.isAccruing}
+            onOpenChange={(o) => !o && setModal({ kind: null, leaveTypeId: null })}
+            onAccrue={mutations.accrueBalance}
+          />
+          <LeaveAdjustModal
+            open={modal.kind === "adjust"}
+            employeeId={employeeId}
+            policyYear={policyYear}
+            defaultLeaveTypeId={modal.leaveTypeId}
+            leaveTypes={leaveTypesQuery.paged.items}
+            isPending={mutations.isAdjusting}
+            onOpenChange={(o) => !o && setModal({ kind: null, leaveTypeId: null })}
+            onAdjust={mutations.adjustBalance}
+          />
         </>
       )}
     </div>

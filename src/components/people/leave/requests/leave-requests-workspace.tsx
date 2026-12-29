@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import { PlusIcon } from "lucide-react"
 import type { LeaveRequestDto } from "@/api/generated/types/LeaveRequestDto"
@@ -22,10 +24,7 @@ import {
   useLeaveRequestsListQuery,
 } from "@/hooks/use-people-leave-requests"
 import { useLeaveTypesQuery } from "@/hooks/use-people-leave-setup"
-import {
-  useLeaveRequestStatusOptions,
-  useLeaveTypeLookupOptions,
-} from "@/hooks/use-leave-options"
+import { useLeaveRequestStatusOptions, useLeaveTypeLookupOptions } from "@/hooks/use-leave-options"
 import { usePeopleWorkerOptions } from "@/hooks/use-people-lookups"
 import { useOrganizationContext } from "@/lib/organization/org-legal-entity-context"
 import { resolveWorkerApiId } from "@/lib/people/time-attendance-helpers"
@@ -43,20 +42,44 @@ async function runLeaveAction(
 ) {
   const wfId = request.currentWorkflowInstanceId ?? ""
   if (kind === "approve") {
-    await mutations.approve(request.refId, { workflowInstanceId: wfId, actorId: null, remark: note })
+    await mutations.approve(request.refId, {
+      workflowInstanceId: wfId,
+      actorId: null,
+      remark: note,
+    })
   } else if (kind === "reject") {
     await mutations.reject(request.refId, { workflowInstanceId: wfId, actorId: null, reason: note })
   } else if (kind === "return") {
-    await mutations.returnRequest(request.refId, { workflowInstanceId: wfId, actorId: null, reason: note })
+    await mutations.returnRequest(request.refId, {
+      workflowInstanceId: wfId,
+      actorId: null,
+      reason: note,
+    })
   } else {
     await mutations.cancel(request.refId, { actorId: null, reason: note })
   }
 }
 
 function LeaveRequestsOverlays({
-  composerOpen, editingDraft, employeeFilter, workerOptions, leaveTypes, selectedRequestId,
-  activeRequest, detailLoading, detailError, workerNameById, leaveTypeNameById, actionState,
-  mutations, onComposerOpenChange, onCloseDetail, onRetryDetail, onEditDraft, onTriggerAction, onCloseAction,
+  composerOpen,
+  editingDraft,
+  employeeFilter,
+  workerOptions,
+  leaveTypes,
+  selectedRequestId,
+  activeRequest,
+  detailLoading,
+  detailError,
+  workerNameById,
+  leaveTypeNameById,
+  actionState,
+  mutations,
+  onComposerOpenChange,
+  onCloseDetail,
+  onRetryDetail,
+  onEditDraft,
+  onTriggerAction,
+  onCloseAction,
 }: Readonly<{
   composerOpen: boolean
   editingDraft: LeaveRequestDto | null
@@ -100,7 +123,9 @@ function LeaveRequestsOverlays({
         isError={detailError}
         onRetry={onRetryDetail}
         workerName={activeRequest ? workerNameById.get(activeRequest.employeeRefId) : undefined}
-        leaveTypeName={activeRequest ? leaveTypeNameById.get(activeRequest.leaveTypeRefId) : undefined}
+        leaveTypeName={
+          activeRequest ? leaveTypeNameById.get(activeRequest.leaveTypeRefId) : undefined
+        }
         isActing={mutations.isActing}
         onOpenChange={(o) => !o && onCloseDetail()}
         onEditDraft={onEditDraft}
@@ -114,7 +139,9 @@ function LeaveRequestsOverlays({
           requestNo={actionState.request.requestNo}
           isPending={mutations.isActing}
           onOpenChange={(o) => !o && onCloseAction()}
-          onConfirm={(note) => runLeaveAction(mutations, actionState.request, actionState.kind, note)}
+          onConfirm={(note) =>
+            runLeaveAction(mutations, actionState.request, actionState.kind, note)
+          }
         />
       )}
     </>
@@ -157,17 +184,24 @@ export function LeaveRequestsWorkspace({
   initialEmployeeId,
   initialStatus,
 }: Readonly<LeaveRequestsWorkspaceProps>) {
+  const { t: tPeople } = useTranslation()
+
   const isMobile = useIsMobile()
   const { activeLegalEntityRefId } = useOrganizationContext()
   const [pageNumber, setPageNumber] = React.useState(1)
   const [statusFilter, setStatusFilter] = React.useState<string>(initialStatus ?? "ALL")
-  const [employeeFilter, setEmployeeFilter] = React.useState<string | null>(initialEmployeeId ?? null)
+  const [employeeFilter, setEmployeeFilter] = React.useState<string | null>(
+    initialEmployeeId ?? null
+  )
   const [leaveTypeFilter, setLeaveTypeFilter] = React.useState<string | null>(null)
   const [dateRange, setDateRange] = React.useState({ fromDate: "", toDate: "" })
   const [composerOpen, setComposerOpen] = React.useState(false)
   const [editingDraft, setEditingDraft] = React.useState<LeaveRequestDto | null>(null)
   const [selectedRequestId, setSelectedRequestId] = React.useState<string | null>(null)
-  const [actionState, setActionState] = React.useState<{ request: LeaveRequestDto; kind: LeaveActionKind } | null>(null)
+  const [actionState, setActionState] = React.useState<{
+    request: LeaveRequestDto
+    kind: LeaveActionKind
+  } | null>(null)
 
   const lookups = useLeaveRequestLookups(activeLegalEntityRefId)
   const listQuery = useLeaveRequestsListQuery({
@@ -181,16 +215,25 @@ export function LeaveRequestsWorkspace({
   const detailQuery = useLeaveRequestDetailQuery(selectedRequestId)
   const mutations = useLeaveRequestMutations()
 
-  const activeRequest = detailQuery.data ?? listQuery.paged.items.find((r) => r.refId === selectedRequestId) ?? null
-  const openCreate = () => { setEditingDraft(null); setComposerOpen(true) }
+  const activeRequest =
+    detailQuery.data ?? listQuery.paged.items.find((r) => r.refId === selectedRequestId) ?? null
+  const openCreate = () => {
+    setEditingDraft(null)
+    setComposerOpen(true)
+  }
 
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
       <OrgPageHeader
-        title="Leave Requests"
-        description="Compose leave with live balance preview, upload attachments, and manage approvals"
+        title={tPeople("people.text_8ddb8c0be1")}
+        description={tPeople("people.text_31ab3cd0a4")}
         count={listQuery.paged.totalCount}
-        action={<Button size="sm" onClick={openCreate}><PlusIcon />New Leave Request</Button>}
+        action={
+          <Button size="sm" onClick={openCreate}>
+            <PlusIcon />
+            {tPeople("people.text_a3a2cf5d42")}
+          </Button>
+        }
       />
       <LeaveRequestsToolbar
         isMobile={isMobile}
@@ -201,10 +244,22 @@ export function LeaveRequestsWorkspace({
         workerOptions={lookups.workerOptions}
         leaveTypeOptions={lookups.leaveTypeOptions}
         statusOptions={lookups.statusOptions}
-        onStatusChange={(v) => { setStatusFilter(v); setPageNumber(1) }}
-        onEmployeeChange={(v) => { setEmployeeFilter(v); setPageNumber(1) }}
-        onLeaveTypeChange={(v) => { setLeaveTypeFilter(v); setPageNumber(1) }}
-        onDateRangeChange={(r) => { setDateRange(r); setPageNumber(1) }}
+        onStatusChange={(v) => {
+          setStatusFilter(v)
+          setPageNumber(1)
+        }}
+        onEmployeeChange={(v) => {
+          setEmployeeFilter(v)
+          setPageNumber(1)
+        }}
+        onLeaveTypeChange={(v) => {
+          setLeaveTypeFilter(v)
+          setPageNumber(1)
+        }}
+        onDateRangeChange={(r) => {
+          setDateRange(r)
+          setPageNumber(1)
+        }}
         onCreate={openCreate}
       />
       <ScrollArea className="min-h-0 flex-1">
@@ -223,7 +278,15 @@ export function LeaveRequestsWorkspace({
           />
         </div>
       </ScrollArea>
-      <OrgPagination pageNumber={listQuery.paged.pageNumber} totalPages={listQuery.paged.totalPages} totalCount={listQuery.paged.totalCount} itemLabel="requests" hasPrevious={listQuery.paged.hasPrevious} hasNext={listQuery.paged.hasNext} onPageChange={setPageNumber} />
+      <OrgPagination
+        pageNumber={listQuery.paged.pageNumber}
+        totalPages={listQuery.paged.totalPages}
+        totalCount={listQuery.paged.totalCount}
+        itemLabel={tPeople("people.text_54faec366d")}
+        hasPrevious={listQuery.paged.hasPrevious}
+        hasNext={listQuery.paged.hasNext}
+        onPageChange={setPageNumber}
+      />
       <LeaveRequestsOverlays
         composerOpen={composerOpen}
         editingDraft={editingDraft}
@@ -241,7 +304,10 @@ export function LeaveRequestsWorkspace({
         onComposerOpenChange={setComposerOpen}
         onCloseDetail={() => setSelectedRequestId(null)}
         onRetryDetail={() => void detailQuery.refetch()}
-        onEditDraft={(req) => { setEditingDraft(req); setComposerOpen(true) }}
+        onEditDraft={(req) => {
+          setEditingDraft(req)
+          setComposerOpen(true)
+        }}
         onTriggerAction={(request, kind) => setActionState({ request, kind })}
         onCloseAction={() => setActionState(null)}
       />

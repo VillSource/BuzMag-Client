@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import { HashIcon, LockIcon } from "lucide-react"
 import { ChatPresenceAvatar } from "@/components/chat/chat-presence-avatar"
@@ -41,6 +43,7 @@ export const ConversationRow = React.memo(function ConversationRow({
   isTyping: boolean
   onSelect: (conversationId: string) => void
 }) {
+  const { t } = useTranslation()
   return (
     <Item
       variant={isActive ? "muted" : "default"}
@@ -56,10 +59,7 @@ export const ConversationRow = React.memo(function ConversationRow({
       }
     >
       <ItemMedia>
-        <ChatPresenceAvatar
-          initials={conversation.initials}
-          online={conversation.online}
-        >
+        <ChatPresenceAvatar initials={conversation.initials} online={conversation.online}>
           <ConversationAvatarIcon conversation={conversation} />
         </ChatPresenceAvatar>
       </ItemMedia>
@@ -69,7 +69,7 @@ export const ConversationRow = React.memo(function ConversationRow({
           <span className="min-w-0 flex-1 truncate">{conversation.title}</span>
           {conversation.isArchived && (
             <Badge variant="outline" className="shrink-0 text-[10px]">
-              Archived
+              {t("chat.archived")}
             </Badge>
           )}
         </ItemTitle>
@@ -80,13 +80,13 @@ export const ConversationRow = React.memo(function ConversationRow({
               : "line-clamp-1 break-words"
           }
         >
-          {isTyping ? "Typing..." : conversation.lastMessagePreview}
+          {isTyping ? t("chat.typing") : conversation.lastMessagePreview}
         </ItemDescription>
       </ItemContent>
 
       <ItemActions className="shrink-0 flex-col items-end gap-1 self-start">
         {isLoading ? (
-          <Spinner className="size-3.5 text-primary" aria-label="Loading conversation" />
+          <Spinner className="size-3.5 text-primary" aria-label={t("chat.loadingConversation")} />
         ) : (
           <span className="text-[11px] whitespace-nowrap text-muted-foreground">
             {conversation.lastMessageAt}
