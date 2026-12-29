@@ -38,6 +38,64 @@ export interface ComposerFormState {
   attachmentRefs: string[]
 }
 
+function WorkerField({
+  form,
+  onPatch,
+  workerOptions,
+  isEdit,
+}: Readonly<{
+  form: ComposerFormState
+  onPatch: (p: Partial<ComposerFormState>) => void
+  workerOptions: UnifiedOptionItemDto[]
+  isEdit: boolean
+}>) {
+  return (
+    <Field>
+      <FieldLabel>Worker *</FieldLabel>
+      <OptionSelect
+        value={form.employeeId}
+        onChange={(v) => onPatch({ employeeId: v })}
+        options={workerOptions}
+        filterLocally
+        clearable={false}
+        disabled={isEdit}
+        placeholder="Select worker..."
+        title="Select Worker"
+      />
+    </Field>
+  )
+}
+
+function LeaveRequestNotes({
+  form,
+  onPatch,
+  required,
+}: Readonly<{
+  form: ComposerFormState
+  onPatch: (p: Partial<ComposerFormState>) => void
+  required: boolean | undefined
+}>) {
+  return (
+    <>
+      <Field>
+        <FieldLabel>Reason</FieldLabel>
+        <Textarea
+          rows={2}
+          value={form.reason}
+          placeholder="Optional note for your manager..."
+          onChange={(e) => onPatch({ reason: e.target.value })}
+        />
+      </Field>
+      <LeaveAttachmentUploader
+        employeeId={form.employeeId}
+        attachmentRefs={form.attachmentRefs}
+        required={required}
+        onChange={(refs) => onPatch({ attachmentRefs: refs })}
+      />
+    </>
+  )
+}
+
 export function LeaveRequestComposerFields({
   isEdit,
   form,
@@ -82,19 +140,7 @@ export function LeaveRequestComposerFields({
 
   return (
     <div className="flex flex-col gap-3.5">
-      <Field>
-        <FieldLabel>Worker *</FieldLabel>
-        <OptionSelect
-          value={form.employeeId}
-          onChange={(v) => onPatch({ employeeId: v })}
-          options={workerOptions}
-          filterLocally
-          clearable={false}
-          disabled={isEdit}
-          placeholder="Select worker..."
-          title="Select Worker"
-        />
-      </Field>
+      <WorkerField form={form} onPatch={onPatch} workerOptions={workerOptions} isEdit={isEdit} />
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <Field>
           <FieldLabel>Leave Type *</FieldLabel>
@@ -143,20 +189,10 @@ export function LeaveRequestComposerFields({
         </Field>
       )}
       <LeavePreviewCard preview={preview} isLoading={previewLoading} errorMessage={previewError} />
-      <Field>
-        <FieldLabel>Reason</FieldLabel>
-        <Textarea
-          rows={2}
-          value={form.reason}
-          placeholder="Optional note for your manager..."
-          onChange={(e) => onPatch({ reason: e.target.value })}
-        />
-      </Field>
-      <LeaveAttachmentUploader
-        employeeId={form.employeeId}
-        attachmentRefs={form.attachmentRefs}
+      <LeaveRequestNotes
+        form={form}
+        onPatch={onPatch}
         required={selectedMeta?.requiresAttachment ?? selectedLeaveType?.requiresAttachment}
-        onChange={(refs) => onPatch({ attachmentRefs: refs })}
       />
     </div>
   )

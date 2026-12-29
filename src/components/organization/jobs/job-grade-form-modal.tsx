@@ -21,6 +21,36 @@ interface GradeFormState {
   description: string
 }
 
+function GradeCodeAndRank({
+  form,
+  setField,
+}: Readonly<{
+  form: GradeFormState
+  setField: <K extends keyof GradeFormState>(key: K, val: GradeFormState[K]) => void
+}>) {
+  return (
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <Field>
+        <FieldLabel>Code *</FieldLabel>
+        <Input
+          value={form.code}
+          placeholder="e.g. G5"
+          onChange={(e) => setField("code", e.target.value)}
+        />
+      </Field>
+      <Field>
+        <FieldLabel>Rank order *</FieldLabel>
+        <Input
+          type="number"
+          min={0}
+          value={form.rankOrder}
+          onChange={(e) => setField("rankOrder", e.target.value)}
+        />
+      </Field>
+    </div>
+  )
+}
+
 function buildInitialGrade(item: JobGradeDetailResponse | null): GradeFormState {
   if (!item) {
     return {
@@ -59,6 +89,35 @@ function toCategoryOptions(items: Array<{ key: string; displayName: string }>) {
     disable: false,
     metadata: {},
   }))
+}
+
+function GradeFormFooter({
+  isPending,
+  canSubmit,
+  isEdit,
+  onOpenChange,
+}: Readonly<{
+  isPending: boolean
+  canSubmit: boolean
+  isEdit: boolean
+  onOpenChange: (open: boolean) => void
+}>) {
+  return (
+    <>
+      <Button
+        type="button"
+        variant="outline"
+        disabled={isPending}
+        onClick={() => onOpenChange(false)}
+      >
+        Cancel
+      </Button>
+      <Button type="submit" form="org-job-grade-form" disabled={!canSubmit || isPending}>
+        {isPending && <Spinner className="size-3.5" />}
+        {isEdit ? "Save changes" : "Create grade"}
+      </Button>
+    </>
+  )
 }
 
 function JobGradeFormInner({
@@ -113,20 +172,12 @@ function JobGradeFormInner({
       description="Define seniority grade and authority rank order."
       desktopMaxWidthClass="sm:max-w-md"
       footer={
-        <>
-          <Button
-            type="button"
-            variant="outline"
-            disabled={isPending}
-            onClick={() => onOpenChange(false)}
-          >
-            Cancel
-          </Button>
-          <Button type="submit" form="org-job-grade-form" disabled={!canSubmit || isPending}>
-            {isPending && <Spinner className="size-3.5" />}
-            {isEdit ? "Save changes" : "Create grade"}
-          </Button>
-        </>
+        <GradeFormFooter
+          isPending={isPending}
+          canSubmit={canSubmit}
+          isEdit={isEdit}
+          onOpenChange={onOpenChange}
+        />
       }
     >
       <form
@@ -134,25 +185,7 @@ function JobGradeFormInner({
         onSubmit={(e) => void handleSubmit(e)}
         className="flex flex-col gap-3.5"
       >
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <Field>
-            <FieldLabel>Code *</FieldLabel>
-            <Input
-              value={form.code}
-              placeholder="e.g. G5"
-              onChange={(e) => setField("code", e.target.value)}
-            />
-          </Field>
-          <Field>
-            <FieldLabel>Rank order *</FieldLabel>
-            <Input
-              type="number"
-              min={0}
-              value={form.rankOrder}
-              onChange={(e) => setField("rankOrder", e.target.value)}
-            />
-          </Field>
-        </div>
+        <GradeCodeAndRank form={form} setField={setField} />
         <Field>
           <FieldLabel>Name *</FieldLabel>
           <Input value={form.name} onChange={(e) => setField("name", e.target.value)} />
