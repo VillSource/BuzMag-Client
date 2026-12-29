@@ -4,8 +4,11 @@ import { LeaveBalancesRoute } from "@/components/people/routes/people-route-page
 export const Route = createFileRoute("/people/leave-balances/")({
   validateSearch: (search: Record<string, unknown>) => ({
     employeeId:
-      typeof search.employeeId === "string" ? search.employeeId : undefined,
-    year: typeof search.year === "number" ? search.year : undefined,
+      typeof search.employeeId === "string" ? search.employeeId.trim() || undefined : undefined,
+    year:
+      typeof search.year === "number" && Number.isSafeInteger(search.year) && search.year > 0
+        ? search.year
+        : undefined,
   }),
   component: LeaveBalancesRoute,
 })

@@ -2,13 +2,7 @@ import type * as React from "react"
 import { AlertCircleIcon, LogInIcon } from "lucide-react"
 import { AppSplashScreen } from "@/components/shell/app-splash-screen"
 import { Button } from "@/components/ui/button"
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { useAuth } from "@/lib/auth/auth-context"
 import { getCurrentReturnTo } from "@/lib/auth/oidc-helpers"
 
@@ -60,11 +54,7 @@ export function AuthGate({ children }: Readonly<{ children: React.ReactNode }>) 
       <AppSplashScreen
         visible
         progress={status === "loading" ? 35 : 70}
-        statusText={
-          status === "loading"
-            ? "Verifying session..."
-            : "Redirecting to sign in..."
-        }
+        statusText={status === "loading" ? "Verifying session..." : "Redirecting to sign in..."}
       />
     )
   }
@@ -74,8 +64,7 @@ export function AuthGate({ children }: Readonly<{ children: React.ReactNode }>) 
       icon={<AlertCircleIcon className="size-6 text-destructive" />}
       title="Authentication failed"
       description={
-        error ??
-        "Unable to sign in with the identity provider. Please try again."
+        error?.trim() || "Unable to sign in with the identity provider. Please try again."
       }
       actionLabel="Try signing in again"
       onAction={() => void signIn({ returnTo: getCurrentReturnTo() })}

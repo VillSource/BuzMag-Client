@@ -9,7 +9,10 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import { toast } from "@/components/ui/toast"
 import type { ProfileIdentityData } from "@/lib/profile/profile-types"
+
+const PROFILE_IMAGE_TYPES = ["image/png", "image/jpeg", "image/webp", "image/gif"]
 
 export function ProfileAvatarPreview({
   identity,
@@ -31,31 +34,34 @@ export function ProfileAvatarPreview({
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
     e.target.value = ""
-    if (file) {
-      void onUploadImage(file)
+    if (!file) {
+      return
     }
+    if (!PROFILE_IMAGE_TYPES.includes(file.type)) {
+      toast.add({
+        type: "error",
+        title: "Unsupported photo format",
+        description: "Choose a PNG, JPEG, WebP, or GIF image.",
+      })
+      return
+    }
+    void onUploadImage(file)
   }
 
   return (
     <div className="flex flex-col items-start gap-3 lg:items-center lg:text-center">
-      <span className="text-xs font-medium text-muted-foreground">
-        Profile picture
-      </span>
+      <span className="text-xs font-medium text-muted-foreground">Profile picture</span>
 
       <div className="relative">
         <Avatar className="size-48 border text-4xl">
-          {identity.imageUrl && (
-            <AvatarImage src={identity.imageUrl} alt={identity.fullName} />
-          )}
-          <AvatarFallback className="text-4xl font-semibold">
-            {identity.initials}
-          </AvatarFallback>
+          {identity.imageUrl && <AvatarImage src={identity.imageUrl} alt={identity.fullName} />}
+          <AvatarFallback className="text-4xl font-semibold">{identity.initials}</AvatarFallback>
         </Avatar>
 
         <input
           ref={fileInputRef}
           type="file"
-          accept="image/png,image/jpeg,image/webp,image/gif"
+          accept={PROFILE_IMAGE_TYPES.join(",")}
           className="hidden"
           onChange={handleFileChange}
         />
@@ -85,10 +91,7 @@ export function ProfileAvatarPreview({
               <span>Upload a photo...</span>
             </DropdownMenuItem>
             {identity.imageUrl && (
-              <DropdownMenuItem
-                variant="destructive"
-                onClick={() => void onRemoveImage()}
-              >
+              <DropdownMenuItem variant="destructive" onClick={() => void onRemoveImage()}>
                 <Trash2Icon />
                 <span>Remove photo</span>
               </DropdownMenuItem>

@@ -34,8 +34,9 @@ export const FILE_CATEGORY_LIST: readonly FileCategoryConfig[] = [
   FILE_CATEGORIES.Archive,
 ]
 
-export const ALL_ALLOWED_EXTENSIONS: readonly string[] =
-  FILE_CATEGORY_LIST.flatMap((cat) => [...cat.allowedExtensions])
+export const ALL_ALLOWED_EXTENSIONS: readonly string[] = FILE_CATEGORY_LIST.flatMap((cat) => [
+  ...cat.allowedExtensions,
+])
 
 export const FILE_INPUT_ACCEPT = ALL_ALLOWED_EXTENSIONS.join(",")
 
@@ -48,22 +49,29 @@ const EXTENSION_MIME_MAP: Record<string, string> = {
   ".gif": "image/gif",
   ".ico": "image/x-icon",
   ".pdf": "application/pdf",
-  ".docx":
-    "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
   ".xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-  ".pptx":
-    "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+  ".pptx": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
   ".txt": "text/plain",
   ".csv": "text/csv",
   ".zip": "application/zip",
 }
 
 export function getFileExtension(fileName: string): string {
-  const lastDot = fileName.lastIndexOf(".")
-  if (lastDot <= 0 || lastDot === fileName.length - 1) {
+  const basename = fileName.split(/[/\\]/).at(-1) ?? ""
+  const lastDot = basename.lastIndexOf(".")
+  if (lastDot <= 0 || lastDot === basename.length - 1) {
     return ""
   }
-  return fileName.slice(lastDot).toLowerCase()
+  return basename.slice(lastDot).toLowerCase()
+}
+
+const DOCUMENT_MIME_TYPES = new Set(
+  FILE_CATEGORIES.Document.allowedExtensions.map((extension) => EXTENSION_MIME_MAP[extension])
+)
+
+function normalizeMimeType(contentType: string): string {
+  return contentType.split(";")[0].trim().toLowerCase()
 }
 
 export function resolveFileCategory(
@@ -72,9 +80,7 @@ export function resolveFileCategory(
 ): FileCategoryKey | null {
   const ext = getFileExtension(fileName)
   if (ext) {
-    const matched = FILE_CATEGORY_LIST.find((cat) =>
-      cat.allowedExtensions.includes(ext)
-    )
+    const matched = FILE_CATEGORY_LIST.find((cat) => cat.allowedExtensions.includes(ext))
     if (matched) {
       return matched.key
     }
@@ -82,14 +88,14 @@ export function resolveFileCategory(
   if (!contentType) {
     return null
   }
-  const normalized = contentType.toLowerCase()
+  const normalized = normalizeMimeType(contentType)
   if (normalized.startsWith("image/")) {
     return "Image"
   }
-  if (normalized.includes("zip")) {
+  if (normalized === "application/zip" || normalized === "application/x-zip-compressed") {
     return "Archive"
   }
-  return null
+  return DOCUMENT_MIME_TYPES.has(normalized) ? "Document" : null
 }
 
 export function inferContentType(file: File): string {
@@ -110,7 +116,7 @@ export function formatFileSize(bytes: number): string {
   const units = ["KB", "MB", "GB", "TB"]
   let value = bytes / 1024
   let unitIndex = 0
-  while (value >= 1024 && unitIndex < units.length - 1) {
+  while (Math.round(value) >= 1024 && unitIndex < units.length - 1) {
     value /= 1024
     unitIndex += 1
   }
@@ -141,7 +147,7 @@ export function validateFileForUpload(file: File): FileValidationResult {
   }
 
   const config = FILE_CATEGORIES[category]
-  if (file.size <= 0) {
+  if (!Number.isFinite(file.size) || file.size <= 0) {
     return {
       valid: false,
       category,
@@ -160,11 +166,8 @@ export function validateFileForUpload(file: File): FileValidationResult {
   return { valid: true, category }
 }
 
-export function isInlinePreviewable(
-  fileName: string,
-  contentType: string
-): boolean {
-  const normalized = contentType.toLowerCase()
+export function isInlinePreviewable(fileName: string, contentType: string): boolean {
+  const normalized = normalizeMimeType(contentType)
   const ext = getFileExtension(fileName)
   if (normalized.startsWith("image/") || FILE_CATEGORIES.Image.allowedExtensions.includes(ext)) {
     return true

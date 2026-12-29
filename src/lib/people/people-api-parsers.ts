@@ -31,9 +31,7 @@ export interface WorkerLifecycleOption {
   destructive?: boolean
 }
 
-export function optionalFilterParam(
-  value: string | null | undefined
-): string | undefined {
+export function optionalFilterParam(value: string | null | undefined): string | undefined {
   const trimmed = value?.trim()
   if (!trimmed || trimmed === "all") {
     return undefined
@@ -45,14 +43,11 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value)
 }
 
-function pickFirstString(
-  record: Record<string, unknown>,
-  keys: string[]
-): string | null {
+function pickFirstString(record: Record<string, unknown>, keys: string[]): string | null {
   for (const key of keys) {
     const val = record[key]
     if (typeof val === "string" && val.trim().length > 0) {
-      return val
+      return val.trim()
     }
   }
   return null
@@ -105,7 +100,7 @@ export function formatPeopleDateTime(value: string | null | undefined): string {
   }
   const parsed = new Date(value)
   if (Number.isNaN(parsed.getTime())) {
-    return value
+    return "—"
   }
   return new Intl.DateTimeFormat(undefined, {
     year: "numeric",
@@ -142,41 +137,35 @@ export function formatSnapshotJson(raw: string | null | undefined): string {
   }
 }
 
-export function isScheduledTransactionState(
-  state: string | null | undefined
-): boolean {
+export function isScheduledTransactionState(state: string | null | undefined): boolean {
   const norm = (state ?? "").toLowerCase()
-  return (
-    norm.includes("schedul") ||
-    norm.includes("pending") ||
-    norm.includes("future")
-  )
+  return norm.includes("schedul") || norm.includes("pending") || norm.includes("future")
 }
 
 const SPECIAL_STATUS_ACTIONS: Array<{
-  tokens: string[]
+  pattern: RegExp
   actions: WorkerLifecycleOption[]
 }> = [
   {
-    tokens: ["terminat", "cancel"],
+    pattern: /^(?:terminat|cancel)/,
     actions: [{ kind: "rehire", label: "Rehire worker" }],
   },
   {
-    tokens: ["prehire", "pre-hire", "pending"],
+    pattern: /prehire|pre-hire|pending/,
     actions: [
       { kind: "cancel-pre-hire", label: "Cancel pre-hire", destructive: true },
       { kind: "terminate", label: "Terminate", destructive: true },
     ],
   },
   {
-    tokens: ["leave"],
+    pattern: /leave/,
     actions: [
       { kind: "return-leave", label: "Return from leave" },
       { kind: "terminate", label: "Terminate", destructive: true },
     ],
   },
   {
-    tokens: ["suspend"],
+    pattern: /suspend/,
     actions: [
       { kind: "reinstate", label: "Reinstate worker" },
       { kind: "terminate", label: "Terminate", destructive: true },
@@ -188,10 +177,8 @@ export function getWorkerLifecycleActions(
   currentStatus: string | null | undefined,
   hasProbationEnd: boolean
 ): WorkerLifecycleOption[] {
-  const norm = (currentStatus ?? "").toLowerCase()
-  const matched = SPECIAL_STATUS_ACTIONS.find((entry) =>
-    entry.tokens.some((t) => norm.includes(t))
-  )
+  const norm = (currentStatus ?? "").trim().toLowerCase()
+  const matched = SPECIAL_STATUS_ACTIONS.find((entry) => entry.pattern.test(norm))
   if (matched) {
     return matched.actions
   }

@@ -116,8 +116,8 @@ export class MockShellAdapter implements IShellAdapter {
       uiConfig: {
         showMobileTabsWhenSingle: false,
       },
-      modules: MOCK_MODULES,
-      quickActions: MOCK_QUICK_ACTIONS,
+      modules: structuredClone(MOCK_MODULES),
+      quickActions: structuredClone(MOCK_QUICK_ACTIONS),
     }
   }
 

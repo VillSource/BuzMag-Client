@@ -8,10 +8,7 @@ import { useEnumWorkflowDispatchStatuses } from "@/api/generated/hooks/leave/use
 import { useLookupLeavePolicies } from "@/api/generated/hooks/leave/useLookupLeavePolicies"
 import { useLookupLeaveTypes } from "@/api/generated/hooks/leave/useLookupLeaveTypes"
 import type { UnifiedOptionItemDto } from "@/api/generated/types/UnifiedOptionItemDto"
-import {
-  buildOptionLabelLookup,
-  toLabeledOptions,
-} from "@/hooks/use-time-attendance-options"
+import { buildOptionLabelLookup, toLabeledOptions } from "@/hooks/use-time-attendance-options"
 import { parseUnifiedOptions } from "@/lib/people/people-api-parsers"
 
 const ENUM_STALE_TIME = 30 * 60 * 1000
@@ -26,6 +23,15 @@ export interface LeaveTypeLookupMeta {
   isCompOff: boolean
 }
 
+function readBooleanFlag(value: unknown, fallback = false): boolean {
+  if (typeof value === "boolean") return value
+  if (typeof value !== "string") return fallback
+  const normalized = value.trim().toLowerCase()
+  if (normalized === "true") return true
+  if (normalized === "false") return false
+  return fallback
+}
+
 export function readLeaveTypeMetadata(
   option: UnifiedOptionItemDto | null | undefined
 ): LeaveTypeLookupMeta | null {
@@ -34,12 +40,12 @@ export function readLeaveTypeMetadata(
   }
   const meta = (option.metadata ?? {}) as Record<string, unknown>
   return {
-    allowFullDay: Boolean(meta.allowFullDay ?? true),
-    allowHalfDay: Boolean(meta.allowHalfDay ?? false),
-    allowHour: Boolean(meta.allowHour ?? false),
-    requiresAttachment: Boolean(meta.requiresAttachment ?? false),
-    isPaid: Boolean(meta.isPaid ?? false),
-    isCompOff: Boolean(meta.isCompOff ?? false),
+    allowFullDay: readBooleanFlag(meta.allowFullDay, true),
+    allowHalfDay: readBooleanFlag(meta.allowHalfDay),
+    allowHour: readBooleanFlag(meta.allowHour),
+    requiresAttachment: readBooleanFlag(meta.requiresAttachment),
+    isPaid: readBooleanFlag(meta.isPaid),
+    isCompOff: readBooleanFlag(meta.isCompOff),
   }
 }
 
@@ -50,12 +56,12 @@ export function filterLeaveDayPortionsByMeta(
   if (!meta) {
     return [...options]
   }
-  const filtered = options.filter((opt) => {
-    if (opt.value === "FULL_DAY") return meta.allowFullDay
-    if (opt.value === "HOURS" || opt.value === "HOURLY") return meta.allowHour
-    return meta.allowHalfDay
+  return options.filter((opt) => {
+    const code = opt.value.trim().toUpperCase()
+    if (code === "FULL_DAY") return meta.allowFullDay
+    if (code === "HOURS" || code === "HOURLY") return meta.allowHour
+    return meta.allowHalfDay && (code === "FIRST_HALF" || code === "SECOND_HALF")
   })
-  return filtered.length > 0 ? filtered : [...options]
 }
 
 function useFormattedLeaveEnum(query: {
@@ -65,42 +71,24 @@ function useFormattedLeaveEnum(query: {
   isError: boolean
   refetch: () => unknown
 }) {
-  const options = React.useMemo(
-    () => parseUnifiedOptions(query.data),
-    [query.data]
-  )
-  const labelMap = React.useMemo(
-    () => buildOptionLabelLookup(options),
-    [options]
-  )
-  const selectOptions = React.useMemo(
-    () => toLabeledOptions(options),
-    [options]
-  )
+  const options = React.useMemo(() => parseUnifiedOptions(query.data), [query.data])
+  const labelMap = React.useMemo(() => buildOptionLabelLookup(options), [options])
+  const selectOptions = React.useMemo(() => toLabeledOptions(options), [options])
   return { ...query, options, selectOptions, labelMap }
 }
 
 export function useLeaveUnitTypeOptions(enabled = true) {
-  const query = useEnumLeaveUnitTypes(
-    {},
-    { query: { enabled, staleTime: ENUM_STALE_TIME } }
-  )
+  const query = useEnumLeaveUnitTypes({}, { query: { enabled, staleTime: ENUM_STALE_TIME } })
   return useFormattedLeaveEnum(query)
 }
 
 export function useLeaveDayPortionOptions(enabled = true) {
-  const query = useEnumLeaveDayPortions(
-    {},
-    { query: { enabled, staleTime: ENUM_STALE_TIME } }
-  )
+  const query = useEnumLeaveDayPortions({}, { query: { enabled, staleTime: ENUM_STALE_TIME } })
   return useFormattedLeaveEnum(query)
 }
 
 export function useAccrualTypeOptions(enabled = true) {
-  const query = useEnumAccrualTypes(
-    {},
-    { query: { enabled, staleTime: ENUM_STALE_TIME } }
-  )
+  const query = useEnumAccrualTypes({}, { query: { enabled, staleTime: ENUM_STALE_TIME } })
   return useFormattedLeaveEnum(query)
 }
 
@@ -113,10 +101,7 @@ export function useLeaveLedgerTransactionTypeOptions(enabled = true) {
 }
 
 export function useLeaveRequestStatusOptions(enabled = true) {
-  const query = useEnumLeaveRequestStatuses(
-    {},
-    { query: { enabled, staleTime: ENUM_STALE_TIME } }
-  )
+  const query = useEnumLeaveRequestStatuses({}, { query: { enabled, staleTime: ENUM_STALE_TIME } })
   return useFormattedLeaveEnum(query)
 }
 
@@ -145,18 +130,9 @@ export function useLeaveTypeLookupOptions(params?: {
     },
     { query: { enabled: params?.enabled ?? true, staleTime: LOOKUP_STALE_TIME } }
   )
-  const options = React.useMemo(
-    () => parseUnifiedOptions(query.data),
-    [query.data]
-  )
-  const selectOptions = React.useMemo(
-    () => toLabeledOptions(options),
-    [options]
-  )
-  const labelMap = React.useMemo(
-    () => buildOptionLabelLookup(options),
-    [options]
-  )
+  const options = React.useMemo(() => parseUnifiedOptions(query.data), [query.data])
+  const selectOptions = React.useMemo(() => toLabeledOptions(options), [options])
+  const labelMap = React.useMemo(() => buildOptionLabelLookup(options), [options])
   return { ...query, options, selectOptions, labelMap }
 }
 
@@ -185,13 +161,7 @@ export function useLeavePolicyLookupOptions({
     },
     { query: { enabled, staleTime: LOOKUP_STALE_TIME } }
   )
-  const options = React.useMemo(
-    () => parseUnifiedOptions(query.data),
-    [query.data]
-  )
-  const selectOptions = React.useMemo(
-    () => toLabeledOptions(options),
-    [options]
-  )
+  const options = React.useMemo(() => parseUnifiedOptions(query.data), [query.data])
+  const selectOptions = React.useMemo(() => toLabeledOptions(options), [options])
   return { ...query, options, selectOptions }
 }

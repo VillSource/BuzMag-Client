@@ -20,12 +20,17 @@ export function getAllowedLeavePortions(
   if (!selectedLeaveType) {
     return LEAVE_PORTION_OPTIONS
   }
-  const filtered = LEAVE_PORTION_OPTIONS.filter((opt) => {
-    if (opt.value === "FULL_DAY") return selectedLeaveType.allowFullDay
-    if (opt.value === "HOURS") return selectedLeaveType.allowHour
-    return selectedLeaveType.allowHalfDay
+  const { allowFullDay, allowHalfDay, allowHour } = selectedLeaveType
+  if (
+    [allowFullDay, allowHalfDay, allowHour].every((flag) => flag === null || flag === undefined)
+  ) {
+    return LEAVE_PORTION_OPTIONS
+  }
+  return LEAVE_PORTION_OPTIONS.filter((opt) => {
+    if (opt.value === "FULL_DAY") return allowFullDay
+    if (opt.value === "HOURS") return allowHour
+    return allowHalfDay
   })
-  return filtered.length > 0 ? filtered : LEAVE_PORTION_OPTIONS
 }
 
 export const LEAVE_STATUS_OPTIONS = [
@@ -42,17 +47,11 @@ export const LEAVE_TRIGGER_KEY_OPTIONS = [
 ] as const
 
 export function formatLeaveStatusLabel(status: string): string {
-  return (
-    LEAVE_STATUS_OPTIONS.find((o) => o.value === status)?.label ??
-    formatEnumLabel(status)
-  )
+  return LEAVE_STATUS_OPTIONS.find((o) => o.value === status)?.label ?? formatEnumLabel(status)
 }
 
 export function formatLeavePortionLabel(portion: string): string {
-  return (
-    LEAVE_PORTION_OPTIONS.find((o) => o.value === portion)?.label ??
-    formatEnumLabel(portion)
-  )
+  return LEAVE_PORTION_OPTIONS.find((o) => o.value === portion)?.label ?? formatEnumLabel(portion)
 }
 
 export function formatLeaveAccrualLabel(accrualType: string): string {
@@ -88,9 +87,7 @@ export function formatLeaveUnits(
   const num = Number(units ?? 0)
   let formatted = "0"
   if (Number.isFinite(num)) {
-    formatted = Number.isInteger(num)
-      ? String(num)
-      : String(Number(num.toFixed(2)))
+    formatted = Number.isInteger(num) ? String(num) : String(Number(num.toFixed(2)))
   }
   if (!unitType) {
     return formatted

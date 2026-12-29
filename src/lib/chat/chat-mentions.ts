@@ -1,7 +1,4 @@
-import type {
-  ChatUserSummary,
-  NormalizedChannelMember,
-} from "@/lib/chat/chat-types"
+import type { ChatUserSummary, NormalizedChannelMember } from "@/lib/chat/chat-types"
 
 export interface ActiveMentionQuery {
   startIndex: number
@@ -12,13 +9,9 @@ export interface ActiveMentionQuery {
 const ACTIVE_MENTION_PATTERN = /(?:^|\s)@([\w.-]*)$/
 
 export function resolveMentionHandle(user: ChatUserSummary): string {
-  if (user.userName) {
-    return user.userName.split("@")[0]
-  }
-  if (user.email) {
-    return user.email.split("@")[0]
-  }
-  return user.name.toLowerCase().replace(/\s+/g, ".")
+  const userName = user.userName?.split("@")[0]?.trim()
+  const emailName = user.email?.split("@")[0]?.trim()
+  return userName || emailName || user.name.trim().toLowerCase().replace(/\s+/g, ".")
 }
 
 function mergeMemberWithSummary(
@@ -39,21 +32,19 @@ function mergeMemberWithSummary(
 export function resolveChannelMentionableUsers(options: {
   members: NormalizedChannelMember[]
   currentUserId: string
-  getUserSummary: (
-    userId: string,
-    fallbackName?: string | null
-  ) => ChatUserSummary
+  getUserSummary: (userId: string, fallbackName?: string | null) => ChatUserSummary
 }): ChatUserSummary[] {
   const { members, currentUserId, getUserSummary } = options
   const seen = new Set<string>()
   const result: ChatUserSummary[] = []
 
   for (const member of members) {
-    if (!member.userId || member.userId === currentUserId || seen.has(member.userId)) {
+    const userId = member.userId.trim()
+    if (!userId || userId === currentUserId || seen.has(userId)) {
       continue
     }
-    seen.add(member.userId)
-    const summary = getUserSummary(member.userId, member.displayName)
+    seen.add(userId)
+    const summary = getUserSummary(userId, member.displayName)
     result.push(mergeMemberWithSummary(member, summary))
   }
 
@@ -89,10 +80,7 @@ function matchesMentionQuery(user: ChatUserSummary, needle: string): boolean {
   )
 }
 
-export function filterMentionableUsers(
-  users: ChatUserSummary[],
-  query: string
-): ChatUserSummary[] {
+export function filterMentionableUsers(users: ChatUserSummary[], query: string): ChatUserSummary[] {
   const needle = query.trim().toLowerCase()
   if (!needle) {
     return users
@@ -108,8 +96,9 @@ export function applyMentionReplacement(options: {
 }): { nextText: string; nextCaret: number } {
   const { text, startIndex, endIndex, user } = options
   const handle = resolveMentionHandle(user)
-  const prefix = text.slice(0, startIndex)
-  const suffix = text.slice(endIndex)
+  const safeStart = Math.max(0, startIndex)
+  const prefix = text.slice(0, safeStart)
+  const suffix = text.slice(Math.max(safeStart, endIndex))
   const trailingSpace = suffix.startsWith(" ") ? "" : " "
   const inserted = `@${handle}${trailingSpace}`
   return {

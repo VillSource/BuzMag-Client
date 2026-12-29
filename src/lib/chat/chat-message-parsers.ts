@@ -50,9 +50,7 @@ export function extractItemsArray(raw: unknown): unknown[] {
   return []
 }
 
-export function normalizeChatAttachment(
-  raw: unknown
-): NormalizedChatAttachment | null {
+export function normalizeChatAttachment(raw: unknown): NormalizedChatAttachment | null {
   if (!isJsonRecord(raw)) {
     return null
   }
@@ -64,17 +62,13 @@ export function normalizeChatAttachment(
     id,
     fileAssetId: pickTrimmedString(raw, ["fileAssetId"]),
     url: pickTrimmedString(raw, ["url"]) ?? "",
-    contentType:
-      pickTrimmedString(raw, ["contentType"]) ?? "application/octet-stream",
-    originalFileName:
-      pickTrimmedString(raw, ["originalFileName", "fileName"]) ?? "Attachment",
-    sizeBytes: toFiniteNumber(raw.sizeBytes, 0),
+    contentType: pickTrimmedString(raw, ["contentType"]) ?? "application/octet-stream",
+    originalFileName: pickTrimmedString(raw, ["originalFileName", "fileName"]) ?? "Attachment",
+    sizeBytes: Math.max(0, toFiniteNumber(raw.sizeBytes)),
   }
 }
 
-export function normalizeChatReaction(
-  raw: unknown
-): NormalizedChatReaction | null {
+export function normalizeChatReaction(raw: unknown): NormalizedChatReaction | null {
   if (!isJsonRecord(raw)) {
     return null
   }
@@ -89,24 +83,18 @@ export function normalizeChatReaction(
     messageId,
     userId,
     emoji,
-    createdAtUtc:
-      pickTrimmedString(raw, ["createdAtUtc"]) ?? new Date().toISOString(),
+    createdAtUtc: pickTrimmedString(raw, ["createdAtUtc"]) ?? new Date().toISOString(),
   }
 }
 
-function parseChildList<T>(
-  rawList: unknown,
-  mapper: (item: unknown) => T | null
-): T[] {
+function parseChildList<T>(rawList: unknown, mapper: (item: unknown) => T | null): T[] {
   if (!Array.isArray(rawList)) {
     return []
   }
   return rawList.map(mapper).filter((item): item is T => item !== null)
 }
 
-export function normalizeChatMessage(
-  raw: unknown
-): NormalizedChatMessage | null {
+export function normalizeChatMessage(raw: unknown): NormalizedChatMessage | null {
   if (!isJsonRecord(raw)) {
     return null
   }
@@ -121,11 +109,10 @@ export function normalizeChatMessage(
     authorUserId: pickTrimmedString(raw, ["authorUserId"]) ?? "unknown",
     body: typeof raw.body === "string" ? raw.body : null,
     parentMessageId: pickTrimmedString(raw, ["parentMessageId"]),
-    replyCount: toFiniteNumber(raw.replyCount, 0),
+    replyCount: Math.max(0, toFiniteNumber(raw.replyCount)),
     editedAtUtc: pickTrimmedString(raw, ["editedAtUtc"]),
     deletedAtUtc: pickTrimmedString(raw, ["deletedAtUtc"]),
-    createdAtUtc:
-      pickTrimmedString(raw, ["createdAtUtc"]) ?? new Date().toISOString(),
+    createdAtUtc: pickTrimmedString(raw, ["createdAtUtc"]) ?? new Date().toISOString(),
     attachments: parseChildList(raw.attachments, normalizeChatAttachment),
     reactions: parseChildList(raw.reactions, normalizeChatReaction),
     isPinned: Boolean(raw.isPinned),
@@ -137,15 +124,12 @@ export function normalizeChatMessage(
 export function sortMessagesChronologically(
   messages: NormalizedChatMessage[]
 ): NormalizedChatMessage[] {
-  return messages.toSorted((a, b) =>
-    a.createdAtUtc.localeCompare(b.createdAtUtc)
+  return messages.toSorted(
+    (a, b) => (Date.parse(a.createdAtUtc) || 0) - (Date.parse(b.createdAtUtc) || 0)
   )
 }
 
-export function parseMessagesPage(
-  raw: unknown,
-  requestedPageSize: number
-): ParsedMessagesPage {
+export function parseMessagesPage(raw: unknown, requestedPageSize: number): ParsedMessagesPage {
   const items = sortMessagesChronologically(
     extractItemsArray(raw)
       .map(normalizeChatMessage)
@@ -165,7 +149,7 @@ export function parseMessagesPage(
   return {
     items,
     oldestMessageId,
-    hasMore: items.length >= requestedPageSize,
+    hasMore: requestedPageSize > 0 && items.length >= requestedPageSize,
   }
 }
 

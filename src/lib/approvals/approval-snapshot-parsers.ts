@@ -1,5 +1,6 @@
 import type { WorkflowTaskDto } from "@/api/generated/types/WorkflowTaskDto"
 import type { ParsedDocumentSnapshot, ParsedSnapshotField } from "@/lib/approvals/approval-types"
+import { isSafeRootRelativeUrl } from "@/lib/safe-url"
 
 const ISO_DATE_PREFIX = /^\d{4}-\d{2}-\d{2}$/
 const ISO_DATETIME_PREFIX = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/
@@ -114,12 +115,13 @@ export function isTaskActionable(task: WorkflowTaskDto): boolean {
   if (!isExecutionActive) {
     return false
   }
-  return !task.assignmentStatus || task.assignmentStatus === "Pending"
+  const assignmentStatus = task.assignmentStatus?.trim()
+  return !assignmentStatus || assignmentStatus === "Pending"
 }
 
 export function parseOpenReviewCount(value: number | string): number {
   const parsed = typeof value === "number" ? value : Number(value)
-  return Number.isFinite(parsed) && parsed > 0 ? parsed : 0
+  return Number.isFinite(parsed) ? Math.max(0, Math.trunc(parsed)) : 0
 }
 
 export function getTaskDocumentReference(task: WorkflowTaskDto): string {
@@ -127,5 +129,5 @@ export function getTaskDocumentReference(task: WorkflowTaskDto): string {
 }
 
 export function isSafeInternalSourceUrl(url: string | null | undefined): url is string {
-  return Boolean(url && url.startsWith("/") && !url.startsWith("//"))
+  return isSafeRootRelativeUrl(url)
 }

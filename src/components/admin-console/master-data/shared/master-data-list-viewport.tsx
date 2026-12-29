@@ -38,22 +38,10 @@ export function MasterDataListViewport({
     return <AdminListSkeleton />
   }
   if (isError) {
-    return (
-      <AdminErrorState
-        title={errorTitle}
-        description={errorDescription}
-        onRetry={onRetry}
-      />
-    )
+    return <AdminErrorState title={errorTitle} description={errorDescription} onRetry={onRetry} />
   }
   if (isEmpty) {
-    return (
-      <AdminEmptyState
-        icon={emptyIcon}
-        title={emptyTitle}
-        description={emptyDescription}
-      />
-    )
+    return <AdminEmptyState icon={emptyIcon} title={emptyTitle} description={emptyDescription} />
   }
 
   return (
@@ -86,12 +74,7 @@ export function MasterDataDetailActions({
   return (
     <div className="flex flex-wrap items-center gap-1.5">
       {onSetDefault && !isDefault && isActive && (
-        <Button
-          size="sm"
-          variant="outline"
-          disabled={isSettingDefault}
-          onClick={onSetDefault}
-        >
+        <Button size="sm" variant="outline" disabled={isSettingDefault} onClick={onSetDefault}>
           <StarIcon />
           Set Default
         </Button>
@@ -100,16 +83,11 @@ export function MasterDataDetailActions({
         <PencilIcon />
         Edit
       </Button>
-      <Button
-        size="sm"
-        variant="outline"
-        disabled={isTogglingActive}
-        onClick={onToggleActive}
-      >
+      <Button size="sm" variant="outline" disabled={isTogglingActive} onClick={onToggleActive}>
         <PowerIcon />
         {isActive ? "Deactivate" : "Activate"}
       </Button>
-      <Button size="sm" variant="destructive" onClick={onDelete}>
+      <Button size="sm" variant="destructive" aria-label="Delete" onClick={onDelete}>
         <Trash2Icon />
       </Button>
     </div>

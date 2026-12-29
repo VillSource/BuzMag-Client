@@ -7,16 +7,10 @@ import {
   chatOlderReplyDiscoveryQueryKey,
 } from "@/hooks/use-chat-older-reply-discovery"
 import { CHAT_MESSAGES_PAGE_SIZE } from "@/hooks/use-chat-queries"
-import {
-  normalizeChatMessage,
-  parseMessagesList,
-} from "@/lib/chat/chat-api-parsers"
+import { normalizeChatMessage, parseMessagesList } from "@/lib/chat/chat-api-parsers"
 import { bumpChannelPreviewInCache } from "@/lib/chat/chat-channel-cache-updaters"
 import { summarizeMessagePreview } from "@/lib/chat/chat-formatters"
-import type {
-  NormalizedChatMessage,
-  NormalizedChatReaction,
-} from "@/lib/chat/chat-types"
+import type { NormalizedChatMessage, NormalizedChatReaction } from "@/lib/chat/chat-types"
 import type {
   ChatMessageDeletedPayload,
   ChatMessageRealtimeDto,
@@ -65,17 +59,6 @@ function upsertMessageItem(
   return [...items, incoming]
 }
 
-function bumpParentReplyCount(
-  msg: NormalizedChatMessage,
-  parentId: string,
-  nextCount: number
-): NormalizedChatMessage {
-  if (msg.id !== parentId) {
-    return msg
-  }
-  return { ...msg, replyCount: nextCount || msg.replyCount + 1 }
-}
-
 export function upsertLiveReplyInCache(
   queryClient: QueryClient,
   reply: NormalizedChatMessage
@@ -101,28 +84,39 @@ export function applyMessageCreatedToCache(options: {
     return
   }
 
-  if (normalized.parentMessageId) {
-    const parentId = normalized.parentMessageId
+  const channelKey = channelMessagesKey(normalized.channelId)
+  const parentId = normalized.parentMessageId
+  const replyKey = parentId ? repliesKey(parentId) : null
+  const knownMessages = parseMessagesList(queryClient.getQueryData(replyKey ?? channelKey))
+  const liveReplies = replyKey
+    ? (queryClient.getQueryData<NormalizedChatMessage[]>(
+        chatLiveRepliesQueryKey(normalized.channelId)
+      ) ?? [])
+    : []
+  const isDuplicate = [...knownMessages, ...liveReplies].some(
+    (message) => message.id === normalized.id
+  )
+
+  if (parentId && replyKey) {
     upsertLiveReplyInCache(queryClient, normalized)
-    queryClient.setQueryData(repliesKey(parentId), (old: unknown) =>
+    queryClient.setQueryData(replyKey, (old: unknown) =>
       mapRawMessageList(old, (items) => upsertMessageItem(items, normalized))
     )
-    queryClient.setQueryData(
-      channelMessagesKey(normalized.channelId),
-      (old: unknown) =>
-        mapRawMessageList(old, (items) =>
-          items.map((m) => bumpParentReplyCount(m, parentId, dto.replyCount))
-        )
+    queryClient.setQueryData(channelKey, (old: unknown) =>
+      mapRawMessageList(old, (items) =>
+        items.map((m) => {
+          if (m.id !== parentId || (isDuplicate && normalized.replyCount === 0)) return m
+          return { ...m, replyCount: normalized.replyCount || m.replyCount + 1 }
+        })
+      )
     )
     void queryClient.invalidateQueries({
       queryKey: chatOlderReplyDiscoveryQueryKey(normalized.channelId),
       refetchType: "none",
     })
   } else {
-    queryClient.setQueryData(
-      channelMessagesKey(normalized.channelId),
-      (old: unknown) =>
-        mapRawMessageList(old, (items) => upsertMessageItem(items, normalized))
+    queryClient.setQueryData(channelKey, (old: unknown) =>
+      mapRawMessageList(old, (items) => upsertMessageItem(items, normalized))
     )
   }
 
@@ -131,6 +125,7 @@ export function applyMessageCreatedToCache(options: {
     message: normalized,
     preview: summarizeMessagePreview(normalized),
     incrementUnread:
+      !isDuplicate &&
       normalized.authorUserId !== currentUserId &&
       normalized.channelId !== activeChannelId,
   })
@@ -210,15 +205,9 @@ function updateReactionsArray(
   payload: ChatReactionChangedPayload
 ): NormalizedChatReaction[] {
   if (payload.kind === "removed") {
-    return existing.filter(
-      (r) => !(r.userId === payload.userId && r.emoji === payload.emoji)
-    )
+    return existing.filter((r) => !(r.userId === payload.userId && r.emoji === payload.emoji))
   }
-  if (
-    existing.some(
-      (r) => r.userId === payload.userId && r.emoji === payload.emoji
-    )
-  ) {
+  if (existing.some((r) => r.userId === payload.userId && r.emoji === payload.emoji)) {
     return existing
   }
   return [

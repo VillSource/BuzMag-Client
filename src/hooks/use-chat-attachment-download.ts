@@ -17,10 +17,7 @@ export const CHAT_CHANNEL_OWNER_TYPE = "ChatChannel"
 
 const FILE_METADATA_STALE_MS = 5 * 60_000
 
-export function useChatFileMetadata(
-  fileAssetId: string | null | undefined,
-  enabled = true
-) {
+export function useChatFileMetadata(fileAssetId: string | null | undefined, enabled = true) {
   return useGetFileMetadata<NormalizedFileAsset | null>(
     { path: { id: fileAssetId ?? "" } },
     {
@@ -37,16 +34,17 @@ export function mergeFileAssetMetadata(
   fallback: { fileName: string; contentType: string; sizeBytes: number },
   asset?: NormalizedFileAsset | null
 ) {
-  const fileName =
-    asset?.originalFileName && asset.originalFileName !== "Untitled"
-      ? asset.originalFileName
-      : fallback.fileName
+  const serverName = asset?.originalFileName.trim()
+  const serverType = asset?.contentType.trim()
+  const fileName = serverName && serverName !== "Untitled" ? serverName : fallback.fileName
   const contentType =
-    asset?.contentType && asset.contentType !== "application/octet-stream"
-      ? asset.contentType
+    serverType && serverType.toLowerCase() !== "application/octet-stream"
+      ? serverType
       : fallback.contentType
   const sizeBytes =
-    asset && asset.sizeBytes > 0 ? asset.sizeBytes : fallback.sizeBytes
+    asset && Number.isFinite(asset.sizeBytes) && asset.sizeBytes > 0
+      ? asset.sizeBytes
+      : fallback.sizeBytes
   return { fileName, contentType, sizeBytes }
 }
 
@@ -64,13 +62,9 @@ export function resolveAttachmentMetadata(
   )
 }
 
-export function useChatAttachmentInlineUrl(
-  attachment: NormalizedChatAttachment,
-  enabled: boolean
-) {
+export function useChatAttachmentInlineUrl(attachment: NormalizedChatAttachment, enabled: boolean) {
   const hasDirectHttpUrl = /^https?:\/\//i.test(attachment.url)
-  const shouldFetchPresigned =
-    enabled && Boolean(attachment.fileAssetId) && !hasDirectHttpUrl
+  const shouldFetchPresigned = enabled && Boolean(attachment.fileAssetId) && !hasDirectHttpUrl
 
   const urlQuery = useGetFileDownloadUrl<string | null>(
     {
@@ -128,7 +122,7 @@ export function toPreviewableFileAsset(
   channelId: string
 ): NormalizedFileAsset {
   return {
-    id: att.fileAssetId ?? att.id,
+    id: att.fileAssetId?.trim() || att.id,
     ownerType: CHAT_CHANNEL_OWNER_TYPE,
     ownerId: channelId,
     originalFileName: att.originalFileName,

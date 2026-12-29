@@ -3,6 +3,7 @@ import type { ActivityDescriptor } from "@/api/generated/types/ActivityDescripto
 import type { LinkedWorkflowDefinitionModel } from "@/api/generated/types/LinkedWorkflowDefinitionModel"
 import { toast } from "@/components/ui/toast"
 import { deserializeDefinitionToFlow } from "@/lib/workflows/elsa-flowchart-codec"
+import { isPlainObject } from "@/lib/workflows/elsa-flowchart-helpers"
 
 export type StudioAutoSaveStatus = "idle" | "pending" | "saving" | "saved" | "error"
 
@@ -25,7 +26,7 @@ export function mergeSavedDraftModel(
 }
 
 export function buildHydratedKey(model: LinkedWorkflowDefinitionModel): string {
-  return `${model.id ?? model.definitionId}:${model.version ?? ""}`
+  return `${model.id?.trim() || model.definitionId}:${model.version ?? ""}`
 }
 
 export function parseRawWorkflowJson(
@@ -33,7 +34,11 @@ export function parseRawWorkflowJson(
   descriptorMap: Map<string, ActivityDescriptor>
 ) {
   try {
-    const parsed = JSON.parse(jsonText) as LinkedWorkflowDefinitionModel
+    const value: unknown = JSON.parse(jsonText)
+    if (!isPlainObject(value)) {
+      throw new Error("A workflow definition must be a JSON object.")
+    }
+    const parsed = value as LinkedWorkflowDefinitionModel
     const nextGraph = deserializeDefinitionToFlow({ definition: parsed, descriptorMap })
     toast.add({ type: "success", title: "Applied JSON to canvas" })
     return { parsed, nextGraph }

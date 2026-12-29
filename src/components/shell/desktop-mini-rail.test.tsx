@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest"
-import { cleanup, render, screen } from "@testing-library/react"
+import { cleanup, render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import type { ModuleConfig, TenantInfo, UserProfile } from "@/adapters/types"
@@ -105,11 +105,13 @@ describe("DesktopMiniRail", () => {
     expect(await screen.findByText("ada@acme.test")).toBeInTheDocument()
     expect(screen.getByText("Admin")).toBeInTheDocument()
 
-    await user.click(screen.getByRole("menuitem", { name: "My Profile" }))
+    const accountMenu = await screen.findByRole("menu")
+    await user.click(await screen.findByRole("menuitem", { name: "My Profile" }))
     expect(props.onOpenProfile).toHaveBeenCalledTimes(1)
+    await waitFor(() => expect(accountMenu).not.toBeInTheDocument())
 
     await user.click(screen.getByRole("button", { name: "Account menu for Ada Lovelace" }))
-    await user.click(screen.getByRole("menuitem", { name: "Sign out" }))
+    await user.click(await screen.findByRole("menuitem", { name: "Sign out" }))
     expect(props.onSignOut).toHaveBeenCalledTimes(1)
   })
 })

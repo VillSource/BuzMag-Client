@@ -1,4 +1,5 @@
 import type { HolidayEntryDto } from "@/api/generated/types/HolidayEntryDto"
+import { parseIsoCalendarDate } from "@/lib/iso-calendar-date"
 
 export const HOLIDAY_TYPE_OPTIONS = [
   { value: "PUBLIC", label: "Public Holiday" },
@@ -73,15 +74,10 @@ export function toIsoDate(year: number, monthIndex: number, day: number): string
 }
 
 export function formatHolidayDisplayDate(iso: string | null | undefined): string {
-  if (!iso) {
-    return "—"
-  }
-  const [y, m, d] = iso.slice(0, 10).split("-").map(Number)
-  if (!y || !m || !d) {
-    return iso
-  }
-  const date = new Date(y, m - 1, d)
+  const date = iso ? parseIsoCalendarDate(iso.slice(0, 10)) : null
+  if (!date) return "—"
   return date.toLocaleDateString(undefined, {
+    timeZone: "UTC",
     weekday: "short",
     day: "2-digit",
     month: "short",

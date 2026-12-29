@@ -1,5 +1,5 @@
 export function simulateLatency(ms: number): Promise<void> {
-  if (ms <= 0) {
+  if (!Number.isFinite(ms) || ms <= 0) {
     return Promise.resolve()
   }
   return new Promise((resolve) => {

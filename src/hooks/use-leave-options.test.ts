@@ -148,13 +148,16 @@ describe("filterLeaveDayPortionsByMeta", () => {
     expect(result.map((o) => o.value)).toEqual(["FIRST_HALF", "SECOND_HALF"])
   })
 
-  it("falls back to a copy of all options when all permission flags are false", () => {
+  it("returns an empty array when all permission flags are false", () => {
     const result = filterLeaveDayPortionsByMeta(portions, {
       ...baseMeta,
       allowFullDay: false,
     })
-    expect(result).toEqual(portions)
-    expect(result).not.toBe(portions)
+    expect(result).toEqual([])
+  })
+
+  it("returns an empty array when the available options are unrecognized", () => {
+    expect(filterLeaveDayPortionsByMeta([makeOption("CUSTOM_UNSUPPORTED")], baseMeta)).toEqual([])
   })
 
   it("returns an empty array for empty options", () => {

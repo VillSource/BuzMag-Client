@@ -1,4 +1,5 @@
 import type { PermissionCatalogEntryDto } from "@/api/generated/types/PermissionCatalogEntryDto"
+import { firstFieldValidationMessage, firstValidationMessage } from "@/lib/validation-message"
 
 export interface PermissionResourceGroup {
   resource: string
@@ -9,18 +10,6 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value)
 }
 
-function firstStringFromArray(value: unknown): string | null {
-  return Array.isArray(value) && typeof value[0] === "string" ? value[0] : null
-}
-
-function extractErrorsField(errors: unknown): string | null {
-  if (!isRecord(errors)) {
-    return null
-  }
-  const firstList = Object.values(errors).find(Array.isArray)
-  return firstStringFromArray(firstList)
-}
-
 function extractRecordError(payload: unknown): string | null {
   if (!isRecord(payload)) {
     return null
@@ -29,7 +18,7 @@ function extractRecordError(payload: unknown): string | null {
   if (typeof message === "string" && message.trim().length > 0) {
     return message
   }
-  return firstStringFromArray(payload.messages) ?? extractErrorsField(payload.errors)
+  return firstValidationMessage(payload.messages) ?? firstFieldValidationMessage(payload.errors)
 }
 
 export function formatIdentityError(error: unknown, fallback: string): string {
@@ -56,7 +45,8 @@ export function groupPermissionsByResource(
   const term = search.trim().toLowerCase()
   const filtered = term
     ? entries.filter((entry) =>
-        `${entry.name} ${entry.resource} ${entry.action} ${entry.description}`
+        [entry.name, entry.resource, entry.action, entry.description]
+          .join(" ")
           .toLowerCase()
           .includes(term)
       )

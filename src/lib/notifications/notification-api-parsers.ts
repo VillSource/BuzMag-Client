@@ -1,6 +1,7 @@
 import { formatDistanceToNow } from "date-fns"
 import type { NotificationItem } from "@/adapters/types"
 import type { NotificationCreatedPayload } from "@/lib/realtime/app-hub-events"
+import { isSafeRootRelativeUrl } from "@/lib/safe-url"
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value)
@@ -39,6 +40,17 @@ const LINK_MODULE_PREFIXES: readonly [string, string][] = [
   ["/files", "files"],
 ]
 
+function parseNotificationLink(value: unknown): string | null {
+  const link = toStringOrNull(value)
+  if (!link || isSafeRootRelativeUrl(link)) return link
+  try {
+    const parsed = new URL(link)
+    return parsed.protocol === "https:" || parsed.protocol === "http:" ? link : null
+  } catch {
+    return null
+  }
+}
+
 const SOURCE_MODULE_MAP: Record<string, string> = {
   chat: "chat",
   files: "files",
@@ -49,8 +61,9 @@ function inferModuleLocation(
   source: string | null,
   type: string | null
 ): { moduleId?: string; menuId?: string } {
-  const linkMatch = link
-    ? LINK_MODULE_PREFIXES.find(([prefix]) => link.startsWith(prefix))
+  const path = link?.split(/[?#]/, 1)[0]
+  const linkMatch = path
+    ? LINK_MODULE_PREFIXES.find(([prefix]) => path === prefix || path.startsWith(prefix + "/"))
     : undefined
   if (linkMatch) {
     return { moduleId: linkMatch[1] }
@@ -59,7 +72,7 @@ function inferModuleLocation(
     return { moduleId: "approvals", menuId: "awaiting" }
   }
   const sourceModule = source ? SOURCE_MODULE_MAP[source.toLowerCase()] : undefined
-  return sourceModule ? { moduleId: sourceModule } : {}
+  return typeof sourceModule === "string" ? { moduleId: sourceModule } : {}
 }
 
 function resolveIsRead(raw: Record<string, unknown>): boolean {
@@ -83,7 +96,7 @@ export function normalizeNotificationItem(raw: unknown): NotificationItem | null
 
   const title = toStringOrNull(raw.title) ?? "Notification"
   const body = toStringOrNull(raw.body) ?? toStringOrNull(raw.description) ?? ""
-  const link = toStringOrNull(raw.link)
+  const link = parseNotificationLink(raw.link)
   const source = toStringOrNull(raw.source)
   const type = toStringOrNull(raw.type)
   const createdAtUtc = toStringOrNull(raw.createdAtUtc) ?? toStringOrNull(raw.createdOnUtc)
@@ -133,7 +146,7 @@ export function parseNotificationsListResponse(raw: unknown): NotificationItem[]
 
 export function parseUnreadNotificationCountResponse(raw: unknown): number {
   if (typeof raw === "number" && Number.isFinite(raw)) {
-    return Math.max(0, raw)
+    return Math.max(0, Math.trunc(raw))
   }
   const unwrapped = isRecord(raw) && isRecord(raw.data) ? raw.data : raw
   if (!isRecord(unwrapped)) {
@@ -141,29 +154,28 @@ export function parseUnreadNotificationCountResponse(raw: unknown): number {
   }
   const candidate = unwrapped.unreadCount ?? unwrapped.count ?? unwrapped.total ?? 0
   const num = Number(candidate)
-  return Number.isFinite(num) ? Math.max(0, num) : 0
+  return Number.isFinite(num) ? Math.max(0, Math.trunc(num)) : 0
 }
 
 export function mapRealtimeNotificationToItem(
   payload: NotificationCreatedPayload
 ): NotificationItem {
-  const location = inferModuleLocation(
-    payload.link ?? null,
-    payload.source ?? null,
-    payload.type ?? null
-  )
+  const title = toStringOrNull(payload.title) ?? "Notification"
+  const link = parseNotificationLink(payload.link)
+  const source = toStringOrNull(payload.source)
+  const location = inferModuleLocation(link, source, payload.type ?? null)
   return {
     id: payload.id,
-    title: payload.title || "Notification",
+    title,
     description: payload.body ?? "",
     timestamp: formatRelativeTime(payload.createdAtUtc),
     read: false,
-    link: payload.link,
+    link,
     source: payload.source,
     type: payload.type,
     createdAtUtc: payload.createdAtUtc,
     moduleId: location.moduleId,
     menuId: location.menuId,
-    actorInitials: computeSourceInitials(payload.source, payload.title),
+    actorInitials: computeSourceInitials(source, title),
   }
 }

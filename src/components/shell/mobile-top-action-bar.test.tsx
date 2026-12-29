@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest"
-import { cleanup, render, screen } from "@testing-library/react"
+import { cleanup, render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import type {
@@ -86,8 +86,10 @@ describe("MobileTopActionBar", () => {
     expect(onSelectModuleRoot).toHaveBeenCalledTimes(1)
 
     await user.click(screen.getByRole("button", { name: /Sales/i }))
-    await user.click(screen.getByRole("menuitem", { name: "Deals" }))
+    const sectionMenu = await screen.findByRole("menu")
+    await user.click(await screen.findByRole("menuitem", { name: "Deals" }))
     expect(onSelectMenu).toHaveBeenCalledWith("deals")
+    await waitFor(() => expect(sectionMenu).not.toBeInTheDocument())
 
     await user.click(screen.getByRole("button", { name: "Search menus, actions, records" }))
     expect(onOpenSearch).toHaveBeenCalledTimes(1)

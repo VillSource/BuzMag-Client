@@ -92,8 +92,8 @@ describe("ProfileAvatarPreview", () => {
     )
 
     await user.click(screen.getByRole("button", { name: "Edit" }))
-    expect(screen.getByText("Upload a photo...")).toBeInTheDocument()
-    await user.click(screen.getByText("Remove photo"))
+    expect(await screen.findByRole("menuitem", { name: "Upload a photo..." })).toBeInTheDocument()
+    await user.click(await screen.findByRole("menuitem", { name: "Remove photo" }))
 
     expect(onRemoveImage).toHaveBeenCalledTimes(1)
   })
@@ -113,8 +113,8 @@ describe("ProfileAvatarPreview", () => {
     )
 
     await user.click(screen.getByRole("button", { name: "Edit" }))
-    expect(screen.getByText("Upload a photo...")).toBeInTheDocument()
-    expect(screen.queryByText("Remove photo")).not.toBeInTheDocument()
+    expect(await screen.findByRole("menuitem", { name: "Upload a photo..." })).toBeInTheDocument()
+    expect(screen.queryByRole("menuitem", { name: "Remove photo" })).not.toBeInTheDocument()
   })
 
   it("calls onUploadImage with selected valid image file and clears input value", () => {

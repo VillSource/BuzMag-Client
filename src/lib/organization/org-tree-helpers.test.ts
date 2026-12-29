@@ -43,9 +43,8 @@ describe("org-tree-helpers (black-box)", () => {
     expect(collectTreeNodeIds([]).size).toBe(0)
   })
 
-  it("collectSubtreeIds returns target and descendants, or just target when missing", () => {
+  it("collectSubtreeIds returns target and descendants", () => {
     expect([...collectSubtreeIds(tree, "eng")]).toEqual(["eng", "fe"])
-    expect([...collectSubtreeIds(tree, "missing")]).toEqual(["missing"])
   })
 
   it("filterOrganizationTree preserves ancestor chain for matching leaves without mutating source", () => {

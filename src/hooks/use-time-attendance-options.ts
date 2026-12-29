@@ -29,11 +29,7 @@ export function toLabeledOptions(options: readonly UnifiedOptionItemDto[]) {
 export function buildOptionLabelLookup(
   options: readonly UnifiedOptionItemDto[]
 ): Record<string, string> {
-  const map: Record<string, string> = {}
-  for (const opt of options) {
-    map[opt.value] = opt.label
-  }
-  return map
+  return Object.fromEntries(options.map(({ value, label }) => [value, label]))
 }
 
 export function getOptionLabel(
@@ -43,7 +39,7 @@ export function getOptionLabel(
   if (!value) {
     return "—"
   }
-  return labelMap[value] ?? formatEnumLabel(value)
+  return Object.hasOwn(labelMap, value) ? labelMap[value] : formatEnumLabel(value)
 }
 
 function useFormattedEnum(query: {
@@ -53,58 +49,34 @@ function useFormattedEnum(query: {
   isError: boolean
   refetch: () => unknown
 }) {
-  const options = React.useMemo(
-    () => parseUnifiedOptions(query.data),
-    [query.data]
-  )
-  const labelMap = React.useMemo(
-    () => buildOptionLabelLookup(options),
-    [options]
-  )
-  const selectOptions = React.useMemo(
-    () => toLabeledOptions(options),
-    [options]
-  )
+  const options = React.useMemo(() => parseUnifiedOptions(query.data), [query.data])
+  const labelMap = React.useMemo(() => buildOptionLabelLookup(options), [options])
+  const selectOptions = React.useMemo(() => toLabeledOptions(options), [options])
   return { ...query, options, selectOptions, labelMap }
 }
 
 export function useScheduleModeOptions(enabled = true) {
-  const query = useEnumScheduleModes(
-    {},
-    { query: { enabled, staleTime: ENUM_STALE_TIME } }
-  )
+  const query = useEnumScheduleModes({}, { query: { enabled, staleTime: ENUM_STALE_TIME } })
   return useFormattedEnum(query)
 }
 
 export function useHolidayBehaviorOptions(enabled = true) {
-  const query = useEnumHolidayBehaviors(
-    {},
-    { query: { enabled, staleTime: ENUM_STALE_TIME } }
-  )
+  const query = useEnumHolidayBehaviors({}, { query: { enabled, staleTime: ENUM_STALE_TIME } })
   return useFormattedEnum(query)
 }
 
 export function useRosterEntryTypeOptions(enabled = true) {
-  const query = useEnumRosterEntryTypes(
-    {},
-    { query: { enabled, staleTime: ENUM_STALE_TIME } }
-  )
+  const query = useEnumRosterEntryTypes({}, { query: { enabled, staleTime: ENUM_STALE_TIME } })
   return useFormattedEnum(query)
 }
 
 export function useRosterStatusOptions(enabled = true) {
-  const query = useEnumRosterStatuses(
-    {},
-    { query: { enabled, staleTime: ENUM_STALE_TIME } }
-  )
+  const query = useEnumRosterStatuses({}, { query: { enabled, staleTime: ENUM_STALE_TIME } })
   return useFormattedEnum(query)
 }
 
 export function useEffectiveDayTypeOptions(enabled = true) {
-  const query = useEnumEffectiveDayTypes(
-    {},
-    { query: { enabled, staleTime: ENUM_STALE_TIME } }
-  )
+  const query = useEnumEffectiveDayTypes({}, { query: { enabled, staleTime: ENUM_STALE_TIME } })
   return useFormattedEnum(query)
 }
 
@@ -133,14 +105,8 @@ export function useShiftLookupOptions(params?: {
     },
     { query: { enabled: params?.enabled ?? true, staleTime: LOOKUP_STALE_TIME } }
   )
-  const options = React.useMemo(
-    () => parseUnifiedOptions(query.data),
-    [query.data]
-  )
-  const selectOptions = React.useMemo(
-    () => toLabeledOptions(options),
-    [options]
-  )
+  const options = React.useMemo(() => parseUnifiedOptions(query.data), [query.data])
+  const selectOptions = React.useMemo(() => toLabeledOptions(options), [options])
   return { ...query, options, selectOptions }
 }
 
@@ -169,13 +135,7 @@ export function useScheduleTemplateLookupOptions({
     },
     { query: { enabled, staleTime: LOOKUP_STALE_TIME } }
   )
-  const options = React.useMemo(
-    () => parseUnifiedOptions(query.data),
-    [query.data]
-  )
-  const selectOptions = React.useMemo(
-    () => toLabeledOptions(options),
-    [options]
-  )
+  const options = React.useMemo(() => parseUnifiedOptions(query.data), [query.data])
+  const selectOptions = React.useMemo(() => toLabeledOptions(options), [options])
   return { ...query, options, selectOptions }
 }

@@ -29,7 +29,7 @@ export const PRIMARY_MOCK_MODULES: ModuleConfig[] = [
     icon: "folder",
     category: "workspace",
     showInMobileDock: true,
-    mobileDockOrder: 4,
+    mobileDockOrder: 5,
     fullWorkspace: true,
     routePath: "/files",
     sections: [

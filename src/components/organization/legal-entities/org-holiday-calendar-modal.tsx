@@ -20,17 +20,17 @@ export interface OrgHolidayCalendarModalProps {
 function OrgHolidayCalendarForm({
   countryCode,
   initialCalendarId,
+  isPending,
   onOpenChange,
   onSave,
 }: Readonly<{
   countryCode?: string
   initialCalendarId: string | null | undefined
+  isPending: boolean
   onOpenChange: (open: boolean) => void
   onSave: (holidayCalendarId: string | null) => Promise<unknown>
 }>) {
-  const [calendarId, setCalendarId] = React.useState<string | null>(
-    initialCalendarId ?? null
-  )
+  const [calendarId, setCalendarId] = React.useState<string | null>(initialCalendarId ?? null)
   const detail = useHolidayCalendarDetail(initialCalendarId ?? null)
   const selectedLabels = React.useMemo(() => {
     if (!detail.data) return undefined
@@ -41,6 +41,7 @@ function OrgHolidayCalendarForm({
 
   const handleSubmit = async (e: React.SyntheticEvent) => {
     e.preventDefault()
+    if (isPending) return
     try {
       await onSave(calendarId)
       onOpenChange(false)
@@ -83,7 +84,7 @@ export function OrgHolidayCalendarModal({
   return (
     <OrgResponsiveModal
       open={open}
-      onOpenChange={onOpenChange}
+      onOpenChange={(nextOpen) => !isPending && onOpenChange(nextOpen)}
       title={title}
       description={description}
       footer={
@@ -91,15 +92,12 @@ export function OrgHolidayCalendarModal({
           <Button
             type="button"
             variant="outline"
+            disabled={isPending}
             onClick={() => onOpenChange(false)}
           >
             Cancel
           </Button>
-          <Button
-            type="submit"
-            form="org-holiday-calendar-form"
-            disabled={isPending}
-          >
+          <Button type="submit" form="org-holiday-calendar-form" disabled={isPending}>
             {isPending && <Spinner className="size-3.5" />}
             Save
           </Button>
@@ -111,6 +109,7 @@ export function OrgHolidayCalendarModal({
           key={initialCalendarId ?? "none"}
           countryCode={countryCode}
           initialCalendarId={initialCalendarId}
+          isPending={isPending}
           onOpenChange={onOpenChange}
           onSave={onSave}
         />

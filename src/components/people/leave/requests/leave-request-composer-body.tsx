@@ -7,7 +7,7 @@ import { LeavePreviewCard } from "@/components/people/leave/requests/leave-previ
 import { DateRangePicker } from "@/components/shared/date-range-picker"
 import { LabeledSelect } from "@/components/shared/labeled-select"
 import { OptionSelect } from "@/components/shared/option-select"
-import { Field, FieldLabel } from "@/components/ui/field"
+import { Field, FieldError, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import {
@@ -17,6 +17,15 @@ import {
   useLeaveTypeLookupOptions,
 } from "@/hooks/use-leave-options"
 import { toLabeledOptions } from "@/hooks/use-time-attendance-options"
+import { getAllowedLeavePortions, LEAVE_PORTION_OPTIONS } from "@/lib/people/leave-helpers"
+
+const DEFAULT_PORTION_OPTIONS = LEAVE_PORTION_OPTIONS.map(({ value, label }) => ({
+  value,
+  label,
+  description: null,
+  disable: false,
+  metadata: {},
+}))
 
 export interface ComposerFormState {
   employeeId: string | null
@@ -27,6 +36,64 @@ export interface ComposerFormState {
   hoursPerDay: string
   reason: string
   attachmentRefs: string[]
+}
+
+function WorkerField({
+  form,
+  onPatch,
+  workerOptions,
+  isEdit,
+}: Readonly<{
+  form: ComposerFormState
+  onPatch: (p: Partial<ComposerFormState>) => void
+  workerOptions: UnifiedOptionItemDto[]
+  isEdit: boolean
+}>) {
+  return (
+    <Field>
+      <FieldLabel>Worker *</FieldLabel>
+      <OptionSelect
+        value={form.employeeId}
+        onChange={(v) => onPatch({ employeeId: v })}
+        options={workerOptions}
+        filterLocally
+        clearable={false}
+        disabled={isEdit}
+        placeholder="Select worker..."
+        title="Select Worker"
+      />
+    </Field>
+  )
+}
+
+function LeaveRequestNotes({
+  form,
+  onPatch,
+  required,
+}: Readonly<{
+  form: ComposerFormState
+  onPatch: (p: Partial<ComposerFormState>) => void
+  required: boolean | undefined
+}>) {
+  return (
+    <>
+      <Field>
+        <FieldLabel>Reason</FieldLabel>
+        <Textarea
+          rows={2}
+          value={form.reason}
+          placeholder="Optional note for your manager..."
+          onChange={(e) => onPatch({ reason: e.target.value })}
+        />
+      </Field>
+      <LeaveAttachmentUploader
+        employeeId={form.employeeId}
+        attachmentRefs={form.attachmentRefs}
+        required={required}
+        onChange={(refs) => onPatch({ attachmentRefs: refs })}
+      />
+    </>
+  )
 }
 
 export function LeaveRequestComposerFields({
@@ -50,38 +117,30 @@ export function LeaveRequestComposerFields({
 }>) {
   const leaveTypeLookup = useLeaveTypeLookupOptions({ isActive: true })
   const portionEnum = useLeaveDayPortionOptions()
+  const portionOptions = portionEnum.options.length ? portionEnum.options : DEFAULT_PORTION_OPTIONS
 
-  const selectedLookupOpt = leaveTypeLookup.options.find(
-    (o) => o.value === form.leaveTypeId
-  )
+  const selectedLookupOpt = leaveTypeLookup.options.find((o) => o.value === form.leaveTypeId)
   const selectedMeta = readLeaveTypeMetadata(selectedLookupOpt)
   const allowedPortions = React.useMemo(
-    () =>
-      toLabeledOptions(
-        filterLeaveDayPortionsByMeta(portionEnum.options, selectedMeta)
-      ),
-    [portionEnum.options, selectedMeta]
+    () => toLabeledOptions(filterLeaveDayPortionsByMeta(portionOptions, selectedMeta)),
+    [portionOptions, selectedMeta]
   )
+  const noPortionsAvailable =
+    allowedPortions.length === 0 || getAllowedLeavePortions(selectedLeaveType).length === 0
 
   const handleLeaveTypeChange = (nextId: string | null) => {
     const nextOpt = leaveTypeLookup.options.find((o) => o.value === nextId)
-    const nextAllowed = filterLeaveDayPortionsByMeta(
-      portionEnum.options,
-      readLeaveTypeMetadata(nextOpt)
-    )
+    const nextAllowed = filterLeaveDayPortionsByMeta(portionOptions, readLeaveTypeMetadata(nextOpt))
     const portionStillValid = nextAllowed.some((p) => p.value === form.portion)
     onPatch({
       leaveTypeId: nextId,
-      portion: portionStillValid ? form.portion : (nextAllowed[0]?.value ?? "FULL_DAY"),
+      portion: portionStillValid ? form.portion : (nextAllowed[0]?.value ?? ""),
     })
   }
 
   return (
     <div className="flex flex-col gap-3.5">
-      <Field>
-        <FieldLabel>Worker *</FieldLabel>
-        <OptionSelect value={form.employeeId} onChange={(v) => onPatch({ employeeId: v })} options={workerOptions} filterLocally clearable={false} disabled={isEdit} placeholder="Select worker..." title="Select Worker" />
-      </Field>
+      <WorkerField form={form} onPatch={onPatch} workerOptions={workerOptions} isEdit={isEdit} />
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <Field>
           <FieldLabel>Leave Type *</FieldLabel>
@@ -96,11 +155,15 @@ export function LeaveRequestComposerFields({
         <Field>
           <FieldLabel>Portion *</FieldLabel>
           <LabeledSelect
-            value={form.portion}
+            value={noPortionsAvailable ? null : form.portion}
             onValueChange={(v) => v && onPatch({ portion: v })}
             options={allowedPortions}
+            disabled={noPortionsAvailable}
             ariaLabel="Portion"
           />
+          {noPortionsAvailable && (
+            <FieldError>This leave type has no available portions.</FieldError>
+          )}
         </Field>
       </div>
       <Field>
@@ -108,19 +171,29 @@ export function LeaveRequestComposerFields({
         <DateRangePicker
           fromDate={form.startDate}
           toDate={form.endDate}
-          onChange={({ fromDate, toDate }) =>
-            onPatch({ startDate: fromDate, endDate: toDate })
-          }
+          onChange={({ fromDate, toDate }) => onPatch({ startDate: fromDate, endDate: toDate })}
           clearable={false}
           ariaLabel="Leave Period"
         />
       </Field>
-      {form.portion === "HOURS" && (
-        <Field><FieldLabel>Hours Per Day *</FieldLabel><Input type="number" min={0.5} step="0.5" value={form.hoursPerDay} onChange={(e) => onPatch({ hoursPerDay: e.target.value })} /></Field>
+      {!noPortionsAvailable && form.portion === "HOURS" && (
+        <Field>
+          <FieldLabel>Hours Per Day *</FieldLabel>
+          <Input
+            type="number"
+            min={0.5}
+            step="0.5"
+            value={form.hoursPerDay}
+            onChange={(e) => onPatch({ hoursPerDay: e.target.value })}
+          />
+        </Field>
       )}
       <LeavePreviewCard preview={preview} isLoading={previewLoading} errorMessage={previewError} />
-      <Field><FieldLabel>Reason</FieldLabel><Textarea rows={2} value={form.reason} placeholder="Optional note for your manager..." onChange={(e) => onPatch({ reason: e.target.value })} /></Field>
-      <LeaveAttachmentUploader employeeId={form.employeeId} attachmentRefs={form.attachmentRefs} required={selectedMeta?.requiresAttachment ?? selectedLeaveType?.requiresAttachment} onChange={(refs) => onPatch({ attachmentRefs: refs })} />
+      <LeaveRequestNotes
+        form={form}
+        onPatch={onPatch}
+        required={selectedMeta?.requiresAttachment ?? selectedLeaveType?.requiresAttachment}
+      />
     </div>
   )
 }

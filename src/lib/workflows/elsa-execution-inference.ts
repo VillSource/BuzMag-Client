@@ -85,7 +85,7 @@ function buildGenericInspectMaps(
   }
 }
 
-function cloneGraphForInspect(graph: DeserializedWorkflowGraph): DeserializedWorkflowGraph {
+export function cloneGraphForInspect(graph: DeserializedWorkflowGraph): DeserializedWorkflowGraph {
   const nodes = []
   for (const node of graph.nodes) {
     const stateMeta = node.data.stateMeta ? { ...node.data.stateMeta } : undefined

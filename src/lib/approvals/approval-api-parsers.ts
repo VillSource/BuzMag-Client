@@ -139,11 +139,18 @@ export function filterActionsForTask(
   )
 }
 
+function separateActionWords(action: string): string {
+  return action
+    .replaceAll(/([A-Z])([A-Z][a-z])/g, "$1 $2")
+    .replaceAll(/([a-z0-9])([A-Z])/g, "$1 $2")
+    .replaceAll(/[_-]+/g, " ")
+}
+
 export function formatActionDisplayLabel(action: EligibleApprovalAction): string {
   if (action.uiMeta.label) {
     return action.uiMeta.label
   }
-  return action.action.replaceAll(/[_-]+/g, " ").replaceAll(/\b\w/g, (char) => char.toUpperCase())
+  return separateActionWords(action.action).replaceAll(/\b\w/g, (char) => char.toUpperCase())
 }
 
 const ACTION_VARIANT_RULES: readonly {
@@ -159,9 +166,9 @@ export function inferActionButtonVariant(action: EligibleApprovalAction): Approv
   if (action.uiMeta.variant) {
     return action.uiMeta.variant
   }
-  const lower = action.action.toLowerCase()
+  const words = separateActionWords(action.action).toLowerCase().split(/\W+/)
   const matched = ACTION_VARIANT_RULES.find((rule) =>
-    rule.keywords.some((kw) => lower.includes(kw))
+    rule.keywords.some((kw) => words.includes(kw))
   )
   return matched?.variant ?? "secondary"
 }

@@ -11,18 +11,24 @@ import {
   DrawerTitle,
 } from "@/components/ui/drawer"
 import { Field, FieldLabel } from "@/components/ui/field"
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select"
+import { LabeledSelect } from "@/components/shared/labeled-select"
 import { useIsMobile } from "@/hooks/use-mobile"
 import type { IdentityRole } from "@/lib/identity/identity-api-parsers"
 
 export type UserStatusFilter = "all" | "active" | "inactive"
 export type UserEmailFilter = "all" | "verified" | "unverified"
+
+const STATUS_FILTER_OPTIONS = [
+  { value: "all", label: "All status" },
+  { value: "active", label: "Active" },
+  { value: "inactive", label: "Inactive" },
+]
+
+const EMAIL_FILTER_OPTIONS = [
+  { value: "all", label: "All email" },
+  { value: "verified", label: "Verified" },
+  { value: "unverified", label: "Unverified" },
+]
 
 export interface UsersToolbarProps {
   search: string
@@ -58,54 +64,35 @@ function FilterSelects({
   onRoleChange: (value: string) => void
 }>) {
   const triggerClass = fullWidth ? "w-full" : undefined
+  const roleOptions = [
+    { value: "all", label: "All roles" },
+    ...roles.map((role) => ({ value: role.id, label: role.name })),
+  ]
 
   return (
     <>
-      <Select
+      <LabeledSelect
         value={statusFilter}
-        onValueChange={(v) =>
-          onStatusChange((v ?? "all") as "all" | "active" | "inactive")
-        }
-      >
-        <SelectTrigger className={triggerClass ?? "w-32"}>
-          <SelectValue placeholder="Status" />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="all">All status</SelectItem>
-          <SelectItem value="active">Active</SelectItem>
-          <SelectItem value="inactive">Inactive</SelectItem>
-        </SelectContent>
-      </Select>
-
-      <Select
+        options={STATUS_FILTER_OPTIONS}
+        ariaLabel="Account status"
+        className={triggerClass ?? "w-32"}
+        onValueChange={(v) => onStatusChange((v ?? "all") as UserStatusFilter)}
+      />
+      <LabeledSelect
         value={emailFilter}
-        onValueChange={(v) =>
-          onEmailChange((v ?? "all") as "all" | "verified" | "unverified")
-        }
-      >
-        <SelectTrigger className={triggerClass ?? "w-34"}>
-          <SelectValue placeholder="Email" />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="all">All email</SelectItem>
-          <SelectItem value="verified">Verified</SelectItem>
-          <SelectItem value="unverified">Unverified</SelectItem>
-        </SelectContent>
-      </Select>
-
-      <Select value={roleId} onValueChange={(v) => onRoleChange(v ?? "all")}>
-        <SelectTrigger className={triggerClass ?? "w-40"}>
-          <SelectValue placeholder="All roles" />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="all">All roles</SelectItem>
-          {roles.map((role) => (
-            <SelectItem key={role.id} value={role.id}>
-              {role.name}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
+        options={EMAIL_FILTER_OPTIONS}
+        ariaLabel="Email verification"
+        className={triggerClass ?? "w-34"}
+        onValueChange={(v) => onEmailChange((v ?? "all") as UserEmailFilter)}
+      />
+      <LabeledSelect
+        value={roleId}
+        options={roleOptions}
+        ariaLabel="Role"
+        placeholder="All roles"
+        className={triggerClass ?? "w-40"}
+        onValueChange={(v) => onRoleChange(v ?? "all")}
+      />
     </>
   )
 }
@@ -122,12 +109,7 @@ function MobileUsersFilterDrawer({
   onOpenChange: (open: boolean) => void
 }>) {
   return (
-    <Drawer
-      open={open}
-      onOpenChange={onOpenChange}
-      swipeDirection="down"
-      showSwipeHandle
-    >
+    <Drawer open={open} onOpenChange={onOpenChange} swipeDirection="down" showSwipeHandle>
       <DrawerContent>
         <DrawerHeader className="border-b pb-3 text-left group-data-[swipe-axis=y]/drawer-popup:text-left">
           <DrawerTitle>Filter users</DrawerTitle>
@@ -161,11 +143,7 @@ function MobileUsersFilterDrawer({
               Reset
             </Button>
           )}
-          <Button
-            type="button"
-            className="flex-1"
-            onClick={() => onOpenChange(false)}
-          >
+          <Button type="button" className="flex-1" onClick={() => onOpenChange(false)}>
             Done
           </Button>
         </DrawerFooter>

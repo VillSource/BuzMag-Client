@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest"
-import { cleanup, render, screen, waitFor } from "@testing-library/react"
+import { act, cleanup, render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import type { LeaveCalculationResultDto } from "@/api/generated/types/LeaveCalculationResultDto"
@@ -120,6 +120,50 @@ describe("LeaveRequestComposerModal", () => {
     expect(screen.getByRole("alert")).toHaveTextContent("End date must be on or after start date.")
     expect(screen.getByRole("button", { name: "Save Draft" })).toBeDisabled()
     expect(screen.getByRole("button", { name: /save & submit/i })).toBeDisabled()
+  })
+
+  it("blocks preview, save, and submit when the selected leave type allows no portion", async () => {
+    vi.useFakeTimers()
+    const onPreview = vi.fn().mockResolvedValue(validPreview)
+    const onCreateDraft = vi.fn()
+    const onSubmitRequest = vi.fn()
+
+    try {
+      render(
+        <LeaveRequestComposerModal
+          open
+          draft={null}
+          workerOptions={workerOptions}
+          leaveTypes={[
+            {
+              ...leaveTypes[0],
+              allowFullDay: false,
+              allowHalfDay: false,
+              allowHour: false,
+            },
+          ]}
+          isPending={false}
+          onOpenChange={vi.fn()}
+          onPreview={onPreview}
+          onCreateDraft={onCreateDraft}
+          onUpdateDraft={vi.fn()}
+          onSubmitRequest={onSubmitRequest}
+        />
+      )
+
+      await act(() => vi.advanceTimersByTimeAsync(350))
+      const saveDraft = screen.getByRole("button", { name: "Save Draft" })
+      const saveAndSubmit = screen.getByRole("button", { name: "Save & Submit" })
+      expect(saveDraft).toBeDisabled()
+      expect(saveAndSubmit).toBeDisabled()
+      saveDraft.click()
+      saveAndSubmit.click()
+      expect(onPreview).not.toHaveBeenCalled()
+      expect(onCreateDraft).not.toHaveBeenCalled()
+      expect(onSubmitRequest).not.toHaveBeenCalled()
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   it("saves draft and submits after a valid preview resolves", async () => {

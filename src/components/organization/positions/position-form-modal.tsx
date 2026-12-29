@@ -8,6 +8,7 @@ import {
 } from "@/components/organization/positions/position-form-fields"
 import { OrgResponsiveModal } from "@/components/organization/shared/org-responsive-modal"
 import { Button } from "@/components/ui/button"
+import { FieldError } from "@/components/ui/field"
 import { Spinner } from "@/components/ui/spinner"
 import {
   fromDateInputValue,
@@ -111,15 +112,12 @@ function PositionFormInner({
   onUpdate,
 }: Readonly<Omit<PositionFormModalProps, "open">>) {
   const isEdit = Boolean(item)
-  const [form, setForm] = React.useState(() =>
-    buildInitialPosition(item, defaultLegalEntityRefId)
-  )
-  const setField = <K extends keyof PositionFormState>(
-    key: K,
-    val: PositionFormState[K]
-  ) => setForm((prev) => ({ ...prev, [key]: val }))
+  const [form, setForm] = React.useState(() => buildInitialPosition(item, defaultLegalEntityRefId))
+  const setField = <K extends keyof PositionFormState>(key: K, val: PositionFormState[K]) =>
+    setForm((prev) => ({ ...prev, [key]: val }))
 
-  const canSubmit = isPositionValid(form, isEdit)
+  const datesInvalid = Date.parse(form.validFrom) > Date.parse(form.validTo)
+  const canSubmit = !datesInvalid && isPositionValid(form, isEdit)
 
   const handleSubmit = async (e: React.SyntheticEvent) => {
     e.preventDefault()
@@ -157,7 +155,12 @@ function PositionFormInner({
       desktopMaxWidthClass="sm:max-w-xl"
       footer={
         <>
-          <Button type="button" variant="outline" disabled={isPending} onClick={() => onOpenChange(false)}>
+          <Button
+            type="button"
+            variant="outline"
+            disabled={isPending}
+            onClick={() => onOpenChange(false)}
+          >
             Cancel
           </Button>
           <Button type="submit" form="org-position-form" disabled={!canSubmit || isPending}>
@@ -167,13 +170,18 @@ function PositionFormInner({
         </>
       }
     >
-      <form id="org-position-form" onSubmit={(e) => void handleSubmit(e)} className="flex flex-col gap-3.5">
+      <form
+        id="org-position-form"
+        onSubmit={(e) => void handleSubmit(e)}
+        className="flex flex-col gap-3.5"
+      >
         <PositionFormFields
           form={form}
           isEdit={isEdit}
           excludeSelfRefId={item?.refId}
           onChange={setField}
         />
+        {datesInvalid && <FieldError>Valid to must be on or after Valid from.</FieldError>}
       </form>
     </OrgResponsiveModal>
   )

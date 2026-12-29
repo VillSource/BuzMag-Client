@@ -45,12 +45,7 @@ function normalizeChannelMember(raw: unknown): NormalizedChannelMember | null {
     role: isMemberAdmin(raw) ? "admin" : "member",
     lastReadMessageId: pickTrimmedString(raw, ["lastReadMessageId"]),
     joinedAtUtc: pickTrimmedString(raw, ["joinedAtUtc"]),
-    displayName: pickTrimmedString(raw, [
-      "displayName",
-      "fullName",
-      "userName",
-      "name",
-    ]),
+    displayName: pickTrimmedString(raw, ["displayName", "fullName", "userName", "name"]),
     email: pickTrimmedString(raw, ["email"]),
     avatarUrl: pickTrimmedString(raw, ["avatarUrl", "imageUrl"]),
   }
@@ -63,17 +58,14 @@ function inferChannelKind(raw: Record<string, unknown>): ChatChannelKind {
   const rawType = raw.type ?? raw.kind ?? raw.channelType
   const typeText =
     typeof rawType === "string" || typeof rawType === "number"
-      ? String(rawType).toLowerCase()
+      ? String(rawType).trim().toLowerCase()
       : ""
-  return typeText.includes("direct") || typeText.includes("dm")
+  return typeText.includes("direct") || /(?:^|[_\s-])dm(?:$|[_\s-])/.test(typeText)
     ? "direct"
     : "channel"
 }
 
-function inferIsPrivate(
-  raw: Record<string, unknown>,
-  kind: ChatChannelKind
-): boolean {
+function inferIsPrivate(raw: Record<string, unknown>, kind: ChatChannelKind): boolean {
   if (typeof raw.isPrivate === "boolean") {
     return raw.isPrivate
   }
@@ -86,10 +78,7 @@ function inferIsPrivate(
 }
 
 function extractLastMessagePreview(raw: Record<string, unknown>): string {
-  const direct = pickTrimmedString(raw, [
-    "lastMessagePreview",
-    "lastMessageBody",
-  ])
+  const direct = pickTrimmedString(raw, ["lastMessagePreview", "lastMessageBody"])
   if (direct) {
     return direct
   }
@@ -100,18 +89,13 @@ function extractLastMessagePreview(raw: Record<string, unknown>): string {
   if (msgBody) {
     return msgBody
   }
-  return Array.isArray(raw.lastMessage.attachments) &&
-    raw.lastMessage.attachments.length > 0
+  return Array.isArray(raw.lastMessage.attachments) && raw.lastMessage.attachments.length > 0
     ? "Shared an attachment"
     : ""
 }
 
 function extractLastActivityAt(raw: Record<string, unknown>): string | null {
-  const direct = pickTrimmedString(raw, [
-    "lastActivityAtUtc",
-    "lastMessageAtUtc",
-    "updatedAtUtc",
-  ])
+  const direct = pickTrimmedString(raw, ["lastActivityAtUtc", "lastMessageAtUtc", "updatedAtUtc"])
   if (direct) {
     return direct
   }
@@ -134,9 +118,7 @@ function parseChannelMembers(raw: Record<string, unknown>): NormalizedChannelMem
     .filter((m): m is NormalizedChannelMember => m !== null)
 }
 
-export function normalizeChatChannel(
-  raw: unknown
-): NormalizedChatChannel | null {
+export function normalizeChatChannel(raw: unknown): NormalizedChatChannel | null {
   const unwrapped = isJsonRecord(raw) && isJsonRecord(raw.data) ? raw.data : raw
   if (!isJsonRecord(unwrapped)) {
     return null
@@ -147,10 +129,7 @@ export function normalizeChatChannel(
   }
   const members = parseChannelMembers(unwrapped)
   const kind = inferChannelKind(unwrapped)
-  const archivedAtUtc = pickTrimmedString(unwrapped, [
-    "archivedAtUtc",
-    "deletedAtUtc",
-  ])
+  const archivedAtUtc = pickTrimmedString(unwrapped, ["archivedAtUtc", "deletedAtUtc"])
 
   return {
     id,
@@ -160,17 +139,14 @@ export function normalizeChatChannel(
     isPrivate: inferIsPrivate(unwrapped, kind),
     isArchived: Boolean(unwrapped.isArchived || archivedAtUtc),
     archivedAtUtc,
-    unreadCount: toFiniteNumber(unwrapped.unreadCount, 0),
+    unreadCount: Math.max(0, toFiniteNumber(unwrapped.unreadCount)),
     lastReadMessageId: pickTrimmedString(unwrapped, ["lastReadMessageId"]),
     lastMessagePreview: extractLastMessagePreview(unwrapped),
     lastActivityAtUtc: extractLastActivityAt(unwrapped),
-    createdByUserId: pickTrimmedString(unwrapped, [
-      "createdByUserId",
-      "ownerUserId",
-    ]),
-    memberCount: toFiniteNumber(
-      unwrapped.memberCount ?? unwrapped.membersCount,
-      members.length
+    createdByUserId: pickTrimmedString(unwrapped, ["createdByUserId", "ownerUserId"]),
+    memberCount: Math.max(
+      0,
+      toFiniteNumber(unwrapped.memberCount ?? unwrapped.membersCount, members.length)
     ),
     members,
   }

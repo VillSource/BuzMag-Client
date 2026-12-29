@@ -1,10 +1,5 @@
 import * as React from "react"
-import {
-  ChevronLeftIcon,
-  ChevronRightIcon,
-  ZoomInIcon,
-  ZoomOutIcon,
-} from "lucide-react"
+import { ChevronLeftIcon, ChevronRightIcon, ZoomInIcon, ZoomOutIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 
 const MIN_SCALE = 0.5
@@ -22,6 +17,7 @@ function PageJumpInput({
 }>) {
   const [draft, setDraft] = React.useState(String(currentPage))
   const [isEditing, setIsEditing] = React.useState(false)
+  const cancelJump = React.useRef(false)
   const displayValue = isEditing ? draft : String(currentPage)
 
   const commitJump = (raw: string) => {
@@ -47,15 +43,21 @@ function PageJumpInput({
           e.currentTarget.select()
         }}
         onChange={(e) => setDraft(e.target.value.replaceAll(/\D/g, ""))}
-        onBlur={() => commitJump(draft)}
-        onKeyDown={(e) => {
-          if (e.key === "Enter") {
-            commitJump(draft)
-            e.currentTarget.blur()
-          } else if (e.key === "Escape") {
+        onBlur={() => {
+          if (cancelJump.current) {
+            cancelJump.current = false
             setIsEditing(false)
-            e.currentTarget.blur()
+            return
           }
+          commitJump(draft)
+        }}
+        onKeyDown={(e) => {
+          if (e.key !== "Enter" && e.key !== "Escape") {
+            return
+          }
+          e.preventDefault()
+          cancelJump.current = e.key === "Escape"
+          e.currentTarget.blur()
         }}
         className="h-7 w-11 rounded-md border border-border/80 bg-background/80 px-1 text-center text-xs outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40"
       />
@@ -90,11 +92,7 @@ export function PdfPreviewToolbar({
         >
           <ChevronLeftIcon className="size-4" />
         </Button>
-        <PageJumpInput
-          currentPage={currentPage}
-          numPages={numPages}
-          onJump={onJumpToPage}
-        />
+        <PageJumpInput currentPage={currentPage} numPages={numPages} onJump={onJumpToPage} />
         <Button
           variant="ghost"
           size="icon-sm"
@@ -115,9 +113,7 @@ export function PdfPreviewToolbar({
           disabled={scale <= MIN_SCALE}
           aria-label="Zoom out"
           onClick={() =>
-            onScaleChange(
-              Math.max(MIN_SCALE, Number((scale - SCALE_STEP).toFixed(2)))
-            )
+            onScaleChange(Math.max(MIN_SCALE, Number((scale - SCALE_STEP).toFixed(2))))
           }
         >
           <ZoomOutIcon className="size-4" />
@@ -138,9 +134,7 @@ export function PdfPreviewToolbar({
           disabled={scale >= MAX_SCALE}
           aria-label="Zoom in"
           onClick={() =>
-            onScaleChange(
-              Math.min(MAX_SCALE, Number((scale + SCALE_STEP).toFixed(2)))
-            )
+            onScaleChange(Math.min(MAX_SCALE, Number((scale + SCALE_STEP).toFixed(2))))
           }
         >
           <ZoomInIcon className="size-4" />

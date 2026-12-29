@@ -1,10 +1,7 @@
 import type { FileAssetDto } from "@/api/generated/types/FileAssetDto"
 import type { FileAssetStatusKey } from "@/api/generated/types/FileAssetStatus"
 import type { VisibilityKey } from "@/api/generated/types/Visibility"
-import {
-  resolveFileCategory,
-  type FileCategoryKey,
-} from "@/lib/files/file-categories"
+import { resolveFileCategory, type FileCategoryKey } from "@/lib/files/file-categories"
 
 export interface NormalizedFileAsset {
   id: string
@@ -58,7 +55,7 @@ function toNumber(value: unknown, fallback = 0): number {
 }
 
 function toStringOrNull(value: unknown): string | null {
-  return typeof value === "string" && value.trim().length > 0 ? value : null
+  return typeof value === "string" ? value.trim() || null : null
 }
 
 function toStringOrEmpty(value: unknown): string {
@@ -77,20 +74,25 @@ function normalizeStatus(value: unknown): FileAssetStatusKey {
 }
 
 export function normalizeFileAsset(raw: unknown): NormalizedFileAsset | null {
-  if (!isRecord(raw) || typeof raw.id !== "string") {
+  if (!isRecord(raw)) {
+    return null
+  }
+  const id = toStringOrNull(raw.id)
+  if (!id) {
     return null
   }
   const dto = raw as Partial<FileAssetDto>
-  const originalFileName = toStringOrEmpty(dto.originalFileName) || "Untitled"
+  const fileName = toStringOrEmpty(dto.originalFileName)
+  const originalFileName = fileName.trim() ? fileName : "Untitled"
   const contentType = toStringOrEmpty(dto.contentType) || "application/octet-stream"
 
   return {
-    id: raw.id,
+    id,
     ownerType: toStringOrEmpty(dto.ownerType) || "MyFiles",
     ownerId: toStringOrNull(dto.ownerId),
     originalFileName,
     contentType,
-    sizeBytes: toNumber(dto.sizeBytes, 0),
+    sizeBytes: Math.max(0, toNumber(dto.sizeBytes)),
     visibility: normalizeVisibility(dto.visibility),
     status: normalizeStatus(dto.status),
     scanStatus: toNumber(dto.scanStatus, 0),
@@ -131,27 +133,14 @@ export function parsePagedFilesResponse(
     .map(normalizeFileAsset)
     .filter((item): item is NormalizedFileAsset => item !== null)
 
-  if (!isRecord(raw)) {
-    return {
-      items,
-      page: fallbackPage,
-      pageSize: fallbackPageSize,
-      totalCount: items.length,
-      totalPages: 1,
-      hasNext: false,
-      hasPrevious: fallbackPage > 1,
-    }
-  }
-
-  const page = toNumber(raw.pageNumber ?? raw.page, fallbackPage)
-  const pageSize = toNumber(raw.pageSize, fallbackPageSize)
-  const totalCount = toNumber(raw.totalCount, items.length)
+  const meta = isRecord(raw) ? raw : {}
+  const page = toNumber(meta.pageNumber ?? meta.page, fallbackPage)
+  const pageSize = toNumber(meta.pageSize, fallbackPageSize)
+  const totalCount = toNumber(meta.totalCount, items.length)
   const computedPages = Math.max(1, Math.ceil(totalCount / Math.max(1, pageSize)))
-  const totalPages = toNumber(raw.totalPages, computedPages)
-  const hasNext =
-    typeof raw.hasNext === "boolean" ? raw.hasNext : page < totalPages
-  const hasPrevious =
-    typeof raw.hasPrevious === "boolean" ? raw.hasPrevious : page > 1
+  const totalPages = toNumber(meta.totalPages, computedPages)
+  const hasNext = typeof meta.hasNext === "boolean" ? meta.hasNext : page < totalPages
+  const hasPrevious = typeof meta.hasPrevious === "boolean" ? meta.hasPrevious : page > 1
 
   return {
     items,
@@ -225,9 +214,7 @@ export function formatApiErrorMessage(error: unknown, fallback: string): string 
   }
   if (isRecord(error)) {
     const detail =
-      toStringOrNull(error.detail) ??
-      toStringOrNull(error.title) ??
-      toStringOrNull(error.message)
+      toStringOrNull(error.detail) ?? toStringOrNull(error.title) ?? toStringOrNull(error.message)
     if (detail) {
       return detail
     }

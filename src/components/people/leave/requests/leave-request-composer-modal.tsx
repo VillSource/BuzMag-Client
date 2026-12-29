@@ -56,7 +56,7 @@ function initialComposerState(props: LeaveRequestComposerModalProps): ComposerFo
     leaveTypeId: firstLt?.refId ?? null,
     startDate: today,
     endDate: today,
-    portion: getAllowedLeavePortions(firstLt)[0]?.value ?? "FULL_DAY",
+    portion: getAllowedLeavePortions(firstLt)[0]?.value ?? "",
     hoursPerDay: "4",
     reason: "",
     attachmentRefs: [],
@@ -66,7 +66,8 @@ function initialComposerState(props: LeaveRequestComposerModalProps): ComposerFo
 function useLiveLeavePreview(
   form: ComposerFormState,
   excludeId: string | null,
-  onPreview: (q: PreviewLeaveRequestQuery) => Promise<LeaveCalculationResultDto>
+  onPreview: (q: PreviewLeaveRequestQuery) => Promise<LeaveCalculationResultDto>,
+  canPreview: boolean
 ) {
   const [state, setState] = React.useState<{
     preview: LeaveCalculationResultDto | null
@@ -82,7 +83,7 @@ function useLiveLeavePreview(
   const datesInvalid = Boolean(form.startDate && form.endDate && form.startDate > form.endDate)
 
   React.useEffect(() => {
-    if (!form.employeeId || !form.leaveTypeId || !form.startDate || !form.endDate || datesInvalid) {
+    if (!canPreview) {
       return
     }
     let cancelled = false
@@ -120,14 +121,14 @@ function useLiveLeavePreview(
     form.endDate,
     form.portion,
     form.hoursPerDay,
-    datesInvalid,
+    canPreview,
     excludeId,
   ])
 
   if (datesInvalid) {
     return { preview: null, loading: false, error: "End date must be on or after start date." }
   }
-  return state
+  return canPreview ? state : { preview: null, loading: false, error: null }
 }
 
 function buildDraftPayload(form: ComposerFormState): UpdateLeaveRequestDraftRequest {
@@ -143,7 +144,7 @@ function buildDraftPayload(form: ComposerFormState): UpdateLeaveRequestDraftRequ
 }
 
 function hasValidComposerInputs(form: ComposerFormState): boolean {
-  if (!form.employeeId || !form.leaveTypeId) return false
+  if (!form.employeeId || !form.leaveTypeId || !form.portion) return false
   if (!form.startDate || !form.endDate) return false
   return form.startDate <= form.endDate
 }
@@ -172,8 +173,17 @@ function ComposerFooter({
 }>) {
   return (
     <>
-      <Button type="button" variant="outline" onClick={onClose}>Cancel</Button>
-      <Button type="button" variant="secondary" disabled={!canSave || isPending} onClick={() => onPersist(false)}>Save Draft</Button>
+      <Button type="button" variant="outline" onClick={onClose}>
+        Cancel
+      </Button>
+      <Button
+        type="button"
+        variant="secondary"
+        disabled={!canSave || isPending}
+        onClick={() => onPersist(false)}
+      >
+        Save Draft
+      </Button>
       <Button type="button" disabled={!canSubmit || isPending} onClick={() => onPersist(true)}>
         {isPending && <Spinner className="size-3.5" />}Save &amp; Submit
       </Button>
@@ -183,21 +193,19 @@ function ComposerFooter({
 
 function ComposerInner(props: Readonly<LeaveRequestComposerModalProps>) {
   const [form, setForm] = React.useState(() => initialComposerState(props))
-  const [savedDraftId, setSavedDraftId] = React.useState<string | null>(
-    props.draft?.refId ?? null
-  )
+  const [savedDraftId, setSavedDraftId] = React.useState<string | null>(props.draft?.refId ?? null)
   const patch = (p: Partial<ComposerFormState>) => setForm((s) => ({ ...s, ...p }))
-  const live = useLiveLeavePreview(form, savedDraftId, props.onPreview)
-  const selectedLeaveType =
-    props.leaveTypes.find((lt) => lt.refId === form.leaveTypeId) ?? null
-
-  const canSave = hasValidComposerInputs(form)
+  const selectedLeaveType = props.leaveTypes.find((lt) => lt.refId === form.leaveTypeId) ?? null
+  const canSave =
+    getAllowedLeavePortions(selectedLeaveType).length > 0 && hasValidComposerInputs(form)
+  const live = useLiveLeavePreview(form, savedDraftId, props.onPreview, canSave)
   const missingAttachment =
     Boolean(selectedLeaveType?.requiresAttachment) && form.attachmentRefs.length === 0
   const canSubmit = canSave && !missingAttachment && isPreviewSubmittable(live, selectedLeaveType)
 
   const persist = async (alsoSubmit: boolean) => {
-    if (!canSave || !form.employeeId) return
+    if (!canSave || !form.employeeId || props.isPending) return
+    if (alsoSubmit && !canSubmit) return
     const base = buildDraftPayload(form)
     try {
       let id = savedDraftId

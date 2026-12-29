@@ -48,6 +48,19 @@ describe("WorkflowRunTestModal", () => {
     )
   })
 
+  it.each(["{}", '{"quantity": 2}'])("preserves explicitly entered input %s", async (inputJson) => {
+    const user = userEvent.setup()
+    const onRun = vi.fn().mockResolvedValue("inst-99")
+    render(<WorkflowRunTestModal open onOpenChange={vi.fn()} definitionId="def-1" onRun={onRun} />)
+
+    fireEvent.change(screen.getByRole("textbox", { name: /input payload json/i }), {
+      target: { value: inputJson },
+    })
+    await user.click(screen.getByRole("button", { name: "Start Execution" }))
+
+    expect(onRun).toHaveBeenCalledWith(expect.objectContaining({ inputJson }))
+  })
+
   it("submits valid run request and shows success view with Go to Running", async () => {
     const user = userEvent.setup()
     const onRun = vi.fn().mockResolvedValue("inst-99")

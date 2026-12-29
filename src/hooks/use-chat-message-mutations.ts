@@ -31,15 +31,17 @@ export function invalidateChannelMessagesCache(
   channelId: string,
   parentMessageId?: string | null
 ) {
+  const id = channelId.trim()
   void queryClient.invalidateQueries({
-    queryKey: listChannelMessagesQueryKey({ path: { id: channelId } }),
+    queryKey: listChannelMessagesQueryKey({ path: { id } }),
   })
   void queryClient.invalidateQueries({
-    queryKey: listPinnedMessagesQueryKey({ path: { id: channelId } }),
+    queryKey: listPinnedMessagesQueryKey({ path: { id } }),
   })
-  if (parentMessageId) {
+  const replyParentId = parentMessageId?.trim()
+  if (replyParentId) {
     void queryClient.invalidateQueries({
-      queryKey: listMessageRepliesQueryKey({ path: { id: parentMessageId } }),
+      queryKey: listMessageRepliesQueryKey({ path: { id: replyParentId } }),
     })
   } else {
     void queryClient.invalidateQueries({
@@ -52,18 +54,13 @@ export function useSendChatMessageMutation() {
   const queryClient = useQueryClient()
   return useSendMessage({
     mutation: {
-      mutationFn: ({ path, body }) =>
-        sendMessage({ path, body, throwOnError: true }).unwrap(),
+      mutationFn: ({ path, body }) => sendMessage({ path, body, throwOnError: true }).unwrap(),
       onSuccess: (data, vars) => {
         const created = normalizeChatMessage(data)
         if (created?.parentMessageId) {
           upsertLiveReplyInCache(queryClient, created)
         }
-        invalidateChannelMessagesCache(
-          queryClient,
-          vars.path.id,
-          vars.body.parentMessageId
-        )
+        invalidateChannelMessagesCache(queryClient, vars.path.id, vars.body.parentMessageId)
         invalidateChannelsCache(queryClient, vars.path.id)
       },
       onError: (err) => showChatMutationError("Failed to send message", err),
@@ -78,15 +75,10 @@ export function useEditChatMessageMutation(
   const queryClient = useQueryClient()
   return useUpdateMessage({
     mutation: {
-      mutationFn: ({ path, body }) =>
-        updateMessage({ path, body, throwOnError: true }).unwrap(),
+      mutationFn: ({ path, body }) => updateMessage({ path, body, throwOnError: true }).unwrap(),
       onSuccess: () => {
         if (channelId) {
-          invalidateChannelMessagesCache(
-            queryClient,
-            channelId,
-            parentMessageId
-          )
+          invalidateChannelMessagesCache(queryClient, channelId, parentMessageId)
         }
       },
       onError: (err) => showChatMutationError("Could not edit message", err),
@@ -101,15 +93,10 @@ export function useDeleteChatMessageMutation(
   const queryClient = useQueryClient()
   return useDeleteMessage({
     mutation: {
-      mutationFn: ({ path }) =>
-        deleteMessage({ path, throwOnError: true }).unwrap(),
+      mutationFn: ({ path }) => deleteMessage({ path, throwOnError: true }).unwrap(),
       onSuccess: () => {
         if (channelId) {
-          invalidateChannelMessagesCache(
-            queryClient,
-            channelId,
-            parentMessageId
-          )
+          invalidateChannelMessagesCache(queryClient, channelId, parentMessageId)
         }
       },
       onError: (err) => showChatMutationError("Could not delete message", err),
@@ -121,8 +108,7 @@ export function useTogglePinMessageMutation(channelId: string | undefined) {
   const queryClient = useQueryClient()
   const pinMut = usePinMessage({
     mutation: {
-      mutationFn: ({ path }) =>
-        pinMessage({ path, throwOnError: true }).unwrap(),
+      mutationFn: ({ path }) => pinMessage({ path, throwOnError: true }).unwrap(),
       onSuccess: () => {
         if (channelId) {
           invalidateChannelMessagesCache(queryClient, channelId)
@@ -135,8 +121,7 @@ export function useTogglePinMessageMutation(channelId: string | undefined) {
 
   const unpinMut = useUnpinMessage({
     mutation: {
-      mutationFn: ({ path }) =>
-        unpinMessage({ path, throwOnError: true }).unwrap(),
+      mutationFn: ({ path }) => unpinMessage({ path, throwOnError: true }).unwrap(),
       onSuccess: () => {
         if (channelId) {
           invalidateChannelMessagesCache(queryClient, channelId)
@@ -159,15 +144,10 @@ export function useToggleReactionMutation(
 
   const addMut = useAddReaction({
     mutation: {
-      mutationFn: ({ path, body }) =>
-        addReaction({ path, body, throwOnError: true }).unwrap(),
+      mutationFn: ({ path, body }) => addReaction({ path, body, throwOnError: true }).unwrap(),
       onSuccess: () => {
         if (channelId) {
-          invalidateChannelMessagesCache(
-            queryClient,
-            channelId,
-            parentMessageId
-          )
+          invalidateChannelMessagesCache(queryClient, channelId, parentMessageId)
         }
       },
       onError: (err) => showChatMutationError("Could not add reaction", err),
@@ -175,28 +155,18 @@ export function useToggleReactionMutation(
   })
   const removeMut = useRemoveReaction({
     mutation: {
-      mutationFn: ({ path }) =>
-        removeReaction({ path, throwOnError: true }).unwrap(),
+      mutationFn: ({ path }) => removeReaction({ path, throwOnError: true }).unwrap(),
       onSuccess: () => {
         if (channelId) {
-          invalidateChannelMessagesCache(
-            queryClient,
-            channelId,
-            parentMessageId
-          )
+          invalidateChannelMessagesCache(queryClient, channelId, parentMessageId)
         }
       },
-      onError: (err) =>
-        showChatMutationError("Could not remove reaction", err),
+      onError: (err) => showChatMutationError("Could not remove reaction", err),
     },
   })
 
   return {
-    toggleReaction: (
-      messageId: string,
-      emoji: string,
-      alreadyReacted: boolean
-    ) => {
+    toggleReaction: (messageId: string, emoji: string, alreadyReacted: boolean) => {
       const key = `${messageId}:${emoji}`
       if (inFlightRef.current.has(key)) {
         return
@@ -206,15 +176,9 @@ export function useToggleReactionMutation(
         inFlightRef.current.delete(key)
       }
       if (alreadyReacted) {
-        removeMut.mutate(
-          { path: { id: messageId, emoji } },
-          { onSettled: clear }
-        )
+        removeMut.mutate({ path: { id: messageId, emoji } }, { onSettled: clear })
       } else {
-        addMut.mutate(
-          { path: { id: messageId }, body: { emoji } },
-          { onSettled: clear }
-        )
+        addMut.mutate({ path: { id: messageId }, body: { emoji } }, { onSettled: clear })
       }
     },
   }

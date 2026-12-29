@@ -1,11 +1,9 @@
 import { PlusIcon, Trash2Icon } from "lucide-react"
+import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import {
-  extractForkBranches,
-  writeForkBranches,
-} from "@/lib/workflows/elsa-multi-kind"
+import { extractForkBranches, writeForkBranches } from "@/lib/workflows/elsa-multi-kind"
 import type { ElsaActivityJson } from "@/lib/workflows/workflow-types"
 
 export interface StudioForkBranchesFieldProps {
@@ -14,27 +12,55 @@ export interface StudioForkBranchesFieldProps {
   onChangeActivity: (next: ElsaActivityJson) => void
 }
 
+interface BranchRow {
+  id: number
+  name: string
+}
+
+interface BranchDraft {
+  activityId: ElsaActivityJson["id"]
+  savedNames: string
+  rows: BranchRow[]
+  nextId: number
+}
+
 export function StudioForkBranchesField({
   activity,
   readOnly,
   onChangeActivity,
 }: Readonly<StudioForkBranchesFieldProps>) {
   const branches = extractForkBranches(activity)
+  const [draft, setDraft] = useState<BranchDraft | null>(null)
+  const currentDraft =
+    draft?.activityId === activity.id && draft?.savedNames === JSON.stringify(branches)
+      ? draft
+      : null
+  const rows = currentDraft?.rows ?? branches.map((name, id) => ({ id, name }))
+  const nextId = currentDraft?.nextId ?? branches.length
 
-  const commit = (next: string[]) => {
-    onChangeActivity(writeForkBranches(activity, next))
+  const commit = (next: BranchRow[], nextBranchId = nextId) => {
+    const nextActivity = writeForkBranches(
+      activity,
+      next.map(({ name }) => name)
+    )
+    setDraft({
+      activityId: activity.id,
+      savedNames: JSON.stringify(nextActivity.branches),
+      rows: next,
+      nextId: nextBranchId,
+    })
+    onChangeActivity(nextActivity)
   }
 
   const handleAdd = () => {
-    commit([...branches, `Branch ${branches.length + 1}`])
+    const name = `Branch ${rows.length + 1}`
+    commit([...rows, { id: nextId, name }], nextId + 1)
   }
 
   return (
     <div className="flex flex-col gap-2.5 rounded-xl border bg-muted/25 p-3">
       <div className="flex items-center justify-between gap-2">
-        <Label className="min-w-0 truncate text-xs font-semibold">
-          Parallel Fork Branches
-        </Label>
+        <Label className="min-w-0 truncate text-xs font-semibold">Parallel Fork Branches</Label>
         <Button
           type="button"
           variant="outline"
@@ -48,23 +74,22 @@ export function StudioForkBranchesField({
         </Button>
       </div>
 
-      {branches.length === 0 && (
+      {rows.length === 0 && (
         <p className="text-xs text-muted-foreground">
-          No parallel branches configured yet. Each branch creates an output
-          port on this Fork node.
+          No parallel branches configured yet. Each branch creates an output port on this Fork node.
         </p>
       )}
 
-      {branches.map((branch, index) => (
-        <div key={branch || `branch-slot-${branches.length}`} className="flex items-center gap-1.5">
+      {rows.map((branch) => (
+        <div key={branch.id} className="flex items-center gap-1.5">
           <Input
-            value={branch}
+            value={branch.name}
             disabled={readOnly}
             placeholder="Branch name"
             onChange={(e) =>
               commit(
-                branches.map((item, idx) =>
-                  idx === index ? e.target.value : item
+                rows.map((item) =>
+                  item.id === branch.id ? { ...item, name: e.target.value } : item
                 )
               )
             }
@@ -76,9 +101,7 @@ export function StudioForkBranchesField({
             size="icon-sm"
             className="shrink-0"
             disabled={readOnly}
-            onClick={() =>
-              commit(branches.filter((_, idx) => idx !== index))
-            }
+            onClick={() => commit(rows.filter((item) => item.id !== branch.id))}
           >
             <Trash2Icon className="size-3.5 text-destructive" />
           </Button>

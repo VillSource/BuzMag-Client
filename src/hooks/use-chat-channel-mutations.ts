@@ -22,19 +22,17 @@ import { formatApiErrorMessage } from "@/lib/files/file-api-parsers"
 
 export type AppQueryClient = ReturnType<typeof useQueryClient>
 
-export function invalidateChannelsCache(
-  queryClient: AppQueryClient,
-  channelId?: string
-) {
+export function invalidateChannelsCache(queryClient: AppQueryClient, channelId?: string) {
   void queryClient.invalidateQueries({
     queryKey: [{ url: "/api/v1/chat/channels" }],
   })
   void queryClient.invalidateQueries({
     queryKey: [{ url: "/api/v1/chat/channels/discover" }],
   })
-  if (channelId) {
+  const id = channelId?.trim()
+  if (id) {
     void queryClient.invalidateQueries({
-      queryKey: getChannelByIdQueryKey({ path: { id: channelId } }),
+      queryKey: getChannelByIdQueryKey({ path: { id } }),
     })
   }
 }
@@ -47,14 +45,11 @@ export function showChatMutationError(title: string, error: unknown) {
   })
 }
 
-export function useCreateChatChannelMutation(
-  onCreated?: (channelId: string) => void
-) {
+export function useCreateChatChannelMutation(onCreated?: (channelId: string) => void) {
   const queryClient = useQueryClient()
   return useCreateChannel({
     mutation: {
-      mutationFn: ({ body }) =>
-        createChannel({ body, throwOnError: true }).unwrap(),
+      mutationFn: ({ body }) => createChannel({ body, throwOnError: true }).unwrap(),
       onSuccess: (raw) => {
         const id = extractChannelId(raw)
         invalidateChannelsCache(queryClient, id ?? undefined)
@@ -74,14 +69,11 @@ export function useCreateChatChannelMutation(
   })
 }
 
-export function useFindOrCreateDmChannelMutation(
-  onReady?: (channelId: string) => void
-) {
+export function useFindOrCreateDmChannelMutation(onReady?: (channelId: string) => void) {
   const queryClient = useQueryClient()
   return useFindOrCreateDm({
     mutation: {
-      mutationFn: ({ body }) =>
-        findOrCreateDm({ body, throwOnError: true }).unwrap(),
+      mutationFn: ({ body }) => findOrCreateDm({ body, throwOnError: true }).unwrap(),
       onSuccess: (raw) => {
         const id = extractChannelId(raw)
         invalidateChannelsCache(queryClient, id ?? undefined)
@@ -95,8 +87,7 @@ export function useFindOrCreateDmChannelMutation(
         }
         onReady?.(id)
       },
-      onError: (err) =>
-        showChatMutationError("Could not start direct message", err),
+      onError: (err) => showChatMutationError("Could not start direct message", err),
     },
   })
 }
@@ -105,8 +96,7 @@ export function useUpdateChatChannelMutation() {
   const queryClient = useQueryClient()
   return useUpdateChannel({
     mutation: {
-      mutationFn: ({ path, body }) =>
-        updateChannel({ path, body, throwOnError: true }).unwrap(),
+      mutationFn: ({ path, body }) => updateChannel({ path, body, throwOnError: true }).unwrap(),
       onSuccess: (_data, vars) => {
         invalidateChannelsCache(queryClient, vars.path.id)
         toast.add({ type: "success", title: "Channel updated" })
@@ -120,8 +110,7 @@ export function useArchiveChatChannelMutation(onArchived?: () => void) {
   const queryClient = useQueryClient()
   return useArchiveChannel({
     mutation: {
-      mutationFn: ({ path }) =>
-        archiveChannel({ path, throwOnError: true }).unwrap(),
+      mutationFn: ({ path }) => archiveChannel({ path, throwOnError: true }).unwrap(),
       onSuccess: (_data, vars) => {
         invalidateChannelsCache(queryClient, vars.path.id)
         toast.add({ type: "success", title: "Channel archived" })
@@ -136,8 +125,7 @@ export function useRestoreChatChannelMutation() {
   const queryClient = useQueryClient()
   return useRestoreChannel({
     mutation: {
-      mutationFn: ({ path }) =>
-        restoreChannel({ path, throwOnError: true }).unwrap(),
+      mutationFn: ({ path }) => restoreChannel({ path, throwOnError: true }).unwrap(),
       onSuccess: (_data, vars) => {
         invalidateChannelsCache(queryClient, vars.path.id)
         toast.add({ type: "success", title: "Channel restored" })
@@ -163,11 +151,7 @@ export function useAddChatMembersMutation(
         }
         onJoinedOrAdded?.(vars.path.id)
       },
-      onError: (err) =>
-        showChatMutationError(
-          messages?.errorTitle ?? "Could not add members",
-          err
-        ),
+      onError: (err) => showChatMutationError(messages?.errorTitle ?? "Could not add members", err),
     },
   })
 }
@@ -179,8 +163,7 @@ export function useRemoveChatMemberMutation(
   const queryClient = useQueryClient()
   return useRemoveChannelMember({
     mutation: {
-      mutationFn: ({ path }) =>
-        removeChannelMember({ path, throwOnError: true }).unwrap(),
+      mutationFn: ({ path }) => removeChannelMember({ path, throwOnError: true }).unwrap(),
       onSuccess: (_data, vars) => {
         invalidateChannelsCache(queryClient, vars.path.id)
         if (messages?.successTitle) {
@@ -189,10 +172,7 @@ export function useRemoveChatMemberMutation(
         onRemoved?.()
       },
       onError: (err) =>
-        showChatMutationError(
-          messages?.errorTitle ?? "Could not remove member",
-          err
-        ),
+        showChatMutationError(messages?.errorTitle ?? "Could not remove member", err),
     },
   })
 }
@@ -201,8 +181,7 @@ export function useMarkChatChannelReadMutation() {
   const queryClient = useQueryClient()
   return useMarkChannelRead({
     mutation: {
-      mutationFn: ({ path, body }) =>
-        markChannelRead({ path, body, throwOnError: true }).unwrap(),
+      mutationFn: ({ path, body }) => markChannelRead({ path, body, throwOnError: true }).unwrap(),
       onSuccess: (_data, vars) => {
         invalidateChannelsCache(queryClient, vars.path.id)
       },
