@@ -1,3 +1,4 @@
+import type { TFunction } from "i18next"
 import { useTranslation as useChatExtraTranslation } from "react-i18next"
 import "@/lib/i18n"
 import * as React from "react"
@@ -36,9 +37,14 @@ function resolvePendingDisplayMeta(item: PendingChatAttachment) {
   )
 }
 
-function formatUploadStatusLabel(item: PendingChatAttachment, sizeBytes: number): string {
-  if (item.status === "uploading") return `Uploading ${item.progress}%`
-  if (item.status === "error") return item.error ?? "Upload failed"
+function formatUploadStatusLabel(
+  item: PendingChatAttachment,
+  sizeBytes: number,
+  t: TFunction
+): string {
+  if (item.status === "uploading")
+    return t("chatExtra.text.uploading_progress", { progress: item.progress })
+  if (item.status === "error") return item.error ?? t("chatExtra.text.upload_failed")
   return formatFileSize(sizeBytes)
 }
 
@@ -49,6 +55,7 @@ export function PendingUploadsStrip({
   items: PendingChatAttachment[]
   onRemove: (localId: string) => void
 }>) {
+  const { t } = useChatExtraTranslation()
   if (items.length === 0) {
     return null
   }
@@ -72,13 +79,13 @@ export function PendingUploadsStrip({
             <AttachmentContent>
               <AttachmentTitle>{meta.fileName}</AttachmentTitle>
               <AttachmentDescription>
-                {formatUploadStatusLabel(item, meta.sizeBytes)}
+                {formatUploadStatusLabel(item, meta.sizeBytes, t)}
               </AttachmentDescription>
             </AttachmentContent>
             <AttachmentActions>
               <AttachmentAction
                 onClick={() => onRemove(item.localId)}
-                aria-label={`Remove ${meta.fileName}`}
+                aria-label={t("chatExtra.text.remove_named", { name: meta.fileName })}
               >
                 <XIcon />
               </AttachmentAction>

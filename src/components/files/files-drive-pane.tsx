@@ -142,7 +142,9 @@ function DriveDropOverlay({ title }: Readonly<{ title: string }>) {
   return (
     <div className="pointer-events-none absolute inset-3 z-20 flex flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-primary bg-background/90 backdrop-blur-xs">
       <UploadCloudIcon className="size-10 text-primary" />
-      <p className="text-sm font-semibold">Drop files to upload to {title}</p>
+      <p className="text-sm font-semibold">
+        {_filesExtraT("filesExtra.dynamic.dropTo", { title })}
+      </p>
       <p className="text-xs text-muted-foreground">
         {_filesExtraT("filesExtra.text.kc9b0aaaad0", {
           defaultValue: "Supports Images, Documents, and ZIP Archives",
@@ -153,6 +155,7 @@ function DriveDropOverlay({ title }: Readonly<{ title: string }>) {
 }
 
 export function FilesDrivePane(props: Readonly<FilesDrivePaneProps>) {
+  const { t } = useFilesExtraTranslation()
   const [isDraggingOver, setIsDraggingOver] = React.useState(false)
   const scrollContainerRef = React.useRef<HTMLDivElement>(null)
   const resetKey = `${props.activeView.viewId}:${props.pagedMeta?.page ?? 1}:${props.viewMode}:${props.search}:${props.category}:${props.visibility}:${props.sort}`
@@ -188,8 +191,8 @@ export function FilesDrivePane(props: Readonly<FilesDrivePaneProps>) {
           if (event.dataTransfer.files.length > 0) {
             toast.add({
               type: "info",
-              title: "Uploads not allowed in this view",
-              description: "Switch to an uploadable folder to upload files.",
+              title: t("filesExtra.dynamic.uploadNotAllowed"),
+              description: t("filesExtra.dynamic.uploadSwitchFolder"),
             })
           }
           return

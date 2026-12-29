@@ -96,8 +96,8 @@ export function LeaveRequestActionModal(props: Readonly<LeaveRequestActionModalP
     <OrgResponsiveModal
       open={props.open}
       onOpenChange={props.onOpenChange}
-      title={meta.title}
-      description={`Request ${props.requestNo}`}
+      title={tPeople(`people.review.${props.kind === "return" ? "returnTitle" : props.kind}`)}
+      description={tPeople("people.review.request", { number: props.requestNo })}
       footer={
         <>
           <Button type="button" variant="outline" onClick={() => props.onOpenChange(false)}>
@@ -110,7 +110,7 @@ export function LeaveRequestActionModal(props: Readonly<LeaveRequestActionModalP
             disabled={props.isPending}
           >
             {props.isPending && <Spinner className="size-3.5" />}
-            {meta.buttonLabel}
+            {tPeople(`people.review.${props.kind}Button`)}
           </Button>
         </>
       }
@@ -118,7 +118,7 @@ export function LeaveRequestActionModal(props: Readonly<LeaveRequestActionModalP
       {props.open && (
         <ActionFormBody
           key={`${props.requestNo}-${props.kind}`}
-          label={meta.label}
+          label={tPeople(`people.review.${props.kind}Label`)}
           onOpenChange={props.onOpenChange}
           onConfirm={props.onConfirm}
         />

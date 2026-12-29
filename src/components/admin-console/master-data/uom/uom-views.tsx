@@ -130,6 +130,7 @@ export function UomDetailPanel({
   onToggleActive: (item: UnitOfMeasureDto) => void
   onDelete: (item: UnitOfMeasureDto) => void
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   return (
     <AdminResponsivePanel
       open={Boolean(selected)}
@@ -160,7 +161,12 @@ export function UomDetailPanel({
               { label: "Code", value: selected.code, mono: true },
               { label: "Symbol", value: selected.symbol, mono: true },
               { label: "Dimension", value: selected.dimension },
-              { label: "Base Unit", value: selected.isBaseUnit ? "Yes" : "No" },
+              {
+                label: "Base Unit",
+                value: selected.isBaseUnit
+                  ? _adminOrgT("adminConsole.values.yes")
+                  : _adminOrgT("adminConsole.values.no"),
+              },
               { label: "Decimal Places", value: String(selected.decimalPlaces) },
               { label: "Rounding Mode", value: selected.roundingMode },
             ]}

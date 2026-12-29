@@ -46,8 +46,7 @@ export function PositionsDirectoryTab({
   onDelete: (t: { refId: string; label: string }) => void
   mutations: ReturnType<typeof useOrgPositionMutations>
 }>) {
-  const { activeLegalEntityRefId, setActiveLegalEntityRefId } =
-    useOrganizationContext()
+  const { activeLegalEntityRefId, setActiveLegalEntityRefId } = useOrganizationContext()
   const [filters, setFilters] = React.useState(INITIAL_FILTERS)
   const leOptions = useOrgLegalEntityOptions()
   const unitOptions = useOrgUnitOptions(activeLegalEntityRefId)
@@ -76,7 +75,11 @@ export function PositionsDirectoryTab({
     filters.leadershipFilter !== "all",
   ].some(Boolean)
   const toggleActive = (item: { refId: string; isActive: boolean }) => {
-    if (item.isActive) { void mutations.deactivatePosition(item.refId) } else { void mutations.activatePosition(item.refId) }
+    if (item.isActive) {
+      void mutations.deactivatePosition(item.refId)
+    } else {
+      void mutations.activatePosition(item.refId)
+    }
   }
 
   return (

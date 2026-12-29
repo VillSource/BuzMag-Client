@@ -38,7 +38,7 @@ export interface FileUploadDialogProps {
 
 function UploadHeader({ variant }: Readonly<{ variant: "dialog" | "drawer" }>) {
   const { t: _filesExtraT } = useFilesExtraTranslation()
-  const description = "Drop files or browse from your device to upload to My Files."
+  const description = _filesExtraT("filesExtra.dynamic.uploadDescription")
   if (variant === "drawer") {
     return (
       <DrawerHeader className="border-b pb-3 text-left group-data-[swipe-axis=y]/drawer-popup:text-left">
@@ -81,7 +81,9 @@ function UploadFooter({
         onClick={isUploading ? onCancelUpload : onClose}
         className={variant === "drawer" ? "flex-1" : undefined}
       >
-        {isUploading ? "Cancel upload" : "Cancel"}
+        {_filesExtraT(
+          isUploading ? "filesExtra.dynamic.cancelUpload" : "filesExtra.dynamic.cancel"
+        )}
       </Button>
       <Button
         type="submit"

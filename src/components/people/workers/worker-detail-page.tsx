@@ -6,10 +6,7 @@ import { WorkerDetailContent } from "@/components/people/workers/worker-detail-c
 import { WorkerLifecycleModal } from "@/components/people/workers/worker-lifecycle-modal"
 import { WorkerTermsModal } from "@/components/people/workers/worker-terms-modal"
 import { Badge } from "@/components/ui/badge"
-import {
-  usePeopleWorkerDetailQuery,
-  usePeopleWorkerMutations,
-} from "@/hooks/use-people-workers"
+import { usePeopleWorkerDetailQuery, usePeopleWorkerMutations } from "@/hooks/use-people-workers"
 import type { WorkerLifecycleKind } from "@/lib/people/people-api-parsers"
 
 export function WorkerDetailPage({ refId }: Readonly<{ refId: string }>) {
@@ -18,8 +15,7 @@ export function WorkerDetailPage({ refId }: Readonly<{ refId: string }>) {
   const mutations = usePeopleWorkerMutations()
 
   const [termsOpen, setTermsOpen] = React.useState(false)
-  const [lifecycleKind, setLifecycleKind] =
-    React.useState<WorkerLifecycleKind | null>(null)
+  const [lifecycleKind, setLifecycleKind] = React.useState<WorkerLifecycleKind | null>(null)
 
   const item = detailQuery.data
 
@@ -29,11 +25,7 @@ export function WorkerDetailPage({ refId }: Readonly<{ refId: string }>) {
         backLabel="Back to Workers"
         onBack={() => void navigate({ to: "/people/workers" })}
         title={item ? `${item.fullName}` : "Work Relationship"}
-        subtitle={
-          item
-            ? `${item.internationalFullName} · ${item.primaryWorkEmail}`
-            : undefined
-        }
+        subtitle={item ? `${item.internationalFullName} · ${item.primaryWorkEmail}` : undefined}
         badges={
           item ? (
             <>

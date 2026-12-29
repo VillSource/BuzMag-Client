@@ -52,7 +52,7 @@ export function LeaveRequestsToolbar({
     <div className="flex flex-col gap-2 border-b px-4 py-2.5 sm:px-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-1">
-          {[{ value: "ALL", label: "All" }, ...statusOptions].map((opt) => (
+          {[{ value: "ALL", label: tPeople("people.review.all") }, ...statusOptions].map((opt) => (
             <Button
               key={opt.value}
               type="button"

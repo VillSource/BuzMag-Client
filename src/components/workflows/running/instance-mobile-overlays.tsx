@@ -73,11 +73,6 @@ function InspectorTabBody({
   )
 }
 
-function resolveDrawerTitle(tab: InspectorPanelTab, detailsLabel: string): string {
-  if (tab === "data") return "Variables, Properties & I/O"
-  return detailsLabel === "Summary" ? "Run Summary & Details" : detailsLabel
-}
-
 export function InstanceInspectorContent({
   viewer,
   activeTab,
@@ -231,7 +226,10 @@ export function InstanceMobileExecutionOverlays(
   } = props
   if (!viewer.instance) return null
   const detailsLabel = resolveDetailsLabel(viewer)
-  const drawerTitle = resolveDrawerTitle(inspectorTab, detailsLabel)
+  const drawerTitle =
+    inspectorTab === "data" ? workflowT("workflows.text.variables_properties_io") : detailsLabel
+  const displayedTitle =
+    drawerTitle === "Summary" ? workflowT("workflows.text.run_summary_details") : drawerTitle
 
   return (
     <>
@@ -286,7 +284,7 @@ export function InstanceMobileExecutionOverlays(
       >
         <DrawerContent className="[--drawer-height:86dvh]">
           <DrawerHeader className="border-b pb-3 text-left group-data-[swipe-axis=y]/drawer-popup:text-left">
-            <DrawerTitle>{drawerTitle}</DrawerTitle>
+            <DrawerTitle>{displayedTitle}</DrawerTitle>
           </DrawerHeader>
           <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
             <InstanceInspectorContent

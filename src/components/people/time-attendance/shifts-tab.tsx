@@ -118,29 +118,23 @@ function ShiftCard({
   )
 }
 
-export function ShiftsTab() {
+function ShiftsListContent({
+  query,
+  openCreate,
+  setEditing,
+  setFormOpen,
+  mutations,
+  setDeleteTarget,
+}: Readonly<{
+  query: ReturnType<typeof useShiftDefinitionsQuery>
+  openCreate: () => void
+  setEditing: React.Dispatch<React.SetStateAction<ShiftDefinitionDto | null>>
+  setFormOpen: React.Dispatch<React.SetStateAction<boolean>>
+  mutations: ReturnType<typeof useShiftDefinitionMutations>
+  setDeleteTarget: React.Dispatch<React.SetStateAction<ShiftDefinitionDto | null>>
+}>) {
   const { t: tPeople } = useTranslation()
-
-  const [pageNumber, setPageNumber] = React.useState(1)
-  const [keyword, setKeyword] = React.useState("")
-  const [statusFilter, setStatusFilter] = React.useState<string | null>(null)
-  const [formOpen, setFormOpen] = React.useState(false)
-  const [editing, setEditing] = React.useState<ShiftDefinitionDto | null>(null)
-  const [deleteTarget, setDeleteTarget] = React.useState<ShiftDefinitionDto | null>(null)
-
-  const query = useShiftDefinitionsQuery({
-    pageNumber,
-    pageSize: 24,
-    keyword: useDebouncedValue(keyword, 250),
-    isActive: statusFilter === null ? undefined : statusFilter === "active",
-  })
-  const mutations = useShiftDefinitionMutations()
   const paged = query.paged
-  const openCreate = () => {
-    setEditing(null)
-    setFormOpen(true)
-  }
-
   let content: React.ReactNode
   if (query.isLoading) {
     content = (
@@ -166,8 +160,8 @@ export function ShiftsTab() {
         description={tPeople("people.text_c6c683a579")}
         action={
           <Button size="sm" onClick={openCreate}>
-            <PlusIcon />
-            {tPeople("people.text_035bfe7805")}
+            {" "}
+            <PlusIcon /> {tPeople("people.text_035bfe7805")}{" "}
           </Button>
         }
       />
@@ -195,6 +189,32 @@ export function ShiftsTab() {
         ))}
       </div>
     )
+  }
+
+  return content
+}
+
+export function ShiftsTab() {
+  const { t: tPeople } = useTranslation()
+
+  const [pageNumber, setPageNumber] = React.useState(1)
+  const [keyword, setKeyword] = React.useState("")
+  const [statusFilter, setStatusFilter] = React.useState<string | null>(null)
+  const [formOpen, setFormOpen] = React.useState(false)
+  const [editing, setEditing] = React.useState<ShiftDefinitionDto | null>(null)
+  const [deleteTarget, setDeleteTarget] = React.useState<ShiftDefinitionDto | null>(null)
+
+  const query = useShiftDefinitionsQuery({
+    pageNumber,
+    pageSize: 24,
+    keyword: useDebouncedValue(keyword, 250),
+    isActive: statusFilter === null ? undefined : statusFilter === "active",
+  })
+  const mutations = useShiftDefinitionMutations()
+  const paged = query.paged
+  const openCreate = () => {
+    setEditing(null)
+    setFormOpen(true)
   }
 
   return (
@@ -231,7 +251,18 @@ export function ShiftsTab() {
         </Button>
       </div>
       <ScrollArea className="min-h-0 flex-1">
-        <div className="p-4 sm:p-6">{content}</div>
+        <div className="p-4 sm:p-6">
+          {
+            <ShiftsListContent
+              query={query}
+              openCreate={openCreate}
+              setEditing={setEditing}
+              setFormOpen={setFormOpen}
+              mutations={mutations}
+              setDeleteTarget={setDeleteTarget}
+            />
+          }
+        </div>
       </ScrollArea>
       <OrgPagination
         pageNumber={paged.pageNumber}

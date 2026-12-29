@@ -1,3 +1,5 @@
+import i18n from "@/lib/i18n"
+import type { TFunction } from "i18next"
 import type { WorkflowInstanceModel } from "@/api/generated/types/WorkflowInstanceModel"
 import type {
   DeserializedWorkflowGraph,
@@ -10,36 +12,33 @@ import type {
 function resolveHeadlineForActive(
   faultedNode: ElsaCanvasNode | undefined,
   waitingNode: ElsaCanvasNode | undefined,
-  runningNode: ElsaCanvasNode | undefined
+  runningNode: ElsaCanvasNode | undefined,
+  t: TFunction
 ): { status: InspectExecutionStatus; headline: string; subtext: string } | null {
   if (faultedNode) {
     return {
       status: "faulted",
-      headline: `Failed at ${faultedNode.data.label}`,
-      subtext:
-        faultedNode.data.inspectMeta?.faultMessage ||
-        "An error halted this workflow run.",
+      headline: t("workflows.text.failed_at", { name: faultedNode.data.label }),
+      subtext: faultedNode.data.inspectMeta?.faultMessage || t("workflows.text.error_halted"),
     }
   }
   if (waitingNode) {
-    const actions = (waitingNode.data.inspectMeta?.waitingActions ?? []).map(
-      (a) => a.label
-    )
+    const actions = (waitingNode.data.inspectMeta?.waitingActions ?? []).map((a) => a.label)
     const subtext =
       actions.length > 0
-        ? `Waiting for: ${actions.join(" or ")}`
-        : "Paused waiting for an external event."
+        ? t("workflows.text.waiting_for", { actions: actions.join(t("workflows.text.or")) })
+        : t("workflows.text.waiting_event")
     return {
       status: "waiting",
-      headline: `Waiting at ${waitingNode.data.label}`,
+      headline: t("workflows.text.waiting_at", { name: waitingNode.data.label }),
       subtext,
     }
   }
   if (runningNode) {
     return {
       status: "running",
-      headline: `Running ${runningNode.data.label}`,
-      subtext: "Workflow is actively executing.",
+      headline: t("workflows.text.running_name", { name: runningNode.data.label }),
+      subtext: t("workflows.text.actively_executing"),
     }
   }
   return null
@@ -48,28 +47,32 @@ function resolveHeadlineForActive(
 function resolveHeadlineCopy(
   graph: DeserializedWorkflowGraph,
   lastVisited: ElsaCanvasNode | undefined,
-  instance: WorkflowInstanceModel | null
+  instance: WorkflowInstanceModel | null,
+  t: TFunction
 ): { status: InspectExecutionStatus; headline: string; subtext: string } {
   const active = resolveHeadlineForActive(
     graph.nodes.find((n) => n.data.inspectMeta?.status === "faulted"),
     graph.nodes.find((n) => n.data.inspectMeta?.status === "waiting"),
-    graph.nodes.find((n) => n.data.inspectMeta?.status === "running")
+    graph.nodes.find((n) => n.data.inspectMeta?.status === "running"),
+    t
   )
   if (active) return active
 
   if (instance?.subStatus === "Cancelled") {
     return {
       status: "unreached",
-      headline: "Workflow cancelled",
+      headline: t("workflows.text.workflow_cancelled"),
       subtext: lastVisited
-        ? `Stopped after ${lastVisited.data.label}`
-        : "Run was cancelled before completing.",
+        ? t("workflows.text.stopped_after", { name: lastVisited.data.label })
+        : t("workflows.text.cancelled_before"),
     }
   }
   return {
     status: "completed",
-    headline: lastVisited ? `Finished at ${lastVisited.data.label}` : "Workflow finished",
-    subtext: "Execution completed without errors.",
+    headline: lastVisited
+      ? t("workflows.text.finished_at", { name: lastVisited.data.label })
+      : t("workflows.text.workflow_finished"),
+    subtext: t("workflows.text.execution_no_errors"),
   }
 }
 
@@ -94,7 +97,9 @@ function findNodeByStatus(
 function getSortedVisitedNodes(nodes: ElsaCanvasNode[]): ElsaCanvasNode[] {
   return nodes
     .filter((n) => n.data.inspectMeta && n.data.inspectMeta.status !== "unreached")
-    .toSorted((a, b) => (a.data.inspectMeta?.visitOrder ?? 999) - (b.data.inspectMeta?.visitOrder ?? 999))
+    .toSorted(
+      (a, b) => (a.data.inspectMeta?.visitOrder ?? 999) - (b.data.inspectMeta?.visitOrder ?? 999)
+    )
 }
 
 function resolveCurrentNodeId(
@@ -107,14 +112,15 @@ function resolveCurrentNodeId(
 
 export function buildWorkflowExecutionSummary(
   graph: DeserializedWorkflowGraph,
-  instance: WorkflowInstanceModel | null
+  instance: WorkflowInstanceModel | null,
+  t: TFunction = i18n.t.bind(i18n)
 ): WorkflowExecutionSummary {
   const visitedNodes = getSortedVisitedNodes(graph.nodes)
   const faultedNode = findNodeByStatus(graph.nodes, "faulted")
   const waitingNode = findNodeByStatus(graph.nodes, "waiting")
   const runningNode = findNodeByStatus(graph.nodes, "running")
   const lastVisited = visitedNodes.at(-1)
-  const copy = resolveHeadlineCopy(graph, lastVisited, instance)
+  const copy = resolveHeadlineCopy(graph, lastVisited, instance, t)
 
   return {
     ...copy,

@@ -85,7 +85,9 @@ function PersonOverviewTab({
           )}
           <Button size="sm" variant="outline" onClick={() => onToggleActive(item)}>
             {item.isActive ? <XCircleIcon /> : <CheckCircle2Icon />}
-            {item.isActive ? "Deactivate" : "Activate"}
+            {item.isActive
+              ? tPeople("people.conditional.kd65ded9428")
+              : tPeople("people.conditional.k92ef08325a")}
           </Button>
           <Button size="sm" variant="destructive" onClick={() => onDelete(item)}>
             <Trash2Icon />

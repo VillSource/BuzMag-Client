@@ -150,7 +150,11 @@ export function TaskMetadataCard({
         />
         <DetailRow
           label={workflowT("workflows.text.assignee", { defaultValue: "Assignee" })}
-          value={task.assigneeUserId ? resolveUserName(task.assigneeUserId) : "Unassigned"}
+          value={
+            task.assigneeUserId
+              ? resolveUserName(task.assigneeUserId)
+              : workflowT("workflows.text.unassigned")
+          }
         />
         {task.completedByUserId && (
           <DetailRow

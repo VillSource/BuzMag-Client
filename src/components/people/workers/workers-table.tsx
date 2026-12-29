@@ -26,23 +26,27 @@ export interface WorkersTableProps {
   onOpenPerson: (personRefId: string) => void
 }
 
-function buildWorkerActions(item: WorkRelationshipSummaryDto, props: WorkersTableProps) {
+function buildWorkerActions(
+  item: WorkRelationshipSummaryDto,
+  props: WorkersTableProps,
+  tPeople: ReturnType<typeof useTranslation>["t"]
+) {
   return [
     {
       id: "inspect",
-      label: "Quick inspect",
+      label: tPeople("people.review.quickInspect"),
       icon: <EyeIcon />,
       onSelect: () => props.onInspect(item.referenceId),
     },
     {
       id: "full",
-      label: "Open full detail",
+      label: tPeople("people.review.fullDetail"),
       icon: <Maximize2Icon />,
       onSelect: () => props.onOpenFullPage(item.referenceId),
     },
     {
       id: "person",
-      label: "Open person profile",
+      label: tPeople("people.review.personProfile"),
       icon: <UserIcon />,
       separatorBefore: true,
       onSelect: () => props.onOpenPerson(item.personRefId),
@@ -51,6 +55,7 @@ function buildWorkerActions(item: WorkRelationshipSummaryDto, props: WorkersTabl
 }
 
 function WorkersMobileList(props: Readonly<WorkersTableProps>) {
+  const { t: tPeople } = useTranslation()
   return (
     <div className="flex flex-col divide-y">
       {props.items.map((item) => (
@@ -79,7 +84,7 @@ function WorkersMobileList(props: Readonly<WorkersTableProps>) {
           <OrgRowActions
             title={item.fullName}
             subtitle={item.workerCode}
-            items={buildWorkerActions(item, props)}
+            items={buildWorkerActions(item, props, tPeople)}
           />
         </div>
       ))}
@@ -162,7 +167,7 @@ export function WorkersTable(props: Readonly<WorkersTableProps>) {
               <OrgRowActions
                 title={item.fullName}
                 subtitle={item.workerCode}
-                items={buildWorkerActions(item, props)}
+                items={buildWorkerActions(item, props, tPeople)}
               />
             </TableCell>
           </TableRow>

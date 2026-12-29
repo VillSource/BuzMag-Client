@@ -207,7 +207,11 @@ export function LeavePolicyFormModal(props: Readonly<LeavePolicyFormModalProps>)
     <OrgResponsiveModal
       open={props.open}
       onOpenChange={props.onOpenChange}
-      title={isEdit ? "Edit Leave Policy" : "New Leave Policy"}
+      title={
+        isEdit
+          ? tPeople("people.conditional.k7f6c033995")
+          : tPeople("people.conditional.kea542e97e3")
+      }
       description={tPeople("people.text_6735691540")}
       footer={
         <>
@@ -216,7 +220,9 @@ export function LeavePolicyFormModal(props: Readonly<LeavePolicyFormModalProps>)
           </Button>
           <Button type="submit" form="leave-policy-form" disabled={props.isPending}>
             {props.isPending && <Spinner className="size-3.5" />}
-            {isEdit ? "Save policy" : "Create policy"}
+            {isEdit
+              ? tPeople("people.conditional.k77d67ce3c0")
+              : tPeople("people.conditional.k780584fbb5")}
           </Button>
         </>
       }

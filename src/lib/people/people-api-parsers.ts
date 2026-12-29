@@ -1,3 +1,4 @@
+import i18n from "@/lib/i18n"
 import type { UnifiedOptionItemDto } from "@/api/generated/types/UnifiedOptionItemDto"
 
 export {
@@ -102,13 +103,16 @@ export function formatPeopleDateTime(value: string | null | undefined): string {
   if (Number.isNaN(parsed.getTime())) {
     return "—"
   }
-  return new Intl.DateTimeFormat(undefined, {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  }).format(parsed)
+  return new Intl.DateTimeFormat(
+    i18n.resolvedLanguage === "th" ? "th-TH-u-ca-gregory" : undefined,
+    {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    }
+  ).format(parsed)
 }
 
 export function todayDateInputValue(): string {

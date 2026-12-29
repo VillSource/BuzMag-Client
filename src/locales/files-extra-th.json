@@ -78,7 +78,26 @@
       "makePublic": "ตั้งเป็นสาธารณะ",
       "makePrivate": "ตั้งเป็นส่วนตัว",
       "actionsFor": "การดำเนินการสำหรับ {{name}}",
-      "typingMany_one": "{{name}} และอีก {{count}} คนกำลังพิมพ์..."
+      "typingMany_one": "{{name}} และอีก {{count}} คนกำลังพิมพ์...",
+      "publicFile": "ไฟล์สาธารณะ",
+      "privateFile": "ไฟล์ส่วนตัว",
+      "publicDescription": "แชร์ภายในพื้นที่ทำงานของคุณ",
+      "privateDescription": "เฉพาะผู้ที่ได้รับอนุญาตเท่านั้นที่เข้าถึงได้",
+      "preparing": "กำลังเตรียม...",
+      "finalizing": "กำลังดำเนินการให้เสร็จ...",
+      "invalid": "ไม่ถูกต้อง",
+      "failed": "ไม่สำเร็จ",
+      "uploadDescription": "ลากไฟล์มาวางหรือเลือกจากอุปกรณ์เพื่ออัปโหลดไปยังไฟล์ของฉัน",
+      "cancelUpload": "ยกเลิกการอัปโหลด",
+      "cancel": "ยกเลิก",
+      "category": {
+        "Image": "รูปภาพ",
+        "Document": "เอกสาร",
+        "Archive": "ไฟล์บีบอัด"
+      },
+      "dropTo": "วางไฟล์เพื่ออัปโหลดไปยัง {{title}}",
+      "uploadNotAllowed": "ไม่สามารถอัปโหลดในมุมมองนี้",
+      "uploadSwitchFolder": "เปลี่ยนไปยังโฟลเดอร์ที่อัปโหลดได้"
     },
     "feedback": {
       "copied": "คัดลอกลิงก์สาธารณะแล้ว",

@@ -1,3 +1,4 @@
+import { translateAdminOrgLabel } from "@/components/admin-console/shared/admin-org-labels"
 import { useTranslation as useAdminOrgTranslation } from "react-i18next"
 import "@/lib/i18n"
 import * as React from "react"
@@ -68,7 +69,7 @@ function FilterSelects({
   const { t: _adminOrgT } = useAdminOrgTranslation()
   const triggerClass = fullWidth ? "w-full" : undefined
   const roleOptions = [
-    { value: "all", label: "All roles" },
+    { value: "all", label: translateAdminOrgLabel(_adminOrgT, "All roles") },
     ...roles.map((role) => ({ value: role.id, label: role.name })),
   ]
 
@@ -76,22 +77,28 @@ function FilterSelects({
     <>
       <LabeledSelect
         value={statusFilter}
-        options={STATUS_FILTER_OPTIONS}
-        ariaLabel="Account status"
+        options={STATUS_FILTER_OPTIONS.map((option) => ({
+          value: option.value,
+          label: translateAdminOrgLabel(_adminOrgT, option.label),
+        }))}
+        ariaLabel={translateAdminOrgLabel(_adminOrgT, "Account status")}
         className={triggerClass ?? "w-32"}
         onValueChange={(v) => onStatusChange((v ?? "all") as UserStatusFilter)}
       />
       <LabeledSelect
         value={emailFilter}
-        options={EMAIL_FILTER_OPTIONS}
-        ariaLabel="Email verification"
+        options={EMAIL_FILTER_OPTIONS.map((option) => ({
+          value: option.value,
+          label: translateAdminOrgLabel(_adminOrgT, option.label),
+        }))}
+        ariaLabel={translateAdminOrgLabel(_adminOrgT, "Email verification")}
         className={triggerClass ?? "w-34"}
         onValueChange={(v) => onEmailChange((v ?? "all") as UserEmailFilter)}
       />
       <LabeledSelect
         value={roleId}
         options={roleOptions}
-        ariaLabel="Role"
+        ariaLabel={translateAdminOrgLabel(_adminOrgT, "Role")}
         placeholder={_adminOrgT("adminConsole.text.k0caca0d6c5", { defaultValue: "All roles" })}
         className={triggerClass ?? "w-40"}
         onValueChange={(v) => onRoleChange(v ?? "all")}

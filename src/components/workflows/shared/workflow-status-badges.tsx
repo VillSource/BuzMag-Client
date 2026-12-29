@@ -140,7 +140,9 @@ export function InstanceStatusBadge({
         className="gap-1 border-sky-500/35 bg-sky-500/10 text-sky-700 dark:text-sky-300"
       >
         <Loader2Icon className="size-3 animate-spin" />
-        {effective === "Pending" ? "Pending" : "Running"}
+        {workflowT(
+          effective === "Pending" ? "workflows.text.status_pending" : "approvals.status.Running"
+        )}
       </Badge>
     )
   }

@@ -47,11 +47,16 @@ function LifecycleConfirmDialog({
     >
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>{isArchive ? "Archive channel?" : "Leave channel?"}</AlertDialogTitle>
+          <AlertDialogTitle>
+            {chatExtraT(
+              isArchive ? "chatExtra.text.archive_question" : "chatExtra.text.leave_question"
+            )}
+          </AlertDialogTitle>
           <AlertDialogDescription>
-            {isArchive
-              ? `Archiving "${title}" will make it read-only for all members until restored.`
-              : `You will stop receiving messages from "${title}" until you rejoin or are re-invited.`}
+            {chatExtraT(
+              isArchive ? "chatExtra.text.archive_description" : "chatExtra.text.leave_description",
+              { title }
+            )}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
@@ -60,7 +65,7 @@ function LifecycleConfirmDialog({
           </AlertDialogCancel>
           <AlertDialogAction variant="destructive" disabled={isBusy} onClick={onConfirm}>
             {isBusy && <Spinner className="size-3.5" />}
-            {isArchive ? "Archive" : "Leave"}
+            {chatExtraT(isArchive ? "chatExtra.text.archive" : "chatExtra.text.leave")}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
@@ -123,7 +128,10 @@ export function ChannelLifecycleActions({
       setConfirmKind(null)
       onDone()
     },
-    { errorTitle: "Could not leave channel", successTitle: "Left channel" }
+    {
+      errorTitle: chatExtraT("chatExtra.text.leave_failed"),
+      successTitle: chatExtraT("chatExtra.text.left_channel"),
+    }
   )
 
   const isBusy = archiveMutation.isPending || restoreMutation.isPending || leaveMutation.isPending

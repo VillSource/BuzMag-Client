@@ -34,7 +34,9 @@ function EffectiveCostingSection({
         </h3>
         {effective && (
           <Badge variant="secondary" className="text-[11px]">
-            {effective.isFromCustomSchedule ? "Custom split schedule" : "Primary position fallback"}
+            {effective.isFromCustomSchedule
+              ? tPeople("people.conditional.keda392194f")
+              : tPeople("people.conditional.k1cfe666b01")}
           </Badge>
         )}
       </div>

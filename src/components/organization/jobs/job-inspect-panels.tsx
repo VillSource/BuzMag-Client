@@ -1,15 +1,9 @@
 import type { JobDetailResponse } from "@/api/generated/types/JobDetailResponse"
 import type { JobFamilyDetailResponse } from "@/api/generated/types/JobFamilyDetailResponse"
 import type { JobGradeDetailResponse } from "@/api/generated/types/JobGradeDetailResponse"
-import {
-  OrgDetailRow,
-  OrgStatusBadge,
-} from "@/components/organization/shared/org-list-primitives"
+import { OrgDetailRow, OrgStatusBadge } from "@/components/organization/shared/org-list-primitives"
 import { OrgResponsivePanel } from "@/components/organization/shared/org-responsive-panel"
-import {
-  formatOrgDate,
-  toSafeNumber,
-} from "@/lib/organization/org-api-parsers"
+import { formatOrgDate, toSafeNumber } from "@/lib/organization/org-api-parsers"
 
 export function JobInspectPanel({
   inspectRefId,

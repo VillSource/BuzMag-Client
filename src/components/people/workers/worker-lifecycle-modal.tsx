@@ -272,7 +272,9 @@ function WorkerLifecycleInner({
         {needsDate && (
           <div className="flex flex-col gap-1.5">
             <Label>
-              {kind === "extend-probation" ? "New probation end date *" : "Effective date *"}
+              {kind === "extend-probation"
+                ? tPeople("people.conditional.ka8b58e5d64")
+                : tPeople("people.conditional.kfef2dd9409")}
             </Label>
             <PeopleDatePicker value={dateVal} onChange={setDateVal} clearable={false} />
           </div>

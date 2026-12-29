@@ -78,7 +78,26 @@
       "sharedAttachment": "Shared an attachment",
       "makePublic": "Make Public",
       "makePrivate": "Make Private",
-      "actionsFor": "Actions for {{name}}"
+      "actionsFor": "Actions for {{name}}",
+      "publicFile": "Public file",
+      "privateFile": "Private file",
+      "publicDescription": "Shared across your workspace tenant",
+      "privateDescription": "Only authorized users can access",
+      "preparing": "Preparing...",
+      "finalizing": "Finalizing...",
+      "invalid": "Invalid",
+      "failed": "Failed",
+      "uploadDescription": "Drop files or browse from your device to upload to My Files.",
+      "cancelUpload": "Cancel upload",
+      "cancel": "Cancel",
+      "category": {
+        "Image": "Image",
+        "Document": "Document",
+        "Archive": "Archive"
+      },
+      "dropTo": "Drop files to upload to {{title}}",
+      "uploadNotAllowed": "Uploads not allowed in this view",
+      "uploadSwitchFolder": "Switch to an uploadable folder to upload files."
     },
     "feedback": {
       "copied": "Public link copied",

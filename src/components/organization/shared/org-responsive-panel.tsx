@@ -43,21 +43,14 @@ export function OrgResponsivePanel({
 
   if (isMobile) {
     return (
-      <Drawer
-        open={open}
-        onOpenChange={onOpenChange}
-        swipeDirection="down"
-        showSwipeHandle
-      >
+      <Drawer open={open} onOpenChange={onOpenChange} swipeDirection="down" showSwipeHandle>
         <DrawerContent className="[--drawer-height:86dvh]">
           <DrawerHeader className="min-w-0 border-b pb-3 text-left group-data-[swipe-axis=y]/drawer-popup:text-left">
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0 flex-1">
                 <DrawerTitle className="truncate">{title}</DrawerTitle>
                 {description && (
-                  <DrawerDescription className="truncate">
-                    {description}
-                  </DrawerDescription>
+                  <DrawerDescription className="truncate">{description}</DrawerDescription>
                 )}
               </div>
               {onOpenFullPage && (
@@ -74,9 +67,7 @@ export function OrgResponsivePanel({
               )}
             </div>
           </DrawerHeader>
-          <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-            {children}
-          </div>
+          <div className="flex min-h-0 flex-1 flex-col overflow-hidden">{children}</div>
         </DrawerContent>
       </Drawer>
     )
@@ -84,20 +75,13 @@ export function OrgResponsivePanel({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent
-        className={cn(
-          "flex w-full flex-col gap-0 p-0",
-          desktopMaxWidthClass
-        )}
-      >
+      <SheetContent className={cn("flex w-full flex-col gap-0 p-0", desktopMaxWidthClass)}>
         <SheetHeader className="min-w-0 border-b p-4 pr-12">
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0 flex-1">
               <SheetTitle className="truncate">{title}</SheetTitle>
               {description && (
-                <SheetDescription className="truncate">
-                  {description}
-                </SheetDescription>
+                <SheetDescription className="truncate">{description}</SheetDescription>
               )}
             </div>
             {onOpenFullPage && (
@@ -114,9 +98,7 @@ export function OrgResponsivePanel({
             )}
           </div>
         </SheetHeader>
-        <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-          {children}
-        </div>
+        <div className="flex min-h-0 flex-1 flex-col overflow-hidden">{children}</div>
       </SheetContent>
     </Sheet>
   )

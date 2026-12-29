@@ -160,7 +160,7 @@ function TransitionSlotCard(
           onClick={() => setExpanded((v) => !v)}
         >
           {expanded ? <ChevronUpIcon className="size-3" /> : <ChevronDownIcon className="size-3" />}
-          {expanded ? "Hide Technical Telemetry" : "Technical Telemetry"}
+          {workflowT(expanded ? "workflows.text.hide_technical" : "workflows.text.show_technical")}
         </Button>
       </div>
       {expanded && (

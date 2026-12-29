@@ -182,7 +182,7 @@ export function StudioJsExpressionEditor(props: Readonly<StudioJsExpressionEdito
       <WorkflowResponsiveModal
         open={expanded}
         onOpenChange={setExpanded}
-        title={label ? `${label} — JavaScript` : "JavaScript Expression Editor"}
+        title={label ? `${label} — JavaScript` : workflowT("workflows.text.javascript_editor")}
         description={workflowT("workflows.text.use_ctrl_space_for_elsa_intellisense_autocomplete", {
           defaultValue: "Use Ctrl+Space for Elsa IntelliSense autocomplete.",
         })}

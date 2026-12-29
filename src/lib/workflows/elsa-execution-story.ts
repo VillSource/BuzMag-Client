@@ -1,3 +1,5 @@
+import i18n from "@/lib/i18n"
+import type { TFunction } from "i18next"
 import type { ActivityExecutionRecordSummary } from "@/api/generated/types/ActivityExecutionRecordSummary"
 import type { WorkflowInstanceModel } from "@/api/generated/types/WorkflowInstanceModel"
 import {
@@ -42,11 +44,14 @@ function toSummaryTransitionEvent(
   rec: ActivityExecutionRecordSummary
 ): RawTransitionEvent {
   return {
-    edge, label,
+    edge,
+    label,
     status: rec.status === "Faulted" ? "faulted" : "completed",
-    startedAt: rec.startedAt, completedAt: rec.completedAt,
+    startedAt: rec.startedAt,
+    completedAt: rec.completedAt,
     durationMs: computeInstanceDurationMs(rec.startedAt, rec.completedAt),
-    activityId: rec.activityId, hasSubflow,
+    activityId: rec.activityId,
+    hasSubflow,
   }
 }
 
@@ -63,37 +68,69 @@ function collectEventsForSingleEdge(options: {
   const hasSubflow = isContainerSlot(tr.action) || isContainerSlot(tr.trigger)
   const anchorSlot = tr.trigger ?? tr.action
   if (!anchorSlot) {
-    return [{ edge, label, status: inspectStatus === "faulted" ? "faulted" : "completed", startedAt: createdAt, completedAt: createdAt, durationMs: 0, hasSubflow }]
+    return [
+      {
+        edge,
+        label,
+        status: inspectStatus === "faulted" ? "faulted" : "completed",
+        startedAt: createdAt,
+        completedAt: createdAt,
+        durationMs: 0,
+        hasSubflow,
+      },
+    ]
   }
   return getSlotSummaries(summaryIndex, anchorSlot)
     .filter((r) => r.status === "Completed" || r.status === "Faulted")
     .map((rec) => toSummaryTransitionEvent(edge, label, hasSubflow, rec))
 }
 
-function buildGroupedEdgeMilestone(group: RawTransitionEvent[], order: number, startIdx: number): ExecutionStoryMilestone {
+function buildGroupedEdgeMilestone(
+  group: RawTransitionEvent[],
+  order: number,
+  startIdx: number,
+  t: TFunction
+): ExecutionStoryMilestone {
   const first = group[0]
   const last = group.at(-1) ?? first
   const count = group.length
   const runs: ExecutionStoryRunDetail[] = group.map((ev, rIdx) => ({
-    id: `${ev.edge.id}:run:${rIdx}`, runNumber: rIdx + 1, status: ev.status,
-    startedAt: ev.startedAt, completedAt: ev.completedAt, durationMs: ev.durationMs,
-    activityId: ev.activityId, detail: `${ev.edge.source} → ${ev.edge.target}`,
+    id: `${ev.edge.id}:run:${rIdx}`,
+    runNumber: rIdx + 1,
+    status: ev.status,
+    startedAt: ev.startedAt,
+    completedAt: ev.completedAt,
+    durationMs: ev.durationMs,
+    activityId: ev.activityId,
+    detail: `${ev.edge.source} → ${ev.edge.target}`,
   }))
   return {
-    id: `ms:edge:${first.edge.id}:${startIdx}`, order,
+    id: `ms:edge:${first.edge.id}:${startIdx}`,
+    order,
     title: count > 1 ? `${first.label} ×${count}` : first.label,
-    subtitle: first.edge.source === first.edge.target ? `Repeated in ${first.edge.source}` : `${first.edge.source} → ${first.edge.target}`,
+    subtitle:
+      first.edge.source === first.edge.target
+        ? t("workflows.text.repeated_in", { name: first.edge.source })
+        : `${first.edge.source} → ${first.edge.target}`,
     status: group.some((g) => g.status === "faulted") ? "faulted" : "completed",
-    nodeId: first.edge.target, edgeId: first.edge.id,
-    fromLabel: first.edge.source, toLabel: first.edge.target, count,
-    startedAt: first.startedAt, completedAt: last.completedAt, durationMs: last.durationMs,
-    isLoopGroup: count > 1, runs: count > 1 ? runs : undefined, hasSubflow: first.hasSubflow,
+    nodeId: first.edge.target,
+    edgeId: first.edge.id,
+    fromLabel: first.edge.source,
+    toLabel: first.edge.target,
+    count,
+    startedAt: first.startedAt,
+    completedAt: last.completedAt,
+    durationMs: last.durationMs,
+    isLoopGroup: count > 1,
+    runs: count > 1 ? runs : undefined,
+    hasSubflow: first.hasSubflow,
   }
 }
 
 function buildActiveStateMilestone(
   graph: DeserializedWorkflowGraph,
-  order: number
+  order: number,
+  t: TFunction
 ): ExecutionStoryMilestone | null {
   const activeNode = graph.nodes.find(
     (n) => n.data.inspectMeta?.status === "waiting" || n.data.inspectMeta?.status === "running"
@@ -104,8 +141,14 @@ function buildActiveStateMilestone(
   return {
     id: `ms:active:${activeNode.id}`,
     order,
-    title: meta.status === "waiting" ? `Waiting in ${activeNode.data.label}` : `Running ${activeNode.data.label}`,
-    subtitle: actionNames.length > 0 ? `Waiting for: ${actionNames.join(" or ")}` : "In progress",
+    title:
+      meta.status === "waiting"
+        ? t("workflows.text.waiting_in", { name: activeNode.data.label })
+        : t("workflows.text.running_name", { name: activeNode.data.label }),
+    subtitle:
+      actionNames.length > 0
+        ? t("workflows.text.waiting_for", { actions: actionNames.join(t("workflows.text.or")) })
+        : t("workflows.text.in_progress"),
     status: meta.status,
     nodeId: activeNode.id,
     count: 1,
@@ -116,15 +159,16 @@ function buildActiveStateMilestone(
 
 function buildInitialMilestone(
   graph: DeserializedWorkflowGraph,
-  createdAt?: string
+  createdAt: string | undefined,
+  t: TFunction
 ): ExecutionStoryMilestone | null {
   const initial = findInitialStateNode(graph.nodes)
   if (!initial || initial.data.inspectMeta?.status === "unreached") return null
   return {
     id: `ms:start:${initial.id}`,
     order: 1,
-    title: `Started in ${initial.data.label}`,
-    subtitle: "Workflow entered initial state",
+    title: t("workflows.text.started_in", { name: initial.data.label }),
+    subtitle: t("workflows.text.initial_state"),
     status: "completed",
     nodeId: initial.id,
     count: 1,
@@ -136,31 +180,41 @@ function buildInitialMilestone(
 function buildStateMachineStory(
   graph: DeserializedWorkflowGraph,
   summaries: ActivityExecutionRecordSummary[],
-  instance: WorkflowInstanceModel | null
+  instance: WorkflowInstanceModel | null,
+  t: TFunction
 ): ExecutionStoryMilestone[] {
   const milestones: ExecutionStoryMilestone[] = []
-  const startMs = buildInitialMilestone(graph, instance?.createdAt)
+  const startMs = buildInitialMilestone(graph, instance?.createdAt, t)
   if (startMs) milestones.push(startMs)
 
   const summaryIndex = indexSummariesByActivity(summaries)
   const events = graph.edges
-    .flatMap((edge) => collectEventsForSingleEdge({ edge, summaryIndex, createdAt: instance?.createdAt }))
-    .toSorted((a, b) => (a.completedAt || a.startedAt || "").localeCompare(b.completedAt || b.startedAt || ""))
+    .flatMap((edge) =>
+      collectEventsForSingleEdge({ edge, summaryIndex, createdAt: instance?.createdAt })
+    )
+    .toSorted((a, b) =>
+      (a.completedAt || a.startedAt || "").localeCompare(b.completedAt || b.startedAt || "")
+    )
 
   let idx = 0
   while (idx < events.length) {
     let end = idx + 1
     while (end < events.length && events[end].edge.id === events[idx].edge.id) end += 1
-    milestones.push(buildGroupedEdgeMilestone(events.slice(idx, end), milestones.length + 1, idx))
+    milestones.push(
+      buildGroupedEdgeMilestone(events.slice(idx, end), milestones.length + 1, idx, t)
+    )
     idx = end
   }
 
-  const activeMs = buildActiveStateMilestone(graph, milestones.length + 1)
+  const activeMs = buildActiveStateMilestone(graph, milestones.length + 1, t)
   if (activeMs) milestones.push(activeMs)
   return milestones
 }
 
-function mapSummaryRecordStatus(status: string | undefined, isSuspended: boolean): InspectExecutionStatus {
+function mapSummaryRecordStatus(
+  status: string | undefined,
+  isSuspended: boolean
+): InspectExecutionStatus {
   if (status === "Faulted") return "faulted"
   if (status === "Running") return isSuspended ? "waiting" : "running"
   return "completed"
@@ -209,7 +263,9 @@ function buildGenericMilestoneGroup(options: {
     completedAt: last.completedAt,
     durationMs: computeInstanceDurationMs(last.startedAt, last.completedAt),
     isLoopGroup,
-    runs: isLoopGroup ? group.map((r, i) => toGenericRunDetail(r, i, actId, isSuspended)) : undefined,
+    runs: isLoopGroup
+      ? group.map((r, i) => toGenericRunDetail(r, i, actId, isSuspended))
+      : undefined,
     faultMessage: inspectMeta?.faultMessage,
   }
 }
@@ -221,7 +277,9 @@ function buildGenericStory(
 ): ExecutionStoryMilestone[] {
   const nodeById = new Map(graph.nodes.map((n) => [n.id, n]))
   const relevant = summaries
-    .filter((rec) => rec.status !== "Canceled" && Boolean(rec.activityId && nodeById.has(rec.activityId)))
+    .filter(
+      (rec) => rec.status !== "Canceled" && Boolean(rec.activityId && nodeById.has(rec.activityId))
+    )
     .toSorted((a, b) => (a.startedAt ?? "").localeCompare(b.startedAt ?? ""))
   const isSuspended = instance?.subStatus === "Suspended"
   const milestones: ExecutionStoryMilestone[] = []
@@ -232,8 +290,11 @@ function buildGenericStory(
     const actId = relevant[idx].activityId as string
     milestones.push(
       buildGenericMilestoneGroup({
-        group: relevant.slice(idx, end), node: nodeById.get(actId),
-        order: milestones.length + 1, startIdx: idx, isSuspended,
+        group: relevant.slice(idx, end),
+        node: nodeById.get(actId),
+        order: milestones.length + 1,
+        startIdx: idx,
+        isSuspended,
       })
     )
     idx = end
@@ -245,9 +306,10 @@ export function buildExecutionStory(options: {
   graph: DeserializedWorkflowGraph
   summaries: ActivityExecutionRecordSummary[]
   instance: WorkflowInstanceModel | null
+  t?: TFunction
 }): ExecutionStoryMilestone[] {
-  const { graph, summaries, instance } = options
+  const { graph, summaries, instance, t = i18n.t.bind(i18n) } = options
   return graph.kind === "statemachine"
-    ? buildStateMachineStory(graph, summaries, instance)
+    ? buildStateMachineStory(graph, summaries, instance, t)
     : buildGenericStory(graph, summaries, instance)
 }

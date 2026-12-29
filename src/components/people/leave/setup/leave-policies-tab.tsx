@@ -165,8 +165,8 @@ export function LeavePoliciesTab() {
         description={tPeople("people.text_1580dfa024")}
         action={
           <Button size="sm" onClick={openCreate}>
-            <PlusIcon />
-            {tPeople("people.text_d5d4357ab6")}
+            {" "}
+            <PlusIcon /> {tPeople("people.text_d5d4357ab6")}{" "}
           </Button>
         }
       />

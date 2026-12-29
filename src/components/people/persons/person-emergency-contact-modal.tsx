@@ -82,7 +82,9 @@ function EmergencyInner({
     <OrgResponsiveModal
       open
       onOpenChange={(n) => !isPending && onOpenChange(n)}
-      title={item ? "Edit emergency contact" : "Add emergency contact"}
+      title={
+        item ? tPeople("people.conditional.kfee8ef5f29") : tPeople("people.conditional.k07f34fb156")
+      }
       footer={
         <>
           <Button

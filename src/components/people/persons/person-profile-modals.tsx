@@ -92,18 +92,20 @@ function PersonContactInner({
       description={person.fullName}
       footer={
         <>
+          {" "}
           <Button
             type="button"
             variant="outline"
             disabled={isPending}
             onClick={() => onOpenChange(false)}
           >
-            {tPeople("people.text_77dfd2135f")}
-          </Button>
+            {" "}
+            {tPeople("people.text_77dfd2135f")}{" "}
+          </Button>{" "}
           <Button type="submit" form="person-contact-form" disabled={!canSubmit || isPending}>
-            {isPending && <Spinner className="size-3.5" />}
-            {tPeople("people.text_dbd673c6a7")}
-          </Button>
+            {" "}
+            {isPending && <Spinner className="size-3.5" />} {tPeople("people.text_dbd673c6a7")}{" "}
+          </Button>{" "}
         </>
       }
     >
@@ -236,18 +238,20 @@ function PersonLegalNameInner({
       desktopMaxWidthClass="sm:max-w-xl"
       footer={
         <>
+          {" "}
           <Button
             type="button"
             variant="outline"
             disabled={isPending}
             onClick={() => onOpenChange(false)}
           >
-            {tPeople("people.text_77dfd2135f")}
-          </Button>
+            {" "}
+            {tPeople("people.text_77dfd2135f")}{" "}
+          </Button>{" "}
           <Button type="submit" form="person-name-form" disabled={!canSubmit || isPending}>
-            {isPending && <Spinner className="size-3.5" />}
-            {tPeople("people.text_7c570f12c7")}
-          </Button>
+            {" "}
+            {isPending && <Spinner className="size-3.5" />} {tPeople("people.text_7c570f12c7")}{" "}
+          </Button>{" "}
         </>
       }
     >

@@ -179,8 +179,8 @@ function TemplatesListViewport({
         description={tPeople("people.text_37dbceb38b")}
         action={
           <Button size="sm" onClick={onCreate}>
-            <PlusIcon />
-            {tPeople("people.text_dcfa462112")}
+            {" "}
+            <PlusIcon /> {tPeople("people.text_dcfa462112")}{" "}
           </Button>
         }
       />

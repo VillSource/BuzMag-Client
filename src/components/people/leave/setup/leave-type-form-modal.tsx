@@ -149,9 +149,9 @@ function LeaveTypeFormBody({
         />
       </Field>
       <div className="divide-y rounded-lg border">
-        {FLAG_ITEMS.map(({ key, label }) => (
+        {FLAG_ITEMS.map(({ key }) => (
           <label key={key} className="flex items-center justify-between gap-3 px-3 py-2 text-sm">
-            <span>{label}</span>
+            <span>{tPeople(`people.flags.${key}`)}</span>
             <Switch checked={Boolean(form[key])} onCheckedChange={(v) => patch({ [key]: v })} />
           </label>
         ))}
@@ -168,7 +168,11 @@ export function LeaveTypeFormModal(props: Readonly<LeaveTypeFormModalProps>) {
     <OrgResponsiveModal
       open={props.open}
       onOpenChange={props.onOpenChange}
-      title={isEdit ? "Edit Leave Type" : "New Leave Type"}
+      title={
+        isEdit
+          ? tPeople("people.conditional.k646298b72d")
+          : tPeople("people.conditional.k9c321f4add")
+      }
       description={tPeople("people.text_3c585ae698")}
       footer={
         <>
@@ -177,7 +181,9 @@ export function LeaveTypeFormModal(props: Readonly<LeaveTypeFormModalProps>) {
           </Button>
           <Button type="submit" form="leave-type-form" disabled={props.isPending}>
             {props.isPending && <Spinner className="size-3.5" />}
-            {isEdit ? "Save leave type" : "Create leave type"}
+            {isEdit
+              ? tPeople("people.conditional.kb2a3c63d2d")
+              : tPeople("people.conditional.kaf7ae2a64d")}
           </Button>
         </>
       }

@@ -93,6 +93,7 @@ function LanguageDetailPanel({
   selected: LanguageDto | null
   onClose: () => void
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   return (
     <AdminResponsivePanel
       open={Boolean(selected)}
@@ -121,7 +122,9 @@ function LanguageDetailPanel({
               { label: "ISO 639-2/T", value: selected.part2TCode, mono: true },
               {
                 label: "Text Direction",
-                value: selected.isRightToLeft ? "Right-to-Left (RTL)" : "Left-to-Right (LTR)",
+                value: selected.isRightToLeft
+                  ? _adminOrgT("adminConsole.values.rtl")
+                  : _adminOrgT("adminConsole.values.ltr"),
               },
               { label: "Sort Order", value: String(selected.sortOrder) },
             ]}

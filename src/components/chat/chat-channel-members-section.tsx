@@ -49,7 +49,7 @@ function ChannelMemberRow({
           <div className="flex min-w-0 items-center gap-1.5">
             <span className="min-w-0 truncate text-sm font-medium">
               {user.name}
-              {isSelf ? " (You)" : ""}
+              {isSelf ? chatExtraT("chatExtra.text.you") : ""}
             </span>
             {member.role === "admin" && (
               <Badge variant="secondary" className="shrink-0 whitespace-nowrap text-[10px]">
@@ -58,7 +58,9 @@ function ChannelMemberRow({
             )}
           </div>
           <span className="truncate text-xs text-muted-foreground">
-            {user.online ? "Online" : user.email || "Offline"}
+            {user.online
+              ? chatExtraT("chatExtra.text.online")
+              : user.email || chatExtraT("chatExtra.text.offline")}
           </span>
         </div>
       </div>
@@ -69,7 +71,7 @@ function ChannelMemberRow({
           size="icon-xs"
           disabled={isRemoving}
           onClick={onRemove}
-          aria-label={`Remove ${user.name}`}
+          aria-label={chatExtraT("chatExtra.text.remove_named", { name: user.name })}
           className="shrink-0"
         >
           {isRemoving ? (
@@ -152,13 +154,14 @@ export interface ChatChannelMembersSectionProps {
 }
 
 export function ChatChannelMembersSection(props: Readonly<ChatChannelMembersSectionProps>) {
+  const { t: chatExtraT } = useChatExtraTranslation()
   const [confirmRemove, setConfirmRemove] = React.useState<{
     userId: string
     name: string
   } | null>(null)
   const [removingUserId, setRemovingUserId] = React.useState<string | null>(null)
   const removeMutation = useRemoveChatMemberMutation(() => setConfirmRemove(null), {
-    successTitle: "Member removed",
+    successTitle: chatExtraT("chatExtra.text.member_removed"),
   })
   const memberIds = React.useMemo(
     () => new Set(props.members.map((m) => m.userId)),

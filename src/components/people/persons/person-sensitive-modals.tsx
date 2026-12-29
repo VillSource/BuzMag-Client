@@ -253,7 +253,9 @@ function IdentificationInner({
     <OrgResponsiveModal
       open
       onOpenChange={(n) => !isPending && onOpenChange(n)}
-      title={item ? "Edit identification" : "Add identification"}
+      title={
+        item ? tPeople("people.conditional.k0ec67eeea8") : tPeople("people.conditional.k8f232419f8")
+      }
       footer={
         <>
           <Button

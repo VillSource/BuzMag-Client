@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import { useNavigate } from "@tanstack/react-router"
 import { ReactFlowProvider } from "@xyflow/react"
@@ -30,13 +32,14 @@ function resolveInsertAnchorLabel(studio: StudioState): string | null {
 }
 
 function ReadOnlyCanvasNotice({ isReadonly }: Readonly<{ isReadonly?: boolean }>) {
+  const { t } = useTranslation()
   return (
     <div className="flex items-center gap-2 border-b bg-amber-500/10 px-4 py-1.5 text-xs text-amber-800 dark:text-amber-300">
       <LockIcon className="size-3.5 shrink-0" />
       <span>
         {isReadonly
-          ? "Read-only code-first workflow definition — visual graph projected automatically."
-          : "Custom root container projected in visual read-only mode. Use the JSON tab to inspect or convert."}
+          ? t("workflows.text.code_first_read_only")
+          : t("workflows.text.custom_root_read_only")}
       </span>
     </div>
   )
@@ -46,18 +49,20 @@ function resolveSelectedLabel(studio: StudioState): string | undefined {
   return studio.selectedEdge?.data?.portLabel || studio.selectedNode?.data.label
 }
 
-function StudioCanvasSplitArea(props: Readonly<{
-  studio: StudioState
-  definitionId: string
-  canEdit: boolean
-  showToolbox: boolean
-  showInspector: boolean
-  onSelectNode: (nodeId: string | null) => void
-  onSelectEdge: (edgeId: string | null) => void
-  onOpenMobileToolbox: () => void
-  onOpenMobileInspector: () => void
-  onOpenTestRun: () => void
-}>) {
+function StudioCanvasSplitArea(
+  props: Readonly<{
+    studio: StudioState
+    definitionId: string
+    canEdit: boolean
+    showToolbox: boolean
+    showInspector: boolean
+    onSelectNode: (nodeId: string | null) => void
+    onSelectEdge: (edgeId: string | null) => void
+    onOpenMobileToolbox: () => void
+    onOpenMobileInspector: () => void
+    onOpenTestRun: () => void
+  }>
+) {
   const { studio, definitionId, canEdit } = props
   const canvasKey = buildSubflowCanvasKey(definitionId, studio.subflowPath)
   const handleDragStop = () =>
@@ -215,8 +220,18 @@ export function WorkflowStudioWorkspace({ definitionId }: Readonly<{ definitionI
           canEdit={canEdit}
           showToolbox={showToolbox}
           showInspector={showInspector}
-          onSelectNode={(id) => { studio.setSelectedNodeId(id); studio.setSelectedEdgeId(null); if (id) openInspectorTab("node") }}
-          onSelectEdge={(id) => { studio.setSelectedEdgeId(id); if (id) { studio.setSelectedNodeId(null); openInspectorTab("node") } }}
+          onSelectNode={(id) => {
+            studio.setSelectedNodeId(id)
+            studio.setSelectedEdgeId(null)
+            if (id) openInspectorTab("node")
+          }}
+          onSelectEdge={(id) => {
+            studio.setSelectedEdgeId(id)
+            if (id) {
+              studio.setSelectedNodeId(null)
+              openInspectorTab("node")
+            }
+          }}
           onOpenMobileToolbox={() => setMobileToolboxOpen(true)}
           onOpenMobileInspector={() => setMobileInspectorOpen(true)}
           onOpenTestRun={() => setRunModalOpen(true)}
@@ -238,7 +253,9 @@ export function WorkflowStudioWorkspace({ definitionId }: Readonly<{ definitionI
           workflowName={draftModel.name}
           isPending={studio.mutations.isRunningWorkflow}
           onRun={(payload) => studio.mutations.runWorkflow(payload)}
-          onOpenRunning={(newId) => void navigate({ to: newId ? `/workflows/running/${newId}` : "/workflows/running" })}
+          onOpenRunning={(newId) =>
+            void navigate({ to: newId ? `/workflows/running/${newId}` : "/workflows/running" })
+          }
         />
       </div>
     </ReactFlowProvider>

@@ -98,6 +98,7 @@ function JourneyStepCard({
   isSelected: boolean
   onSelect: (milestone: ExecutionStoryMilestone) => void
 }>) {
+  const { t: workflowT } = useWorkflowTranslation()
   const cardRing = isSelected
     ? "border-primary ring-2 ring-primary/35"
     : JOURNEY_CARD_BORDER[milestone.status]
@@ -132,7 +133,9 @@ function JourneyStepCard({
 
         <div className="flex items-center justify-between gap-2 pt-0.5 text-[11px] text-muted-foreground">
           <span>
-            {milestone.startedAt ? formatRelativeTimestamp(milestone.startedAt) : "Active"}
+            {milestone.startedAt
+              ? formatRelativeTimestamp(milestone.startedAt)
+              : workflowT("workflows.text.active")}
           </span>
           {hasDuration && (
             <span className="font-mono">{formatDurationMs(milestone.durationMs)}</span>

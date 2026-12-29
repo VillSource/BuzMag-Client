@@ -16,11 +16,6 @@ import { INSPECT_STATUS_STYLES } from "@/lib/workflows/elsa-inspect-styles"
 import { formatDurationMs, formatRelativeTimestamp } from "@/lib/workflows/elsa-instance-parsers"
 import type { ExecutionStoryMilestone, InspectHoverTarget } from "@/lib/workflows/workflow-types"
 
-function resolveMilestoneTimeLabel(milestone: ExecutionStoryMilestone): string {
-  if (milestone.startedAt) return formatRelativeTimestamp(milestone.startedAt)
-  return milestone.status === "waiting" ? "Active now" : "—"
-}
-
 function resolveMilestoneBorder(
   status: ExecutionStoryMilestone["status"],
   selected: boolean
@@ -111,6 +106,8 @@ function StoryMilestoneCard({
   onSelect: (milestone: ExecutionStoryMilestone) => void
   onHover: (target: InspectHoverTarget | null) => void
 }>) {
+  const { t: workflowT } = useWorkflowTranslation()
+  const fallbackTime = milestone.status === "waiting" ? workflowT("workflows.text.active_now") : "—"
   const hoverTarget: InspectHoverTarget = { nodeId: milestone.nodeId, edgeId: milestone.edgeId }
   const hasDuration = milestone.durationMs !== null && milestone.durationMs !== undefined
 
@@ -147,7 +144,9 @@ function StoryMilestoneCard({
         )}
 
         <div className="flex items-center justify-between gap-2 text-[10px] text-muted-foreground">
-          <span>{resolveMilestoneTimeLabel(milestone)}</span>
+          <span>
+            {milestone.startedAt ? formatRelativeTimestamp(milestone.startedAt) : fallbackTime}
+          </span>
           {hasDuration && (
             <span className="font-mono">{formatDurationMs(milestone.durationMs)}</span>
           )}

@@ -61,7 +61,15 @@ export function PersonsToolbar({
         onValueChange={(v) =>
           onPatch({ boundFilter: (v || "all") as PersonsToolbarState["boundFilter"] })
         }
-        options={BOUND_OPTIONS}
+        options={BOUND_OPTIONS.map((option) => ({
+          value: option.value,
+          label: tPeople(
+            option.value === "bound" ? "people.review.boundUser" : "people.review.unbound"
+          ),
+          description: option.description,
+          disable: option.disable,
+          metadata: option.metadata,
+        }))}
         placeholder={tPeople("people.text_9430dfdcac")}
         emptyOptionValue="all"
         emptyOptionLabel={tPeople("people.text_6a19f24f69")}
@@ -72,7 +80,13 @@ export function PersonsToolbar({
         onValueChange={(v) =>
           onPatch({ statusFilter: (v || "all") as PersonsToolbarState["statusFilter"] })
         }
-        options={STATUS_OPTIONS}
+        options={STATUS_OPTIONS.map((option) => ({
+          value: option.value,
+          label: tPeople(`people.actions.${option.value}`),
+          description: option.description,
+          disable: option.disable,
+          metadata: option.metadata,
+        }))}
         placeholder={tPeople("people.text_bae7d5be70")}
         emptyOptionValue="all"
         emptyOptionLabel={tPeople("people.text_6405179d24")}

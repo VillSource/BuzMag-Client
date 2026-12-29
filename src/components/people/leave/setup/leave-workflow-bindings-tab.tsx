@@ -59,7 +59,11 @@ function WorkflowBindingRow({
         <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
           <span>
             {tPeople("people.text_3c97e382c7")}{" "}
-            <strong>{item.leaveTypeRefId ? (leaveTypeName ?? item.leaveTypeRefId) : "All"}</strong>
+            <strong>
+              {item.leaveTypeRefId
+                ? (leaveTypeName ?? item.leaveTypeRefId)
+                : tPeople("people.review.all")}
+            </strong>
           </span>
           <span>
             {tPeople("people.text_6517d8041e")}{" "}
@@ -69,18 +73,23 @@ function WorkflowBindingRow({
       </div>
       <OrgRowActions
         title={item.triggerKey}
-        subtitle={`Priority ${item.priority}`}
+        subtitle={tPeople("people.review.priority", { count: item.priority })}
         items={[
-          { id: "edit", label: "Edit binding", icon: <PencilIcon />, onSelect: onEdit },
+          {
+            id: "edit",
+            label: tPeople("people.review.editBinding"),
+            icon: <PencilIcon />,
+            onSelect: onEdit,
+          },
           {
             id: "toggle",
-            label: item.isActive ? "Deactivate" : "Activate",
+            label: tPeople(item.isActive ? "people.actions.deactivate" : "people.actions.activate"),
             icon: item.isActive ? <XCircleIcon /> : <CheckCircle2Icon />,
             onSelect: onToggle,
           },
           {
             id: "delete",
-            label: "Delete",
+            label: tPeople("people.actions.delete"),
             icon: <Trash2Icon />,
             variant: "destructive",
             separatorBefore: true,
@@ -140,8 +149,8 @@ export function LeaveWorkflowBindingsTab() {
         description={tPeople("people.text_1ff42c8cb8")}
         action={
           <Button size="sm" onClick={openCreate}>
-            <PlusIcon />
-            {tPeople("people.text_45ac50278b")}
+            {" "}
+            <PlusIcon /> {tPeople("people.text_45ac50278b")}{" "}
           </Button>
         }
       />

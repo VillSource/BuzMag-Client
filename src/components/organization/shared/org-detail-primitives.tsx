@@ -1,3 +1,4 @@
+import { translateAdminOrgLabel } from "@/components/admin-console/shared/admin-org-labels"
 import {
   translateDeleteAction,
   translateDeleteDescription,
@@ -80,9 +81,10 @@ export function OrgDetailRow({
   label: string
   value: React.ReactNode
 }>) {
+  const { t } = useAdminOrgTranslation()
   return (
     <div className="flex flex-col gap-0.5 py-2 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
-      <span className="text-xs text-muted-foreground">{label}</span>
+      <span className="text-xs text-muted-foreground">{translateAdminOrgLabel(t, label)}</span>
       <span className="text-sm font-medium break-words sm:text-right">{value ?? "—"}</span>
     </div>
   )

@@ -82,7 +82,9 @@ function HolidayEntriesList({
                 {getOptionLabel(holidayTypeLabels, entry.holidayType)}
               </Badge>
               <Badge variant="secondary" className="h-5 text-[10px]">
-                {entry.isPaidByDefault ? "Paid" : "Unpaid"}
+                {entry.isPaidByDefault
+                  ? _adminOrgT("adminConsole.values.paid")
+                  : _adminOrgT("adminConsole.values.unpaid")}
               </Badge>
             </div>
             <div className="truncate text-sm font-medium">{entry.name}</div>

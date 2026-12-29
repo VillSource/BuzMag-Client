@@ -184,7 +184,10 @@ export function FilesListView({
               {_filesExtraT("filesExtra.text.kb7152342a2", { defaultValue: "Size" })}
             </TableHead>
             <TableHead className="hidden xl:table-cell">
-              {isTrashView ? "Deleted" : "Uploaded"}
+              {_filesExtraT(
+                isTrashView ? "filesExtra.text.k441bda6cd8" : "filesExtra.text.k80c494898a",
+                { defaultValue: isTrashView ? "Deleted" : "Uploaded" }
+              )}
             </TableHead>
             <TableHead className="w-12 pr-3 text-right">
               <span className="sr-only">

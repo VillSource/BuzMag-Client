@@ -159,6 +159,7 @@ export function TimeZoneDetailPanel({
   selected: TimeZoneDto | null
   onClose: () => void
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   return (
     <AdminResponsivePanel
       open={Boolean(selected)}
@@ -206,7 +207,9 @@ export function TimeZoneDetailPanel({
               },
               {
                 label: "Daylight Saving",
-                value: selected.supportsDaylightSaving ? "Supported" : "No DST",
+                value: selected.supportsDaylightSaving
+                  ? _adminOrgT("adminConsole.values.supported")
+                  : _adminOrgT("adminConsole.values.noDst"),
               },
               {
                 label: "Standard Abbreviation",

@@ -17,7 +17,10 @@ import {
 import { Badge } from "@/components/ui/badge"
 import { usePeoplePersonDetailQuery, usePeoplePersonMutations } from "@/hooks/use-people-persons"
 
-function renderPersonBadges(item: PersonDetailDto | undefined) {
+function renderPersonBadges(
+  item: PersonDetailDto | undefined,
+  tPeople: ReturnType<typeof useTranslation>["t"]
+) {
   if (!item) {
     return undefined
   }
@@ -25,7 +28,9 @@ function renderPersonBadges(item: PersonDetailDto | undefined) {
     <>
       <OrgStatusBadge active={item.isActive} />
       <Badge variant={item.userId ? "secondary" : "outline"}>
-        {item.userId ? "User bound" : "No user account"}
+        {item.userId
+          ? tPeople("people.conditional.ka7ab824624")
+          : tPeople("people.conditional.k6c9948ffd0")}
       </Badge>
     </>
   )
@@ -62,7 +67,7 @@ export function PersonDetailPage({ refId }: Readonly<{ refId: string }>) {
         onBack={() => void navigate({ to: "/people/persons" })}
         title={item ? `${item.title} ${item.fullName}` : "Person Profile"}
         subtitle={item ? `${item.internationalFullName} · ${item.primaryWorkEmail}` : undefined}
-        badges={renderPersonBadges(item)}
+        badges={renderPersonBadges(item, tPeople)}
       />
 
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden">

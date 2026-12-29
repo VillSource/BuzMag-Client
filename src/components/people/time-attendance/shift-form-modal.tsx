@@ -263,7 +263,11 @@ export function ShiftFormModal(props: Readonly<ShiftFormModalProps>) {
     <OrgResponsiveModal
       open={props.open}
       onOpenChange={props.onOpenChange}
-      title={isEdit ? "Edit Shift Definition" : "New Shift Definition"}
+      title={
+        isEdit
+          ? tPeople("people.conditional.kcb394ebef6")
+          : tPeople("people.conditional.k20480fc682")
+      }
       description={tPeople("people.text_85c4854ef7")}
       footer={
         <>
@@ -272,7 +276,9 @@ export function ShiftFormModal(props: Readonly<ShiftFormModalProps>) {
           </Button>
           <Button type="submit" form="shift-definition-form" disabled={props.isPending}>
             {props.isPending && <Spinner className="size-3.5" />}
-            {isEdit ? "Save shift" : "Create shift"}
+            {isEdit
+              ? tPeople("people.conditional.kb2f96afd2e")
+              : tPeople("people.conditional.kfbba6b8a20")}
           </Button>
         </>
       }

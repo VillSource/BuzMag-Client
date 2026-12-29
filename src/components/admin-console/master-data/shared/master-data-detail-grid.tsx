@@ -1,3 +1,4 @@
+import { translateAdminOrgLabel } from "@/components/admin-console/shared/admin-org-labels"
 import { useTranslation as useAdminOrgTranslation } from "react-i18next"
 import "@/lib/i18n"
 import type * as React from "react"
@@ -15,11 +16,14 @@ export function MasterDataDetailGrid({
 }: Readonly<{
   fields: DetailFieldItem[]
 }>) {
+  const { t } = useAdminOrgTranslation()
   return (
     <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
       {fields.map((field) => (
         <div key={field.label} className={field.fullWidth ? "sm:col-span-2" : undefined}>
-          <dt className="text-xs font-medium text-muted-foreground">{field.label}</dt>
+          <dt className="text-xs font-medium text-muted-foreground">
+            {translateAdminOrgLabel(t, field.label)}
+          </dt>
           <dd
             className={
               field.mono ? "mt-0.5 font-mono text-sm break-all" : "mt-0.5 text-sm break-words"

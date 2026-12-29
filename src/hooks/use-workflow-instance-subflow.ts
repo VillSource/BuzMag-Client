@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import type { ActivityExecutionRecordSummary } from "@/api/generated/types/ActivityExecutionRecordSummary"
 import type { LinkedWorkflowDefinitionModel } from "@/api/generated/types/LinkedWorkflowDefinitionModel"
@@ -39,6 +41,7 @@ export function useInstanceDerivedInspectState(options: {
   viewMode: WorkflowInspectViewMode
   hoverTarget: InspectHoverTarget | null
 }) {
+  const { t } = useTranslation()
   const {
     laidOutGraph,
     definition,
@@ -92,12 +95,12 @@ export function useInstanceDerivedInspectState(options: {
     [graph, hoverTarget, viewMode]
   )
   const story = React.useMemo(
-    () => buildExecutionStory({ graph, summaries, instance }),
-    [graph, instance, summaries]
+    () => buildExecutionStory({ graph, summaries, instance, t }),
+    [graph, instance, summaries, t]
   )
   const summary = React.useMemo(
-    () => buildWorkflowExecutionSummary(graph, instance),
-    [graph, instance]
+    () => buildWorkflowExecutionSummary(graph, instance, t),
+    [graph, instance, t]
   )
   const selectedGraphNode = React.useMemo(
     () => graph.nodes.find((n) => n.id === selectedNodeId) ?? null,

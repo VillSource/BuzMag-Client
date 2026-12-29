@@ -170,7 +170,11 @@ function WorkerOverviewTab({
           />
           <OrgDetailRow
             label={tPeople("people.text_903f4c16c4")}
-            value={item.isPrimaryRelationship ? "Yes" : "No"}
+            value={
+              item.isPrimaryRelationship
+                ? tPeople("people.conditional.k5397e0583f")
+                : tPeople("people.conditional.k816c52fd2b")
+            }
           />
           <OrgDetailRow
             label={tPeople("people.text_dc4b48177d")}

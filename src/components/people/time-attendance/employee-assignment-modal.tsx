@@ -159,7 +159,9 @@ function EmployeeAssignmentFormBody({
       </div>
       <Field>
         <FieldLabel>
-          {isRotating ? "Cycle Anchor Date *" : "Cycle Anchor Date (for Rotating Cycle)"}
+          {isRotating
+            ? tPeople("people.conditional.kd6fc628ed7")
+            : tPeople("people.conditional.k19df6deb46")}
         </FieldLabel>
         <DatePicker
           value={form.cycleAnchorDate}
@@ -190,7 +192,11 @@ export function EmployeeAssignmentModal(props: Readonly<EmployeeAssignmentModalP
     <OrgResponsiveModal
       open={props.open}
       onOpenChange={props.onOpenChange}
-      title={isEdit ? "Edit Schedule Assignment" : "Assign Work Schedule"}
+      title={
+        isEdit
+          ? tPeople("people.conditional.k2558487ac6")
+          : tPeople("people.conditional.k37deb5a043")
+      }
       description={tPeople("people.text_df0c42df6b")}
       footer={
         <>
@@ -199,7 +205,9 @@ export function EmployeeAssignmentModal(props: Readonly<EmployeeAssignmentModalP
           </Button>
           <Button type="submit" form="employee-assignment-form" disabled={props.isPending}>
             {props.isPending && <Spinner className="size-3.5" />}
-            {isEdit ? "Save assignment" : "Assign schedule"}
+            {isEdit
+              ? tPeople("people.conditional.kdecaec6a5e")
+              : tPeople("people.conditional.k6611d41030")}
           </Button>
         </>
       }

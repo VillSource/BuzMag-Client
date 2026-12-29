@@ -92,7 +92,13 @@ function TransactionsToolbar({
       <OrgLookupSelect
         value={state.lifecycleState}
         onValueChange={(v) => onPatch({ lifecycleState: v || "all" })}
-        options={LIFECYCLE_STATES}
+        options={LIFECYCLE_STATES.map((option) => ({
+          value: option.value,
+          label: tPeople(`people.review.${option.value}`),
+          description: option.description,
+          disable: option.disable,
+          metadata: option.metadata,
+        }))}
         placeholder={tPeople("people.text_a725020675")}
         emptyOptionValue="all"
         emptyOptionLabel={tPeople("people.text_1740d80893")}

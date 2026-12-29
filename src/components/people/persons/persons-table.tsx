@@ -33,36 +33,40 @@ export interface PersonsTableProps {
   onDelete: (item: PersonSummaryDto) => void
 }
 
-function buildPersonActions(item: PersonSummaryDto, props: PersonsTableProps) {
+function buildPersonActions(
+  item: PersonSummaryDto,
+  props: PersonsTableProps,
+  tPeople: ReturnType<typeof useTranslation>["t"]
+) {
   return [
     {
       id: "inspect",
-      label: "Quick inspect",
+      label: tPeople("people.review.quickInspect"),
       icon: <EyeIcon />,
       onSelect: () => props.onInspect(item.referenceId),
     },
     {
       id: "full",
-      label: "Open full profile",
+      label: tPeople("people.review.fullProfile"),
       icon: <Maximize2Icon />,
       onSelect: () => props.onOpenFullPage(item.referenceId),
     },
     {
       id: "hire",
-      label: "Hire into company",
+      label: tPeople("people.review.hire"),
       icon: <BriefcaseIcon />,
       separatorBefore: true,
       onSelect: () => props.onHire(item.referenceId),
     },
     {
       id: "active",
-      label: item.isActive ? "Deactivate" : "Activate",
+      label: tPeople(item.isActive ? "people.actions.deactivate" : "people.actions.activate"),
       icon: item.isActive ? <XCircleIcon /> : <CheckCircle2Icon />,
       onSelect: () => props.onToggleActive(item),
     },
     {
       id: "delete",
-      label: "Delete",
+      label: tPeople("people.actions.delete"),
       icon: <Trash2Icon />,
       variant: "destructive" as const,
       separatorBefore: true,
@@ -107,7 +111,7 @@ function PersonsMobileList(props: Readonly<PersonsTableProps>) {
           <OrgRowActions
             title={item.fullName}
             subtitle={item.primaryWorkEmail}
-            items={buildPersonActions(item, props)}
+            items={buildPersonActions(item, props, tPeople)}
           />
         </div>
       ))}
@@ -168,7 +172,7 @@ export function PersonsTable(props: Readonly<PersonsTableProps>) {
             </TableCell>
             <TableCell>
               <Badge variant={item.userId ? "secondary" : "outline"}>
-                {item.userId ? "Bound" : "Unbound"}
+                {tPeople(item.userId ? "people.review.bound" : "people.review.unbound")}
               </Badge>
             </TableCell>
             <TableCell>
@@ -183,7 +187,7 @@ export function PersonsTable(props: Readonly<PersonsTableProps>) {
               <OrgRowActions
                 title={item.fullName}
                 subtitle={item.primaryWorkEmail}
-                items={buildPersonActions(item, props)}
+                items={buildPersonActions(item, props, tPeople)}
               />
             </TableCell>
           </TableRow>

@@ -230,8 +230,8 @@ export function LeaveRequestsWorkspace({
         count={listQuery.paged.totalCount}
         action={
           <Button size="sm" onClick={openCreate}>
-            <PlusIcon />
-            {tPeople("people.text_a3a2cf5d42")}
+            {" "}
+            <PlusIcon /> {tPeople("people.text_a3a2cf5d42")}{" "}
           </Button>
         }
       />

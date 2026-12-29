@@ -191,7 +191,11 @@ export function LeaveWorkflowBindingModal(props: Readonly<LeaveWorkflowBindingMo
     <OrgResponsiveModal
       open={props.open}
       onOpenChange={props.onOpenChange}
-      title={isEdit ? "Edit Workflow Binding" : "New Leave Workflow Binding"}
+      title={
+        isEdit
+          ? tPeople("people.conditional.k48a53f03fd")
+          : tPeople("people.conditional.k25148de7d8")
+      }
       description={tPeople("people.text_5b692471fa")}
       footer={
         <>
@@ -200,7 +204,9 @@ export function LeaveWorkflowBindingModal(props: Readonly<LeaveWorkflowBindingMo
           </Button>
           <Button type="submit" form="leave-workflow-binding-form" disabled={props.isPending}>
             {props.isPending && <Spinner className="size-3.5" />}
-            {isEdit ? "Save binding" : "Create binding"}
+            {isEdit
+              ? tPeople("people.conditional.k908497423c")
+              : tPeople("people.conditional.k269a466f5e")}
           </Button>
         </>
       }

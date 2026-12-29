@@ -1,3 +1,4 @@
+import i18n from "@/lib/i18n"
 import { useTranslation as useFilesExtraTranslation } from "react-i18next"
 import "@/lib/i18n"
 import { CheckCircle2Icon, OctagonAlertIcon, XIcon } from "lucide-react"
@@ -28,10 +29,10 @@ export interface UploadQueueEntry {
 
 function getBusyStageLabel(entry: UploadQueueEntry): string | null {
   if (entry.status === "requesting") {
-    return "Preparing..."
+    return i18n.t("filesExtra.dynamic.preparing")
   }
   if (entry.status === "finalizing") {
-    return "Finalizing..."
+    return i18n.t("filesExtra.dynamic.finalizing")
   }
   if (entry.status === "uploading") {
     return `${entry.progress}%`
@@ -53,7 +54,9 @@ function UploadStatusIndicator({ entry }: Readonly<{ entry: UploadQueueEntry }>)
     return (
       <Badge variant="destructive" className="gap-1">
         <OctagonAlertIcon className="size-3" />
-        {entry.status === "invalid" ? "Invalid" : "Failed"}
+        {_filesExtraT(
+          entry.status === "invalid" ? "filesExtra.dynamic.invalid" : "filesExtra.dynamic.failed"
+        )}
       </Badge>
     )
   }
@@ -66,7 +69,13 @@ function UploadStatusIndicator({ entry }: Readonly<{ entry: UploadQueueEntry }>)
       </Badge>
     )
   }
-  return entry.category ? <Badge variant="outline">{entry.category}</Badge> : null
+  return entry.category ? (
+    <Badge variant="outline">
+      {_filesExtraT(`filesExtra.dynamic.category.${entry.category}`, {
+        defaultValue: entry.category,
+      })}
+    </Badge>
+  ) : null
 }
 
 export function FileUploadQueueItem({

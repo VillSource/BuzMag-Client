@@ -153,7 +153,11 @@ export function ScheduleTemplateFormModal(props: Readonly<ScheduleTemplateFormMo
     <OrgResponsiveModal
       open={props.open}
       onOpenChange={props.onOpenChange}
-      title={isEdit ? "Edit Schedule Template" : "New Work Schedule Template"}
+      title={
+        isEdit
+          ? tPeople("people.conditional.k9ccf551276")
+          : tPeople("people.conditional.kd65037dc03")
+      }
       description={tPeople("people.text_8f89e186dd")}
       footer={
         <>
@@ -162,7 +166,9 @@ export function ScheduleTemplateFormModal(props: Readonly<ScheduleTemplateFormMo
           </Button>
           <Button type="submit" form="schedule-template-form" disabled={props.isPending}>
             {props.isPending && <Spinner className="size-3.5" />}
-            {isEdit ? "Save template" : "Create template"}
+            {isEdit
+              ? tPeople("people.conditional.k0885fab218")
+              : tPeople("people.conditional.k40baede05e")}
           </Button>
         </>
       }

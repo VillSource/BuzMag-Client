@@ -67,7 +67,7 @@ export function ChannelMemberInviteBox({
   const { t: chatExtraT } = useChatExtraTranslation()
   const [inviteQuery, setInviteQuery] = React.useState("")
   const addMutation = useAddChatMembersMutation(() => setInviteQuery(""), {
-    successTitle: "Member added",
+    successTitle: chatExtraT("chatExtra.text.member_added"),
   })
 
   const invitableUsers = React.useMemo(() => {

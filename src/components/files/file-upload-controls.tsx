@@ -18,6 +18,7 @@ export function UploadVisibilitySwitch({
   disabled: boolean
   onVisibilityChange: (value: VisibilityKey) => void
 }>) {
+  const { t } = useFilesExtraTranslation()
   const isPublic = visibility === "Public"
 
   return (
@@ -32,10 +33,14 @@ export function UploadVisibilitySwitch({
         </span>
         <div className="min-w-0">
           <Label htmlFor="upload-visibility-switch" className="cursor-pointer text-sm font-medium">
-            {isPublic ? "Public file" : "Private file"}
+            {t(isPublic ? "filesExtra.dynamic.publicFile" : "filesExtra.dynamic.privateFile")}
           </Label>
           <p className="truncate text-xs text-muted-foreground">
-            {isPublic ? "Shared across your workspace tenant" : "Only authorized users can access"}
+            {t(
+              isPublic
+                ? "filesExtra.dynamic.publicDescription"
+                : "filesExtra.dynamic.privateDescription"
+            )}
           </p>
         </div>
       </div>

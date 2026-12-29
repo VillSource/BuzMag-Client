@@ -28,6 +28,8 @@ export function StudioInspectorBody({ studio }: Readonly<{ studio: StudioState }
   const activeTab: StudioInspectorTab =
     inspectorTab === "node" && !hasSelection ? "properties" : inspectorTab
   const firstTabLabel = resolveFirstTabLabel(Boolean(selectedEdge), studio.activeKind)
+  const displayTabLabel =
+    firstTabLabel === "Step" ? workflowT("workflows.text.step") : firstTabLabel
 
   return (
     <div className="flex h-full min-h-0 flex-col bg-background">
@@ -35,7 +37,7 @@ export function StudioInspectorBody({ studio }: Readonly<{ studio: StudioState }
         <Tabs value={activeTab} onValueChange={(val) => setInspectorTab(val as StudioInspectorTab)}>
           <TabsList className="grid w-full grid-cols-6">
             <TabsTrigger value="node" disabled={!hasSelection} className="px-1 text-[11px]">
-              {firstTabLabel}
+              {displayTabLabel}
             </TabsTrigger>
             <TabsTrigger value="properties" className="px-1 text-[11px]">
               {workflowT("workflows.text.settings", { defaultValue: "Settings" })}
@@ -82,8 +84,11 @@ export function StudioMobileDrawers({
   onToolboxOpenChange: (open: boolean) => void
   onInspectorOpenChange: (open: boolean) => void
 }>) {
+  const { t: workflowT } = useWorkflowTranslation()
   const drawerTitle =
-    studio.selectedEdge?.data?.portLabel || studio.selectedNode?.data.label || "Workflow Inspector"
+    studio.selectedEdge?.data?.portLabel ||
+    studio.selectedNode?.data.label ||
+    workflowT("workflows.text.workflow_inspector")
   const insertAnchor = studio.seq.insertAfterNodeId
     ? studio.nodes.find((n) => n.id === studio.seq.insertAfterNodeId)
     : null
@@ -99,7 +104,11 @@ export function StudioMobileDrawers({
         <DrawerContent className="[--drawer-height:86dvh]">
           <DrawerHeader className="border-b pb-3 text-left group-data-[swipe-axis=y]/drawer-popup:text-left">
             <DrawerTitle>
-              {studio.activeKind === "statemachine" ? "Add State" : "Add Elsa Activity"}
+              {workflowT(
+                studio.activeKind === "statemachine"
+                  ? "workflows.text.add_state"
+                  : "workflows.text.add_elsa_activity"
+              )}
             </DrawerTitle>
           </DrawerHeader>
           <div className="flex min-h-0 flex-1 flex-col overflow-hidden">

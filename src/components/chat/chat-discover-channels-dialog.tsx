@@ -123,12 +123,12 @@ function DiscoverChannelsList({
       <div className="flex flex-col items-center justify-center gap-2 py-12 text-center text-muted-foreground">
         <CompassIcon className="size-8 opacity-50" />
         <p className="text-sm font-medium text-foreground">
-          {hasSearch ? "No matching public channels" : "No new public channels"}
+          {chatExtraT(
+            hasSearch ? "chatExtra.text.noMatchingChannels" : "chatExtra.text.noNewChannels"
+          )}
         </p>
         <p className="text-xs">
-          {hasSearch
-            ? "Try a different keyword or clear the search filter."
-            : "You have already joined all available public channels."}
+          {chatExtraT(hasSearch ? "chatExtra.text.searchAgain" : "chatExtra.text.alreadyJoined")}
         </p>
       </div>
     )
@@ -196,7 +196,10 @@ export function ChatDiscoverChannelsDialog({
       handleOpenChange(false)
       onJoinedChannel(channelId)
     },
-    { errorTitle: "Could not join channel", successTitle: "Joined channel" }
+    {
+      errorTitle: chatExtraT("chatExtra.text.joinFailed"),
+      successTitle: chatExtraT("chatExtra.text.joined"),
+    }
   )
 
   const channels = discoverQuery.data ?? []

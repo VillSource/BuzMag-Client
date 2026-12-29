@@ -24,10 +24,7 @@ export function SensitivePrivacyGate({ onReveal }: Readonly<{ onReveal: () => vo
       </div>
       <div className="max-w-sm space-y-1">
         <p className="text-sm font-medium">{tPeople("people.text_2e1d00b01c")}</p>
-        <p className="text-xs text-muted-foreground">
-          Demographics, national IDs, personal phone/address, and emergency contacts are fetched
-          only upon explicit inspection.
-        </p>
+        <p className="text-xs text-muted-foreground">{tPeople("people.review.privacy")}</p>
       </div>
       <Button size="sm" variant="outline" onClick={onReveal}>
         <EyeIcon />
@@ -37,24 +34,30 @@ export function SensitivePrivacyGate({ onReveal }: Readonly<{ onReveal: () => vo
   )
 }
 
-function buildDemographicRows(profile: PersonSensitiveProfileDto | null) {
+function buildDemographicRows(
+  profile: PersonSensitiveProfileDto | null,
+  tPeople: ReturnType<typeof useTranslation>["t"]
+) {
   if (!profile) {
     return [
-      { label: "Date of birth", value: "—" },
-      { label: "Gender", value: "—" },
-      { label: "Nationality", value: "—" },
-      { label: "Personal email", value: "—" },
-      { label: "Mobile phone", value: "—" },
-      { label: "Residential address", value: "—" },
+      { label: tPeople("people.review.dateOfBirth"), value: "—" },
+      { label: tPeople("people.review.gender"), value: "—" },
+      { label: tPeople("people.review.nationality"), value: "—" },
+      { label: tPeople("people.review.personalEmail"), value: "—" },
+      { label: tPeople("people.review.mobile"), value: "—" },
+      { label: tPeople("people.review.address"), value: "—" },
     ]
   }
   return [
-    { label: "Date of birth", value: formatPeopleDate(profile.dateOfBirth) },
-    { label: "Gender", value: safeStr(profile.gender, "—") || "—" },
-    { label: "Nationality", value: safeStr(profile.nationalityCode, "—") },
-    { label: "Personal email", value: safeStr(profile.personalEmail, "—") },
-    { label: "Mobile phone", value: safeStr(profile.mobilePhone, "—") },
-    { label: "Residential address", value: formatAddressSummary(profile.currentAddress) },
+    { label: tPeople("people.review.dateOfBirth"), value: formatPeopleDate(profile.dateOfBirth) },
+    { label: tPeople("people.review.gender"), value: safeStr(profile.gender, "—") || "—" },
+    { label: tPeople("people.review.nationality"), value: safeStr(profile.nationalityCode, "—") },
+    { label: tPeople("people.review.personalEmail"), value: safeStr(profile.personalEmail, "—") },
+    { label: tPeople("people.review.mobile"), value: safeStr(profile.mobilePhone, "—") },
+    {
+      label: tPeople("people.review.address"),
+      value: formatAddressSummary(profile.currentAddress),
+    },
   ]
 }
 
@@ -67,12 +70,12 @@ export function DemographicsSection({
 }>) {
   const { t: tPeople } = useTranslation()
 
-  const rows = buildDemographicRows(profile)
+  const rows = buildDemographicRows(profile, tPeople)
   return (
     <section className="flex flex-col gap-2">
       <div className="flex items-center justify-between">
         <h3 className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-          Demographics &amp; Personal Contact
+          {tPeople("people.review.demographics")}
         </h3>
         <Button size="sm" variant="outline" onClick={onEdit}>
           <PencilIcon />

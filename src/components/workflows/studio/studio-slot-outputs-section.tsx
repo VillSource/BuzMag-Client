@@ -128,7 +128,9 @@ export function StudioSlotOutputsSection(props: Readonly<StudioSlotOutputsSectio
   return (
     <div className="flex flex-col gap-2 border-t pt-2">
       <span className="text-[11px] font-semibold text-muted-foreground">
-        {isEventActivity ? "Event Input / Outputs" : "Outputs (Save to Variable)"}
+        {workflowT(
+          isEventActivity ? "workflows.text.event_outputs" : "workflows.text.outputs_save"
+        )}
       </span>
       {outputs.map((out) => {
         const outName = out.name ?? "Result"
