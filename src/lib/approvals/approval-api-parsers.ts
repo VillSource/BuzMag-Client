@@ -166,10 +166,8 @@ export function inferActionButtonVariant(action: EligibleApprovalAction): Approv
   if (action.uiMeta.variant) {
     return action.uiMeta.variant
   }
-  const words = separateActionWords(action.action).toLowerCase().split(/\W+/)
-  const matched = ACTION_VARIANT_RULES.find((rule) =>
-    rule.keywords.some((kw) => words.includes(kw))
-  )
+  const words = new Set(separateActionWords(action.action).toLowerCase().split(/\W+/))
+  const matched = ACTION_VARIANT_RULES.find((rule) => rule.keywords.some((kw) => words.has(kw)))
   return matched?.variant ?? "secondary"
 }
 
