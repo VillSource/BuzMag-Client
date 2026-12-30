@@ -1,3 +1,4 @@
+import { WorkerModalFooter } from "@/components/people/workers/worker-modal-footer"
 import { useTranslation } from "react-i18next"
 import "@/lib/i18n"
 import * as React from "react"
@@ -97,20 +98,14 @@ function EditAssignmentInner({
       title={tPeople("people.text_cbe49fc3c5")}
       description={`${assignment.positionCode} — ${assignment.positionTitle}`}
       footer={
-        <>
-          <Button
-            type="button"
-            variant="outline"
-            disabled={isPending}
-            onClick={() => onOpenChange(false)}
-          >
-            {tPeople("people.text_77dfd2135f")}
-          </Button>
-          <Button type="submit" form="edit-seat-form" disabled={!effFrom || isPending}>
-            {isPending && <Spinner className="size-3.5" />}
-            {tPeople("people.text_179359b39e")}
-          </Button>
-        </>
+        <WorkerModalFooter
+          form="edit-seat-form"
+          pending={isPending}
+          disabled={!effFrom}
+          onClose={() => onOpenChange(false)}
+          submitKey="people.text_179359b39e"
+          destructive={false}
+        />
       }
     >
       <form

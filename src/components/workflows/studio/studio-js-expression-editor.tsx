@@ -90,6 +90,66 @@ function InsertTokensBar({
   )
 }
 
+function JsExpressionModal({
+  open,
+  label,
+  value,
+  variables,
+  workflowInputs,
+  readOnly,
+  extraLibs,
+  editorRef,
+  onOpenChange,
+  onChange,
+  onInsert,
+}: Readonly<{
+  open: boolean
+  label?: string
+  value: string
+  variables: VariableDefinition[]
+  workflowInputs: InputDefinition[]
+  readOnly?: boolean
+  extraLibs: Array<{ uri: string; content: string }>
+  editorRef: React.RefObject<MonacoApi.editor.IStandaloneCodeEditor | null>
+  onOpenChange: (open: boolean) => void
+  onChange: (nextValue: string) => void
+  onInsert: (snippet: string) => void
+}>) {
+  const { t: workflowT } = useWorkflowTranslation()
+  return (
+    <WorkflowResponsiveModal
+      open={open}
+      onOpenChange={onOpenChange}
+      title={
+        label
+          ? workflowT("workflowsUi.studio.jsEditor.modalTitle", { label })
+          : workflowT("workflows.text.javascript_editor")
+      }
+      description={workflowT("workflows.text.use_ctrl_space_for_elsa_intellisense_autocomplete", {
+        defaultValue: "Use Ctrl+Space for Elsa IntelliSense autocomplete.",
+      })}
+      desktopMaxWidthClass="sm:max-w-3xl"
+    >
+      <InsertTokensBar
+        variables={variables}
+        workflowInputs={workflowInputs}
+        disabled={readOnly}
+        onInsert={onInsert}
+      />
+      <React.Suspense fallback={<EditorSkeleton heightClass="h-[52vh]" />}>
+        <LazyMonacoEditor
+          value={value}
+          language="javascript"
+          readOnly={readOnly}
+          extraLibs={extraLibs}
+          onChange={onChange}
+          editorRef={editorRef}
+        />
+      </React.Suspense>
+    </WorkflowResponsiveModal>
+  )
+}
+
 export interface StudioJsExpressionEditorProps {
   value: string
   label?: string
@@ -181,36 +241,19 @@ export function StudioJsExpressionEditor(props: Readonly<StudioJsExpressionEdito
         />
       </React.Suspense>
 
-      <WorkflowResponsiveModal
+      <JsExpressionModal
         open={expanded}
+        label={label}
+        value={value}
+        variables={variables}
+        workflowInputs={workflowInputs}
+        readOnly={readOnly}
+        extraLibs={extraLibs}
+        editorRef={modalEditorRef}
         onOpenChange={setExpanded}
-        title={
-          label
-            ? workflowT("workflowsUi.studio.jsEditor.modalTitle", { label })
-            : workflowT("workflows.text.javascript_editor")
-        }
-        description={workflowT("workflows.text.use_ctrl_space_for_elsa_intellisense_autocomplete", {
-          defaultValue: "Use Ctrl+Space for Elsa IntelliSense autocomplete.",
-        })}
-        desktopMaxWidthClass="sm:max-w-3xl"
-      >
-        <InsertTokensBar
-          variables={variables}
-          workflowInputs={workflowInputs}
-          disabled={readOnly}
-          onInsert={insertIntoModalEditor}
-        />
-        <React.Suspense fallback={<EditorSkeleton heightClass="h-[52vh]" />}>
-          <LazyMonacoEditor
-            value={value}
-            language="javascript"
-            readOnly={readOnly}
-            extraLibs={extraLibs}
-            onChange={onChange}
-            editorRef={modalEditorRef}
-          />
-        </React.Suspense>
-      </WorkflowResponsiveModal>
+        onChange={onChange}
+        onInsert={insertIntoModalEditor}
+      />
     </div>
   )
 }

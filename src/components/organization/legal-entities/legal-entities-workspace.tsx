@@ -83,6 +83,66 @@ function LegalEntitiesToolbar({
   )
 }
 
+function LegalEntitiesListSection({
+  isMobile,
+  filters,
+  listQuery,
+  onChangeFilters,
+  onResetFilters,
+  onOpenCreate,
+  onInspect,
+  onOpenFullPage,
+  onEdit,
+  onDelete,
+}: Readonly<{
+  isMobile: boolean
+  filters: LegalEntityFilters
+  listQuery: ReturnType<typeof useOrgLegalEntitiesQuery>
+  onChangeFilters: (patch: Partial<LegalEntityFilters>) => void
+  onResetFilters: () => void
+  onOpenCreate: () => void
+  onInspect: (refId: string) => void
+  onOpenFullPage: (refId: string) => void
+  onEdit: (refId: string) => void
+  onDelete: (target: { refId: string; label: string }) => void
+}>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
+  const paged = listQuery.paged
+  return (
+    <>
+      <LegalEntitiesToolbar
+        isMobile={isMobile}
+        filters={filters}
+        onChange={onChangeFilters}
+        onReset={onResetFilters}
+        onOpenCreate={onOpenCreate}
+      />
+      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
+        <LegalEntitiesBody
+          isLoading={listQuery.isLoading}
+          isError={listQuery.isError}
+          items={paged.items}
+          onRetry={() => void listQuery.refetch()}
+          onCreate={onOpenCreate}
+          onInspect={(i) => onInspect(i.refId)}
+          onOpenFullPage={onOpenFullPage}
+          onEdit={onEdit}
+          onDelete={(i) => onDelete({ refId: i.refId, label: `${i.code} — ${i.legalName}` })}
+        />
+      </div>
+      <OrgPagination
+        pageNumber={paged.pageNumber}
+        totalPages={paged.totalPages}
+        totalCount={paged.totalCount}
+        itemLabel={_adminOrgT("orgUi.legalEntities.pagination.itemLabel")}
+        hasPrevious={paged.hasPrevious}
+        hasNext={paged.hasNext}
+        onPageChange={(pageNumber) => onChangeFilters({ pageNumber })}
+      />
+    </>
+  )
+}
+
 export function LegalEntitiesWorkspace() {
   const { t: _adminOrgT } = useAdminOrgTranslation()
   const navigate = useNavigate()
@@ -139,34 +199,17 @@ export function LegalEntitiesWorkspace() {
           </Button>
         }
       />
-      <LegalEntitiesToolbar
+      <LegalEntitiesListSection
         isMobile={isMobile}
         filters={filters}
-        onChange={(patch) => setFilters((p) => ({ ...p, ...patch }))}
-        onReset={() => setFilters(INITIAL_FILTERS)}
+        listQuery={listQuery}
+        onChangeFilters={(patch) => setFilters((p) => ({ ...p, ...patch }))}
+        onResetFilters={() => setFilters(INITIAL_FILTERS)}
         onOpenCreate={() => setCreateOpen(true)}
-      />
-      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
-        <LegalEntitiesBody
-          isLoading={listQuery.isLoading}
-          isError={listQuery.isError}
-          items={paged.items}
-          onRetry={() => void listQuery.refetch()}
-          onCreate={() => setCreateOpen(true)}
-          onInspect={(i) => setInspectRefId(i.refId)}
-          onOpenFullPage={openFullPage}
-          onEdit={setEditRefId}
-          onDelete={(i) => setDeleteTarget({ refId: i.refId, label: `${i.code} — ${i.legalName}` })}
-        />
-      </div>
-      <OrgPagination
-        pageNumber={paged.pageNumber}
-        totalPages={paged.totalPages}
-        totalCount={paged.totalCount}
-        itemLabel={_adminOrgT("orgUi.legalEntities.pagination.itemLabel")}
-        hasPrevious={paged.hasPrevious}
-        hasNext={paged.hasNext}
-        onPageChange={(pageNumber) => setFilters((p) => ({ ...p, pageNumber }))}
+        onInspect={setInspectRefId}
+        onOpenFullPage={openFullPage}
+        onEdit={setEditRefId}
+        onDelete={setDeleteTarget}
       />
       <LegalEntitiesOverlays
         inspectRefId={inspectRefId}

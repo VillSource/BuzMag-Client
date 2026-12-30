@@ -1,20 +1,13 @@
+import { WorkerModalFooter } from "@/components/people/workers/worker-modal-footer"
 import { useTranslation } from "react-i18next"
 import "@/lib/i18n"
 import * as React from "react"
 import type { WorkRelationshipDetailDto } from "@/api/generated/types/WorkRelationshipDetailDto"
-import { OrgLookupSelect } from "@/components/organization/shared/org-lookup-select"
 import { OrgResponsiveModal } from "@/components/organization/shared/org-responsive-modal"
 import { PeopleDatePicker } from "@/components/people/shared/people-date-picker"
-import { Button } from "@/components/ui/button"
-import { Checkbox } from "@/components/ui/checkbox"
+import { LifecycleKindFields } from "@/components/people/workers/worker-lifecycle-kind-fields"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Spinner } from "@/components/ui/spinner"
-import { useOrgPositionLookupOptions } from "@/hooks/use-org-lookups"
-import {
-  usePeopleEngagementCategoryOptions,
-  usePeopleTerminationCategoryOptions,
-} from "@/hooks/use-people-lookups"
 import type { usePeopleWorkerMutations } from "@/hooks/use-people-workers"
 import {
   fromDateInputValue,
@@ -109,84 +102,26 @@ async function executeLifecycleTransition(opts: {
   return simpleMap[kind](refId, { effectiveDateUtc: dateUtc, reason })
 }
 
-function LifecycleKindFields({
+function LifecycleDateField({
   kind,
-  legalEntityRefId,
-  termCategory,
-  onTermCategory,
-  eligibleRehire,
-  onEligibleRehire,
-  rehireCategory,
-  onRehireCategory,
-  rehirePositionId,
-  onRehirePositionId,
+  value,
+  onChange,
 }: Readonly<{
   kind: WorkerLifecycleKind
-  legalEntityRefId: string
-  termCategory: string
-  onTermCategory: (v: string) => void
-  eligibleRehire: boolean
-  onEligibleRehire: (v: boolean) => void
-  rehireCategory: string
-  onRehireCategory: (v: string) => void
-  rehirePositionId: string
-  onRehirePositionId: (v: string) => void
+  value: string
+  onChange: (value: string) => void
 }>) {
-  const { t: tPeople } = useTranslation()
-
-  const termCategories = usePeopleTerminationCategoryOptions(kind === "terminate")
-  const engCategories = usePeopleEngagementCategoryOptions(kind === "rehire")
-  const posOpts = useOrgPositionLookupOptions(legalEntityRefId, kind === "rehire")
-
-  if (kind === "terminate") {
-    return (
-      <>
-        <div className="flex flex-col gap-1.5">
-          <Label>{tPeople("people.text_a52dd85c53")}</Label>
-          <OrgLookupSelect
-            value={termCategory}
-            onValueChange={onTermCategory}
-            options={termCategories.options}
-            placeholder={tPeople("people.text_a3c686e711")}
-          />
-        </div>
-        <label className="flex items-center gap-2 text-sm">
-          <Checkbox
-            checked={eligibleRehire}
-            onCheckedChange={(c) => onEligibleRehire(Boolean(c))}
-          />
-          {tPeople("people.text_c60dc7c911")}
-        </label>
-      </>
-    )
-  }
-  if (kind === "rehire") {
-    return (
-      <>
-        <div className="flex flex-col gap-1.5">
-          <Label>{tPeople("people.text_816a23c505")}</Label>
-          <OrgLookupSelect
-            value={rehireCategory}
-            onValueChange={onRehireCategory}
-            options={engCategories.options}
-            placeholder={tPeople("people.text_a3c686e711")}
-          />
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <Label>{tPeople("people.text_8063f7cca4")}</Label>
-          <OrgLookupSelect
-            value={rehirePositionId}
-            onValueChange={onRehirePositionId}
-            options={posOpts.options}
-            placeholder={tPeople("people.text_b1acaa0b57")}
-            emptyOptionValue=""
-            emptyOptionLabel={tPeople("people.text_b1acaa0b57")}
-          />
-        </div>
-      </>
-    )
-  }
-  return null
+  const { t } = useTranslation()
+  return (
+    <div className="flex flex-col gap-1.5">
+      <Label>
+        {kind === "extend-probation"
+          ? t("people.conditional.ka8b58e5d64")
+          : t("people.conditional.kfef2dd9409")}
+      </Label>
+      <PeopleDatePicker value={value} onChange={onChange} clearable={false} />
+    </div>
+  )
 }
 
 function WorkerLifecycleInner({
@@ -243,25 +178,14 @@ function WorkerLifecycleInner({
       title={tPeople(TITLE_KEYS[kind])}
       description={`${worker.workerCode} — ${worker.fullName}`}
       footer={
-        <>
-          <Button
-            type="button"
-            variant="outline"
-            disabled={mutations.isTransitionPending}
-            onClick={onClose}
-          >
-            {tPeople("people.text_77dfd2135f")}
-          </Button>
-          <Button
-            type="submit"
-            form="worker-lifecycle-form"
-            variant={isDestructive ? "destructive" : "default"}
-            disabled={!canSubmit || mutations.isTransitionPending}
-          >
-            {mutations.isTransitionPending && <Spinner className="size-3.5" />}
-            {tPeople("people.text_04a212215e")}
-          </Button>
-        </>
+        <WorkerModalFooter
+          form="worker-lifecycle-form"
+          pending={mutations.isTransitionPending}
+          disabled={!canSubmit}
+          onClose={onClose}
+          submitKey="people.text_04a212215e"
+          destructive={isDestructive}
+        />
       }
     >
       <form
@@ -269,16 +193,7 @@ function WorkerLifecycleInner({
         onSubmit={(e) => void handleSubmit(e)}
         className="flex flex-col gap-3"
       >
-        {needsDate && (
-          <div className="flex flex-col gap-1.5">
-            <Label>
-              {kind === "extend-probation"
-                ? tPeople("people.conditional.ka8b58e5d64")
-                : tPeople("people.conditional.kfef2dd9409")}
-            </Label>
-            <PeopleDatePicker value={dateVal} onChange={setDateVal} clearable={false} />
-          </div>
-        )}
+        {needsDate && <LifecycleDateField kind={kind} value={dateVal} onChange={setDateVal} />}
         <LifecycleKindFields
           kind={kind}
           legalEntityRefId={worker.legalEntityRefId}

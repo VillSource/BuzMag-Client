@@ -92,49 +92,10 @@ function notifyError(title: string, error: unknown, fallback: string) {
   })
 }
 
-export function useIdentityUserMutations() {
-  const queryClient = useQueryClient()
-
-  const invalidateUserLists = React.useCallback(() => {
-    void queryClient.invalidateQueries({ queryKey: searchUsersQueryKey() })
-    void queryClient.invalidateQueries({ queryKey: listUsersQueryKey() })
-  }, [queryClient])
-
-  const registerMutation = useRegisterUser({
-    mutation: {
-      onSuccess: () => {
-        invalidateUserLists()
-        toast.add({ type: "success", title: i18n.t("adminConsole.toast.ke159a1be85") })
-      },
-      onError: (err) =>
-        notifyError(
-          i18n.t("adminConsole.toast.k141331113e"),
-          err,
-          i18n.t("adminConsole.toast.kfc10c8d5a2")
-        ),
-    },
-  })
-
-  const toggleStatusMutation = useToggleUserStatus({
-    mutation: {
-      onSuccess: (_, variables) => {
-        invalidateUserLists()
-        toast.add({
-          type: "success",
-          title: variables.body.activateUser
-            ? i18n.t("adminConsole.toast.k8d6e8eecf5")
-            : i18n.t("adminConsole.toast.k54121e8269"),
-        })
-      },
-      onError: (err) =>
-        notifyError(
-          i18n.t("adminConsole.toast.ka24450dce2"),
-          err,
-          i18n.t("adminConsole.toast.ke8864bc4b5")
-        ),
-    },
-  })
-
+function useUserAdminMutations(
+  invalidateUserLists: () => void,
+  queryClient: ReturnType<typeof useQueryClient>
+) {
   const confirmEmailMutation = useAdminConfirmEmail({
     mutation: {
       onSuccess: () => {
@@ -185,6 +146,57 @@ export function useIdentityUserMutations() {
         ),
     },
   })
+
+  return { confirmEmailMutation, deleteMutation, assignRolesMutation }
+}
+
+export function useIdentityUserMutations() {
+  const queryClient = useQueryClient()
+
+  const invalidateUserLists = React.useCallback(() => {
+    void queryClient.invalidateQueries({ queryKey: searchUsersQueryKey() })
+    void queryClient.invalidateQueries({ queryKey: listUsersQueryKey() })
+  }, [queryClient])
+
+  const registerMutation = useRegisterUser({
+    mutation: {
+      onSuccess: () => {
+        invalidateUserLists()
+        toast.add({ type: "success", title: i18n.t("adminConsole.toast.ke159a1be85") })
+      },
+      onError: (err) =>
+        notifyError(
+          i18n.t("adminConsole.toast.k141331113e"),
+          err,
+          i18n.t("adminConsole.toast.kfc10c8d5a2")
+        ),
+    },
+  })
+
+  const toggleStatusMutation = useToggleUserStatus({
+    mutation: {
+      onSuccess: (_, variables) => {
+        invalidateUserLists()
+        toast.add({
+          type: "success",
+          title: variables.body.activateUser
+            ? i18n.t("adminConsole.toast.k8d6e8eecf5")
+            : i18n.t("adminConsole.toast.k54121e8269"),
+        })
+      },
+      onError: (err) =>
+        notifyError(
+          i18n.t("adminConsole.toast.ka24450dce2"),
+          err,
+          i18n.t("adminConsole.toast.ke8864bc4b5")
+        ),
+    },
+  })
+
+  const { confirmEmailMutation, deleteMutation, assignRolesMutation } = useUserAdminMutations(
+    invalidateUserLists,
+    queryClient
+  )
 
   return {
     registerUser: (body: RegisterUserCommand) => registerMutation.mutateAsync({ body }),

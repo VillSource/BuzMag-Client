@@ -93,6 +93,23 @@ function useInvalidateHolidayCalendars() {
   return { queryClient, invalidateLists, invalidateCalendar }
 }
 
+function refHolidayMutationOpts(opts: {
+  invalidateCalendar: (refId: string) => void
+  successTitle: string
+  errorTitle: string
+  errorFallback: string
+}) {
+  return {
+    mutation: {
+      onSuccess: (_: unknown, v: { path: { refId: string } }) => {
+        notifyMasterDataSuccess(opts.successTitle)
+        opts.invalidateCalendar(v.path.refId)
+      },
+      onError: (e: unknown) => notifyMasterDataError(opts.errorTitle, e, opts.errorFallback),
+    },
+  }
+}
+
 export function useHolidayCalendarMutations() {
   const { queryClient, invalidateLists, invalidateCalendar } = useInvalidateHolidayCalendars()
 
@@ -110,20 +127,14 @@ export function useHolidayCalendarMutations() {
         ),
     },
   })
-  const update = useUpdateHolidayCalendar({
-    mutation: {
-      onSuccess: (_, v) => {
-        notifyMasterDataSuccess(masterDataSuccess("updated", "calendar"))
-        invalidateCalendar(v.path.refId)
-      },
-      onError: (e) =>
-        notifyMasterDataError(
-          masterDataErrorTitle("update"),
-          e,
-          masterDataFallback("update", "calendar")
-        ),
-    },
-  })
+  const update = useUpdateHolidayCalendar(
+    refHolidayMutationOpts({
+      invalidateCalendar,
+      successTitle: masterDataSuccess("updated", "calendar"),
+      errorTitle: masterDataErrorTitle("update"),
+      errorFallback: masterDataFallback("update", "calendar"),
+    })
+  )
   const remove = useDeleteHolidayCalendar({
     mutation: {
       onSuccess: () => {
@@ -138,62 +149,38 @@ export function useHolidayCalendarMutations() {
         ),
     },
   })
-  const activate = useActivateHolidayCalendar({
-    mutation: {
-      onSuccess: (_, v) => {
-        notifyMasterDataSuccess(masterDataSuccess("activated", "calendar"))
-        invalidateCalendar(v.path.refId)
-      },
-      onError: (e) =>
-        notifyMasterDataError(
-          masterDataErrorTitle("activate"),
-          e,
-          masterDataFallback("activate", "calendar")
-        ),
-    },
-  })
-  const deactivate = useDeactivateHolidayCalendar({
-    mutation: {
-      onSuccess: (_, v) => {
-        notifyMasterDataSuccess(masterDataSuccess("deactivated", "calendar"))
-        invalidateCalendar(v.path.refId)
-      },
-      onError: (e) =>
-        notifyMasterDataError(
-          masterDataErrorTitle("deactivate"),
-          e,
-          masterDataFallback("deactivate", "calendar")
-        ),
-    },
-  })
-  const upsertEntry = useUpsertHolidayEntry({
-    mutation: {
-      onSuccess: (_, v) => {
-        notifyMasterDataSuccess(masterDataSuccess("saved", "holidayEntry"))
-        invalidateCalendar(v.path.refId)
-      },
-      onError: (e) =>
-        notifyMasterDataError(
-          masterDataErrorTitle("save"),
-          e,
-          masterDataFallback("save", "holidayEntry")
-        ),
-    },
-  })
-  const removeEntry = useRemoveHolidayEntry({
-    mutation: {
-      onSuccess: (_, v) => {
-        notifyMasterDataSuccess(masterDataSuccess("removed", "holidayEntry"))
-        invalidateCalendar(v.path.refId)
-      },
-      onError: (e) =>
-        notifyMasterDataError(
-          masterDataErrorTitle("remove"),
-          e,
-          masterDataFallback("remove", "holidayEntry")
-        ),
-    },
-  })
+  const activate = useActivateHolidayCalendar(
+    refHolidayMutationOpts({
+      invalidateCalendar,
+      successTitle: masterDataSuccess("activated", "calendar"),
+      errorTitle: masterDataErrorTitle("activate"),
+      errorFallback: masterDataFallback("activate", "calendar"),
+    })
+  )
+  const deactivate = useDeactivateHolidayCalendar(
+    refHolidayMutationOpts({
+      invalidateCalendar,
+      successTitle: masterDataSuccess("deactivated", "calendar"),
+      errorTitle: masterDataErrorTitle("deactivate"),
+      errorFallback: masterDataFallback("deactivate", "calendar"),
+    })
+  )
+  const upsertEntry = useUpsertHolidayEntry(
+    refHolidayMutationOpts({
+      invalidateCalendar,
+      successTitle: masterDataSuccess("saved", "holidayEntry"),
+      errorTitle: masterDataErrorTitle("save"),
+      errorFallback: masterDataFallback("save", "holidayEntry"),
+    })
+  )
+  const removeEntry = useRemoveHolidayEntry(
+    refHolidayMutationOpts({
+      invalidateCalendar,
+      successTitle: masterDataSuccess("removed", "holidayEntry"),
+      errorTitle: masterDataErrorTitle("remove"),
+      errorFallback: masterDataFallback("remove", "holidayEntry"),
+    })
+  )
   const cloneYear = useCloneHolidayCalendarYear({
     mutation: {
       onSuccess: (res, v) => {

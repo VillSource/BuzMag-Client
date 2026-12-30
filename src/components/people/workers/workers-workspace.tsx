@@ -83,6 +83,34 @@ function useWorkersWorkspaceState(initialHirePersonRefId?: string) {
   }
 }
 
+function WorkersDetailPanel({
+  state: s,
+  title,
+}: Readonly<{
+  state: ReturnType<typeof useWorkersWorkspaceState>
+  title: string
+}>) {
+  return (
+    <OrgResponsivePanel
+      open={Boolean(s.inspectRefId)}
+      onOpenChange={(open) => !open && s.setInspectRefId(null)}
+      title={title}
+      description={s.detailQuery.data?.primaryWorkEmail}
+      onOpenFullPage={s.inspectRefId ? () => s.openFullPage(s.inspectRefId!) : undefined}
+      desktopMaxWidthClass="sm:max-w-2xl"
+    >
+      <WorkerDetailContent
+        item={s.detailQuery.data}
+        isLoading={s.detailQuery.isLoading}
+        isError={s.detailQuery.isError}
+        onRetry={() => void s.detailQuery.refetch()}
+        onEditTerms={() => s.setTermsOpen(true)}
+        onTriggerLifecycle={(_, kind) => s.setLifecycleKind(kind)}
+      />
+    </OrgResponsivePanel>
+  )
+}
+
 export function WorkersWorkspace({
   initialHirePersonRefId,
 }: Readonly<{
@@ -146,23 +174,7 @@ export function WorkersWorkspace({
         hasNext={paged.hasNext}
         onPageChange={s.setPageNumber}
       />
-      <OrgResponsivePanel
-        open={Boolean(s.inspectRefId)}
-        onOpenChange={(open) => !open && s.setInspectRefId(null)}
-        title={panelTitle}
-        description={s.detailQuery.data?.primaryWorkEmail}
-        onOpenFullPage={s.inspectRefId ? () => s.openFullPage(s.inspectRefId!) : undefined}
-        desktopMaxWidthClass="sm:max-w-2xl"
-      >
-        <WorkerDetailContent
-          item={s.detailQuery.data}
-          isLoading={s.detailQuery.isLoading}
-          isError={s.detailQuery.isError}
-          onRetry={() => void s.detailQuery.refetch()}
-          onEditTerms={() => s.setTermsOpen(true)}
-          onTriggerLifecycle={(_, kind) => s.setLifecycleKind(kind)}
-        />
-      </OrgResponsivePanel>
+      <WorkersDetailPanel state={s} title={panelTitle} />
       <WorkerHireModal
         open={s.hireOpen}
         defaultPersonRefId={initialHirePersonRefId}

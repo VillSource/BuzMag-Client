@@ -3,19 +3,9 @@ import "@/lib/i18n"
 import * as React from "react"
 import { useNavigate } from "@tanstack/react-router"
 import { PlusIcon } from "lucide-react"
-import {
-  OrgDeleteDialog,
-  OrgPagination,
-} from "@/components/organization/shared/org-list-primitives"
+import { OrgPagination } from "@/components/organization/shared/org-list-primitives"
 import { OrgPageHeader } from "@/components/organization/shared/org-page-header"
-import { OrgResponsivePanel } from "@/components/organization/shared/org-responsive-panel"
-import { PersonCreateModal } from "@/components/people/persons/person-create-modal"
-import { PersonDetailContent } from "@/components/people/persons/person-detail-content"
-import {
-  PersonBindUserModal,
-  PersonContactModal,
-  PersonLegalNameModal,
-} from "@/components/people/persons/person-profile-modals"
+import { PersonsWorkspaceOverlays } from "@/components/people/persons/persons-workspace-overlays"
 import {
   PersonsListBody,
   PersonsToolbar,
@@ -176,62 +166,27 @@ export function PersonsWorkspace() {
         hasNext={paged.hasNext}
         onPageChange={s.setPageNumber}
       />
-      <OrgResponsivePanel
-        open={Boolean(s.inspectRefId)}
-        onOpenChange={(open) => !open && s.setInspectRefId(null)}
-        title={s.detailQuery.data?.fullName ?? tPeople("people.conditional.personProfileTitle")}
-        description={s.detailQuery.data?.primaryWorkEmail}
-        onOpenFullPage={s.inspectRefId ? () => s.openFullPage(s.inspectRefId!) : undefined}
-        desktopMaxWidthClass="sm:max-w-2xl"
-      >
-        <PersonDetailContent
-          item={s.detailQuery.data}
-          isLoading={s.detailQuery.isLoading}
-          isError={s.detailQuery.isError}
-          onRetry={() => void s.detailQuery.refetch()}
-          onEditContact={() => s.setContactOpen(true)}
-          onChangeLegalName={() => s.setNameOpen(true)}
-          onBindUser={() => s.setBindOpen(true)}
-          onUnbindUser={(t) => void s.mutations.unbindUser(t.referenceId)}
-          onToggleActive={s.toggleActive}
-          onDelete={(t) => s.setDeleteTarget({ refId: t.referenceId, label: t.fullName })}
-        />
-      </OrgResponsivePanel>
-      <PersonCreateModal
-        open={s.createOpen}
-        isPending={s.mutations.isCreating}
-        onOpenChange={s.setCreateOpen}
-        onCreate={s.mutations.createPerson}
-      />
-      <PersonContactModal
-        open={s.contactOpen}
-        person={s.detailQuery.data ?? null}
-        isPending={s.mutations.isUpdatingContact}
-        onOpenChange={s.setContactOpen}
-        onSave={s.mutations.updateContactProfile}
-      />
-      <PersonLegalNameModal
-        open={s.nameOpen}
-        person={s.detailQuery.data ?? null}
-        isPending={s.mutations.isChangingName}
-        onOpenChange={s.setNameOpen}
-        onSave={s.mutations.changeLegalName}
-      />
-      <PersonBindUserModal
-        open={s.bindOpen}
-        person={s.detailQuery.data ?? null}
-        isPending={s.mutations.isBindingUser}
-        onOpenChange={s.setBindOpen}
-        onBind={s.mutations.bindUser}
-      />
-      <OrgDeleteDialog
-        open={Boolean(s.deleteTarget)}
-        title={tPeople("people.text_d4d7207c7e")}
-        targetName={s.deleteTarget?.label ?? ""}
-        description={tPeople("people.text_f9cfa001bd")}
-        isPending={s.mutations.isDeleting}
-        onOpenChange={(n) => !n && s.setDeleteTarget(null)}
-        onConfirm={() => void s.handleConfirmDelete()}
+      <PersonsWorkspaceOverlays
+        inspectRefId={s.inspectRefId}
+        setInspectRefId={s.setInspectRefId}
+        detailData={s.detailQuery.data}
+        detailLoading={s.detailQuery.isLoading}
+        detailError={s.detailQuery.isError}
+        onRetryDetail={() => void s.detailQuery.refetch()}
+        openFullPage={s.openFullPage}
+        createOpen={s.createOpen}
+        setCreateOpen={s.setCreateOpen}
+        contactOpen={s.contactOpen}
+        setContactOpen={s.setContactOpen}
+        nameOpen={s.nameOpen}
+        setNameOpen={s.setNameOpen}
+        bindOpen={s.bindOpen}
+        setBindOpen={s.setBindOpen}
+        deleteTarget={s.deleteTarget}
+        setDeleteTarget={s.setDeleteTarget}
+        onToggleActive={s.toggleActive}
+        onConfirmDelete={() => void s.handleConfirmDelete()}
+        mutations={s.mutations}
       />
     </div>
   )

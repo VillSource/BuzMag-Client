@@ -49,7 +49,7 @@ type PersonOverviewTabProps = Pick<
   item: PersonDetailDto
 }
 
-function PersonOverviewTab({
+function PersonOverviewActions({
   item,
   onEditContact,
   onChangeLegalName,
@@ -61,39 +61,88 @@ function PersonOverviewTab({
   const { t: tPeople } = useTranslation()
 
   return (
+    <div className="flex flex-wrap items-center gap-2">
+      <Button size="sm" variant="outline" onClick={() => onEditContact(item)}>
+        <PencilIcon />
+        {tPeople("people.text_857c28aa6c")}
+      </Button>
+      <Button size="sm" variant="outline" onClick={() => onChangeLegalName(item)}>
+        <FileSignatureIcon />
+        {tPeople("people.text_c6ce5ec3b1")}
+      </Button>
+      {item.userId ? (
+        <Button size="sm" variant="outline" onClick={() => onUnbindUser(item)}>
+          <Link2OffIcon />
+          {tPeople("people.text_1ed19bf16a")}
+        </Button>
+      ) : (
+        <Button size="sm" variant="outline" onClick={() => onBindUser(item)}>
+          <Link2Icon />
+          {tPeople("people.text_481f823b7b")}
+        </Button>
+      )}
+      <Button size="sm" variant="outline" onClick={() => onToggleActive(item)}>
+        {item.isActive ? <XCircleIcon /> : <CheckCircle2Icon />}
+        {item.isActive
+          ? tPeople("people.conditional.kd65ded9428")
+          : tPeople("people.conditional.k92ef08325a")}
+      </Button>
+      <Button size="sm" variant="destructive" onClick={() => onDelete(item)}>
+        <Trash2Icon />
+        {tPeople("people.text_f6fdbe48dc")}
+      </Button>
+    </div>
+  )
+}
+
+function PersonNameHistorySection({
+  nameHistory,
+}: Readonly<{ nameHistory: PersonDetailDto["nameHistory"] }>) {
+  const { t: tPeople } = useTranslation()
+
+  if (nameHistory.length === 0) {
+    return null
+  }
+  return (
+    <section className="flex flex-col gap-2">
+      <h3 className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+        {tPeople("people.text_0b8f71ab3a")}
+        {nameHistory.length})
+      </h3>
+      <div className="divide-y rounded-lg border">
+        {nameHistory.map((slice) => (
+          <div key={slice.referenceId} className="flex flex-col gap-0.5 px-3 py-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-sm font-medium">
+                {slice.title} {slice.fullName} ({slice.internationalFullName})
+              </span>
+              <span className="text-xs text-muted-foreground">
+                {formatPeopleDate(slice.effectiveFrom)} →{" "}
+                {slice.effectiveTo
+                  ? formatPeopleDate(slice.effectiveTo)
+                  : tPeople("people.conditional.present")}
+              </span>
+            </div>
+            {slice.changeReason && (
+              <span className="text-xs text-muted-foreground">
+                {tPeople("people.text_2c25e64f53")} {slice.changeReason}
+              </span>
+            )}
+          </div>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+function PersonOverviewTab(props: Readonly<PersonOverviewTabProps>) {
+  const { t: tPeople } = useTranslation()
+  const { item } = props
+
+  return (
     <ScrollArea className="min-h-0 flex-1">
       <div className="flex flex-col gap-4 p-4">
-        <div className="flex flex-wrap items-center gap-2">
-          <Button size="sm" variant="outline" onClick={() => onEditContact(item)}>
-            <PencilIcon />
-            {tPeople("people.text_857c28aa6c")}
-          </Button>
-          <Button size="sm" variant="outline" onClick={() => onChangeLegalName(item)}>
-            <FileSignatureIcon />
-            {tPeople("people.text_c6ce5ec3b1")}
-          </Button>
-          {item.userId ? (
-            <Button size="sm" variant="outline" onClick={() => onUnbindUser(item)}>
-              <Link2OffIcon />
-              {tPeople("people.text_1ed19bf16a")}
-            </Button>
-          ) : (
-            <Button size="sm" variant="outline" onClick={() => onBindUser(item)}>
-              <Link2Icon />
-              {tPeople("people.text_481f823b7b")}
-            </Button>
-          )}
-          <Button size="sm" variant="outline" onClick={() => onToggleActive(item)}>
-            {item.isActive ? <XCircleIcon /> : <CheckCircle2Icon />}
-            {item.isActive
-              ? tPeople("people.conditional.kd65ded9428")
-              : tPeople("people.conditional.k92ef08325a")}
-          </Button>
-          <Button size="sm" variant="destructive" onClick={() => onDelete(item)}>
-            <Trash2Icon />
-            {tPeople("people.text_f6fdbe48dc")}
-          </Button>
-        </div>
+        <PersonOverviewActions {...props} />
 
         <div className="divide-y rounded-lg border px-3">
           <OrgDetailRow
@@ -129,36 +178,7 @@ function PersonOverviewTab({
           />
         </div>
 
-        {item.nameHistory.length > 0 && (
-          <section className="flex flex-col gap-2">
-            <h3 className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-              {tPeople("people.text_0b8f71ab3a")}
-              {item.nameHistory.length})
-            </h3>
-            <div className="divide-y rounded-lg border">
-              {item.nameHistory.map((slice) => (
-                <div key={slice.referenceId} className="flex flex-col gap-0.5 px-3 py-2.5">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-sm font-medium">
-                      {slice.title} {slice.fullName} ({slice.internationalFullName})
-                    </span>
-                    <span className="text-xs text-muted-foreground">
-                      {formatPeopleDate(slice.effectiveFrom)} →{" "}
-                      {slice.effectiveTo
-                        ? formatPeopleDate(slice.effectiveTo)
-                        : tPeople("people.conditional.present")}
-                    </span>
-                  </div>
-                  {slice.changeReason && (
-                    <span className="text-xs text-muted-foreground">
-                      {tPeople("people.text_2c25e64f53")} {slice.changeReason}
-                    </span>
-                  )}
-                </div>
-              ))}
-            </div>
-          </section>
-        )}
+        <PersonNameHistorySection nameHistory={item.nameHistory} />
       </div>
     </ScrollArea>
   )

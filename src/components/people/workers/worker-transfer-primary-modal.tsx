@@ -1,3 +1,5 @@
+import { WorkerReasonField } from "@/components/people/workers/worker-reason-field"
+import { WorkerModalFooter } from "@/components/people/workers/worker-modal-footer"
 import { useTranslation } from "react-i18next"
 import "@/lib/i18n"
 import * as React from "react"
@@ -5,11 +7,9 @@ import type { TransferWorkerPrimaryPositionCommand } from "@/api/generated/types
 import { OrgLookupSelect } from "@/components/organization/shared/org-lookup-select"
 import { OrgResponsiveModal } from "@/components/organization/shared/org-responsive-modal"
 import { PeopleDatePicker } from "@/components/people/shared/people-date-picker"
-import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Spinner } from "@/components/ui/spinner"
 import { useOrgPositionLookupOptions } from "@/hooks/use-org-lookups"
 import { usePeopleTaxBranchOptions } from "@/hooks/use-people-lookups"
 import {
@@ -45,6 +45,19 @@ export function WorkerTransferPrimaryModal({
       onOpenChange={onOpenChange}
       onTransfer={onTransfer}
     />
+  )
+}
+
+function PromotionField({
+  value,
+  onChange,
+}: Readonly<{ value: boolean; onChange: (value: boolean) => void }>) {
+  const { t } = useTranslation()
+  return (
+    <label className="flex items-center gap-2 text-sm">
+      <Checkbox checked={value} onCheckedChange={(checked) => onChange(Boolean(checked))} />
+      {t("people.text_f2bd47d4cd")}
+    </label>
   )
 }
 
@@ -103,20 +116,14 @@ function TransferPrimaryInner({
       title={tPeople("people.text_9e34b4a96a")}
       description={tPeople("people.text_b147e980f7")}
       footer={
-        <>
-          <Button
-            type="button"
-            variant="outline"
-            disabled={isPending}
-            onClick={() => onOpenChange(false)}
-          >
-            {tPeople("people.text_77dfd2135f")}
-          </Button>
-          <Button type="submit" form="transfer-primary-form" disabled={!canSubmit || isPending}>
-            {isPending && <Spinner className="size-3.5" />}
-            {tPeople("people.text_6c9c369a9c")}
-          </Button>
-        </>
+        <WorkerModalFooter
+          form="transfer-primary-form"
+          pending={isPending}
+          disabled={!canSubmit}
+          onClose={() => onOpenChange(false)}
+          submitKey="people.text_6c9c369a9c"
+          destructive={false}
+        />
       }
     >
       <form
@@ -160,14 +167,8 @@ function TransferPrimaryInner({
             emptyOptionLabel={tPeople("people.text_80f8aa6ac7")}
           />
         </div>
-        <label className="flex items-center gap-2 text-sm">
-          <Checkbox checked={isPromotion} onCheckedChange={(c) => setIsPromotion(Boolean(c))} />
-          {tPeople("people.text_f2bd47d4cd")}
-        </label>
-        <div className="flex flex-col gap-1.5">
-          <Label>{tPeople("people.text_f219cc0614")}</Label>
-          <Input value={reason} onChange={(e) => setReason(e.target.value)} />
-        </div>
+        <PromotionField value={isPromotion} onChange={setIsPromotion} />
+        <WorkerReasonField value={reason} onChange={setReason} />
       </form>
     </OrgResponsiveModal>
   )

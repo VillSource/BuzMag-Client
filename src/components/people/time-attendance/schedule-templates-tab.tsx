@@ -26,6 +26,85 @@ import {
   TemplatesListViewport,
   TemplatesToolbar,
 } from "@/components/people/time-attendance/schedule-templates-tab-parts"
+
+function ScheduleTemplateOverlays({
+  inspectId,
+  detailQuery,
+  scheduleModeLabels,
+  shifts,
+  formOpen,
+  editing,
+  deleteTarget,
+  mutations,
+  onCloseInspect,
+  onFormOpenChange,
+  onCloseDelete,
+}: Readonly<{
+  inspectId: string | null
+  detailQuery: ReturnType<typeof useWorkScheduleTemplateDetailQuery>
+  scheduleModeLabels: Record<string, string>
+  shifts: ReturnType<typeof useShiftDefinitionsQuery>["paged"]["items"]
+  formOpen: boolean
+  editing: WorkScheduleTemplateSummaryDto | null
+  deleteTarget: WorkScheduleTemplateSummaryDto | null
+  mutations: ReturnType<typeof useWorkScheduleTemplateMutations>
+  onCloseInspect: () => void
+  onFormOpenChange: (open: boolean) => void
+  onCloseDelete: () => void
+}>) {
+  const { t: tPeople } = useTranslation()
+
+  return (
+    <>
+      <OrgResponsivePanel
+        open={Boolean(inspectId)}
+        onOpenChange={(open) => !open && onCloseInspect()}
+        title={
+          detailQuery.data?.name ?? tPeople("peopleUi.shiftsSchedules.schedules.patternPanelTitle")
+        }
+        description={
+          detailQuery.data
+            ? `${detailQuery.data.code} · ${getOptionLabel(scheduleModeLabels, detailQuery.data.scheduleMode)}`
+            : undefined
+        }
+        desktopMaxWidthClass="sm:max-w-xl"
+      >
+        <ScrollArea className="min-h-0 flex-1">
+          <div className="p-4">
+            <PatternPanelBody
+              detailQuery={detailQuery}
+              shifts={shifts}
+              isSaving={mutations.isSavingPattern}
+              onSave={mutations.replacePatternDays}
+            />
+          </div>
+        </ScrollArea>
+      </OrgResponsivePanel>
+      <ScheduleTemplateFormModal
+        open={formOpen}
+        template={editing}
+        isPending={mutations.isSaving}
+        onOpenChange={onFormOpenChange}
+        onCreate={mutations.createTemplate}
+        onUpdate={mutations.updateTemplate}
+      />
+      <OrgDeleteDialog
+        open={Boolean(deleteTarget)}
+        title={tPeople("people.text_63a1641537")}
+        targetName={deleteTarget ? `${deleteTarget.code} — ${deleteTarget.name}` : ""}
+        description={tPeople("people.text_4fcc0b44e3")}
+        isPending={mutations.isDeleting}
+        onOpenChange={(n) => !n && onCloseDelete()}
+        onConfirm={async () => {
+          if (!deleteTarget) return
+          await mutations.deleteTemplate(deleteTarget.refId)
+          onCloseDelete()
+        }}
+      />
+    </>
+  )
+}
+
 export function ScheduleTemplatesTab() {
   const { t: tPeople } = useTranslation()
 
@@ -112,50 +191,18 @@ export function ScheduleTemplatesTab() {
         hasNext={paged.hasNext}
         onPageChange={setPageNumber}
       />
-      <OrgResponsivePanel
-        open={Boolean(inspectId)}
-        onOpenChange={(open) => !open && setInspectId(null)}
-        title={
-          detailQuery.data?.name ?? tPeople("peopleUi.shiftsSchedules.schedules.patternPanelTitle")
-        }
-        description={
-          detailQuery.data
-            ? `${detailQuery.data.code} · ${getOptionLabel(scheduleModes.labelMap, detailQuery.data.scheduleMode)}`
-            : undefined
-        }
-        desktopMaxWidthClass="sm:max-w-xl"
-      >
-        <ScrollArea className="min-h-0 flex-1">
-          <div className="p-4">
-            <PatternPanelBody
-              detailQuery={detailQuery}
-              shifts={shiftsQuery.paged.items}
-              isSaving={mutations.isSavingPattern}
-              onSave={mutations.replacePatternDays}
-            />
-          </div>
-        </ScrollArea>
-      </OrgResponsivePanel>
-      <ScheduleTemplateFormModal
-        open={formOpen}
-        template={editing}
-        isPending={mutations.isSaving}
-        onOpenChange={setFormOpen}
-        onCreate={mutations.createTemplate}
-        onUpdate={mutations.updateTemplate}
-      />
-      <OrgDeleteDialog
-        open={Boolean(deleteTarget)}
-        title={tPeople("people.text_63a1641537")}
-        targetName={deleteTarget ? `${deleteTarget.code} — ${deleteTarget.name}` : ""}
-        description={tPeople("people.text_4fcc0b44e3")}
-        isPending={mutations.isDeleting}
-        onOpenChange={(n) => !n && setDeleteTarget(null)}
-        onConfirm={async () => {
-          if (!deleteTarget) return
-          await mutations.deleteTemplate(deleteTarget.refId)
-          setDeleteTarget(null)
-        }}
+      <ScheduleTemplateOverlays
+        inspectId={inspectId}
+        detailQuery={detailQuery}
+        scheduleModeLabels={scheduleModes.labelMap}
+        shifts={shiftsQuery.paged.items}
+        formOpen={formOpen}
+        editing={editing}
+        deleteTarget={deleteTarget}
+        mutations={mutations}
+        onCloseInspect={() => setInspectId(null)}
+        onFormOpenChange={setFormOpen}
+        onCloseDelete={() => setDeleteTarget(null)}
       />
     </div>
   )

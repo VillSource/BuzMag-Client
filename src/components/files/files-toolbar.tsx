@@ -1,3 +1,4 @@
+import { ToolbarSelect } from "@/components/files/files-toolbar-select"
 import {
   CATEGORY_OPTIONS,
   SORT_OPTIONS,
@@ -22,13 +23,6 @@ import {
   InputGroupButton,
   InputGroupInput,
 } from "@/components/ui/input-group"
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import type {
@@ -57,42 +51,6 @@ export interface FilesToolbarProps {
   onViewModeChange: (value: FilesViewMode) => void
   onRefresh: () => void
   onOpenUpload: () => void
-}
-
-function ToolbarSelect<T extends string>({
-  value,
-  ariaLabel,
-  options,
-  onChange,
-}: Readonly<{
-  value: T
-  ariaLabel: string
-  options: readonly { value: T; label: string }[]
-  onChange: (next: T) => void
-}>) {
-  const currentLabel = options.find((opt) => opt.value === value)?.label ?? value
-
-  return (
-    <Select
-      value={value}
-      onValueChange={(next) => {
-        if (next) {
-          onChange(next as T)
-        }
-      }}
-    >
-      <SelectTrigger size="sm" aria-label={ariaLabel}>
-        <SelectValue>{currentLabel}</SelectValue>
-      </SelectTrigger>
-      <SelectContent>
-        {options.map((opt) => (
-          <SelectItem key={opt.value} value={opt.value}>
-            {opt.label}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
-  )
 }
 
 type FilesToolbarHeaderProps = Pick<

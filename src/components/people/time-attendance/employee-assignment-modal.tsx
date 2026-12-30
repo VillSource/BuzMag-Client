@@ -5,12 +5,12 @@ import type { AssignEmployeeScheduleCommand } from "@/api/generated/types/Assign
 import type { EmployeeScheduleAssignmentDto } from "@/api/generated/types/EmployeeScheduleAssignmentDto"
 import type { UpdateEmployeeScheduleAssignmentRequest } from "@/api/generated/types/UpdateEmployeeScheduleAssignmentRequest"
 import type { WorkScheduleTemplateSummaryDto } from "@/api/generated/types/WorkScheduleTemplateSummaryDto"
+import {
+  AssignmentFormFields,
+  type AssignmentFormState,
+} from "@/components/people/time-attendance/employee-assignment-fields"
 import { OrgResponsiveModal } from "@/components/organization/shared/org-responsive-modal"
-import { DatePicker } from "@/components/shared/date-picker"
-import { HolidayCalendarSelect } from "@/components/shared/holiday-calendar-select"
-import { LabeledSelect } from "@/components/shared/labeled-select"
 import { Button } from "@/components/ui/button"
-import { Field, FieldLabel } from "@/components/ui/field"
 import { Spinner } from "@/components/ui/spinner"
 import { useScheduleTemplateLookupOptions } from "@/hooks/use-time-attendance-options"
 import { toIsoDateString } from "@/lib/people/time-attendance-helpers"
@@ -29,7 +29,7 @@ export interface EmployeeAssignmentModalProps {
 function initialAssignmentState(
   assignment: EmployeeScheduleAssignmentDto | null,
   templates: WorkScheduleTemplateSummaryDto[]
-) {
+): AssignmentFormState {
   if (!assignment) {
     return {
       templateId: templates[0]?.refId ?? null,
@@ -78,12 +78,10 @@ function EmployeeAssignmentFormBody({
   onCreate,
   onUpdate,
 }: Readonly<Omit<EmployeeAssignmentModalProps, "open" | "isPending">>) {
-  const { t: tPeople } = useTranslation()
-
   const [form, setForm] = React.useState(() => initialAssignmentState(assignment, templates))
   const [error, setError] = React.useState<string | null>(null)
   const templateLookup = useScheduleTemplateLookupOptions({ isActive: true })
-  const patch = (p: Partial<typeof form>) => {
+  const patch = (p: Partial<AssignmentFormState>) => {
     setError(null)
     setForm((s) => ({ ...s, ...p }))
   }
@@ -122,64 +120,13 @@ function EmployeeAssignmentFormBody({
       onSubmit={(e) => void handleSubmit(e)}
       className="flex flex-col gap-3.5"
     >
-      {error && (
-        <div className="rounded-md border border-destructive/40 bg-destructive/5 px-3 py-2 text-xs text-destructive">
-          {error}
-        </div>
-      )}
-      <Field>
-        <FieldLabel>{tPeople("people.text_371461bfb0")}</FieldLabel>
-        <LabeledSelect
-          value={form.templateId}
-          onValueChange={(v) => patch({ templateId: v })}
-          options={templateLookup.selectOptions}
-          placeholder={tPeople("people.text_413889a384")}
-          ariaLabel={tPeople("people.text_99a00f3e7b")}
-        />
-      </Field>
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <Field>
-          <FieldLabel>{tPeople("people.text_688c7112f7")}</FieldLabel>
-          <DatePicker
-            value={form.effectiveFrom}
-            onChange={(v) => patch({ effectiveFrom: v })}
-            clearable={false}
-            ariaLabel={tPeople("people.text_3b43abd5f1")}
-          />
-        </Field>
-        <Field>
-          <FieldLabel>{tPeople("people.text_36f150c296")}</FieldLabel>
-          <DatePicker
-            value={form.effectiveTo}
-            onChange={(v) => patch({ effectiveTo: v })}
-            placeholder={tPeople("people.text_2e0254c28e")}
-            ariaLabel={tPeople("people.text_36f150c296")}
-          />
-        </Field>
-      </div>
-      <Field>
-        <FieldLabel>
-          {isRotating
-            ? tPeople("people.conditional.kd6fc628ed7")
-            : tPeople("people.conditional.k19df6deb46")}
-        </FieldLabel>
-        <DatePicker
-          value={form.cycleAnchorDate}
-          onChange={(v) => patch({ cycleAnchorDate: v })}
-          placeholder={tPeople("people.text_716e4e0a16")}
-          ariaLabel={tPeople("people.text_6bba014254")}
-          clearable={!isRotating}
-        />
-      </Field>
-      <Field>
-        <FieldLabel>{tPeople("people.text_cba6706cb5")}</FieldLabel>
-        <HolidayCalendarSelect
-          value={form.holidayCalendarOverrideRefId}
-          onChange={(v) => patch({ holidayCalendarOverrideRefId: v })}
-          placeholder={tPeople("people.text_99e8dfbe1e")}
-          clearable
-        />
-      </Field>
+      <AssignmentFormFields
+        form={form}
+        error={error}
+        isRotating={isRotating}
+        templateOptions={templateLookup.selectOptions}
+        onPatch={patch}
+      />
     </form>
   )
 }

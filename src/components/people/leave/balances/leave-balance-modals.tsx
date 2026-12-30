@@ -24,6 +24,102 @@ interface AccrueFormProps {
   onAccrue: (body: AccrueLeaveBalanceCommand) => Promise<unknown>
 }
 
+interface AccrueFormFieldsProps {
+  leaveTypeId: string | null
+  units: string
+  carryOverUnits: string
+  carryOverExpiresAt: string
+  remark: string
+  error: string | null
+  policyYear: number
+  leaveTypeOptions: ReturnType<typeof useLeaveTypeLookupOptions>["selectOptions"]
+  onLeaveTypeChange: (value: string | null) => void
+  onUnitsChange: (value: string) => void
+  onCarryOverUnitsChange: (value: string) => void
+  onCarryOverExpiresAtChange: (value: string) => void
+  onRemarkChange: (value: string) => void
+}
+
+function AccrueFormFields({
+  leaveTypeId,
+  units,
+  carryOverUnits,
+  carryOverExpiresAt,
+  remark,
+  error,
+  policyYear,
+  leaveTypeOptions,
+  onLeaveTypeChange,
+  onUnitsChange,
+  onCarryOverUnitsChange,
+  onCarryOverExpiresAtChange,
+  onRemarkChange,
+}: Readonly<AccrueFormFieldsProps>) {
+  const { t: tPeople } = useTranslation()
+
+  return (
+    <>
+      {error && (
+        <div className="rounded-md border border-destructive/40 bg-destructive/5 px-3 py-2 text-xs text-destructive">
+          {error}
+        </div>
+      )}
+      <Field>
+        <FieldLabel>{tPeople("people.text_ec3b708dd5")}</FieldLabel>
+        <LabeledSelect
+          value={leaveTypeId}
+          onValueChange={onLeaveTypeChange}
+          options={leaveTypeOptions}
+          placeholder={tPeople("people.text_883847aeaa")}
+          ariaLabel={tPeople("people.text_a83a577b10")}
+        />
+      </Field>
+      <div className="grid grid-cols-2 gap-3">
+        <Field>
+          <FieldLabel>{tPeople("people.text_58d5ad2a0e")}</FieldLabel>
+          <Input
+            type="number"
+            step="0.5"
+            min={0}
+            required
+            value={units}
+            onChange={(e) => onUnitsChange(e.target.value)}
+          />
+        </Field>
+        <Field>
+          <FieldLabel>{tPeople("people.text_3e0536b793")}</FieldLabel>
+          <Input
+            type="number"
+            step="0.5"
+            min={0}
+            value={carryOverUnits}
+            onChange={(e) => onCarryOverUnitsChange(e.target.value)}
+          />
+        </Field>
+      </div>
+      <Field>
+        <FieldLabel>{tPeople("people.text_41044aae4b")}</FieldLabel>
+        <DatePicker
+          value={carryOverExpiresAt}
+          onChange={onCarryOverExpiresAtChange}
+          placeholder={tPeople("people.text_39d436aaba")}
+          ariaLabel={tPeople("people.text_41044aae4b")}
+          defaultMonthYear={policyYear}
+        />
+      </Field>
+      <Field>
+        <FieldLabel>{tPeople("people.text_a2653dac4a")}</FieldLabel>
+        <Textarea
+          rows={2}
+          value={remark}
+          placeholder={tPeople("people.text_1aa672ffb2")}
+          onChange={(e) => onRemarkChange(e.target.value)}
+        />
+      </Field>
+    </>
+  )
+}
+
 function AccrueFormBody({
   employeeId,
   policyYear,
@@ -72,66 +168,24 @@ function AccrueFormBody({
       onSubmit={(e) => void handleSubmit(e)}
       className="flex flex-col gap-3.5"
     >
-      {error && (
-        <div className="rounded-md border border-destructive/40 bg-destructive/5 px-3 py-2 text-xs text-destructive">
-          {error}
-        </div>
-      )}
-      <Field>
-        <FieldLabel>{tPeople("people.text_ec3b708dd5")}</FieldLabel>
-        <LabeledSelect
-          value={leaveTypeId}
-          onValueChange={(v) => {
-            setError(null)
-            setLeaveTypeId(v)
-          }}
-          options={leaveTypeLookup.selectOptions}
-          placeholder={tPeople("people.text_883847aeaa")}
-          ariaLabel={tPeople("people.text_a83a577b10")}
-        />
-      </Field>
-      <div className="grid grid-cols-2 gap-3">
-        <Field>
-          <FieldLabel>{tPeople("people.text_58d5ad2a0e")}</FieldLabel>
-          <Input
-            type="number"
-            step="0.5"
-            min={0}
-            required
-            value={units}
-            onChange={(e) => setUnits(e.target.value)}
-          />
-        </Field>
-        <Field>
-          <FieldLabel>{tPeople("people.text_3e0536b793")}</FieldLabel>
-          <Input
-            type="number"
-            step="0.5"
-            min={0}
-            value={carryOverUnits}
-            onChange={(e) => setCarryOverUnits(e.target.value)}
-          />
-        </Field>
-      </div>
-      <Field>
-        <FieldLabel>{tPeople("people.text_41044aae4b")}</FieldLabel>
-        <DatePicker
-          value={carryOverExpiresAt}
-          onChange={setCarryOverExpiresAt}
-          placeholder={tPeople("people.text_39d436aaba")}
-          ariaLabel={tPeople("people.text_41044aae4b")}
-          defaultMonthYear={policyYear}
-        />
-      </Field>
-      <Field>
-        <FieldLabel>{tPeople("people.text_a2653dac4a")}</FieldLabel>
-        <Textarea
-          rows={2}
-          value={remark}
-          placeholder={tPeople("people.text_1aa672ffb2")}
-          onChange={(e) => setRemark(e.target.value)}
-        />
-      </Field>
+      <AccrueFormFields
+        leaveTypeId={leaveTypeId}
+        units={units}
+        carryOverUnits={carryOverUnits}
+        carryOverExpiresAt={carryOverExpiresAt}
+        remark={remark}
+        error={error}
+        policyYear={policyYear}
+        leaveTypeOptions={leaveTypeLookup.selectOptions}
+        onLeaveTypeChange={(v) => {
+          setError(null)
+          setLeaveTypeId(v)
+        }}
+        onUnitsChange={setUnits}
+        onCarryOverUnitsChange={setCarryOverUnits}
+        onCarryOverExpiresAtChange={setCarryOverExpiresAt}
+        onRemarkChange={setRemark}
+      />
     </form>
   )
 }

@@ -28,6 +28,61 @@ const INITIAL_FILTERS: UnitTypeFilters = {
   statusFilter: "all",
 }
 
+function UnitTypesOverlays({
+  inspectRefId,
+  detail,
+  formOpen,
+  editing,
+  deleteTarget,
+  mutations,
+  onCloseInspect,
+  onOpenFullPage,
+  onFormOpenChange,
+  onCloseDelete,
+  onConfirmDelete,
+}: Readonly<{
+  inspectRefId: string | null
+  detail: ReturnType<typeof useOrgUnitTypeDetailQuery>["data"]
+  formOpen: boolean
+  editing: OrganizationUnitTypeSummaryResponse | null
+  deleteTarget: OrganizationUnitTypeSummaryResponse | null
+  mutations: ReturnType<typeof useOrgUnitTypeMutations>
+  onCloseInspect: () => void
+  onOpenFullPage: (refId: string) => void
+  onFormOpenChange: (open: boolean) => void
+  onCloseDelete: () => void
+  onConfirmDelete: () => void
+}>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
+  return (
+    <>
+      <UnitTypeInspectPanel
+        inspectRefId={inspectRefId}
+        detail={detail}
+        onClose={onCloseInspect}
+        onOpenFullPage={onOpenFullPage}
+      />
+      <UnitTypeFormModal
+        open={formOpen}
+        item={editing}
+        isPending={mutations.isCreating || mutations.isUpdating}
+        onOpenChange={onFormOpenChange}
+        onCreate={mutations.createUnitType}
+        onUpdate={mutations.updateUnitType}
+      />
+      <OrgDeleteDialog
+        open={Boolean(deleteTarget)}
+        title={_adminOrgT("organization.text.kf99581b5da", { defaultValue: "Delete unit type?" })}
+        targetName={deleteTarget ? `${deleteTarget.code} — ${deleteTarget.name}` : ""}
+        description="will be removed if no active units depend on it."
+        isPending={mutations.isDeleting}
+        onOpenChange={(o) => !o && onCloseDelete()}
+        onConfirm={onConfirmDelete}
+      />
+    </>
+  )
+}
+
 export function UnitTypesTab() {
   const { t: _adminOrgT } = useAdminOrgTranslation()
   const navigate = useNavigate()
@@ -109,28 +164,18 @@ export function UnitTypesTab() {
         hasNext={listQuery.paged.hasNext}
         onPageChange={(pageNumber) => setFilters((p) => ({ ...p, pageNumber }))}
       />
-      <UnitTypeInspectPanel
+      <UnitTypesOverlays
         inspectRefId={inspectRefId}
         detail={detailQuery.data}
-        onClose={() => setInspectRefId(null)}
+        formOpen={formOpen}
+        editing={editing}
+        deleteTarget={deleteTarget}
+        mutations={mutations}
+        onCloseInspect={() => setInspectRefId(null)}
         onOpenFullPage={openFullPage}
-      />
-      <UnitTypeFormModal
-        open={formOpen}
-        item={editing}
-        isPending={mutations.isCreating || mutations.isUpdating}
-        onOpenChange={setFormOpen}
-        onCreate={mutations.createUnitType}
-        onUpdate={mutations.updateUnitType}
-      />
-      <OrgDeleteDialog
-        open={Boolean(deleteTarget)}
-        title={_adminOrgT("organization.text.kf99581b5da", { defaultValue: "Delete unit type?" })}
-        targetName={deleteTarget ? `${deleteTarget.code} — ${deleteTarget.name}` : ""}
-        description="will be removed if no active units depend on it."
-        isPending={mutations.isDeleting}
-        onOpenChange={(o) => !o && setDeleteTarget(null)}
-        onConfirm={() => void handleConfirmDelete()}
+        onFormOpenChange={setFormOpen}
+        onCloseDelete={() => setDeleteTarget(null)}
+        onConfirmDelete={() => void handleConfirmDelete()}
       />
     </div>
   )

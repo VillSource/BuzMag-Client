@@ -41,6 +41,28 @@ export function useShiftDefinitionsQuery(params: {
   return { ...query, paged }
 }
 
+function shiftMutationOpts(opts: {
+  invalidate: () => void
+  successTitle: string
+  errorTitle: string
+  errorFallback: string
+}) {
+  return {
+    mutation: {
+      onSuccess: () => {
+        opts.invalidate()
+        toast.add({ type: "success", title: opts.successTitle })
+      },
+      onError: (err: unknown) =>
+        toast.add({
+          type: "error",
+          title: opts.errorTitle,
+          description: formatOrgError(err, opts.errorFallback),
+        }),
+    },
+  }
+}
+
 export function useShiftDefinitionMutations() {
   const queryClient = useQueryClient()
   const invalidate = React.useCallback(() => {
@@ -49,95 +71,46 @@ export function useShiftDefinitionMutations() {
     })
   }, [queryClient])
 
-  const createMutation = useCreateShiftDefinition({
-    mutation: {
-      onSuccess: () => {
-        invalidate()
-        toast.add({ type: "success", title: i18n.t("people.toast.keab552b1fd") })
-      },
-      onError: (err) =>
-        toast.add({
-          type: "error",
-          title: i18n.t("people.toast.k619005b8e1"),
-          description: formatOrgError(
-            err,
-            i18n.t("peopleUi.shiftsSchedules.shifts.toast.createErrorFallback")
-          ),
-        }),
-    },
-  })
-
-  const updateMutation = useUpdateShiftDefinition({
-    mutation: {
-      onSuccess: () => {
-        invalidate()
-        toast.add({ type: "success", title: i18n.t("people.toast.kf47377af5b") })
-      },
-      onError: (err) =>
-        toast.add({
-          type: "error",
-          title: i18n.t("people.toast.k77c29cb837"),
-          description: formatOrgError(
-            err,
-            i18n.t("peopleUi.shiftsSchedules.shifts.toast.updateErrorFallback")
-          ),
-        }),
-    },
-  })
-
-  const deleteMutation = useDeleteShiftDefinition({
-    mutation: {
-      onSuccess: () => {
-        invalidate()
-        toast.add({ type: "success", title: i18n.t("people.toast.kaeb89f1c20") })
-      },
-      onError: (err) =>
-        toast.add({
-          type: "error",
-          title: i18n.t("people.toast.kde7306eb8b"),
-          description: formatOrgError(
-            err,
-            i18n.t("peopleUi.shiftsSchedules.shifts.toast.deleteErrorFallback")
-          ),
-        }),
-    },
-  })
-
-  const activateMutation = useActivateShiftDefinition({
-    mutation: {
-      onSuccess: () => {
-        invalidate()
-        toast.add({ type: "success", title: i18n.t("people.toast.k2b3ff6f767") })
-      },
-      onError: (err) =>
-        toast.add({
-          type: "error",
-          title: i18n.t("people.toast.k22fce9109c"),
-          description: formatOrgError(
-            err,
-            i18n.t("peopleUi.shiftsSchedules.shifts.toast.activateErrorFallback")
-          ),
-        }),
-    },
-  })
-
-  const deactivateMutation = useDeactivateShiftDefinition({
-    mutation: {
-      onSuccess: () => {
-        invalidate()
-        toast.add({ type: "success", title: i18n.t("people.toast.k401b8ef4b7") })
-      },
-      onError: (err) =>
-        toast.add({
-          type: "error",
-          title: i18n.t("people.toast.k41d3fb04d5"),
-          description: formatOrgError(
-            err,
-            i18n.t("peopleUi.shiftsSchedules.shifts.toast.deactivateErrorFallback")
-          ),
-        }),
-    },
-  })
+  const createMutation = useCreateShiftDefinition(
+    shiftMutationOpts({
+      invalidate,
+      successTitle: i18n.t("people.toast.keab552b1fd"),
+      errorTitle: i18n.t("people.toast.k619005b8e1"),
+      errorFallback: i18n.t("peopleUi.shiftsSchedules.shifts.toast.createErrorFallback"),
+    })
+  )
+  const updateMutation = useUpdateShiftDefinition(
+    shiftMutationOpts({
+      invalidate,
+      successTitle: i18n.t("people.toast.kf47377af5b"),
+      errorTitle: i18n.t("people.toast.k77c29cb837"),
+      errorFallback: i18n.t("peopleUi.shiftsSchedules.shifts.toast.updateErrorFallback"),
+    })
+  )
+  const deleteMutation = useDeleteShiftDefinition(
+    shiftMutationOpts({
+      invalidate,
+      successTitle: i18n.t("people.toast.kaeb89f1c20"),
+      errorTitle: i18n.t("people.toast.kde7306eb8b"),
+      errorFallback: i18n.t("peopleUi.shiftsSchedules.shifts.toast.deleteErrorFallback"),
+    })
+  )
+  const activateMutation = useActivateShiftDefinition(
+    shiftMutationOpts({
+      invalidate,
+      successTitle: i18n.t("people.toast.k2b3ff6f767"),
+      errorTitle: i18n.t("people.toast.k22fce9109c"),
+      errorFallback: i18n.t("peopleUi.shiftsSchedules.shifts.toast.activateErrorFallback"),
+    })
+  )
+  const deactivateMutation = useDeactivateShiftDefinition(
+    shiftMutationOpts({
+      invalidate,
+      successTitle: i18n.t("people.toast.k401b8ef4b7"),
+      errorTitle: i18n.t("people.toast.k41d3fb04d5"),
+      errorFallback: i18n.t("peopleUi.shiftsSchedules.shifts.toast.deactivateErrorFallback"),
+    })
+  )
 
   return {
     createShift: (body: CreateShiftDefinitionCommand) => createMutation.mutateAsync({ body }),

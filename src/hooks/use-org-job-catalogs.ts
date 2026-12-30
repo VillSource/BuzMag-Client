@@ -53,6 +53,23 @@ function notifyError(title: string, error: unknown, fallback: string) {
   })
 }
 
+function refCatalogMutationOpts(opts: {
+  invalidate: (refId?: string) => void
+  successTitle: string
+  errorTitle: string
+  errorFallback: string
+}) {
+  return {
+    mutation: {
+      onSuccess: (_: unknown, vars: { path: { refId: string } }) => {
+        opts.invalidate(vars.path.refId)
+        toast.add({ type: "success", title: opts.successTitle })
+      },
+      onError: (err: unknown) => notifyError(opts.errorTitle, err, opts.errorFallback),
+    },
+  }
+}
+
 export function useOrgJobFamiliesQuery(filters: JobCatalogFilters) {
   const query = useSearchJobFamilies({
     query: {
@@ -99,54 +116,38 @@ export function useOrgJobFamilyMutations() {
         notifyError(orgToast("errors.createFailed"), err, orgToast("fallback.createJobFamily")),
     },
   })
-  const updateMut = useUpdateJobFamily({
-    mutation: {
-      onSuccess: (_, vars) => {
-        invalidate(vars.path.refId)
-        toast.add({ type: "success", title: orgToast("success.jobFamilyUpdated") })
-      },
-      onError: (err) =>
-        notifyError(orgToast("errors.updateFailed"), err, orgToast("fallback.updateJobFamily")),
-    },
-  })
-  const activateMut = useActivateJobFamily({
-    mutation: {
-      onSuccess: (_, vars) => {
-        invalidate(vars.path.refId)
-        toast.add({ type: "success", title: orgToast("success.jobFamilyActivated") })
-      },
-      onError: (err) =>
-        notifyError(
-          orgToast("errors.activationFailed"),
-          err,
-          orgToast("fallback.activateJobFamily")
-        ),
-    },
-  })
-  const deactivateMut = useDeactivateJobFamily({
-    mutation: {
-      onSuccess: (_, vars) => {
-        invalidate(vars.path.refId)
-        toast.add({ type: "success", title: orgToast("success.jobFamilyDeactivated") })
-      },
-      onError: (err) =>
-        notifyError(
-          orgToast("errors.deactivationFailed"),
-          err,
-          orgToast("fallback.deactivateJobFamily")
-        ),
-    },
-  })
-  const deleteMut = useDeleteJobFamily({
-    mutation: {
-      onSuccess: (_, vars) => {
-        invalidate(vars.path.refId)
-        toast.add({ type: "success", title: orgToast("success.jobFamilyDeleted") })
-      },
-      onError: (err) =>
-        notifyError(orgToast("errors.deleteFailed"), err, orgToast("fallback.deleteJobFamily")),
-    },
-  })
+  const updateMut = useUpdateJobFamily(
+    refCatalogMutationOpts({
+      invalidate,
+      successTitle: orgToast("success.jobFamilyUpdated"),
+      errorTitle: orgToast("errors.updateFailed"),
+      errorFallback: orgToast("fallback.updateJobFamily"),
+    })
+  )
+  const activateMut = useActivateJobFamily(
+    refCatalogMutationOpts({
+      invalidate,
+      successTitle: orgToast("success.jobFamilyActivated"),
+      errorTitle: orgToast("errors.activationFailed"),
+      errorFallback: orgToast("fallback.activateJobFamily"),
+    })
+  )
+  const deactivateMut = useDeactivateJobFamily(
+    refCatalogMutationOpts({
+      invalidate,
+      successTitle: orgToast("success.jobFamilyDeactivated"),
+      errorTitle: orgToast("errors.deactivationFailed"),
+      errorFallback: orgToast("fallback.deactivateJobFamily"),
+    })
+  )
+  const deleteMut = useDeleteJobFamily(
+    refCatalogMutationOpts({
+      invalidate,
+      successTitle: orgToast("success.jobFamilyDeleted"),
+      errorTitle: orgToast("errors.deleteFailed"),
+      errorFallback: orgToast("fallback.deleteJobFamily"),
+    })
+  )
 
   return {
     createFamily: (body: CreateJobFamilyRequest) => createMut.mutateAsync({ body }),
@@ -207,54 +208,38 @@ export function useOrgJobGradeMutations() {
         notifyError(orgToast("errors.createFailed"), err, orgToast("fallback.createJobGrade")),
     },
   })
-  const updateMut = useUpdateJobGrade({
-    mutation: {
-      onSuccess: (_, vars) => {
-        invalidate(vars.path.refId)
-        toast.add({ type: "success", title: orgToast("success.jobGradeUpdated") })
-      },
-      onError: (err) =>
-        notifyError(orgToast("errors.updateFailed"), err, orgToast("fallback.updateJobGrade")),
-    },
-  })
-  const activateMut = useActivateJobGrade({
-    mutation: {
-      onSuccess: (_, vars) => {
-        invalidate(vars.path.refId)
-        toast.add({ type: "success", title: orgToast("success.jobGradeActivated") })
-      },
-      onError: (err) =>
-        notifyError(
-          orgToast("errors.activationFailed"),
-          err,
-          orgToast("fallback.activateJobGrade")
-        ),
-    },
-  })
-  const deactivateMut = useDeactivateJobGrade({
-    mutation: {
-      onSuccess: (_, vars) => {
-        invalidate(vars.path.refId)
-        toast.add({ type: "success", title: orgToast("success.jobGradeDeactivated") })
-      },
-      onError: (err) =>
-        notifyError(
-          orgToast("errors.deactivationFailed"),
-          err,
-          orgToast("fallback.deactivateJobGrade")
-        ),
-    },
-  })
-  const deleteMut = useDeleteJobGrade({
-    mutation: {
-      onSuccess: (_, vars) => {
-        invalidate(vars.path.refId)
-        toast.add({ type: "success", title: orgToast("success.jobGradeDeleted") })
-      },
-      onError: (err) =>
-        notifyError(orgToast("errors.deleteFailed"), err, orgToast("fallback.deleteJobGrade")),
-    },
-  })
+  const updateMut = useUpdateJobGrade(
+    refCatalogMutationOpts({
+      invalidate,
+      successTitle: orgToast("success.jobGradeUpdated"),
+      errorTitle: orgToast("errors.updateFailed"),
+      errorFallback: orgToast("fallback.updateJobGrade"),
+    })
+  )
+  const activateMut = useActivateJobGrade(
+    refCatalogMutationOpts({
+      invalidate,
+      successTitle: orgToast("success.jobGradeActivated"),
+      errorTitle: orgToast("errors.activationFailed"),
+      errorFallback: orgToast("fallback.activateJobGrade"),
+    })
+  )
+  const deactivateMut = useDeactivateJobGrade(
+    refCatalogMutationOpts({
+      invalidate,
+      successTitle: orgToast("success.jobGradeDeactivated"),
+      errorTitle: orgToast("errors.deactivationFailed"),
+      errorFallback: orgToast("fallback.deactivateJobGrade"),
+    })
+  )
+  const deleteMut = useDeleteJobGrade(
+    refCatalogMutationOpts({
+      invalidate,
+      successTitle: orgToast("success.jobGradeDeleted"),
+      errorTitle: orgToast("errors.deleteFailed"),
+      errorFallback: orgToast("fallback.deleteJobGrade"),
+    })
+  )
 
   return {
     createGrade: (body: CreateJobGradeRequest) => createMut.mutateAsync({ body }),

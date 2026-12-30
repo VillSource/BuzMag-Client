@@ -1,3 +1,5 @@
+import { WorkerReasonField } from "@/components/people/workers/worker-reason-field"
+import { WorkerModalFooter } from "@/components/people/workers/worker-modal-footer"
 import { useTranslation } from "react-i18next"
 import "@/lib/i18n"
 import * as React from "react"
@@ -6,11 +8,9 @@ import type { WorkRelationshipDetailDto } from "@/api/generated/types/WorkRelati
 import { OrgLookupSelect } from "@/components/organization/shared/org-lookup-select"
 import { OrgResponsiveModal } from "@/components/organization/shared/org-responsive-modal"
 import { PeopleDatePicker } from "@/components/people/shared/people-date-picker"
-import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Spinner } from "@/components/ui/spinner"
 import { usePeopleEngagementCategoryOptions } from "@/hooks/use-people-lookups"
 import {
   fromDateInputValue,
@@ -102,20 +102,14 @@ function WorkerTermsInner({
       title={tPeople("people.text_4ab9bb2e65")}
       description={`${worker.workerCode} — ${worker.fullName}`}
       footer={
-        <>
-          <Button
-            type="button"
-            variant="outline"
-            disabled={isPending}
-            onClick={() => onOpenChange(false)}
-          >
-            {tPeople("people.text_77dfd2135f")}
-          </Button>
-          <Button type="submit" form="worker-terms-form" disabled={!canSubmit || isPending}>
-            {isPending && <Spinner className="size-3.5" />}
-            {tPeople("people.text_6fae42f2c7")}
-          </Button>
-        </>
+        <WorkerModalFooter
+          form="worker-terms-form"
+          pending={isPending}
+          disabled={!canSubmit}
+          onClose={() => onOpenChange(false)}
+          submitKey="people.text_6fae42f2c7"
+          destructive={false}
+        />
       }
     >
       <form
@@ -161,14 +155,11 @@ function WorkerTermsInner({
           <Checkbox checked={isPrimary} onCheckedChange={(c) => setIsPrimary(Boolean(c))} />
           {tPeople("people.text_84226a9b24")}
         </label>
-        <div className="flex flex-col gap-1.5">
-          <Label>{tPeople("people.text_f219cc0614")}</Label>
-          <Input
-            placeholder={tPeople("people.text_ffb295b1f7")}
-            value={reason}
-            onChange={(e) => setReason(e.target.value)}
-          />
-        </div>
+        <WorkerReasonField
+          value={reason}
+          onChange={setReason}
+          placeholder={tPeople("people.text_ffb295b1f7")}
+        />
       </form>
     </OrgResponsiveModal>
   )

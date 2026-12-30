@@ -49,6 +49,38 @@ function notifyInstanceError(title: string, err: unknown, fallback: string) {
   })
 }
 
+function instanceMutationOpts(opts: {
+  invalidate: () => void
+  successTitle: string
+  errorTitle: string
+  errorFallback: string
+}) {
+  return {
+    mutation: {
+      onSuccess: () => {
+        opts.invalidate()
+        toast.add({ type: "success", title: opts.successTitle })
+      },
+      onError: (err: unknown) => notifyInstanceError(opts.errorTitle, err, opts.errorFallback),
+    },
+  }
+}
+
+async function exportInstanceToFile(id: string) {
+  try {
+    const raw = await getElsaWorkflowsApiEndpointsWorkflowInstancesExportExport1(
+      asElsaOptions({ path: { id } })
+    ).unwrap()
+    triggerJsonDownload(`instance-${id}.json`, raw)
+  } catch (err) {
+    notifyInstanceError(
+      i18n.t("workflowsUi.running.toasts.exportFailed"),
+      err,
+      i18n.t("workflowsUi.running.toasts.exportInstanceFailedDesc")
+    )
+  }
+}
+
 export function useWorkflowInstanceMutations() {
   const queryClient = useQueryClient()
 
@@ -61,89 +93,38 @@ export function useWorkflowInstanceMutations() {
     })
   }, [queryClient])
 
-  const cancelMutation = useElsaWorkflowsApiEndpointsWorkflowInstancesCancelCancel({
-    mutation: {
-      onSuccess: () => {
-        invalidateInstances()
-        toast.add({
-          type: "success",
-          title: i18n.t("workflowsUi.running.toasts.instanceCancelled"),
-        })
-      },
-      onError: (err) =>
-        notifyInstanceError(
-          i18n.t("workflowsUi.running.toasts.cancelFailed"),
-          err,
-          i18n.t("workflowsUi.running.toasts.cancelFailedDesc")
-        ),
-    },
-  })
-
-  const deleteMutation = useElsaWorkflowsApiEndpointsWorkflowInstancesDeleteDelete({
-    mutation: {
-      onSuccess: () => {
-        invalidateInstances()
-        toast.add({ type: "success", title: i18n.t("workflowsUi.running.toasts.instanceDeleted") })
-      },
-      onError: (err) =>
-        notifyInstanceError(
-          i18n.t("workflowsUi.running.toasts.deleteFailed"),
-          err,
-          i18n.t("workflowsUi.running.toasts.deleteFailedDesc")
-        ),
-    },
-  })
-
-  const bulkCancel = useElsaWorkflowsApiEndpointsWorkflowInstancesBulkCancelBulkCancel({
-    mutation: {
-      onSuccess: () => {
-        invalidateInstances()
-        toast.add({
-          type: "success",
-          title: i18n.t("workflowsUi.running.toasts.bulkInstancesCancelled"),
-        })
-      },
-      onError: (err) =>
-        notifyInstanceError(
-          i18n.t("workflowsUi.running.toasts.bulkCancelFailed"),
-          err,
-          i18n.t("workflowsUi.shared.toasts.genericFailed")
-        ),
-    },
-  })
-
-  const bulkDelete = useElsaWorkflowsApiEndpointsWorkflowInstancesBulkDeleteBulkDelete1({
-    mutation: {
-      onSuccess: () => {
-        invalidateInstances()
-        toast.add({
-          type: "success",
-          title: i18n.t("workflowsUi.running.toasts.bulkInstancesDeleted"),
-        })
-      },
-      onError: (err) =>
-        notifyInstanceError(
-          i18n.t("workflowsUi.running.toasts.bulkDeleteFailed"),
-          err,
-          i18n.t("workflowsUi.shared.toasts.genericFailed")
-        ),
-    },
-  })
-
-  const exportInstance = React.useCallback(async (id: string) => {
-    try {
-      const raw = await getElsaWorkflowsApiEndpointsWorkflowInstancesExportExport1(
-        asElsaOptions({ path: { id } })
-      ).unwrap()
-      triggerJsonDownload(`instance-${id}.json`, raw)
-    } catch (err) {
-      notifyInstanceError(
-        i18n.t("workflowsUi.running.toasts.exportFailed"),
-        err,
-        i18n.t("workflowsUi.running.toasts.exportInstanceFailedDesc")
-      )
-    }
-  }, [])
+  const cancelMutation = useElsaWorkflowsApiEndpointsWorkflowInstancesCancelCancel(
+    instanceMutationOpts({
+      invalidate: invalidateInstances,
+      successTitle: i18n.t("workflowsUi.running.toasts.instanceCancelled"),
+      errorTitle: i18n.t("workflowsUi.running.toasts.cancelFailed"),
+      errorFallback: i18n.t("workflowsUi.running.toasts.cancelFailedDesc"),
+    })
+  )
+  const deleteMutation = useElsaWorkflowsApiEndpointsWorkflowInstancesDeleteDelete(
+    instanceMutationOpts({
+      invalidate: invalidateInstances,
+      successTitle: i18n.t("workflowsUi.running.toasts.instanceDeleted"),
+      errorTitle: i18n.t("workflowsUi.running.toasts.deleteFailed"),
+      errorFallback: i18n.t("workflowsUi.running.toasts.deleteFailedDesc"),
+    })
+  )
+  const bulkCancel = useElsaWorkflowsApiEndpointsWorkflowInstancesBulkCancelBulkCancel(
+    instanceMutationOpts({
+      invalidate: invalidateInstances,
+      successTitle: i18n.t("workflowsUi.running.toasts.bulkInstancesCancelled"),
+      errorTitle: i18n.t("workflowsUi.running.toasts.bulkCancelFailed"),
+      errorFallback: i18n.t("workflowsUi.shared.toasts.genericFailed"),
+    })
+  )
+  const bulkDelete = useElsaWorkflowsApiEndpointsWorkflowInstancesBulkDeleteBulkDelete1(
+    instanceMutationOpts({
+      invalidate: invalidateInstances,
+      successTitle: i18n.t("workflowsUi.running.toasts.bulkInstancesDeleted"),
+      errorTitle: i18n.t("workflowsUi.running.toasts.bulkDeleteFailed"),
+      errorFallback: i18n.t("workflowsUi.shared.toasts.genericFailed"),
+    })
+  )
 
   return {
     cancelInstance: (id: string) => cancelMutation.mutateAsync({ body: asElsaRequest({ id }) }),
@@ -152,7 +133,7 @@ export function useWorkflowInstanceMutations() {
       bulkCancel.mutateAsync({ body: asElsaRequest({ ids }) }),
     bulkDeleteInstances: (ids: string[]) =>
       bulkDelete.mutateAsync({ body: asElsaRequest({ ids }) }),
-    exportInstance,
+    exportInstance: exportInstanceToFile,
     isMutatingInstance:
       cancelMutation.isPending ||
       deleteMutation.isPending ||

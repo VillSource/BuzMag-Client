@@ -52,6 +52,23 @@ export function usePeopleWorkerPositionsQuery(
   )
 }
 
+function peopleMutationOpts(opts: {
+  invalidate: () => void
+  successTitle: string
+  errorTitle: string
+  errorFallback: string
+}) {
+  return {
+    mutation: {
+      onSuccess: () => {
+        opts.invalidate()
+        toast.add({ type: "success", title: opts.successTitle })
+      },
+      onError: (err: unknown) => notifyError(opts.errorTitle, err, opts.errorFallback),
+    },
+  }
+}
+
 export function usePeoplePositionAssignmentMutations(workRelationshipRefId: string) {
   const queryClient = useQueryClient()
 
@@ -91,62 +108,38 @@ export function usePeoplePositionAssignmentMutations(workRelationshipRefId: stri
     })
   }, [queryClient, workRelationshipRefId])
 
-  const assignMut = useAssignWorkerPosition({
-    mutation: {
-      onSuccess: () => {
-        invalidate()
-        toast.add({ type: "success", title: i18n.t("people.toast.k3fefd178af") })
-      },
-      onError: (err) =>
-        notifyError(
-          i18n.t("peopleUi.workers.positions.toast.assignErrorTitle"),
-          err,
-          i18n.t("peopleUi.workers.positions.toast.assignErrorFallback")
-        ),
-    },
-  })
-  const transferMut = useTransferWorkerPrimaryPosition({
-    mutation: {
-      onSuccess: () => {
-        invalidate()
-        toast.add({ type: "success", title: i18n.t("people.toast.kccaa36bbf0") })
-      },
-      onError: (err) =>
-        notifyError(
-          i18n.t("peopleUi.workers.positions.toast.transferErrorTitle"),
-          err,
-          i18n.t("peopleUi.workers.positions.toast.transferErrorFallback")
-        ),
-    },
-  })
-  const updateMut = useUpdatePositionAssignment({
-    mutation: {
-      onSuccess: () => {
-        invalidate()
-        toast.add({ type: "success", title: i18n.t("people.toast.k070358bec2") })
-      },
-      onError: (err) =>
-        notifyError(
-          i18n.t("peopleUi.workers.positions.toast.updateErrorTitle"),
-          err,
-          i18n.t("peopleUi.workers.positions.toast.updateErrorFallback")
-        ),
-    },
-  })
-  const endMut = useEndPositionAssignment({
-    mutation: {
-      onSuccess: () => {
-        invalidate()
-        toast.add({ type: "success", title: i18n.t("people.toast.ke39007cf14") })
-      },
-      onError: (err) =>
-        notifyError(
-          i18n.t("peopleUi.workers.positions.toast.endErrorTitle"),
-          err,
-          i18n.t("peopleUi.workers.positions.toast.endErrorFallback")
-        ),
-    },
-  })
+  const assignMut = useAssignWorkerPosition(
+    peopleMutationOpts({
+      invalidate,
+      successTitle: i18n.t("people.toast.k3fefd178af"),
+      errorTitle: i18n.t("peopleUi.workers.positions.toast.assignErrorTitle"),
+      errorFallback: i18n.t("peopleUi.workers.positions.toast.assignErrorFallback"),
+    })
+  )
+  const transferMut = useTransferWorkerPrimaryPosition(
+    peopleMutationOpts({
+      invalidate,
+      successTitle: i18n.t("people.toast.kccaa36bbf0"),
+      errorTitle: i18n.t("peopleUi.workers.positions.toast.transferErrorTitle"),
+      errorFallback: i18n.t("peopleUi.workers.positions.toast.transferErrorFallback"),
+    })
+  )
+  const updateMut = useUpdatePositionAssignment(
+    peopleMutationOpts({
+      invalidate,
+      successTitle: i18n.t("people.toast.k070358bec2"),
+      errorTitle: i18n.t("peopleUi.workers.positions.toast.updateErrorTitle"),
+      errorFallback: i18n.t("peopleUi.workers.positions.toast.updateErrorFallback"),
+    })
+  )
+  const endMut = useEndPositionAssignment(
+    peopleMutationOpts({
+      invalidate,
+      successTitle: i18n.t("people.toast.ke39007cf14"),
+      errorTitle: i18n.t("peopleUi.workers.positions.toast.endErrorTitle"),
+      errorFallback: i18n.t("peopleUi.workers.positions.toast.endErrorFallback"),
+    })
+  )
 
   return {
     assignPosition: (body: AssignWorkerPositionCommand) => assignMut.mutateAsync({ body }),

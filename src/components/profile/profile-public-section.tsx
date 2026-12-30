@@ -44,6 +44,23 @@ function ProfilePublicEmail({
   )
 }
 
+function ProfileUsername({ userName }: Readonly<{ userName: string }>) {
+  const { t } = useProfileTranslation()
+  return (
+    <div className="flex flex-col gap-1.5">
+      <Label htmlFor="gh-username">
+        {t("profile.text.k84c29015de", { defaultValue: "Username" })}
+      </Label>
+      <Input id="gh-username" value={`@${userName}`} disabled />
+      <p className="text-xs text-muted-foreground">
+        {t("profile.text.kd6cb956ecd", {
+          defaultValue: "Your account handle is managed by your identity provider.",
+        })}
+      </p>
+    </div>
+  )
+}
+
 function ProfilePublicForm({
   identity,
   isSaving,
@@ -119,17 +136,7 @@ function ProfilePublicForm({
         </p>
       )}
 
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="gh-username">
-          {_profileT("profile.text.k84c29015de", { defaultValue: "Username" })}
-        </Label>
-        <Input id="gh-username" value={`@${identity.userName}`} disabled />
-        <p className="text-xs text-muted-foreground">
-          {_profileT("profile.text.kd6cb956ecd", {
-            defaultValue: "Your account handle is managed by your identity provider.",
-          })}
-        </p>
-      </div>
+      <ProfileUsername userName={identity.userName} />
 
       <ProfilePublicEmail value={email} isVerified={identity.emailConfirmed} onChange={setEmail} />
 

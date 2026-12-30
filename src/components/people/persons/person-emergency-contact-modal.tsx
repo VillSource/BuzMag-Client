@@ -37,6 +37,30 @@ export function PersonEmergencyContactModal({
   )
 }
 
+function EmergencyModalFooter({
+  isPending,
+  canSubmit,
+  onClose,
+}: Readonly<{
+  isPending: boolean
+  canSubmit: boolean
+  onClose: () => void
+}>) {
+  const { t: tPeople } = useTranslation()
+
+  return (
+    <>
+      <Button type="button" variant="outline" disabled={isPending} onClick={onClose}>
+        {tPeople("people.text_77dfd2135f")}
+      </Button>
+      <Button type="submit" form="person-ec-form" disabled={!canSubmit || isPending}>
+        {isPending && <Spinner className="size-3.5" />}
+        {tPeople("people.text_dbd673c6a7")}
+      </Button>
+    </>
+  )
+}
+
 function EmergencyInner({
   item,
   isPending,
@@ -86,20 +110,11 @@ function EmergencyInner({
         item ? tPeople("people.conditional.kfee8ef5f29") : tPeople("people.conditional.k07f34fb156")
       }
       footer={
-        <>
-          <Button
-            type="button"
-            variant="outline"
-            disabled={isPending}
-            onClick={() => onOpenChange(false)}
-          >
-            {tPeople("people.text_77dfd2135f")}
-          </Button>
-          <Button type="submit" form="person-ec-form" disabled={!canSubmit || isPending}>
-            {isPending && <Spinner className="size-3.5" />}
-            {tPeople("people.text_dbd673c6a7")}
-          </Button>
-        </>
+        <EmergencyModalFooter
+          isPending={isPending}
+          canSubmit={canSubmit}
+          onClose={() => onOpenChange(false)}
+        />
       }
     >
       <form

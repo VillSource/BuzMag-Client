@@ -16,6 +16,67 @@ export interface LeaveAttachmentUploaderProps {
   onChange: (refs: string[]) => void
 }
 
+function AttachmentChips({
+  attachmentRefs,
+  labels,
+  onRemove,
+}: Readonly<{
+  attachmentRefs: string[]
+  labels: Record<string, string>
+  onRemove: (ref: string) => void
+}>) {
+  const { t: tPeople } = useTranslation()
+
+  if (attachmentRefs.length === 0) return null
+  return (
+    <div className="flex flex-wrap gap-1.5">
+      {attachmentRefs.map((ref) => (
+        <Badge key={ref} variant="secondary" className="gap-1.5 pr-1 text-xs">
+          <span className="max-w-44 truncate">{labels[ref] ?? ref}</span>
+          <button
+            type="button"
+            aria-label={tPeople("people.text_0fcc6594fc")}
+            onClick={() => onRemove(ref)}
+            className="rounded-full p-0.5 hover:bg-background/70"
+          >
+            <XIcon className="size-3" />
+          </button>
+        </Badge>
+      ))}
+    </div>
+  )
+}
+
+function collectSettledUploads(
+  settled: PromiseSettledResult<{ id: string | null; name: string }>[],
+  fileList: File[],
+  attachmentRefs: string[],
+  tPeople: ReturnType<typeof useTranslation>["t"]
+) {
+  const nextRefs = [...attachmentRefs]
+  const nextLabels: Record<string, string> = {}
+  settled.forEach((outcome, idx) => {
+    if (outcome.status === "fulfilled" && outcome.value.id) {
+      if (!nextRefs.includes(outcome.value.id)) {
+        nextRefs.push(outcome.value.id)
+      }
+      nextLabels[outcome.value.id] = outcome.value.name
+    } else if (outcome.status === "rejected") {
+      toast.add({
+        type: "error",
+        title: tPeople("peopleUi.leaveRequests.attachments.uploadFailedTitle", {
+          fileName: fileList[idx]?.name ?? "file",
+        }),
+        description: formatApiErrorMessage(
+          outcome.reason,
+          tPeople("peopleUi.leaveRequests.attachments.uploadFailedDescription")
+        ),
+      })
+    }
+  })
+  return { nextRefs, nextLabels }
+}
+
 export function LeaveAttachmentUploader({
   employeeId,
   attachmentRefs,
@@ -42,27 +103,12 @@ export function LeaveAttachmentUploader({
         return { id: res?.id ?? null, name: file.name }
       })
     )
-    const nextRefs = [...attachmentRefs]
-    const nextLabels: Record<string, string> = {}
-    settled.forEach((outcome, idx) => {
-      if (outcome.status === "fulfilled" && outcome.value.id) {
-        if (!nextRefs.includes(outcome.value.id)) {
-          nextRefs.push(outcome.value.id)
-        }
-        nextLabels[outcome.value.id] = outcome.value.name
-      } else if (outcome.status === "rejected") {
-        toast.add({
-          type: "error",
-          title: tPeople("peopleUi.leaveRequests.attachments.uploadFailedTitle", {
-            fileName: fileList[idx]?.name ?? "file",
-          }),
-          description: formatApiErrorMessage(
-            outcome.reason,
-            tPeople("peopleUi.leaveRequests.attachments.uploadFailedDescription")
-          ),
-        })
-      }
-    })
+    const { nextRefs, nextLabels } = collectSettledUploads(
+      settled,
+      fileList,
+      attachmentRefs,
+      tPeople
+    )
     if (Object.keys(nextLabels).length > 0) {
       setLabels((prev) => ({ ...prev, ...nextLabels }))
     }
@@ -106,24 +152,11 @@ export function LeaveAttachmentUploader({
           onChange={(e) => void handleFiles(e.target.files)}
         />
       </div>
-
-      {attachmentRefs.length > 0 && (
-        <div className="flex flex-wrap gap-1.5">
-          {attachmentRefs.map((ref) => (
-            <Badge key={ref} variant="secondary" className="gap-1.5 pr-1 text-xs">
-              <span className="max-w-44 truncate">{labels[ref] ?? ref}</span>
-              <button
-                type="button"
-                aria-label={tPeople("people.text_0fcc6594fc")}
-                onClick={() => onChange(attachmentRefs.filter((item) => item !== ref))}
-                className="rounded-full p-0.5 hover:bg-background/70"
-              >
-                <XIcon className="size-3" />
-              </button>
-            </Badge>
-          ))}
-        </div>
-      )}
+      <AttachmentChips
+        attachmentRefs={attachmentRefs}
+        labels={labels}
+        onRemove={(ref) => onChange(attachmentRefs.filter((item) => item !== ref))}
+      />
     </div>
   )
 }

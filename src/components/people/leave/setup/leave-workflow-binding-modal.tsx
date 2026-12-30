@@ -1,3 +1,4 @@
+import { usePublishedWorkflowOptions } from "@/components/people/leave/setup/use-published-workflow-options"
 import { useTranslation } from "react-i18next"
 import "@/lib/i18n"
 import * as React from "react"
@@ -14,7 +15,6 @@ import { Field, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Spinner } from "@/components/ui/spinner"
 import { useLeaveTypeLookupOptions } from "@/hooks/use-leave-options"
-import { useWorkflowDefinitionsList } from "@/hooks/use-workflow-definitions"
 
 export interface LeaveWorkflowBindingModalProps {
   open: boolean
@@ -27,43 +27,21 @@ export interface LeaveWorkflowBindingModalProps {
   onUpdate: (id: string, body: UpdateLeaveWorkflowBindingRequest) => Promise<unknown>
 }
 
-function usePublishedWorkflowOptions(): UnifiedOptionItemDto[] {
-  const filters = React.useMemo(
-    () => ({
-      page: 1,
-      pageSize: 100,
-      searchTerm: "",
-      statusFilter: "published" as const,
-      labelId: "all",
-    }),
-    []
-  )
-  const query = useWorkflowDefinitionsList(filters)
-  return React.useMemo(
-    () =>
-      query.paged.items
-        .filter((d) => Boolean(d.definitionId))
-        .map((d) => {
-          const id = d.definitionId ?? ""
-          return {
-            value: id,
-            label: d.name || id,
-            description: `v${d.version ?? 1} · ${id}`,
-            disable: false,
-            metadata: {},
-          }
-        }),
-    [query.paged.items]
-  )
+interface WorkflowBindingFormState {
+  triggerKey: string
+  leaveTypeId: string | null
+  branchId: string | null
+  workflowDefinitionId: string | null
+  priority: string
 }
 
-function initialBindingState(binding: LeaveWorkflowBindingDto | null) {
+function initialBindingState(binding: LeaveWorkflowBindingDto | null): WorkflowBindingFormState {
   if (!binding) {
     return {
       triggerKey: "Leave.RequestSubmitted",
-      leaveTypeId: null as string | null,
-      branchId: null as string | null,
-      workflowDefinitionId: null as string | null,
+      leaveTypeId: null,
+      branchId: null,
+      workflowDefinitionId: null,
       priority: "0",
     }
   }
@@ -74,6 +52,86 @@ function initialBindingState(binding: LeaveWorkflowBindingDto | null) {
     workflowDefinitionId: binding.workflowDefinitionId,
     priority: String(binding.priority),
   }
+}
+
+function WorkflowBindingFormFields({
+  form,
+  error,
+  wfOptions,
+  leaveTypeOptions,
+  branchOptions,
+  onPatch,
+}: Readonly<{
+  form: WorkflowBindingFormState
+  error: string | null
+  wfOptions: UnifiedOptionItemDto[]
+  leaveTypeOptions: ReturnType<typeof useLeaveTypeLookupOptions>["selectOptions"]
+  branchOptions: UnifiedOptionItemDto[]
+  onPatch: (patch: Partial<WorkflowBindingFormState>) => void
+}>) {
+  const { t: tPeople } = useTranslation()
+
+  return (
+    <>
+      {error && (
+        <div className="rounded-md border border-destructive/40 bg-destructive/5 px-3 py-2 text-xs text-destructive">
+          {error}
+        </div>
+      )}
+      <Field>
+        <FieldLabel>{tPeople("people.text_e68d1c5d8e")}</FieldLabel>
+        <OptionSelect
+          value={form.workflowDefinitionId}
+          onChange={(v) => onPatch({ workflowDefinitionId: v })}
+          options={wfOptions}
+          filterLocally
+          clearable={false}
+          placeholder={tPeople("people.text_b6fd75df7a")}
+          title={tPeople("people.text_651ae4e232")}
+        />
+      </Field>
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <Field>
+          <FieldLabel>{tPeople("people.text_a5627a9ac3")}</FieldLabel>
+          <Input
+            required
+            value={form.triggerKey}
+            onChange={(e) => onPatch({ triggerKey: e.target.value })}
+          />
+        </Field>
+        <Field>
+          <FieldLabel>{tPeople("people.text_886cbff9d9")}</FieldLabel>
+          <Input
+            type="number"
+            value={form.priority}
+            onChange={(e) => onPatch({ priority: e.target.value })}
+          />
+        </Field>
+      </div>
+      <Field>
+        <FieldLabel>{tPeople("people.text_8db08cc7ad")}</FieldLabel>
+        <LabeledSelect
+          value={form.leaveTypeId}
+          onValueChange={(v) => onPatch({ leaveTypeId: v })}
+          options={leaveTypeOptions}
+          emptyOptionLabel={tPeople("people.text_5d304527a4")}
+          ariaLabel={tPeople("people.text_a83a577b10")}
+        />
+      </Field>
+      <Field>
+        <FieldLabel>{tPeople("people.text_3c2a321c45")}</FieldLabel>
+        <OptionSelect
+          value={form.branchId}
+          onChange={(v) => onPatch({ branchId: v })}
+          options={branchOptions}
+          filterLocally
+          clearable
+          placeholder={tPeople("people.text_25c237466c")}
+          title={tPeople("people.text_0f0e57981f")}
+        />
+      </Field>
+    </>
+  )
 }
 
 function WorkflowBindingFormBody({
@@ -89,7 +147,7 @@ function WorkflowBindingFormBody({
   const [error, setError] = React.useState<string | null>(null)
   const wfOptions = usePublishedWorkflowOptions()
   const leaveTypeLookup = useLeaveTypeLookupOptions({ isActive: true })
-  const patch = (p: Partial<typeof form>) => {
+  const patch = (p: Partial<WorkflowBindingFormState>) => {
     setError(null)
     setForm((s) => ({ ...s, ...p }))
   }
@@ -122,63 +180,14 @@ function WorkflowBindingFormBody({
       onSubmit={(e) => void handleSubmit(e)}
       className="flex flex-col gap-3.5"
     >
-      {error && (
-        <div className="rounded-md border border-destructive/40 bg-destructive/5 px-3 py-2 text-xs text-destructive">
-          {error}
-        </div>
-      )}
-      <Field>
-        <FieldLabel>{tPeople("people.text_e68d1c5d8e")}</FieldLabel>
-        <OptionSelect
-          value={form.workflowDefinitionId}
-          onChange={(v) => patch({ workflowDefinitionId: v })}
-          options={wfOptions}
-          filterLocally
-          clearable={false}
-          placeholder={tPeople("people.text_b6fd75df7a")}
-          title={tPeople("people.text_651ae4e232")}
-        />
-      </Field>
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <Field>
-          <FieldLabel>{tPeople("people.text_a5627a9ac3")}</FieldLabel>
-          <Input
-            required
-            value={form.triggerKey}
-            onChange={(e) => patch({ triggerKey: e.target.value })}
-          />
-        </Field>
-        <Field>
-          <FieldLabel>{tPeople("people.text_886cbff9d9")}</FieldLabel>
-          <Input
-            type="number"
-            value={form.priority}
-            onChange={(e) => patch({ priority: e.target.value })}
-          />
-        </Field>
-      </div>
-      <Field>
-        <FieldLabel>{tPeople("people.text_8db08cc7ad")}</FieldLabel>
-        <LabeledSelect
-          value={form.leaveTypeId}
-          onValueChange={(v) => patch({ leaveTypeId: v })}
-          options={leaveTypeLookup.selectOptions}
-          emptyOptionLabel={tPeople("people.text_5d304527a4")}
-          ariaLabel={tPeople("people.text_a83a577b10")}
-        />
-      </Field>
-      <Field>
-        <FieldLabel>{tPeople("people.text_3c2a321c45")}</FieldLabel>
-        <OptionSelect
-          value={form.branchId}
-          onChange={(v) => patch({ branchId: v })}
-          options={branchOptions}
-          filterLocally
-          clearable
-          placeholder={tPeople("people.text_25c237466c")}
-          title={tPeople("people.text_0f0e57981f")}
-        />
-      </Field>
+      <WorkflowBindingFormFields
+        form={form}
+        error={error}
+        wfOptions={wfOptions}
+        leaveTypeOptions={leaveTypeLookup.selectOptions}
+        branchOptions={branchOptions}
+        onPatch={patch}
+      />
     </form>
   )
 }

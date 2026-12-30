@@ -58,6 +58,48 @@ function isCostCenterValid(form: CostCenterFormState, isEdit: boolean): boolean 
   return base.every((v) => v.trim().length > 0) && (isEdit || Boolean(form.legalEntityRefId))
 }
 
+function buildCostCenterPayload(form: CostCenterFormState) {
+  return {
+    code: form.code.trim(),
+    name: form.name.trim(),
+    intlName: form.intlName.trim(),
+    functionType: form.functionType,
+    description: normalizeNullableText(form.description),
+    parentRefId: normalizeNullableText(form.parentRefId),
+    orgUnitRefId: normalizeNullableText(form.orgUnitRefId),
+    responsibleRefId: normalizeNullableText(form.responsibleRefId),
+    validFrom: fromDateInputValue(form.validFrom),
+    validTo: fromDateInputValue(form.validTo),
+  }
+}
+
+function CostCenterFormFooter({
+  isEdit,
+  canSubmit,
+  isPending,
+  onCancel,
+}: Readonly<{
+  isEdit: boolean
+  canSubmit: boolean
+  isPending: boolean
+  onCancel: () => void
+}>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
+  return (
+    <>
+      <Button type="button" variant="outline" disabled={isPending} onClick={onCancel}>
+        {_adminOrgT("organization.text.k77dfd2135f", { defaultValue: "Cancel" })}
+      </Button>
+      <Button type="submit" form="org-cost-center-form" disabled={!canSubmit || isPending}>
+        {isPending && <Spinner className="size-3.5" />}
+        {isEdit
+          ? _adminOrgT("organization.text.k179359b39e", { defaultValue: "Save changes" })
+          : _adminOrgT("organization.text.kf2a5f25e91", { defaultValue: "Create cost center" })}
+      </Button>
+    </>
+  )
+}
+
 export interface CostCenterFormModalProps {
   open: boolean
   item: CostCenterDetailResponse | null
@@ -90,18 +132,7 @@ function CostCenterFormInner({
     if (!canSubmit || isPending) {
       return
     }
-    const base = {
-      code: form.code.trim(),
-      name: form.name.trim(),
-      intlName: form.intlName.trim(),
-      functionType: form.functionType,
-      description: normalizeNullableText(form.description),
-      parentRefId: normalizeNullableText(form.parentRefId),
-      orgUnitRefId: normalizeNullableText(form.orgUnitRefId),
-      responsibleRefId: normalizeNullableText(form.responsibleRefId),
-      validFrom: fromDateInputValue(form.validFrom),
-      validTo: fromDateInputValue(form.validTo),
-    }
+    const base = buildCostCenterPayload(form)
     try {
       if (item) {
         await onUpdate(item.refId, base)
@@ -137,22 +168,12 @@ function CostCenterFormInner({
       })}
       desktopMaxWidthClass="sm:max-w-xl"
       footer={
-        <>
-          <Button
-            type="button"
-            variant="outline"
-            disabled={isPending}
-            onClick={() => onOpenChange(false)}
-          >
-            {_adminOrgT("organization.text.k77dfd2135f", { defaultValue: "Cancel" })}
-          </Button>
-          <Button type="submit" form="org-cost-center-form" disabled={!canSubmit || isPending}>
-            {isPending && <Spinner className="size-3.5" />}
-            {isEdit
-              ? _adminOrgT("organization.text.k179359b39e", { defaultValue: "Save changes" })
-              : _adminOrgT("organization.text.kf2a5f25e91", { defaultValue: "Create cost center" })}
-          </Button>
-        </>
+        <CostCenterFormFooter
+          isEdit={isEdit}
+          canSubmit={canSubmit}
+          isPending={isPending}
+          onCancel={() => onOpenChange(false)}
+        />
       }
     >
       <form

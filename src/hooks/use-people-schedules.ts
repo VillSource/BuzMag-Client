@@ -60,6 +60,23 @@ function notifyErr(title: string, err: unknown, fallback: string) {
   toast.add({ type: "error", title, description: formatOrgError(err, fallback) })
 }
 
+function refScheduleMutationOpts(opts: {
+  inv: (refId?: string) => void
+  successTitle: string
+  errorTitle: string
+  errorFallback: string
+}) {
+  return {
+    mutation: {
+      onSuccess: (_: unknown, v: { path: { refId: string } }) => {
+        opts.inv(v.path.refId)
+        toast.add({ type: "success", title: opts.successTitle })
+      },
+      onError: (e: unknown) => notifyErr(opts.errorTitle, e, opts.errorFallback),
+    },
+  }
+}
+
 export function useWorkScheduleTemplateMutations() {
   const qc = useQueryClient()
   const inv = React.useCallback(
@@ -88,20 +105,14 @@ export function useWorkScheduleTemplateMutations() {
         ),
     },
   })
-  const update = useUpdateWorkScheduleTemplate({
-    mutation: {
-      onSuccess: (_, v) => {
-        inv(v.path.refId)
-        toast.add({ type: "success", title: i18n.t("people.toast.k70ee314660") })
-      },
-      onError: (e) =>
-        notifyErr(
-          i18n.t("people.toast.k4de04cd91a"),
-          e,
-          i18n.t("peopleUi.shiftsSchedules.schedules.toast.updateErrorFallback")
-        ),
-    },
-  })
+  const update = useUpdateWorkScheduleTemplate(
+    refScheduleMutationOpts({
+      inv,
+      successTitle: i18n.t("people.toast.k70ee314660"),
+      errorTitle: i18n.t("people.toast.k4de04cd91a"),
+      errorFallback: i18n.t("peopleUi.shiftsSchedules.schedules.toast.updateErrorFallback"),
+    })
+  )
   const remove = useDeleteWorkScheduleTemplate({
     mutation: {
       onSuccess: () => {
@@ -116,48 +127,30 @@ export function useWorkScheduleTemplateMutations() {
         ),
     },
   })
-  const activate = useActivateWorkScheduleTemplate({
-    mutation: {
-      onSuccess: (_, v) => {
-        inv(v.path.refId)
-        toast.add({ type: "success", title: i18n.t("people.toast.k6747c6be24") })
-      },
-      onError: (e) =>
-        notifyErr(
-          i18n.t("people.toast.k22fce9109c"),
-          e,
-          i18n.t("peopleUi.shiftsSchedules.schedules.toast.activateErrorFallback")
-        ),
-    },
-  })
-  const deactivate = useDeactivateWorkScheduleTemplate({
-    mutation: {
-      onSuccess: (_, v) => {
-        inv(v.path.refId)
-        toast.add({ type: "success", title: i18n.t("people.toast.k31567383b4") })
-      },
-      onError: (e) =>
-        notifyErr(
-          i18n.t("people.toast.k41d3fb04d5"),
-          e,
-          i18n.t("peopleUi.shiftsSchedules.schedules.toast.deactivateErrorFallback")
-        ),
-    },
-  })
-  const replacePattern = useReplaceSchedulePatternDays({
-    mutation: {
-      onSuccess: (_, v) => {
-        inv(v.path.refId)
-        toast.add({ type: "success", title: i18n.t("people.toast.k3358b956c2") })
-      },
-      onError: (e) =>
-        notifyErr(
-          i18n.t("people.toast.k0ad8a794b8"),
-          e,
-          i18n.t("peopleUi.shiftsSchedules.schedules.toast.savePatternErrorFallback")
-        ),
-    },
-  })
+  const activate = useActivateWorkScheduleTemplate(
+    refScheduleMutationOpts({
+      inv,
+      successTitle: i18n.t("people.toast.k6747c6be24"),
+      errorTitle: i18n.t("people.toast.k22fce9109c"),
+      errorFallback: i18n.t("peopleUi.shiftsSchedules.schedules.toast.activateErrorFallback"),
+    })
+  )
+  const deactivate = useDeactivateWorkScheduleTemplate(
+    refScheduleMutationOpts({
+      inv,
+      successTitle: i18n.t("people.toast.k31567383b4"),
+      errorTitle: i18n.t("people.toast.k41d3fb04d5"),
+      errorFallback: i18n.t("peopleUi.shiftsSchedules.schedules.toast.deactivateErrorFallback"),
+    })
+  )
+  const replacePattern = useReplaceSchedulePatternDays(
+    refScheduleMutationOpts({
+      inv,
+      successTitle: i18n.t("people.toast.k3358b956c2"),
+      errorTitle: i18n.t("people.toast.k0ad8a794b8"),
+      errorFallback: i18n.t("peopleUi.shiftsSchedules.schedules.toast.savePatternErrorFallback"),
+    })
+  )
 
   return {
     createTemplate: (body: CreateWorkScheduleTemplateCommand) => create.mutateAsync({ body }),

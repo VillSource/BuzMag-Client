@@ -42,6 +42,67 @@ function handleSearchInputKeyDown(options: {
   }
 }
 
+function SearchControls({
+  inputRef,
+  query,
+  isFetching,
+  showScopeTabs,
+  effectiveScope,
+  onQueryChange,
+  onKeyDown,
+  onScopeChange,
+}: Readonly<{
+  inputRef: React.RefObject<HTMLInputElement | null>
+  query: string
+  isFetching: boolean
+  showScopeTabs: boolean
+  effectiveScope: "all" | "current"
+  onQueryChange: (value: string) => void
+  onKeyDown: (event: React.KeyboardEvent<HTMLInputElement>) => void
+  onScopeChange: (scope: "all" | "current") => void
+}>) {
+  const { t: chatExtraT } = useChatExtraTranslation()
+  return (
+    <div className="flex flex-col gap-2.5">
+      <div className="relative">
+        <SearchIcon className="pointer-events-none absolute top-2.5 left-2.5 size-4 text-muted-foreground" />
+        <Input
+          ref={inputRef}
+          value={query}
+          onChange={(e) => onQueryChange(e.target.value)}
+          onKeyDown={onKeyDown}
+          placeholder={chatExtraT("chatExtra.text.type_at_least_2_characters_to_search", {
+            defaultValue: "Type at least 2 characters to search...",
+          })}
+          className="pr-8 pl-8"
+        />
+        {isFetching && (
+          <Spinner className="pointer-events-none absolute top-2.5 right-2.5 size-4 text-muted-foreground" />
+        )}
+      </div>
+      {showScopeTabs && (
+        <Tabs
+          value={effectiveScope}
+          onValueChange={(v) => onScopeChange(v === "current" ? "current" : "all")}
+        >
+          <TabsList>
+            <TabsTrigger value="all">
+              {chatExtraT("chatExtra.text.all_conversations", {
+                defaultValue: "All conversations",
+              })}
+            </TabsTrigger>
+            <TabsTrigger value="current">
+              {chatExtraT("chatExtra.text.current_conversation", {
+                defaultValue: "Current conversation",
+              })}
+            </TabsTrigger>
+          </TabsList>
+        </Tabs>
+      )}
+    </div>
+  )
+}
+
 export interface ChatSearchDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
@@ -119,43 +180,16 @@ export function ChatSearchDialog(props: Readonly<ChatSearchDialogProps>) {
       })}
       desktopMaxWidthClass="sm:max-w-lg"
     >
-      <div className="flex flex-col gap-2.5">
-        <div className="relative">
-          <SearchIcon className="pointer-events-none absolute top-2.5 left-2.5 size-4 text-muted-foreground" />
-          <Input
-            ref={inputRef}
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            onKeyDown={handleKeyDown}
-            placeholder={chatExtraT("chatExtra.text.type_at_least_2_characters_to_search", {
-              defaultValue: "Type at least 2 characters to search...",
-            })}
-            className="pr-8 pl-8"
-          />
-          {searchQuery.isFetching && !searchQuery.isLoading && (
-            <Spinner className="pointer-events-none absolute top-2.5 right-2.5 size-4 text-muted-foreground" />
-          )}
-        </div>
-        {activeChannelId && (
-          <Tabs
-            value={effectiveScope}
-            onValueChange={(v) => setScope(v === "current" ? "current" : "all")}
-          >
-            <TabsList>
-              <TabsTrigger value="all">
-                {chatExtraT("chatExtra.text.all_conversations", {
-                  defaultValue: "All conversations",
-                })}
-              </TabsTrigger>
-              <TabsTrigger value="current">
-                {chatExtraT("chatExtra.text.current_conversation", {
-                  defaultValue: "Current conversation",
-                })}
-              </TabsTrigger>
-            </TabsList>
-          </Tabs>
-        )}
-      </div>
+      <SearchControls
+        inputRef={inputRef}
+        query={query}
+        isFetching={searchQuery.isFetching && !searchQuery.isLoading}
+        showScopeTabs={Boolean(activeChannelId)}
+        effectiveScope={effectiveScope}
+        onQueryChange={setQuery}
+        onKeyDown={handleKeyDown}
+        onScopeChange={setScope}
+      />
       <ScrollArea className="h-64 rounded-lg border">
         <div className="flex flex-col gap-1.5 p-2.5">
           <SearchResultsBody

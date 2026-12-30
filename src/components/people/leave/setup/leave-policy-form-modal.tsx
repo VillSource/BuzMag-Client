@@ -6,12 +6,12 @@ import type { LeavePolicyDto } from "@/api/generated/types/LeavePolicyDto"
 import type { LeaveTypeDto } from "@/api/generated/types/LeaveTypeDto"
 import type { UpdateLeavePolicyRequest } from "@/api/generated/types/UpdateLeavePolicyRequest"
 import { OrgResponsiveModal } from "@/components/organization/shared/org-responsive-modal"
-import { LabeledSelect } from "@/components/shared/labeled-select"
+import {
+  LeavePolicyFormFields,
+  type PolicyFormState,
+} from "@/components/people/leave/setup/leave-policy-form-fields"
 import { Button } from "@/components/ui/button"
-import { Field, FieldLabel } from "@/components/ui/field"
-import { Input } from "@/components/ui/input"
 import { Spinner } from "@/components/ui/spinner"
-import { Switch } from "@/components/ui/switch"
 import { useAccrualTypeOptions, useLeaveTypeLookupOptions } from "@/hooks/use-leave-options"
 
 export interface LeavePolicyFormModalProps {
@@ -24,20 +24,10 @@ export interface LeavePolicyFormModalProps {
   onUpdate: (id: string, body: UpdateLeavePolicyRequest) => Promise<unknown>
 }
 
-interface PolicyState {
-  leaveTypeId: string | null
-  code: string
-  name: string
-  accrualType: string
-  maxCarryOverDays: string
-  carryOverExpiryMonths: string
-  blockOnUnscheduledDay: boolean
-}
-
 function initialPolicyState(
   policy: LeavePolicyDto | null,
   leaveTypes: LeaveTypeDto[]
-): PolicyState {
+): PolicyFormState {
   if (!policy) {
     return {
       leaveTypeId: leaveTypes[0]?.refId ?? null,
@@ -75,7 +65,7 @@ function LeavePolicyFormBody({
   const [error, setError] = React.useState<string | null>(null)
   const leaveTypeLookup = useLeaveTypeLookupOptions({ isActive: true })
   const accrualTypes = useAccrualTypeOptions()
-  const patch = (p: Partial<PolicyState>) => {
+  const patch = (p: Partial<PolicyFormState>) => {
     setError(null)
     setForm((s) => ({ ...s, ...p }))
   }
@@ -116,85 +106,14 @@ function LeavePolicyFormBody({
       onSubmit={(e) => void handleSubmit(e)}
       className="flex flex-col gap-3.5"
     >
-      {error && (
-        <div className="rounded-md border border-destructive/40 bg-destructive/5 px-3 py-2 text-xs text-destructive">
-          {error}
-        </div>
-      )}
-      {!isEdit && (
-        <Field>
-          <FieldLabel>{tPeople("people.text_ec3b708dd5")}</FieldLabel>
-          <LabeledSelect
-            value={form.leaveTypeId}
-            onValueChange={(v) => patch({ leaveTypeId: v })}
-            options={leaveTypeLookup.selectOptions}
-            placeholder={tPeople("people.text_883847aeaa")}
-            ariaLabel={tPeople("people.text_a83a577b10")}
-          />
-        </Field>
-      )}
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <Field>
-          <FieldLabel>{tPeople("people.text_35c173445b")}</FieldLabel>
-          <Input
-            value={form.code}
-            disabled={isEdit}
-            required
-            placeholder={tPeople("peopleUi.leaveSetup.policies.codePlaceholder")}
-            onChange={(e) => patch({ code: e.target.value })}
-          />
-        </Field>
-        <Field>
-          <FieldLabel>{tPeople("people.text_d145bb8309")}</FieldLabel>
-          <Input
-            value={form.name}
-            required
-            placeholder={tPeople("peopleUi.leaveSetup.policies.namePlaceholder")}
-            onChange={(e) => patch({ name: e.target.value })}
-          />
-        </Field>
-      </div>
-      <Field>
-        <FieldLabel>{tPeople("people.text_082fd00e44")}</FieldLabel>
-        <LabeledSelect
-          value={form.accrualType}
-          onValueChange={(v) => v && patch({ accrualType: v })}
-          options={accrualTypes.selectOptions}
-          ariaLabel={tPeople("people.text_8d08a78987")}
-        />
-      </Field>
-      <div className="grid grid-cols-2 gap-3">
-        <Field>
-          <FieldLabel>{tPeople("people.text_947b390884")}</FieldLabel>
-          <Input
-            type="number"
-            min={0}
-            step="0.5"
-            value={form.maxCarryOverDays}
-            onChange={(e) => patch({ maxCarryOverDays: e.target.value })}
-          />
-        </Field>
-        <Field>
-          <FieldLabel>{tPeople("people.text_79c8b8e029")}</FieldLabel>
-          <Input
-            type="number"
-            min={1}
-            placeholder={tPeople("people.text_80c3052d33")}
-            value={form.carryOverExpiryMonths}
-            onChange={(e) => patch({ carryOverExpiryMonths: e.target.value })}
-          />
-        </Field>
-      </div>
-      <label className="flex items-center justify-between gap-3 rounded-lg border p-3 text-sm">
-        <div>
-          <div className="font-medium">{tPeople("people.text_c7abb242fc")}</div>
-          <div className="text-xs text-muted-foreground">{tPeople("people.text_2d919855a9")}</div>
-        </div>
-        <Switch
-          checked={form.blockOnUnscheduledDay}
-          onCheckedChange={(v) => patch({ blockOnUnscheduledDay: v })}
-        />
-      </label>
+      <LeavePolicyFormFields
+        isEdit={isEdit}
+        form={form}
+        error={error}
+        leaveTypeOptions={leaveTypeLookup.selectOptions}
+        accrualTypeOptions={accrualTypes.selectOptions}
+        onPatch={patch}
+      />
     </form>
   )
 }

@@ -76,21 +76,20 @@ export function SequenceCountersSection({
   )
 }
 
-export function SeedCounterModal({
-  open,
+function SeedCounterForm({
   ruleCode,
   defaultScope,
   defaultPeriod,
-  onOpenChange,
+  seedCounter,
+  onSuccess,
 }: Readonly<{
-  open: boolean
   ruleCode: string
   defaultScope: string
   defaultPeriod: string
-  onOpenChange: (open: boolean) => void
+  seedCounter: ReturnType<typeof useNumberSequenceMutations>["seedCounter"]
+  onSuccess: () => void
 }>) {
   const { t: _adminOrgT } = useAdminOrgTranslation()
-  const { seedCounter } = useNumberSequenceMutations()
   const [scopeBucket, setScopeBucket] = React.useState(defaultScope)
   const [periodBucket, setPeriodBucket] = React.useState(defaultPeriod)
   const [lastValue, setLastValue] = React.useState("0")
@@ -109,9 +108,65 @@ export function SeedCounterModal({
           lastValue: Number(lastValue) || 0,
         },
       },
-      { onSuccess: () => onOpenChange(false) }
+      { onSuccess }
     )
   }
+
+  return (
+    <form id="seed-counter-form" onSubmit={handleSubmit} className="space-y-3">
+      <div className="space-y-1.5">
+        <Label htmlFor="seed-scope">
+          {_adminOrgT("adminConsole.text.k35452ec1d4", { defaultValue: "Scope Bucket Key" })}
+        </Label>
+        <Input
+          id="seed-scope"
+          value={scopeBucket}
+          onChange={(e) => setScopeBucket(e.target.value)}
+          placeholder={_adminOrgT("adminUi.masterData.sequences.counters.scopePlaceholder")}
+        />
+      </div>
+      <div className="space-y-1.5">
+        <Label htmlFor="seed-period">
+          {_adminOrgT("adminConsole.text.kb8dd958895", { defaultValue: "Period Bucket Key" })}
+        </Label>
+        <Input
+          id="seed-period"
+          value={periodBucket}
+          onChange={(e) => setPeriodBucket(e.target.value)}
+          placeholder={_adminOrgT("adminUi.masterData.sequences.counters.periodPlaceholder")}
+        />
+      </div>
+      <div className="space-y-1.5">
+        <Label htmlFor="seed-val">
+          {_adminOrgT("adminConsole.text.kc7def202b6", { defaultValue: "Last Value" })}
+        </Label>
+        <Input
+          id="seed-val"
+          type="number"
+          min="0"
+          value={lastValue}
+          onChange={(e) => setLastValue(e.target.value)}
+        />
+      </div>
+    </form>
+  )
+}
+
+export function SeedCounterModal({
+  open,
+  ruleCode,
+  defaultScope,
+  defaultPeriod,
+  onOpenChange,
+}: Readonly<{
+  open: boolean
+  ruleCode: string
+  defaultScope: string
+  defaultPeriod: string
+  onOpenChange: (open: boolean) => void
+}>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
+  const { seedCounter } = useNumberSequenceMutations()
 
   return (
     <AdminResponsiveModal
@@ -143,42 +198,13 @@ export function SeedCounterModal({
         </>
       }
     >
-      <form id="seed-counter-form" onSubmit={handleSubmit} className="space-y-3">
-        <div className="space-y-1.5">
-          <Label htmlFor="seed-scope">
-            {_adminOrgT("adminConsole.text.k35452ec1d4", { defaultValue: "Scope Bucket Key" })}
-          </Label>
-          <Input
-            id="seed-scope"
-            value={scopeBucket}
-            onChange={(e) => setScopeBucket(e.target.value)}
-            placeholder={_adminOrgT("adminUi.masterData.sequences.counters.scopePlaceholder")}
-          />
-        </div>
-        <div className="space-y-1.5">
-          <Label htmlFor="seed-period">
-            {_adminOrgT("adminConsole.text.kb8dd958895", { defaultValue: "Period Bucket Key" })}
-          </Label>
-          <Input
-            id="seed-period"
-            value={periodBucket}
-            onChange={(e) => setPeriodBucket(e.target.value)}
-            placeholder={_adminOrgT("adminUi.masterData.sequences.counters.periodPlaceholder")}
-          />
-        </div>
-        <div className="space-y-1.5">
-          <Label htmlFor="seed-val">
-            {_adminOrgT("adminConsole.text.kc7def202b6", { defaultValue: "Last Value" })}
-          </Label>
-          <Input
-            id="seed-val"
-            type="number"
-            min="0"
-            value={lastValue}
-            onChange={(e) => setLastValue(e.target.value)}
-          />
-        </div>
-      </form>
+      <SeedCounterForm
+        ruleCode={ruleCode}
+        defaultScope={defaultScope}
+        defaultPeriod={defaultPeriod}
+        seedCounter={seedCounter}
+        onSuccess={() => onOpenChange(false)}
+      />
     </AdminResponsiveModal>
   )
 }

@@ -26,6 +26,89 @@ import {
   usePeoplePersonSensitiveQuery,
 } from "@/hooks/use-people-sensitive"
 
+interface RevealedSensitiveModalsProps {
+  profile: PersonSensitiveProfileDto | null
+  mutations: ReturnType<typeof usePeoplePersonSensitiveMutations>
+  editDemoOpen: boolean
+  setEditDemoOpen: (open: boolean) => void
+  idModalOpen: boolean
+  setIdModalOpen: (open: boolean) => void
+  editingId: PersonIdentificationDto | null
+  deleteId: PersonIdentificationDto | null
+  setDeleteId: (item: PersonIdentificationDto | null) => void
+  ecModalOpen: boolean
+  setEcModalOpen: (open: boolean) => void
+  editingEc: EmergencyContactDto | null
+  deleteEc: EmergencyContactDto | null
+  setDeleteEc: (item: EmergencyContactDto | null) => void
+}
+
+function RevealedSensitiveModals(p: Readonly<RevealedSensitiveModalsProps>) {
+  const { t: tPeople } = useTranslation()
+  const handleRemoveId = () => {
+    if (p.deleteId) {
+      void p.mutations
+        .removeIdentification(p.deleteId.referenceId)
+        .then(() => p.setDeleteId(null))
+        .catch(() => undefined)
+    }
+  }
+  const handleRemoveEc = () => {
+    if (p.deleteEc) {
+      void p.mutations
+        .removeEmergencyContact(p.deleteEc.referenceId)
+        .then(() => p.setDeleteEc(null))
+        .catch(() => undefined)
+    }
+  }
+
+  return (
+    <>
+      <PersonDemographicsModal
+        open={p.editDemoOpen}
+        profile={p.profile}
+        isPending={p.mutations.isUpdatingSensitive}
+        onOpenChange={p.setEditDemoOpen}
+        onSave={p.mutations.updateSensitiveProfile}
+      />
+      <PersonIdentificationModal
+        open={p.idModalOpen}
+        item={p.editingId}
+        isPending={p.mutations.isSavingIdentification}
+        onOpenChange={p.setIdModalOpen}
+        onSave={p.mutations.upsertIdentification}
+      />
+      <PersonEmergencyContactModal
+        open={p.ecModalOpen}
+        item={p.editingEc}
+        isPending={p.mutations.isSavingEmergencyContact}
+        onOpenChange={p.setEcModalOpen}
+        onSave={p.mutations.upsertEmergencyContact}
+      />
+      <OrgDeleteDialog
+        open={Boolean(p.deleteId)}
+        title={tPeople("people.text_2382e10e3f")}
+        targetName={p.deleteId?.documentNumber ?? ""}
+        description={tPeople("people.text_303742ce65")}
+        confirmLabel={tPeople("people.text_e963907dac")}
+        isPending={p.mutations.isRemovingIdentification}
+        onOpenChange={(n) => !n && p.setDeleteId(null)}
+        onConfirm={handleRemoveId}
+      />
+      <OrgDeleteDialog
+        open={Boolean(p.deleteEc)}
+        title={tPeople("people.text_e01df853df")}
+        targetName={p.deleteEc?.contactName ?? ""}
+        description={tPeople("people.text_54aff3c2e1")}
+        confirmLabel={tPeople("people.text_e963907dac")}
+        isPending={p.mutations.isRemovingEmergencyContact}
+        onOpenChange={(n) => !n && p.setDeleteEc(null)}
+        onConfirm={handleRemoveEc}
+      />
+    </>
+  )
+}
+
 function RevealedSensitiveBody({
   personRefId,
   profile,
@@ -33,8 +116,6 @@ function RevealedSensitiveBody({
   personRefId: string
   profile: PersonSensitiveProfileDto | null
 }>) {
-  const { t: tPeople } = useTranslation()
-
   const mutations = usePeoplePersonSensitiveMutations(personRefId)
   const [editDemoOpen, setEditDemoOpen] = React.useState(false)
   const [idModalOpen, setIdModalOpen] = React.useState(false)
@@ -43,23 +124,6 @@ function RevealedSensitiveBody({
   const [ecModalOpen, setEcModalOpen] = React.useState(false)
   const [editingEc, setEditingEc] = React.useState<EmergencyContactDto | null>(null)
   const [deleteEc, setDeleteEc] = React.useState<EmergencyContactDto | null>(null)
-
-  const handleRemoveId = () => {
-    if (deleteId) {
-      void mutations
-        .removeIdentification(deleteId.referenceId)
-        .then(() => setDeleteId(null))
-        .catch(() => undefined)
-    }
-  }
-  const handleRemoveEc = () => {
-    if (deleteEc) {
-      void mutations
-        .removeEmergencyContact(deleteEc.referenceId)
-        .then(() => setDeleteEc(null))
-        .catch(() => undefined)
-    }
-  }
 
   return (
     <ScrollArea className="min-h-0 flex-1">
@@ -91,46 +155,21 @@ function RevealedSensitiveBody({
         />
       </div>
 
-      <PersonDemographicsModal
-        open={editDemoOpen}
+      <RevealedSensitiveModals
         profile={profile}
-        isPending={mutations.isUpdatingSensitive}
-        onOpenChange={setEditDemoOpen}
-        onSave={mutations.updateSensitiveProfile}
-      />
-      <PersonIdentificationModal
-        open={idModalOpen}
-        item={editingId}
-        isPending={mutations.isSavingIdentification}
-        onOpenChange={setIdModalOpen}
-        onSave={mutations.upsertIdentification}
-      />
-      <PersonEmergencyContactModal
-        open={ecModalOpen}
-        item={editingEc}
-        isPending={mutations.isSavingEmergencyContact}
-        onOpenChange={setEcModalOpen}
-        onSave={mutations.upsertEmergencyContact}
-      />
-      <OrgDeleteDialog
-        open={Boolean(deleteId)}
-        title={tPeople("people.text_2382e10e3f")}
-        targetName={deleteId?.documentNumber ?? ""}
-        description={tPeople("people.text_303742ce65")}
-        confirmLabel={tPeople("people.text_e963907dac")}
-        isPending={mutations.isRemovingIdentification}
-        onOpenChange={(n) => !n && setDeleteId(null)}
-        onConfirm={handleRemoveId}
-      />
-      <OrgDeleteDialog
-        open={Boolean(deleteEc)}
-        title={tPeople("people.text_e01df853df")}
-        targetName={deleteEc?.contactName ?? ""}
-        description={tPeople("people.text_54aff3c2e1")}
-        confirmLabel={tPeople("people.text_e963907dac")}
-        isPending={mutations.isRemovingEmergencyContact}
-        onOpenChange={(n) => !n && setDeleteEc(null)}
-        onConfirm={handleRemoveEc}
+        mutations={mutations}
+        editDemoOpen={editDemoOpen}
+        setEditDemoOpen={setEditDemoOpen}
+        idModalOpen={idModalOpen}
+        setIdModalOpen={setIdModalOpen}
+        editingId={editingId}
+        deleteId={deleteId}
+        setDeleteId={setDeleteId}
+        ecModalOpen={ecModalOpen}
+        setEcModalOpen={setEcModalOpen}
+        editingEc={editingEc}
+        deleteEc={deleteEc}
+        setDeleteEc={setDeleteEc}
       />
     </ScrollArea>
   )

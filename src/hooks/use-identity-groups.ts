@@ -74,6 +74,48 @@ function notifyGroupError(title: string, error: unknown, fallback: string) {
   })
 }
 
+function useGroupMembershipMutations(invalidateGroupDetail: (groupId: string) => void) {
+  const addMembersMutation = useAddUsersToGroup({
+    mutation: {
+      onSuccess: (res, variables) => {
+        invalidateGroupDetail(variables.path.groupId)
+        const added = Number(res.addedCount)
+        const skipped = res.alreadyMemberUserIds?.length ?? 0
+        const description =
+          skipped > 0 ? i18n.t("adminConsole.toast.alreadyMembers", { count: skipped }) : undefined
+        toast.add({
+          type: "success",
+          title: i18n.t("adminConsole.toast.membersAdded", { count: added }),
+          description,
+        })
+      },
+      onError: (err) =>
+        notifyGroupError(
+          i18n.t("adminConsole.toast.k2535fb8507"),
+          err,
+          i18n.t("adminConsole.toast.k4ae933f278")
+        ),
+    },
+  })
+
+  const removeMemberMutation = useRemoveUserFromGroup({
+    mutation: {
+      onSuccess: (_, variables) => {
+        invalidateGroupDetail(variables.path.groupId)
+        toast.add({ type: "success", title: i18n.t("adminConsole.toast.k1666974ad2") })
+      },
+      onError: (err) =>
+        notifyGroupError(
+          i18n.t("adminConsole.toast.kdebe01de25"),
+          err,
+          i18n.t("adminConsole.toast.k69b15edfd4")
+        ),
+    },
+  })
+
+  return { addMembersMutation, removeMemberMutation }
+}
+
 export function useIdentityGroupMutations() {
   const queryClient = useQueryClient()
 
@@ -139,43 +181,8 @@ export function useIdentityGroupMutations() {
     },
   })
 
-  const addMembersMutation = useAddUsersToGroup({
-    mutation: {
-      onSuccess: (res, variables) => {
-        invalidateGroupDetail(variables.path.groupId)
-        const added = Number(res.addedCount)
-        const skipped = res.alreadyMemberUserIds?.length ?? 0
-        const description =
-          skipped > 0 ? i18n.t("adminConsole.toast.alreadyMembers", { count: skipped }) : undefined
-        toast.add({
-          type: "success",
-          title: i18n.t("adminConsole.toast.membersAdded", { count: added }),
-          description,
-        })
-      },
-      onError: (err) =>
-        notifyGroupError(
-          i18n.t("adminConsole.toast.k2535fb8507"),
-          err,
-          i18n.t("adminConsole.toast.k4ae933f278")
-        ),
-    },
-  })
-
-  const removeMemberMutation = useRemoveUserFromGroup({
-    mutation: {
-      onSuccess: (_, variables) => {
-        invalidateGroupDetail(variables.path.groupId)
-        toast.add({ type: "success", title: i18n.t("adminConsole.toast.k1666974ad2") })
-      },
-      onError: (err) =>
-        notifyGroupError(
-          i18n.t("adminConsole.toast.kdebe01de25"),
-          err,
-          i18n.t("adminConsole.toast.k69b15edfd4")
-        ),
-    },
-  })
+  const { addMembersMutation, removeMemberMutation } =
+    useGroupMembershipMutations(invalidateGroupDetail)
 
   return {
     createGroup: (body: CreateGroupCommand) => createMutation.mutateAsync({ body }),

@@ -100,6 +100,61 @@ function JobFamiliesBody({
   )
 }
 
+function JobFamiliesOverlays({
+  inspectRefId,
+  detail,
+  formOpen,
+  editing,
+  deleteTarget,
+  mutations,
+  onCloseInspect,
+  onOpenFullPage,
+  onFormOpenChange,
+  onCloseDelete,
+  onConfirmDelete,
+}: Readonly<{
+  inspectRefId: string | null
+  detail: ReturnType<typeof useOrgJobFamilyDetailQuery>["data"]
+  formOpen: boolean
+  editing: JobFamilySummaryResponse | null
+  deleteTarget: JobFamilySummaryResponse | null
+  mutations: ReturnType<typeof useOrgJobFamilyMutations>
+  onCloseInspect: () => void
+  onOpenFullPage: (refId: string) => void
+  onFormOpenChange: (open: boolean) => void
+  onCloseDelete: () => void
+  onConfirmDelete: () => void
+}>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
+  return (
+    <>
+      <JobFamilyInspectPanel
+        inspectRefId={inspectRefId}
+        detail={detail}
+        onClose={onCloseInspect}
+        onOpenFullPage={onOpenFullPage}
+      />
+      <JobFamilyFormModal
+        open={formOpen}
+        item={editing}
+        isPending={mutations.isCreating || mutations.isUpdating}
+        onOpenChange={onFormOpenChange}
+        onCreate={mutations.createFamily}
+        onUpdate={mutations.updateFamily}
+      />
+      <OrgDeleteDialog
+        open={Boolean(deleteTarget)}
+        title={_adminOrgT("organization.text.kebed7a8c71", { defaultValue: "Delete job family?" })}
+        targetName={deleteTarget ? `${deleteTarget.code} — ${deleteTarget.name}` : ""}
+        description="will be soft-deleted."
+        isPending={mutations.isDeleting}
+        onOpenChange={(o) => !o && onCloseDelete()}
+        onConfirm={onConfirmDelete}
+      />
+    </>
+  )
+}
+
 export function JobFamiliesTab() {
   const { t: _adminOrgT } = useAdminOrgTranslation()
   const navigate = useNavigate()
@@ -183,28 +238,18 @@ export function JobFamiliesTab() {
         hasNext={paged.hasNext}
         onPageChange={(pageNumber) => setFilters((p) => ({ ...p, pageNumber }))}
       />
-      <JobFamilyInspectPanel
+      <JobFamiliesOverlays
         inspectRefId={inspectRefId}
         detail={detailQuery.data}
-        onClose={() => setInspectRefId(null)}
+        formOpen={formOpen}
+        editing={editing}
+        deleteTarget={deleteTarget}
+        mutations={mutations}
+        onCloseInspect={() => setInspectRefId(null)}
         onOpenFullPage={openFullPage}
-      />
-      <JobFamilyFormModal
-        open={formOpen}
-        item={editing}
-        isPending={mutations.isCreating || mutations.isUpdating}
-        onOpenChange={setFormOpen}
-        onCreate={mutations.createFamily}
-        onUpdate={mutations.updateFamily}
-      />
-      <OrgDeleteDialog
-        open={Boolean(deleteTarget)}
-        title={_adminOrgT("organization.text.kebed7a8c71", { defaultValue: "Delete job family?" })}
-        targetName={deleteTarget ? `${deleteTarget.code} — ${deleteTarget.name}` : ""}
-        description="will be soft-deleted."
-        isPending={mutations.isDeleting}
-        onOpenChange={(o) => !o && setDeleteTarget(null)}
-        onConfirm={() => void handleConfirmDelete()}
+        onFormOpenChange={setFormOpen}
+        onCloseDelete={() => setDeleteTarget(null)}
+        onConfirmDelete={() => void handleConfirmDelete()}
       />
     </div>
   )
