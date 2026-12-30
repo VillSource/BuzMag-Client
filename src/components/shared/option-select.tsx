@@ -1,18 +1,10 @@
 import * as React from "react"
+import { useTranslation } from "react-i18next"
 import type { UnifiedOptionItemDto } from "@/api/generated/types/UnifiedOptionItemDto"
 import { OptionSelectList } from "@/components/shared/option-select-list"
 import { OptionSelectTrigger } from "@/components/shared/option-select-trigger"
-import {
-  Drawer,
-  DrawerContent,
-  DrawerHeader,
-  DrawerTitle,
-} from "@/components/ui/drawer"
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover"
+import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from "@/components/ui/drawer"
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { useIsMobile } from "@/hooks/use-mobile"
 
 interface BaseOptionSelectProps {
@@ -100,9 +92,7 @@ function toSelectedSet(props: OptionSelectProps): Set<string> {
 function useOptionSelectState(props: OptionSelectProps) {
   const [open, setOpen] = React.useState(false)
   const [localSearch, setLocalSearch] = React.useState("")
-  const [cachedLabels, setCachedLabels] = React.useState<
-    Record<string, string>
-  >({})
+  const [cachedLabels, setCachedLabels] = React.useState<Record<string, string>>({})
 
   const searchValue = props.searchValue ?? localSearch
   const handleSearchChange = props.onSearchChange ?? setLocalSearch
@@ -186,9 +176,10 @@ function useOptionSelectState(props: OptionSelectProps) {
 }
 
 export function OptionSelect(props: OptionSelectProps) {
+  const { t } = useTranslation()
   const isMobile = useIsMobile()
   const state = useOptionSelectState(props)
-  const title = props.title ?? "Select option"
+  const title = props.title ?? t("sharedUi.optionSelect.title")
 
   const triggerProps = {
     open: state.open,
@@ -200,7 +191,7 @@ export function OptionSelect(props: OptionSelectProps) {
     multiValues: state.multiValues,
     maxVisibleTags: state.maxVisibleTags,
     labelMap: state.labelMap,
-    placeholder: props.placeholder ?? "Select option…",
+    placeholder: props.placeholder ?? t("sharedUi.optionSelect.placeholder"),
     ariaLabel: props.ariaLabel ?? title,
     className: props.className,
     renderValuePrefix: props.renderValuePrefix,
@@ -234,10 +225,7 @@ export function OptionSelect(props: OptionSelectProps) {
   if (isMobile) {
     return (
       <>
-        <OptionSelectTrigger
-          {...triggerProps}
-          onClick={() => state.handleOpenChange(true)}
-        />
+        <OptionSelectTrigger {...triggerProps} onClick={() => state.handleOpenChange(true)} />
         <Drawer
           open={state.open}
           onOpenChange={state.handleOpenChange}
@@ -258,10 +246,7 @@ export function OptionSelect(props: OptionSelectProps) {
   return (
     <Popover open={state.open} onOpenChange={state.handleOpenChange}>
       <PopoverTrigger render={<OptionSelectTrigger {...triggerProps} />} />
-      <PopoverContent
-        align="start"
-        className="w-(--anchor-width) min-w-64 gap-0 p-0"
-      >
+      <PopoverContent align="start" className="w-(--anchor-width) min-w-64 gap-0 p-0">
         {listNode}
       </PopoverContent>
     </Popover>

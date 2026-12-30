@@ -126,7 +126,11 @@ function OrgUnitFormInner({
               defaultValue: "Create organization unit",
             })
       }
-      description={unit ? `Update details for ${unit.code}.` : "Add a root or child unit."}
+      description={
+        unit
+          ? _adminOrgT("orgUi.units.modal.editDescription", { code: unit.code })
+          : _adminOrgT("orgUi.units.modal.createDescription")
+      }
       footer={
         <>
           <Button

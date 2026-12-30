@@ -23,6 +23,11 @@ import {
   notifyMasterDataSuccess,
   parseMasterDataPage,
 } from "@/lib/master-data/master-data-parsers"
+import {
+  masterDataErrorTitle,
+  masterDataFallback,
+  masterDataSuccess,
+} from "@/lib/master-data/master-data-toast"
 
 export function useUnitsOfMeasureQuery(params: {
   pageNumber: number
@@ -59,51 +64,71 @@ export function useUnitOfMeasureMutations() {
     create: useCreateUnitOfMeasure({
       mutation: {
         onSuccess: () => {
-          notifyMasterDataSuccess("Unit of measure created")
+          notifyMasterDataSuccess(masterDataSuccess("created", "uom"))
           invalidate()
         },
         onError: (err) =>
-          notifyMasterDataError("Create failed", err, "Failed to create UoM."),
+          notifyMasterDataError(
+            masterDataErrorTitle("create"),
+            err,
+            masterDataFallback("create", "uom")
+          ),
       },
     }),
     update: useUpdateUnitOfMeasure({
       mutation: {
         onSuccess: () => {
-          notifyMasterDataSuccess("Unit of measure updated")
+          notifyMasterDataSuccess(masterDataSuccess("updated", "uom"))
           invalidate()
         },
         onError: (err) =>
-          notifyMasterDataError("Update failed", err, "Failed to update UoM."),
+          notifyMasterDataError(
+            masterDataErrorTitle("update"),
+            err,
+            masterDataFallback("update", "uom")
+          ),
       },
     }),
     remove: useDeleteUnitOfMeasure({
       mutation: {
         onSuccess: () => {
-          notifyMasterDataSuccess("Unit of measure deleted")
+          notifyMasterDataSuccess(masterDataSuccess("deleted", "uom"))
           invalidate()
         },
         onError: (err) =>
-          notifyMasterDataError("Delete failed", err, "Failed to delete UoM."),
+          notifyMasterDataError(
+            masterDataErrorTitle("delete"),
+            err,
+            masterDataFallback("delete", "uom")
+          ),
       },
     }),
     activate: useActivateUnitOfMeasure({
       mutation: {
         onSuccess: () => {
-          notifyMasterDataSuccess("Unit of measure activated")
+          notifyMasterDataSuccess(masterDataSuccess("activated", "uom"))
           invalidate()
         },
         onError: (err) =>
-          notifyMasterDataError("Action failed", err, "Failed to activate UoM."),
+          notifyMasterDataError(
+            masterDataErrorTitle("action"),
+            err,
+            masterDataFallback("activate", "uom")
+          ),
       },
     }),
     deactivate: useDeactivateUnitOfMeasure({
       mutation: {
         onSuccess: () => {
-          notifyMasterDataSuccess("Unit of measure deactivated")
+          notifyMasterDataSuccess(masterDataSuccess("deactivated", "uom"))
           invalidate()
         },
         onError: (err) =>
-          notifyMasterDataError("Action failed", err, "Failed to deactivate UoM."),
+          notifyMasterDataError(
+            masterDataErrorTitle("action"),
+            err,
+            masterDataFallback("deactivate", "uom")
+          ),
       },
     }),
   }
@@ -143,51 +168,71 @@ export function useUomConversionMutations() {
     create: useCreateUomConversion({
       mutation: {
         onSuccess: () => {
-          notifyMasterDataSuccess("UoM conversion created")
+          notifyMasterDataSuccess(masterDataSuccess("created", "conversion"))
           invalidate()
         },
         onError: (err) =>
-          notifyMasterDataError("Create failed", err, "Failed to create conversion."),
+          notifyMasterDataError(
+            masterDataErrorTitle("create"),
+            err,
+            masterDataFallback("create", "conversion")
+          ),
       },
     }),
     update: useUpdateUomConversion({
       mutation: {
         onSuccess: () => {
-          notifyMasterDataSuccess("UoM conversion updated")
+          notifyMasterDataSuccess(masterDataSuccess("updated", "conversion"))
           invalidate()
         },
         onError: (err) =>
-          notifyMasterDataError("Update failed", err, "Failed to update conversion."),
+          notifyMasterDataError(
+            masterDataErrorTitle("update"),
+            err,
+            masterDataFallback("update", "conversion")
+          ),
       },
     }),
     remove: useDeleteUomConversion({
       mutation: {
         onSuccess: () => {
-          notifyMasterDataSuccess("UoM conversion deleted")
+          notifyMasterDataSuccess(masterDataSuccess("deleted", "conversion"))
           invalidate()
         },
         onError: (err) =>
-          notifyMasterDataError("Delete failed", err, "Failed to delete conversion."),
+          notifyMasterDataError(
+            masterDataErrorTitle("delete"),
+            err,
+            masterDataFallback("delete", "conversion")
+          ),
       },
     }),
     activate: useActivateUomConversion({
       mutation: {
         onSuccess: () => {
-          notifyMasterDataSuccess("UoM conversion activated")
+          notifyMasterDataSuccess(masterDataSuccess("activated", "conversion"))
           invalidate()
         },
         onError: (err) =>
-          notifyMasterDataError("Action failed", err, "Failed to activate conversion."),
+          notifyMasterDataError(
+            masterDataErrorTitle("action"),
+            err,
+            masterDataFallback("activate", "conversion")
+          ),
       },
     }),
     deactivate: useDeactivateUomConversion({
       mutation: {
         onSuccess: () => {
-          notifyMasterDataSuccess("UoM conversion deactivated")
+          notifyMasterDataSuccess(masterDataSuccess("deactivated", "conversion"))
           invalidate()
         },
         onError: (err) =>
-          notifyMasterDataError("Action failed", err, "Failed to deactivate conversion."),
+          notifyMasterDataError(
+            masterDataErrorTitle("action"),
+            err,
+            masterDataFallback("deactivate", "conversion")
+          ),
       },
     }),
   }

@@ -161,7 +161,10 @@ function UserSessionsListSection({
   }
   if (detail.isError) {
     return (
-      <AdminPanelError message="Could not load user's other sessions." onRetry={detail.refetch} />
+      <AdminPanelError
+        message={_adminOrgT("adminUi.identity.sessions.errors.loadUserSessions")}
+        onRetry={detail.refetch}
+      />
     )
   }
   if (detail.sessions.length === 0) {
@@ -205,7 +208,9 @@ function UserSessionsListSection({
                 variant="ghost"
                 size="icon-sm"
                 disabled={isRevoking}
-                aria-label={`Revoke ${item.deviceSummary}`}
+                aria-label={_adminOrgT("adminUi.identity.sessions.actions.revokeDeviceAria", {
+                  device: item.deviceSummary,
+                })}
                 onClick={() => onRevokeSession(item)}
               >
                 <LogOutIcon className="text-destructive" />
@@ -230,7 +235,11 @@ export function SessionDetailPanel({
     <AdminResponsivePanel
       open={Boolean(session)}
       onOpenChange={onOpenChange}
-      title={session?.userName || session?.userEmail || "Session details"}
+      title={
+        session?.userName ||
+        session?.userEmail ||
+        _adminOrgT("adminUi.identity.sessions.detail.fallbackTitle")
+      }
       description={session?.userEmail || session?.ipAddress || undefined}
     >
       {session && (

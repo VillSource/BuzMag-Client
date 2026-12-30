@@ -86,7 +86,7 @@ function CalendarViewport({
         title={tPeople("people.text_14f410596c")}
         description={formatOrgError(
           resolvedQuery.error ?? rosterQuery.error,
-          "Failed to load schedule or roster for this worker."
+          tPeople("peopleUi.roster.workerLoadError")
         )}
         onRetry={() => {
           void resolvedQuery.refetch()

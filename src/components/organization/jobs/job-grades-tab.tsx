@@ -100,6 +100,61 @@ function JobGradesBody({
   )
 }
 
+function JobGradesOverlays({
+  inspectRefId,
+  detail,
+  createOpen,
+  editItem,
+  deleteTarget,
+  mutations,
+  onCloseInspect,
+  onOpenFullPage,
+  onCloseForm,
+  onClearDeleteTarget,
+  onConfirmDelete,
+}: Readonly<{
+  inspectRefId: string | null
+  detail: ReturnType<typeof useOrgJobGradeDetailQuery>["data"]
+  createOpen: boolean
+  editItem: ReturnType<typeof useOrgJobGradeDetailQuery>["data"] | null
+  deleteTarget: JobGradeSummaryResponse | null
+  mutations: ReturnType<typeof useOrgJobGradeMutations>
+  onCloseInspect: () => void
+  onOpenFullPage: (refId: string) => void
+  onCloseForm: () => void
+  onClearDeleteTarget: () => void
+  onConfirmDelete: () => void
+}>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
+  return (
+    <>
+      <JobGradeInspectPanel
+        inspectRefId={inspectRefId}
+        detail={detail}
+        onClose={onCloseInspect}
+        onOpenFullPage={onOpenFullPage}
+      />
+      <JobGradeFormModal
+        open={createOpen || Boolean(editItem)}
+        item={editItem ?? null}
+        isPending={mutations.isCreating || mutations.isUpdating}
+        onOpenChange={(o) => !o && onCloseForm()}
+        onCreate={mutations.createGrade}
+        onUpdate={mutations.updateGrade}
+      />
+      <OrgDeleteDialog
+        open={Boolean(deleteTarget)}
+        title={_adminOrgT("organization.text.ka1bc8f5b70", { defaultValue: "Delete job grade?" })}
+        targetName={deleteTarget ? `${deleteTarget.code} — ${deleteTarget.name}` : ""}
+        description="will be soft-deleted."
+        isPending={mutations.isDeleting}
+        onOpenChange={(o) => !o && onClearDeleteTarget()}
+        onConfirm={onConfirmDelete}
+      />
+    </>
+  )
+}
+
 export function JobGradesTab() {
   const { t: _adminOrgT } = useAdminOrgTranslation()
   const navigate = useNavigate()
@@ -150,7 +205,7 @@ export function JobGradesTab() {
         placeholder={_adminOrgT("organization.text.kd4f353792b", {
           defaultValue: "Search job grades...",
         })}
-        addLabel="Add grade"
+        addLabel={_adminOrgT("orgUi.jobGrades.actions.add")}
         filters={filters}
         onPatch={(patch) => setFilters((p) => ({ ...p, ...patch }))}
         onOpenCreate={() => setCreateOpen(true)}
@@ -179,33 +234,23 @@ export function JobGradesTab() {
         pageNumber={paged.pageNumber}
         totalPages={paged.totalPages}
         totalCount={paged.totalCount}
-        itemLabel="job grades"
+        itemLabel={_adminOrgT("orgUi.jobGrades.pagination.itemLabel")}
         hasPrevious={paged.hasPrevious}
         hasNext={paged.hasNext}
         onPageChange={(pageNumber) => setFilters((p) => ({ ...p, pageNumber }))}
       />
-      <JobGradeInspectPanel
+      <JobGradesOverlays
         inspectRefId={inspectRefId}
         detail={detailQuery.data}
-        onClose={() => setInspectRefId(null)}
+        createOpen={createOpen}
+        editItem={editItem}
+        deleteTarget={deleteTarget}
+        mutations={mutations}
+        onCloseInspect={() => setInspectRefId(null)}
         onOpenFullPage={openFullPage}
-      />
-      <JobGradeFormModal
-        open={createOpen || Boolean(editItem)}
-        item={editItem}
-        isPending={mutations.isCreating || mutations.isUpdating}
-        onOpenChange={(o) => !o && closeForm()}
-        onCreate={mutations.createGrade}
-        onUpdate={mutations.updateGrade}
-      />
-      <OrgDeleteDialog
-        open={Boolean(deleteTarget)}
-        title={_adminOrgT("organization.text.ka1bc8f5b70", { defaultValue: "Delete job grade?" })}
-        targetName={deleteTarget ? `${deleteTarget.code} — ${deleteTarget.name}` : ""}
-        description="will be soft-deleted."
-        isPending={mutations.isDeleting}
-        onOpenChange={(o) => !o && setDeleteTarget(null)}
-        onConfirm={() => void handleConfirmDelete()}
+        onCloseForm={closeForm}
+        onClearDeleteTarget={() => setDeleteTarget(null)}
+        onConfirmDelete={() => void handleConfirmDelete()}
       />
     </div>
   )

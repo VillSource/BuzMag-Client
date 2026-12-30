@@ -71,7 +71,10 @@ function SwitchCaseRow({
             ? String(switchCase.condition.value)
             : ""
         }
-        label={switchCase.label || `Case ${index + 1}`}
+        label={
+          switchCase.label ||
+          _resumeT("workflowsUi.studio.switch.caseNumber", { number: index + 1 })
+        }
         definitionId={ctx.definitionId}
         variables={ctx.variables}
         workflowInputs={ctx.workflowInputs}
@@ -108,7 +111,10 @@ export function StudioSwitchCasesField(props: Readonly<StudioSwitchCasesFieldPro
   const handleAddCase = () =>
     commitCases([
       ...cases,
-      { label: `Case ${cases.length + 1}`, condition: { type: "JavaScript", value: "true" } },
+      {
+        label: _resumeT("workflowsUi.studio.switch.caseNumber", { number: cases.length + 1 }),
+        condition: { type: "JavaScript", value: "true" },
+      },
     ])
 
   const rowCtx = {
@@ -142,7 +148,7 @@ export function StudioSwitchCasesField(props: Readonly<StudioSwitchCasesFieldPro
       </div>
       {cases.length === 0 && (
         <p className="text-xs text-muted-foreground">
-          No branch cases configured yet. Each case adds an output port handle to this Switch node.
+          {_resumeT("workflowsUi.studio.switch.emptyCases")}
         </p>
       )}
       {cases.map((switchCase, index) => (

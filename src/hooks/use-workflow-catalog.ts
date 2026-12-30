@@ -1,4 +1,6 @@
 import * as React from "react"
+import { useTranslation } from "react-i18next"
+import "@/lib/i18n"
 import { useQuery } from "@tanstack/react-query"
 import { elsaWorkflowsApiEndpointsActivityDescriptorOptionsGetGet } from "@/api/generated/clients/elsa/elsaWorkflowsApiEndpointsActivityDescriptorOptionsGetGet"
 import { useElsaWorkflowsApiEndpointsActivityDescriptorsListList } from "@/api/generated/hooks/elsa/useElsaWorkflowsApiEndpointsActivityDescriptorsListList"
@@ -19,36 +21,34 @@ import { asElsaOptions } from "@/lib/workflows/elsa-request-helpers"
 
 const CATALOG_STALE_MS = 5 * 60_000
 
-const FALLBACK_STORAGE_DRIVERS = [
+const FALLBACK_STORAGE_DRIVER_KEYS = [
   {
-    label: "Workflow Instance",
+    labelKey: "workflowsUi.shared.catalog.storage.workflowInstance",
     value: "Elsa.Workflows.Runtime.WorkflowInstanceStorageDriver",
   },
   {
-    label: "Memory",
+    labelKey: "workflowsUi.shared.catalog.storage.memory",
     value: "Elsa.Workflows.MemoryStorageDriver",
   },
-]
+] as const
 
 export function useWorkflowCatalog() {
-  const activitiesQuery =
-    useElsaWorkflowsApiEndpointsActivityDescriptorsListList({
-      query: { staleTime: CATALOG_STALE_MS },
-    })
-  const expressionsQuery =
-    useElsaWorkflowsApiEndpointsScriptingExpressionDescriptorsListList({
-      query: { staleTime: CATALOG_STALE_MS },
-    })
+  const { t } = useTranslation()
+  const activitiesQuery = useElsaWorkflowsApiEndpointsActivityDescriptorsListList({
+    query: { staleTime: CATALOG_STALE_MS },
+  })
+  const expressionsQuery = useElsaWorkflowsApiEndpointsScriptingExpressionDescriptorsListList({
+    query: { staleTime: CATALOG_STALE_MS },
+  })
   const variableTypesQuery = useElsaWorkflowsApiEndpointsVariableTypesListList({
     query: { staleTime: CATALOG_STALE_MS },
   })
   const storageDriversQuery = useElsaWorkflowsApiEndpointsStorageDriversListList({
     query: { staleTime: CATALOG_STALE_MS },
   })
-  const activationQuery =
-    useElsaWorkflowsApiEndpointsWorkflowActivationStrategiesListList({
-      query: { staleTime: CATALOG_STALE_MS },
-    })
+  const activationQuery = useElsaWorkflowsApiEndpointsWorkflowActivationStrategiesListList({
+    query: { staleTime: CATALOG_STALE_MS },
+  })
   const incidentQuery = useElsaWorkflowsApiEndpointsIncidentStrategiesListList({
     query: { staleTime: CATALOG_STALE_MS },
   })
@@ -94,8 +94,12 @@ export function useWorkflowCatalog() {
 
   const storageDriverOptions = React.useMemo(() => {
     const parsed = parseStrategyOptions(storageDriversQuery.data)
-    return parsed.length > 0 ? parsed : FALLBACK_STORAGE_DRIVERS
-  }, [storageDriversQuery.data])
+    if (parsed.length > 0) return parsed
+    return FALLBACK_STORAGE_DRIVER_KEYS.map((item) => ({
+      label: t(item.labelKey),
+      value: item.value,
+    }))
+  }, [storageDriversQuery.data, t])
 
   const activationStrategies = React.useMemo(
     () => parseStrategyOptions(activationQuery.data),
@@ -156,11 +160,7 @@ export function useActivityPropertyOptions(params: {
   const canFetch = Boolean(enabled && activityTypeName && propertyName)
 
   return useQuery({
-    queryKey: [
-      "elsa-activity-property-options",
-      activityTypeName,
-      propertyName,
-    ],
+    queryKey: ["elsa-activity-property-options", activityTypeName, propertyName],
     enabled: canFetch,
     staleTime: CATALOG_STALE_MS,
     queryFn: async ({ signal }) => {

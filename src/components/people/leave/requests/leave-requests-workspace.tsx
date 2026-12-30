@@ -1,22 +1,13 @@
-import { useTranslation } from "react-i18next"
 import "@/lib/i18n"
 import * as React from "react"
-import { PlusIcon } from "lucide-react"
 import type { LeaveRequestDto } from "@/api/generated/types/LeaveRequestDto"
-import { OrgPagination } from "@/components/organization/shared/org-list-primitives"
-import { OrgPageHeader } from "@/components/organization/shared/org-page-header"
 import {
   LeaveRequestActionModal,
   type LeaveActionKind,
 } from "@/components/people/leave/requests/leave-request-action-modal"
 import { LeaveRequestComposerModal } from "@/components/people/leave/requests/leave-request-composer-modal"
 import { LeaveRequestDetailPanel } from "@/components/people/leave/requests/leave-request-detail-panel"
-import {
-  LeaveRequestsListBody,
-  LeaveRequestsToolbar,
-} from "@/components/people/leave/requests/leave-requests-parts"
-import { Button } from "@/components/ui/button"
-import { ScrollArea } from "@/components/ui/scroll-area"
+import { LeaveRequestsWorkspaceBody } from "@/components/people/leave/requests/leave-requests-workspace-body"
 import { useIsMobile } from "@/hooks/use-mobile"
 import {
   useLeaveRequestDetailQuery,
@@ -184,8 +175,6 @@ export function LeaveRequestsWorkspace({
   initialEmployeeId,
   initialStatus,
 }: Readonly<LeaveRequestsWorkspaceProps>) {
-  const { t: tPeople } = useTranslation()
-
   const isMobile = useIsMobile()
   const { activeLegalEntityRefId } = useOrganizationContext()
   const [pageNumber, setPageNumber] = React.useState(1)
@@ -223,94 +212,68 @@ export function LeaveRequestsWorkspace({
   }
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-      <OrgPageHeader
-        title={tPeople("people.text_8ddb8c0be1")}
-        description={tPeople("people.text_31ab3cd0a4")}
-        count={listQuery.paged.totalCount}
-        action={
-          <Button size="sm" onClick={openCreate}>
-            {" "}
-            <PlusIcon /> {tPeople("people.text_a3a2cf5d42")}{" "}
-          </Button>
-        }
-      />
-      <LeaveRequestsToolbar
-        isMobile={isMobile}
-        statusFilter={statusFilter}
-        employeeFilter={employeeFilter}
-        leaveTypeFilter={leaveTypeFilter}
-        dateRange={dateRange}
-        workerOptions={lookups.workerOptions}
-        leaveTypeOptions={lookups.leaveTypeOptions}
-        statusOptions={lookups.statusOptions}
-        onStatusChange={(v) => {
-          setStatusFilter(v)
-          setPageNumber(1)
-        }}
-        onEmployeeChange={(v) => {
-          setEmployeeFilter(v)
-          setPageNumber(1)
-        }}
-        onLeaveTypeChange={(v) => {
-          setLeaveTypeFilter(v)
-          setPageNumber(1)
-        }}
-        onDateRangeChange={(r) => {
-          setDateRange(r)
-          setPageNumber(1)
-        }}
-        onCreate={openCreate}
-      />
-      <ScrollArea className="min-h-0 flex-1">
-        <div className="p-4 sm:p-6">
-          <LeaveRequestsListBody
-            items={listQuery.paged.items}
-            isLoading={listQuery.isLoading}
-            isError={listQuery.isError}
-            error={listQuery.error}
-            workerNameById={lookups.workerNameById}
-            leaveTypeNameById={lookups.leaveTypeNameById}
-            statusLabels={lookups.statusLabels}
-            onRetry={() => void listQuery.refetch()}
-            onCreate={openCreate}
-            onSelect={setSelectedRequestId}
-          />
-        </div>
-      </ScrollArea>
-      <OrgPagination
-        pageNumber={listQuery.paged.pageNumber}
-        totalPages={listQuery.paged.totalPages}
-        totalCount={listQuery.paged.totalCount}
-        itemLabel={tPeople("people.text_54faec366d")}
-        hasPrevious={listQuery.paged.hasPrevious}
-        hasNext={listQuery.paged.hasNext}
-        onPageChange={setPageNumber}
-      />
-      <LeaveRequestsOverlays
-        composerOpen={composerOpen}
-        editingDraft={editingDraft}
-        employeeFilter={employeeFilter}
-        workerOptions={lookups.workerOptions}
-        leaveTypes={lookups.leaveTypes}
-        selectedRequestId={selectedRequestId}
-        activeRequest={activeRequest}
-        detailLoading={detailQuery.isLoading}
-        detailError={detailQuery.isError}
-        workerNameById={lookups.workerNameById}
-        leaveTypeNameById={lookups.leaveTypeNameById}
-        actionState={actionState}
-        mutations={mutations}
-        onComposerOpenChange={setComposerOpen}
-        onCloseDetail={() => setSelectedRequestId(null)}
-        onRetryDetail={() => void detailQuery.refetch()}
-        onEditDraft={(req) => {
-          setEditingDraft(req)
-          setComposerOpen(true)
-        }}
-        onTriggerAction={(request, kind) => setActionState({ request, kind })}
-        onCloseAction={() => setActionState(null)}
-      />
-    </div>
+    <LeaveRequestsWorkspaceBody
+      isMobile={isMobile}
+      statusFilter={statusFilter}
+      employeeFilter={employeeFilter}
+      leaveTypeFilter={leaveTypeFilter}
+      dateRange={dateRange}
+      lookups={lookups}
+      items={listQuery.paged.items}
+      isLoading={listQuery.isLoading}
+      isError={listQuery.isError}
+      error={listQuery.error}
+      pageNumber={listQuery.paged.pageNumber}
+      totalPages={listQuery.paged.totalPages}
+      totalCount={listQuery.paged.totalCount}
+      hasPrevious={listQuery.paged.hasPrevious}
+      hasNext={listQuery.paged.hasNext}
+      onStatusChange={(value) => {
+        setStatusFilter(value)
+        setPageNumber(1)
+      }}
+      onEmployeeChange={(value) => {
+        setEmployeeFilter(value)
+        setPageNumber(1)
+      }}
+      onLeaveTypeChange={(value) => {
+        setLeaveTypeFilter(value)
+        setPageNumber(1)
+      }}
+      onDateRangeChange={(value) => {
+        setDateRange(value)
+        setPageNumber(1)
+      }}
+      onRetry={() => void listQuery.refetch()}
+      onCreate={openCreate}
+      onSelect={setSelectedRequestId}
+      onPageChange={setPageNumber}
+      overlays={
+        <LeaveRequestsOverlays
+          composerOpen={composerOpen}
+          editingDraft={editingDraft}
+          employeeFilter={employeeFilter}
+          workerOptions={lookups.workerOptions}
+          leaveTypes={lookups.leaveTypes}
+          selectedRequestId={selectedRequestId}
+          activeRequest={activeRequest}
+          detailLoading={detailQuery.isLoading}
+          detailError={detailQuery.isError}
+          workerNameById={lookups.workerNameById}
+          leaveTypeNameById={lookups.leaveTypeNameById}
+          actionState={actionState}
+          mutations={mutations}
+          onComposerOpenChange={setComposerOpen}
+          onCloseDetail={() => setSelectedRequestId(null)}
+          onRetryDetail={() => void detailQuery.refetch()}
+          onEditDraft={(req) => {
+            setEditingDraft(req)
+            setComposerOpen(true)
+          }}
+          onTriggerAction={(request, kind) => setActionState({ request, kind })}
+          onCloseAction={() => setActionState(null)}
+        />
+      }
+    />
   )
 }

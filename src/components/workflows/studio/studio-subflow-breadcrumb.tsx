@@ -55,7 +55,7 @@ export function StudioSubflowBreadcrumb({
         onClick={() => onNavigate(-1)}
         className="max-w-[160px] shrink-0 truncate rounded px-1.5 py-0.5 font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
       >
-        {rootLabel || "Root"}
+        {rootLabel || _resumeT("workflowsUi.studio.subflow.root")}
       </button>
 
       {path.map((segment, index) => {

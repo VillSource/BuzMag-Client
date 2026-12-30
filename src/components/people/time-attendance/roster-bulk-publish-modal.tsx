@@ -41,7 +41,7 @@ function BulkPublishFormBody({
   const handleSubmit = async (e: React.SyntheticEvent) => {
     e.preventDefault()
     if (!range.fromDate || !range.toDate || range.fromDate > range.toDate) {
-      setError("Please select a valid date range.")
+      setError(tPeople("peopleUi.roster.validation.invalidDateRange"))
       return
     }
     try {

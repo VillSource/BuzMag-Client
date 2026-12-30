@@ -1,3 +1,4 @@
+import type { TFunction } from "i18next"
 import { useTranslation as useResumeTranslation } from "react-i18next"
 import "@/lib/i18n"
 import { useTranslation as useWorkflowTranslation } from "react-i18next"
@@ -28,13 +29,12 @@ import type {
   WorkflowExecutionSummary,
 } from "@/lib/workflows/workflow-types"
 
-function resolveNodeStatusSentence(meta: NodeInspectMeta): string {
-  if (meta.status === "waiting") return "Currently paused here awaiting action."
-  if (meta.status === "running") return "Currently executing."
-  if (meta.status === "faulted") return "Encountered an error during execution."
-  if (meta.status === "unreached") return "Not reached in this workflow run."
-  const times = meta.visitCount === 1 ? "time" : "times"
-  return `Visited ${meta.visitCount} ${times} during this run.`
+function resolveNodeStatusSentence(meta: NodeInspectMeta, t: TFunction): string {
+  if (meta.status === "waiting") return t("workflowsUi.running.inspector.statusWaiting")
+  if (meta.status === "running") return t("workflowsUi.running.inspector.statusRunning")
+  if (meta.status === "faulted") return t("workflowsUi.running.inspector.statusFaulted")
+  if (meta.status === "unreached") return t("workflowsUi.running.inspector.statusUnreached")
+  return t("workflowsUi.running.inspector.statusVisited", { count: meta.visitCount })
 }
 
 function TelemetryRecordsBody({
@@ -157,7 +157,9 @@ function SelectedNodeFriendlyBody({
     <div className="flex flex-col gap-3 p-3.5">
       {inspect && (
         <div className="rounded-xl border bg-muted/20 p-3 text-xs">
-          <div className="font-medium text-foreground">{resolveNodeStatusSentence(inspect)}</div>
+          <div className="font-medium text-foreground">
+            {resolveNodeStatusSentence(inspect, workflowT)}
+          </div>
           {inspect.durationMs !== null && inspect.durationMs !== undefined && (
             <div className="mt-1 font-mono text-[11px] text-muted-foreground">
               {workflowT("workflows.text.duration", { defaultValue: "Duration:" })}{" "}

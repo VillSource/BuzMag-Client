@@ -124,6 +124,7 @@ export function UomConversionDetailPanel({
   onToggleActive: (item: UomConversionDto) => void
   onDelete: (item: UomConversionDto) => void
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   return (
     <AdminResponsivePanel
       open={Boolean(selected)}
@@ -157,7 +158,9 @@ export function UomConversionDetailPanel({
               { label: "Factor", value: String(selected.factor), mono: true },
               {
                 label: "Allow Inverse",
-                value: selected.allowInverse ? "Yes" : "No",
+                value: selected.allowInverse
+                  ? _adminOrgT("adminUi.shared.values.yes")
+                  : _adminOrgT("adminUi.shared.values.no"),
               },
               { label: "Description", value: selected.description, fullWidth: true },
             ]}

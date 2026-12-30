@@ -170,7 +170,9 @@ export function WorkflowLabelsWorkspace() {
         title={workflowT("workflows.text.delete_workflow_label", {
           defaultValue: "Delete workflow label?",
         })}
-        description={`Remove "${deleting?.name}" from workflow label definitions?`}
+        description={workflowT("workflowsUi.labels.deleteConfirm.description", {
+          name: deleting?.name ?? "",
+        })}
         isPending={mutations.isDeletingLabel}
         onConfirm={() => {
           if (deleting) {

@@ -1,0 +1,324 @@
+{
+  "workflowsUi": {
+    "canvas": {
+      "inspect": {
+        "visitedCount": "เข้าถึงแล้ว {{count}} ครั้ง",
+        "visitedOnce": "เข้าถึงแล้ว 1 ครั้ง"
+      },
+      "state": {
+        "none": "ไม่มี"
+      },
+      "empty": {
+        "flowchartTitle": "พื้นที่ออกแบบ Workflow ว่างอยู่",
+        "flowchartDescription": "ลาก Activity จากกล่องเครื่องมือ หรือแตะ + Activity เพื่อเริ่มสร้าง",
+        "sequenceTitle": "ลำดับ Sequence ว่างอยู่",
+        "sequenceDescription": "เพิ่ม Activity จากกล่องเครื่องมือเพื่อสร้างลำดับการทำงานทีละขั้น",
+        "stateMachineTitle": "State Machine ว่างอยู่",
+        "stateMachineDescription": "เพิ่ม State จากกล่องเครื่องมือ หรือลาก + เพิ่ม State ลงบนพื้นที่ออกแบบเพื่อเริ่มต้น"
+      },
+      "toolbar": {
+        "layoutHorizontal": "แนวนอน",
+        "layoutVertical": "แนวตั้ง",
+        "switchLayoutAria": "เปลี่ยนเป็นเลย์เอาต์{{direction}}",
+        "switchLayoutTitle": "เลย์เอาต์{{current}} — คลิกเพื่อเปลี่ยนเป็น{{next}}"
+      }
+    },
+    "definitions": {
+      "create": {
+        "idError": "ไม่สามารถสร้างรหัส Workflow ที่ไม่ซ้ำได้",
+        "description": "สร้างแม่แบบ {{rootType}} ใหม่และเปิดใน Workflow Studio"
+      },
+      "preview": {
+        "statesAndTransitions": "{{states}} State · {{transitions}} Transition",
+        "editInStudio": "แก้ไขใน Studio"
+      },
+      "deleteConfirm": {
+        "description": "ต้องการลบ \"{{name}}\" อย่างถาวรหรือไม่?"
+      },
+      "bulkDeleteConfirm": {
+        "title": "ลบ Workflow ที่เลือก {{count}} รายการหรือไม่?"
+      },
+      "toasts": {
+        "exportFailed": "ส่งออกไม่สำเร็จ",
+        "exportFailedDesc": "ไม่สามารถส่งออกไฟล์ JSON ของ Workflow ได้",
+        "savedAndPublished": "บันทึกและเผยแพร่ Workflow แล้ว",
+        "saveFailed": "บันทึกไม่สำเร็จ",
+        "saveFailedDesc": "ไม่สามารถบันทึกข้อมูลได้",
+        "published": "เผยแพร่ Workflow แล้ว",
+        "publishFailed": "เผยแพร่ไม่สำเร็จ",
+        "publishFailedDesc": "ไม่สามารถเผยแพร่ Workflow ได้",
+        "unpublished": "ยกเลิกการเผยแพร่ Workflow แล้ว",
+        "retractFailed": "ยกเลิกการเผยแพร่ไม่สำเร็จ",
+        "retractFailedDesc": "ไม่สามารถยกเลิกการเผยแพร่ Workflow ได้",
+        "deleted": "ลบ Workflow แล้ว",
+        "deleteFailed": "ลบไม่สำเร็จ",
+        "deleteFailedDesc": "ไม่สามารถลบ Workflow ได้",
+        "bulkPublished": "เผยแพร่ Workflow ที่เลือกแล้ว",
+        "bulkPublishFailed": "เผยแพร่หลายรายการไม่สำเร็จ",
+        "bulkRetracted": "ยกเลิกการเผยแพร่ Workflow ที่เลือกแล้ว",
+        "bulkRetractFailed": "ยกเลิกการเผยแพร่หลายรายการไม่สำเร็จ",
+        "bulkDeleted": "ลบ Workflow ที่เลือกแล้ว",
+        "bulkDeleteFailed": "ลบหลายรายการไม่สำเร็จ",
+        "revertedVersion": "ย้อนกลับไปยังเวอร์ชัน v{{version}} แล้ว",
+        "revertFailed": "ย้อนกลับเวอร์ชันไม่สำเร็จ",
+        "revertFailedDesc": "ไม่สามารถย้อนกลับเวอร์ชันได้",
+        "imported": "นำเข้า Workflow JSON แล้ว",
+        "importFailed": "นำเข้าไม่สำเร็จ",
+        "importFailedDesc": "ไม่สามารถนำเข้า Workflow JSON ได้",
+        "executionFailed": "สั่งรันไม่สำเร็จ",
+        "executionFailedDesc": "ไม่สามารถสั่งรัน Workflow ได้"
+      }
+    },
+    "labels": {
+      "deleteConfirm": {
+        "description": "นำ \"{{name}}\" ออกจากรายการป้ายกำกับ Workflow หรือไม่?"
+      },
+      "toasts": {
+        "created": "สร้างป้ายกำกับแล้ว",
+        "createFailed": "สร้างป้ายกำกับไม่สำเร็จ",
+        "createFailedDesc": "ไม่สามารถสร้างป้ายกำกับได้",
+        "updated": "อัปเดตป้ายกำกับแล้ว",
+        "updateFailed": "อัปเดตป้ายกำกับไม่สำเร็จ",
+        "updateFailedDesc": "ไม่สามารถอัปเดตป้ายกำกับได้",
+        "deleted": "ลบป้ายกำกับแล้ว",
+        "deleteFailed": "ลบป้ายกำกับไม่สำเร็จ",
+        "deleteFailedDesc": "ไม่สามารถลบป้ายกำกับได้",
+        "assigned": "อัปเดตป้ายกำกับ Workflow แล้ว",
+        "assignFailed": "กำหนดป้ายกำกับไม่สำเร็จ",
+        "assignFailedDesc": "ไม่สามารถกำหนดป้ายกำกับได้"
+      }
+    },
+    "running": {
+      "defaultRunTitle": "การรัน Workflow",
+      "data": {
+        "copyValue": "คัดลอกค่า",
+        "variableFallback": "Variable #{{index}}",
+        "tabs": {
+          "varsCount": "Vars ({{count}})",
+          "varsTitle": "Workflow Variables ({{count}})",
+          "props": "Props",
+          "propsTitle": "Workflow Properties ({{count}})",
+          "input": "Input",
+          "inputTitle": "Workflow Input ({{count}})",
+          "output": "Output",
+          "outputTitle": "Workflow Output ({{count}})"
+        },
+        "emptyInput": "ไม่มีข้อมูล Input สำหรับการรันครั้งนี้",
+        "emptyOutput": "ยังไม่มีข้อมูล Output ที่สร้างขึ้น"
+      },
+      "execution": {
+        "defaultTitle": "การทำงานของ Workflow",
+        "loadFailed": "ไม่สามารถโหลดข้อมูล Instance \"{{instanceId}}\" ได้"
+      },
+      "inspector": {
+        "statusWaiting": "กำลังหยุดรอการดำเนินการที่ขั้นตอนนี้",
+        "statusRunning": "กำลังทำงานอยู่",
+        "statusFaulted": "เกิดข้อผิดพลาดระหว่างการทำงาน",
+        "statusUnreached": "ยังทำงานมาไม่ถึงขั้นตอนนี้ในการรันครั้งนี้",
+        "statusVisited_one": "ทำงานผ่านขั้นตอนนี้ {{count}} ครั้งในการรันครั้งนี้",
+        "statusVisited_other": "ทำงานผ่านขั้นตอนนี้ {{count}} ครั้งในการรันครั้งนี้",
+        "exceptionFallback": "Exception"
+      },
+      "preview": {
+        "defaultTitle": "Workflow Instance",
+        "instanceNumber": "Instance #{{id}}",
+        "inspectSteps": "ตรวจสอบขั้นตอน"
+      },
+      "transition": {
+        "canceledCount": " · ยกเลิกแล้ว {{count}}"
+      },
+      "bulkDeleteConfirm": {
+        "title": "ลบ Instance ที่เลือก {{count}} รายการหรือไม่?"
+      },
+      "metadata": {
+        "activeBookmarks": "Bookmark ที่เปิดอยู่",
+        "logSequence": "ลำดับ Log",
+        "parentInstance": "Parent Instance"
+      },
+      "toasts": {
+        "instanceCancelled": "ยกเลิก Workflow Instance แล้ว",
+        "cancelFailed": "ยกเลิกไม่สำเร็จ",
+        "cancelFailedDesc": "ไม่สามารถยกเลิก Instance ได้",
+        "instanceDeleted": "ลบ Workflow Instance แล้ว",
+        "deleteFailed": "ลบไม่สำเร็จ",
+        "deleteFailedDesc": "ไม่สามารถลบ Instance ได้",
+        "bulkInstancesCancelled": "ยกเลิก Instance ที่เลือกแล้ว",
+        "bulkCancelFailed": "ยกเลิกหลายรายการไม่สำเร็จ",
+        "bulkInstancesDeleted": "ลบ Instance ที่เลือกแล้ว",
+        "bulkDeleteFailed": "ลบหลายรายการไม่สำเร็จ",
+        "exportFailed": "ส่งออกไม่สำเร็จ",
+        "exportInstanceFailedDesc": "ไม่สามารถส่งออกข้อมูล Instance ได้"
+      }
+    },
+    "shared": {
+      "error": {
+        "defaultTitle": "ไม่สามารถโหลดข้อมูล Workflow ได้",
+        "defaultDescription": "ตรวจสอบการเชื่อมต่อกับบริการ Elsa Workflow แล้วลองอีกครั้ง"
+      },
+      "panel": {
+        "openStudio": "เปิดใน Studio"
+      },
+      "loadingWorkflow": "กำลังโหลด Workflow...",
+      "badge": {
+        "draft": "ฉบับร่าง"
+      },
+      "toasts": {
+        "genericFailed": "ดำเนินการไม่สำเร็จ"
+      },
+      "kinds": {
+        "flowchart": {
+          "label": "Flowchart",
+          "shortLabel": "Flowchart",
+          "description": "ผังงานแบบอิสระ รองรับการแตกแขนงหลายพอร์ตและการวนซ้ำ"
+        },
+        "sequence": {
+          "label": "Sequence",
+          "shortLabel": "Sequence",
+          "description": "ลำดับงานแบบเส้นตรงที่ทำงานทีละขั้นตอนตามลำดับ"
+        },
+        "stateMachine": {
+          "label": "State Machine",
+          "shortLabel": "State Machine",
+          "description": "สถานะที่ขับเคลื่อนด้วยเหตุการณ์ เชื่อมต่อด้วย Transition แบบ WHEN / ONLY IF / THEN"
+        }
+      },
+      "catalog": {
+        "storage": {
+          "workflowInstance": "Workflow Instance",
+          "memory": "Memory"
+        }
+      }
+    },
+    "studio": {
+      "activityPicker": {
+        "selectTitle": "เลือก {{title}}"
+      },
+      "slot": {
+        "stepCount_one": "{{count}} ขั้นตอน",
+        "stepCount_other": "{{count}} ขั้นตอน"
+      },
+      "codeEditor": {
+        "expand": "ขยายตัวแก้ไข {{language}}",
+        "modalTitleWithLabel": "{{label}} — {{language}}",
+        "modalTitle": "ตัวแก้ไข {{language}}"
+      },
+      "inputMode": {
+        "variable": "Variable",
+        "javascript": "JavaScript"
+      },
+      "input": {
+        "expressionPlaceholder": "ระบุ Expression แบบ {{syntax}}..."
+      },
+      "inspector": {
+        "tabs": {
+          "edge": "Edge",
+          "io": "I/O",
+          "vars": "Vars",
+          "json": "JSON"
+        }
+      },
+      "jsEditor": {
+        "modalTitle": "{{label}} — JavaScript"
+      },
+      "stateInspector": {
+        "initialState": "State เริ่มต้น",
+        "onEntryTitle": "On Entry (เมื่อเข้าสู่ State)",
+        "onEntryHint": "ทำงานอัตโนมัติเมื่อเข้าสู่ State นี้",
+        "onExitTitle": "On Exit (เมื่อออกจาก State)",
+        "onExitHint": "ทำงานก่อนเริ่มดำเนินการ Action ของ Transition ที่ตรงเงื่อนไข"
+      },
+      "stateValidation": {
+        "emptyName": "ต้องระบุชื่อ State",
+        "duplicateName": "มี State ชื่อ \"{{name}}\" อยู่แล้ว"
+      },
+      "state": {
+        "copySuffix": "{{name}} (สำเนา)"
+      },
+      "transition": {
+        "defaultName": "Transition",
+        "whenTriggerTitle": "WHEN · Trigger",
+        "whenTriggerHint": "เว้นว่างไว้เพื่อให้เปลี่ยน State อัตโนมัติทันที",
+        "thenActionTitle": "THEN · Action",
+        "thenActionHint": "ทำงานหลังจาก Exit ของ State ต้นทาง และก่อน Entry ของ State ปลายทาง"
+      },
+      "syntax": {
+        "javascript": "JavaScript",
+        "literal": "Literal",
+        "liquid": "Liquid"
+      },
+      "variables": {
+        "storageDriverPlaceholder": "Storage Driver",
+        "empty": "ยังไม่ได้กำหนด Workflow Variable — Variable ช่วยให้ Activity แชร์ข้อมูลระหว่างขั้นตอนการทำงานได้"
+      },
+      "subflow": {
+        "root": "Root"
+      },
+      "switch": {
+        "caseNumber": "Case {{number}}",
+        "emptyCases": "ยังไม่ได้ตั้งค่าเงื่อนไขแยกสาขา แต่ละ Case จะเพิ่มพอร์ตขาออกให้โหนด Switch นี้"
+      },
+      "types": {
+        "string": "String"
+      },
+      "io": {
+        "addInput": "เพิ่ม Input",
+        "addOutput": "เพิ่ม Output"
+      },
+      "json": {
+        "copiedToast": "คัดลอก Workflow JSON แล้ว",
+        "heading": "Elsa v3 Workflow JSON"
+      },
+      "toasts": {
+        "jsonApplied": "นำ JSON ไปใช้กับพื้นที่ออกแบบแล้ว",
+        "invalidJsonTitle": "Workflow JSON ไม่ถูกต้อง",
+        "syntaxError": "รูปแบบไวยากรณ์ไม่ถูกต้อง"
+      },
+      "runTest": {
+        "correlationPlaceholder": "เช่น ORD-2026-0042",
+        "inputPayloadLabel": "Input Payload JSON (ไม่บังคับ)",
+        "close": "ปิด",
+        "goToRunning": "ไปที่หน้ารายการรัน",
+        "successDescription": "ส่งคำสั่งรันเรียบร้อยแล้ว คุณสามารถเปิดดูรายละเอียดได้ที่หน้ารายการรันเมื่อพร้อมตรวจสอบ",
+        "runAgain": "รันอีกครั้ง"
+      },
+      "containers": {
+        "sequenceDescription": "รัน Activity ย่อยภายในตามลำดับทีละขั้น",
+        "flowchartDescription": "รัน Activity ย่อยภายในเป็นผังงานแบบแตกแขนง"
+      },
+      "slots": {
+        "then": "Then",
+        "else": "Else",
+        "body": "Body",
+        "entry": "Entry",
+        "exit": "Exit",
+        "nestedSteps": "ขั้นตอนย่อย"
+      },
+      "uiHints": {
+        "checkbox": "สวิตช์เปิด/ปิด",
+        "checkList": "รายการเลือกหลายข้อ",
+        "radioList": "รายการเลือกข้อเดียว",
+        "dropDown": "รายการแบบเลื่อนลง",
+        "multiText": "ข้อความหลายรายการ",
+        "multiLine": "ข้อความหลายบรรทัด",
+        "singleLine": "ข้อความบรรทัดเดียว",
+        "password": "รหัสผ่าน",
+        "codeEditor": "Code Editor",
+        "jsonEditor": "JSON Editor",
+        "dictionary": "Dictionary",
+        "variablePicker": "Variable",
+        "typePicker": "ตัวเลือกชนิดข้อมูล",
+        "outputPicker": "Output",
+        "outcomes": "Outcomes",
+        "workflowPicker": "Workflow",
+        "httpStatusCodes": "HTTP Status Codes",
+        "cronExpression": "Cron",
+        "colorPicker": "สี",
+        "datePicker": "วันที่",
+        "dateTimePicker": "วันที่และเวลา",
+        "number": "ตัวเลข",
+        "timespan": "ช่วงเวลา (TimeSpan)",
+        "literal": "Literal"
+      }
+    }
+  }
+}

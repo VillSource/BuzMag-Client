@@ -41,7 +41,9 @@ function DiscoverChannelRow({
       <div className="flex min-w-0 flex-col gap-0.5">
         <div className="flex items-center gap-1.5">
           <HashIcon className="size-4 shrink-0 text-muted-foreground" />
-          <span className="truncate text-sm font-medium">{ch.name || "Untitled"}</span>
+          <span className="truncate text-sm font-medium">
+            {ch.name || chatExtraT("chatUi.dynamic.untitled")}
+          </span>
           {ch.memberCount > 0 && (
             <Badge variant="outline" className="shrink-0 gap-1 text-[10px]">
               <UsersIcon className="size-3" />

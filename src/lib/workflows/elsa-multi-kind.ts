@@ -1,3 +1,4 @@
+import i18n from "@/lib/i18n"
 import { isPlainObject } from "@/lib/workflows/elsa-flowchart-helpers"
 import type {
   ElsaActivityJson,
@@ -27,25 +28,43 @@ export const WORKFLOW_KIND_OPTIONS: WorkflowKindOption[] = [
   {
     kind: "flowchart",
     rootType: "Elsa.Flowchart",
-    label: "Flowchart",
-    shortLabel: "Flowchart",
-    description: "Free-form branching graph with multi-port connections and loops.",
+    get label() {
+      return i18n.t("workflowsUi.shared.kinds.flowchart.label")
+    },
+    get shortLabel() {
+      return i18n.t("workflowsUi.shared.kinds.flowchart.shortLabel")
+    },
+    get description() {
+      return i18n.t("workflowsUi.shared.kinds.flowchart.description")
+    },
     defaultLayoutDirection: "LR",
   },
   {
     kind: "sequence",
     rootType: "Elsa.Sequence",
-    label: "Sequence",
-    shortLabel: "Sequence",
-    description: "Ordered linear pipeline that executes steps one after another.",
+    get label() {
+      return i18n.t("workflowsUi.shared.kinds.sequence.label")
+    },
+    get shortLabel() {
+      return i18n.t("workflowsUi.shared.kinds.sequence.shortLabel")
+    },
+    get description() {
+      return i18n.t("workflowsUi.shared.kinds.sequence.description")
+    },
     defaultLayoutDirection: "TB",
   },
   {
     kind: "statemachine",
     rootType: "Elsa.StateMachine",
-    label: "State Machine",
-    shortLabel: "State Machine",
-    description: "Event-driven states connected by WHEN / ONLY IF / THEN transitions.",
+    get label() {
+      return i18n.t("workflowsUi.shared.kinds.stateMachine.label")
+    },
+    get shortLabel() {
+      return i18n.t("workflowsUi.shared.kinds.stateMachine.shortLabel")
+    },
+    get description() {
+      return i18n.t("workflowsUi.shared.kinds.stateMachine.description")
+    },
     defaultLayoutDirection: "LR",
   },
 ]
@@ -65,9 +84,9 @@ export function rootTypeForKind(
 }
 
 export function workflowKindLabel(kind: ElsaWorkflowKind): string {
-  if (kind === "sequence") return "Sequence"
-  if (kind === "statemachine") return "State Machine"
-  return "Flowchart"
+  if (kind === "sequence") return i18n.t("workflowsUi.shared.kinds.sequence.label")
+  if (kind === "statemachine") return i18n.t("workflowsUi.shared.kinds.stateMachine.label")
+  return i18n.t("workflowsUi.shared.kinds.flowchart.label")
 }
 
 export function createRootContainerByKind(
@@ -128,11 +147,10 @@ export function cloneActivityJson(
   offset = DEFAULT_CLONE_OFFSET
 ): ElsaActivityJson {
   const clone = structuredClone(source)
-  const base =
-    stripTrailingDigits(source.id) || source.type.split(".").pop() || "Step"
+  const base = stripTrailingDigits(source.id) || source.type.split(".").pop() || "Step"
   clone.id = makeUniqueId(base, existingIds)
   delete clone.nodeId
-  if (clone.name) clone.name = `${clone.name} (Copy)`
+  if (clone.name) clone.name = i18n.t("workflowsUi.studio.state.copySuffix", { name: clone.name })
   const prevMeta = isPlainObject(clone.metadata) ? clone.metadata : {}
   const prevDesigner = isPlainObject(prevMeta.designer) ? prevMeta.designer : {}
   const prevPos = isPlainObject(prevDesigner.position) ? prevDesigner.position : { x: 120, y: 120 }
@@ -158,7 +176,10 @@ export function extractForkBranches(activity: ElsaActivityJson): string[] {
   return []
 }
 
-export function writeForkBranches(activity: ElsaActivityJson, branches: string[]): ElsaActivityJson {
+export function writeForkBranches(
+  activity: ElsaActivityJson,
+  branches: string[]
+): ElsaActivityJson {
   return { ...activity, branches: branches.map((b) => b.trim()).filter(Boolean) }
 }
 

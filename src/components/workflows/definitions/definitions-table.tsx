@@ -199,7 +199,9 @@ export function DefinitionsTable({
                 />
               </TableCell>
               <TableCell className="min-w-0 max-w-[260px] lg:max-w-md">
-                <div className="truncate font-medium">{item.name || "Untitled Workflow"}</div>
+                <div className="truncate font-medium">
+                  {item.name || workflowT("workflows.text.resume_b22ae037d3")}
+                </div>
                 <div className="truncate text-xs text-muted-foreground">
                   {item.description || defId}
                 </div>

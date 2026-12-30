@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next"
+import "@/lib/i18n"
 import type { VisibilityKey } from "@/api/generated/types/Visibility"
 import {
   FileDetailsFooter,
@@ -43,18 +45,12 @@ export interface FileDetailsSheetProps {
   onPreview: (file: NormalizedFileAsset) => void
   onDownload: (file: NormalizedFileAsset) => void
   onCopyPublicUrl: (file: NormalizedFileAsset) => void
-  onToggleVisibility: (
-    file: NormalizedFileAsset,
-    nextVisibility: VisibilityKey
-  ) => void
+  onToggleVisibility: (file: NormalizedFileAsset, nextVisibility: VisibilityKey) => void
   onRequestDelete: (file: NormalizedFileAsset) => void
   onRestore: (file: NormalizedFileAsset) => void
 }
 
-type FileDetailsBodyProps = Omit<
-  FileDetailsSheetProps,
-  "isMobile" | "file" | "onOpenChange"
-> & {
+type FileDetailsBodyProps = Omit<FileDetailsSheetProps, "isMobile" | "file" | "onOpenChange"> & {
   file: NormalizedFileAsset
   variant: "sheet" | "drawer"
 }
@@ -66,21 +62,16 @@ function FileDetailsScrollBody({
   onPreview,
   onDownload,
   onCopyPublicUrl,
-}: Readonly<Pick<
-  FileDetailsSheetProps,
-  "isDownloading" | "onPreview" | "onDownload" | "onCopyPublicUrl"
-> & {
-  activeFile: NormalizedFileAsset
-  isTrash: boolean
-}>) {
+}: Readonly<
+  Pick<FileDetailsSheetProps, "isDownloading" | "onPreview" | "onDownload" | "onCopyPublicUrl"> & {
+    activeFile: NormalizedFileAsset
+    isTrash: boolean
+  }
+>) {
   return (
     <ScrollArea className="min-h-0 flex-1 overflow-hidden">
       <div className="flex flex-col gap-4 p-4 pb-6">
-        <FileThumbnail
-          file={activeFile}
-          variant="banner"
-          isTrashView={isTrash}
-        />
+        <FileThumbnail file={activeFile} variant="banner" isTrashView={isTrash} />
 
         <div className="flex flex-wrap items-center gap-2">
           <FileVisibilityBadge visibility={activeFile.visibility} />
@@ -107,11 +98,15 @@ function FileDetailsScrollBody({
 }
 
 function FileDetailsBody(props: Readonly<FileDetailsBodyProps>) {
+  const { t } = useTranslation()
   const { file, variant } = props
   const detailQuery = useFileMetadataDetailQuery(file.id)
   const activeFile = detailQuery.data ?? file
   const isTrash = props.isTrashView || Boolean(activeFile.deletedOnUtc)
-  const subtitle = `${activeFile.category ?? "File"} · ${formatFileSize(activeFile.sizeBytes)}`
+  const category = activeFile.category
+    ? t(`filesExtra.dynamic.category.${activeFile.category}`, { defaultValue: activeFile.category })
+    : t("filesExtra.dynamic.file")
+  const subtitle = `${category} · ${formatFileSize(activeFile.sizeBytes)}`
 
   return (
     <>
@@ -124,9 +119,7 @@ function FileDetailsBody(props: Readonly<FileDetailsBodyProps>) {
               size="md"
             />
             <div className="min-w-0 flex-1">
-              <DrawerTitle className="truncate">
-                {activeFile.originalFileName}
-              </DrawerTitle>
+              <DrawerTitle className="truncate">{activeFile.originalFileName}</DrawerTitle>
               <DrawerDescription>{subtitle}</DrawerDescription>
             </div>
           </div>
@@ -140,9 +133,7 @@ function FileDetailsBody(props: Readonly<FileDetailsBodyProps>) {
               size="md"
             />
             <div className="min-w-0 flex-1">
-              <SheetTitle className="truncate">
-                {activeFile.originalFileName}
-              </SheetTitle>
+              <SheetTitle className="truncate">{activeFile.originalFileName}</SheetTitle>
               <SheetDescription>{subtitle}</SheetDescription>
             </div>
           </div>
@@ -188,9 +179,7 @@ export function FileDetailsSheet({
         showSwipeHandle
       >
         <DrawerContent className="h-[82dvh] [--drawer-content-height:82dvh] data-[swipe-axis=y]:[--drawer-content-max-height:85dvh]">
-          {file ? (
-            <FileDetailsBody file={file} variant="drawer" {...bodyProps} />
-          ) : null}
+          {file ? <FileDetailsBody file={file} variant="drawer" {...bodyProps} /> : null}
         </DrawerContent>
       </Drawer>
     )
@@ -198,13 +187,8 @@ export function FileDetailsSheet({
 
   return (
     <Sheet open={Boolean(file)} onOpenChange={onOpenChange}>
-      <SheetContent
-        side="right"
-        className="w-full gap-0 overflow-hidden sm:max-w-md"
-      >
-        {file ? (
-          <FileDetailsBody file={file} variant="sheet" {...bodyProps} />
-        ) : null}
+      <SheetContent side="right" className="w-full gap-0 overflow-hidden sm:max-w-md">
+        {file ? <FileDetailsBody file={file} variant="sheet" {...bodyProps} /> : null}
       </SheetContent>
     </Sheet>
   )

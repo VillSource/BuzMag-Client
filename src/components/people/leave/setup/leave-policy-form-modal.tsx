@@ -83,7 +83,7 @@ function LeavePolicyFormBody({
   const handleSubmit = async (e: React.SyntheticEvent) => {
     e.preventDefault()
     if (!form.name.trim() || (!isEdit && (!form.leaveTypeId || !form.code.trim()))) {
-      setError("Please fill in all required policy fields.")
+      setError(tPeople("peopleUi.leaveSetup.policies.validationRequiredFields"))
       return
     }
     const base: UpdateLeavePolicyRequest = {
@@ -140,7 +140,7 @@ function LeavePolicyFormBody({
             value={form.code}
             disabled={isEdit}
             required
-            placeholder="TH-ANNUAL-STD"
+            placeholder={tPeople("peopleUi.leaveSetup.policies.codePlaceholder")}
             onChange={(e) => patch({ code: e.target.value })}
           />
         </Field>
@@ -149,7 +149,7 @@ function LeavePolicyFormBody({
           <Input
             value={form.name}
             required
-            placeholder="Thailand Annual Policy"
+            placeholder={tPeople("peopleUi.leaveSetup.policies.namePlaceholder")}
             onChange={(e) => patch({ name: e.target.value })}
           />
         </Field>

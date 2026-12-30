@@ -96,7 +96,7 @@ function ScheduleTemplateFormBody({
             value={form.code}
             disabled={isEdit}
             required
-            placeholder="OFFICE-5D"
+            placeholder={tPeople("peopleUi.shiftsSchedules.schedules.codePlaceholder")}
             onChange={(e) => patch({ code: e.target.value })}
           />
         </Field>
@@ -105,7 +105,7 @@ function ScheduleTemplateFormBody({
           <Input
             value={form.name}
             required
-            placeholder="Mon–Fri Standard Office"
+            placeholder={tPeople("peopleUi.shiftsSchedules.schedules.namePlaceholder")}
             onChange={(e) => patch({ name: e.target.value })}
           />
         </Field>

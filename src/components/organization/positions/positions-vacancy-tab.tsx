@@ -133,7 +133,7 @@ export function PositionsVacancyTab({
             defaultValue: "Select legal entity",
           })}
           className="w-48"
-          ariaLabel="Legal entity filter"
+          ariaLabel={_adminOrgT("orgUi.shared.legalEntityFilterAria")}
           onValueChange={(val) => {
             setActiveLegalEntityRefId(val)
             setOrgUnitRefId("all")
@@ -146,7 +146,7 @@ export function PositionsVacancyTab({
             defaultValue: "All organization units",
           })}
           emptyOptionValue="all"
-          emptyOptionLabel="All organization units"
+          emptyOptionLabel={_adminOrgT("orgUi.positions.filters.allOrgUnits")}
           className="w-48"
           onValueChange={setOrgUnitRefId}
         />
@@ -162,11 +162,17 @@ export function PositionsVacancyTab({
         </Button>
         {vacancyQuery.items.length > 0 && (
           <div className="ml-auto flex items-center gap-2 text-xs text-muted-foreground tabular-nums">
-            <span>Total HC: {totals.headcount}</span>
+            <span>
+              {_adminOrgT("orgUi.positions.vacancy.totalHeadcount", { count: totals.headcount })}
+            </span>
             <span>·</span>
-            <span>Filled: {totals.filled}</span>
+            <span>
+              {_adminOrgT("orgUi.positions.vacancy.filledCount", { count: totals.filled })}
+            </span>
             <span>·</span>
-            <span className="font-medium text-foreground">Open: {totals.vacant}</span>
+            <span className="font-medium text-foreground">
+              {_adminOrgT("orgUi.positions.vacancy.openCount", { count: totals.vacant })}
+            </span>
           </div>
         )}
       </div>

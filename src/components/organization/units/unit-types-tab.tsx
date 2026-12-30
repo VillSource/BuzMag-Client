@@ -47,10 +47,7 @@ export function UnitTypesTab() {
 
   const openFullPage = (refId: string) => {
     setInspectRefId(null)
-    void navigate({
-      to: "/organization/unit-types/$refId",
-      params: { refId },
-    })
+    void navigate({ to: "/organization/unit-types/$refId", params: { refId } })
   }
   const openCreate = () => {
     setEditing(null)
@@ -107,7 +104,7 @@ export function UnitTypesTab() {
         pageNumber={listQuery.paged.pageNumber}
         totalPages={listQuery.paged.totalPages}
         totalCount={listQuery.paged.totalCount}
-        itemLabel="unit types"
+        itemLabel={_adminOrgT("orgUi.unitTypes.pagination.itemLabel")}
         hasPrevious={listQuery.paged.hasPrevious}
         hasNext={listQuery.paged.hasNext}
         onPageChange={(pageNumber) => setFilters((p) => ({ ...p, pageNumber }))}

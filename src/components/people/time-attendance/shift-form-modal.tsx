@@ -146,7 +146,7 @@ function ShiftFormBody({
             value={form.code}
             disabled={isEdit}
             required
-            placeholder="DAY-09"
+            placeholder={tPeople("peopleUi.shiftsSchedules.shifts.codePlaceholder")}
             onChange={(e) => patch({ code: e.target.value })}
           />
         </Field>
@@ -155,7 +155,7 @@ function ShiftFormBody({
           <Input
             value={form.name}
             required
-            placeholder="Standard Day Shift"
+            placeholder={tPeople("peopleUi.shiftsSchedules.shifts.namePlaceholder")}
             onChange={(e) => patch({ name: e.target.value })}
           />
         </Field>
@@ -235,7 +235,9 @@ function ShiftFormBody({
             <button
               key={preset}
               type="button"
-              aria-label={`Color ${preset}`}
+              aria-label={tPeople("peopleUi.shiftsSchedules.shifts.colorPresetAria", {
+                color: preset,
+              })}
               onClick={() => patch({ colorHex: preset })}
               className={cn(
                 "size-7 rounded-full border-2 transition-transform",

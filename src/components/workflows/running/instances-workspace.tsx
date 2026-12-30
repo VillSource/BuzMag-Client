@@ -98,7 +98,9 @@ function InstancesWorkspaceOverlays({
       <WorkflowConfirmDeleteDialog
         open={bulkDeleteOpen}
         onOpenChange={setBulkDeleteOpen}
-        title={`Delete ${selectedIds.size} selected instances?`}
+        title={workflowT("workflowsUi.running.bulkDeleteConfirm.title", {
+          count: selectedIds.size,
+        })}
         description={workflowT(
           "workflows.text.this_permanently_removes_all_selected_workflow_instances",
           { defaultValue: "This permanently removes all selected workflow instances." }

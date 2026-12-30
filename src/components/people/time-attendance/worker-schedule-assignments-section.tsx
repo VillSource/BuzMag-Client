@@ -36,10 +36,7 @@ export function AssignmentsSection({
     body = (
       <OrgErrorState
         title={tPeople("people.text_fdbab3de86")}
-        description={formatOrgError(
-          error,
-          "Verify worker identifier or permissions and try again."
-        )}
+        description={formatOrgError(error, tPeople("peopleUi.shared.loadErrorPermissionsRetry"))}
         onRetry={onRetry}
       />
     )
@@ -63,7 +60,8 @@ export function AssignmentsSection({
                   {item.workScheduleTemplateCode || "TPL"}
                 </span>
                 <span className="text-sm font-medium">
-                  {item.workScheduleTemplateName || "Schedule Template"}
+                  {item.workScheduleTemplateName ||
+                    tPeople("peopleUi.shiftsSchedules.schedules.templateFallback")}
                 </span>
                 {item.holidayCalendarOverrideRefId && (
                   <Badge variant="secondary" className="text-[10px]">
@@ -72,8 +70,11 @@ export function AssignmentsSection({
                 )}
               </div>
               <span className="text-xs text-muted-foreground">
-                {item.effectiveFrom.slice(0, 10)} → {item.effectiveTo?.slice(0, 10) || "Ongoing"}
-                {item.cycleAnchorDate ? ` · Anchor ${item.cycleAnchorDate.slice(0, 10)}` : ""}
+                {item.effectiveFrom.slice(0, 10)} →{" "}
+                {item.effectiveTo?.slice(0, 10) || tPeople("people.conditional.ongoing")}
+                {item.cycleAnchorDate
+                  ? ` · ${tPeople("peopleUi.roster.assignments.anchorLabel", { date: item.cycleAnchorDate.slice(0, 10) })}`
+                  : ""}
               </span>
             </div>
             <div className="flex items-center gap-1">

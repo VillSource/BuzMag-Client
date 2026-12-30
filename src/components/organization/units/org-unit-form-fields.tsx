@@ -27,23 +27,18 @@ export interface OrgUnitFormState {
 }
 
 type FieldChange = <K extends keyof OrgUnitFormState>(key: K, val: OrgUnitFormState[K]) => void
+type LookupOptions = ReturnType<typeof useOrgUnitTypeOptions>["options"]
 
-export function OrgUnitFormFields({
+function OrgUnitIdentityFields({
   form,
-  isEdit,
+  typeOptions,
   onChange,
 }: Readonly<{
   form: OrgUnitFormState
-  isEdit: boolean
+  typeOptions: LookupOptions
   onChange: FieldChange
 }>) {
   const { t: _adminOrgT } = useAdminOrgTranslation()
-  const leOptions = useOrgLegalEntityOptions(true)
-  const typeOptions = useOrgUnitTypeOptions(true)
-  const parentOptions = useOrgUnitOptions(form.legalEntityRefId, !isEdit)
-  const ccOptions = useOrgCostCenterOptions(form.legalEntityRefId, true)
-  const managerOptions = useOrgPositionLookupOptions(form.legalEntityRefId, !isEdit)
-
   return (
     <>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -53,7 +48,7 @@ export function OrgUnitFormFields({
           </FieldLabel>
           <Input
             value={form.code}
-            placeholder="e.g. ENG-CORE"
+            placeholder={_adminOrgT("orgUi.units.form.codePlaceholder")}
             onChange={(e) => onChange("code", e.target.value)}
           />
         </Field>
@@ -63,7 +58,7 @@ export function OrgUnitFormFields({
           </FieldLabel>
           <OrgLookupSelect
             value={form.typeRefId}
-            options={typeOptions.options}
+            options={typeOptions}
             placeholder={_adminOrgT("organization.text.k3e33f59fde", {
               defaultValue: "Select unit type",
             })}
@@ -95,43 +90,117 @@ export function OrgUnitFormFields({
           />
         </Field>
       </div>
+    </>
+  )
+}
+
+function OrgUnitCreateOnlyFields({
+  form,
+  leOptions,
+  parentOptions,
+  managerOptions,
+  onChange,
+}: Readonly<{
+  form: OrgUnitFormState
+  leOptions: LookupOptions
+  parentOptions: LookupOptions
+  managerOptions: LookupOptions
+  onChange: FieldChange
+}>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
+  return (
+    <>
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <Field>
+          <FieldLabel>
+            {_adminOrgT("organization.text.k8c859eff30", { defaultValue: "Legal entity" })}
+          </FieldLabel>
+          <OrgLookupSelect
+            value={form.legalEntityRefId}
+            options={leOptions}
+            placeholder={_adminOrgT("organization.text.kbc067cd06d", {
+              defaultValue: "Select legal entity",
+            })}
+            emptyOptionValue=""
+            emptyOptionLabel={_adminOrgT("orgUi.shared.none")}
+            onValueChange={(v) => {
+              onChange("legalEntityRefId", v)
+              onChange("parentRefId", "")
+              onChange("costCenterRefId", "")
+            }}
+          />
+        </Field>
+        <Field>
+          <FieldLabel>
+            {_adminOrgT("organization.text.kf4f4b582a2", { defaultValue: "Parent unit" })}
+          </FieldLabel>
+          <OrgLookupSelect
+            value={form.parentRefId}
+            options={parentOptions}
+            placeholder={_adminOrgT("organization.text.k269359225a", {
+              defaultValue: "Root unit (no parent)",
+            })}
+            emptyOptionValue=""
+            emptyOptionLabel={_adminOrgT("orgUi.units.form.rootUnitOption")}
+            onValueChange={(v) => onChange("parentRefId", v)}
+          />
+        </Field>
+      </div>
+      <Field>
+        <FieldLabel>
+          {_adminOrgT("organization.text.kc82db935de", { defaultValue: "Manager position" })}
+        </FieldLabel>
+        <OrgLookupSelect
+          value={form.managerRefId}
+          options={managerOptions}
+          placeholder={_adminOrgT("organization.text.k3075eb8293", {
+            defaultValue: "Vacant (unassigned)",
+          })}
+          emptyOptionValue=""
+          emptyOptionLabel={_adminOrgT("orgUi.units.form.vacantManagerOption")}
+          onValueChange={(v) => onChange("managerRefId", v)}
+        />
+      </Field>
+      <label className="flex items-center gap-2 text-xs text-muted-foreground">
+        <Checkbox
+          checked={form.allowExternalManager}
+          onCheckedChange={(c) => onChange("allowExternalManager", Boolean(c))}
+        />
+        {_adminOrgT("organization.text.k99a2f28e82", {
+          defaultValue: "Allow manager position from another unit",
+        })}
+      </label>
+    </>
+  )
+}
+
+export function OrgUnitFormFields({
+  form,
+  isEdit,
+  onChange,
+}: Readonly<{
+  form: OrgUnitFormState
+  isEdit: boolean
+  onChange: FieldChange
+}>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
+  const leOptions = useOrgLegalEntityOptions(true)
+  const typeOptions = useOrgUnitTypeOptions(true)
+  const parentOptions = useOrgUnitOptions(form.legalEntityRefId, !isEdit)
+  const ccOptions = useOrgCostCenterOptions(form.legalEntityRefId, true)
+  const managerOptions = useOrgPositionLookupOptions(form.legalEntityRefId, !isEdit)
+
+  return (
+    <>
+      <OrgUnitIdentityFields form={form} typeOptions={typeOptions.options} onChange={onChange} />
       {!isEdit && (
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <Field>
-            <FieldLabel>
-              {_adminOrgT("organization.text.k8c859eff30", { defaultValue: "Legal entity" })}
-            </FieldLabel>
-            <OrgLookupSelect
-              value={form.legalEntityRefId}
-              options={leOptions.options}
-              placeholder={_adminOrgT("organization.text.kbc067cd06d", {
-                defaultValue: "Select legal entity",
-              })}
-              emptyOptionValue=""
-              emptyOptionLabel="None"
-              onValueChange={(v) => {
-                onChange("legalEntityRefId", v)
-                onChange("parentRefId", "")
-                onChange("costCenterRefId", "")
-              }}
-            />
-          </Field>
-          <Field>
-            <FieldLabel>
-              {_adminOrgT("organization.text.kf4f4b582a2", { defaultValue: "Parent unit" })}
-            </FieldLabel>
-            <OrgLookupSelect
-              value={form.parentRefId}
-              options={parentOptions.options}
-              placeholder={_adminOrgT("organization.text.k269359225a", {
-                defaultValue: "Root unit (no parent)",
-              })}
-              emptyOptionValue=""
-              emptyOptionLabel="Root unit (no parent)"
-              onValueChange={(v) => onChange("parentRefId", v)}
-            />
-          </Field>
-        </div>
+        <OrgUnitCreateOnlyFields
+          form={form}
+          leOptions={leOptions.options}
+          parentOptions={parentOptions.options}
+          managerOptions={managerOptions.options}
+          onChange={onChange}
+        />
       )}
       <Field>
         <FieldLabel>
@@ -142,38 +211,10 @@ export function OrgUnitFormFields({
           options={ccOptions.options}
           placeholder={_adminOrgT("organization.text.k6eef664840", { defaultValue: "None" })}
           emptyOptionValue=""
-          emptyOptionLabel="None"
+          emptyOptionLabel={_adminOrgT("orgUi.shared.none")}
           onValueChange={(v) => onChange("costCenterRefId", v)}
         />
       </Field>
-      {!isEdit && (
-        <>
-          <Field>
-            <FieldLabel>
-              {_adminOrgT("organization.text.kc82db935de", { defaultValue: "Manager position" })}
-            </FieldLabel>
-            <OrgLookupSelect
-              value={form.managerRefId}
-              options={managerOptions.options}
-              placeholder={_adminOrgT("organization.text.k3075eb8293", {
-                defaultValue: "Vacant (unassigned)",
-              })}
-              emptyOptionValue=""
-              emptyOptionLabel="Vacant (unassigned)"
-              onValueChange={(v) => onChange("managerRefId", v)}
-            />
-          </Field>
-          <label className="flex items-center gap-2 text-xs text-muted-foreground">
-            <Checkbox
-              checked={form.allowExternalManager}
-              onCheckedChange={(c) => onChange("allowExternalManager", Boolean(c))}
-            />
-            {_adminOrgT("organization.text.k99a2f28e82", {
-              defaultValue: "Allow manager position from another unit",
-            })}
-          </label>
-        </>
-      )}
       <Field>
         <FieldLabel>
           {_adminOrgT("organization.text.k55f8ebc805", { defaultValue: "Description" })}

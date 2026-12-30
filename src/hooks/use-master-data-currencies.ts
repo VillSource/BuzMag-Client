@@ -15,6 +15,12 @@ import {
   notifyMasterDataSuccess,
   parseMasterDataPage,
 } from "@/lib/master-data/master-data-parsers"
+import {
+  masterDataErrorTitle,
+  masterDataFallback,
+  masterDataProcessedExchangeRates,
+  masterDataSuccess,
+} from "@/lib/master-data/master-data-toast"
 
 export function useCurrenciesQuery(params: {
   pageNumber: number
@@ -80,61 +86,85 @@ export function useExchangeRateMutations() {
     create: useCreateExchangeRate({
       mutation: {
         onSuccess: () => {
-          notifyMasterDataSuccess("Exchange rate created")
+          notifyMasterDataSuccess(masterDataSuccess("created", "currency"))
           invalidate()
         },
         onError: (err) =>
-          notifyMasterDataError("Create failed", err, "Failed to create exchange rate."),
+          notifyMasterDataError(
+            masterDataErrorTitle("create"),
+            err,
+            masterDataFallback("create", "currency")
+          ),
       },
     }),
     update: useUpdateExchangeRate({
       mutation: {
         onSuccess: () => {
-          notifyMasterDataSuccess("Exchange rate updated")
+          notifyMasterDataSuccess(masterDataSuccess("updated", "currency"))
           invalidate()
         },
         onError: (err) =>
-          notifyMasterDataError("Update failed", err, "Failed to update exchange rate."),
+          notifyMasterDataError(
+            masterDataErrorTitle("update"),
+            err,
+            masterDataFallback("update", "currency")
+          ),
       },
     }),
     remove: useDeleteExchangeRate({
       mutation: {
         onSuccess: () => {
-          notifyMasterDataSuccess("Exchange rate deleted")
+          notifyMasterDataSuccess(masterDataSuccess("deleted", "currency"))
           invalidate()
         },
         onError: (err) =>
-          notifyMasterDataError("Delete failed", err, "Failed to delete exchange rate."),
+          notifyMasterDataError(
+            masterDataErrorTitle("delete"),
+            err,
+            masterDataFallback("delete", "currency")
+          ),
       },
     }),
     activate: useActivateExchangeRate({
       mutation: {
         onSuccess: () => {
-          notifyMasterDataSuccess("Exchange rate activated")
+          notifyMasterDataSuccess(masterDataSuccess("activated", "currency"))
           invalidate()
         },
         onError: (err) =>
-          notifyMasterDataError("Action failed", err, "Failed to activate exchange rate."),
+          notifyMasterDataError(
+            masterDataErrorTitle("activate"),
+            err,
+            masterDataFallback("activate", "currency")
+          ),
       },
     }),
     deactivate: useDeactivateExchangeRate({
       mutation: {
         onSuccess: () => {
-          notifyMasterDataSuccess("Exchange rate deactivated")
+          notifyMasterDataSuccess(masterDataSuccess("deactivated", "currency"))
           invalidate()
         },
         onError: (err) =>
-          notifyMasterDataError("Action failed", err, "Failed to deactivate exchange rate."),
+          notifyMasterDataError(
+            masterDataErrorTitle("deactivate"),
+            err,
+            masterDataFallback("deactivate", "currency")
+          ),
       },
     }),
     bulkUpsert: useBulkUpsertExchangeRates({
       mutation: {
         onSuccess: (count) => {
-          notifyMasterDataSuccess(`Processed ${count} exchange rate(s)`)
+          notifyMasterDataSuccess(masterDataProcessedExchangeRates(count))
           invalidate()
         },
         onError: (err) =>
-          notifyMasterDataError("Bulk upsert failed", err, "Failed to bulk upsert exchange rates."),
+          notifyMasterDataError(
+            masterDataErrorTitle("bulk"),
+            err,
+            masterDataFallback("bulk", "currency")
+          ),
       },
     }),
   }

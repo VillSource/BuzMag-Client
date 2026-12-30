@@ -91,7 +91,7 @@ export function TimeZonesTable({
               <Badge variant={item.supportsDaylightSaving ? "secondary" : "outline"}>
                 {item.supportsDaylightSaving
                   ? _adminOrgT("adminConsole.text.k724976782a", { defaultValue: "DST" })
-                  : "Fixed"}
+                  : _adminOrgT("adminUi.masterData.timeZones.values.fixed")}
               </Badge>
             </TableCell>
             <TableCell className="pr-6 text-right">
@@ -138,7 +138,7 @@ export function TimeZoneMobileList({
             <Badge variant={item.supportsDaylightSaving ? "secondary" : "outline"}>
               {item.supportsDaylightSaving
                 ? _adminOrgT("adminConsole.text.k724976782a", { defaultValue: "DST" })
-                : "Fixed"}
+                : _adminOrgT("adminUi.masterData.timeZones.values.fixed")}
             </Badge>
             <Badge variant={item.isActive ? "default" : "secondary"}>
               {item.isActive

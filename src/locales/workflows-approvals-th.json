@@ -317,6 +317,18 @@
       "optional": " (ไม่บังคับ)",
       "comment_placeholder": "เพิ่มหมายเหตุสำหรับการตัดสินใจนี้...",
       "confirm_decision": "ยืนยันที่จะส่ง \"{{action}}\" สำหรับเอกสารนี้หรือไม่?",
+      "confirm_action_title": "ยืนยันการดำเนินการ: {{action}}",
+      "invalid_action_input": "ระบบปฏิเสธคำขอเนื่องจากข้อมูลไม่ถูกต้อง",
+      "session_expired": "เซสชันหมดอายุแล้ว กรุณาเข้าสู่ระบบอีกครั้ง",
+      "action_forbidden": "คุณไม่มีสิทธิ์เข้าถึงหรือดำเนินการนี้",
+      "action_connection_error": "การเชื่อมต่อขาดหายหรือหมดเวลา กรุณารีเฟรชเอกสารก่อนลองอีกครั้ง",
+      "workflow_service_error": "เกิดข้อผิดพลาดขณะติดต่อบริการ Workflow",
+      "submit_decision_error": "ไม่สามารถส่งผลการตัดสินใจได้",
+      "decision_submitted": "ส่งผลการตัดสินใจแล้ว",
+      "action_not_applied": "ไม่สามารถดำเนินการได้",
+      "action_not_applied_description": "ไม่สามารถดำเนินการนี้ได้ กรุณารีเฟรชเอกสารและตรวจสอบรายการดำเนินการที่ใช้ได้",
+      "access_denied": "ไม่มีสิทธิ์เข้าถึง",
+      "decision_failed": "ดำเนินการตัดสินใจไม่สำเร็จ",
       "creating": "กำลังสร้าง...",
       "create_open_studio": "สร้างและเปิด Studio",
       "populated": "มีข้อมูล",
@@ -480,9 +492,15 @@
       "execution_no_errors": "ทำงานเสร็จโดยไม่มีข้อผิดพลาด",
       "states": "State",
       "repeated_in": "ทำซ้ำใน {{name}}",
+      "repeated_label_count": "{{name}} ({{count}} ครั้ง)",
       "waiting_in": "รอใน {{name}}",
       "in_progress": "กำลังดำเนินการ",
       "started_in": "เริ่มที่ {{name}}"
+    },
+    "dynamic": {
+      "studioLoading": "กำลังโหลด Workflow Studio...",
+      "definitionMissing": "ไม่พบ Workflow definition",
+      "definitionLoadFailed": "ไม่สามารถโหลด Workflow \"{{definitionId}}\" จาก Elsa server ได้"
     }
   }
 }

@@ -204,6 +204,7 @@ export function StudioWorkflowVariablesTab({
   readOnly,
   onChangeVariables,
 }: Readonly<StudioWorkflowVariablesTabProps>) {
+  const { t: workflowT } = useWorkflowTranslation()
   return (
     <div className="flex flex-col gap-3 p-3.5">
       {!readOnly && (
@@ -217,8 +218,7 @@ export function StudioWorkflowVariablesTab({
 
       {variables.length === 0 && (
         <p className="py-6 text-center text-xs text-muted-foreground">
-          No workflow variables defined yet. Variables let activities share data across execution
-          steps.
+          {workflowT("workflowsUi.studio.variables.empty")}
         </p>
       )}
 

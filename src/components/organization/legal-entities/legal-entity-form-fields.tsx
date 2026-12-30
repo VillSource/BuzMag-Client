@@ -106,67 +106,16 @@ function LegalEntityHqFields({
   )
 }
 
-export function LegalEntityFormFields({
+function LegalEntityFiscalFields({
   form,
-  isEdit,
   onChange,
 }: Readonly<{
   form: LegalEntityFormState
-  isEdit: boolean
   onChange: FieldChange
 }>) {
   const { t: _adminOrgT } = useAdminOrgTranslation()
   return (
     <>
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <Field>
-          <FieldLabel>
-            {_adminOrgT("organization.text.k35c173445b", { defaultValue: "Code *" })}
-          </FieldLabel>
-          <Input
-            value={form.code}
-            placeholder="e.g. ACME-TH"
-            onChange={(e) => onChange("code", e.target.value)}
-          />
-        </Field>
-        <Field>
-          <FieldLabel>
-            {_adminOrgT("organization.text.k380ac5a0fb", { defaultValue: "Country code *" })}
-          </FieldLabel>
-          <Input
-            value={form.countryCode}
-            disabled={isEdit}
-            placeholder="e.g. TH"
-            onChange={(e) => onChange("countryCode", e.target.value)}
-          />
-        </Field>
-      </div>
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <Field>
-          <FieldLabel>
-            {_adminOrgT("organization.text.k9416f1d3b0", { defaultValue: "Legal name *" })}
-          </FieldLabel>
-          <Input
-            value={form.legalName}
-            placeholder={_adminOrgT("organization.text.ke4450c499e", {
-              defaultValue: "Local legal name",
-            })}
-            onChange={(e) => onChange("legalName", e.target.value)}
-          />
-        </Field>
-        <Field>
-          <FieldLabel>
-            {_adminOrgT("organization.text.kdf411eb729", { defaultValue: "International name *" })}
-          </FieldLabel>
-          <Input
-            value={form.intlName}
-            placeholder={_adminOrgT("organization.text.kb35e18a069", {
-              defaultValue: "International name",
-            })}
-            onChange={(e) => onChange("intlName", e.target.value)}
-          />
-        </Field>
-      </div>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <Field>
           <FieldLabel>
@@ -180,7 +129,7 @@ export function LegalEntityFormFields({
           </FieldLabel>
           <Input
             value={form.baseCurrency}
-            placeholder="THB"
+            placeholder={_adminOrgT("orgUi.shared.currencyPlaceholder")}
             onChange={(e) => onChange("baseCurrency", e.target.value)}
           />
         </Field>
@@ -216,11 +165,77 @@ export function LegalEntityFormFields({
           </FieldLabel>
           <Input
             value={form.timeZoneId}
-            placeholder="Asia/Bangkok"
+            placeholder={_adminOrgT("orgUi.legalEntities.form.timeZonePlaceholder")}
             onChange={(e) => onChange("timeZoneId", e.target.value)}
           />
         </Field>
       </div>
+    </>
+  )
+}
+
+export function LegalEntityFormFields({
+  form,
+  isEdit,
+  onChange,
+}: Readonly<{
+  form: LegalEntityFormState
+  isEdit: boolean
+  onChange: FieldChange
+}>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
+  return (
+    <>
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <Field>
+          <FieldLabel>
+            {_adminOrgT("organization.text.k35c173445b", { defaultValue: "Code *" })}
+          </FieldLabel>
+          <Input
+            value={form.code}
+            placeholder={_adminOrgT("orgUi.legalEntities.form.codePlaceholder")}
+            onChange={(e) => onChange("code", e.target.value)}
+          />
+        </Field>
+        <Field>
+          <FieldLabel>
+            {_adminOrgT("organization.text.k380ac5a0fb", { defaultValue: "Country code *" })}
+          </FieldLabel>
+          <Input
+            value={form.countryCode}
+            disabled={isEdit}
+            placeholder={_adminOrgT("orgUi.legalEntities.form.countryPlaceholder")}
+            onChange={(e) => onChange("countryCode", e.target.value)}
+          />
+        </Field>
+      </div>
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <Field>
+          <FieldLabel>
+            {_adminOrgT("organization.text.k9416f1d3b0", { defaultValue: "Legal name *" })}
+          </FieldLabel>
+          <Input
+            value={form.legalName}
+            placeholder={_adminOrgT("organization.text.ke4450c499e", {
+              defaultValue: "Local legal name",
+            })}
+            onChange={(e) => onChange("legalName", e.target.value)}
+          />
+        </Field>
+        <Field>
+          <FieldLabel>
+            {_adminOrgT("organization.text.kdf411eb729", { defaultValue: "International name *" })}
+          </FieldLabel>
+          <Input
+            value={form.intlName}
+            placeholder={_adminOrgT("organization.text.kb35e18a069", {
+              defaultValue: "International name",
+            })}
+            onChange={(e) => onChange("intlName", e.target.value)}
+          />
+        </Field>
+      </div>
+      <LegalEntityFiscalFields form={form} onChange={onChange} />
       {!isEdit && <LegalEntityHqFields form={form} onChange={onChange} />}
     </>
   )

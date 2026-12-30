@@ -1,4 +1,5 @@
 import * as React from "react"
+import i18n from "@/lib/i18n"
 import {
   useNodesInitialized,
   useReactFlow,
@@ -21,25 +22,39 @@ export const FIT_VIEW_OPTIONS = {
   maxZoom: 1.1,
 } as const
 
-export const EMPTY_COPY_BY_KIND: Record<
-  ElsaWorkflowKind,
-  { title: string; description: string }
-> = {
-  flowchart: {
-    title: "Empty workflow canvas",
-    description:
-      "Drag an activity from the toolbox or tap + Activity to start building.",
-  },
-  sequence: {
-    title: "Empty sequence pipeline",
-    description:
-      "Add activities from the toolbox to build an ordered step-by-step sequence.",
-  },
-  statemachine: {
-    title: "Empty state machine",
-    description:
-      "Add a state from the toolbox or drag + Add State onto the canvas to begin.",
-  },
+export const EMPTY_COPY_BY_KIND: Record<ElsaWorkflowKind, { title: string; description: string }> =
+  {
+    flowchart: {
+      get title() {
+        return i18n.t("workflowsUi.canvas.empty.flowchartTitle")
+      },
+      get description() {
+        return i18n.t("workflowsUi.canvas.empty.flowchartDescription")
+      },
+    },
+    sequence: {
+      get title() {
+        return i18n.t("workflowsUi.canvas.empty.sequenceTitle")
+      },
+      get description() {
+        return i18n.t("workflowsUi.canvas.empty.sequenceDescription")
+      },
+    },
+    statemachine: {
+      get title() {
+        return i18n.t("workflowsUi.canvas.empty.stateMachineTitle")
+      },
+      get description() {
+        return i18n.t("workflowsUi.canvas.empty.stateMachineDescription")
+      },
+    },
+  }
+
+export function getEmptyCopyByKind(kind: ElsaWorkflowKind): { title: string; description: string } {
+  return {
+    title: EMPTY_COPY_BY_KIND[kind].title,
+    description: EMPTY_COPY_BY_KIND[kind].description,
+  }
 }
 
 function centerOnNode(
@@ -48,11 +63,10 @@ function centerOnNode(
 ) {
   const width = target.measured?.width ?? 256
   const height = target.measured?.height ?? 96
-  void reactFlow.setCenter(
-    target.position.x + width / 2,
-    target.position.y + height / 2,
-    { zoom: 1, duration: 320 }
-  )
+  void reactFlow.setCenter(target.position.x + width / 2, target.position.y + height / 2, {
+    zoom: 1,
+    duration: 320,
+  })
 }
 
 export function useCanvasInteractions(options: {
@@ -61,25 +75,13 @@ export function useCanvasInteractions(options: {
   focusKey?: number
   readOnly: boolean
   descriptorMap?: Map<string, ActivityDescriptor>
-  onDropActivity?: (
-    descriptor: ActivityDescriptor,
-    position: { x: number; y: number }
-  ) => void
+  onDropActivity?: (descriptor: ActivityDescriptor, position: { x: number; y: number }) => void
   onDropState?: (position: { x: number; y: number }) => void
 }) {
-  const {
-    nodes,
-    focusNodeId,
-    focusKey,
-    readOnly,
-    descriptorMap,
-    onDropActivity,
-    onDropState,
-  } = options
+  const { nodes, focusNodeId, focusKey, readOnly, descriptorMap, onDropActivity, onDropState } =
+    options
   const reactFlow = useReactFlow<ElsaCanvasNode, ElsaCanvasEdge>()
-  const hasTargetNode = Boolean(
-    focusNodeId && nodes.some((n) => n.id === focusNodeId)
-  )
+  const hasTargetNode = Boolean(focusNodeId && nodes.some((n) => n.id === focusNodeId))
   const focusSignature = focusNodeId && hasTargetNode ? `${focusNodeId}:${focusKey ?? 0}` : ""
 
   React.useEffect(() => {
@@ -107,9 +109,7 @@ export function useCanvasInteractions(options: {
         return
       }
       if (!onDropActivity || !descriptorMap) return
-      const descriptor = descriptorMap.get(
-        event.dataTransfer.getData(ELSA_ACTIVITY_DRAG_MIME)
-      )
+      const descriptor = descriptorMap.get(event.dataTransfer.getData(ELSA_ACTIVITY_DRAG_MIME))
       if (descriptor) onDropActivity(descriptor, pos)
     },
     [descriptorMap, onDropActivity, onDropState, reactFlow, readOnly]
@@ -160,14 +160,8 @@ export function LayoutInternalsSync(props: {
   viewportMemoryRef: React.RefObject<Map<string, Viewport>>
   onViewportChange?: (viewport: Viewport) => void
 }) {
-  const {
-    canvasKey,
-    syncKey,
-    nodeIdsKey,
-    skipInitialFit,
-    viewportMemoryRef,
-    onViewportChange,
-  } = props
+  const { canvasKey, syncKey, nodeIdsKey, skipInitialFit, viewportMemoryRef, onViewportChange } =
+    props
   const reactFlow = useReactFlow<ElsaCanvasNode, ElsaCanvasEdge>()
   const nodesInitialized = useNodesInitialized()
   const updateNodeInternals = useUpdateNodeInternals()
@@ -204,7 +198,16 @@ export function LayoutInternalsSync(props: {
       return
     }
     pendingFitKeyRef.current = canvasKey
-  }, [canvasKey, nodeIdsKey, onViewportChange, reactFlow, skipInitialFit, syncKey, updateNodeInternals, viewportMemoryRef])
+  }, [
+    canvasKey,
+    nodeIdsKey,
+    onViewportChange,
+    reactFlow,
+    skipInitialFit,
+    syncKey,
+    updateNodeInternals,
+    viewportMemoryRef,
+  ])
 
   React.useEffect(() => {
     if (pendingFitKeyRef.current !== canvasKey || !nodeIdsKey || !nodesInitialized) return
@@ -216,7 +219,15 @@ export function LayoutInternalsSync(props: {
       runCanvasFitView({ reactFlow, canvasKey, duration: 0, viewportMemoryRef, onViewportChange })
     })
     return () => window.cancelAnimationFrame(rafId)
-  }, [canvasKey, nodeIdsKey, nodesInitialized, onViewportChange, reactFlow, updateNodeInternals, viewportMemoryRef])
+  }, [
+    canvasKey,
+    nodeIdsKey,
+    nodesInitialized,
+    onViewportChange,
+    reactFlow,
+    updateNodeInternals,
+    viewportMemoryRef,
+  ])
 
   React.useEffect(() => {
     if (prevSyncKeyRef.current === syncKey) return
@@ -227,14 +238,28 @@ export function LayoutInternalsSync(props: {
     const rafId = window.requestAnimationFrame(() => {
       updateNodeInternals(ids)
       timerId = window.setTimeout(() => {
-        runCanvasFitView({ reactFlow, canvasKey, duration: 220, viewportMemoryRef, onViewportChange })
+        runCanvasFitView({
+          reactFlow,
+          canvasKey,
+          duration: 220,
+          viewportMemoryRef,
+          onViewportChange,
+        })
       }, 60)
     })
     return () => {
       window.cancelAnimationFrame(rafId)
       if (timerId !== null) window.clearTimeout(timerId)
     }
-  }, [canvasKey, nodeIdsKey, onViewportChange, reactFlow, syncKey, updateNodeInternals, viewportMemoryRef])
+  }, [
+    canvasKey,
+    nodeIdsKey,
+    onViewportChange,
+    reactFlow,
+    syncKey,
+    updateNodeInternals,
+    viewportMemoryRef,
+  ])
 
   return null
 }

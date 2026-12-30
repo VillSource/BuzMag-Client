@@ -5,6 +5,7 @@ import {
   LogLevel,
 } from "@microsoft/signalr"
 import { API_BASE_URL, stripTrailingSlashes } from "@/api/client"
+import i18n from "@/lib/i18n"
 
 export const DEFAULT_REALTIME_HUB_PATH = "/api/v1/realtime/hub"
 
@@ -13,8 +14,7 @@ const START_RETRY_DELAYS_MS = [2_000, 5_000, 10_000, 20_000, 30_000]
 
 export function resolveRealtimeHubUrl(
   baseUrl: string = API_BASE_URL,
-  hubPath: string = import.meta.env.VITE_REALTIME_HUB_PATH ||
-    DEFAULT_REALTIME_HUB_PATH
+  hubPath: string = import.meta.env.VITE_REALTIME_HUB_PATH || DEFAULT_REALTIME_HUB_PATH
 ): string {
   if (/^https?:\/\//i.test(hubPath)) {
     return hubPath
@@ -25,10 +25,7 @@ export function resolveRealtimeHubUrl(
 }
 
 export function getReconnectRetryDelayMs(attempt: number): number {
-  const index = Math.min(
-    Math.max(0, attempt),
-    RECONNECT_RETRY_DELAYS_MS.length - 1
-  )
+  const index = Math.min(Math.max(0, attempt), RECONNECT_RETRY_DELAYS_MS.length - 1)
   return RECONNECT_RETRY_DELAYS_MS[index]
 }
 
@@ -55,7 +52,7 @@ export function formatRealtimeError(err: unknown): string {
   if (typeof err === "string" && err.length > 0) {
     return err
   }
-  return "Realtime hub connection failed."
+  return i18n.t("coreUi.realtime.connectionFailed")
 }
 
 export function buildHubConnection(options: {

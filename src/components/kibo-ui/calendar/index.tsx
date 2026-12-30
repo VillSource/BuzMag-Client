@@ -1,11 +1,9 @@
 "use client"
 
 import * as React from "react"
+import { useTranslation } from "react-i18next"
 import { getDay, getDaysInMonth, isSameDay } from "date-fns"
-import {
-  useCalendarContext,
-  type Feature,
-} from "@/components/kibo-ui/calendar/calendar-context"
+import { useCalendarContext, type Feature } from "@/components/kibo-ui/calendar/calendar-context"
 import { cn } from "@/lib/utils"
 
 export type CalendarHeaderProps = {
@@ -18,9 +16,7 @@ export const CalendarHeader = ({ className }: Readonly<CalendarHeaderProps>) => 
     const weekdays: string[] = []
     const baseDate = new Date(2024, 0, startDay)
     for (let i = 0; i < 7; i += 1) {
-      weekdays.push(
-        new Intl.DateTimeFormat(locale, { weekday: "short" }).format(baseDate)
-      )
+      weekdays.push(new Intl.DateTimeFormat(locale, { weekday: "short" }).format(baseDate))
       baseDate.setDate(baseDate.getDate() + 1)
     }
     return weekdays
@@ -45,17 +41,15 @@ export type CalendarItemProps = {
   className?: string
 }
 
-export const CalendarItem = React.memo(
-  ({ feature, className }: CalendarItemProps) => (
-    <div className={cn("flex items-center gap-1.5 text-xs", className)}>
-      <div
-        className="size-2 shrink-0 rounded-full"
-        style={{ backgroundColor: feature.status.color }}
-      />
-      <span className="truncate">{feature.name}</span>
-    </div>
-  )
-)
+export const CalendarItem = React.memo(({ feature, className }: CalendarItemProps) => (
+  <div className={cn("flex items-center gap-1.5 text-xs", className)}>
+    <div
+      className="size-2 shrink-0 rounded-full"
+      style={{ backgroundColor: feature.status.color }}
+    />
+    <span className="truncate">{feature.name}</span>
+  </div>
+))
 CalendarItem.displayName = "CalendarItem"
 
 export type CalendarBodyProps = {
@@ -91,10 +85,8 @@ function CalendarDayCell({
   renderDayBadge?: (date: Date, features: Feature[]) => React.ReactNode
   renderEmptyDay?: (date: Date) => React.ReactNode
 }>) {
-  const date = React.useMemo(
-    () => new Date(year, month, day),
-    [year, month, day]
-  )
+  const { t } = useTranslation()
+  const date = React.useMemo(() => new Date(year, month, day), [year, month, day])
   const isToday = isSameDay(date, today)
   const extraClass = getDayClassName?.(date, dayFeatures)
 
@@ -113,14 +105,12 @@ function CalendarDayCell({
       </div>
       <div className="mt-1 flex w-full flex-col gap-1">
         {dayFeatures.slice(0, 3).map((feature) => (
-          <React.Fragment key={feature.id}>
-            {children({ feature })}
-          </React.Fragment>
+          <React.Fragment key={feature.id}>{children({ feature })}</React.Fragment>
         ))}
         {dayFeatures.length === 0 && renderEmptyDay?.(date)}
         {dayFeatures.length > 3 && (
           <span className="block px-1 text-[10px] text-muted-foreground">
-            +{dayFeatures.length - 3} more
+            {t("sharedUi.calendar.moreItems", { count: dayFeatures.length - 3 })}
           </span>
         )}
       </div>
@@ -143,12 +133,7 @@ function CalendarDayCell({
   }
 
   return (
-    <div
-      className={cn(
-        "flex min-h-24 w-full flex-col items-start p-2 text-left",
-        extraClass
-      )}
-    >
+    <div className={cn("flex min-h-24 w-full flex-col items-start p-2 text-left", extraClass)}>
       {content}
     </div>
   )
@@ -169,10 +154,7 @@ export const CalendarBody = ({
   const firstDay = (getDay(currentMonthDate) - startDay + 7) % 7
   const daysInPrevMonth = getDaysInMonth(new Date(year, month - 1, 1))
 
-  const leadingDays = Array.from(
-    { length: firstDay },
-    (_, i) => daysInPrevMonth - firstDay + 1 + i
-  )
+  const leadingDays = Array.from({ length: firstDay }, (_, i) => daysInPrevMonth - firstDay + 1 + i)
   const currentDays = Array.from({ length: daysInMonth }, (_, i) => i + 1)
   const trailingCount = (7 - ((firstDay + daysInMonth) % 7)) % 7
   const trailingDays = Array.from({ length: trailingCount }, (_, i) => i + 1)
@@ -190,12 +172,7 @@ export const CalendarBody = ({
   }, [daysInMonth, features, month, year])
 
   return (
-    <div
-      className={cn(
-        "grid flex-grow grid-cols-7 divide-x divide-y border-b",
-        className
-      )}
-    >
+    <div className={cn("grid flex-grow grid-cols-7 divide-x divide-y border-b", className)}>
       {leadingDays.map((day) => (
         <div
           key={`prev-${day}`}

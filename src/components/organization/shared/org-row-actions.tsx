@@ -102,7 +102,7 @@ export function OrgRowActions({ title, subtitle, items }: Readonly<OrgRowActions
           type="button"
           variant="ghost"
           size="icon-sm"
-          aria-label={`Actions for ${title}`}
+          aria-label={t("orgUi.shared.rowActionsAria", { title })}
           onClick={(e) => {
             e.stopPropagation()
             setDrawerOpen(true)
@@ -129,7 +129,7 @@ export function OrgRowActions({ title, subtitle, items }: Readonly<OrgRowActions
             type="button"
             variant="ghost"
             size="icon-sm"
-            aria-label={`Actions for ${title}`}
+            aria-label={t("orgUi.shared.rowActionsAria", { title })}
             onClick={(e) => e.stopPropagation()}
           />
         }

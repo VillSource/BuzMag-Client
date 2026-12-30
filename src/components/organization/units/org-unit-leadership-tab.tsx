@@ -54,7 +54,7 @@ export function OrgUnitLeadershipTab({ refId }: Readonly<{ refId: string }>) {
               <span className="truncate text-sm font-medium">{node.ouName}</span>
             </div>
             <span className="text-xs text-muted-foreground">
-              {node.managerTitle || "Vacant manager position"}
+              {node.managerTitle || _adminOrgT("orgUi.units.leadership.vacantManager")}
             </span>
           </div>
           <OrgStatusBadge active={node.ouIsActive} />

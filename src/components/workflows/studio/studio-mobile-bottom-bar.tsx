@@ -63,7 +63,9 @@ export function StudioMobileBottomBar({
           onClick={onOpenInspector}
         >
           <SlidersHorizontalIcon className="size-3.5 shrink-0" />
-          <span className="truncate">{selectedNodeLabel || "Settings"}</span>
+          <span className="truncate">
+            {selectedNodeLabel || workflowT("workflows.text.settings")}
+          </span>
         </Button>
 
         <Button

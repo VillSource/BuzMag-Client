@@ -63,8 +63,7 @@ function UomConversionsToolbar({
   )
 }
 
-export function UomConversionsTab() {
-  const { t: _adminOrgT } = useAdminOrgTranslation()
+function useUomConversionsTabState() {
   const [page, setPage] = React.useState(1)
   const [fromUom, setFromUom] = React.useState<string | null>(null)
   const [toUom, setToUom] = React.useState<string | null>(null)
@@ -110,36 +109,63 @@ export function UomConversionsTab() {
     )
   }
 
+  return {
+    setPage,
+    fromUom,
+    setFromUom,
+    toUom,
+    setToUom,
+    status,
+    setStatus,
+    selected,
+    setSelected,
+    formOpen,
+    setFormOpen,
+    editing,
+    setEditing,
+    deleting,
+    setDeleting,
+    query,
+    mutations,
+    handleToggleActive,
+    handleDeleteConfirm,
+  }
+}
+
+export function UomConversionsTab() {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
+  const state = useUomConversionsTabState()
+
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <UomConversionsToolbar
-        fromUom={fromUom}
-        toUom={toUom}
-        status={status}
+        fromUom={state.fromUom}
+        toUom={state.toUom}
+        status={state.status}
         onFrom={(v) => {
-          setFromUom(v)
-          setPage(1)
+          state.setFromUom(v)
+          state.setPage(1)
         }}
         onTo={(v) => {
-          setToUom(v)
-          setPage(1)
+          state.setToUom(v)
+          state.setPage(1)
         }}
         onStatus={(v) => {
-          setStatus(v)
-          setPage(1)
+          state.setStatus(v)
+          state.setPage(1)
         }}
         onAdd={() => {
-          setEditing(null)
-          setFormOpen(true)
+          state.setEditing(null)
+          state.setFormOpen(true)
         }}
       />
       <MasterDataListViewport
-        isLoading={query.isLoading}
-        isError={query.isError}
-        isEmpty={query.items.length === 0}
-        errorTitle="Failed to load UoM conversions"
-        errorDescription="Could not fetch conversion rules."
-        onRetry={() => void query.refetch()}
+        isLoading={state.query.isLoading}
+        isError={state.query.isError}
+        isEmpty={state.query.items.length === 0}
+        errorTitle={_adminOrgT("adminUi.masterData.uom.conversions.errors.loadTitle")}
+        errorDescription={_adminOrgT("adminUi.masterData.uom.conversions.errors.loadDescription")}
+        onRetry={() => void state.query.refetch()}
         emptyIcon={<ArrowLeftRightIcon />}
         emptyTitle={_adminOrgT("adminConsole.text.k22c5ce4dfe", {
           defaultValue: "No conversions found",
@@ -147,43 +173,53 @@ export function UomConversionsTab() {
         emptyDescription={_adminOrgT("adminConsole.text.k06f1cad8f2", {
           defaultValue: "Create a conversion rule between units of measure.",
         })}
-        mobileContent={<UomConversionsMobileList items={query.items} onSelect={setSelected} />}
-        desktopContent={<UomConversionsTable items={query.items} onSelect={setSelected} />}
+        mobileContent={
+          <UomConversionsMobileList items={state.query.items} onSelect={state.setSelected} />
+        }
+        desktopContent={
+          <UomConversionsTable items={state.query.items} onSelect={state.setSelected} />
+        }
       />
       <AdminPagination
-        pageNumber={query.meta.pageNumber}
-        totalPages={query.meta.totalPages}
-        totalCount={query.meta.totalCount}
-        itemLabel="conversions"
-        hasPrevious={query.meta.hasPrevious}
-        hasNext={query.meta.hasNext}
-        onPageChange={setPage}
+        pageNumber={state.query.meta.pageNumber}
+        totalPages={state.query.meta.totalPages}
+        totalCount={state.query.meta.totalCount}
+        itemLabel={_adminOrgT("adminUi.masterData.uom.conversions.paginationLabel")}
+        hasPrevious={state.query.meta.hasPrevious}
+        hasNext={state.query.meta.hasNext}
+        onPageChange={state.setPage}
       />
       <UomConversionDetailPanel
-        selected={selected}
-        onClose={() => setSelected(null)}
+        selected={state.selected}
+        onClose={() => state.setSelected(null)}
         onEdit={(item) => {
-          setEditing(item)
-          setFormOpen(true)
+          state.setEditing(item)
+          state.setFormOpen(true)
         }}
-        onToggleActive={handleToggleActive}
-        onDelete={setDeleting}
+        onToggleActive={state.handleToggleActive}
+        onDelete={state.setDeleting}
       />
-      <UomConversionFormModal open={formOpen} editing={editing} onOpenChange={setFormOpen} />
+      <UomConversionFormModal
+        open={state.formOpen}
+        editing={state.editing}
+        onOpenChange={state.setFormOpen}
+      />
       <AdminDeleteDialog
-        open={Boolean(deleting)}
+        open={Boolean(state.deleting)}
         title={_adminOrgT("adminConsole.text.k1d71f07481", {
           defaultValue: "Delete UoM conversion?",
         })}
-        targetName={deleting ? `${deleting.fromUomCode} → ${deleting.toUomCode}` : ""}
+        targetName={
+          state.deleting ? `${state.deleting.fromUomCode} → ${state.deleting.toUomCode}` : ""
+        }
         description="will be permanently deleted."
-        isPending={mutations.remove.isPending}
+        isPending={state.mutations.remove.isPending}
         onOpenChange={(o) => {
           if (!o) {
-            setDeleting(null)
+            state.setDeleting(null)
           }
         }}
-        onConfirm={handleDeleteConfirm}
+        onConfirm={state.handleDeleteConfirm}
       />
     </div>
   )

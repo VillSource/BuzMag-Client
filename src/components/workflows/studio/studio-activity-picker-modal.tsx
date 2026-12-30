@@ -116,7 +116,7 @@ export function ActivityPickerDialog({
         if (next) setOnlyTriggers(Boolean(preferTriggers))
         onOpenChange(next)
       }}
-      title={`Select ${title}`}
+      title={workflowT("workflowsUi.studio.activityPicker.selectTitle", { title })}
       description={workflowT(
         "workflows.text.choose_an_elsa_activity_descriptor_to_assign_to_this_slot",
         { defaultValue: "Choose an Elsa activity descriptor to assign to this slot." }

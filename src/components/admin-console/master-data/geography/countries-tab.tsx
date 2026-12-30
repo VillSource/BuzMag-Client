@@ -44,7 +44,9 @@ function CountriesTable({
           <TableHead>
             {_adminOrgT("adminConsole.text.k709a23220f", { defaultValue: "Name" })}
           </TableHead>
-          <TableHead>Alpha-3</TableHead>
+          <TableHead>
+            {_adminOrgT("adminUi.masterData.geography.countries.columns.alpha3")}
+          </TableHead>
           <TableHead>
             {_adminOrgT("adminConsole.text.k5049e521d2", { defaultValue: "Dial Code" })}
           </TableHead>
@@ -193,8 +195,10 @@ export function CountriesTab() {
         isLoading={query.isLoading}
         isError={query.isError}
         isEmpty={query.items.length === 0}
-        errorTitle="Failed to load countries"
-        errorDescription="Could not fetch ISO countries. Please try again."
+        errorTitle={_adminOrgT("adminUi.masterData.geography.countries.errors.loadTitle")}
+        errorDescription={_adminOrgT(
+          "adminUi.masterData.geography.countries.errors.loadDescription"
+        )}
         onRetry={() => void query.refetch()}
         emptyIcon={<GlobeIcon />}
         emptyTitle={_adminOrgT("adminConsole.text.kce5758956c", {
@@ -235,7 +239,7 @@ export function CountriesTab() {
         pageNumber={query.meta.pageNumber}
         totalPages={query.meta.totalPages}
         totalCount={query.meta.totalCount}
-        itemLabel="countries"
+        itemLabel={_adminOrgT("adminUi.masterData.geography.countries.paginationLabel")}
         hasPrevious={query.meta.hasPrevious}
         hasNext={query.meta.hasNext}
         onPageChange={setPage}

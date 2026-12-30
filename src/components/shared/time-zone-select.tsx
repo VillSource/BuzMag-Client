@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next"
 import type { UnifiedOptionItemDto } from "@/api/generated/types/UnifiedOptionItemDto"
 import { MasterDataLookupSelect } from "@/components/shared/master-data-select"
 import type { MasterDataLookupFilterMap } from "@/lib/master-data/master-data-options-config"
@@ -33,22 +34,23 @@ export type TimeZoneSelectProps = BaseTimeZoneSelectProps &
   )
 
 export function TimeZoneSelect({
-  placeholder = "Select time zone…",
-  searchPlaceholder = "Search IANA ID, name, or UTC offset…",
-  emptyMessage = "No matching time zones found.",
-  title = "Select Time Zone",
+  placeholder,
+  searchPlaceholder,
+  emptyMessage,
+  title,
   filters,
   ...rest
 }: TimeZoneSelectProps) {
+  const { t } = useTranslation()
   return (
     <MasterDataLookupSelect
       {...rest}
       lookupKey="timeZones"
       filters={filters ?? { IsActive: true }}
-      placeholder={placeholder}
-      searchPlaceholder={searchPlaceholder}
-      emptyMessage={emptyMessage}
-      title={title}
+      placeholder={placeholder ?? t("sharedUi.timeZoneSelect.placeholder")}
+      searchPlaceholder={searchPlaceholder ?? t("sharedUi.timeZoneSelect.searchPlaceholder")}
+      emptyMessage={emptyMessage ?? t("sharedUi.timeZoneSelect.empty")}
+      title={title ?? t("sharedUi.timeZoneSelect.title")}
     />
   )
 }

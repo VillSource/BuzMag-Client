@@ -105,7 +105,10 @@ function RolePermissionsBody({
       </div>
       <ScrollArea className="min-h-0 flex-1">
         {detail.isError ? (
-          <AdminPanelError message="Could not load permission catalog." onRetry={detail.refetch} />
+          <AdminPanelError
+            message={_adminOrgT("adminUi.identity.roles.errors.loadPermissions")}
+            onRetry={detail.refetch}
+          />
         ) : (
           <PermissionListContent
             isLoading={detail.isLoading}
@@ -146,12 +149,19 @@ export function RolePermissionsPanel({
   onOpenChange,
   onSavePermissions,
 }: Readonly<RolePermissionsPanelProps>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   return (
     <AdminResponsivePanel
       open={Boolean(role)}
       onOpenChange={onOpenChange}
-      title={role ? `${role.name} permissions` : "Role permissions"}
-      description={role?.description || "Select the permissions granted to this role."}
+      title={
+        role
+          ? _adminOrgT("adminUi.identity.roles.permissions.panelTitleNamed", { name: role.name })
+          : _adminOrgT("adminUi.identity.roles.permissions.panelTitle")
+      }
+      description={
+        role?.description || _adminOrgT("adminUi.identity.roles.permissions.panelDescription")
+      }
       desktopMaxWidthClass="sm:max-w-xl"
     >
       {role && (

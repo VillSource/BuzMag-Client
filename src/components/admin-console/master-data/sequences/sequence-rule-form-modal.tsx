@@ -104,7 +104,11 @@ export function SequenceRuleFormModal({
           onOpenChange(next)
         }
       }}
-      title={editing ? `Edit Sequence Rule ${editing.code}` : "Create Sequence Rule"}
+      title={
+        editing
+          ? _adminOrgT("adminUi.masterData.sequences.form.editTitle", { code: editing.code })
+          : _adminOrgT("adminUi.masterData.sequences.form.createTitle")
+      }
       description={_adminOrgT("adminConsole.text.k8c6375fbb9", {
         defaultValue: "Configure document numbering templates and reset policies.",
       })}

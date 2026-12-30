@@ -18,10 +18,8 @@ import { useUpdateOrganizationUnitType } from "@/api/generated/hooks/organizatio
 import type { CreateOrganizationUnitTypeRequest } from "@/api/generated/types/CreateOrganizationUnitTypeRequest"
 import type { UpdateOrganizationUnitTypeRequest } from "@/api/generated/types/UpdateOrganizationUnitTypeRequest"
 import { toast } from "@/components/ui/toast"
-import {
-  formatOrgError,
-  parseOrgPaged,
-} from "@/lib/organization/org-api-parsers"
+import { orgToast } from "@/hooks/org-toast"
+import { formatOrgError, parseOrgPaged } from "@/lib/organization/org-api-parsers"
 
 export interface UnitTypeFilters {
   pageNumber: number
@@ -44,10 +42,7 @@ export function useOrgUnitTypesQuery(filters: UnitTypeFilters) {
       PageNumber: filters.pageNumber,
       PageSize: filters.pageSize,
       Keyword: filters.keyword.trim() || undefined,
-      IsActive:
-        filters.statusFilter === "all"
-          ? undefined
-          : filters.statusFilter === "active",
+      IsActive: filters.statusFilter === "all" ? undefined : filters.statusFilter === "active",
     },
   })
   const paged = React.useMemo(
@@ -91,10 +86,10 @@ export function useOrgUnitTypeMutations() {
     mutation: {
       onSuccess: () => {
         invalidateAll()
-        toast.add({ type: "success", title: "Unit type created" })
+        toast.add({ type: "success", title: orgToast("success.unitTypeCreated") })
       },
       onError: (err) =>
-        notifyError("Create failed", err, "Could not create unit type."),
+        notifyError(orgToast("errors.createFailed"), err, orgToast("fallback.createUnitType")),
     },
   })
 
@@ -102,10 +97,10 @@ export function useOrgUnitTypeMutations() {
     mutation: {
       onSuccess: (_, vars) => {
         invalidateAll(vars.path.refId)
-        toast.add({ type: "success", title: "Unit type updated" })
+        toast.add({ type: "success", title: orgToast("success.unitTypeUpdated") })
       },
       onError: (err) =>
-        notifyError("Update failed", err, "Could not update unit type."),
+        notifyError(orgToast("errors.updateFailed"), err, orgToast("fallback.updateUnitType")),
     },
   })
 
@@ -113,10 +108,14 @@ export function useOrgUnitTypeMutations() {
     mutation: {
       onSuccess: (_, vars) => {
         invalidateAll(vars.path.refId)
-        toast.add({ type: "success", title: "Unit type activated" })
+        toast.add({ type: "success", title: orgToast("success.unitTypeActivated") })
       },
       onError: (err) =>
-        notifyError("Activation failed", err, "Could not activate unit type."),
+        notifyError(
+          orgToast("errors.activationFailed"),
+          err,
+          orgToast("fallback.activateUnitType")
+        ),
     },
   })
 
@@ -124,13 +123,13 @@ export function useOrgUnitTypeMutations() {
     mutation: {
       onSuccess: (_, vars) => {
         invalidateAll(vars.path.refId)
-        toast.add({ type: "success", title: "Unit type deactivated" })
+        toast.add({ type: "success", title: orgToast("success.unitTypeDeactivated") })
       },
       onError: (err) =>
         notifyError(
-          "Deactivation failed",
+          orgToast("errors.deactivationFailed"),
           err,
-          "Could not deactivate unit type."
+          orgToast("fallback.deactivateUnitType")
         ),
     },
   })
@@ -139,10 +138,10 @@ export function useOrgUnitTypeMutations() {
     mutation: {
       onSuccess: (_, vars) => {
         invalidateAll(vars.path.refId)
-        toast.add({ type: "success", title: "Unit type deleted" })
+        toast.add({ type: "success", title: orgToast("success.unitTypeDeleted") })
       },
       onError: (err) =>
-        notifyError("Delete failed", err, "Could not delete unit type."),
+        notifyError(orgToast("errors.deleteFailed"), err, orgToast("fallback.deleteUnitType")),
     },
   })
 
@@ -153,12 +152,9 @@ export function useOrgUnitTypeMutations() {
     updateUnitType: (refId: string, body: UpdateOrganizationUnitTypeRequest) =>
       updateMutation.mutateAsync({ path: { refId }, body }),
     isUpdating: updateMutation.isPending,
-    activateUnitType: (refId: string) =>
-      activateMutation.mutateAsync({ path: { refId } }),
-    deactivateUnitType: (refId: string) =>
-      deactivateMutation.mutateAsync({ path: { refId } }),
-    deleteUnitType: (refId: string) =>
-      deleteMutation.mutateAsync({ path: { refId } }),
+    activateUnitType: (refId: string) => activateMutation.mutateAsync({ path: { refId } }),
+    deactivateUnitType: (refId: string) => deactivateMutation.mutateAsync({ path: { refId } }),
+    deleteUnitType: (refId: string) => deleteMutation.mutateAsync({ path: { refId } }),
     isDeleting: deleteMutation.isPending,
   }
 }

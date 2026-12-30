@@ -11,6 +11,22 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { Spinner } from "@/components/ui/spinner"
 import type { IdentityGroup } from "@/lib/identity/identity-api-parsers"
 
+function UserRolesSkeleton() {
+  return (
+    <div className="flex flex-col divide-y px-4">
+      {["r1", "r2", "r3", "r4"].map((key) => (
+        <div key={key} className="flex items-start gap-3 py-3">
+          <Skeleton className="mt-0.5 size-4 shrink-0 rounded" />
+          <div className="flex flex-1 flex-col gap-1.5">
+            <Skeleton className="h-3.5 w-28" />
+            <Skeleton className="h-3 w-2/3" />
+          </div>
+        </div>
+      ))}
+    </div>
+  )
+}
+
 function UserRolesFooter({
   dirty,
   isSaving,
@@ -26,7 +42,9 @@ function UserRolesFooter({
   return (
     <div className="flex items-center justify-between gap-2 border-t px-4 py-3">
       <span className="text-xs text-muted-foreground">
-        {dirty ? "Unsaved changes" : "Up to date"}
+        {dirty
+          ? _adminOrgT("adminUi.shared.status.unsavedChanges")
+          : _adminOrgT("adminUi.shared.status.upToDate")}
       </span>
       <div className="flex items-center gap-2">
         {dirty && (
@@ -64,23 +82,14 @@ export function UserRolesTab({
   const [draftRoles, setDraftRoles] = React.useState<UserRoleDto[] | null>(null)
   const resolvedRoles = draftRoles ?? roles
 
-  if (isLoading) {
-    return (
-      <div className="flex flex-col divide-y px-4">
-        {["r1", "r2", "r3", "r4"].map((key) => (
-          <div key={key} className="flex items-start gap-3 py-3">
-            <Skeleton className="mt-0.5 size-4 shrink-0 rounded" />
-            <div className="flex flex-1 flex-col gap-1.5">
-              <Skeleton className="h-3.5 w-28" />
-              <Skeleton className="h-3 w-2/3" />
-            </div>
-          </div>
-        ))}
-      </div>
-    )
-  }
+  if (isLoading) return <UserRolesSkeleton />
   if (isError) {
-    return <AdminPanelError message="Could not load user roles." onRetry={onRetry} />
+    return (
+      <AdminPanelError
+        message={_adminOrgT("adminUi.identity.users.errors.loadRoles")}
+        onRetry={onRetry}
+      />
+    )
   }
   if (resolvedRoles.length === 0) {
     return (
@@ -183,7 +192,12 @@ export function UserGroupsTab({
     )
   }
   if (isError) {
-    return <AdminPanelError message="Could not load user groups." onRetry={onRetry} />
+    return (
+      <AdminPanelError
+        message={_adminOrgT("adminUi.identity.users.errors.loadGroups")}
+        onRetry={onRetry}
+      />
+    )
   }
   if (groups.length === 0) {
     return (

@@ -126,6 +126,7 @@ function OrgUnitDetailModals({
 }
 
 export function OrgUnitDetailPage({ refId }: Readonly<{ refId: string }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   const navigate = useNavigate()
   const detailQuery = useOrgUnitDetailQuery(refId)
   const mutations = useOrgUnitMutations()
@@ -146,9 +147,9 @@ export function OrgUnitDetailPage({ refId }: Readonly<{ refId: string }>) {
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col overflow-hidden">
       <OrgDetailPageHeader
-        backLabel="Back to Organization Units"
+        backLabel={_adminOrgT("orgUi.units.detail.backToList")}
         onBack={() => void navigate({ to: "/organization/units" })}
-        title={unit?.name ?? "Organization Unit"}
+        title={unit?.name ?? _adminOrgT("orgUi.units.detail.fallbackTitle")}
         subtitle={unit?.intlName}
         badges={
           unit ? (

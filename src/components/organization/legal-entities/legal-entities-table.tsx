@@ -23,7 +23,11 @@ export interface LegalEntitiesTableProps {
   onRequestDelete: (entity: LegalEntitySummaryResponse) => void
 }
 
-function buildRowActions(entity: LegalEntitySummaryResponse, props: LegalEntitiesTableProps) {
+function buildRowActions(
+  entity: LegalEntitySummaryResponse,
+  props: LegalEntitiesTableProps,
+  t: (key: string) => string
+) {
   return [
     {
       id: "inspect",
@@ -39,13 +43,13 @@ function buildRowActions(entity: LegalEntitySummaryResponse, props: LegalEntitie
     },
     {
       id: "edit",
-      label: "Edit entity",
+      label: t("orgUi.legalEntities.actions.edit"),
       icon: <PencilIcon />,
       onSelect: () => props.onEdit(entity.refId),
     },
     {
       id: "delete",
-      label: "Delete entity",
+      label: t("orgUi.legalEntities.actions.delete"),
       icon: <Trash2Icon />,
       variant: "destructive" as const,
       separatorBefore: true,
@@ -55,6 +59,7 @@ function buildRowActions(entity: LegalEntitySummaryResponse, props: LegalEntitie
 }
 
 function LegalEntitiesMobileList(props: Readonly<LegalEntitiesTableProps>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   return (
     <div className="flex flex-col divide-y">
       {props.entities.map((entity) => (
@@ -77,16 +82,20 @@ function LegalEntitiesMobileList(props: Readonly<LegalEntitiesTableProps>) {
             </div>
             <span className="truncate text-sm font-medium">{entity.legalName}</span>
             <span className="truncate text-xs text-muted-foreground">
-              {entity.intlName} · Tax ID: {entity.taxId}
+              {entity.intlName} ·{" "}
+              {_adminOrgT("orgUi.legalEntities.table.taxIdLabel", { taxId: entity.taxId })}
             </span>
             <span className="text-[11px] text-muted-foreground">
-              {entity.baseCurrency} · {toSafeNumber(entity.activeBranchCount)} active branches
+              {entity.baseCurrency} ·{" "}
+              {_adminOrgT("orgUi.legalEntities.table.activeBranchesCount", {
+                count: toSafeNumber(entity.activeBranchCount),
+              })}
             </span>
           </button>
           <OrgRowActions
             title={entity.legalName}
             subtitle={entity.code}
-            items={buildRowActions(entity, props)}
+            items={buildRowActions(entity, props, _adminOrgT)}
           />
         </div>
       ))}
@@ -153,7 +162,7 @@ export function LegalEntitiesTable(props: Readonly<LegalEntitiesTableProps>) {
               <OrgRowActions
                 title={entity.legalName}
                 subtitle={entity.code}
-                items={buildRowActions(entity, props)}
+                items={buildRowActions(entity, props, _adminOrgT)}
               />
             </TableCell>
           </TableRow>

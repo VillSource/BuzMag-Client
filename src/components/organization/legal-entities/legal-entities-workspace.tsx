@@ -163,7 +163,7 @@ export function LegalEntitiesWorkspace() {
         pageNumber={paged.pageNumber}
         totalPages={paged.totalPages}
         totalCount={paged.totalCount}
-        itemLabel="legal entities"
+        itemLabel={_adminOrgT("orgUi.legalEntities.pagination.itemLabel")}
         hasPrevious={paged.hasPrevious}
         hasNext={paged.hasNext}
         onPageChange={(pageNumber) => setFilters((p) => ({ ...p, pageNumber }))}

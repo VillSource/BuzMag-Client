@@ -108,6 +108,7 @@
       "days_other": "{{count}} วัน",
       "unknownIp": "ไม่ทราบ IP",
       "activeSession": "เซสชันที่ใช้งาน",
+      "notAvailable": "ไม่มีข้อมูล",
       "sessionTitle": "{{browser}} บน {{os}}",
       "navigation": {
         "public-profile": "โปรไฟล์",

@@ -23,7 +23,7 @@ const router = createRouter({
   routeTree,
   defaultPreload: "intent",
   defaultPendingComponent: () => (
-    <WorkspaceLoadingView label="Loading view..." />
+    <WorkspaceLoadingView label="Loading view..." labelKey="shell.loadingView" />
   ),
   defaultPendingMs: 120,
   defaultPendingMinMs: 180,

@@ -51,6 +51,7 @@ function JournalEntryCard({
   isSelected: boolean
   onSelect: () => void
 }>) {
+  const { t: workflowT } = useWorkflowTranslation()
   return (
     <button
       type="button"
@@ -66,7 +67,7 @@ function JournalEntryCard({
           <span className="truncate text-xs font-semibold">{resolveJournalEntryTitle(entry)}</span>
         </div>
         <span className="max-w-[120px] shrink-0 truncate rounded bg-muted px-1.5 py-0.2 font-mono text-[10px] text-muted-foreground">
-          {entry.eventName || "Step"}
+          {entry.eventName || workflowT("workflows.text.step")}
         </span>
       </div>
 

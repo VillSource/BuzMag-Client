@@ -179,7 +179,7 @@ export function PersonsWorkspace() {
       <OrgResponsivePanel
         open={Boolean(s.inspectRefId)}
         onOpenChange={(open) => !open && s.setInspectRefId(null)}
-        title={s.detailQuery.data?.fullName ?? "Person Profile"}
+        title={s.detailQuery.data?.fullName ?? tPeople("people.conditional.personProfileTitle")}
         description={s.detailQuery.data?.primaryWorkEmail}
         onOpenFullPage={s.inspectRefId ? () => s.openFullPage(s.inspectRefId!) : undefined}
         desktopMaxWidthClass="sm:max-w-2xl"

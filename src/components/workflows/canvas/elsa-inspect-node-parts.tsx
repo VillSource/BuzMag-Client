@@ -1,3 +1,4 @@
+import type { TFunction } from "i18next"
 import { useTranslation as useResumeTranslation } from "react-i18next"
 import "@/lib/i18n"
 import { useTranslation } from "react-i18next"
@@ -134,18 +135,21 @@ export function InspectWaitingChips({
   )
 }
 
-function resolveFooterLabel(meta: NodeInspectMeta): string {
+function resolveFooterLabel(meta: NodeInspectMeta, t: TFunction): string {
   if (meta.status === "waiting") return "Elapsed"
-  if (meta.visitCount > 1) return `Visited ${meta.visitCount} times`
-  return "Visited once"
+  if (meta.visitCount > 1) {
+    return t("workflowsUi.canvas.inspect.visitedCount", { count: meta.visitCount })
+  }
+  return t("workflowsUi.canvas.inspect.visitedOnce")
 }
 
 export function InspectCardFooter({ meta }: Readonly<{ meta: NodeInspectMeta }>) {
+  const { t } = useTranslation()
   if (meta.status === "unreached") return null
   const hasDuration = meta.durationMs !== null && meta.durationMs !== undefined
   return (
     <div className="flex items-center justify-between gap-2 border-t bg-muted/30 px-3 py-1 text-[10px] text-muted-foreground">
-      <span>{resolveFooterLabel(meta)}</span>
+      <span>{resolveFooterLabel(meta, t)}</span>
       {hasDuration && (
         <span className="font-mono font-medium text-foreground/80">
           {formatDurationMs(meta.durationMs)}

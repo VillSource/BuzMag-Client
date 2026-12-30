@@ -4,10 +4,7 @@ import { useActivateJob } from "@/api/generated/hooks/organizations/useActivateJ
 import { useCreateJob } from "@/api/generated/hooks/organizations/useCreateJob"
 import { useDeactivateJob } from "@/api/generated/hooks/organizations/useDeactivateJob"
 import { useDeleteJob } from "@/api/generated/hooks/organizations/useDeleteJob"
-import {
-  getJobQueryKey,
-  useGetJob,
-} from "@/api/generated/hooks/organizations/useGetJob"
+import { getJobQueryKey, useGetJob } from "@/api/generated/hooks/organizations/useGetJob"
 import { getJobLookupsQueryKey } from "@/api/generated/hooks/organizations/useGetJobLookups"
 import { lookupJobsQueryKey } from "@/api/generated/hooks/organizations/useLookupJobs"
 import {
@@ -18,10 +15,8 @@ import { useUpdateJob } from "@/api/generated/hooks/organizations/useUpdateJob"
 import type { CreateJobRequest } from "@/api/generated/types/CreateJobRequest"
 import type { UpdateJobRequest } from "@/api/generated/types/UpdateJobRequest"
 import { toast } from "@/components/ui/toast"
-import {
-  formatOrgError,
-  parseOrgPaged,
-} from "@/lib/organization/org-api-parsers"
+import { orgToast } from "@/hooks/org-toast"
+import { formatOrgError, parseOrgPaged } from "@/lib/organization/org-api-parsers"
 
 export interface JobFilters {
   pageNumber: number
@@ -46,14 +41,9 @@ export function useOrgJobsQuery(filters: JobFilters) {
       PageNumber: filters.pageNumber,
       PageSize: filters.pageSize,
       Keyword: filters.keyword.trim() || undefined,
-      FamilyRefId:
-        filters.familyRefId === "all" ? undefined : filters.familyRefId,
-      JobGradeRefId:
-        filters.jobGradeRefId === "all" ? undefined : filters.jobGradeRefId,
-      IsActive:
-        filters.statusFilter === "all"
-          ? undefined
-          : filters.statusFilter === "active",
+      FamilyRefId: filters.familyRefId === "all" ? undefined : filters.familyRefId,
+      JobGradeRefId: filters.jobGradeRefId === "all" ? undefined : filters.jobGradeRefId,
+      IsActive: filters.statusFilter === "all" ? undefined : filters.statusFilter === "active",
     },
   })
   const paged = React.useMemo(
@@ -64,10 +54,7 @@ export function useOrgJobsQuery(filters: JobFilters) {
 }
 
 export function useOrgJobDetailQuery(refId: string | null) {
-  return useGetJob(
-    { path: { refId: refId ?? "" } },
-    { query: { enabled: Boolean(refId) } }
-  )
+  return useGetJob({ path: { refId: refId ?? "" } }, { query: { enabled: Boolean(refId) } })
 }
 
 export function useOrgJobMutations() {
@@ -91,9 +78,10 @@ export function useOrgJobMutations() {
     mutation: {
       onSuccess: () => {
         invalidateAll()
-        toast.add({ type: "success", title: "Job created" })
+        toast.add({ type: "success", title: orgToast("success.jobCreated") })
       },
-      onError: (err) => notifyError("Create failed", err, "Could not create job."),
+      onError: (err) =>
+        notifyError(orgToast("errors.createFailed"), err, orgToast("fallback.createJob")),
     },
   })
 
@@ -101,9 +89,10 @@ export function useOrgJobMutations() {
     mutation: {
       onSuccess: (_, vars) => {
         invalidateAll(vars.path.refId)
-        toast.add({ type: "success", title: "Job updated" })
+        toast.add({ type: "success", title: orgToast("success.jobUpdated") })
       },
-      onError: (err) => notifyError("Update failed", err, "Could not update job."),
+      onError: (err) =>
+        notifyError(orgToast("errors.updateFailed"), err, orgToast("fallback.updateJob")),
     },
   })
 
@@ -111,10 +100,10 @@ export function useOrgJobMutations() {
     mutation: {
       onSuccess: (_, vars) => {
         invalidateAll(vars.path.refId)
-        toast.add({ type: "success", title: "Job activated" })
+        toast.add({ type: "success", title: orgToast("success.jobActivated") })
       },
       onError: (err) =>
-        notifyError("Activation failed", err, "Could not activate job."),
+        notifyError(orgToast("errors.activationFailed"), err, orgToast("fallback.activateJob")),
     },
   })
 
@@ -122,10 +111,10 @@ export function useOrgJobMutations() {
     mutation: {
       onSuccess: (_, vars) => {
         invalidateAll(vars.path.refId)
-        toast.add({ type: "success", title: "Job deactivated" })
+        toast.add({ type: "success", title: orgToast("success.jobDeactivated") })
       },
       onError: (err) =>
-        notifyError("Deactivation failed", err, "Could not deactivate job."),
+        notifyError(orgToast("errors.deactivationFailed"), err, orgToast("fallback.deactivateJob")),
     },
   })
 
@@ -133,9 +122,10 @@ export function useOrgJobMutations() {
     mutation: {
       onSuccess: (_, vars) => {
         invalidateAll(vars.path.refId)
-        toast.add({ type: "success", title: "Job deleted" })
+        toast.add({ type: "success", title: orgToast("success.jobDeleted") })
       },
-      onError: (err) => notifyError("Delete failed", err, "Could not delete job."),
+      onError: (err) =>
+        notifyError(orgToast("errors.deleteFailed"), err, orgToast("fallback.deleteJob")),
     },
   })
 
@@ -145,10 +135,8 @@ export function useOrgJobMutations() {
     updateJob: (refId: string, body: UpdateJobRequest) =>
       updateMutation.mutateAsync({ path: { refId }, body }),
     isUpdating: updateMutation.isPending,
-    activateJob: (refId: string) =>
-      activateMutation.mutateAsync({ path: { refId } }),
-    deactivateJob: (refId: string) =>
-      deactivateMutation.mutateAsync({ path: { refId } }),
+    activateJob: (refId: string) => activateMutation.mutateAsync({ path: { refId } }),
+    deactivateJob: (refId: string) => deactivateMutation.mutateAsync({ path: { refId } }),
     deleteJob: (refId: string) => deleteMutation.mutateAsync({ path: { refId } }),
     isDeleting: deleteMutation.isPending,
   }

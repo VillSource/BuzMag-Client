@@ -142,8 +142,8 @@ function LegalEntityFormModalInner(props: Readonly<Omit<LegalEntityFormModalProp
       }
       description={
         entity
-          ? `Update legal registration for ${entity.code}.`
-          : "Register a company legal entity with optional head office branch."
+          ? _adminOrgT("orgUi.legalEntities.modal.editDescription", { code: entity.code })
+          : _adminOrgT("orgUi.legalEntities.modal.createDescription")
       }
       desktopMaxWidthClass="sm:max-w-xl"
       footer={

@@ -35,9 +35,9 @@ export function PositionDetailPage({ refId }: Readonly<{ refId: string }>) {
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col overflow-hidden">
       <OrgDetailPageHeader
-        backLabel="Back to Positions"
+        backLabel={_adminOrgT("orgUi.positions.detail.backToList")}
         onBack={() => void navigate({ to: "/organization/positions" })}
-        title={item?.title ?? "Position"}
+        title={item?.title ?? _adminOrgT("orgUi.positions.detail.fallbackTitle")}
         subtitle={item?.intlTitle}
         badges={
           item ? (

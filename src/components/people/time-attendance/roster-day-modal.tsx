@@ -115,7 +115,7 @@ function RosterDayFormBody({
   const handleSave = async (e: React.SyntheticEvent) => {
     e.preventDefault()
     if (!employeeId || !workDate || (needsShift && !form.shiftId)) {
-      setError("Please select a shift definition for a working day.")
+      setError(tPeople("peopleUi.roster.validation.shiftRequired"))
       return
     }
     try {
@@ -188,8 +188,12 @@ export function RosterDayModal(props: Readonly<RosterDayModalProps>) {
     <OrgResponsiveModal
       open={props.open}
       onOpenChange={onOpenChange}
-      title={`Roster Override · ${props.workDate}`}
-      description={props.employeeName ? `Managing shift for ${props.employeeName}` : undefined}
+      title={tPeople("peopleUi.roster.overrideModalTitle", { date: props.workDate })}
+      description={
+        props.employeeName
+          ? tPeople("people.conditional.manageShiftFor", { name: props.employeeName })
+          : undefined
+      }
       footer={
         <div className="flex w-full flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-1.5">

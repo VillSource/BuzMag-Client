@@ -221,7 +221,10 @@ export function usePeopleWorkerMutations() {
         toast.add({
           type: "error",
           title: i18n.t("people.toast.k24d923c888"),
-          description: formatPeopleError(err, "Could not hire worker."),
+          description: formatPeopleError(
+            err,
+            i18n.t("peopleUi.workers.hire.toast.hireErrorFallback")
+          ),
         }),
     },
   })

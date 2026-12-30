@@ -13,9 +13,13 @@ import type { ElsaWorkflowKind, StudioInspectorTab } from "@/lib/workflows/workf
 
 type StudioState = ReturnType<typeof useWorkflowStudio>
 
-function resolveFirstTabLabel(hasEdge: boolean, activeKind: ElsaWorkflowKind): string {
-  if (hasEdge) return "Edge"
-  return activeKind === "statemachine" ? "State" : "Step"
+function resolveFirstTabLabel(
+  hasEdge: boolean,
+  activeKind: ElsaWorkflowKind,
+  t: (key: string) => string
+): string {
+  if (hasEdge) return t("workflowsUi.studio.inspector.tabs.edge")
+  return activeKind === "statemachine" ? t("workflows.text.state") : t("workflows.text.step")
 }
 
 export function StudioInspectorBody({ studio }: Readonly<{ studio: StudioState }>) {
@@ -27,9 +31,7 @@ export function StudioInspectorBody({ studio }: Readonly<{ studio: StudioState }
   const hasSelection = Boolean(selectedNode ?? selectedEdge)
   const activeTab: StudioInspectorTab =
     inspectorTab === "node" && !hasSelection ? "properties" : inspectorTab
-  const firstTabLabel = resolveFirstTabLabel(Boolean(selectedEdge), studio.activeKind)
-  const displayTabLabel =
-    firstTabLabel === "Step" ? workflowT("workflows.text.step") : firstTabLabel
+  const displayTabLabel = resolveFirstTabLabel(Boolean(selectedEdge), studio.activeKind, workflowT)
 
   return (
     <div className="flex h-full min-h-0 flex-col bg-background">
@@ -43,16 +45,16 @@ export function StudioInspectorBody({ studio }: Readonly<{ studio: StudioState }
               {workflowT("workflows.text.settings", { defaultValue: "Settings" })}
             </TabsTrigger>
             <TabsTrigger value="io" className="px-1 text-[11px]">
-              I/O
+              {workflowT("workflowsUi.studio.inspector.tabs.io")}
             </TabsTrigger>
             <TabsTrigger value="variables" className="px-1 text-[11px]">
-              Vars
+              {workflowT("workflowsUi.studio.inspector.tabs.vars")}
             </TabsTrigger>
             <TabsTrigger value="versions" className="px-1 text-[11px]">
               {workflowT("workflows.text.history", { defaultValue: "History" })}
             </TabsTrigger>
             <TabsTrigger value="json" className="px-1 text-[11px]">
-              JSON
+              {workflowT("workflowsUi.studio.inspector.tabs.json")}
             </TabsTrigger>
           </TabsList>
         </Tabs>

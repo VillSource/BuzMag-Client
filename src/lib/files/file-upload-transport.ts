@@ -1,5 +1,6 @@
 import type { VisibilityKey } from "@/api/generated/types/Visibility"
 import { normalizeFileAsset } from "@/lib/files/file-api-parsers"
+import i18n from "@/lib/i18n"
 
 export interface PresignedPutUploadOptions {
   uploadUrl: string
@@ -11,7 +12,7 @@ export interface PresignedPutUploadOptions {
 }
 
 function createAbortError(): Error {
-  const error = new Error("File upload was aborted.")
+  const error = new Error(i18n.t("filesUi.feedback.uploadAborted"))
   error.name = "AbortError"
   return error
 }
@@ -65,12 +66,12 @@ export function uploadBlobToPresignedUrl({
         resolve()
         return
       }
-      reject(new Error(`Storage upload failed with HTTP status ${xhr.status}.`))
+      reject(new Error(i18n.t("filesUi.feedback.storageUploadHttpError", { status: xhr.status })))
     })
 
     xhr.addEventListener("error", () => {
       cleanup()
-      reject(new Error("Network error while uploading file to storage."))
+      reject(new Error(i18n.t("filesUi.feedback.storageUploadNetworkError")))
     })
 
     xhr.addEventListener("abort", () => {

@@ -1,0 +1,349 @@
+{
+  "peopleUi": {
+    "shared": {
+      "loadErrorPermissions": "Verify worker identifier or permissions.",
+      "loadErrorPermissionsRetry": "Verify worker identifier or permissions and try again.",
+      "enums": {
+        "gender": {
+          "Male": "Male",
+          "Female": "Female",
+          "NonBinary": "Non-Binary",
+          "Unspecified": "Unspecified"
+        },
+        "identificationType": {
+          "NationalId": "National ID",
+          "Passport": "Passport",
+          "TaxId": "Tax ID",
+          "WorkPermit": "Work Permit",
+          "DriverLicense": "Driver License",
+          "Other": "Other"
+        },
+        "workerType": {
+          "Employee": "Employee",
+          "ContingentWorker": "Contingent Worker",
+          "Contractor": "Contractor",
+          "NonWorker": "Non-Worker"
+        },
+        "engagementCategory": {
+          "FullTimePermanent": "Full-Time Permanent",
+          "PartTimePermanent": "Part-Time Permanent",
+          "FixedTerm": "Fixed Term",
+          "Contractor": "Contractor",
+          "Intern": "Intern",
+          "Temporary": "Temporary"
+        },
+        "relationshipStatus": {
+          "PreHire": "Pre-Hire",
+          "Probation": "Probation",
+          "Active": "Active",
+          "OnLeave": "On Leave",
+          "Suspended": "Suspended",
+          "Terminated": "Terminated",
+          "Cancelled": "Cancelled"
+        },
+        "assignmentType": {
+          "Primary": "Primary",
+          "Secondary": "Secondary",
+          "Acting": "Acting",
+          "Secondment": "Secondment"
+        },
+        "terminationCategory": {
+          "Voluntary": "Voluntary",
+          "Involuntary": "Involuntary",
+          "EndOfContract": "End of Contract",
+          "Retirement": "Retirement",
+          "MutualAgreement": "Mutual Agreement"
+        },
+        "workforceActionType": {
+          "CreatePerson": "Create Person",
+          "ChangeLegalName": "Change Legal Name",
+          "Hire": "Hire",
+          "Rehire": "Rehire",
+          "ConfirmProbation": "Confirm Probation",
+          "ExtendProbation": "Extend Probation",
+          "TransferPosition": "Transfer Position",
+          "AssignPosition": "Assign Position",
+          "EndPositionAssignment": "End Position Assignment",
+          "ScheduleCostAllocation": "Schedule Cost Allocation",
+          "LeaveOfAbsence": "Leave of Absence",
+          "ReturnFromLeave": "Return from Leave",
+          "Suspend": "Suspend",
+          "Reinstate": "Reinstate",
+          "Terminate": "Terminate"
+        }
+      }
+    },
+    "persons": {
+      "bindUserDescription": "Link {{name}} to an application login user.",
+      "form": {
+        "localTitlePlaceholder": "Mr. / Ms. / นาย",
+        "intlTitlePlaceholder": "Mr. / Ms.",
+        "workEmailPlaceholder": "name@company.com"
+      },
+      "tabs": {
+        "workforceReporting": "Workforce & Reporting",
+        "sensitiveIds": "Sensitive & IDs"
+      },
+      "workforce": {
+        "noPrimarySeat": "No primary seat"
+      },
+      "toast": {
+        "createErrorFallback": "Could not create person profile."
+      }
+    },
+    "workers": {
+      "costing": {
+        "emptyEffective": "No effective cost center resolved (assign a primary seat with a cost center or schedule a custom split).",
+        "toast": {
+          "scheduleErrorTitle": "Schedule failed",
+          "scheduleErrorFallback": "Could not schedule cost allocation.",
+          "closeErrorTitle": "Close failed",
+          "closeErrorFallback": "Could not close cost schedule."
+        }
+      },
+      "hire": {
+        "workerCodePlaceholder": "EMP-0001",
+        "optionalSeatCostSection": "Optional Initial Seat & 100% Cost Center",
+        "toast": {
+          "hireErrorFallback": "Could not hire worker."
+        }
+      },
+      "lifecycle": {
+        "titles": {
+          "confirmProbation": "Confirm probation completion",
+          "extendProbation": "Extend probation end date",
+          "leave": "Start leave of absence",
+          "returnLeave": "Return worker from leave",
+          "suspend": "Suspend work relationship",
+          "reinstate": "Reinstate suspended worker",
+          "terminate": "Terminate work relationship",
+          "rehire": "Rehire terminated worker",
+          "cancelPreHire": "Cancel future-dated pre-hire"
+        },
+        "actions": {
+          "rehire": "Rehire worker",
+          "cancelPreHire": "Cancel pre-hire",
+          "terminate": "Terminate",
+          "returnLeave": "Return from leave",
+          "reinstate": "Reinstate worker",
+          "confirmProbation": "Confirm probation",
+          "extendProbation": "Extend probation",
+          "leave": "Start leave of absence",
+          "suspend": "Suspend worker"
+        }
+      },
+      "positions": {
+        "fteBadge": "{{percent}}% FTE",
+        "toast": {
+          "assignErrorTitle": "Assign failed",
+          "assignErrorFallback": "Could not assign position seat.",
+          "transferErrorTitle": "Transfer failed",
+          "transferErrorFallback": "Could not transfer primary position.",
+          "updateErrorTitle": "Update failed",
+          "updateErrorFallback": "Could not update assignment.",
+          "endErrorTitle": "End assignment failed",
+          "endErrorFallback": "Could not end assignment."
+        }
+      },
+      "schedule": {
+        "notAssigned": "Not assigned"
+      }
+    },
+    "transactions": {
+      "columns": {
+        "actionSummary": "Action & Summary"
+      },
+      "toast": {
+        "cancelErrorFallback": "Could not cancel scheduled workforce transaction."
+      }
+    },
+    "shiftsSchedules": {
+      "shifts": {
+        "codePlaceholder": "DAY-09",
+        "namePlaceholder": "Standard Day Shift",
+        "colorPresetAria": "Color {{color}}",
+        "toast": {
+          "createErrorFallback": "Could not create shift definition.",
+          "updateErrorFallback": "Could not update shift definition.",
+          "deleteErrorFallback": "Could not delete shift definition.",
+          "activateErrorFallback": "Could not activate shift.",
+          "deactivateErrorFallback": "Could not deactivate shift."
+        }
+      },
+      "schedules": {
+        "cycleDayLabel": "Cycle Day {{day}}",
+        "shiftForDayAria": "Shift for {{day}}",
+        "validationMissingShift": "Please assign a shift for {{day}} or mark it as Day off.",
+        "codePlaceholder": "OFFICE-5D",
+        "namePlaceholder": "Mon–Fri Standard Office",
+        "patternPanelTitle": "Schedule Pattern",
+        "templateFallback": "Schedule Template",
+        "toast": {
+          "createErrorFallback": "Could not create template.",
+          "updateErrorFallback": "Could not update template.",
+          "deleteErrorFallback": "Could not delete template.",
+          "activateErrorFallback": "Could not activate.",
+          "deactivateErrorFallback": "Could not deactivate.",
+          "savePatternErrorFallback": "Could not save pattern."
+        }
+      },
+      "enums": {
+        "scheduleMode": {
+          "FIXED_WEEKLY": "Fixed Weekly (Mon–Sun)",
+          "ROTATING_CYCLE": "Rotating Cycle (N Days)",
+          "ROSTER_ONLY": "Roster Only"
+        },
+        "holidayBehavior": {
+          "AUTO_OFF": "Auto Off on Public Holidays",
+          "WORK_AS_SCHEDULED": "Work as Scheduled",
+          "HALF_DAY": "Half Day"
+        }
+      },
+      "weekdays": {
+        "long": {
+          "mon": "Monday",
+          "tue": "Tuesday",
+          "wed": "Wednesday",
+          "thu": "Thursday",
+          "fri": "Friday",
+          "sat": "Saturday",
+          "sun": "Sunday"
+        },
+        "short": {
+          "mon": "Mon",
+          "tue": "Tue",
+          "wed": "Wed",
+          "thu": "Thu",
+          "fri": "Fri",
+          "sat": "Sat",
+          "sun": "Sun"
+        }
+      },
+      "duration": {
+        "minutesShort": "{{minutes}}m",
+        "hoursShort": "{{hours}}h",
+        "hoursMinutesShort": "{{hours}}h {{minutes}}m"
+      }
+    },
+    "roster": {
+      "assignments": {
+        "validationTemplateAndStartRequired": "Work schedule template and effective start date are required.",
+        "validationAnchorRequired": "Cycle anchor date is required for rotating cycle templates.",
+        "validationEndBeforeStart": "Effective To date must be on or after Effective From date.",
+        "fallbackTargetName": "Schedule assignment",
+        "anchorLabel": "Anchor {{date}}"
+      },
+      "validation": {
+        "invalidDateRange": "Please select a valid date range.",
+        "shiftRequired": "Please select a shift definition for a working day."
+      },
+      "overrideModalTitle": "Roster Override · {{date}}",
+      "teamLoadError": "Failed to fetch shift roster entries.",
+      "workerLoadError": "Failed to load schedule or roster for this worker.",
+      "toast": {
+        "bulkPublishedDescription": "Published {{count}} draft entries."
+      },
+      "enums": {
+        "rosterEntryType": {
+          "WORKING_SHIFT": "Working Shift",
+          "WEEKLY_OFF": "Weekly Off",
+          "HOLIDAY_OFF": "Holiday Off"
+        }
+      },
+      "calendar": {
+        "scheduled": "Scheduled",
+        "off": "Off",
+        "publicHoliday": "Public Holiday",
+        "holiday": "Holiday"
+      }
+    },
+    "leaveRequests": {
+      "detailTitle": "Leave Request",
+      "leaveFallback": "Leave",
+      "previewError": "Could not preview leave.",
+      "validationEndDateBeforeStart": "End date must be on or after start date.",
+      "saveAndSubmit": "Save & Submit",
+      "attachments": {
+        "uploadFailedTitle": "Upload failed ({{fileName}})",
+        "uploadFailedDescription": "Could not upload file.",
+        "downloadFailedTitle": "Download failed",
+        "downloadFailedDescription": "Could not download file."
+      },
+      "toast": {
+        "errorFallback": "Request failed.",
+        "currentStatus": "Current status is {{status}}.",
+        "createDraftSuccess": "Leave draft saved",
+        "createDraftError": "Save draft failed",
+        "updateDraftSuccess": "Leave draft updated",
+        "updateDraftError": "Update failed",
+        "submitSuccess": "Leave request submitted",
+        "submitError": "Submit failed",
+        "approveSuccess": "Leave request approved",
+        "approveError": "Approve failed",
+        "rejectSuccess": "Leave request rejected",
+        "rejectError": "Reject failed",
+        "returnSuccess": "Leave request returned",
+        "returnError": "Return failed",
+        "cancelSuccess": "Leave request cancelled",
+        "cancelError": "Cancel failed"
+      },
+      "enums": {
+        "portion": {
+          "FULL_DAY": "Full Day",
+          "FIRST_HALF": "First Half",
+          "SECOND_HALF": "Second Half",
+          "HOURS": "Hours"
+        },
+        "status": {
+          "DRAFT": "Draft",
+          "SUBMITTED": "Submitted",
+          "APPROVED": "Approved",
+          "RETURNED": "Returned",
+          "REJECTED": "Rejected",
+          "CANCELLED": "Cancelled"
+        }
+      },
+      "units": {
+        "hour_one": "{{value}} hr",
+        "hour_other": "{{value}} hrs",
+        "day_one": "{{value}} day",
+        "day_other": "{{value}} days"
+      }
+    },
+    "leaveBalances": {
+      "validation": {
+        "selectLeaveType": "Please select a leave type.",
+        "nonZeroDelta": "Delta units must be a non-zero number."
+      },
+      "adjustModalTitle": "Adjust Leave Balance · {{year}}",
+      "accrueModalTitle": "Accrue Leave Balance · {{year}}",
+      "ledger": {
+        "expiresLabel": "Exp: {{date}}",
+        "panelTitle": "{{leaveType}} Ledger",
+        "panelDescription": "Policy Year {{year}} · Available: {{available}}"
+      },
+      "toast": {
+        "accrueErrorFallback": "Could not accrue leave balance.",
+        "adjustErrorFallback": "Could not adjust leave balance."
+      }
+    },
+    "leaveSetup": {
+      "policies": {
+        "carryOverMaxDays": "· Carry-over max {{days}}d",
+        "validationRequiredFields": "Please fill in all required policy fields.",
+        "codePlaceholder": "TH-ANNUAL-STD",
+        "namePlaceholder": "Thailand Annual Policy"
+      },
+      "workflowBindings": {
+        "validationRequiredFields": "Workflow Definition and Trigger Key are required."
+      },
+      "enums": {
+        "accrualType": {
+          "UPFRONT_YEARLY": "Upfront Yearly",
+          "MONTHLY_PRORATED": "Monthly Prorated",
+          "EARNED_BY_EVENT": "Earned by Event"
+        }
+      }
+    }
+  }
+}

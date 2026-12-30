@@ -113,7 +113,7 @@ export function UsersWorkspace() {
         pageNumber={usersQuery.paged.pageNumber}
         totalPages={usersQuery.paged.totalPages}
         totalCount={usersQuery.paged.totalCount}
-        itemLabel="users"
+        itemLabel={_adminOrgT("adminUi.identity.users.paginationLabel")}
         hasPrevious={usersQuery.paged.hasPrevious}
         hasNext={usersQuery.paged.hasNext}
         onPageChange={(page) => setFilters((prev) => ({ ...prev, pageNumber: page }))}

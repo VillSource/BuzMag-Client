@@ -18,12 +18,16 @@ export function localizeShellBootstrap(
         items: section.items.map((item) => ({
           ...item,
           label: translate(`navigation.items.${item.id}`, item.label),
+          description: item.description
+            ? translate(`navigation.itemDescriptions.${item.id}`, item.description)
+            : undefined,
         })),
       })),
     })),
-    quickActions: data.quickActions.map((action) => ({
-      ...action,
-      label: translate(`navigation.actions.${action.id}`, action.label),
-    })),
+    quickActions: (data.quickActions ?? []).map((action) =>
+      Object.assign({}, action, {
+        label: translate(`navigation.actions.${action.id}`, action.label),
+      })
+    ),
   }
 }

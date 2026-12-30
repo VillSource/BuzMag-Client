@@ -114,6 +114,45 @@ function useDefinitionsWorkspaceState() {
   }
 }
 
+function DefinitionsWorkspaceOverlays({
+  ws,
+  openStudio,
+  navigateToRunning,
+  onExport,
+}: Readonly<{
+  ws: ReturnType<typeof useDefinitionsWorkspaceState>
+  openStudio: (definitionId: string) => void
+  navigateToRunning: (instanceId: string | null) => void
+  onExport: (item: LinkedWorkflowDefinitionSummary) => void
+}>) {
+  return (
+    <>
+      <DefinitionsActionModals
+        mutations={ws.mutations}
+        createOpen={ws.createOpen}
+        setCreateOpen={ws.setCreateOpen}
+        previewItem={ws.previewItem}
+        setPreviewItem={ws.setPreviewItem}
+        runTarget={ws.runTarget}
+        setRunTarget={ws.setRunTarget}
+        setDeleteTarget={ws.setDeleteTarget}
+        openStudio={openStudio}
+        navigateToRunning={navigateToRunning}
+        onExport={onExport}
+      />
+      <DefinitionsDeleteDialogs
+        mutations={ws.mutations}
+        deleteTarget={ws.deleteTarget}
+        setDeleteTarget={ws.setDeleteTarget}
+        bulkDeleteOpen={ws.bulkDeleteOpen}
+        setBulkDeleteOpen={ws.setBulkDeleteOpen}
+        selectedIds={ws.selectedIds}
+        clearSelection={() => ws.setSelectedIds(new Set())}
+      />
+    </>
+  )
+}
+
 export function WorkflowDefinitionsWorkspace() {
   const { t: workflowT } = useWorkflowTranslation()
   const isMobile = useIsMobile()
@@ -191,15 +230,8 @@ export function WorkflowDefinitionsWorkspace() {
         totalCount={ws.listQuery.paged.totalCount}
         onPageChange={(page) => ws.setFilters((p) => ({ ...p, page }))}
       />
-      <DefinitionsActionModals
-        mutations={ws.mutations}
-        createOpen={ws.createOpen}
-        setCreateOpen={ws.setCreateOpen}
-        previewItem={ws.previewItem}
-        setPreviewItem={ws.setPreviewItem}
-        runTarget={ws.runTarget}
-        setRunTarget={ws.setRunTarget}
-        setDeleteTarget={ws.setDeleteTarget}
+      <DefinitionsWorkspaceOverlays
+        ws={ws}
         openStudio={openStudio}
         navigateToRunning={(newId) =>
           void navigate({
@@ -207,15 +239,6 @@ export function WorkflowDefinitionsWorkspace() {
           })
         }
         onExport={handleExport}
-      />
-      <DefinitionsDeleteDialogs
-        mutations={ws.mutations}
-        deleteTarget={ws.deleteTarget}
-        setDeleteTarget={ws.setDeleteTarget}
-        bulkDeleteOpen={ws.bulkDeleteOpen}
-        setBulkDeleteOpen={ws.setBulkDeleteOpen}
-        selectedIds={ws.selectedIds}
-        clearSelection={() => ws.setSelectedIds(new Set())}
       />
     </div>
   )

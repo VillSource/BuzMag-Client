@@ -111,7 +111,38 @@ const labels: Record<string, string> = {
   Level: "k7c7f5d049f",
 }
 
+const adminUiLabels: Record<string, string> = {
+  "ISO 4217 Code": "adminUi.masterData.currencies.fields.iso4217Code",
+  "Symbol Position": "adminUi.masterData.currencies.fields.symbolPosition",
+  "Cash Rounding Increment": "adminUi.masterData.currencies.fields.cashRoundingIncrement",
+  "Unit Multiplier": "adminUi.masterData.currencies.exchangeRates.fields.unitMultiplier",
+  Category: "adminUi.masterData.finance.paymentMethods.fields.category",
+  Surcharge: "adminUi.masterData.finance.paymentMethods.fields.surcharge",
+  "Requires Bank Account": "adminUi.masterData.finance.paymentMethods.fields.requiresBankAccount",
+  "Requires Reference #":
+    "adminUi.masterData.finance.paymentMethods.fields.requiresReferenceNumber",
+  "Requires Cheque Date": "adminUi.masterData.finance.paymentMethods.fields.requiresChequeDate",
+  "Net Days": "adminUi.masterData.finance.paymentTerms.fields.netDays",
+  "End of Month": "adminUi.masterData.finance.paymentTerms.fields.endOfMonth",
+  "Early Discount": "adminUi.masterData.finance.paymentTerms.fields.earlyDiscount",
+  "Cash on Delivery": "adminUi.masterData.finance.paymentTerms.fields.cashOnDelivery",
+  Calculation: "adminUi.masterData.finance.taxCodes.fields.calculation",
+  Recoverable: "adminUi.masterData.finance.taxCodes.fields.recoverable",
+  "Sales GL Account": "adminUi.masterData.finance.taxCodes.fields.salesGlAccount",
+  "Purchase GL Account": "adminUi.masterData.finance.taxCodes.fields.purchaseGlAccount",
+  "ISO 639-2/B": "adminUi.masterData.geography.languages.fields.iso6392B",
+  "ISO 639-2/T": "adminUi.masterData.geography.languages.fields.iso6392T",
+  "Edit calendar": "adminUi.masterData.holidayCalendars.actions.editCalendar",
+}
+
 export function translateAdminOrgLabel(t: TFunction, label: string) {
   const key = labels[label]
-  return key ? t(`adminConsole.text.${key}`, { defaultValue: label }) : label
+  if (key) {
+    return t(`adminConsole.text.${key}`, { defaultValue: label })
+  }
+  const adminUiKey = adminUiLabels[label]
+  if (adminUiKey) {
+    return t(adminUiKey, { defaultValue: label })
+  }
+  return label
 }

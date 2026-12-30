@@ -66,8 +66,7 @@ function UomToolbar({
   )
 }
 
-export function UomTab() {
-  const { t: _adminOrgT } = useAdminOrgTranslation()
+function useUomTabState() {
   const [page, setPage] = React.useState(1)
   const [search, setSearch] = React.useState("")
   const [dimension, setDimension] = React.useState<string | null>(null)
@@ -114,36 +113,63 @@ export function UomTab() {
     )
   }
 
+  return {
+    setPage,
+    search,
+    setSearch,
+    dimension,
+    setDimension,
+    status,
+    setStatus,
+    selected,
+    setSelected,
+    formOpen,
+    setFormOpen,
+    editing,
+    setEditing,
+    deleting,
+    setDeleting,
+    query,
+    mutations,
+    handleToggleActive,
+    handleDeleteConfirm,
+  }
+}
+
+export function UomTab() {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
+  const state = useUomTabState()
+
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <UomToolbar
-        search={search}
-        dimension={dimension}
-        status={status}
+        search={state.search}
+        dimension={state.dimension}
+        status={state.status}
         onSearch={(v) => {
-          setSearch(v)
-          setPage(1)
+          state.setSearch(v)
+          state.setPage(1)
         }}
         onDimension={(v) => {
-          setDimension(v)
-          setPage(1)
+          state.setDimension(v)
+          state.setPage(1)
         }}
         onStatus={(v) => {
-          setStatus(v)
-          setPage(1)
+          state.setStatus(v)
+          state.setPage(1)
         }}
         onAdd={() => {
-          setEditing(null)
-          setFormOpen(true)
+          state.setEditing(null)
+          state.setFormOpen(true)
         }}
       />
       <MasterDataListViewport
-        isLoading={query.isLoading}
-        isError={query.isError}
-        isEmpty={query.items.length === 0}
-        errorTitle="Failed to load units of measure"
-        errorDescription="Could not fetch units of measure."
-        onRetry={() => void query.refetch()}
+        isLoading={state.query.isLoading}
+        isError={state.query.isError}
+        isEmpty={state.query.items.length === 0}
+        errorTitle={_adminOrgT("adminUi.masterData.uom.errors.loadTitle")}
+        errorDescription={_adminOrgT("adminUi.masterData.uom.errors.loadDescription")}
+        onRetry={() => void state.query.refetch()}
         emptyIcon={<RulerIcon />}
         emptyTitle={_adminOrgT("adminConsole.text.k3b0038ff4b", {
           defaultValue: "No units of measure found",
@@ -151,43 +177,47 @@ export function UomTab() {
         emptyDescription={_adminOrgT("adminConsole.text.k56ac4ce94b", {
           defaultValue: "Create a unit of measure or seed defaults.",
         })}
-        mobileContent={<UomMobileList items={query.items} onSelect={setSelected} />}
-        desktopContent={<UomTable items={query.items} onSelect={setSelected} />}
+        mobileContent={<UomMobileList items={state.query.items} onSelect={state.setSelected} />}
+        desktopContent={<UomTable items={state.query.items} onSelect={state.setSelected} />}
       />
       <AdminPagination
-        pageNumber={query.meta.pageNumber}
-        totalPages={query.meta.totalPages}
-        totalCount={query.meta.totalCount}
-        itemLabel="units of measure"
-        hasPrevious={query.meta.hasPrevious}
-        hasNext={query.meta.hasNext}
-        onPageChange={setPage}
+        pageNumber={state.query.meta.pageNumber}
+        totalPages={state.query.meta.totalPages}
+        totalCount={state.query.meta.totalCount}
+        itemLabel={_adminOrgT("adminUi.masterData.uom.paginationLabel")}
+        hasPrevious={state.query.meta.hasPrevious}
+        hasNext={state.query.meta.hasNext}
+        onPageChange={state.setPage}
       />
       <UomDetailPanel
-        selected={selected}
-        onClose={() => setSelected(null)}
+        selected={state.selected}
+        onClose={() => state.setSelected(null)}
         onEdit={(item) => {
-          setEditing(item)
-          setFormOpen(true)
+          state.setEditing(item)
+          state.setFormOpen(true)
         }}
-        onToggleActive={handleToggleActive}
-        onDelete={setDeleting}
+        onToggleActive={state.handleToggleActive}
+        onDelete={state.setDeleting}
       />
-      <UomFormModal open={formOpen} editing={editing} onOpenChange={setFormOpen} />
+      <UomFormModal
+        open={state.formOpen}
+        editing={state.editing}
+        onOpenChange={state.setFormOpen}
+      />
       <AdminDeleteDialog
-        open={Boolean(deleting)}
+        open={Boolean(state.deleting)}
         title={_adminOrgT("adminConsole.text.ka6d75f031f", {
           defaultValue: "Delete unit of measure?",
         })}
-        targetName={deleting ? `${deleting.code} (${deleting.name})` : ""}
+        targetName={state.deleting ? `${state.deleting.code} (${state.deleting.name})` : ""}
         description="will be permanently deleted."
-        isPending={mutations.remove.isPending}
+        isPending={state.mutations.remove.isPending}
         onOpenChange={(o) => {
           if (!o) {
-            setDeleting(null)
+            state.setDeleting(null)
           }
         }}
-        onConfirm={handleDeleteConfirm}
+        onConfirm={state.handleDeleteConfirm}
       />
     </div>
   )

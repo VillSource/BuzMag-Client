@@ -33,7 +33,7 @@ export interface CostCenterDetailContentProps {
   onNavigateChild?: (refId: string) => void
 }
 
-function buildOverviewRows(item: CostCenterDetailResponse) {
+function buildOverviewRows(item: CostCenterDetailResponse, t: (key: string) => string) {
   return [
     { label: "Code", value: item.code },
     { label: "Name", value: item.name },
@@ -46,9 +46,9 @@ function buildOverviewRows(item: CostCenterDetailResponse) {
     {
       label: "Financial posting",
       value: item.isPostingBlocked ? (
-        <Badge variant="destructive">Blocked</Badge>
+        <Badge variant="destructive">{t("orgUi.costCenters.postingStatus.blocked")}</Badge>
       ) : (
-        <Badge variant="secondary">Open</Badge>
+        <Badge variant="secondary">{t("orgUi.costCenters.postingStatus.open")}</Badge>
       ),
     },
     { label: "Accounting function", value: item.functionType.displayName },
@@ -95,7 +95,7 @@ function CostCenterOverviewTab({
   onDelete: (item: CostCenterDetailResponse) => void
 }>) {
   const { t: _adminOrgT } = useAdminOrgTranslation()
-  const rows = buildOverviewRows(item)
+  const rows = buildOverviewRows(item, _adminOrgT)
   return (
     <ScrollArea className="min-h-0 flex-1">
       <div className="flex flex-col gap-4 p-4">

@@ -64,8 +64,7 @@ function TaxCodesToolbar({
   )
 }
 
-export function TaxCodesTab() {
-  const { t: _adminOrgT } = useAdminOrgTranslation()
+function useTaxCodesTabState() {
   const [page, setPage] = React.useState(1)
   const [search, setSearch] = React.useState("")
   const [taxType, setTaxType] = React.useState<string | null>(null)
@@ -112,36 +111,70 @@ export function TaxCodesTab() {
     )
   }
 
+  const handleSetDefault = (item: TaxCodeDto) =>
+    mutations.setDefault.mutate(
+      { path: { code: item.code } },
+      { onSuccess: () => setSelected({ ...item, isDefault: true }) }
+    )
+
+  return {
+    setPage,
+    search,
+    setSearch,
+    taxType,
+    setTaxType,
+    status,
+    setStatus,
+    selected,
+    setSelected,
+    formOpen,
+    setFormOpen,
+    editing,
+    setEditing,
+    deleting,
+    setDeleting,
+    query,
+    mutations,
+    handleToggleActive,
+    handleDeleteConfirm,
+    handleSetDefault,
+  }
+}
+
+export function TaxCodesTab() {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
+  const state = useTaxCodesTabState()
+
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <TaxCodesToolbar
-        search={search}
-        taxType={taxType}
-        status={status}
+        search={state.search}
+        taxType={state.taxType}
+        status={state.status}
         onSearch={(v) => {
-          setSearch(v)
-          setPage(1)
+          state.setSearch(v)
+          state.setPage(1)
         }}
         onTaxType={(v) => {
-          setTaxType(v)
-          setPage(1)
+          state.setTaxType(v)
+          state.setPage(1)
         }}
         onStatus={(v) => {
-          setStatus(v)
-          setPage(1)
+          state.setStatus(v)
+          state.setPage(1)
         }}
         onAdd={() => {
-          setEditing(null)
-          setFormOpen(true)
+          state.setEditing(null)
+          state.setFormOpen(true)
         }}
       />
       <MasterDataListViewport
-        isLoading={query.isLoading}
-        isError={query.isError}
-        isEmpty={query.items.length === 0}
-        errorTitle="Failed to load tax codes"
-        errorDescription="Could not fetch tax codes."
-        onRetry={() => void query.refetch()}
+        isLoading={state.query.isLoading}
+        isError={state.query.isError}
+        isEmpty={state.query.items.length === 0}
+        errorTitle={_adminOrgT("adminUi.masterData.finance.taxCodes.errors.loadTitle")}
+        errorDescription={_adminOrgT("adminUi.masterData.finance.taxCodes.errors.loadDescription")}
+        onRetry={() => void state.query.refetch()}
         emptyIcon={<PercentIcon />}
         emptyTitle={_adminOrgT("adminConsole.text.k812c539f24", {
           defaultValue: "No tax codes found",
@@ -149,48 +182,49 @@ export function TaxCodesTab() {
         emptyDescription={_adminOrgT("adminConsole.text.k6e9a519bc0", {
           defaultValue: "Create a tax code or seed defaults.",
         })}
-        mobileContent={<TaxCodesMobileList items={query.items} onSelect={setSelected} />}
-        desktopContent={<TaxCodesTable items={query.items} onSelect={setSelected} />}
+        mobileContent={
+          <TaxCodesMobileList items={state.query.items} onSelect={state.setSelected} />
+        }
+        desktopContent={<TaxCodesTable items={state.query.items} onSelect={state.setSelected} />}
       />
       <AdminPagination
-        pageNumber={query.meta.pageNumber}
-        totalPages={query.meta.totalPages}
-        totalCount={query.meta.totalCount}
-        itemLabel="tax codes"
-        hasPrevious={query.meta.hasPrevious}
-        hasNext={query.meta.hasNext}
-        onPageChange={setPage}
+        pageNumber={state.query.meta.pageNumber}
+        totalPages={state.query.meta.totalPages}
+        totalCount={state.query.meta.totalCount}
+        itemLabel={_adminOrgT("adminUi.masterData.finance.taxCodes.paginationLabel")}
+        hasPrevious={state.query.meta.hasPrevious}
+        hasNext={state.query.meta.hasNext}
+        onPageChange={state.setPage}
       />
       <TaxCodeDetailPanel
-        selected={selected}
-        isSettingDefault={mutations.setDefault.isPending}
-        onClose={() => setSelected(null)}
-        onSetDefault={(item) =>
-          mutations.setDefault.mutate(
-            { path: { code: item.code } },
-            { onSuccess: () => setSelected({ ...item, isDefault: true }) }
-          )
-        }
+        selected={state.selected}
+        isSettingDefault={state.mutations.setDefault.isPending}
+        onClose={() => state.setSelected(null)}
+        onSetDefault={state.handleSetDefault}
         onEdit={(item) => {
-          setEditing(item)
-          setFormOpen(true)
+          state.setEditing(item)
+          state.setFormOpen(true)
         }}
-        onToggleActive={handleToggleActive}
-        onDelete={setDeleting}
+        onToggleActive={state.handleToggleActive}
+        onDelete={state.setDeleting}
       />
-      <TaxCodeFormModal open={formOpen} editing={editing} onOpenChange={setFormOpen} />
+      <TaxCodeFormModal
+        open={state.formOpen}
+        editing={state.editing}
+        onOpenChange={state.setFormOpen}
+      />
       <AdminDeleteDialog
-        open={Boolean(deleting)}
+        open={Boolean(state.deleting)}
         title={_adminOrgT("adminConsole.text.k9e709dbe18", { defaultValue: "Delete tax code?" })}
-        targetName={deleting ? `${deleting.code} (${deleting.name})` : ""}
+        targetName={state.deleting ? `${state.deleting.code} (${state.deleting.name})` : ""}
         description="will be permanently deleted."
-        isPending={mutations.remove.isPending}
+        isPending={state.mutations.remove.isPending}
         onOpenChange={(o) => {
           if (!o) {
-            setDeleting(null)
+            state.setDeleting(null)
           }
         }}
-        onConfirm={handleDeleteConfirm}
+        onConfirm={state.handleDeleteConfirm}
       />
     </div>
   )

@@ -37,54 +37,60 @@ export interface OrgUnitsTableProps {
   onDelete: (unit: OrganizationUnitSummaryResponse) => void
 }
 
-function buildUnitActions(unit: OrganizationUnitSummaryResponse, props: OrgUnitsTableProps) {
+function buildUnitActions(
+  unit: OrganizationUnitSummaryResponse,
+  props: OrgUnitsTableProps,
+  t: (key: string, options: { defaultValue: string }) => string
+) {
   return [
     {
       id: "inspect",
-      label: "Quick inspect",
+      label: t("adminConsole.text.k08b6e9f997", { defaultValue: "Quick inspect" }),
       icon: <EyeIcon />,
       onSelect: () => props.onInspect(unit.refId),
     },
     {
       id: "detail",
-      label: "Open full detail",
+      label: t("adminConsole.text.k93eb08fae2", { defaultValue: "Open full detail" }),
       icon: <Maximize2Icon />,
       onSelect: () => props.onOpenFullPage(unit.refId),
     },
     {
       id: "add-child",
-      label: "Add child unit",
+      label: t("adminConsole.text.k78190bd35f", { defaultValue: "Add child unit" }),
       icon: <PlusIcon />,
       separatorBefore: true,
       onSelect: () => props.onAddChild(unit),
     },
     {
       id: "edit",
-      label: "Edit unit",
+      label: t("adminConsole.text.k50e5c91889", { defaultValue: "Edit unit" }),
       icon: <PencilIcon />,
       onSelect: () => props.onEdit(unit.refId),
     },
     {
       id: "move",
-      label: "Move unit",
+      label: t("adminConsole.text.k98e0743dcf", { defaultValue: "Move unit" }),
       icon: <FolderTreeIcon />,
       onSelect: () => props.onMove(unit),
     },
     {
       id: "manager",
-      label: "Assign manager",
+      label: t("adminConsole.text.k2ed1130333", { defaultValue: "Assign manager" }),
       icon: <UserCogIcon />,
       onSelect: () => props.onAssignManager(unit),
     },
     {
       id: "toggle",
-      label: unit.isActive ? "Deactivate" : "Activate",
+      label: unit.isActive
+        ? t("adminConsole.text.kd65ded9428", { defaultValue: "Deactivate" })
+        : t("adminConsole.text.k92ef08325a", { defaultValue: "Activate" }),
       icon: unit.isActive ? <XCircleIcon /> : <CheckCircle2Icon />,
       onSelect: () => props.onToggleActive(unit),
     },
     {
       id: "delete",
-      label: "Delete unit",
+      label: t("adminConsole.text.kfa717419c2", { defaultValue: "Delete unit" }),
       icon: <Trash2Icon />,
       variant: "destructive" as const,
       separatorBefore: true,
@@ -115,18 +121,20 @@ function OrgUnitsMobileList(props: Readonly<OrgUnitsTableProps>) {
             </div>
             <span className="truncate text-sm font-medium">{unit.name}</span>
             <span className="truncate text-xs text-muted-foreground">
-              {unit.parentName ? `Parent: ${unit.parentName}` : "Root unit"}
+              {unit.parentName
+                ? _adminOrgT("orgUi.units.table.parentLabel", { name: unit.parentName })
+                : _adminOrgT("orgUi.units.common.rootUnit")}
             </span>
             <span className="truncate text-xs text-muted-foreground">
               {unit.managerTitle
-                ? `Manager: ${unit.managerTitle}`
+                ? _adminOrgT("orgUi.units.table.managerLabel", { title: unit.managerTitle })
                 : _adminOrgT("organization.text.k9ec495107e", { defaultValue: "Vacant manager" })}
             </span>
           </button>
           <OrgRowActions
             title={unit.name}
             subtitle={unit.code}
-            items={buildUnitActions(unit, props)}
+            items={buildUnitActions(unit, props, _adminOrgT)}
           />
         </div>
       ))}
@@ -184,7 +192,9 @@ export function OrgUnitsTable(props: Readonly<OrgUnitsTableProps>) {
             <TableCell>
               <Badge variant="outline">{unit.typeName}</Badge>
             </TableCell>
-            <TableCell className="text-muted-foreground">{unit.parentName ?? "Root"}</TableCell>
+            <TableCell className="text-muted-foreground">
+              {unit.parentName ?? _adminOrgT("orgUi.units.common.root")}
+            </TableCell>
             <TableCell>
               {unit.managerTitle ? (
                 <span>{unit.managerTitle}</span>
@@ -201,7 +211,7 @@ export function OrgUnitsTable(props: Readonly<OrgUnitsTableProps>) {
               <OrgRowActions
                 title={unit.name}
                 subtitle={unit.code}
-                items={buildUnitActions(unit, props)}
+                items={buildUnitActions(unit, props, _adminOrgT)}
               />
             </TableCell>
           </TableRow>

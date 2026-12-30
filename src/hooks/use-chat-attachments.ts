@@ -1,3 +1,4 @@
+import i18n from "@/lib/i18n"
 import * as React from "react"
 import { useQueryClient } from "@tanstack/react-query"
 import { finalizeFileUpload } from "@/api/generated/clients/files/finalizeFileUpload"
@@ -72,7 +73,7 @@ async function uploadSingleChatFile(options: {
   const { channelId, file, signal, queryClient, onProgress } = options
   const check = validateFileForUpload(file)
   if (!check.valid || !check.category) {
-    throw new Error(check.error ?? "Unsupported file.")
+    throw new Error(check.error ?? i18n.t("filesExtra.dynamic.unsupportedFile"))
   }
   const uploadFile = await compressChatImageForUpload({ file, signal })
   const contentType = inferContentType(uploadFile)
@@ -157,11 +158,11 @@ function launchChatAttachmentUpload(options: {
       if (isAbortError(err) || controller.signal.aborted) {
         return
       }
-      const error = formatApiErrorMessage(err, "Upload failed.")
+      const error = formatApiErrorMessage(err, i18n.t("filesExtra.dynamic.uploadError"))
       updateItem(channelId, entry.localId, { status: "error", error })
       toast.add({
         type: "error",
-        title: `Failed to upload ${entry.file.name}`,
+        title: i18n.t("filesExtra.dynamic.uploadNamedFailed", { name: entry.file.name }),
         description: error,
       })
     })

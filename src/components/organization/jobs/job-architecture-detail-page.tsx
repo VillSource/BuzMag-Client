@@ -46,9 +46,9 @@ export function JobDetailView({ refId }: Readonly<{ refId: string }>) {
   return (
     <>
       <CatalogDetailFrame
-        backLabel="Back to Jobs"
+        backLabel={_adminOrgT("orgUi.jobs.detail.backToList")}
         onBack={() => void navigate({ to: "/organization/jobs" })}
-        title={item?.name ?? "Job"}
+        title={item?.name ?? _adminOrgT("orgUi.jobs.detail.fallbackTitle")}
         subtitle={item?.intlName}
         code={item?.code}
         isActive={item?.isActive}

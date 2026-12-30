@@ -74,7 +74,7 @@ export function PaymentTermsTable({
           <TableHead>
             {_adminOrgT("adminConsole.text.kb524936d7a", { defaultValue: "Discount" })}
           </TableHead>
-          <TableHead>COD</TableHead>
+          <TableHead>{_adminOrgT("adminUi.masterData.finance.paymentTerms.columns.cod")}</TableHead>
           <TableHead className="pr-6 text-right">
             {_adminOrgT("adminConsole.text.kbae7d5be70", { defaultValue: "Status" })}
           </TableHead>
@@ -96,7 +96,11 @@ export function PaymentTermsTable({
                 ? `${item.discountPercent}% / ${item.discountDays}d`
                 : "—"}
             </TableCell>
-            <TableCell className="text-xs">{item.isCashOnDelivery ? "Yes" : "No"}</TableCell>
+            <TableCell className="text-xs">
+              {item.isCashOnDelivery
+                ? _adminOrgT("adminUi.shared.values.yes")
+                : _adminOrgT("adminUi.shared.values.no")}
+            </TableCell>
             <TableCell className="pr-6 text-right">
               <div className="flex justify-end">
                 <MasterDataStatusBadges isActive={item.isActive} isDefault={item.isDefault} />
@@ -126,6 +130,9 @@ export function PaymentTermDetailPanel({
   onToggleActive: (item: PaymentTermDto) => void
   onDelete: (item: PaymentTermDto) => void
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
+  const yesNo = (val: boolean) =>
+    val ? _adminOrgT("adminUi.shared.values.yes") : _adminOrgT("adminUi.shared.values.no")
   return (
     <AdminResponsivePanel
       open={Boolean(selected)}
@@ -159,14 +166,20 @@ export function PaymentTermDetailPanel({
             fields={[
               { label: "Code", value: selected.code, mono: true },
               { label: "Net Days", value: String(selected.netDays) },
-              { label: "End of Month", value: selected.endOfMonth ? "Yes" : "No" },
+              { label: "End of Month", value: yesNo(selected.endOfMonth) },
               {
                 label: "Early Discount",
-                value: `${selected.discountPercent}% within ${selected.discountDays} days`,
+                value: _adminOrgT(
+                  "adminUi.masterData.finance.paymentTerms.values.discountWithinDays",
+                  {
+                    percent: selected.discountPercent,
+                    days: selected.discountDays,
+                  }
+                ),
               },
               {
                 label: "Cash on Delivery",
-                value: selected.isCashOnDelivery ? "Yes" : "No",
+                value: yesNo(selected.isCashOnDelivery),
               },
               { label: "Sort Order", value: String(selected.sortOrder) },
             ]}

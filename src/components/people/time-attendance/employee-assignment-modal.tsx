@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next"
-import "@/lib/i18n"
+import i18n from "@/lib/i18n"
 import * as React from "react"
 import type { AssignEmployeeScheduleCommand } from "@/api/generated/types/AssignEmployeeScheduleCommand"
 import type { EmployeeScheduleAssignmentDto } from "@/api/generated/types/EmployeeScheduleAssignmentDto"
@@ -59,13 +59,13 @@ function validateAssignmentForm(
   isRotating: boolean
 ): string | null {
   if (!form.templateId || !form.effectiveFrom || !employeeId) {
-    return "Work schedule template and effective start date are required."
+    return i18n.t("peopleUi.roster.assignments.validationTemplateAndStartRequired")
   }
   if (isRotating && !form.cycleAnchorDate) {
-    return "Cycle anchor date is required for rotating cycle templates."
+    return i18n.t("peopleUi.roster.assignments.validationAnchorRequired")
   }
   if (form.effectiveTo && form.effectiveTo < form.effectiveFrom) {
-    return "Effective To date must be on or after Effective From date."
+    return i18n.t("peopleUi.roster.assignments.validationEndBeforeStart")
   }
   return null
 }

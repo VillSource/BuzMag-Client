@@ -60,7 +60,7 @@ export function LegalEntityProfileTab({
         </FieldLabel>
         <Input
           value={logoUrl}
-          placeholder="https://..."
+          placeholder={_adminOrgT("orgUi.legalEntities.profile.logoUrlPlaceholder")}
           onChange={(e) => setLogoUrl(e.target.value)}
         />
       </Field>
@@ -70,7 +70,7 @@ export function LegalEntityProfileTab({
         </FieldLabel>
         <Input
           value={website}
-          placeholder="https://company.example"
+          placeholder={_adminOrgT("orgUi.legalEntities.profile.websitePlaceholder")}
           onChange={(e) => setWebsite(e.target.value)}
         />
       </Field>

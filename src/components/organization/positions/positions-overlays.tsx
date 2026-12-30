@@ -32,6 +32,7 @@ function PositionInspectPanel({
   onEdit: (refId: string) => void
   onSetDeleteTarget: (t: { refId: string; label: string } | null) => void
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   return (
     <OrgResponsivePanel
       open={Boolean(inspectRefId)}
@@ -40,7 +41,7 @@ function PositionInspectPanel({
           onCloseInspect()
         }
       }}
-      title={detail?.title ?? "Position details"}
+      title={detail?.title ?? _adminOrgT("orgUi.positions.inspect.title")}
       description={detail?.code}
       onOpenFullPage={inspectRefId ? () => onOpenFullPage(inspectRefId) : undefined}
     >

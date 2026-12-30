@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next"
+import "@/lib/i18n"
 import type * as React from "react"
 import { AlertCircleIcon, LogInIcon } from "lucide-react"
 import { AppSplashScreen } from "@/components/shell/app-splash-screen"
@@ -43,6 +45,7 @@ function AuthStatusCard({
 }
 
 export function AuthGate({ children }: Readonly<{ children: React.ReactNode }>) {
+  const { t } = useTranslation()
   const { status, error, signIn } = useAuth()
 
   if (status === "authenticated") {
@@ -54,7 +57,7 @@ export function AuthGate({ children }: Readonly<{ children: React.ReactNode }>) 
       <AppSplashScreen
         visible
         progress={status === "loading" ? 35 : 70}
-        statusText={status === "loading" ? "Verifying session..." : "Redirecting to sign in..."}
+        statusText={t(status === "loading" ? "auth.verifying" : "auth.redirecting")}
       />
     )
   }
@@ -62,11 +65,9 @@ export function AuthGate({ children }: Readonly<{ children: React.ReactNode }>) 
   return (
     <AuthStatusCard
       icon={<AlertCircleIcon className="size-6 text-destructive" />}
-      title="Authentication failed"
-      description={
-        error?.trim() || "Unable to sign in with the identity provider. Please try again."
-      }
-      actionLabel="Try signing in again"
+      title={t("auth.failed")}
+      description={error?.trim() || t("auth.fallback")}
+      actionLabel={t("auth.retry")}
       onAction={() => void signIn({ returnTo: getCurrentReturnTo() })}
     />
   )

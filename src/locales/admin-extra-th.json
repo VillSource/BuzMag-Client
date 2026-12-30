@@ -1,0 +1,424 @@
+{
+  "adminUi": {
+    "shared": {
+      "actions": {
+        "selectAll": "เลือกทั้งหมด",
+        "actionsFor": "การดำเนินการสำหรับ {{name}}"
+      },
+      "badges": {
+        "system": "ระบบ"
+      },
+      "status": {
+        "enabled": "เปิดใช้งาน",
+        "off": "ปิด",
+        "unsavedChanges": "มีการเปลี่ยนแปลงที่ยังไม่บันทึก",
+        "upToDate": "เป็นปัจจุบัน"
+      },
+      "values": {
+        "yes": "ใช่",
+        "no": "ไม่ใช่"
+      },
+      "empty": {
+        "noDescription": "ไม่มีคำอธิบาย"
+      },
+      "errors": {
+        "unexpected": "เกิดข้อผิดพลาดที่ไม่คาดคิด"
+      },
+      "confirmations": {
+        "revokeSession": "เพิกถอน Session"
+      },
+      "pagination": {
+        "summary": "หน้า {{pageNumber}} จาก {{totalPages}} · {{totalCount}} {{itemLabel}}",
+        "totalOnly": "{{totalCount}} {{itemLabel}}"
+      },
+      "calendar": {
+        "months": {
+          "0": "มกราคม",
+          "1": "กุมภาพันธ์",
+          "2": "มีนาคม",
+          "3": "เมษายน",
+          "4": "พฤษภาคม",
+          "5": "มิถุนายน",
+          "6": "กรกฎาคม",
+          "7": "สิงหาคม",
+          "8": "กันยายน",
+          "9": "ตุลาคม",
+          "10": "พฤศจิกายน",
+          "11": "ธันวาคม"
+        },
+        "weekdaysShort": {
+          "mon": "จ.",
+          "tue": "อ.",
+          "wed": "พ.",
+          "thu": "พฤ.",
+          "fri": "ศ.",
+          "sat": "ส.",
+          "sun": "อา."
+        }
+      }
+    },
+    "identity": {
+      "common": {
+        "unnamedUser": "ผู้ใช้ไม่มีชื่อ",
+        "unnamedRole": "บทบาทไม่มีชื่อ",
+        "unnamedGroup": "กลุ่มไม่มีชื่อ",
+        "unknownUser": "ไม่ทราบชื่อผู้ใช้"
+      },
+      "users": {
+        "paginationLabel": "ผู้ใช้",
+        "columns": {
+          "twoFactor": "2FA"
+        },
+        "status": {
+          "verified": "ยืนยันแล้ว",
+          "unverified": "ยังไม่ยืนยัน",
+          "twoFactor": "2FA"
+        },
+        "actions": {
+          "activate": "เปิดใช้งานผู้ใช้",
+          "deactivate": "ปิดใช้งานผู้ใช้"
+        },
+        "form": {
+          "hidePassword": "ซ่อนรหัสผ่าน",
+          "showPassword": "แสดงรหัสผ่าน",
+          "firstNamePlaceholder": "สมชาย",
+          "lastNamePlaceholder": "ใจดี",
+          "usernamePlaceholder": "somchai.j",
+          "emailPlaceholder": "somchai.j@company.com"
+        },
+        "detail": {
+          "fallbackTitle": "รายละเอียดผู้ใช้",
+          "groupsTabCount": "กลุ่ม ({{count}})"
+        },
+        "errors": {
+          "loadRoles": "ไม่สามารถโหลดบทบาทของผู้ใช้ได้",
+          "loadGroups": "ไม่สามารถโหลดกลุ่มของผู้ใช้ได้"
+        }
+      },
+      "roles": {
+        "createRole": "สร้างบทบาท",
+        "paginationLabel": "บทบาท",
+        "permissionCount": "{{count}} สิทธิ์การใช้งาน",
+        "permissions": {
+          "clearGroup": "ล้างทั้งกลุ่ม",
+          "panelTitleNamed": "สิทธิ์การใช้งานของ {{name}}",
+          "panelTitle": "สิทธิ์การใช้งานของบทบาท",
+          "panelDescription": "เลือกสิทธิ์การใช้งานที่กำหนดให้บทบาทนี้",
+          "generalGroup": "ทั่วไป"
+        },
+        "errors": {
+          "loadPermissions": "ไม่สามารถโหลดรายการสิทธิ์การใช้งานได้"
+        }
+      },
+      "groups": {
+        "createGroup": "สร้างกลุ่ม",
+        "memberCount": "{{count}} สมาชิก",
+        "members": {
+          "selectedCount": "เลือกแล้ว {{count}} รายการ",
+          "removeAria": "นำ {{name}} ออก",
+          "tabCount": "สมาชิก ({{count}})"
+        },
+        "detail": {
+          "fallbackTitle": "รายละเอียดกลุ่ม",
+          "fallbackDescription": "จัดการบทบาทและสมาชิกในกลุ่ม"
+        },
+        "errors": {
+          "loadUsersDirectory": "ไม่สามารถโหลดรายชื่อผู้ใช้ได้",
+          "loadMembers": "ไม่สามารถโหลดสมาชิกในกลุ่มได้"
+        }
+      },
+      "sessions": {
+        "paginationLabel": "Session",
+        "fallbackName": "Session",
+        "unknownBrowser": "ไม่ทราบเบราว์เซอร์",
+        "unknownOs": "ไม่ทราบระบบปฏิบัติการ",
+        "deviceTypes": {
+          "desktop": "เดสก์ท็อป"
+        },
+        "actions": {
+          "revokeDeviceAria": "เพิกถอน {{device}}",
+          "menuAria": "การดำเนินการ Session สำหรับ {{target}}"
+        },
+        "detail": {
+          "fallbackTitle": "รายละเอียด Session"
+        },
+        "errors": {
+          "loadUserSessions": "ไม่สามารถโหลด Session อื่นของผู้ใช้ได้"
+        }
+      }
+    },
+    "masterData": {
+      "seed": {
+        "confirmDescription": "ระบบจะเติมข้อมูลหลักเริ่มต้นที่ยังขาดอยู่โดยไม่ซ้ำซ้อน ได้แก่ ประเทศตามมาตรฐาน ISO ภูมิภาค ภาษา สกุลเงิน หน่วยนับ การแปลงหน่วยนับ รหัสภาษี เงื่อนไขการชำระเงิน วิธีการชำระเงิน และเลขที่เอกสารอัตโนมัติ โดยข้อมูลที่มีอยู่เดิมจะไม่ถูกเปลี่ยนแปลง",
+        "alreadyUpToDate": "ข้อมูลหลักเริ่มต้นทั้งหมดเป็นปัจจุบันอยู่แล้ว",
+        "addedSummary": "เพิ่มข้อมูลเรียบร้อยแล้ว: {{summary}}",
+        "entities": {
+          "countries": "ประเทศ",
+          "regions": "ภูมิภาค",
+          "languages": "ภาษา",
+          "currencies": "สกุลเงิน",
+          "uoms": "หน่วยนับ",
+          "conversions": "การแปลงหน่วยนับ",
+          "taxCodes": "รหัสภาษี",
+          "paymentTerms": "เงื่อนไขการชำระเงิน",
+          "paymentMethods": "วิธีการชำระเงิน",
+          "sequences": "เลขที่เอกสารอัตโนมัติ"
+        }
+      },
+      "geography": {
+        "countries": {
+          "paginationLabel": "ประเทศ",
+          "columns": {
+            "alpha3": "รหัส Alpha-3"
+          },
+          "errors": {
+            "loadTitle": "โหลดข้อมูลประเทศไม่สำเร็จ",
+            "loadDescription": "ไม่สามารถดึงข้อมูลประเทศตามมาตรฐาน ISO ได้ กรุณาลองใหม่อีกครั้ง"
+          }
+        },
+        "languages": {
+          "paginationLabel": "ภาษา",
+          "fields": {
+            "iso6392B": "รหัส ISO 639-2/B",
+            "iso6392T": "รหัส ISO 639-2/T"
+          },
+          "values": {
+            "rtl": "ขวาไปซ้าย (RTL)",
+            "ltr": "ซ้ายไปขวา (LTR)"
+          },
+          "errors": {
+            "loadTitle": "โหลดข้อมูลภาษาไม่สำเร็จ",
+            "loadDescription": "ไม่สามารถดึงข้อมูลภาษาตามมาตรฐาน ISO ได้"
+          }
+        },
+        "regions": {
+          "paginationLabel": "ภูมิภาค",
+          "form": {
+            "codePlaceholder": "เช่น TH-10",
+            "postalPrefixPlaceholder": "เช่น 10",
+            "editTitle": "แก้ไขภูมิภาค {{code}}",
+            "createTitle": "สร้างภูมิภาค"
+          },
+          "errors": {
+            "loadTitle": "โหลดข้อมูลภูมิภาคไม่สำเร็จ",
+            "loadDescription": "ไม่สามารถดึงข้อมูลภูมิภาคได้"
+          }
+        }
+      },
+      "currencies": {
+        "paginationLabel": "สกุลเงิน",
+        "decimalsCount": "ทศนิยม {{count}} ตำแหน่ง",
+        "fields": {
+          "iso4217Code": "รหัส ISO 4217",
+          "symbolPosition": "ตำแหน่งสัญลักษณ์",
+          "cashRoundingIncrement": "ขั้นการปัดเศษเงินสด"
+        },
+        "values": {
+          "beforeAmount": "หน้าจำนวนเงิน",
+          "afterAmount": "หลังจำนวนเงิน"
+        },
+        "errors": {
+          "loadTitle": "โหลดข้อมูลสกุลเงินไม่สำเร็จ",
+          "loadDescription": "ไม่สามารถดึงข้อมูลสกุลเงินตามมาตรฐาน ISO ได้"
+        },
+        "exchangeRates": {
+          "paginationLabel": "อัตราแลกเปลี่ยน",
+          "perUnitMultiplier": " (ต่อ {{multiplier}} หน่วย)",
+          "fields": {
+            "unitMultiplier": "ตัวคูณหน่วย"
+          },
+          "form": {
+            "sourcePlaceholderShort": "เช่น BOT",
+            "sourcePlaceholder": "เช่น BOT, ECB",
+            "ratePlaceholder": "เช่น 35.25",
+            "editTitle": "แก้ไขอัตราแลกเปลี่ยน {{base}}/{{target}}",
+            "createTitle": "สร้างอัตราแลกเปลี่ยน",
+            "createSubmit": "สร้างอัตราแลกเปลี่ยน"
+          },
+          "errors": {
+            "loadTitle": "โหลดอัตราแลกเปลี่ยนไม่สำเร็จ",
+            "loadDescription": "ไม่สามารถดึงข้อมูลอัตราแลกเปลี่ยนได้"
+          }
+        }
+      },
+      "finance": {
+        "paymentMethods": {
+          "paginationLabel": "วิธีการชำระเงิน",
+          "fields": {
+            "category": "หมวดหมู่",
+            "surcharge": "ค่าธรรมเนียมเพิ่มเติม",
+            "requiresBankAccount": "ต้องระบุบัญชีธนาคาร",
+            "requiresReferenceNumber": "ต้องระบุเลขที่อ้างอิง",
+            "requiresChequeDate": "ต้องระบุวันที่เช็ค"
+          },
+          "form": {
+            "codePlaceholder": "เช่น BANK_TRANSFER",
+            "editTitle": "แก้ไขวิธีการชำระเงิน {{code}}",
+            "createTitle": "สร้างวิธีการชำระเงิน"
+          },
+          "errors": {
+            "loadTitle": "โหลดวิธีการชำระเงินไม่สำเร็จ",
+            "loadDescription": "ไม่สามารถดึงข้อมูลวิธีการชำระเงินได้"
+          }
+        },
+        "paymentTerms": {
+          "paginationLabel": "เงื่อนไขการชำระเงิน",
+          "columns": {
+            "cod": "เก็บเงินปลายทาง (COD)"
+          },
+          "fields": {
+            "netDays": "จำนวนวันเครดิต",
+            "endOfMonth": "สิ้นเดือน",
+            "earlyDiscount": "ส่วนลดชำระก่อนกำหนด",
+            "cashOnDelivery": "เก็บเงินปลายทาง"
+          },
+          "values": {
+            "discountWithinDays": "{{percent}}% ภายใน {{days}} วัน"
+          },
+          "form": {
+            "codePlaceholder": "เช่น NET30",
+            "editTitle": "แก้ไขเงื่อนไขการชำระเงิน {{code}}",
+            "createTitle": "สร้างเงื่อนไขการชำระเงิน"
+          },
+          "errors": {
+            "loadTitle": "โหลดเงื่อนไขการชำระเงินไม่สำเร็จ",
+            "loadDescription": "ไม่สามารถดึงข้อมูลเงื่อนไขการชำระเงินได้"
+          }
+        },
+        "taxCodes": {
+          "paginationLabel": "รหัสภาษี",
+          "fields": {
+            "calculation": "การคำนวณภาษี",
+            "recoverable": "ขอคืนภาษีได้",
+            "salesGlAccount": "บัญชีแยกประเภทขาย (Sales GL)",
+            "purchaseGlAccount": "บัญชีแยกประเภทซื้อ (Purchase GL)"
+          },
+          "values": {
+            "taxInclusive": "รวมภาษีแล้ว",
+            "taxExclusive": "ไม่รวมภาษี"
+          },
+          "form": {
+            "codePlaceholder": "เช่น VAT7",
+            "editTitle": "แก้ไขรหัสภาษี {{code}}"
+          },
+          "errors": {
+            "loadTitle": "โหลดรหัสภาษีไม่สำเร็จ",
+            "loadDescription": "ไม่สามารถดึงข้อมูลรหัสภาษีได้"
+          }
+        }
+      },
+      "uom": {
+        "paginationLabel": "หน่วยนับ",
+        "form": {
+          "codePlaceholder": "เช่น KG",
+          "symbolPlaceholder": "เช่น กก. หรือ kg",
+          "editTitle": "แก้ไขหน่วยนับ {{code}}",
+          "createTitle": "สร้างหน่วยนับ"
+        },
+        "errors": {
+          "loadTitle": "โหลดหน่วยนับไม่สำเร็จ",
+          "loadDescription": "ไม่สามารถดึงข้อมูลหน่วยนับได้"
+        },
+        "conversions": {
+          "paginationLabel": "การแปลงหน่วยนับ",
+          "form": {
+            "factorPlaceholder": "เช่น 1000 (1 KG = 1000 G)",
+            "editTitle": "แก้ไขการแปลงหน่วย {{from}} → {{to}}",
+            "createTitle": "สร้างการแปลงหน่วยนับ"
+          },
+          "errors": {
+            "loadTitle": "โหลดการแปลงหน่วยนับไม่สำเร็จ",
+            "loadDescription": "ไม่สามารถดึงข้อมูลกฎการแปลงหน่วยนับได้"
+          }
+        }
+      },
+      "sequences": {
+        "paginationLabel": "กฎเลขที่เอกสารอัตโนมัติ",
+        "documentTypes": {
+          "errors": {
+            "loadTitle": "โหลดประเภทเอกสารไม่สำเร็จ",
+            "loadDescription": "ไม่สามารถดึงข้อมูลประเภทเอกสารที่ลงทะเบียนไว้ได้"
+          }
+        },
+        "counters": {
+          "lastFormatted": "ล่าสุด: {{value}}",
+          "allocatedCount": "ออกเลขแล้ว: {{count}}",
+          "scopePlaceholder": "GLOBAL",
+          "periodPlaceholder": "เช่น 2026 หรือ 2026-12"
+        },
+        "preview": {
+          "description": "จำลองรูปแบบเลขที่เอกสารสำหรับ {{code}} โดยไม่เปลี่ยนแปลงตัวนับ เลขที่เอกสารจริงจะถูกสร้างโดยระบบหรือโพรเซสอัตโนมัติเท่านั้น",
+          "scopeLabel": "ขอบเขต:",
+          "periodLabel": "งวด:",
+          "dateLabel": "วันที่:"
+        },
+        "form": {
+          "codePlaceholder": "เช่น INV-DEFAULT",
+          "templatePlaceholder": "{PREFIX}{YYYY}{MM}-{SEQ}",
+          "prefixPlaceholder": "เช่น INV-",
+          "editTitle": "แก้ไขกฎเลขที่เอกสาร {{code}}",
+          "createTitle": "สร้างกฎเลขที่เอกสาร"
+        },
+        "errors": {
+          "loadTitle": "โหลดกฎเลขที่เอกสารอัตโนมัติไม่สำเร็จ",
+          "loadDescription": "ไม่สามารถดึงข้อมูลกฎเลขที่เอกสารอัตโนมัติได้"
+        }
+      },
+      "timeZones": {
+        "paginationLabel": "เขตเวลา",
+        "values": {
+          "fixed": "คงที่"
+        },
+        "errors": {
+          "loadTitle": "โหลดข้อมูลเขตเวลาไม่สำเร็จ",
+          "loadDescription": "ไม่สามารถดึงข้อมูลเขตเวลาตามมาตรฐาน IANA ได้ กรุณาลองใหม่อีกครั้ง"
+        }
+      },
+      "holidayCalendars": {
+        "paginationLabel": "ปฏิทินวันหยุด",
+        "actions": {
+          "editCalendar": "แก้ไขปฏิทิน"
+        },
+        "detail": {
+          "fallbackTitle": "ปฏิทินวันหยุด"
+        },
+        "types": {
+          "public": "วันหยุดนักขัตฤกษ์",
+          "substitute": "วันหยุดชดเชย",
+          "company": "วันหยุดบริษัท",
+          "optional": "วันหยุดเลือกได้"
+        },
+        "entries": {
+          "substituteFor": "ชดเชยวันที่ {{date}}",
+          "count_one": "{{count}} วันหยุด",
+          "count_other": "{{count}} วันหยุด",
+          "paid": "ได้รับค่าจ้าง",
+          "unpaid": "ไม่ได้รับค่าจ้าง"
+        },
+        "form": {
+          "codePlaceholder": "TH-STD",
+          "countryAria": "ประเทศ",
+          "namePlaceholder": "วันหยุดมาตรฐานประเทศไทย",
+          "intlNamePlaceholder": "Thailand Public & Bank Holidays",
+          "editTitle": "แก้ไขปฏิทินวันหยุด",
+          "createTitle": "สร้างปฏิทินวันหยุดใหม่",
+          "editDescription": "กำลังอัปเดต {{code}}",
+          "createDescription": "สร้างปฏิทินวันหยุดประจำประเทศหรือบริษัท"
+        },
+        "entryForm": {
+          "dateAria": "วันที่วันหยุด",
+          "typeAria": "ประเภทวันหยุด",
+          "namePlaceholder": "วันสงกรานต์",
+          "intlNamePlaceholder": "Thai New Year",
+          "substituteDateAria": "วันที่ชดเชย",
+          "editTitle": "แก้ไขรายการวันหยุด",
+          "createTitle": "เพิ่มรายการวันหยุด"
+        },
+        "clone": {
+          "description": "คัดลอกรายการวันหยุดจาก {{source}}",
+          "resultSummary": "คัดลอก {{copied}} รายการ, ข้าม {{skipped}} รายการ, เขียนทับ {{overwritten}} รายการ"
+        }
+      }
+    }
+  }
+}

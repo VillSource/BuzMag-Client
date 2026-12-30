@@ -122,15 +122,17 @@ export function groupMessageReactions(
 
 export function summarizeMessagePreview(msg: NormalizedChatMessage): string {
   if (msg.deletedAtUtc) {
-    return "Message deleted"
+    return i18n.t("chatUi.dynamic.messageDeletedPreview")
   }
   if (msg.body && msg.body.trim().length > 0) {
     return msg.body.trim()
   }
   if (msg.attachments.length > 0) {
-    return `Attached ${msg.attachments[0].originalFileName}`
+    return i18n.t("chatUi.dynamic.attachedPreview", {
+      name: msg.attachments[0].originalFileName,
+    })
   }
-  return "New message"
+  return i18n.t("chatUi.dynamic.newMessagePreview")
 }
 
 function resolveDirectConversationMeta(
@@ -140,10 +142,10 @@ function resolveDirectConversationMeta(
 ): { title: string; subtitle: string; initials: string; online: boolean } {
   const others = members.filter((m) => m.userId !== currentUserId)
   if (others.length === 0) {
-    const self = getUser(currentUserId, "Note to Self")
+    const self = getUser(currentUserId, i18n.t("chatUi.dynamic.noteToSelf"))
     return {
-      title: `${self.name} (You)`,
-      subtitle: "Personal direct space",
+      title: i18n.t("chatUi.dynamic.selfName", { name: self.name }),
+      subtitle: i18n.t("chatUi.dynamic.personalDirectSpace"),
       initials: self.initials,
       online: true,
     }
@@ -152,7 +154,9 @@ function resolveDirectConversationMeta(
     const peer = getUser(others[0].userId, others[0].displayName)
     return {
       title: peer.name,
-      subtitle: peer.online ? "Online" : peer.email || "Direct message",
+      subtitle: peer.online
+        ? i18n.t("chatUi.dynamic.online")
+        : peer.email || i18n.t("chatUi.dynamic.directMessage"),
       initials: peer.initials,
       online: peer.online,
     }
@@ -161,15 +165,17 @@ function resolveDirectConversationMeta(
   const anyOnline = others.some((m) => getUser(m.userId, m.displayName).online)
   return {
     title: names.join(", "),
-    subtitle: `${members.length} members in group DM`,
+    subtitle: i18n.t("chatUi.dynamic.groupDmMembers", { count: members.length }),
     initials: computeInitials(names[0] ?? "GD"),
     online: anyOnline,
   }
 }
 
 function resolveNamedChannelMeta(channel: NormalizedChatChannel) {
-  const title = channel.name || "Untitled Channel"
-  const visibilityLabel = channel.isPrivate ? "Private channel" : "Public channel"
+  const title = channel.name || i18n.t("chatUi.dynamic.untitledChannel")
+  const visibilityLabel = channel.isPrivate
+    ? i18n.t("chatUi.dynamic.privateChannel")
+    : i18n.t("chatUi.dynamic.publicChannel")
   return {
     title,
     subtitle: channel.description || visibilityLabel,
@@ -194,7 +200,8 @@ export function resolveChannelConversation(options: {
       : resolveNamedChannelMeta(channel)
 
   const memberCount = Math.max(channel.memberCount, channel.members.length)
-  const fallbackPreview = channel.kind === "direct" ? "Start a conversation" : meta.subtitle
+  const fallbackPreview =
+    channel.kind === "direct" ? i18n.t("chatUi.dynamic.startConversation") : meta.subtitle
 
   return {
     id: channel.id,

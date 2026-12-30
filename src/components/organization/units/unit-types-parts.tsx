@@ -89,6 +89,7 @@ export function UnitTypeInspectPanel({
   onClose: () => void
   onOpenFullPage: (refId: string) => void
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   const rows = detail
     ? [
         { label: "Code", value: detail.code },
@@ -105,7 +106,7 @@ export function UnitTypeInspectPanel({
     <OrgResponsivePanel
       open={Boolean(inspectRefId)}
       onOpenChange={(o) => !o && onClose()}
-      title={detail?.name ?? "Unit type details"}
+      title={detail?.name ?? _adminOrgT("orgUi.unitTypes.inspect.title")}
       description={detail?.code}
       onOpenFullPage={inspectRefId ? () => onOpenFullPage(inspectRefId) : undefined}
     >

@@ -71,6 +71,7 @@ function useLiveLeavePreview(
   onPreview: (q: PreviewLeaveRequestQuery) => Promise<LeaveCalculationResultDto>,
   canPreview: boolean
 ) {
+  const { t } = useTranslation()
   const [state, setState] = React.useState<{
     preview: LeaveCalculationResultDto | null
     loading: boolean
@@ -107,7 +108,7 @@ function useLiveLeavePreview(
           setState({
             preview: null,
             loading: false,
-            error: formatOrgError(err, "Could not preview leave."),
+            error: formatOrgError(err, t("peopleUi.leaveRequests.previewError")),
           })
         }
       }
@@ -125,11 +126,15 @@ function useLiveLeavePreview(
     form.hoursPerDay,
     canPreview,
     excludeId,
+    t,
   ])
 
-  if (datesInvalid) {
-    return { preview: null, loading: false, error: "End date must be on or after start date." }
-  }
+  if (datesInvalid)
+    return {
+      preview: null,
+      loading: false,
+      error: t("peopleUi.leaveRequests.validationEndDateBeforeStart"),
+    }
   return canPreview ? state : { preview: null, loading: false, error: null }
 }
 
@@ -189,7 +194,8 @@ function ComposerFooter({
         {tPeople("people.text_cc1316dd19")}
       </Button>
       <Button type="button" disabled={!canSubmit || isPending} onClick={() => onPersist(true)}>
-        {isPending && <Spinner className="size-3.5" />}Save &amp; Submit
+        {isPending && <Spinner className="size-3.5" />}
+        {tPeople("peopleUi.leaveRequests.saveAndSubmit")}
       </Button>
     </>
   )
@@ -234,7 +240,11 @@ function ComposerInner(props: Readonly<LeaveRequestComposerModalProps>) {
     <OrgResponsiveModal
       open={props.open}
       onOpenChange={props.onOpenChange}
-      title={props.draft ? `Edit Draft · ${props.draft.requestNo}` : "New Leave Request"}
+      title={
+        props.draft
+          ? tPeople("people.conditional.editDraftRequest", { number: props.draft.requestNo })
+          : tPeople("people.text_0f35f42bf1")
+      }
       description={tPeople("people.text_069a45b691")}
       desktopMaxWidthClass="sm:max-w-lg"
       footer={

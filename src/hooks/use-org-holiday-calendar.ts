@@ -5,6 +5,7 @@ import { searchLegalEntitiesQueryKey } from "@/api/generated/hooks/organizations
 import { useSetLegalEntityHolidayCalendar } from "@/api/generated/hooks/organizations/useSetLegalEntityHolidayCalendar"
 import { useSetTaxBranchHolidayCalendar } from "@/api/generated/hooks/organizations/useSetTaxBranchHolidayCalendar"
 import { toast } from "@/components/ui/toast"
+import { orgToast } from "@/hooks/org-toast"
 import { formatOrgError } from "@/lib/organization/org-api-parsers"
 
 export function useOrgHolidayCalendarMutations(legalEntityRefId: string) {
@@ -25,17 +26,14 @@ export function useOrgHolidayCalendarMutations(legalEntityRefId: string) {
         invalidate()
         toast.add({
           type: "success",
-          title: "Legal entity holiday calendar updated",
+          title: orgToast("success.legalEntityHolidayCalendarUpdated"),
         })
       },
       onError: (err) =>
         toast.add({
           type: "error",
-          title: "Update failed",
-          description: formatOrgError(
-            err,
-            "Could not update legal entity holiday calendar."
-          ),
+          title: orgToast("errors.updateFailed"),
+          description: formatOrgError(err, orgToast("fallback.updateLegalEntityHolidayCalendar")),
         }),
     },
   })
@@ -46,17 +44,14 @@ export function useOrgHolidayCalendarMutations(legalEntityRefId: string) {
         invalidate()
         toast.add({
           type: "success",
-          title: "Tax branch holiday calendar updated",
+          title: orgToast("success.taxBranchHolidayCalendarUpdated"),
         })
       },
       onError: (err) =>
         toast.add({
           type: "error",
-          title: "Update failed",
-          description: formatOrgError(
-            err,
-            "Could not update tax branch holiday calendar."
-          ),
+          title: orgToast("errors.updateFailed"),
+          description: formatOrgError(err, orgToast("fallback.updateTaxBranchHolidayCalendar")),
         }),
     },
   })
@@ -67,10 +62,7 @@ export function useOrgHolidayCalendarMutations(legalEntityRefId: string) {
         path: { refId: legalEntityRefId },
         body: { holidayCalendarRefId },
       }),
-    setBranchHolidayCalendar: (
-      branchRefId: string,
-      holidayCalendarRefId: string | null
-    ) =>
+    setBranchHolidayCalendar: (branchRefId: string, holidayCalendarRefId: string | null) =>
       setBranchMutation.mutateAsync({
         path: { legalEntityRefId, refId: branchRefId },
         body: { holidayCalendarRefId },

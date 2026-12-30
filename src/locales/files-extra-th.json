@@ -97,7 +97,17 @@
       },
       "dropTo": "วางไฟล์เพื่ออัปโหลดไปยัง {{title}}",
       "uploadNotAllowed": "ไม่สามารถอัปโหลดในมุมมองนี้",
-      "uploadSwitchFolder": "เปลี่ยนไปยังโฟลเดอร์ที่อัปโหลดได้"
+      "uploadSwitchFolder": "เปลี่ยนไปยังโฟลเดอร์ที่อัปโหลดได้",
+      "file": "ไฟล์",
+      "previewUrlError": "ไม่สามารถโหลดลิงก์ตัวอย่างไฟล์นี้ได้",
+      "invalidFileType": "ไม่รองรับไฟล์ประเภท {{extension}} ประเภทที่รองรับ: {{allowed}}",
+      "emptyFile": "ไฟล์ว่าง ไม่สามารถอัปโหลดได้",
+      "fileTooLarge": "ไฟล์{{category}}มีขนาดเกิน {{size}}",
+      "unknown": "ไม่ทราบประเภท",
+      "unsupportedFile": "ไม่รองรับไฟล์นี้",
+      "uploadError": "อัปโหลดไม่สำเร็จ",
+      "uploadNamedFailed": "อัปโหลด {{name}} ไม่สำเร็จ",
+      "other": "อื่น ๆ"
     },
     "feedback": {
       "copied": "คัดลอกลิงก์สาธารณะแล้ว",

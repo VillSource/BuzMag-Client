@@ -66,7 +66,9 @@ function PolicyRow({
           <Badge variant="outline">{leaveTypeLabel}</Badge>
           <span>{accrualTypeLabel}</span>
           <span>
-            {tPeople("people.text_17ed44558a")} {pol.maxCarryOverDays}d
+            {tPeople("peopleUi.leaveSetup.policies.carryOverMaxDays", {
+              days: pol.maxCarryOverDays,
+            })}
           </span>
           <span>
             · {pol.entitlementRules.length} {tPeople("people.text_53ee72e03e")}
@@ -118,6 +120,74 @@ function PolicyRow({
   )
 }
 
+function LeavePolicyOverlays({
+  activeRulesPolicy,
+  formOpen,
+  editing,
+  deleteTarget,
+  leaveTypes,
+  mutations,
+  onRulesOpenChange,
+  onFormOpenChange,
+  onDeleteOpenChange,
+  onDelete,
+}: Readonly<{
+  activeRulesPolicy: LeavePolicyDto | null
+  formOpen: boolean
+  editing: LeavePolicyDto | null
+  deleteTarget: LeavePolicyDto | null
+  leaveTypes: ReturnType<typeof useLeaveTypesQuery>["paged"]["items"]
+  mutations: ReturnType<typeof useLeavePolicyMutations>
+  onRulesOpenChange: (open: boolean) => void
+  onFormOpenChange: (open: boolean) => void
+  onDeleteOpenChange: (open: boolean) => void
+  onDelete: () => Promise<void>
+}>) {
+  const { t } = useTranslation()
+  return (
+    <>
+      <OrgResponsivePanel
+        open={Boolean(activeRulesPolicy)}
+        onOpenChange={onRulesOpenChange}
+        title={activeRulesPolicy?.name ?? t("people.actions.entitlementRules")}
+        description={activeRulesPolicy?.code}
+        desktopMaxWidthClass="sm:max-w-xl"
+      >
+        <ScrollArea className="min-h-0 flex-1">
+          <div className="p-4">
+            {activeRulesPolicy && (
+              <LeaveEntitlementRulesEditor
+                key={`${activeRulesPolicy.refId}-${JSON.stringify(activeRulesPolicy.entitlementRules)}`}
+                policy={activeRulesPolicy}
+                isSaving={mutations.isSavingRules}
+                onSave={(rules) => mutations.replaceRules(activeRulesPolicy.refId, rules)}
+              />
+            )}
+          </div>
+        </ScrollArea>
+      </OrgResponsivePanel>
+      <LeavePolicyFormModal
+        open={formOpen}
+        policy={editing}
+        leaveTypes={leaveTypes}
+        isPending={mutations.isSaving}
+        onOpenChange={onFormOpenChange}
+        onCreate={mutations.create}
+        onUpdate={mutations.update}
+      />
+      <OrgDeleteDialog
+        open={Boolean(deleteTarget)}
+        title={t("people.text_ca7b1ab3af")}
+        targetName={deleteTarget ? `${deleteTarget.code} — ${deleteTarget.name}` : ""}
+        description={t("people.text_4fcc0b44e3")}
+        isPending={mutations.isDeleting}
+        onOpenChange={onDeleteOpenChange}
+        onConfirm={onDelete}
+      />
+    </>
+  )
+}
+
 export function LeavePoliciesTab() {
   const { t: tPeople } = useTranslation()
 
@@ -132,13 +202,12 @@ export function LeavePoliciesTab() {
   const leaveTypeLookup = useLeaveTypeLookupOptions()
   const accrualTypes = useAccrualTypeOptions()
   const mutations = useLeavePolicyMutations()
-  const items = query.paged.items
+  const items = query.paged.items,
+    activeRulesPolicy = items.find((p) => p.refId === rulesPolicyId) ?? null
   const openCreate = () => {
     setEditing(null)
     setFormOpen(true)
   }
-
-  const activeRulesPolicy = items.find((p) => p.refId === rulesPolicyId) ?? null
 
   let content: React.ReactNode
   if (query.isLoading) {
@@ -178,7 +247,9 @@ export function LeavePoliciesTab() {
           <PolicyRow
             key={pol.refId}
             pol={pol}
-            leaveTypeLabel={leaveTypeLookup.labelMap[pol.leaveTypeRefId] ?? "Leave Type"}
+            leaveTypeLabel={
+              leaveTypeLookup.labelMap[pol.leaveTypeRefId] ?? tPeople("people.text_a83a577b10")
+            }
             accrualTypeLabel={getOptionLabel(accrualTypes.labelMap, pol.accrualType)}
             onRules={() => setRulesPolicyId(pol.refId)}
             onEdit={() => {
@@ -216,43 +287,17 @@ export function LeavePoliciesTab() {
       <ScrollArea className="min-h-0 flex-1">
         <div className="p-4 sm:p-6">{content}</div>
       </ScrollArea>
-      <OrgResponsivePanel
-        open={Boolean(activeRulesPolicy)}
-        onOpenChange={(o) => !o && setRulesPolicyId(null)}
-        title={activeRulesPolicy?.name ?? "Entitlement Rules"}
-        description={activeRulesPolicy?.code}
-        desktopMaxWidthClass="sm:max-w-xl"
-      >
-        <ScrollArea className="min-h-0 flex-1">
-          <div className="p-4">
-            {activeRulesPolicy && (
-              <LeaveEntitlementRulesEditor
-                key={`${activeRulesPolicy.refId}-${JSON.stringify(activeRulesPolicy.entitlementRules)}`}
-                policy={activeRulesPolicy}
-                isSaving={mutations.isSavingRules}
-                onSave={(rules) => mutations.replaceRules(activeRulesPolicy.refId, rules)}
-              />
-            )}
-          </div>
-        </ScrollArea>
-      </OrgResponsivePanel>
-      <LeavePolicyFormModal
-        open={formOpen}
-        policy={editing}
+      <LeavePolicyOverlays
+        activeRulesPolicy={activeRulesPolicy}
+        formOpen={formOpen}
+        editing={editing}
+        deleteTarget={deleteTarget}
         leaveTypes={leaveTypesQuery.paged.items}
-        isPending={mutations.isSaving}
-        onOpenChange={setFormOpen}
-        onCreate={mutations.create}
-        onUpdate={mutations.update}
-      />
-      <OrgDeleteDialog
-        open={Boolean(deleteTarget)}
-        title={tPeople("people.text_ca7b1ab3af")}
-        targetName={deleteTarget ? `${deleteTarget.code} — ${deleteTarget.name}` : ""}
-        description={tPeople("people.text_4fcc0b44e3")}
-        isPending={mutations.isDeleting}
-        onOpenChange={(n) => !n && setDeleteTarget(null)}
-        onConfirm={async () => {
+        mutations={mutations}
+        onRulesOpenChange={(open) => !open && setRulesPolicyId(null)}
+        onFormOpenChange={setFormOpen}
+        onDeleteOpenChange={(open) => !open && setDeleteTarget(null)}
+        onDelete={async () => {
           if (!deleteTarget) return
           await mutations.remove(deleteTarget.refId)
           setDeleteTarget(null)

@@ -1,6 +1,7 @@
 import * as React from "react"
 import { toast } from "@/components/ui/toast"
 import { formatMessageDateGroup, isConsecutiveSameAuthor } from "@/lib/chat/chat-formatters"
+import i18n from "@/lib/i18n"
 import type { NormalizedChannelMember, NormalizedChatMessage } from "@/lib/chat/chat-types"
 
 const MAX_AUTO_HISTORY_FETCHES = 25
@@ -196,8 +197,8 @@ export function useAutoLoadOlderForTarget(options: {
         notifiedRef.current = targetMessageId
         toast.add({
           type: "info",
-          title: "Message not found in recent history",
-          description: "Could not locate that message in loaded history.",
+          title: i18n.t("chatUi.feedback.messageNotFoundTitle"),
+          description: i18n.t("chatUi.feedback.messageNotFoundDescription"),
         })
         queueMicrotask(() => setExhaustedId(targetMessageId))
       }

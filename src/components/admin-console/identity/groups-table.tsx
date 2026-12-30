@@ -48,7 +48,7 @@ function DesktopGroupMenu({
           <Button
             variant="ghost"
             size="icon-sm"
-            aria-label={`Actions for ${group.name}`}
+            aria-label={_adminOrgT("adminUi.shared.actions.actionsFor", { name: group.name })}
             onClick={(e) => e.stopPropagation()}
           />
         }
@@ -136,7 +136,9 @@ export function GroupsTable(props: Readonly<GroupsTableProps>) {
                       {_adminOrgT("adminConsole.text.k808d7dca8a", { defaultValue: "Default" })}
                     </Badge>
                   )}
-                  {group.isSystemGroup && <Badge variant="outline">System</Badge>}
+                  {group.isSystemGroup && (
+                    <Badge variant="outline">{_adminOrgT("adminUi.shared.badges.system")}</Badge>
+                  )}
                 </div>
                 {group.description && (
                   <span className="max-w-md truncate text-xs text-muted-foreground">
@@ -150,7 +152,7 @@ export function GroupsTable(props: Readonly<GroupsTableProps>) {
             </TableCell>
             <TableCell>
               <Badge variant="secondary" className="tabular-nums">
-                {group.memberCount} members
+                {_adminOrgT("adminUi.identity.groups.memberCount", { count: group.memberCount })}
               </Badge>
             </TableCell>
             <TableCell className="pr-6 text-right">

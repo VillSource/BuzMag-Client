@@ -33,7 +33,7 @@ function buildFamilyRows(item: JobFamilyDetailResponse | undefined) {
   ]
 }
 
-function buildGradeRows(item: JobGradeDetailResponse | undefined) {
+function buildGradeRows(item: JobGradeDetailResponse | undefined, t: (key: string) => string) {
   if (!item) {
     return []
   }
@@ -41,15 +41,18 @@ function buildGradeRows(item: JobGradeDetailResponse | undefined) {
     { label: "Code", value: item.code },
     { label: "Name", value: item.name },
     { label: "International name", value: item.intlName },
-    { label: "Rank order", value: toSafeNumber(item.rankOrder) },
-    { label: "Level category", value: item.category || "—" },
+    { label: t("orgUi.jobGrades.fields.rankOrder"), value: toSafeNumber(item.rankOrder) },
+    { label: t("orgUi.jobGrades.fields.levelCategory"), value: item.category || "—" },
     { label: "Description", value: item.description || "—" },
     { label: "Created", value: formatOrgDate(item.createdOnUtc) },
     { label: "Last modified", value: formatOrgDate(item.lastModifiedOnUtc) },
   ]
 }
 
-function buildUnitTypeRows(item: OrganizationUnitTypeDetailResponse | undefined) {
+function buildUnitTypeRows(
+  item: OrganizationUnitTypeDetailResponse | undefined,
+  t: (key: string) => string
+) {
   if (!item) {
     return []
   }
@@ -57,7 +60,7 @@ function buildUnitTypeRows(item: OrganizationUnitTypeDetailResponse | undefined)
     { label: "Code", value: item.code },
     { label: "Name", value: item.name },
     { label: "International name", value: item.intlName },
-    { label: "Hierarchy level", value: toSafeNumber(item.level) },
+    { label: t("orgUi.unitTypes.fields.hierarchyLevel"), value: toSafeNumber(item.level) },
     { label: "Description", value: item.description || "—" },
     { label: "Created", value: formatOrgDate(item.createdOnUtc) },
     { label: "Last modified", value: formatOrgDate(item.lastModifiedOnUtc) },
@@ -79,9 +82,9 @@ export function FamilyDetailView({ refId }: Readonly<{ refId: string }>) {
   return (
     <>
       <CatalogDetailFrame
-        backLabel="Back to Job Families"
+        backLabel={_adminOrgT("orgUi.jobFamilies.detail.backToList")}
         onBack={goBack}
-        title={item?.name ?? "Job Family"}
+        title={item?.name ?? _adminOrgT("orgUi.jobFamilies.detail.fallbackTitle")}
         subtitle={item?.intlName}
         code={item?.code}
         isActive={item?.isActive}
@@ -139,9 +142,9 @@ export function GradeDetailView({ refId }: Readonly<{ refId: string }>) {
   return (
     <>
       <CatalogDetailFrame
-        backLabel="Back to Job Grades"
+        backLabel={_adminOrgT("orgUi.jobGrades.detail.backToList")}
         onBack={goBack}
-        title={item?.name ?? "Job Grade"}
+        title={item?.name ?? _adminOrgT("orgUi.jobGrades.detail.fallbackTitle")}
         subtitle={item?.intlName}
         code={item?.code}
         isActive={item?.isActive}
@@ -158,7 +161,7 @@ export function GradeDetailView({ refId }: Readonly<{ refId: string }>) {
           }
         }}
         onDelete={() => setDelOpen(true)}
-        rows={buildGradeRows(item)}
+        rows={buildGradeRows(item, _adminOrgT)}
       />
       <JobGradeFormModal
         open={editOpen}
@@ -199,9 +202,9 @@ export function UnitTypeDetailView({ refId }: Readonly<{ refId: string }>) {
   return (
     <>
       <CatalogDetailFrame
-        backLabel="Back to Unit Types"
+        backLabel={_adminOrgT("orgUi.unitTypes.detail.backToList")}
         onBack={goBack}
-        title={item?.name ?? "Unit Type"}
+        title={item?.name ?? _adminOrgT("orgUi.unitTypes.detail.fallbackTitle")}
         subtitle={item?.intlName}
         code={item?.code}
         isActive={item?.isActive}
@@ -218,7 +221,7 @@ export function UnitTypeDetailView({ refId }: Readonly<{ refId: string }>) {
           }
         }}
         onDelete={() => setDelOpen(true)}
-        rows={buildUnitTypeRows(item)}
+        rows={buildUnitTypeRows(item, _adminOrgT)}
       />
       <UnitTypeFormModal
         open={editOpen}

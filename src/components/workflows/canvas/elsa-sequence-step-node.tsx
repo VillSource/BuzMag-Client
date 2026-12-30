@@ -151,6 +151,7 @@ export const ElsaSequenceStepNode = React.memo(function ElsaSequenceStepNode({
   targetPosition = Position.Top,
   sourcePosition = Position.Bottom,
 }: NodeProps<ElsaCanvasNode>) {
+  const { t: workflowT } = useWorkflowTranslation()
   const meta = data.sequenceMeta
   const stepNumber = (meta?.stepIndex ?? 0) + 1
   const subflowCount = detectSubflowSlots(data.activity, data.descriptor).length
@@ -193,7 +194,7 @@ export const ElsaSequenceStepNode = React.memo(function ElsaSequenceStepNode({
               className="gap-0.5 border-emerald-500/40 bg-emerald-500/10 px-1.5 text-[10px] text-emerald-700 dark:text-emerald-300"
             >
               <PlayIcon className="size-2.5" />
-              First
+              {workflowT("workflows.text.first")}
             </Badge>
           )}
         </div>

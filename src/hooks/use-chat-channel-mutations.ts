@@ -19,6 +19,7 @@ import { useUpdateChannel } from "@/api/generated/hooks/chat/useUpdateChannel"
 import { toast } from "@/components/ui/toast"
 import { extractChannelId } from "@/lib/chat/chat-api-parsers"
 import { formatApiErrorMessage } from "@/lib/files/file-api-parsers"
+import i18n from "@/lib/i18n"
 
 export type AppQueryClient = ReturnType<typeof useQueryClient>
 
@@ -41,7 +42,7 @@ export function showChatMutationError(title: string, error: unknown) {
   toast.add({
     type: "error",
     title,
-    description: formatApiErrorMessage(error, "Please try again."),
+    description: formatApiErrorMessage(error, i18n.t("chatUi.feedback.tryAgain")),
   })
 }
 
@@ -56,15 +57,15 @@ export function useCreateChatChannelMutation(onCreated?: (channelId: string) => 
         if (!id) {
           toast.add({
             type: "error",
-            title: "Channel created but could not be opened",
-            description: "Refresh the channel list to see your new channel.",
+            title: i18n.t("chatUi.feedback.channelCreatedOpenFailed"),
+            description: i18n.t("chatUi.feedback.refreshChannelListHint"),
           })
           return
         }
-        toast.add({ type: "success", title: "Channel created" })
+        toast.add({ type: "success", title: i18n.t("chatUi.feedback.channelCreated") })
         onCreated?.(id)
       },
-      onError: (err) => showChatMutationError("Could not create channel", err),
+      onError: (err) => showChatMutationError(i18n.t("chatUi.feedback.channelCreateFailed"), err),
     },
   })
 }
@@ -80,14 +81,14 @@ export function useFindOrCreateDmChannelMutation(onReady?: (channelId: string) =
         if (!id) {
           toast.add({
             type: "error",
-            title: "Could not open direct message",
-            description: "The server did not return a conversation ID.",
+            title: i18n.t("chatUi.feedback.dmOpenFailed"),
+            description: i18n.t("chatUi.feedback.missingConversationId"),
           })
           return
         }
         onReady?.(id)
       },
-      onError: (err) => showChatMutationError("Could not start direct message", err),
+      onError: (err) => showChatMutationError(i18n.t("chatUi.feedback.dmStartFailed"), err),
     },
   })
 }
@@ -99,9 +100,9 @@ export function useUpdateChatChannelMutation() {
       mutationFn: ({ path, body }) => updateChannel({ path, body, throwOnError: true }).unwrap(),
       onSuccess: (_data, vars) => {
         invalidateChannelsCache(queryClient, vars.path.id)
-        toast.add({ type: "success", title: "Channel updated" })
+        toast.add({ type: "success", title: i18n.t("chatUi.feedback.channelUpdated") })
       },
-      onError: (err) => showChatMutationError("Could not update channel", err),
+      onError: (err) => showChatMutationError(i18n.t("chatUi.feedback.channelUpdateFailed"), err),
     },
   })
 }
@@ -113,10 +114,10 @@ export function useArchiveChatChannelMutation(onArchived?: () => void) {
       mutationFn: ({ path }) => archiveChannel({ path, throwOnError: true }).unwrap(),
       onSuccess: (_data, vars) => {
         invalidateChannelsCache(queryClient, vars.path.id)
-        toast.add({ type: "success", title: "Channel archived" })
+        toast.add({ type: "success", title: i18n.t("chatUi.feedback.channelArchived") })
         onArchived?.()
       },
-      onError: (err) => showChatMutationError("Could not archive channel", err),
+      onError: (err) => showChatMutationError(i18n.t("chatUi.feedback.channelArchiveFailed"), err),
     },
   })
 }
@@ -128,9 +129,9 @@ export function useRestoreChatChannelMutation() {
       mutationFn: ({ path }) => restoreChannel({ path, throwOnError: true }).unwrap(),
       onSuccess: (_data, vars) => {
         invalidateChannelsCache(queryClient, vars.path.id)
-        toast.add({ type: "success", title: "Channel restored" })
+        toast.add({ type: "success", title: i18n.t("chatUi.feedback.channelRestored") })
       },
-      onError: (err) => showChatMutationError("Could not restore channel", err),
+      onError: (err) => showChatMutationError(i18n.t("chatUi.feedback.channelRestoreFailed"), err),
     },
   })
 }
@@ -151,7 +152,11 @@ export function useAddChatMembersMutation(
         }
         onJoinedOrAdded?.(vars.path.id)
       },
-      onError: (err) => showChatMutationError(messages?.errorTitle ?? "Could not add members", err),
+      onError: (err) =>
+        showChatMutationError(
+          messages?.errorTitle ?? i18n.t("chatUi.feedback.addMembersFailed"),
+          err
+        ),
     },
   })
 }
@@ -172,7 +177,10 @@ export function useRemoveChatMemberMutation(
         onRemoved?.()
       },
       onError: (err) =>
-        showChatMutationError(messages?.errorTitle ?? "Could not remove member", err),
+        showChatMutationError(
+          messages?.errorTitle ?? i18n.t("chatUi.feedback.removeMemberFailed"),
+          err
+        ),
     },
   })
 }

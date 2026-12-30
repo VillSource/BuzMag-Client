@@ -1,3 +1,4 @@
+import i18n from "@/lib/i18n"
 import * as React from "react"
 import { useQueryClient } from "@tanstack/react-query"
 import { useCreateOrUpdateRole } from "@/api/generated/hooks/identity/useCreateOrUpdateRole"
@@ -59,10 +60,7 @@ export function useAllIdentityRolesQuery() {
 
 export function useRolePermissionsDetail(roleId: string | null) {
   const enabled = Boolean(roleId)
-  const roleQuery = useGetRolePermissions(
-    { path: { id: roleId ?? "" } },
-    { query: { enabled } }
-  )
+  const roleQuery = useGetRolePermissions({ path: { id: roleId ?? "" } }, { query: { enabled } })
   const catalogQuery = useGetPermissionCatalog({
     query: { enabled, staleTime: 5 * 60 * 1000 },
   })
@@ -105,10 +103,17 @@ export function useIdentityRoleMutations() {
         invalidateRoles()
         toast.add({
           type: "success",
-          title: variables.body.id ? "Role updated" : "Role created",
+          title: variables.body.id
+            ? i18n.t("adminConsole.toast.ke6f6a17db7")
+            : i18n.t("adminConsole.toast.ka28633a43c"),
         })
       },
-      onError: (err) => notifyRoleError("Could not save role", err, "Failed to save role."),
+      onError: (err) =>
+        notifyRoleError(
+          i18n.t("adminConsole.toast.kc7609304f8"),
+          err,
+          i18n.t("adminConsole.toast.k6296e59c0c")
+        ),
     },
   })
 
@@ -116,9 +121,14 @@ export function useIdentityRoleMutations() {
     mutation: {
       onSuccess: () => {
         invalidateRoles()
-        toast.add({ type: "success", title: "Role deleted" })
+        toast.add({ type: "success", title: i18n.t("adminConsole.toast.kd282247c19") })
       },
-      onError: (err) => notifyRoleError("Delete failed", err, "Could not delete role."),
+      onError: (err) =>
+        notifyRoleError(
+          i18n.t("adminConsole.toast.k64513b47d4"),
+          err,
+          i18n.t("adminConsole.toast.k9563923b5b")
+        ),
     },
   })
 
@@ -129,10 +139,14 @@ export function useIdentityRoleMutations() {
         void queryClient.invalidateQueries({
           queryKey: getRolePermissionsQueryKey({ path: { id: variables.path.id } }),
         })
-        toast.add({ type: "success", title: "Permissions updated" })
+        toast.add({ type: "success", title: i18n.t("adminConsole.toast.k1e99c04657") })
       },
       onError: (err) =>
-        notifyRoleError("Permission update failed", err, "Could not update permissions."),
+        notifyRoleError(
+          i18n.t("adminConsole.toast.k3422c874d2"),
+          err,
+          i18n.t("adminConsole.toast.k88f42059df")
+        ),
     },
   })
 

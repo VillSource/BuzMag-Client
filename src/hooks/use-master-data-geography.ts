@@ -16,6 +16,11 @@ import {
   notifyMasterDataSuccess,
   parseMasterDataPage,
 } from "@/lib/master-data/master-data-parsers"
+import {
+  masterDataErrorTitle,
+  masterDataFallback,
+  masterDataSuccess,
+} from "@/lib/master-data/master-data-toast"
 
 export function useCountriesQuery(params: {
   pageNumber: number
@@ -100,51 +105,71 @@ export function useRegionMutations() {
     create: useCreateRegion({
       mutation: {
         onSuccess: () => {
-          notifyMasterDataSuccess("Region created")
+          notifyMasterDataSuccess(masterDataSuccess("created", "region"))
           invalidate()
         },
         onError: (err) =>
-          notifyMasterDataError("Create failed", err, "Failed to create region."),
+          notifyMasterDataError(
+            masterDataErrorTitle("create"),
+            err,
+            masterDataFallback("create", "region")
+          ),
       },
     }),
     update: useUpdateRegion({
       mutation: {
         onSuccess: () => {
-          notifyMasterDataSuccess("Region updated")
+          notifyMasterDataSuccess(masterDataSuccess("updated", "region"))
           invalidate()
         },
         onError: (err) =>
-          notifyMasterDataError("Update failed", err, "Failed to update region."),
+          notifyMasterDataError(
+            masterDataErrorTitle("update"),
+            err,
+            masterDataFallback("update", "region")
+          ),
       },
     }),
     remove: useDeleteRegion({
       mutation: {
         onSuccess: () => {
-          notifyMasterDataSuccess("Region deleted")
+          notifyMasterDataSuccess(masterDataSuccess("deleted", "region"))
           invalidate()
         },
         onError: (err) =>
-          notifyMasterDataError("Delete failed", err, "Failed to delete region."),
+          notifyMasterDataError(
+            masterDataErrorTitle("delete"),
+            err,
+            masterDataFallback("delete", "region")
+          ),
       },
     }),
     activate: useActivateRegion({
       mutation: {
         onSuccess: () => {
-          notifyMasterDataSuccess("Region activated")
+          notifyMasterDataSuccess(masterDataSuccess("activated", "region"))
           invalidate()
         },
         onError: (err) =>
-          notifyMasterDataError("Action failed", err, "Failed to activate region."),
+          notifyMasterDataError(
+            masterDataErrorTitle("activate"),
+            err,
+            masterDataFallback("activate", "region")
+          ),
       },
     }),
     deactivate: useDeactivateRegion({
       mutation: {
         onSuccess: () => {
-          notifyMasterDataSuccess("Region deactivated")
+          notifyMasterDataSuccess(masterDataSuccess("deactivated", "region"))
           invalidate()
         },
         onError: (err) =>
-          notifyMasterDataError("Action failed", err, "Failed to deactivate region."),
+          notifyMasterDataError(
+            masterDataErrorTitle("deactivate"),
+            err,
+            masterDataFallback("deactivate", "region")
+          ),
       },
     }),
   }

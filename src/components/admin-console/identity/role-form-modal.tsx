@@ -37,7 +37,11 @@ function RoleFormBody({
   const handleSubmit = async (event: React.SyntheticEvent) => {
     event.preventDefault()
     if (!name.trim()) {
-      setError("Role name is required.")
+      setError(
+        _adminOrgT("adminConsole.confirmations.k35a24b975c", {
+          defaultValue: "Role name is required.",
+        })
+      )
       return
     }
     try {
@@ -65,7 +69,9 @@ function RoleFormBody({
             setName(e.target.value)
             setError(null)
           }}
-          placeholder="Operations Manager"
+          placeholder={_adminOrgT("adminConsole.confirmations.kc756df8931", {
+            defaultValue: "Operations Manager",
+          })}
           disabled={isPending}
         />
       </Field>
@@ -107,11 +113,19 @@ export function RoleFormModal({
           onOpenChange(next)
         }
       }}
-      title={editingRole ? "Edit role" : "Create role"}
+      title={
+        editingRole
+          ? _adminOrgT("adminConsole.text.k61dd63e9c3", { defaultValue: "Edit role" })
+          : _adminOrgT("adminUi.identity.roles.createRole", { defaultValue: "Create role" })
+      }
       description={
         editingRole
-          ? "Update the role name and description."
-          : "Create a new role to group permissions."
+          ? _adminOrgT("adminConsole.confirmations.k55cda315cb", {
+              defaultValue: "Update the role name and description.",
+            })
+          : _adminOrgT("adminConsole.text.ke1d8fd791e", {
+              defaultValue: "Create a role to start assigning permissions.",
+            })
       }
       footer={
         <>
@@ -127,7 +141,7 @@ export function RoleFormModal({
             {isPending && <Spinner className="size-3.5" />}
             {editingRole
               ? _adminOrgT("adminConsole.text.k179359b39e", { defaultValue: "Save changes" })
-              : "Create role"}
+              : _adminOrgT("adminUi.identity.roles.createRole", { defaultValue: "Create role" })}
           </Button>
         </>
       }

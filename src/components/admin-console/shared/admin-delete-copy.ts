@@ -29,6 +29,9 @@ export function translateDeleteDescription(t: TFunction, description: string) {
 }
 
 export function translateDeleteAction(t: TFunction, label: string) {
+  if (label === "Revoke session") {
+    return t("adminUi.shared.confirmations.revokeSession", { defaultValue: "Revoke session" })
+  }
   const key = actions[label]
   return key ? t(`adminConsole.confirmations.${key}`, { defaultValue: label }) : label
 }

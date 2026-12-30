@@ -86,8 +86,7 @@ function SequenceRulesToolbar({
   )
 }
 
-export function SequenceRulesTab() {
-  const { t: _adminOrgT } = useAdminOrgTranslation()
+function useSequenceRulesTabState() {
   const [page, setPage] = React.useState(1)
   const [search, setSearch] = React.useState("")
   const [docType, setDocType] = React.useState<string | null>(null)
@@ -136,41 +135,70 @@ export function SequenceRulesTab() {
     )
   }
 
+  return {
+    setPage,
+    search,
+    setSearch,
+    docType,
+    setDocType,
+    resetPolicy,
+    setResetPolicy,
+    status,
+    setStatus,
+    selected,
+    setSelected,
+    formOpen,
+    setFormOpen,
+    editing,
+    setEditing,
+    deleting,
+    setDeleting,
+    query,
+    mutations,
+    handleToggleActive,
+    handleDeleteConfirm,
+  }
+}
+
+export function SequenceRulesTab() {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
+  const state = useSequenceRulesTabState()
+
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <SequenceRulesToolbar
-        search={search}
-        docType={docType}
-        resetPolicy={resetPolicy}
-        status={status}
+        search={state.search}
+        docType={state.docType}
+        resetPolicy={state.resetPolicy}
+        status={state.status}
         onSearch={(v) => {
-          setSearch(v)
-          setPage(1)
+          state.setSearch(v)
+          state.setPage(1)
         }}
         onDocType={(v) => {
-          setDocType(v)
-          setPage(1)
+          state.setDocType(v)
+          state.setPage(1)
         }}
         onResetPolicy={(v) => {
-          setResetPolicy(v)
-          setPage(1)
+          state.setResetPolicy(v)
+          state.setPage(1)
         }}
         onStatus={(v) => {
-          setStatus(v)
-          setPage(1)
+          state.setStatus(v)
+          state.setPage(1)
         }}
         onAdd={() => {
-          setEditing(null)
-          setFormOpen(true)
+          state.setEditing(null)
+          state.setFormOpen(true)
         }}
       />
       <MasterDataListViewport
-        isLoading={query.isLoading}
-        isError={query.isError}
-        isEmpty={query.items.length === 0}
-        errorTitle="Failed to load sequence rules"
-        errorDescription="Could not fetch number sequence rules."
-        onRetry={() => void query.refetch()}
+        isLoading={state.query.isLoading}
+        isError={state.query.isError}
+        isEmpty={state.query.items.length === 0}
+        errorTitle={_adminOrgT("adminUi.masterData.sequences.errors.loadTitle")}
+        errorDescription={_adminOrgT("adminUi.masterData.sequences.errors.loadDescription")}
+        onRetry={() => void state.query.refetch()}
         emptyIcon={<HashIcon />}
         emptyTitle={_adminOrgT("adminConsole.text.ka9bc6f824e", {
           defaultValue: "No sequence rules found",
@@ -178,43 +206,51 @@ export function SequenceRulesTab() {
         emptyDescription={_adminOrgT("adminConsole.text.kc8c01d8f27", {
           defaultValue: "Create a numbering rule or seed defaults.",
         })}
-        mobileContent={<SequenceRulesMobileList items={query.items} onSelect={setSelected} />}
-        desktopContent={<SequenceRulesTable items={query.items} onSelect={setSelected} />}
+        mobileContent={
+          <SequenceRulesMobileList items={state.query.items} onSelect={state.setSelected} />
+        }
+        desktopContent={
+          <SequenceRulesTable items={state.query.items} onSelect={state.setSelected} />
+        }
       />
       <AdminPagination
-        pageNumber={query.meta.pageNumber}
-        totalPages={query.meta.totalPages}
-        totalCount={query.meta.totalCount}
-        itemLabel="sequence rules"
-        hasPrevious={query.meta.hasPrevious}
-        hasNext={query.meta.hasNext}
-        onPageChange={setPage}
+        pageNumber={state.query.meta.pageNumber}
+        totalPages={state.query.meta.totalPages}
+        totalCount={state.query.meta.totalCount}
+        itemLabel={_adminOrgT("adminUi.masterData.sequences.paginationLabel")}
+        hasPrevious={state.query.meta.hasPrevious}
+        hasNext={state.query.meta.hasNext}
+        onPageChange={state.setPage}
       />
       <SequenceRuleDetailPanel
-        rule={selected}
-        onClose={() => setSelected(null)}
+        rule={state.selected}
+        onClose={() => state.setSelected(null)}
         onEdit={(rule) => {
-          setEditing(rule)
-          setFormOpen(true)
+          state.setEditing(rule)
+          state.setFormOpen(true)
         }}
-        onDelete={setDeleting}
-        onToggleActive={handleToggleActive}
+        onDelete={state.setDeleting}
+        onToggleActive={state.handleToggleActive}
       />
-      <SequenceRuleFormModal open={formOpen} editing={editing} onOpenChange={setFormOpen} />
+      <SequenceRuleFormModal
+        open={state.formOpen}
+        editing={state.editing}
+        onOpenChange={state.setFormOpen}
+      />
       <AdminDeleteDialog
-        open={Boolean(deleting)}
+        open={Boolean(state.deleting)}
         title={_adminOrgT("adminConsole.text.kaea5896ece", {
           defaultValue: "Delete sequence rule?",
         })}
-        targetName={deleting ? `${deleting.code} (${deleting.name})` : ""}
+        targetName={state.deleting ? `${state.deleting.code} (${state.deleting.name})` : ""}
         description="will be permanently deleted."
-        isPending={mutations.remove.isPending}
+        isPending={state.mutations.remove.isPending}
         onOpenChange={(o) => {
           if (!o) {
-            setDeleting(null)
+            state.setDeleting(null)
           }
         }}
-        onConfirm={handleDeleteConfirm}
+        onConfirm={state.handleDeleteConfirm}
       />
     </div>
   )

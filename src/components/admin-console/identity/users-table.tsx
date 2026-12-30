@@ -59,7 +59,7 @@ function DesktopUserMenu({
           <Button
             variant="ghost"
             size="icon-sm"
-            aria-label={`Actions for ${user.fullName}`}
+            aria-label={_adminOrgT("adminUi.shared.actions.actionsFor", { name: user.fullName })}
             onClick={(e) => e.stopPropagation()}
           />
         }
@@ -114,7 +114,7 @@ export function UsersTable(props: Readonly<UsersTableProps>) {
           <TableHead>
             {_adminOrgT("adminConsole.text.kbae7d5be70", { defaultValue: "Status" })}
           </TableHead>
-          <TableHead>2FA</TableHead>
+          <TableHead>{_adminOrgT("adminUi.identity.users.columns.twoFactor")}</TableHead>
           <TableHead className="w-14 pr-6 text-right">
             {_adminOrgT("adminConsole.text.kc3cd636a58", { defaultValue: "Actions" })}
           </TableHead>
@@ -157,7 +157,9 @@ export function UsersTable(props: Readonly<UsersTableProps>) {
               </Badge>
             </TableCell>
             <TableCell className="text-muted-foreground">
-              {user.twoFactorEnabled ? "Enabled" : "Off"}
+              {user.twoFactorEnabled
+                ? _adminOrgT("adminUi.shared.status.enabled")
+                : _adminOrgT("adminUi.shared.status.off")}
             </TableCell>
             <TableCell className="pr-6 text-right">
               <DesktopUserMenu

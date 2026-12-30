@@ -40,7 +40,7 @@ function AssignmentsList({
     return (
       <OrgErrorState
         title={tPeople("people.text_fdbab3de86")}
-        description={formatOrgError(error, "Verify worker identifier or permissions.")}
+        description={formatOrgError(error, tPeople("peopleUi.shared.loadErrorPermissions"))}
         onRetry={onRetry}
       />
     )
@@ -63,7 +63,8 @@ function AssignmentsList({
             {item.workScheduleTemplateCode} — {item.workScheduleTemplateName}
           </span>
           <span className="text-muted-foreground">
-            {item.effectiveFrom.slice(0, 10)} → {item.effectiveTo?.slice(0, 10) || "Ongoing"}
+            {item.effectiveFrom.slice(0, 10)} →{" "}
+            {item.effectiveTo?.slice(0, 10) || tPeople("people.conditional.ongoing")}
           </span>
         </div>
       ))}
@@ -92,7 +93,7 @@ function UpcomingDaysList({
     return (
       <OrgErrorState
         title={tPeople("people.text_235e12f743")}
-        description={formatOrgError(error, "Verify worker identifier or permissions.")}
+        description={formatOrgError(error, tPeople("peopleUi.shared.loadErrorPermissions"))}
         onRetry={onRetry}
       />
     )
@@ -112,7 +113,7 @@ function UpcomingDaysList({
           <div className="flex items-center gap-1.5">
             {d.isPublicHoliday && (
               <Badge variant="outline" className="h-4 text-[10px]">
-                {d.holidayName || "Holiday"}
+                {d.holidayName || tPeople("peopleUi.roster.calendar.holiday")}
               </Badge>
             )}
             <span className="text-muted-foreground">
@@ -157,7 +158,7 @@ export function WorkerScheduleTab({
               <strong>
                 {calDetail.data
                   ? `${calDetail.data.code} — ${calDetail.data.name}`
-                  : "Not assigned"}
+                  : tPeople("peopleUi.workers.schedule.notAssigned")}
               </strong>
             </span>
           </div>

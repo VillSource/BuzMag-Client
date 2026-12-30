@@ -1,4 +1,5 @@
 import * as React from "react"
+import i18n from "@/lib/i18n"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { elsaWorkflowsApiEndpointsWorkflowDefinitionsDispatchEndpoint } from "@/api/generated/clients/elsa/elsaWorkflowsApiEndpointsWorkflowDefinitionsDispatchEndpoint"
 import { elsaWorkflowsApiEndpointsWorkflowDefinitionsExecutePostEndpoint } from "@/api/generated/clients/elsa/elsaWorkflowsApiEndpointsWorkflowDefinitionsExecutePostEndpoint"
@@ -32,24 +33,22 @@ function notifyDefError(title: string, err: unknown, fallback: string) {
   })
 }
 
-async function exportDefinitionToFile(
-  definitionId: string,
-  filenameBase?: string | null
-) {
+async function exportDefinitionToFile(definitionId: string, filenameBase?: string | null) {
   try {
-    const raw =
-      await getElsaWorkflowsApiEndpointsWorkflowDefinitionsExportExport1(
-        asElsaOptions({
-          path: { definitionId },
-          query: { versionOptions: "Latest" },
-        })
-      ).unwrap()
-    const safe = (filenameBase || definitionId)
-      .replace(/[^a-zA-Z0-9_-]/g, "-")
-      .toLowerCase()
+    const raw = await getElsaWorkflowsApiEndpointsWorkflowDefinitionsExportExport1(
+      asElsaOptions({
+        path: { definitionId },
+        query: { versionOptions: "Latest" },
+      })
+    ).unwrap()
+    const safe = (filenameBase || definitionId).replace(/[^a-zA-Z0-9_-]/g, "-").toLowerCase()
     triggerJsonDownload(`${safe}.workflow.json`, raw)
   } catch (e) {
-    notifyDefError("Export failed", e, "Could not export workflow JSON.")
+    notifyDefError(
+      i18n.t("workflowsUi.definitions.toasts.exportFailed"),
+      e,
+      i18n.t("workflowsUi.definitions.toasts.exportFailedDesc")
+    )
   }
 }
 
@@ -87,77 +86,114 @@ function useDefinitionLifecycleMutations(
           vars.body.model?.definitionId
         invalidate(targetId, { includeDetail: false })
         if (vars.body.publish) {
-          toast.add({ type: "success", title: "Workflow saved & published" })
+          toast.add({
+            type: "success",
+            title: i18n.t("workflowsUi.definitions.toasts.savedAndPublished"),
+          })
         }
       },
-      onError: (e) => notifyDefError("Save failed", e, "Could not save."),
+      onError: (e) =>
+        notifyDefError(
+          i18n.t("workflowsUi.definitions.toasts.saveFailed"),
+          e,
+          i18n.t("workflowsUi.definitions.toasts.saveFailedDesc")
+        ),
     },
   })
-  const publish = useElsaWorkflowsApiEndpointsWorkflowDefinitionsPublishPublish(
-    {
-      mutation: {
-        onSuccess: () => {
-          invalidate()
-          toast.add({ type: "success", title: "Workflow published" })
-        },
-        onError: (e) => notifyDefError("Publish failed", e, "Publish failed."),
+  const publish = useElsaWorkflowsApiEndpointsWorkflowDefinitionsPublishPublish({
+    mutation: {
+      onSuccess: () => {
+        invalidate()
+        toast.add({ type: "success", title: i18n.t("workflowsUi.definitions.toasts.published") })
       },
-    }
-  )
-  const retract = useElsaWorkflowsApiEndpointsWorkflowDefinitionsRetractRetract(
-    {
-      mutation: {
-        onSuccess: () => {
-          invalidate()
-          toast.add({ type: "success", title: "Workflow unpublished" })
-        },
-        onError: (e) => notifyDefError("Retract failed", e, "Retract failed."),
+      onError: (e) =>
+        notifyDefError(
+          i18n.t("workflowsUi.definitions.toasts.publishFailed"),
+          e,
+          i18n.t("workflowsUi.definitions.toasts.publishFailedDesc")
+        ),
+    },
+  })
+  const retract = useElsaWorkflowsApiEndpointsWorkflowDefinitionsRetractRetract({
+    mutation: {
+      onSuccess: () => {
+        invalidate()
+        toast.add({ type: "success", title: i18n.t("workflowsUi.definitions.toasts.unpublished") })
       },
-    }
-  )
+      onError: (e) =>
+        notifyDefError(
+          i18n.t("workflowsUi.definitions.toasts.retractFailed"),
+          e,
+          i18n.t("workflowsUi.definitions.toasts.retractFailedDesc")
+        ),
+    },
+  })
   const remove = useElsaWorkflowsApiEndpointsWorkflowDefinitionsDeleteDelete({
     mutation: {
       onSuccess: () => {
         invalidate()
-        toast.add({ type: "success", title: "Workflow deleted" })
+        toast.add({ type: "success", title: i18n.t("workflowsUi.definitions.toasts.deleted") })
       },
-      onError: (e) => notifyDefError("Delete failed", e, "Delete failed."),
+      onError: (e) =>
+        notifyDefError(
+          i18n.t("workflowsUi.definitions.toasts.deleteFailed"),
+          e,
+          i18n.t("workflowsUi.definitions.toasts.deleteFailedDesc")
+        ),
     },
   })
   return { save, publish, retract, remove }
 }
 
 function useDefinitionBulkMutations(invalidate: () => void) {
-  const bulkPublish =
-    useElsaWorkflowsApiEndpointsWorkflowDefinitionsBulkPublishBulkPublish({
-      mutation: {
-        onSuccess: () => {
-          invalidate()
-          toast.add({ type: "success", title: "Selected workflows published" })
-        },
-        onError: (e) => notifyDefError("Bulk publish failed", e, "Failed."),
+  const bulkPublish = useElsaWorkflowsApiEndpointsWorkflowDefinitionsBulkPublishBulkPublish({
+    mutation: {
+      onSuccess: () => {
+        invalidate()
+        toast.add({
+          type: "success",
+          title: i18n.t("workflowsUi.definitions.toasts.bulkPublished"),
+        })
       },
-    })
-  const bulkRetract =
-    useElsaWorkflowsApiEndpointsWorkflowDefinitionsBulkRetractBulkRetract({
-      mutation: {
-        onSuccess: () => {
-          invalidate()
-          toast.add({ type: "success", title: "Selected workflows retracted" })
-        },
-        onError: (e) => notifyDefError("Bulk retract failed", e, "Failed."),
+      onError: (e) =>
+        notifyDefError(
+          i18n.t("workflowsUi.definitions.toasts.bulkPublishFailed"),
+          e,
+          i18n.t("workflowsUi.shared.toasts.genericFailed")
+        ),
+    },
+  })
+  const bulkRetract = useElsaWorkflowsApiEndpointsWorkflowDefinitionsBulkRetractBulkRetract({
+    mutation: {
+      onSuccess: () => {
+        invalidate()
+        toast.add({
+          type: "success",
+          title: i18n.t("workflowsUi.definitions.toasts.bulkRetracted"),
+        })
       },
-    })
-  const bulkDelete =
-    useElsaWorkflowsApiEndpointsWorkflowDefinitionsBulkDeleteBulkDelete({
-      mutation: {
-        onSuccess: () => {
-          invalidate()
-          toast.add({ type: "success", title: "Selected workflows deleted" })
-        },
-        onError: (e) => notifyDefError("Bulk delete failed", e, "Failed."),
+      onError: (e) =>
+        notifyDefError(
+          i18n.t("workflowsUi.definitions.toasts.bulkRetractFailed"),
+          e,
+          i18n.t("workflowsUi.shared.toasts.genericFailed")
+        ),
+    },
+  })
+  const bulkDelete = useElsaWorkflowsApiEndpointsWorkflowDefinitionsBulkDeleteBulkDelete({
+    mutation: {
+      onSuccess: () => {
+        invalidate()
+        toast.add({ type: "success", title: i18n.t("workflowsUi.definitions.toasts.bulkDeleted") })
       },
-    })
+      onError: (e) =>
+        notifyDefError(
+          i18n.t("workflowsUi.definitions.toasts.bulkDeleteFailed"),
+          e,
+          i18n.t("workflowsUi.shared.toasts.genericFailed")
+        ),
+    },
+  })
   return { bulkPublish, bulkRetract, bulkDelete }
 }
 
@@ -172,9 +208,17 @@ function useDefinitionAdvancedMutations(
       ).unwrap(),
     onSuccess: (_, vars) => {
       invalidate(vars.definitionId)
-      toast.add({ type: "success", title: `Reverted to v${vars.version}` })
+      toast.add({
+        type: "success",
+        title: i18n.t("workflowsUi.definitions.toasts.revertedVersion", { version: vars.version }),
+      })
     },
-    onError: (e) => notifyDefError("Revert failed", e, "Could not revert."),
+    onError: (e) =>
+      notifyDefError(
+        i18n.t("workflowsUi.definitions.toasts.revertFailed"),
+        e,
+        i18n.t("workflowsUi.definitions.toasts.revertFailedDesc")
+      ),
   })
 
   const importMutation = useMutation({
@@ -184,19 +228,27 @@ function useDefinitionAdvancedMutations(
       ).unwrap(),
     onSuccess: () => {
       invalidate()
-      toast.add({ type: "success", title: "Workflow JSON imported" })
+      toast.add({ type: "success", title: i18n.t("workflowsUi.definitions.toasts.imported") })
     },
-    onError: (e) => notifyDefError("Import failed", e, "Could not import."),
+    onError: (e) =>
+      notifyDefError(
+        i18n.t("workflowsUi.definitions.toasts.importFailed"),
+        e,
+        i18n.t("workflowsUi.definitions.toasts.importFailedDesc")
+      ),
   })
 
   const runMutation = useMutation({
     mutationFn: executeOrDispatchWorkflow,
     onSuccess: () => {
-      void queryClient.invalidateQueries({
-        queryKey: [{ url: "/api/v1/elsa/workflow-instances" }],
-      })
+      void queryClient.invalidateQueries({ queryKey: [{ url: "/api/v1/elsa/workflow-instances" }] })
     },
-    onError: (e) => notifyDefError("Execution failed", e, "Could not run."),
+    onError: (e) =>
+      notifyDefError(
+        i18n.t("workflowsUi.definitions.toasts.executionFailed"),
+        e,
+        i18n.t("workflowsUi.definitions.toasts.executionFailedDesc")
+      ),
   })
 
   return { revertMutation, importMutation, runMutation }
@@ -229,8 +281,7 @@ export function useWorkflowDefinitionMutations() {
   const advanced = useDefinitionAdvancedMutations(invalidate, queryClient)
 
   return {
-    saveDefinition: (body: SaveWorkflowDefinitionRequest) =>
-      lifecycle.save.mutateAsync({ body }),
+    saveDefinition: (body: SaveWorkflowDefinitionRequest) => lifecycle.save.mutateAsync({ body }),
     isSaving: lifecycle.save.isPending,
     publishDefinition: (id: string) =>
       lifecycle.publish.mutateAsync({ body: asElsaRequest({ definitionId: id }) }),

@@ -50,7 +50,7 @@ export function VacancyMobileList({
               </div>
               {row.isVacant ? (
                 <Badge variant="destructive" className="text-[11px]">
-                  {cap.vacant} open
+                  {_adminOrgT("orgUi.positions.vacancy.openBadge", { count: cap.vacant })}
                 </Badge>
               ) : (
                 <Badge variant="secondary" className="text-[11px]">
@@ -128,7 +128,9 @@ export function VacancyDesktopTable({
               </TableCell>
               <TableCell>
                 {row.isVacant ? (
-                  <Badge variant="destructive">{cap.vacant} vacant</Badge>
+                  <Badge variant="destructive">
+                    {_adminOrgT("orgUi.positions.vacancy.vacantBadge", { count: cap.vacant })}
+                  </Badge>
                 ) : (
                   <Badge variant="secondary">
                     {_adminOrgT("organization.text.k10b28a8c1e", { defaultValue: "Full" })}

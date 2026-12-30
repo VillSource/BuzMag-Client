@@ -38,9 +38,11 @@ export function OrgUnitsHierarchyToolbar(props: Readonly<OrgUnitsHierarchyToolba
           defaultValue: "Select legal entity",
         })}
         emptyOptionValue={props.viewMode === "table" ? "all" : undefined}
-        emptyOptionLabel={props.viewMode === "table" ? "All legal entities" : undefined}
+        emptyOptionLabel={
+          props.viewMode === "table" ? _adminOrgT("orgUi.shared.allLegalEntities") : undefined
+        }
         className="w-48"
-        ariaLabel="Legal entity filter"
+        ariaLabel={_adminOrgT("orgUi.shared.legalEntityFilterAria")}
         onValueChange={props.onLegalEntityChange}
       />
       <OrgSearchInput
@@ -96,7 +98,7 @@ export function OrgUnitsHierarchyToolbar(props: Readonly<OrgUnitsHierarchyToolba
       >
         {props.activeOnly
           ? _adminOrgT("organization.text.ke5a176ab92", { defaultValue: "Active only" })
-          : "All status"}
+          : _adminOrgT("orgUi.shared.allStatus")}
       </Button>
       <Button type="button" size="sm" className="ml-auto" onClick={props.onOpenCreate}>
         <PlusIcon />

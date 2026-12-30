@@ -63,9 +63,11 @@ export function PersonDetailPage({ refId }: Readonly<{ refId: string }>) {
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col overflow-hidden">
       <OrgDetailPageHeader
-        backLabel="Back to Persons"
+        backLabel={tPeople("people.conditional.backToPersons")}
         onBack={() => void navigate({ to: "/people/persons" })}
-        title={item ? `${item.title} ${item.fullName}` : "Person Profile"}
+        title={
+          item ? `${item.title} ${item.fullName}` : tPeople("people.conditional.personProfileTitle")
+        }
         subtitle={item ? `${item.internationalFullName} · ${item.primaryWorkEmail}` : undefined}
         badges={renderPersonBadges(item, tPeople)}
       />

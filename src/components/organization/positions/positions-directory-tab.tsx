@@ -1,4 +1,6 @@
 import * as React from "react"
+import { useTranslation as useAdminOrgTranslation } from "react-i18next"
+import "@/lib/i18n"
 import {
   PositionsBody,
   PositionsToolbar,
@@ -46,6 +48,7 @@ export function PositionsDirectoryTab({
   onDelete: (t: { refId: string; label: string }) => void
   mutations: ReturnType<typeof useOrgPositionMutations>
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   const { activeLegalEntityRefId, setActiveLegalEntityRefId } = useOrganizationContext()
   const [filters, setFilters] = React.useState(INITIAL_FILTERS)
   const leOptions = useOrgLegalEntityOptions()
@@ -74,13 +77,10 @@ export function PositionsDirectoryTab({
     filters.statusFilter !== "all",
     filters.leadershipFilter !== "all",
   ].some(Boolean)
-  const toggleActive = (item: { refId: string; isActive: boolean }) => {
-    if (item.isActive) {
-      void mutations.deactivatePosition(item.refId)
-    } else {
-      void mutations.activatePosition(item.refId)
-    }
-  }
+  const toggleActive = (item: { refId: string; isActive: boolean }) =>
+    item.isActive
+      ? void mutations.deactivatePosition(item.refId)
+      : void mutations.activatePosition(item.refId)
 
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
@@ -127,7 +127,7 @@ export function PositionsDirectoryTab({
         pageNumber={listQuery.paged.pageNumber}
         totalPages={listQuery.paged.totalPages}
         totalCount={listQuery.paged.totalCount}
-        itemLabel="positions"
+        itemLabel={_adminOrgT("orgUi.positions.pagination.itemLabel")}
         hasPrevious={listQuery.paged.hasPrevious}
         hasNext={listQuery.paged.hasNext}
         onPageChange={(pageNumber) => setFilters((p) => ({ ...p, pageNumber }))}

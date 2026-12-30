@@ -123,8 +123,10 @@ function TaxBranchFormInner({
       }
       description={
         branch
-          ? `Update registration for branch ${branch.branchCode}.`
-          : "Register a new branch or establishment under this legal entity."
+          ? _adminOrgT("orgUi.legalEntities.taxBranches.modal.editDescription", {
+              branchCode: branch.branchCode,
+            })
+          : _adminOrgT("orgUi.legalEntities.taxBranches.modal.createDescription")
       }
       footer={
         <>

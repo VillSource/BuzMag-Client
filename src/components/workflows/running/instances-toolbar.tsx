@@ -88,6 +88,46 @@ function InstancesBulkActions({
   )
 }
 
+function InstancesStatusSelect({
+  value,
+  onChange,
+}: Readonly<{
+  value: QuickStatusPreset
+  onChange: (patch: Partial<WorkflowInstanceListFilters>) => void
+}>) {
+  const { t: workflowT } = useWorkflowTranslation()
+  return (
+    <Select
+      value={value}
+      onValueChange={(val) => onChange(PRESET_FILTER_PATCHES[(val as QuickStatusPreset) ?? "all"])}
+    >
+      <SelectTrigger className="w-[138px] text-xs">
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        <SelectItem value="all">
+          {workflowT("workflows.text.all_statuses", { defaultValue: "All Statuses" })}
+        </SelectItem>
+        <SelectItem value="running">
+          {workflowT("workflows.text.running", { defaultValue: "Running" })}
+        </SelectItem>
+        <SelectItem value="finished">
+          {workflowT("workflows.text.finished", { defaultValue: "Finished" })}
+        </SelectItem>
+        <SelectItem value="faulted">
+          {workflowT("workflows.text.faulted", { defaultValue: "Faulted" })}
+        </SelectItem>
+        <SelectItem value="suspended">
+          {workflowT("workflows.text.suspended", { defaultValue: "Suspended" })}
+        </SelectItem>
+        <SelectItem value="cancelled">
+          {workflowT("workflows.text.cancelled", { defaultValue: "Cancelled" })}
+        </SelectItem>
+      </SelectContent>
+    </Select>
+  )
+}
+
 export function InstancesToolbar({
   filters,
   definitions,
@@ -117,36 +157,7 @@ export function InstancesToolbar({
           />
         </div>
 
-        <Select
-          value={activePreset}
-          onValueChange={(val) =>
-            onChangeFilters(PRESET_FILTER_PATCHES[(val as QuickStatusPreset) ?? "all"])
-          }
-        >
-          <SelectTrigger className="w-[138px] text-xs">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">
-              {workflowT("workflows.text.all_statuses", { defaultValue: "All Statuses" })}
-            </SelectItem>
-            <SelectItem value="running">
-              {workflowT("workflows.text.running", { defaultValue: "Running" })}
-            </SelectItem>
-            <SelectItem value="finished">
-              {workflowT("workflows.text.finished", { defaultValue: "Finished" })}
-            </SelectItem>
-            <SelectItem value="faulted">
-              {workflowT("workflows.text.faulted", { defaultValue: "Faulted" })}
-            </SelectItem>
-            <SelectItem value="suspended">
-              {workflowT("workflows.text.suspended", { defaultValue: "Suspended" })}
-            </SelectItem>
-            <SelectItem value="cancelled">
-              {workflowT("workflows.text.cancelled", { defaultValue: "Cancelled" })}
-            </SelectItem>
-          </SelectContent>
-        </Select>
+        <InstancesStatusSelect value={activePreset} onChange={onChangeFilters} />
 
         {definitions.length > 0 && (
           <Select

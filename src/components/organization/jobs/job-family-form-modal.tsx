@@ -40,6 +40,60 @@ export interface JobFamilyFormModalProps {
   onUpdate: (refId: string, body: UpdateJobFamilyRequest) => Promise<unknown>
 }
 
+function JobFamilyFormFields({
+  form,
+  setField,
+}: Readonly<{
+  form: FamilyFormState
+  setField: <K extends keyof FamilyFormState>(key: K, val: FamilyFormState[K]) => void
+}>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
+  return (
+    <>
+      <Field>
+        <FieldLabel>
+          {_adminOrgT("organization.text.k35c173445b", { defaultValue: "Code *" })}
+        </FieldLabel>
+        <Input
+          value={form.code}
+          placeholder={_adminOrgT("orgUi.jobFamilies.form.codePlaceholder")}
+          onChange={(e) => setField("code", e.target.value)}
+        />
+      </Field>
+      <Field>
+        <FieldLabel>
+          {_adminOrgT("organization.text.kd145bb8309", { defaultValue: "Name *" })}
+        </FieldLabel>
+        <Input
+          value={form.name}
+          placeholder={_adminOrgT("orgUi.jobFamilies.form.namePlaceholder")}
+          onChange={(e) => setField("name", e.target.value)}
+        />
+      </Field>
+      <Field>
+        <FieldLabel>
+          {_adminOrgT("organization.text.kdf411eb729", { defaultValue: "International name *" })}
+        </FieldLabel>
+        <Input
+          value={form.intlName}
+          placeholder={_adminOrgT("orgUi.jobFamilies.form.intlNamePlaceholder")}
+          onChange={(e) => setField("intlName", e.target.value)}
+        />
+      </Field>
+      <Field>
+        <FieldLabel>
+          {_adminOrgT("organization.text.k55f8ebc805", { defaultValue: "Description" })}
+        </FieldLabel>
+        <Textarea
+          rows={2}
+          value={form.description}
+          onChange={(e) => setField("description", e.target.value)}
+        />
+      </Field>
+    </>
+  )
+}
+
 function JobFamilyFormInner({
   item,
   isPending,
@@ -86,7 +140,11 @@ function JobFamilyFormInner({
           onOpenChange(n)
         }
       }}
-      title={isEdit ? "Edit job family" : "Create job family"}
+      title={
+        isEdit
+          ? _adminOrgT("orgUi.jobFamilies.modal.editTitle")
+          : _adminOrgT("orgUi.jobFamilies.modal.createTitle")
+      }
       description={_adminOrgT("organization.text.kf770d471fc", {
         defaultValue: "Group related job templates by professional discipline.",
       })}
@@ -115,46 +173,7 @@ function JobFamilyFormInner({
         onSubmit={(e) => void handleSubmit(e)}
         className="flex flex-col gap-3.5"
       >
-        <Field>
-          <FieldLabel>
-            {_adminOrgT("organization.text.k35c173445b", { defaultValue: "Code *" })}
-          </FieldLabel>
-          <Input
-            value={form.code}
-            placeholder="e.g. ENG"
-            onChange={(e) => setField("code", e.target.value)}
-          />
-        </Field>
-        <Field>
-          <FieldLabel>
-            {_adminOrgT("organization.text.kd145bb8309", { defaultValue: "Name *" })}
-          </FieldLabel>
-          <Input
-            value={form.name}
-            placeholder="Engineering"
-            onChange={(e) => setField("name", e.target.value)}
-          />
-        </Field>
-        <Field>
-          <FieldLabel>
-            {_adminOrgT("organization.text.kdf411eb729", { defaultValue: "International name *" })}
-          </FieldLabel>
-          <Input
-            value={form.intlName}
-            placeholder="Engineering"
-            onChange={(e) => setField("intlName", e.target.value)}
-          />
-        </Field>
-        <Field>
-          <FieldLabel>
-            {_adminOrgT("organization.text.k55f8ebc805", { defaultValue: "Description" })}
-          </FieldLabel>
-          <Textarea
-            rows={2}
-            value={form.description}
-            onChange={(e) => setField("description", e.target.value)}
-          />
-        </Field>
+        <JobFamilyFormFields form={form} setField={setField} />
       </form>
     </OrgResponsiveModal>
   )

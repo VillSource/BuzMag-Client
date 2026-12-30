@@ -81,7 +81,11 @@ export function useWorkScheduleTemplateMutations() {
         toast.add({ type: "success", title: i18n.t("people.toast.k05c3520627") })
       },
       onError: (e) =>
-        notifyErr(i18n.t("people.toast.kaac8c9cce6"), e, "Could not create template."),
+        notifyErr(
+          i18n.t("people.toast.kaac8c9cce6"),
+          e,
+          i18n.t("peopleUi.shiftsSchedules.schedules.toast.createErrorFallback")
+        ),
     },
   })
   const update = useUpdateWorkScheduleTemplate({
@@ -91,7 +95,11 @@ export function useWorkScheduleTemplateMutations() {
         toast.add({ type: "success", title: i18n.t("people.toast.k70ee314660") })
       },
       onError: (e) =>
-        notifyErr(i18n.t("people.toast.k4de04cd91a"), e, "Could not update template."),
+        notifyErr(
+          i18n.t("people.toast.k4de04cd91a"),
+          e,
+          i18n.t("peopleUi.shiftsSchedules.schedules.toast.updateErrorFallback")
+        ),
     },
   })
   const remove = useDeleteWorkScheduleTemplate({
@@ -101,7 +109,11 @@ export function useWorkScheduleTemplateMutations() {
         toast.add({ type: "success", title: i18n.t("people.toast.kf67c34c0bb") })
       },
       onError: (e) =>
-        notifyErr(i18n.t("people.toast.k64513b47d4"), e, "Could not delete template."),
+        notifyErr(
+          i18n.t("people.toast.k64513b47d4"),
+          e,
+          i18n.t("peopleUi.shiftsSchedules.schedules.toast.deleteErrorFallback")
+        ),
     },
   })
   const activate = useActivateWorkScheduleTemplate({
@@ -110,7 +122,12 @@ export function useWorkScheduleTemplateMutations() {
         inv(v.path.refId)
         toast.add({ type: "success", title: i18n.t("people.toast.k6747c6be24") })
       },
-      onError: (e) => notifyErr(i18n.t("people.toast.k22fce9109c"), e, "Could not activate."),
+      onError: (e) =>
+        notifyErr(
+          i18n.t("people.toast.k22fce9109c"),
+          e,
+          i18n.t("peopleUi.shiftsSchedules.schedules.toast.activateErrorFallback")
+        ),
     },
   })
   const deactivate = useDeactivateWorkScheduleTemplate({
@@ -119,7 +136,12 @@ export function useWorkScheduleTemplateMutations() {
         inv(v.path.refId)
         toast.add({ type: "success", title: i18n.t("people.toast.k31567383b4") })
       },
-      onError: (e) => notifyErr(i18n.t("people.toast.k41d3fb04d5"), e, "Could not deactivate."),
+      onError: (e) =>
+        notifyErr(
+          i18n.t("people.toast.k41d3fb04d5"),
+          e,
+          i18n.t("peopleUi.shiftsSchedules.schedules.toast.deactivateErrorFallback")
+        ),
     },
   })
   const replacePattern = useReplaceSchedulePatternDays({
@@ -128,7 +150,12 @@ export function useWorkScheduleTemplateMutations() {
         inv(v.path.refId)
         toast.add({ type: "success", title: i18n.t("people.toast.k3358b956c2") })
       },
-      onError: (e) => notifyErr(i18n.t("people.toast.k0ad8a794b8"), e, "Could not save pattern."),
+      onError: (e) =>
+        notifyErr(
+          i18n.t("people.toast.k0ad8a794b8"),
+          e,
+          i18n.t("peopleUi.shiftsSchedules.schedules.toast.savePatternErrorFallback")
+        ),
     },
   })
 

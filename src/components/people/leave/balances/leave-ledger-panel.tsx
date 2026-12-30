@@ -58,7 +58,9 @@ function LedgerBody({ balanceId }: Readonly<{ balanceId: string }>) {
                   </Badge>
                   {entry.expiresAt && (
                     <span className="text-[11px] text-muted-foreground">
-                      Exp: {entry.expiresAt.slice(0, 10)}
+                      {tPeople("peopleUi.leaveBalances.ledger.expiresLabel", {
+                        date: entry.expiresAt.slice(0, 10),
+                      })}
                     </span>
                   )}
                 </div>
@@ -116,13 +118,20 @@ export function LeaveLedgerPanel({
   leaveTypeName,
   onOpenChange,
 }: Readonly<LeaveLedgerPanelProps>) {
+  const { t } = useTranslation()
+
   return (
     <OrgResponsivePanel
       open={Boolean(balance)}
       onOpenChange={onOpenChange}
-      title={`${leaveTypeName} Ledger`}
+      title={t("peopleUi.leaveBalances.ledger.panelTitle", { leaveType: leaveTypeName })}
       description={
-        balance ? `Policy Year ${balance.policyYear} · Available: ${balance.available}` : undefined
+        balance
+          ? t("peopleUi.leaveBalances.ledger.panelDescription", {
+              year: balance.policyYear,
+              available: balance.available,
+            })
+          : undefined
       }
       desktopMaxWidthClass="sm:max-w-lg"
     >

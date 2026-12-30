@@ -47,7 +47,10 @@ function IoAddForm({
     setName("")
   }
 
-  const options = typeOptions.length > 0 ? typeOptions : [{ label: "String", value: "String" }]
+  const options =
+    typeOptions.length > 0
+      ? typeOptions
+      : [{ label: _resumeT("workflowsUi.studio.types.string"), value: "String" }]
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-1.5 pt-1">
@@ -89,6 +92,7 @@ function IoAddForm({
 
 function IoSection<T extends IoItem>({
   title,
+  addLabel,
   icon,
   items,
   typeOptions,
@@ -97,6 +101,7 @@ function IoSection<T extends IoItem>({
   onRemove,
 }: Readonly<{
   title: string
+  addLabel: string
   icon: React.ReactNode
   items: T[]
   typeOptions: SelectOptionItem[]
@@ -150,9 +155,7 @@ function IoSection<T extends IoItem>({
         </div>
       ))}
 
-      {!readOnly && (
-        <IoAddForm label={`Add ${title.slice(0, -1)}`} typeOptions={typeOptions} onAdd={onAdd} />
-      )}
+      {!readOnly && <IoAddForm label={addLabel} typeOptions={typeOptions} onAdd={onAdd} />}
     </div>
   )
 }
@@ -177,6 +180,7 @@ export function StudioWorkflowIoTab({
     <div className="flex flex-col gap-3 p-3.5">
       <IoSection
         title={workflowT("workflows.text.inputs", { defaultValue: "Inputs" })}
+        addLabel={workflowT("workflowsUi.studio.io.addInput")}
         icon={<ArrowDownToLineIcon className="size-3.5 text-sky-500" />}
         items={inputs}
         typeOptions={typeOptions}
@@ -189,6 +193,7 @@ export function StudioWorkflowIoTab({
 
       <IoSection
         title={workflowT("workflows.text.outputs", { defaultValue: "Outputs" })}
+        addLabel={workflowT("workflowsUi.studio.io.addOutput")}
         icon={<ArrowUpFromLineIcon className="size-3.5 text-emerald-500" />}
         items={outputs}
         typeOptions={typeOptions}

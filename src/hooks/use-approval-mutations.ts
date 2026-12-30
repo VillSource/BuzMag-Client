@@ -4,6 +4,7 @@ import type { TriggerUserActionRequest } from "@/api/generated/types/TriggerUser
 import type { TriggerUserActionResponse } from "@/api/generated/types/TriggerUserActionResponse"
 import { toast } from "@/components/ui/toast"
 import { useApprovalScope } from "@/hooks/use-approval-scope"
+import i18n from "@/lib/i18n"
 import { classifyApprovalActionError } from "@/lib/approvals/approval-api-parsers"
 import { approvalQueryKeys } from "@/lib/approvals/approval-query-keys"
 import { useAuth } from "@/lib/auth"
@@ -60,25 +61,24 @@ export function useTriggerApprovalActionMutation() {
       if (response.dispatched) {
         toast.add({
           type: "success",
-          title: "Decision submitted.",
+          title: i18n.t("workflows.text.decision_submitted"),
         })
         return
       }
       toast.add({
         type: "warning",
-        title: "Action could not be applied",
-        description:
-          "We couldn't apply this action. Refresh the document and check the available actions.",
+        title: i18n.t("workflows.text.action_not_applied"),
+        description: i18n.t("workflows.text.action_not_applied_description"),
       })
     },
     onError: (error, variables) => {
-      const classified = classifyApprovalActionError(error, "Unable to submit this decision.")
+      const classified = classifyApprovalActionError(error, "workflows.text.submit_decision_error")
       refreshApprovalCaches(variables.instanceId)
 
       if (classified.kind === "unauthorized") {
         toast.add({
           type: "error",
-          title: "Sign in required",
+          title: i18n.t("workflows.text.sign_in_required"),
           description: classified.message,
         })
         void signIn()
@@ -87,7 +87,11 @@ export function useTriggerApprovalActionMutation() {
 
       toast.add({
         type: "error",
-        title: classified.kind === "forbidden" ? "Access denied" : "Decision failed",
+        title: i18n.t(
+          classified.kind === "forbidden"
+            ? "workflows.text.access_denied"
+            : "workflows.text.decision_failed"
+        ),
         description: classified.message,
       })
     },

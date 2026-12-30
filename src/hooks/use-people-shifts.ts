@@ -59,7 +59,10 @@ export function useShiftDefinitionMutations() {
         toast.add({
           type: "error",
           title: i18n.t("people.toast.k619005b8e1"),
-          description: formatOrgError(err, "Could not create shift definition."),
+          description: formatOrgError(
+            err,
+            i18n.t("peopleUi.shiftsSchedules.shifts.toast.createErrorFallback")
+          ),
         }),
     },
   })
@@ -74,7 +77,10 @@ export function useShiftDefinitionMutations() {
         toast.add({
           type: "error",
           title: i18n.t("people.toast.k77c29cb837"),
-          description: formatOrgError(err, "Could not update shift definition."),
+          description: formatOrgError(
+            err,
+            i18n.t("peopleUi.shiftsSchedules.shifts.toast.updateErrorFallback")
+          ),
         }),
     },
   })
@@ -89,7 +95,10 @@ export function useShiftDefinitionMutations() {
         toast.add({
           type: "error",
           title: i18n.t("people.toast.kde7306eb8b"),
-          description: formatOrgError(err, "Could not delete shift definition."),
+          description: formatOrgError(
+            err,
+            i18n.t("peopleUi.shiftsSchedules.shifts.toast.deleteErrorFallback")
+          ),
         }),
     },
   })
@@ -104,7 +113,10 @@ export function useShiftDefinitionMutations() {
         toast.add({
           type: "error",
           title: i18n.t("people.toast.k22fce9109c"),
-          description: formatOrgError(err, "Could not activate shift."),
+          description: formatOrgError(
+            err,
+            i18n.t("peopleUi.shiftsSchedules.shifts.toast.activateErrorFallback")
+          ),
         }),
     },
   })
@@ -119,7 +131,10 @@ export function useShiftDefinitionMutations() {
         toast.add({
           type: "error",
           title: i18n.t("people.toast.k41d3fb04d5"),
-          description: formatOrgError(err, "Could not deactivate shift."),
+          description: formatOrgError(
+            err,
+            i18n.t("peopleUi.shiftsSchedules.shifts.toast.deactivateErrorFallback")
+          ),
         }),
     },
   })

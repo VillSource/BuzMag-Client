@@ -118,10 +118,7 @@ export function JobFamiliesTab() {
 
   const openFullPage = (refId: string) => {
     setInspectRefId(null)
-    void navigate({
-      to: "/organization/job-families/$refId",
-      params: { refId },
-    })
+    void navigate({ to: "/organization/job-families/$refId", params: { refId } })
   }
   const openCreate = () => {
     setEditing(null)
@@ -154,7 +151,7 @@ export function JobFamiliesTab() {
         placeholder={_adminOrgT("organization.text.ke7bf598855", {
           defaultValue: "Search job families...",
         })}
-        addLabel="Add family"
+        addLabel={_adminOrgT("orgUi.jobFamilies.actions.add")}
         filters={filters}
         onPatch={(patch) => setFilters((p) => ({ ...p, ...patch }))}
         onOpenCreate={openCreate}
@@ -169,13 +166,11 @@ export function JobFamiliesTab() {
           onInspect={setInspectRefId}
           onOpenFullPage={openFullPage}
           onEdit={openEdit}
-          onToggleActive={(i) => {
-            if (i.isActive) {
-              void mutations.deactivateFamily(i.refId)
-            } else {
-              void mutations.activateFamily(i.refId)
-            }
-          }}
+          onToggleActive={(i) =>
+            i.isActive
+              ? void mutations.deactivateFamily(i.refId)
+              : void mutations.activateFamily(i.refId)
+          }
           onDelete={setDeleteTarget}
         />
       </div>
@@ -183,7 +178,7 @@ export function JobFamiliesTab() {
         pageNumber={paged.pageNumber}
         totalPages={paged.totalPages}
         totalCount={paged.totalCount}
-        itemLabel="job families"
+        itemLabel={_adminOrgT("orgUi.jobFamilies.pagination.itemLabel")}
         hasPrevious={paged.hasPrevious}
         hasNext={paged.hasNext}
         onPageChange={(pageNumber) => setFilters((p) => ({ ...p, pageNumber }))}

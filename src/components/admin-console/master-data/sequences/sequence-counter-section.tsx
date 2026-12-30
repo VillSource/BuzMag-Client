@@ -58,7 +58,13 @@ export function SequenceCountersSection({
                   {c.scopeBucketKey} / {c.periodBucketKey}
                 </div>
                 <div className="text-muted-foreground">
-                  Last: {c.lastFormattedNumber ?? "—"} · Allocated: {c.allocatedCount}
+                  {_adminOrgT("adminUi.masterData.sequences.counters.lastFormatted", {
+                    value: c.lastFormattedNumber ?? "—",
+                  })}{" "}
+                  ·{" "}
+                  {_adminOrgT("adminUi.masterData.sequences.counters.allocatedCount", {
+                    count: c.allocatedCount,
+                  })}
                 </div>
               </div>
               <span className="font-mono font-semibold tabular-nums">#{c.lastValue}</span>
@@ -146,7 +152,7 @@ export function SeedCounterModal({
             id="seed-scope"
             value={scopeBucket}
             onChange={(e) => setScopeBucket(e.target.value)}
-            placeholder="GLOBAL"
+            placeholder={_adminOrgT("adminUi.masterData.sequences.counters.scopePlaceholder")}
           />
         </div>
         <div className="space-y-1.5">
@@ -157,7 +163,7 @@ export function SeedCounterModal({
             id="seed-period"
             value={periodBucket}
             onChange={(e) => setPeriodBucket(e.target.value)}
-            placeholder="e.g. 2026 or 2026-12"
+            placeholder={_adminOrgT("adminUi.masterData.sequences.counters.periodPlaceholder")}
           />
         </div>
         <div className="space-y-1.5">

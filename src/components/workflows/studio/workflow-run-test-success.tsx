@@ -26,11 +26,11 @@ export function RunTestModalFooter({
     return (
       <>
         <Button type="button" variant="outline" onClick={onClose}>
-          Close
+          {workflowT("workflowsUi.studio.runTest.close")}
         </Button>
         {onGoToRunning && (
           <Button type="button" onClick={onGoToRunning}>
-            Go to Running
+            {workflowT("workflowsUi.studio.runTest.goToRunning")}
             <ArrowRightIcon className="size-3.5" />
           </Button>
         )}
@@ -69,8 +69,7 @@ export function RunTestSuccessView({
               : workflowT("workflows.text.workflow_execution_sent")}
           </p>
           <p className="mt-0.5 text-xs text-muted-foreground">
-            The run request was submitted successfully. Open the running view when you are ready to
-            inspect it.
+            {workflowT("workflowsUi.studio.runTest.successDescription")}
           </p>
         </div>
       </div>
@@ -111,7 +110,7 @@ export function RunTestSuccessView({
       <div className="flex justify-end">
         <Button type="button" variant="ghost" size="sm" onClick={onRunAgain}>
           <PlayIcon className="size-3.5" />
-          Run again
+          {workflowT("workflowsUi.studio.runTest.runAgain")}
         </Button>
       </div>
     </div>

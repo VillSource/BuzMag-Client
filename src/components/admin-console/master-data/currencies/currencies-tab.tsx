@@ -95,6 +95,7 @@ function CurrencyDetailPanel({
   selected: CurrencyDto | null
   onClose: () => void
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   return (
     <AdminResponsivePanel
       open={Boolean(selected)}
@@ -122,7 +123,9 @@ function CurrencyDetailPanel({
               { label: "Symbol", value: selected.symbol },
               {
                 label: "Symbol Position",
-                value: selected.symbolBeforeAmount ? "Before amount" : "After amount",
+                value: selected.symbolBeforeAmount
+                  ? _adminOrgT("adminUi.masterData.currencies.values.beforeAmount")
+                  : _adminOrgT("adminUi.masterData.currencies.values.afterAmount"),
               },
               { label: "Decimal Places", value: String(selected.decimalPlaces) },
               { label: "Rounding Mode", value: selected.roundingMode },
@@ -179,8 +182,8 @@ export function CurrenciesTab() {
         isLoading={query.isLoading}
         isError={query.isError}
         isEmpty={query.items.length === 0}
-        errorTitle="Failed to load currencies"
-        errorDescription="Could not fetch ISO currencies."
+        errorTitle={_adminOrgT("adminUi.masterData.currencies.errors.loadTitle")}
+        errorDescription={_adminOrgT("adminUi.masterData.currencies.errors.loadDescription")}
         onRetry={() => void query.refetch()}
         emptyIcon={<CoinsIcon />}
         emptyTitle={_adminOrgT("adminConsole.text.k008ae3bfb1", {
@@ -204,7 +207,10 @@ export function CurrenciesTab() {
                 <span className="truncate text-sm font-medium">{item.name}</span>
               </div>
               <p className="truncate text-xs text-muted-foreground">
-                {item.internationalName} · {item.decimalPlaces} decimals
+                {item.internationalName} ·{" "}
+                {_adminOrgT("adminUi.masterData.currencies.decimalsCount", {
+                  count: item.decimalPlaces,
+                })}
               </p>
             </div>
             <Badge variant={item.isActive ? "default" : "secondary"}>
@@ -221,7 +227,7 @@ export function CurrenciesTab() {
         pageNumber={query.meta.pageNumber}
         totalPages={query.meta.totalPages}
         totalCount={query.meta.totalCount}
-        itemLabel="currencies"
+        itemLabel={_adminOrgT("adminUi.masterData.currencies.paginationLabel")}
         hasPrevious={query.meta.hasPrevious}
         hasNext={query.meta.hasNext}
         onPageChange={setPage}

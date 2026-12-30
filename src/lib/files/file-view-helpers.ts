@@ -1,3 +1,5 @@
+import i18n from "@/lib/i18n"
+import { th } from "date-fns/locale"
 import { format, formatDistanceToNow, isValid, parseISO } from "date-fns"
 import type { FileOwnerTypeResource } from "@/adapters/file-owner-type-adapter"
 import type { VisibilityKey } from "@/api/generated/types/Visibility"
@@ -76,10 +78,8 @@ export function resolveActiveFilesView(
   }
 
   const matched =
-    resources.find(
-      (res) =>
-        res.ownerType.toLowerCase() === (viewParam ?? "").toLowerCase()
-    ) ?? resources[0]
+    resources.find((res) => res.ownerType.toLowerCase() === (viewParam ?? "").toLowerCase()) ??
+    resources[0]
 
   if (matched) {
     return {
@@ -128,11 +128,7 @@ export function canMutateFileAsset(options: {
   return file.createdByUserId === currentUserId
 }
 
-function compareFiles(
-  a: NormalizedFileAsset,
-  b: NormalizedFileAsset,
-  sort: FilesSortKey
-): number {
+function compareFiles(a: NormalizedFileAsset, b: NormalizedFileAsset, sort: FilesSortKey): number {
   if (sort === "name-asc") {
     return a.originalFileName.localeCompare(b.originalFileName)
   }
@@ -149,10 +145,7 @@ function matchesFilters(
   options: FilesFilterOptions,
   query: string
 ): boolean {
-  if (
-    options.ownerType &&
-    file.ownerType.toLowerCase() !== options.ownerType.toLowerCase()
-  ) {
+  if (options.ownerType && file.ownerType.toLowerCase() !== options.ownerType.toLowerCase()) {
     return false
   }
   if (options.category !== "all" && file.category !== options.category) {
@@ -181,9 +174,7 @@ export function filterAndSortFiles(
     .toSorted((a, b) => compareFiles(a, b, options.sort))
 }
 
-export function computeStorageSummary(
-  files: NormalizedFileAsset[]
-): StorageSummary {
+export function computeStorageSummary(files: NormalizedFileAsset[]): StorageSummary {
   const countsByCategory: Record<FileCategoryKey, number> = {
     Image: 0,
     Document: 0,
@@ -197,8 +188,7 @@ export function computeStorageSummary(
     if (file.category) {
       countsByCategory[file.category] += 1
     }
-    countsByOwnerType[file.ownerType] =
-      (countsByOwnerType[file.ownerType] ?? 0) + 1
+    countsByOwnerType[file.ownerType] = (countsByOwnerType[file.ownerType] ?? 0) + 1
   }
 
   return {
@@ -217,7 +207,9 @@ export function formatFileDate(iso: string | null | undefined): string {
   if (!isValid(parsed)) {
     return "—"
   }
-  return format(parsed, "MMM d, yyyy")
+  return i18n.resolvedLanguage === "th"
+    ? format(parsed, "d MMM yyyy", { locale: th })
+    : format(parsed, "MMM d, yyyy")
 }
 
 export function formatFileDateTime(iso: string | null | undefined): string {
@@ -228,7 +220,9 @@ export function formatFileDateTime(iso: string | null | undefined): string {
   if (!isValid(parsed)) {
     return "—"
   }
-  return format(parsed, "MMM d, yyyy 'at' HH:mm")
+  return i18n.resolvedLanguage === "th"
+    ? format(parsed, "d MMM yyyy HH:mm", { locale: th })
+    : format(parsed, "MMM d, yyyy 'at' HH:mm")
 }
 
 export function formatRelativeFileDate(iso: string | null | undefined): string {
@@ -239,5 +233,8 @@ export function formatRelativeFileDate(iso: string | null | undefined): string {
   if (!isValid(parsed)) {
     return "—"
   }
-  return formatDistanceToNow(parsed, { addSuffix: true })
+  return formatDistanceToNow(parsed, {
+    addSuffix: true,
+    locale: i18n.resolvedLanguage === "th" ? th : undefined,
+  })
 }

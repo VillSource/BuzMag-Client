@@ -1,0 +1,280 @@
+{
+  "orgUi": {
+    "shared": {
+      "none": "None",
+      "unassigned": "Unassigned",
+      "assigned": "Assigned",
+      "notAssigned": "Not assigned",
+      "remove": "Remove",
+      "allLegalEntities": "All legal entities",
+      "legalEntityFilterAria": "Legal entity filter",
+      "allStatus": "All statuses",
+      "currencyPlaceholder": "THB",
+      "openFullPage": "Full page",
+      "rowActionsAria": "Actions for {{title}}",
+      "paginationSummary": "Page {{pageNumber}} of {{totalPages}} · {{totalCount}} {{itemLabel}}",
+      "paginationCount": "{{totalCount}} {{itemLabel}}"
+    },
+    "referenceTypes": {
+      "entriesCount": "{{count}} entries"
+    },
+    "costCenters": {
+      "postingStatus": {
+        "blocked": "Blocked",
+        "open": "Open"
+      },
+      "detail": {
+        "backToList": "Back to Cost Centers",
+        "fallbackTitle": "Cost Center"
+      },
+      "inspect": {
+        "title": "Cost center details"
+      },
+      "form": {
+        "parentNoneRoot": "None (root)",
+        "codePlaceholder": "e.g. CC-1000"
+      },
+      "pagination": {
+        "itemLabel": "cost centers"
+      }
+    },
+    "jobs": {
+      "detail": {
+        "backToList": "Back to Jobs",
+        "fallbackTitle": "Job"
+      },
+      "inspect": {
+        "title": "Job details"
+      },
+      "form": {
+        "codePlaceholder": "e.g. SWE-SR"
+      },
+      "filters": {
+        "allFamilies": "All families",
+        "allGrades": "All grades"
+      },
+      "table": {
+        "gradeWithRank": "{{code}} (Rank {{rank}})"
+      },
+      "pagination": {
+        "itemLabel": "jobs"
+      }
+    },
+    "jobFamilies": {
+      "actions": {
+        "add": "Add family"
+      },
+      "detail": {
+        "backToList": "Back to Job Families",
+        "fallbackTitle": "Job Family"
+      },
+      "inspect": {
+        "title": "Job family details"
+      },
+      "modal": {
+        "createTitle": "Create job family",
+        "editTitle": "Edit job family"
+      },
+      "form": {
+        "codePlaceholder": "e.g. ENG",
+        "namePlaceholder": "Engineering",
+        "intlNamePlaceholder": "Engineering"
+      },
+      "pagination": {
+        "itemLabel": "job families"
+      }
+    },
+    "jobGrades": {
+      "actions": {
+        "add": "Add grade"
+      },
+      "fields": {
+        "rankOrder": "Rank order",
+        "levelCategory": "Level category"
+      },
+      "detail": {
+        "backToList": "Back to Job Grades",
+        "fallbackTitle": "Job Grade"
+      },
+      "inspect": {
+        "title": "Job grade details"
+      },
+      "form": {
+        "codePlaceholder": "e.g. G5"
+      },
+      "pagination": {
+        "itemLabel": "job grades"
+      }
+    },
+    "legalEntities": {
+      "actions": {
+        "edit": "Edit entity",
+        "delete": "Delete entity"
+      },
+      "table": {
+        "taxIdLabel": "Tax ID: {{taxId}}",
+        "activeBranchesCount": "{{count}} active branches"
+      },
+      "inspect": {
+        "title": "Legal entity details"
+      },
+      "detail": {
+        "backToList": "Back to Legal Entities",
+        "fallbackTitle": "Legal Entity",
+        "fiscalMonthValue": "Month {{month}}"
+      },
+      "holidayCalendar": {
+        "modalDescription": "Set default holiday calendar for {{legalName}}"
+      },
+      "modal": {
+        "createDescription": "Register a company legal entity with optional head office branch.",
+        "editDescription": "Update legal registration for {{code}}."
+      },
+      "form": {
+        "codePlaceholder": "e.g. ACME-TH",
+        "countryPlaceholder": "e.g. TH",
+        "timeZonePlaceholder": "Asia/Bangkok"
+      },
+      "profile": {
+        "logoUrlPlaceholder": "https://...",
+        "websitePlaceholder": "https://company.example"
+      },
+      "pagination": {
+        "itemLabel": "legal entities"
+      },
+      "taxBranches": {
+        "actions": {
+          "edit": "Edit branch",
+          "setHolidayCalendar": "Set holiday calendar",
+          "close": "Close branch",
+          "reactivate": "Re-activate branch",
+          "remove": "Remove branch"
+        },
+        "detail": {
+          "registeredDate": "Registered: {{date}}",
+          "closedDate": "Closed: {{date}}",
+          "branchCodeSubtitle": "Branch {{code}}"
+        },
+        "holidayCalendar": {
+          "modalDescription": "Override holiday calendar for {{branchName}} (leave empty to inherit legal entity)"
+        },
+        "list": {
+          "registeredCountOne": "{{count}} registered branch",
+          "registeredCountOther": "{{count}} registered branches"
+        },
+        "form": {
+          "branchCodePlaceholder": "e.g. 00001"
+        },
+        "modal": {
+          "createDescription": "Register a new branch or establishment under this legal entity.",
+          "editDescription": "Update registration for branch {{branchCode}}."
+        }
+      }
+    },
+    "positions": {
+      "detail": {
+        "backToList": "Back to Positions",
+        "fallbackTitle": "Position",
+        "noDirectReports": "No direct report positions assigned."
+      },
+      "reportingChain": {
+        "empty": "No upward reporting positions found."
+      },
+      "subtree": {
+        "empty": "No subordinate positions report under this position."
+      },
+      "incumbents": {
+        "countOne": "{{count}} occupying worker",
+        "countOther": "{{count}} occupying workers",
+        "fteBadge": "{{percentage}}% FTE",
+        "sinceDate": "Since {{date}}"
+      },
+      "inspect": {
+        "title": "Position details"
+      },
+      "form": {
+        "codePlaceholder": "e.g. POS-ENG-01",
+        "titlePlaceholder": "VP of Engineering",
+        "intlTitlePlaceholder": "VP of Engineering",
+        "gradeInherit": "Inherit from job",
+        "reportsToTopLevel": "None (top-level)"
+      },
+      "table": {
+        "mobileMeta": "{{legalEntityName}} · Job: {{jobCode}} · HC {{headcount}}"
+      },
+      "filters": {
+        "allOrgUnits": "All organization units",
+        "allUnits": "All units",
+        "allJobs": "All jobs"
+      },
+      "vacancy": {
+        "totalHeadcount": "Total HC: {{count}}",
+        "filledCount": "Filled: {{count}}",
+        "openCount": "Open: {{count}}",
+        "openBadge": "{{count}} open",
+        "vacantBadge": "{{count}} vacant"
+      },
+      "pagination": {
+        "itemLabel": "positions"
+      }
+    },
+    "units": {
+      "common": {
+        "rootUnit": "Root unit",
+        "root": "Root",
+        "vacant": "Vacant"
+      },
+      "detail": {
+        "backToList": "Back to Organization Units",
+        "fallbackTitle": "Organization Unit"
+      },
+      "inspect": {
+        "title": "Organization unit"
+      },
+      "form": {
+        "codePlaceholder": "e.g. ENG-CORE",
+        "rootUnitOption": "Root unit (no parent)",
+        "vacantManagerOption": "Vacant (unassigned)"
+      },
+      "modal": {
+        "createDescription": "Add a root or child organization unit.",
+        "editDescription": "Update details for {{code}}."
+      },
+      "moveModal": {
+        "description": "Choose a new parent for {{unitLabel}} or promote it to root."
+      },
+      "managerModal": {
+        "description": "Select or clear the manager position for {{unitLabel}}.",
+        "vacantOption": "Vacant (clear manager)"
+      },
+      "leadership": {
+        "vacantManager": "Vacant manager position"
+      },
+      "table": {
+        "parentLabel": "Parent: {{name}}",
+        "managerLabel": "Manager: {{title}}"
+      },
+      "pagination": {
+        "itemLabel": "units"
+      }
+    },
+    "unitTypes": {
+      "fields": {
+        "hierarchyLevel": "Hierarchy level"
+      },
+      "detail": {
+        "backToList": "Back to Unit Types",
+        "fallbackTitle": "Unit Type"
+      },
+      "inspect": {
+        "title": "Unit type details"
+      },
+      "form": {
+        "codePlaceholder": "e.g. DEPT"
+      },
+      "pagination": {
+        "itemLabel": "unit types"
+      }
+    }
+  }
+}

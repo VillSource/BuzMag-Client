@@ -50,11 +50,12 @@ export interface InstancesTableProps {
 
 function resolveInstanceTitle(
   item: WorkflowInstanceSummary,
-  definitionNameById: Map<string, string>
+  definitionNameById: Map<string, string>,
+  fallbackTitle: string
 ): string {
   if (item.name) return item.name
   const mapped = item.definitionId ? definitionNameById.get(item.definitionId) : undefined
-  return mapped || item.definitionId || "Workflow Run"
+  return mapped || item.definitionId || fallbackTitle
 }
 
 function InstanceRowActions({
@@ -242,7 +243,11 @@ export function InstancesTable(props: Readonly<InstancesTableProps>) {
             <InstanceTableRow
               key={id}
               item={item}
-              defTitle={resolveInstanceTitle(item, props.definitionNameById)}
+              defTitle={resolveInstanceTitle(
+                item,
+                props.definitionNameById,
+                workflowT("workflowsUi.running.defaultRunTitle")
+              )}
               checked={props.selectedIds.has(id)}
               onToggleSelect={props.onToggleSelect}
               onPreviewRow={props.onPreviewRow}

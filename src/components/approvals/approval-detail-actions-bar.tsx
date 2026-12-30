@@ -51,10 +51,7 @@ function renderActionIcon(actionName: string) {
 function ActionsErrorAlert({ error, onRetry }: Readonly<{ error: unknown; onRetry: () => void }>) {
   const { t: workflowT } = useWorkflowTranslation()
   const { signIn } = useAuth()
-  const classified = classifyApprovalActionError(
-    error,
-    workflowT("workflows.text.unable_load_actions")
-  )
+  const classified = classifyApprovalActionError(error, "workflows.text.unable_load_actions")
   const isForbidden = classified.kind === "forbidden"
 
   return (

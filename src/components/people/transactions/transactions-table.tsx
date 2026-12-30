@@ -65,7 +65,9 @@ export function TransactionsTable(props: Readonly<TransactionsTableProps>) {
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead className="pl-6">Action &amp; Summary</TableHead>
+          <TableHead className="pl-6">
+            {tPeople("peopleUi.transactions.columns.actionSummary")}
+          </TableHead>
           <TableHead>{tPeople("people.text_a725020675")}</TableHead>
           <TableHead>{tPeople("people.text_120d939851")}</TableHead>
           <TableHead>{tPeople("people.text_6da13addb0")}</TableHead>

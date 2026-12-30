@@ -142,7 +142,11 @@ function GroupFormBody({
   const handleSubmit = async (event: React.SyntheticEvent) => {
     event.preventDefault()
     if (!name.trim()) {
-      setError("Group name is required.")
+      setError(
+        _adminOrgT("adminConsole.confirmations.k3c74a59f10", {
+          defaultValue: "Group name is required.",
+        })
+      )
       return
     }
     try {
@@ -171,7 +175,9 @@ function GroupFormBody({
             setName(e.target.value)
             setError(null)
           }}
-          placeholder="Engineering"
+          placeholder={_adminOrgT("adminConsole.confirmations.k2a41b8c73", {
+            defaultValue: "Engineering",
+          })}
           disabled={isPending}
         />
       </Field>
@@ -219,11 +225,19 @@ export function GroupFormModal({
           onOpenChange(next)
         }
       }}
-      title={editingGroup ? "Edit group" : "Create group"}
+      title={
+        editingGroup
+          ? _adminOrgT("adminConsole.text.kedb57d8eef", { defaultValue: "Edit group" })
+          : _adminOrgT("adminUi.identity.groups.createGroup", { defaultValue: "Create group" })
+      }
       description={
         editingGroup
-          ? "Update group settings and assigned roles."
-          : "Create a group to organize members and roles."
+          ? _adminOrgT("adminConsole.confirmations.k04f412ab92", {
+              defaultValue: "Update group settings and assigned roles.",
+            })
+          : _adminOrgT("adminConsole.text.kbaa228dc76", {
+              defaultValue: "Create a group to manage shared roles and memberships.",
+            })
       }
       footer={
         <>
@@ -239,7 +253,7 @@ export function GroupFormModal({
             {isPending && <Spinner className="size-3.5" />}
             {editingGroup
               ? _adminOrgT("adminConsole.text.k179359b39e", { defaultValue: "Save changes" })
-              : "Create group"}
+              : _adminOrgT("adminUi.identity.groups.createGroup", { defaultValue: "Create group" })}
           </Button>
         </>
       }

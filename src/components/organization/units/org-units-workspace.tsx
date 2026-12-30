@@ -81,6 +81,7 @@ function OrgUnitsHierarchyTab({
 }: Readonly<{
   onCountChange: (count: number) => void
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   const s = useOrgUnitsHierarchyState()
   const a = useHierarchyActions(s, onCountChange)
 
@@ -125,7 +126,7 @@ function OrgUnitsHierarchyTab({
           pageNumber={s.tableQuery.paged.pageNumber}
           totalPages={s.tableQuery.paged.totalPages}
           totalCount={s.tableQuery.paged.totalCount}
-          itemLabel="units"
+          itemLabel={_adminOrgT("orgUi.units.pagination.itemLabel")}
           hasPrevious={s.tableQuery.paged.hasPrevious}
           hasNext={s.tableQuery.paged.hasNext}
           onPageChange={s.setPageNumber}

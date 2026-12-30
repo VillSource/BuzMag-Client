@@ -43,11 +43,11 @@ function AdjustFormBody({
     e.preventDefault()
     const numDelta = Number(deltaUnits)
     if (!employeeId || !leaveTypeId) {
-      setError("Please select a leave type.")
+      setError(tPeople("peopleUi.leaveBalances.validation.selectLeaveType"))
       return
     }
     if (!Number.isFinite(numDelta) || numDelta === 0) {
-      setError("Delta units must be a non-zero number.")
+      setError(tPeople("peopleUi.leaveBalances.validation.nonZeroDelta"))
       return
     }
     try {
@@ -123,7 +123,7 @@ export function LeaveAdjustModal(
     <OrgResponsiveModal
       open={props.open}
       onOpenChange={props.onOpenChange}
-      title={`Adjust Leave Balance · ${props.policyYear}`}
+      title={tPeople("peopleUi.leaveBalances.adjustModalTitle", { year: props.policyYear })}
       description={tPeople("people.text_545daa0c3c")}
       footer={
         <>

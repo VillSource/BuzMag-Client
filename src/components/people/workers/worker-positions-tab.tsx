@@ -62,12 +62,16 @@ function SeatAssignmentRow({
             </Badge>
           )}
           <Badge variant="secondary" className="tabular-nums text-[11px]">
-            {toSafeNumber(seat.ftePercentage)}% FTE
+            {tPeople("peopleUi.workers.positions.fteBadge", {
+              percent: toSafeNumber(seat.ftePercentage),
+            })}
           </Badge>
         </div>
         <p className="mt-0.5 text-xs text-muted-foreground">
           {formatPeopleDate(seat.effectiveFrom)} →{" "}
-          {seat.effectiveTo ? formatPeopleDate(seat.effectiveTo) : "Open"}
+          {seat.effectiveTo
+            ? formatPeopleDate(seat.effectiveTo)
+            : tPeople("people.conditional.open")}
           {seat.reason ? ` · ${seat.reason}` : ""}
         </p>
       </div>

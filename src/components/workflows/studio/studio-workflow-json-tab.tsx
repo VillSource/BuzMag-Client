@@ -105,14 +105,14 @@ export function StudioWorkflowJsonTab({
   const handleCopy = async () => {
     await navigator.clipboard.writeText(displayText)
     setCopied(true)
-    toast.add({ type: "success", title: "Workflow JSON copied" })
+    toast.add({ type: "success", title: _resumeT("workflowsUi.studio.json.copiedToast") })
     setTimeout(() => setCopied(false), 1500)
   }
 
   return (
     <div className="flex flex-col gap-2.5 p-3.5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="text-xs font-semibold">Elsa v3 Workflow JSON</span>
+        <span className="text-xs font-semibold">{_resumeT("workflowsUi.studio.json.heading")}</span>
         <div className="flex shrink-0 items-center gap-1.5">
           <Button type="button" variant="outline" size="sm" onClick={handleCopy}>
             {copied ? (

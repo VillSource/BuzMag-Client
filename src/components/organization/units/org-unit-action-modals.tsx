@@ -72,7 +72,7 @@ function OrgUnitMoveInner({
       title={_adminOrgT("organization.text.kc59b9563c5", {
         defaultValue: "Move organization unit",
       })}
-      description={`Choose a new parent for ${unitLabel} or promote it to root.`}
+      description={_adminOrgT("orgUi.units.moveModal.description", { unitLabel })}
       desktopMaxWidthClass="sm:max-w-md"
       footer={
         <>
@@ -107,7 +107,7 @@ function OrgUnitMoveInner({
               defaultValue: "Promote to root unit",
             })}
             emptyOptionValue=""
-            emptyOptionLabel="Root unit (no parent)"
+            emptyOptionLabel={_adminOrgT("orgUi.units.form.rootUnitOption")}
             onValueChange={setParentRefId}
           />
         </Field>
@@ -176,7 +176,7 @@ function OrgUnitManagerInner({
       title={_adminOrgT("organization.text.k6857216713", {
         defaultValue: "Assign manager position",
       })}
-      description={`Select or clear the manager position for ${unitLabel}.`}
+      description={_adminOrgT("orgUi.units.managerModal.description", { unitLabel })}
       desktopMaxWidthClass="sm:max-w-md"
       footer={
         <>
@@ -211,7 +211,7 @@ function OrgUnitManagerInner({
               defaultValue: "Vacant (clear manager)",
             })}
             emptyOptionValue=""
-            emptyOptionLabel="Vacant (clear manager)"
+            emptyOptionLabel={_adminOrgT("orgUi.units.managerModal.vacantOption")}
             onValueChange={setManagerRefId}
           />
         </Field>

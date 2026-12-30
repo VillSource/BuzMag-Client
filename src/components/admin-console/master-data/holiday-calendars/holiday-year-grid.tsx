@@ -8,11 +8,12 @@ import {
   buildMonthCells,
   formatHolidayTypeLabel,
   getHolidayDotClassName,
+  getMonthName,
+  getWeekdayShortLabels,
   HOLIDAY_TYPE_OPTIONS,
   indexHolidayEntriesByDate,
   MONTH_NAMES,
   toIsoDate,
-  WEEKDAY_SHORT_LABELS,
 } from "@/lib/master-data/holiday-calendar-helpers"
 
 export interface HolidayYearGridProps {
@@ -32,20 +33,18 @@ function MiniMonthCard({
   entryMap: Map<string, HolidayEntryDto>
   onSelectDate: (isoDate: string, existing?: HolidayEntryDto) => void
 }>) {
-  const cellItems = React.useMemo(
-    () =>
-      buildMonthCells(year, monthIndex).map((day, pos) => ({
-        day,
-        key: day === null ? `blank-${monthIndex}-${pos}` : toIsoDate(year, monthIndex, day),
-      })),
-    [year, monthIndex]
-  )
+  const { t: _adminOrgT } = useAdminOrgTranslation()
+  const weekdayLabels = getWeekdayShortLabels()
+  const cellItems = buildMonthCells(year, monthIndex).map((day, pos) => ({
+    day,
+    key: day === null ? `blank-${monthIndex}-${pos}` : toIsoDate(year, monthIndex, day),
+  }))
 
   return (
     <div className="flex flex-col gap-2 rounded-lg border bg-card p-3">
-      <div className="text-xs font-semibold tracking-tight">{MONTH_NAMES[monthIndex]}</div>
+      <div className="text-xs font-semibold tracking-tight">{getMonthName(monthIndex)}</div>
       <div className="grid grid-cols-7 gap-0.5 text-center text-[10px] font-medium text-muted-foreground">
-        {WEEKDAY_SHORT_LABELS.map((label) => (
+        {weekdayLabels.map((label) => (
           <div key={label} className="py-0.5">
             {label}
           </div>
@@ -82,7 +81,9 @@ function MiniMonthCard({
                 <div className="font-medium">{entry.name}</div>
                 <div className="text-[11px] opacity-80">
                   {formatHolidayTypeLabel(entry.holidayType)} ·{" "}
-                  {entry.isPaidByDefault ? "Paid" : "Unpaid"}
+                  {entry.isPaidByDefault
+                    ? _adminOrgT("adminUi.masterData.holidayCalendars.entries.paid")
+                    : _adminOrgT("adminUi.masterData.holidayCalendars.entries.unpaid")}
                 </div>
               </TooltipContent>
             </Tooltip>
@@ -103,7 +104,7 @@ export function HolidayYearGrid({ year, entries, onSelectDate }: Readonly<Holida
         {HOLIDAY_TYPE_OPTIONS.map((opt) => (
           <span key={opt.value} className="flex items-center gap-1.5">
             <span className={cn("size-2.5 rounded-full", getHolidayDotClassName(opt.value))} />
-            {opt.label}
+            {formatHolidayTypeLabel(opt.value)}
           </span>
         ))}
         <span className="ml-auto text-[11px]">

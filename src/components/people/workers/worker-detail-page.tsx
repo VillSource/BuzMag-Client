@@ -1,4 +1,5 @@
 import * as React from "react"
+import { useTranslation } from "react-i18next"
 import { useNavigate } from "@tanstack/react-router"
 import { OrgDetailPageHeader } from "@/components/organization/shared/org-page-header"
 import { WorkerStatusBadge } from "@/components/people/shared/people-primitives"
@@ -10,6 +11,7 @@ import { usePeopleWorkerDetailQuery, usePeopleWorkerMutations } from "@/hooks/us
 import type { WorkerLifecycleKind } from "@/lib/people/people-api-parsers"
 
 export function WorkerDetailPage({ refId }: Readonly<{ refId: string }>) {
+  const { t } = useTranslation()
   const navigate = useNavigate()
   const detailQuery = usePeopleWorkerDetailQuery(refId)
   const mutations = usePeopleWorkerMutations()
@@ -22,9 +24,9 @@ export function WorkerDetailPage({ refId }: Readonly<{ refId: string }>) {
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col overflow-hidden">
       <OrgDetailPageHeader
-        backLabel="Back to Workers"
+        backLabel={t("people.conditional.backToWorkers")}
         onBack={() => void navigate({ to: "/people/workers" })}
-        title={item ? `${item.fullName}` : "Work Relationship"}
+        title={item ? `${item.fullName}` : t("people.conditional.workRelationshipTitle")}
         subtitle={item ? `${item.internationalFullName} · ${item.primaryWorkEmail}` : undefined}
         badges={
           item ? (

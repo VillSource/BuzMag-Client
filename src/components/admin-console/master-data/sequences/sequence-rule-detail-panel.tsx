@@ -39,8 +39,7 @@ function SequencePreviewSection({
             {_adminOrgT("adminConsole.text.k9f6d3c043b", { defaultValue: "Dry-Run Preview" })}
           </h3>
           <p className="text-xs text-muted-foreground">
-            Simulates the formatted number for {rule.code} without mutating counters. Document
-            numbers are generated only by system/jobs.
+            {_adminOrgT("adminUi.masterData.sequences.preview.description", { code: rule.code })}
           </p>
         </div>
         <Button size="sm" variant="outline" disabled={isPending} onClick={onPreview}>
@@ -52,8 +51,11 @@ function SequencePreviewSection({
         <div className="rounded-md border bg-muted/40 p-3 text-sm">
           <div className="font-mono text-base font-semibold">{previewResult.formattedSample}</div>
           <div className="mt-1 text-xs text-muted-foreground">
-            Scope: <span className="font-mono">{previewResult.scopeBucketKey}</span> · Period:{" "}
-            <span className="font-mono">{previewResult.periodBucketKey}</span> · Date:{" "}
+            {_adminOrgT("adminUi.masterData.sequences.preview.scopeLabel")}{" "}
+            <span className="font-mono">{previewResult.scopeBucketKey}</span> ·{" "}
+            {_adminOrgT("adminUi.masterData.sequences.preview.periodLabel")}{" "}
+            <span className="font-mono">{previewResult.periodBucketKey}</span> ·{" "}
+            {_adminOrgT("adminUi.masterData.sequences.preview.dateLabel")}{" "}
             {previewResult.localReferenceDate}
           </div>
         </div>

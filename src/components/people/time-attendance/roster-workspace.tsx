@@ -114,7 +114,9 @@ export function RosterWorkspace({ initialEmployeeId }: Readonly<RosterWorkspaceP
     [shiftsQuery.paged.items]
   )
   const bulkDefaultEmployee = viewMode === "calendar" ? selectedEmployeeId : null
-  const deleteTargetName = deleteAssignment?.workScheduleTemplateName || "Schedule assignment"
+  const deleteTargetName =
+    deleteAssignment?.workScheduleTemplateName ||
+    tPeople("peopleUi.roster.assignments.fallbackTargetName")
 
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
@@ -215,7 +217,7 @@ export function RosterWorkspace({ initialEmployeeId }: Readonly<RosterWorkspaceP
         title={tPeople("people.text_44050e832d")}
         targetName={deleteTargetName}
         description={tPeople("people.text_4523e5e967")}
-        confirmLabel="Remove"
+        confirmLabel={tPeople("people.text_e963907dac")}
         isPending={mutations.isAssigning}
         onOpenChange={(o) => !o && setDeleteAssignment(null)}
         onConfirm={async () => {

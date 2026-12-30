@@ -42,7 +42,7 @@ export function JobsToolbar({
         options={familyOptions.options}
         placeholder={_adminOrgT("organization.text.k7a3d99acec", { defaultValue: "All families" })}
         emptyOptionValue="all"
-        emptyOptionLabel="All families"
+        emptyOptionLabel={_adminOrgT("orgUi.jobs.filters.allFamilies")}
         className="w-40"
         onValueChange={(familyRefId) => onPatch({ familyRefId, pageNumber: 1 })}
       />
@@ -51,7 +51,7 @@ export function JobsToolbar({
         options={gradeOptions.options}
         placeholder={_adminOrgT("organization.text.k614d8ab38c", { defaultValue: "All grades" })}
         emptyOptionValue="all"
-        emptyOptionLabel="All grades"
+        emptyOptionLabel={_adminOrgT("orgUi.jobs.filters.allGrades")}
         className="w-36"
         onValueChange={(jobGradeRefId) => onPatch({ jobGradeRefId, pageNumber: 1 })}
       />

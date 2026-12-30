@@ -1,11 +1,9 @@
+import { useTranslation } from "react-i18next"
+import "@/lib/i18n"
 import { BubbleReactions } from "@/components/ui/bubble"
 import type { GroupedChatReaction } from "@/lib/chat/chat-types"
 
-type ToggleReactionFn = (
-  messageId: string,
-  emoji: string,
-  alreadyReacted: boolean
-) => void
+type ToggleReactionFn = (messageId: string, emoji: string, alreadyReacted: boolean) => void
 
 function ReactionPillButtons({
   messageId,
@@ -16,6 +14,7 @@ function ReactionPillButtons({
   reactions: GroupedChatReaction[]
   onToggleReaction: ToggleReactionFn
 }>) {
+  const { t } = useTranslation()
   return (
     <>
       {reactions.map((r) => (
@@ -23,7 +22,7 @@ function ReactionPillButtons({
           key={r.emoji}
           type="button"
           aria-pressed={r.reactedByMe}
-          aria-label={`${r.emoji} reaction, ${r.count}`}
+          aria-label={t("chatExtra.text.reactionCount", { emoji: r.emoji, count: r.count })}
           onClick={() => onToggleReaction(messageId, r.emoji, r.reactedByMe)}
           className={`inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-xs transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
             r.reactedByMe ? "bg-primary/15 font-semibold text-primary" : ""

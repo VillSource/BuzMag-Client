@@ -40,7 +40,7 @@ export function StudioNodeSubflowsCard({
             <div className="flex min-w-0 items-center gap-2">
               <span className="truncate text-xs font-medium">{slot.displayName}</span>
               <Badge variant="secondary" className="shrink-0 font-mono text-[10px]">
-                {slot.childCount} {slot.childCount === 1 ? "step" : "steps"}
+                {workflowT("workflowsUi.studio.slot.stepCount", { count: slot.childCount })}
               </Badge>
             </div>
             <Button

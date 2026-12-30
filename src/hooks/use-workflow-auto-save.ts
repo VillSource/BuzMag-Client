@@ -1,4 +1,5 @@
 import * as React from "react"
+import i18n from "@/lib/i18n"
 import type { ActivityDescriptor } from "@/api/generated/types/ActivityDescriptor"
 import type { LinkedWorkflowDefinitionModel } from "@/api/generated/types/LinkedWorkflowDefinitionModel"
 import { toast } from "@/components/ui/toast"
@@ -40,13 +41,14 @@ export function parseRawWorkflowJson(
     }
     const parsed = value as LinkedWorkflowDefinitionModel
     const nextGraph = deserializeDefinitionToFlow({ definition: parsed, descriptorMap })
-    toast.add({ type: "success", title: "Applied JSON to canvas" })
+    toast.add({ type: "success", title: i18n.t("workflowsUi.studio.toasts.jsonApplied") })
     return { parsed, nextGraph }
   } catch (err) {
     toast.add({
       type: "error",
-      title: "Invalid workflow JSON",
-      description: err instanceof Error ? err.message : "Syntax error",
+      title: i18n.t("workflowsUi.studio.toasts.invalidJsonTitle"),
+      description:
+        err instanceof Error ? err.message : i18n.t("workflowsUi.studio.toasts.syntaxError"),
     })
     return null
   }

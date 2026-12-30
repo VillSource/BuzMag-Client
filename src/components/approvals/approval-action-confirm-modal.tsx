@@ -151,7 +151,9 @@ export function ApprovalActionConfirmModal({
   }
 
   const actionLabel = formatActionDisplayLabel(action)
-  const title = action.uiMeta.confirmTitle ?? `Confirm ${actionLabel}`
+  const title =
+    action.uiMeta.confirmTitle ??
+    workflowT("workflows.text.confirm_action_title", { action: actionLabel })
   const variant = inferActionButtonVariant(action)
   const isMissingRequiredComment = action.uiMeta.requireComment && comment.trim().length === 0
 

@@ -39,8 +39,10 @@ export function DocumentTypesTab() {
         isLoading={query.isLoading}
         isError={query.isError}
         isEmpty={items.length === 0}
-        errorTitle="Failed to load document types"
-        errorDescription="Could not fetch registered document types."
+        errorTitle={_adminOrgT("adminUi.masterData.sequences.documentTypes.errors.loadTitle")}
+        errorDescription={_adminOrgT(
+          "adminUi.masterData.sequences.documentTypes.errors.loadDescription"
+        )}
         onRetry={() => void query.refetch()}
         emptyIcon={<FileTextIcon />}
         emptyTitle={_adminOrgT("adminConsole.text.k51f9e21e6e", {

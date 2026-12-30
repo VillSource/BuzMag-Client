@@ -136,6 +136,7 @@ export function MessageReplyQuoteSlot({
   isMe: boolean
   onJumpToMessage: (messageId: string) => void
 }>) {
+  const { t: chatExtraT } = useChatExtraTranslation()
   if (!message.parentMessageId || isDeleted) {
     return null
   }
@@ -143,7 +144,7 @@ export function MessageReplyQuoteSlot({
     <ChatMessageReplyQuote
       parentMessageId={message.parentMessageId}
       parentMessage={parentMessage}
-      parentAuthorName={parentAuthorName ?? "Earlier message"}
+      parentAuthorName={parentAuthorName ?? chatExtraT("chatExtra.text.earlierMessage")}
       isMe={isMe}
       onJumpToParent={onJumpToMessage}
     />

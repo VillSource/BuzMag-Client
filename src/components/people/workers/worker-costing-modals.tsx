@@ -190,21 +190,12 @@ function ScheduleCostInner({
       description={tPeople("people.text_b668cc8c64")}
       desktopMaxWidthClass="sm:max-w-xl"
       footer={
-        <>
-          <Button
-            type="button"
-            variant="outline"
-            disabled={isPending}
-            onClick={() => onOpenChange(false)}
-          >
-            {tPeople("people.text_77dfd2135f")}
-          </Button>
-          <Button type="submit" form="schedule-cost-form" disabled={!allValid || isPending}>
-            {isPending && <Spinner className="size-3.5" />}
-            {tPeople("people.text_3527bab628")}
-            {totalPct}%)
-          </Button>
-        </>
+        <ScheduleCostFooter
+          allValid={allValid}
+          isPending={isPending}
+          totalPct={totalPct}
+          onClose={() => onOpenChange(false)}
+        />
       }
     >
       <form
@@ -233,5 +224,25 @@ function ScheduleCostInner({
         </div>
       </form>
     </OrgResponsiveModal>
+  )
+}
+
+function ScheduleCostFooter({
+  allValid,
+  isPending,
+  totalPct,
+  onClose,
+}: Readonly<{ allValid: boolean; isPending: boolean; totalPct: number; onClose: () => void }>) {
+  const { t } = useTranslation()
+  return (
+    <>
+      <Button type="button" variant="outline" disabled={isPending} onClick={onClose}>
+        {t("people.text_77dfd2135f")}
+      </Button>
+      <Button type="submit" form="schedule-cost-form" disabled={!allValid || isPending}>
+        {isPending && <Spinner className="size-3.5" />}
+        {t("people.dynamic.scheduleSplit", { count: totalPct })}
+      </Button>
+    </>
   )
 }

@@ -166,20 +166,16 @@ export function CostCentersWorkspace() {
           onInspect={s.setInspectRefId}
           onOpenFullPage={s.openFullPage}
           onEdit={s.setEditRefId}
-          onToggleActive={(item) => {
-            if (item.isActive) {
-              void s.mutations.deactivateCostCenter(item.refId)
-            } else {
-              void s.mutations.activateCostCenter(item.refId)
-            }
-          }}
-          onTogglePosting={(item) => {
-            if (item.isPostingBlocked) {
-              void s.mutations.unblockPosting(item.refId)
-            } else {
-              void s.mutations.blockPosting(item.refId)
-            }
-          }}
+          onToggleActive={(item) =>
+            item.isActive
+              ? void s.mutations.deactivateCostCenter(item.refId)
+              : void s.mutations.activateCostCenter(item.refId)
+          }
+          onTogglePosting={(item) =>
+            item.isPostingBlocked
+              ? void s.mutations.unblockPosting(item.refId)
+              : void s.mutations.blockPosting(item.refId)
+          }
           onDelete={(item) =>
             s.setDeleteTarget({ refId: item.refId, label: `${item.code} — ${item.name}` })
           }
@@ -189,7 +185,7 @@ export function CostCentersWorkspace() {
         pageNumber={s.listQuery.paged.pageNumber}
         totalPages={s.listQuery.paged.totalPages}
         totalCount={s.listQuery.paged.totalCount}
-        itemLabel="cost centers"
+        itemLabel={_adminOrgT("orgUi.costCenters.pagination.itemLabel")}
         hasPrevious={s.listQuery.paged.hasPrevious}
         hasNext={s.listQuery.paged.hasNext}
         onPageChange={(pageNumber) => s.setFilters((p) => ({ ...p, pageNumber }))}

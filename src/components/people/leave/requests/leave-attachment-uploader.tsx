@@ -53,8 +53,13 @@ export function LeaveAttachmentUploader({
       } else if (outcome.status === "rejected") {
         toast.add({
           type: "error",
-          title: `Upload failed (${fileList[idx]?.name ?? "file"})`,
-          description: formatApiErrorMessage(outcome.reason, "Could not upload file."),
+          title: tPeople("peopleUi.leaveRequests.attachments.uploadFailedTitle", {
+            fileName: fileList[idx]?.name ?? "file",
+          }),
+          description: formatApiErrorMessage(
+            outcome.reason,
+            tPeople("peopleUi.leaveRequests.attachments.uploadFailedDescription")
+          ),
         })
       }
     })

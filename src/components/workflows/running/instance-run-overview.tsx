@@ -193,7 +193,8 @@ export function RunOverviewSection({
         <div className="mt-1 flex items-center justify-between text-[11px] text-muted-foreground">
           <span>
             {_resumeT("workflows.text.resume_04866c75f7", { defaultValue: "Progress:" })}{" "}
-            {summary.visitedCount}/{summary.totalCount} {summary.unitLabel}
+            {summary.visitedCount}/{summary.totalCount}{" "}
+            {workflowT(`workflows.text.${summary.unitLabel}`)}
           </span>
           <span className="font-mono">{formatDurationMs(totalDuration)}</span>
         </div>

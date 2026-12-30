@@ -37,7 +37,7 @@ export function DefinitionsMobileList({
             >
               <div className="min-w-0 flex-1">
                 <div className="truncate text-sm font-semibold">
-                  {item.name || "Untitled Workflow"}
+                  {item.name || workflowT("workflows.text.resume_b22ae037d3")}
                 </div>
                 <p className="mt-0.5 line-clamp-2 break-words text-xs text-muted-foreground">
                   {item.description || defId}

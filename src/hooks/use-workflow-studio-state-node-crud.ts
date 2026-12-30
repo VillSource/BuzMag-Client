@@ -1,4 +1,5 @@
 import * as React from "react"
+import i18n from "@/lib/i18n"
 import type { ActivityDescriptor } from "@/api/generated/types/ActivityDescriptor"
 import type { useWorkflowStudioHistory } from "@/hooks/use-workflow-studio-history"
 import { orientNode } from "@/lib/workflows/elsa-elk-layout"
@@ -189,9 +190,11 @@ export function useStateNodeCrud(p: StateMachineActionsParams) {
   const renameStateNode = React.useCallback(
     (oldId: string, rawNextName: string): string | null => {
       const nextName = rawNextName.trim()
-      if (!nextName) return "State name cannot be empty."
+      if (!nextName) return i18n.t("workflowsUi.studio.stateValidation.emptyName")
       if (nextName === oldId) return null
-      if (p.nodes.some((n) => n.id === nextName)) return `State "${nextName}" already exists.`
+      if (p.nodes.some((n) => n.id === nextName)) {
+        return i18n.t("workflowsUi.studio.stateValidation.duplicateName", { name: nextName })
+      }
       p.history.recordSnapshot({ nodes: p.nodes, edges: p.edges })
       p.setNodes((prev) => applyRenameToNodes(prev, oldId, nextName))
       p.setEdges((prev) => applyRenameToEdges(prev, oldId, nextName))

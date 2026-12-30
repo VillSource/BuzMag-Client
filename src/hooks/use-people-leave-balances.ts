@@ -55,7 +55,10 @@ export function useLeaveBalanceMutations() {
         toast.add({
           type: "error",
           title: i18n.t("people.toast.kf4b9ca962a"),
-          description: formatOrgError(err, "Could not accrue leave balance."),
+          description: formatOrgError(
+            err,
+            i18n.t("peopleUi.leaveBalances.toast.accrueErrorFallback")
+          ),
         }),
     },
   })
@@ -70,7 +73,10 @@ export function useLeaveBalanceMutations() {
         toast.add({
           type: "error",
           title: i18n.t("people.toast.k649a497d36"),
-          description: formatOrgError(err, "Could not adjust leave balance."),
+          description: formatOrgError(
+            err,
+            i18n.t("peopleUi.leaveBalances.toast.adjustErrorFallback")
+          ),
         }),
     },
   })

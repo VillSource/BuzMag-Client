@@ -78,10 +78,7 @@ function BalancesViewport({
     return (
       <OrgErrorState
         title={tPeople("people.text_375a2d4066")}
-        description={formatOrgError(
-          error,
-          "Verify worker identifier or permissions and try again."
-        )}
+        description={formatOrgError(error, tPeople("peopleUi.shared.loadErrorPermissionsRetry"))}
         onRetry={onRetry}
       />
     )
@@ -153,8 +150,11 @@ export function LeaveBalancesWorkspace({
   )
   const ledgerName = React.useMemo(() => {
     if (!ledgerBalance) return ""
-    return leaveTypesById.get(ledgerBalance.leaveTypeRefId)?.name ?? "Leave"
-  }, [ledgerBalance, leaveTypesById])
+    return (
+      leaveTypesById.get(ledgerBalance.leaveTypeRefId)?.name ??
+      tPeople("peopleUi.leaveRequests.leaveFallback")
+    )
+  }, [ledgerBalance, leaveTypesById, tPeople])
 
   const openAdjust = () => setModal({ kind: "adjust", leaveTypeId: null })
   const openAccrue = () => setModal({ kind: "accrue", leaveTypeId: null })

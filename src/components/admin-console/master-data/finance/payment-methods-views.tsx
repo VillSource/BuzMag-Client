@@ -119,6 +119,9 @@ export function PaymentMethodDetailPanel({
   onToggleActive: (item: PaymentMethodDto) => void
   onDelete: (item: PaymentMethodDto) => void
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
+  const yesNo = (val: boolean) =>
+    val ? _adminOrgT("adminUi.shared.values.yes") : _adminOrgT("adminUi.shared.values.no")
   return (
     <AdminResponsivePanel
       open={Boolean(selected)}
@@ -155,15 +158,15 @@ export function PaymentMethodDetailPanel({
               { label: "Surcharge", value: `${selected.surchargePercent}%`, mono: true },
               {
                 label: "Requires Bank Account",
-                value: selected.requiresBankAccount ? "Yes" : "No",
+                value: yesNo(selected.requiresBankAccount),
               },
               {
                 label: "Requires Reference #",
-                value: selected.requiresReferenceNumber ? "Yes" : "No",
+                value: yesNo(selected.requiresReferenceNumber),
               },
               {
                 label: "Requires Cheque Date",
-                value: selected.requiresChequeDate ? "Yes" : "No",
+                value: yesNo(selected.requiresChequeDate),
               },
             ]}
           />

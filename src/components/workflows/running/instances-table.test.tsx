@@ -45,7 +45,7 @@ describe("InstancesTable", () => {
     await user.click(screen.getByText("Order Sync"))
     expect(onPreviewRow).toHaveBeenCalledWith(item)
 
-    await user.click(screen.getByRole("button", { name: "Steps" }))
+    await user.click(screen.getByRole("button", { name: /steps/i }))
     expect(onInspectExecution).toHaveBeenCalledWith("inst-1")
 
     await user.click(screen.getByRole("checkbox", { name: "Select all instances" }))

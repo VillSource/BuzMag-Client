@@ -34,12 +34,14 @@ function UserStatusBadges({ user }: Readonly<{ user: IdentityUser }>) {
           : _adminOrgT("adminConsole.text.k09af574c7f", { defaultValue: "Inactive" })}
       </Badge>
       <Badge variant={user.emailConfirmed ? "outline" : "secondary"}>
-        {user.emailConfirmed ? "Verified" : "Unverified"}
+        {user.emailConfirmed
+          ? _adminOrgT("adminUi.identity.users.status.verified")
+          : _adminOrgT("adminUi.identity.users.status.unverified")}
       </Badge>
       {user.twoFactorEnabled && (
         <Badge variant="outline">
           <ShieldCheckIcon className="mr-1 size-3" />
-          2FA
+          {_adminOrgT("adminUi.identity.users.status.twoFactor")}
         </Badge>
       )}
     </div>
@@ -134,7 +136,7 @@ export function UserDetailPanel({
     <AdminResponsivePanel
       open={Boolean(user)}
       onOpenChange={onOpenChange}
-      title={user?.fullName ?? "User details"}
+      title={user?.fullName ?? _adminOrgT("adminUi.identity.users.detail.fallbackTitle")}
       description={user?.email || user?.userName || undefined}
     >
       {user && (
@@ -153,7 +155,11 @@ export function UserDetailPanel({
                 <TabsTrigger value="roles">
                   {_adminOrgT("adminConsole.text.k47dcc27d6e", { defaultValue: "Roles" })}
                 </TabsTrigger>
-                <TabsTrigger value="groups">Groups ({details.groups.length})</TabsTrigger>
+                <TabsTrigger value="groups">
+                  {_adminOrgT("adminUi.identity.users.detail.groupsTabCount", {
+                    count: details.groups.length,
+                  })}
+                </TabsTrigger>
               </TabsList>
             </div>
             <TabsContent value="roles" className="flex min-h-0 flex-1 flex-col">

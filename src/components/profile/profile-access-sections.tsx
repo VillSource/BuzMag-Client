@@ -13,6 +13,11 @@ import { Label } from "@/components/ui/label"
 import { formatProfileDate } from "@/lib/profile/profile-parsers"
 import type { ProfileViewModel } from "@/lib/profile/profile-types"
 
+function resolveTenantStatusKey(isActive?: boolean) {
+  if (isActive === undefined) return "profile.dynamic.notAvailable"
+  return isActive ? "profile.dynamic.active" : "profile.dynamic.inactive"
+}
+
 function ChangePasswordForm({
   isSaving,
   onSubmit,
@@ -252,19 +257,15 @@ export function ProfileWorkspaceAccessSection({
           <div className="flex flex-col divide-y">
             <ProfileSettingsRow
               label={_profileT("profile.text.kbf1fdc30e6", { defaultValue: "Tenant Name" })}
-              value={tenantStatus?.name ?? "Northwind Retail"}
+              value={tenantStatus?.name ?? _profileT("profileUi.tenant.unavailable")}
             />
             <ProfileSettingsRow
               label={_profileT("profile.text.kae2f98a099", { defaultValue: "Plan" })}
-              value={tenantStatus?.plan || "Enterprise"}
+              value={tenantStatus?.plan || _profileT("profileUi.tenant.defaultPlan")}
             />
             <ProfileSettingsRow
               label={_profileT("profile.text.k3956ee87a5", { defaultValue: "Tenant Status" })}
-              value={_profileT(
-                tenantStatus?.isActive === false
-                  ? "profile.dynamic.inactive"
-                  : "profile.dynamic.active"
-              )}
+              value={_profileT(resolveTenantStatusKey(tenantStatus?.isActive))}
             />
             <ProfileSettingsRow
               label={_profileT("profile.text.ka51d3f5441", { defaultValue: "Valid Through" })}

@@ -1,3 +1,4 @@
+import i18n from "@/lib/i18n"
 import { useTranslation as useChatExtraTranslation } from "react-i18next"
 import "@/lib/i18n"
 import * as React from "react"
@@ -206,13 +207,13 @@ export function ChatMobileMessageDrawer(props: Readonly<ChatMobileMessageDrawerP
                   void navigator.clipboard
                     .writeText(activeMessage.body)
                     .then(() => {
-                      toast.add({ type: "success", title: "Message copied" })
+                      toast.add({ type: "success", title: i18n.t("chatExtra.text.copied") })
                     })
                     .catch(() => {
                       toast.add({
                         type: "error",
-                        title: "Could not copy message",
-                        description: "Clipboard access was denied.",
+                        title: i18n.t("chatExtra.text.copyFailed"),
+                        description: i18n.t("chatExtra.text.clipboardDenied"),
                       })
                     })
                 }

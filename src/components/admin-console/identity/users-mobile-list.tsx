@@ -91,7 +91,9 @@ function MobileUserActionsDrawer({
               }}
             >
               {user.isActive ? <UserXIcon /> : <UserCheckIcon />}
-              {user.isActive ? "Deactivate user" : "Activate user"}
+              {user.isActive
+                ? _adminOrgT("adminUi.identity.users.actions.deactivate")
+                : _adminOrgT("adminUi.identity.users.actions.activate")}
             </Button>
             <Button
               variant="ghost"
@@ -161,7 +163,9 @@ export function UsersMobileList({
               <Button
                 variant="ghost"
                 size="icon-sm"
-                aria-label={`Actions for ${user.fullName}`}
+                aria-label={_adminOrgT("adminUi.shared.actions.actionsFor", {
+                  name: user.fullName,
+                })}
                 onClick={(e) => {
                   e.stopPropagation()
                   setMenuUser(user)

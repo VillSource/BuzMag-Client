@@ -100,7 +100,7 @@ function PersonBindUserInner({
       open
       onOpenChange={(n) => !isPending && onOpenChange(n)}
       title={tPeople("people.text_37d1fa0504")}
-      description={`Link ${person.fullName} to an application login user.`}
+      description={tPeople("peopleUi.persons.bindUserDescription", { name: person.fullName })}
       footer={
         <>
           <Button

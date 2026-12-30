@@ -174,6 +174,25 @@ export function PersonLegalNameModal({
   )
 }
 
+function PersonNameModalFooter({
+  isPending,
+  canSubmit,
+  onClose,
+}: Readonly<{ isPending: boolean; canSubmit: boolean; onClose: () => void }>) {
+  const { t } = useTranslation()
+  return (
+    <>
+      <Button type="button" variant="outline" disabled={isPending} onClick={onClose}>
+        {t("people.text_77dfd2135f")}
+      </Button>
+      <Button type="submit" form="person-name-form" disabled={!canSubmit || isPending}>
+        {isPending && <Spinner className="size-3.5" />}
+        {t("people.text_7c570f12c7")}
+      </Button>
+    </>
+  )
+}
+
 function PersonLegalNameInner({
   person,
   isPending,
@@ -237,22 +256,11 @@ function PersonLegalNameInner({
       description={tPeople("people.text_941c222cb7")}
       desktopMaxWidthClass="sm:max-w-xl"
       footer={
-        <>
-          {" "}
-          <Button
-            type="button"
-            variant="outline"
-            disabled={isPending}
-            onClick={() => onOpenChange(false)}
-          >
-            {" "}
-            {tPeople("people.text_77dfd2135f")}{" "}
-          </Button>{" "}
-          <Button type="submit" form="person-name-form" disabled={!canSubmit || isPending}>
-            {" "}
-            {isPending && <Spinner className="size-3.5" />} {tPeople("people.text_7c570f12c7")}{" "}
-          </Button>{" "}
-        </>
+        <PersonNameModalFooter
+          isPending={isPending}
+          canSubmit={canSubmit}
+          onClose={() => onOpenChange(false)}
+        />
       }
     >
       <form

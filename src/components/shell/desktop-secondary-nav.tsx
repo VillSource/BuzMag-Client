@@ -80,7 +80,7 @@ export function DesktopSecondaryNav({
 
   return (
     <aside
-      aria-label={`${module.name} navigation`}
+      aria-label={t("coreUi.shell.moduleNavigation", { name: module.name })}
       className="flex h-full w-60 shrink-0 flex-col border-r bg-background"
     >
       <div className="flex shrink-0 items-center justify-between gap-2 px-3 py-3">

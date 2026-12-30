@@ -149,11 +149,11 @@ export function ManualUserIdAdder({
       return
     }
     if (!UUID_REGEX.test(trimmed)) {
-      setHint("Enter a valid UUID user ID.")
+      setHint("chatExtra.text.invalidUuid")
       return
     }
     if (trimmed === currentUserId) {
-      setHint("You cannot add yourself.")
+      setHint("chatExtra.text.cannotAddSelf")
       return
     }
     onAddId(trimmed)
@@ -195,7 +195,7 @@ export function ManualUserIdAdder({
           {chatExtraT("chatExtra.text.add_2", { defaultValue: "Add" })}
         </Button>
       </div>
-      {hint && <p className="text-xs text-destructive">{hint}</p>}
+      {hint && <p className="text-xs text-destructive">{chatExtraT(hint)}</p>}
     </div>
   )
 }

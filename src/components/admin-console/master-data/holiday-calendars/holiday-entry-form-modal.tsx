@@ -3,14 +3,13 @@ import "@/lib/i18n"
 import * as React from "react"
 import type { HolidayEntryDto } from "@/api/generated/types/HolidayEntryDto"
 import type { UpsertHolidayEntryRequest } from "@/api/generated/types/UpsertHolidayEntryRequest"
+import {
+  type EntryState,
+  HolidayEntryFields,
+} from "@/components/admin-console/master-data/holiday-calendars/holiday-entry-form-fields"
 import { AdminResponsiveModal } from "@/components/admin-console/shared/admin-responsive-modal"
-import { DatePicker } from "@/components/shared/date-picker"
-import { LabeledSelect } from "@/components/shared/labeled-select"
 import { Button } from "@/components/ui/button"
-import { Field, FieldLabel } from "@/components/ui/field"
-import { Input } from "@/components/ui/input"
 import { Spinner } from "@/components/ui/spinner"
-import { Switch } from "@/components/ui/switch"
 import { useMasterDataEnumOptions } from "@/hooks/use-master-data-options"
 import { toLabeledOptions } from "@/hooks/use-time-attendance-options"
 
@@ -22,15 +21,6 @@ export interface HolidayEntryFormModalProps {
   isPending: boolean
   onOpenChange: (open: boolean) => void
   onSave: (data: UpsertHolidayEntryRequest) => Promise<unknown>
-}
-
-interface EntryState {
-  holidayDate: string
-  name: string
-  internationalName: string
-  holidayType: string
-  substituteForDate: string
-  isPaidByDefault: boolean
 }
 
 function initialEntryState(entry: HolidayEntryDto | null, defaultDate?: string): EntryState {
@@ -61,7 +51,6 @@ function HolidayEntryFormBody({
   onOpenChange,
   onSave,
 }: Readonly<Omit<HolidayEntryFormModalProps, "open" | "isPending">>) {
-  const { t: _adminOrgT } = useAdminOrgTranslation()
   const [form, setForm] = React.useState(() => initialEntryState(entry, defaultDate))
   const [error, setError] = React.useState<string | null>(null)
   const holidayTypesQuery = useMasterDataEnumOptions("holidayTypes")
@@ -109,89 +98,12 @@ function HolidayEntryFormBody({
           {error}
         </div>
       )}
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <Field>
-          <FieldLabel>
-            {_adminOrgT("adminConsole.text.k58d5386464", { defaultValue: "Holiday Date *" })}
-          </FieldLabel>
-          <DatePicker
-            value={form.holidayDate}
-            onChange={(v) => patch({ holidayDate: v })}
-            placeholder={_adminOrgT("adminConsole.text.k2ecf439126", {
-              defaultValue: "Pick holiday date",
-            })}
-            ariaLabel="Holiday Date"
-            clearable={false}
-            defaultMonthYear={defaultYear}
-          />
-        </Field>
-        <Field>
-          <FieldLabel>
-            {_adminOrgT("adminConsole.text.kb71a6a0eb9", { defaultValue: "Holiday Type *" })}
-          </FieldLabel>
-          <LabeledSelect
-            value={form.holidayType}
-            onValueChange={(v) => v && patch({ holidayType: v })}
-            options={holidayTypeOptions}
-            ariaLabel="Holiday Type"
-          />
-        </Field>
-      </div>
-      <Field>
-        <FieldLabel>
-          {_adminOrgT("adminConsole.text.kd145bb8309", { defaultValue: "Name *" })}
-        </FieldLabel>
-        <Input
-          required
-          value={form.name}
-          placeholder="Songkran Festival"
-          onChange={(e) => patch({ name: e.target.value })}
-        />
-      </Field>
-      <Field>
-        <FieldLabel>
-          {_adminOrgT("adminConsole.text.k48abb31be5", { defaultValue: "International Name" })}
-        </FieldLabel>
-        <Input
-          value={form.internationalName}
-          placeholder="Thai New Year"
-          onChange={(e) => patch({ internationalName: e.target.value })}
-        />
-      </Field>
-      {form.holidayType === "SUBSTITUTE" && (
-        <Field>
-          <FieldLabel>
-            {_adminOrgT("adminConsole.text.k82b304a3dd", { defaultValue: "Substitute For Date" })}
-          </FieldLabel>
-          <DatePicker
-            value={form.substituteForDate}
-            onChange={(v) => patch({ substituteForDate: v })}
-            placeholder={_adminOrgT("adminConsole.text.k065ba39077", {
-              defaultValue: "Original holiday date",
-            })}
-            ariaLabel="Substitute For Date"
-            defaultMonthYear={defaultYear}
-          />
-        </Field>
-      )}
-      <label className="flex items-center justify-between gap-3 rounded-lg border p-3 text-sm">
-        <div>
-          <div className="font-medium">
-            {_adminOrgT("adminConsole.text.kd26d33bfc2", {
-              defaultValue: "Paid holiday by default",
-            })}
-          </div>
-          <div className="text-xs text-muted-foreground">
-            {_adminOrgT("adminConsole.text.k63339ab0e6", {
-              defaultValue: "Employees observe this holiday as paid time off",
-            })}
-          </div>
-        </div>
-        <Switch
-          checked={form.isPaidByDefault}
-          onCheckedChange={(v) => patch({ isPaidByDefault: v })}
-        />
-      </label>
+      <HolidayEntryFields
+        form={form}
+        defaultYear={defaultYear}
+        holidayTypeOptions={holidayTypeOptions}
+        patch={patch}
+      />
     </form>
   )
 }
@@ -202,7 +114,11 @@ export function HolidayEntryFormModal(props: Readonly<HolidayEntryFormModalProps
     <AdminResponsiveModal
       open={props.open}
       onOpenChange={props.onOpenChange}
-      title={props.entry ? "Edit Holiday Entry" : "Add Holiday Entry"}
+      title={
+        props.entry
+          ? _adminOrgT("adminUi.masterData.holidayCalendars.entryForm.editTitle")
+          : _adminOrgT("adminUi.masterData.holidayCalendars.entryForm.createTitle")
+      }
       description={_adminOrgT("adminConsole.text.k9b5aca8dbd", {
         defaultValue: "Configure holiday date, type, and pay rule",
       })}

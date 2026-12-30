@@ -115,7 +115,7 @@ function PersonOverviewTab({
                   {item.userId}
                 </Badge>
               ) : (
-                "Unbound"
+                tPeople("people.review.unbound")
               )
             }
           />
@@ -144,7 +144,9 @@ function PersonOverviewTab({
                     </span>
                     <span className="text-xs text-muted-foreground">
                       {formatPeopleDate(slice.effectiveFrom)} →{" "}
-                      {slice.effectiveTo ? formatPeopleDate(slice.effectiveTo) : "Present"}
+                      {slice.effectiveTo
+                        ? formatPeopleDate(slice.effectiveTo)
+                        : tPeople("people.conditional.present")}
                     </span>
                   </div>
                   {slice.changeReason && (
@@ -189,8 +191,12 @@ export function PersonDetailContent({
       <div className="border-b px-4 py-2">
         <TabsList>
           <TabsTrigger value="overview">{tPeople("people.text_0efc2e6be4")}</TabsTrigger>
-          <TabsTrigger value="workforce">Workforce &amp; Reporting</TabsTrigger>
-          <TabsTrigger value="sensitive">Sensitive &amp; IDs</TabsTrigger>
+          <TabsTrigger value="workforce">
+            {tPeople("peopleUi.persons.tabs.workforceReporting")}
+          </TabsTrigger>
+          <TabsTrigger value="sensitive">
+            {tPeople("peopleUi.persons.tabs.sensitiveIds")}
+          </TabsTrigger>
         </TabsList>
       </div>
       <TabsContent value="overview" className="flex min-h-0 flex-1 flex-col">

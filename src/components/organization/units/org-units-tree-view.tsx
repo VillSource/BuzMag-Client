@@ -35,54 +35,60 @@ export interface OrgUnitsTreeViewProps {
 
 type TreeNodeRowCallbacks = Omit<OrgUnitsTreeViewProps, "nodes">
 
-function buildTreeNodeActions(node: OrganizationTreeNodeResponse, props: TreeNodeRowCallbacks) {
+function buildTreeNodeActions(
+  node: OrganizationTreeNodeResponse,
+  props: TreeNodeRowCallbacks,
+  t: (key: string, options: { defaultValue: string }) => string
+) {
   return [
     {
       id: "inspect",
-      label: "Quick inspect",
+      label: t("adminConsole.text.k08b6e9f997", { defaultValue: "Quick inspect" }),
       icon: <EyeIcon />,
       onSelect: () => props.onInspect(node.refId),
     },
     {
       id: "detail",
-      label: "Open full detail",
+      label: t("adminConsole.text.k93eb08fae2", { defaultValue: "Open full detail" }),
       icon: <Maximize2Icon />,
       onSelect: () => props.onOpenFullPage(node.refId),
     },
     {
       id: "add-child",
-      label: "Add child unit",
+      label: t("adminConsole.text.k78190bd35f", { defaultValue: "Add child unit" }),
       icon: <PlusIcon />,
       separatorBefore: true,
       onSelect: () => props.onAddChild(node),
     },
     {
       id: "edit",
-      label: "Edit unit",
+      label: t("adminConsole.text.k50e5c91889", { defaultValue: "Edit unit" }),
       icon: <PencilIcon />,
       onSelect: () => props.onEdit(node.refId),
     },
     {
       id: "move",
-      label: "Move unit",
+      label: t("adminConsole.text.k98e0743dcf", { defaultValue: "Move unit" }),
       icon: <FolderTreeIcon />,
       onSelect: () => props.onMove(node),
     },
     {
       id: "manager",
-      label: "Assign manager",
+      label: t("adminConsole.text.k2ed1130333", { defaultValue: "Assign manager" }),
       icon: <UserCogIcon />,
       onSelect: () => props.onAssignManager(node),
     },
     {
       id: "toggle-active",
-      label: node.isActive ? "Deactivate" : "Activate",
+      label: node.isActive
+        ? t("adminConsole.text.kd65ded9428", { defaultValue: "Deactivate" })
+        : t("adminConsole.text.k92ef08325a", { defaultValue: "Activate" }),
       icon: node.isActive ? <XCircleIcon /> : <CheckCircle2Icon />,
       onSelect: () => props.onToggleActive(node),
     },
     {
       id: "delete",
-      label: "Delete unit",
+      label: t("adminConsole.text.kfa717419c2", { defaultValue: "Delete unit" }),
       icon: <Trash2Icon />,
       variant: "destructive" as const,
       separatorBefore: true,
@@ -183,7 +189,7 @@ function TreeNodeRow({
           <OrgRowActions
             title={node.name}
             subtitle={`${node.code} · ${node.typeName}`}
-            items={buildTreeNodeActions(node, rowProps)}
+            items={buildTreeNodeActions(node, rowProps, _adminOrgT)}
           />
         </div>
       </div>

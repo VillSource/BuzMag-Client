@@ -74,7 +74,7 @@ export function PreviewUnavailableState({
         </AlertTitle>
         <AlertDescription className="mt-2 flex flex-col gap-2">
           <span>
-            {formatApiErrorMessage(error, "Unable to fetch an inline preview URL for this file.")}
+            {formatApiErrorMessage(error, _filesExtraT("filesExtra.dynamic.previewUrlError"))}
           </span>
           <div>
             <Button size="sm" variant="outline" onClick={onRetry}>

@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next"
 import { cn } from "cn"
 import { FilesGridView } from "@/components/files/files-grid-view"
 import { FilesListView } from "@/components/files/files-list-view"
@@ -11,6 +12,7 @@ import type { FilesDrivePaneProps } from "@/components/files/files-drive-pane"
 import { formatApiErrorMessage } from "@/lib/files/file-api-parsers"
 
 export function DriveBodyContent({ props }: Readonly<{ props: FilesDrivePaneProps }>) {
+  const { t } = useTranslation()
   const isTrashView = props.activeView.kind === "trash"
   const showOwnerTypeColumn = props.activeView.kind !== "resource"
 
@@ -21,10 +23,7 @@ export function DriveBodyContent({ props }: Readonly<{ props: FilesDrivePaneProp
   if (props.error) {
     return (
       <FilesErrorState
-        message={formatApiErrorMessage(
-          props.error,
-          "Unable to fetch files from the server."
-        )}
+        message={formatApiErrorMessage(props.error, t("filesUi.feedback.fetchFailed"))}
         isRetrying={props.isFetching}
         onRetry={props.onRefresh}
       />
@@ -70,12 +69,7 @@ export function DriveBodyContent({ props }: Readonly<{ props: FilesDrivePaneProp
   }
 
   return (
-    <div
-      className={cn(
-        "transition-opacity duration-150",
-        props.isPlaceholderData && "opacity-60"
-      )}
-    >
+    <div className={cn("transition-opacity duration-150", props.isPlaceholderData && "opacity-60")}>
       {content}
     </div>
   )

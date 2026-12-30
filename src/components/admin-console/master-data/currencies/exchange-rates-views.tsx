@@ -107,7 +107,11 @@ export function ExchangeRatesTable({
             </TableCell>
             <TableCell className="font-mono tabular-nums">
               {item.rate}
-              {Number(item.unitMultiplier) > 1 ? ` (per ${item.unitMultiplier})` : ""}
+              {Number(item.unitMultiplier) > 1
+                ? _adminOrgT("adminUi.masterData.currencies.exchangeRates.perUnitMultiplier", {
+                    multiplier: item.unitMultiplier,
+                  })
+                : ""}
             </TableCell>
             <TableCell className="text-xs tabular-nums">{item.effectiveDate}</TableCell>
             <TableCell className="text-xs text-muted-foreground">{item.source ?? "—"}</TableCell>

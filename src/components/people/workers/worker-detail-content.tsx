@@ -123,7 +123,9 @@ function WorkerStatusPeriodsList({
             </div>
             <span className="text-xs text-muted-foreground">
               {formatPeopleDate(period.effectiveFrom)} →{" "}
-              {period.effectiveTo ? formatPeopleDate(period.effectiveTo) : "Present"}
+              {period.effectiveTo
+                ? formatPeopleDate(period.effectiveTo)
+                : tPeople("people.conditional.present")}
             </span>
           </div>
         ))}

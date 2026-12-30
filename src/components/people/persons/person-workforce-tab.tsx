@@ -74,7 +74,7 @@ function RelationshipsList({
             <p className="truncate text-xs text-muted-foreground">
               {wr.primaryPositionTitle
                 ? `${wr.primaryPositionCode} — ${wr.primaryPositionTitle}`
-                : "No primary seat"}{" "}
+                : tPeople("peopleUi.persons.workforce.noPrimarySeat")}{" "}
               {tPeople("people.text_13f57cf8d6")} {formatPeopleDate(wr.hireDate)}
             </p>
           </div>

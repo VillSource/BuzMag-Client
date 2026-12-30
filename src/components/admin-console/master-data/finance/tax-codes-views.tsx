@@ -127,6 +127,7 @@ export function TaxCodeDetailPanel({
   onToggleActive: (item: TaxCodeDto) => void
   onDelete: (item: TaxCodeDto) => void
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   return (
     <AdminResponsivePanel
       open={Boolean(selected)}
@@ -164,9 +165,16 @@ export function TaxCodeDetailPanel({
               { label: "Rounding Mode", value: selected.roundingMode },
               {
                 label: "Calculation",
-                value: selected.isInclusive ? "Tax Inclusive" : "Tax Exclusive",
+                value: selected.isInclusive
+                  ? _adminOrgT("adminUi.masterData.finance.taxCodes.values.taxInclusive")
+                  : _adminOrgT("adminUi.masterData.finance.taxCodes.values.taxExclusive"),
               },
-              { label: "Recoverable", value: selected.isRecoverable ? "Yes" : "No" },
+              {
+                label: "Recoverable",
+                value: selected.isRecoverable
+                  ? _adminOrgT("adminUi.shared.values.yes")
+                  : _adminOrgT("adminUi.shared.values.no"),
+              },
               { label: "Sales GL Account", value: selected.salesGlAccountCode, mono: true },
               { label: "Purchase GL Account", value: selected.purchaseGlAccountCode, mono: true },
             ]}

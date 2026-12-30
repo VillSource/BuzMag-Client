@@ -151,7 +151,9 @@ export function StudioJsExpressionEditor(props: Readonly<StudioJsExpressionEdito
       <div className="flex items-center justify-between gap-2">
         <div className="flex min-w-0 items-center gap-1.5 text-[10px] text-muted-foreground">
           <Code2Icon className="size-3 shrink-0" />
-          <span className="truncate font-medium">JavaScript</span>
+          <span className="truncate font-medium">
+            {workflowT("workflowsUi.studio.inputMode.javascript")}
+          </span>
           {intellisense.isFetching && <Loader2Icon className="size-2.5 shrink-0 animate-spin" />}
         </div>
         <Button
@@ -182,7 +184,11 @@ export function StudioJsExpressionEditor(props: Readonly<StudioJsExpressionEdito
       <WorkflowResponsiveModal
         open={expanded}
         onOpenChange={setExpanded}
-        title={label ? `${label} — JavaScript` : workflowT("workflows.text.javascript_editor")}
+        title={
+          label
+            ? workflowT("workflowsUi.studio.jsEditor.modalTitle", { label })
+            : workflowT("workflows.text.javascript_editor")
+        }
         description={workflowT("workflows.text.use_ctrl_space_for_elsa_intellisense_autocomplete", {
           defaultValue: "Use Ctrl+Space for Elsa IntelliSense autocomplete.",
         })}

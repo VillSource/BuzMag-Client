@@ -172,14 +172,14 @@ function StudioStateCardBody({
             <LogInIcon className="size-3 shrink-0" />
             <span className="min-w-0 truncate">
               {_resumeT("workflows.text.resume_765752189c", { defaultValue: "Entry:" })}{" "}
-              {entryName ?? "None"}
+              {entryName ?? _resumeT("workflowsUi.canvas.state.none")}
             </span>
           </div>
           <div className="flex min-w-0 items-center gap-1.5">
             <LogOutIcon className="size-3 shrink-0" />
             <span className="min-w-0 truncate">
               {_resumeT("workflows.text.resume_09b80c6bff", { defaultValue: "Exit:" })}{" "}
-              {exitName ?? "None"}
+              {exitName ?? _resumeT("workflowsUi.canvas.state.none")}
             </span>
           </div>
         </div>

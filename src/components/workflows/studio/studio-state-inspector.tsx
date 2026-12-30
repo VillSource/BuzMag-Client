@@ -202,7 +202,7 @@ export function StudioStateInspector(props: Readonly<StudioStateInspectorProps>)
           <div className="flex items-center justify-between gap-3 rounded-xl border bg-muted/20 p-3">
             <div className="min-w-0 flex-1">
               <div className="text-xs font-semibold">
-                {workflowT("workflows.text.initial_state", { defaultValue: "Initial State" })}
+                {workflowT("workflowsUi.studio.stateInspector.initialState")}
               </div>
               <p className="text-[11px] text-muted-foreground">
                 {workflowT("workflows.text.start_the_state_machine_in_this_state", {
@@ -218,8 +218,8 @@ export function StudioStateInspector(props: Readonly<StudioStateInspectorProps>)
           </div>
           <StudioActivitySlotCard
             {...slotShared}
-            title="On Entry"
-            hint="Runs automatically when entering this state."
+            title={workflowT("workflowsUi.studio.stateInspector.onEntryTitle")}
+            hint={workflowT("workflowsUi.studio.stateInspector.onEntryHint")}
             activity={(node.data.activity.entry as ElsaActivityJson | null) ?? null}
             onChangeActivity={(next) =>
               props.onUpdateActivity((prev) => ({ ...prev, entry: next }))
@@ -228,8 +228,8 @@ export function StudioStateInspector(props: Readonly<StudioStateInspectorProps>)
           />
           <StudioActivitySlotCard
             {...slotShared}
-            title="On Exit"
-            hint="Runs before executing an accepted transition action."
+            title={workflowT("workflowsUi.studio.stateInspector.onExitTitle")}
+            hint={workflowT("workflowsUi.studio.stateInspector.onExitHint")}
             activity={(node.data.activity.exit as ElsaActivityJson | null) ?? null}
             onChangeActivity={(next) => props.onUpdateActivity((prev) => ({ ...prev, exit: next }))}
             onOpenSubflow={makeSubflow("exit", "Exit")}

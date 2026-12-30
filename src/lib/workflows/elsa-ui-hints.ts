@@ -1,4 +1,5 @@
 import type { InputDescriptor } from "@/api/generated/types/InputDescriptor"
+import i18n from "@/lib/i18n"
 
 export type UiHintKind =
   | "checkbox"
@@ -134,35 +135,35 @@ const STRUCTURED_DATA_KINDS = new Set<UiHintKind>([
   "cron-expression",
 ])
 
-const UI_HINT_LABELS: Record<UiHintKind, string> = {
-  checkbox: "Toggle",
-  "check-list": "Checklist",
-  "radio-list": "Radio List",
-  "drop-down": "Dropdown",
-  "multi-text": "Multi-text",
-  "multi-line": "Multiline",
-  "single-line": "Single Line",
-  password: "Password",
-  "code-editor": "Code Editor",
-  "json-editor": "JSON Editor",
-  dictionary: "Dictionary",
-  "variable-picker": "Variable",
-  "type-picker": "Type Picker",
-  "output-picker": "Output",
-  "outcome-picker": "Outcomes",
-  "dynamic-outcomes": "Outcomes",
-  "workflow-definition-picker": "Workflow",
-  "http-status-codes": "HTTP Codes",
-  "cron-expression": "Cron",
-  "color-picker": "Color",
-  "date-picker": "Date",
-  "datetime-picker": "Date & Time",
-  number: "Number",
-  timespan: "TimeSpan",
+const UI_HINT_LABEL_KEYS: Record<UiHintKind, string> = {
+  checkbox: "workflowsUi.studio.uiHints.checkbox",
+  "check-list": "workflowsUi.studio.uiHints.checkList",
+  "radio-list": "workflowsUi.studio.uiHints.radioList",
+  "drop-down": "workflowsUi.studio.uiHints.dropDown",
+  "multi-text": "workflowsUi.studio.uiHints.multiText",
+  "multi-line": "workflowsUi.studio.uiHints.multiLine",
+  "single-line": "workflowsUi.studio.uiHints.singleLine",
+  password: "workflowsUi.studio.uiHints.password",
+  "code-editor": "workflowsUi.studio.uiHints.codeEditor",
+  "json-editor": "workflowsUi.studio.uiHints.jsonEditor",
+  dictionary: "workflowsUi.studio.uiHints.dictionary",
+  "variable-picker": "workflowsUi.studio.uiHints.variablePicker",
+  "type-picker": "workflowsUi.studio.uiHints.typePicker",
+  "output-picker": "workflowsUi.studio.uiHints.outputPicker",
+  "outcome-picker": "workflowsUi.studio.uiHints.outcomes",
+  "dynamic-outcomes": "workflowsUi.studio.uiHints.outcomes",
+  "workflow-definition-picker": "workflowsUi.studio.uiHints.workflowPicker",
+  "http-status-codes": "workflowsUi.studio.uiHints.httpStatusCodes",
+  "cron-expression": "workflowsUi.studio.uiHints.cronExpression",
+  "color-picker": "workflowsUi.studio.uiHints.colorPicker",
+  "date-picker": "workflowsUi.studio.uiHints.datePicker",
+  "datetime-picker": "workflowsUi.studio.uiHints.dateTimePicker",
+  number: "workflowsUi.studio.uiHints.number",
+  timespan: "workflowsUi.studio.uiHints.timespan",
 }
 
 export function getUiHintLabel(kind: UiHintKind): string {
-  return UI_HINT_LABELS[kind] ?? "Literal"
+  return i18n.t(UI_HINT_LABEL_KEYS[kind] ?? "workflowsUi.studio.uiHints.literal")
 }
 
 export function shouldFetchServerOptions(kind: UiHintKind): boolean {

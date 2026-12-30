@@ -108,6 +108,7 @@
       "days_other": "{{count}} days",
       "unknownIp": "Unknown IP",
       "activeSession": "Active session",
+      "notAvailable": "Not available",
       "sessionTitle": "{{browser}} on {{os}}",
       "navigation": {
         "public-profile": "Public profile",

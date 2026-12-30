@@ -108,6 +108,7 @@ function LegalEntityInspectPanel({
   onEdit: (refId: string) => void
   onSetDeleteTarget: (t: { refId: string; label: string } | null) => void
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   const panelDesc = detail ? `${detail.code} · ${detail.countryCode}` : undefined
   return (
     <OrgResponsivePanel
@@ -117,7 +118,7 @@ function LegalEntityInspectPanel({
           onCloseInspect()
         }
       }}
-      title={detail?.legalName ?? "Legal entity details"}
+      title={detail?.legalName ?? _adminOrgT("orgUi.legalEntities.inspect.title")}
       description={panelDesc}
       onOpenFullPage={inspectRefId ? () => onOpenFullPage(inspectRefId) : undefined}
     >

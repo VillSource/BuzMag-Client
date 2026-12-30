@@ -49,8 +49,8 @@ export function WorkflowPageHeader({
 }
 
 export function WorkflowErrorState({
-  title = "Could not load workflow data",
-  description = "Check your connection to the Elsa workflow service and try again.",
+  title,
+  description,
   onRetry,
 }: Readonly<{
   title?: string
@@ -65,8 +65,10 @@ export function WorkflowErrorState({
           <EmptyMedia variant="icon">
             <AlertCircleIcon className="size-5 text-destructive" />
           </EmptyMedia>
-          <EmptyTitle>{title}</EmptyTitle>
-          <EmptyDescription>{description}</EmptyDescription>
+          <EmptyTitle>{title ?? workflowT("workflowsUi.shared.error.defaultTitle")}</EmptyTitle>
+          <EmptyDescription>
+            {description ?? workflowT("workflowsUi.shared.error.defaultDescription")}
+          </EmptyDescription>
         </EmptyHeader>
         {onRetry && (
           <EmptyContent>

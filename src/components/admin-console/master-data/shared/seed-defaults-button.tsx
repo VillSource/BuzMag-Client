@@ -56,9 +56,7 @@ export function SeedDefaultsButton({ compact = false }: Readonly<{ compact?: boo
               })}
             </AlertDialogTitle>
             <AlertDialogDescription>
-              This idempotently adds any missing ISO countries, regions, languages, currencies,
-              units of measure, conversions, tax codes, payment terms, payment methods, and default
-              number sequences. Existing records are preserved.
+              {_adminOrgT("adminUi.masterData.seed.confirmDescription")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

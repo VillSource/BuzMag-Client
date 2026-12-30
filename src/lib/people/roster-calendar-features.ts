@@ -2,22 +2,17 @@ import type { EffectiveDayScheduleDto } from "@/api/generated/types/EffectiveDay
 import type { ShiftDefinitionDto } from "@/api/generated/types/ShiftDefinitionDto"
 import type { ShiftRosterEntryDto } from "@/api/generated/types/ShiftRosterEntryDto"
 import type { Feature } from "@/components/kibo-ui/calendar"
+import i18n from "@/lib/i18n"
 import { formatTimeShort } from "@/lib/people/time-attendance-helpers"
 
 export function checkIsDayOff(
   roster?: ShiftRosterEntryDto,
   resolved?: EffectiveDayScheduleDto
 ): boolean {
-  if (
-    roster?.entryType === "WEEKLY_OFF" ||
-    roster?.entryType === "HOLIDAY_OFF"
-  ) {
+  if (roster?.entryType === "WEEKLY_OFF" || roster?.entryType === "HOLIDAY_OFF") {
     return true
   }
-  return (
-    resolved?.dayType === "WEEKLY_OFF" ||
-    resolved?.dayType === "PUBLIC_HOLIDAY_OFF"
-  )
+  return resolved?.dayType === "WEEKLY_OFF" || resolved?.dayType === "PUBLIC_HOLIDAY_OFF"
 }
 
 function parseLocalDate(iso: string): Date {
@@ -61,16 +56,20 @@ function buildShiftOrOffFeature({
       name: `${formatTimeShort(resolved.startTime)}–${formatTimeShort(resolved.endTime)}`,
       startAt: date,
       endAt: date,
-      status: { id: "resolved", name: "Scheduled", color: "#2563eb" },
+      status: {
+        id: "resolved",
+        name: i18n.t("peopleUi.roster.calendar.scheduled"),
+        color: "#2563eb",
+      },
     }
   }
   if (checkIsDayOff(roster, resolved)) {
     return {
       id: `off-${iso}`,
-      name: "Day off",
+      name: i18n.t("people.text_cb89ac3ade"),
       startAt: date,
       endAt: date,
-      status: { id: "off", name: "Off", color: "#94a3b8" },
+      status: { id: "off", name: i18n.t("peopleUi.roster.calendar.off"), color: "#94a3b8" },
     }
   }
   return null
@@ -105,18 +104,17 @@ function buildResolvedFeatures(
 ): Feature[] {
   const iso = resolved.date.slice(0, 10)
   const date = parseLocalDate(iso)
-  const shiftId =
-    roster?.shiftDefinitionRefId ?? resolved.shiftDefinitionRefId ?? null
+  const shiftId = roster?.shiftDefinitionRefId ?? resolved.shiftDefinitionRefId ?? null
   const shift = shiftId ? shiftsById.get(shiftId) : undefined
   const out: Feature[] = []
 
   if (resolved.isPublicHoliday) {
     out.push({
       id: `hol-${iso}`,
-      name: resolved.holidayName || "Public Holiday",
+      name: resolved.holidayName || i18n.t("peopleUi.roster.calendar.publicHoliday"),
       startAt: date,
       endAt: date,
-      status: { id: "holiday", name: "Holiday", color: "#e11d48" },
+      status: { id: "holiday", name: i18n.t("peopleUi.roster.calendar.holiday"), color: "#e11d48" },
     })
   }
   const dayItem = buildShiftOrOffFeature({
@@ -145,9 +143,7 @@ export function buildRosterCalendarFeatures({
   for (const resolved of resolvedDays) {
     const iso = resolved.date.slice(0, 10)
     seenDates.add(iso)
-    items.push(
-      ...buildResolvedFeatures(resolved, rosterByDate.get(iso), shiftsById)
-    )
+    items.push(...buildResolvedFeatures(resolved, rosterByDate.get(iso), shiftsById))
   }
 
   for (const [iso, roster] of rosterByDate.entries()) {

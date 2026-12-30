@@ -49,7 +49,7 @@ function DesktopRoleMenu({
           <Button
             variant="ghost"
             size="icon-sm"
-            aria-label={`Actions for ${role.name}`}
+            aria-label={_adminOrgT("adminUi.shared.actions.actionsFor", { name: role.name })}
             onClick={(e) => e.stopPropagation()}
           />
         }
@@ -172,7 +172,7 @@ export function RolesTable({
               >
                 <span className="truncate text-sm font-medium">{role.name}</span>
                 <span className="truncate text-xs text-muted-foreground">
-                  {role.description || "No description"}
+                  {role.description || _adminOrgT("adminUi.shared.empty.noDescription")}
                 </span>
               </button>
               <div className="flex shrink-0 items-center gap-1.5">
@@ -182,7 +182,7 @@ export function RolesTable({
                 <Button
                   variant="ghost"
                   size="icon-sm"
-                  aria-label={`Actions for ${role.name}`}
+                  aria-label={_adminOrgT("adminUi.shared.actions.actionsFor", { name: role.name })}
                   onClick={(e) => {
                     e.stopPropagation()
                     setMobileMenuRole(role)
@@ -236,7 +236,9 @@ export function RolesTable({
             </TableCell>
             <TableCell>
               <Badge variant="secondary" className="tabular-nums">
-                {role.permissions.length} permissions
+                {_adminOrgT("adminUi.identity.roles.permissionCount", {
+                  count: role.permissions.length,
+                })}
               </Badge>
             </TableCell>
             <TableCell className="pr-6 text-right">

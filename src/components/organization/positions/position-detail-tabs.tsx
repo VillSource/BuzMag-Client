@@ -88,7 +88,7 @@ export function PositionReportingChainTab({
   return (
     <PositionNodeList
       nodes={query.data ?? []}
-      emptyText="No upward reporting positions found."
+      emptyText={_adminOrgT("orgUi.positions.reportingChain.empty")}
       onSelect={onSelect}
     />
   )
@@ -122,7 +122,7 @@ export function PositionSubtreeTab({
   return (
     <PositionNodeList
       nodes={query.data ?? []}
-      emptyText="No subordinate positions report under this position."
+      emptyText={_adminOrgT("orgUi.positions.subtree.empty")}
       onSelect={onSelect}
     />
   )
@@ -158,7 +158,12 @@ export function PositionIncumbentsTab({ refId }: Readonly<{ refId: string }>) {
     <div className="flex flex-col">
       <div className="flex items-center justify-between border-b px-4 py-2">
         <span className="text-xs text-muted-foreground">
-          {items.length} occupying worker{items.length === 1 ? "" : "s"}
+          {_adminOrgT(
+            items.length === 1
+              ? "orgUi.positions.incumbents.countOne"
+              : "orgUi.positions.incumbents.countOther",
+            { count: items.length }
+          )}
         </span>
         <label className="flex items-center gap-2 text-xs">
           <Checkbox checked={includeActing} onCheckedChange={(c) => setIncludeActing(Boolean(c))} />
@@ -190,12 +195,17 @@ export function PositionIncumbentsTab({ refId }: Readonly<{ refId: string }>) {
                     {inc.assignmentType}
                   </Badge>
                   <Badge variant="secondary" className="tabular-nums text-[11px]">
-                    {toSafeNumber(inc.ftePercentage)}% FTE
+                    {_adminOrgT("orgUi.positions.incumbents.fteBadge", {
+                      percentage: toSafeNumber(inc.ftePercentage),
+                    })}
                   </Badge>
                   <WorkerStatusBadge status={inc.worker.status} />
                 </div>
                 <span className="truncate text-xs text-muted-foreground">
-                  {inc.worker.primaryWorkEmail} · Since {formatPeopleDate(inc.effectiveFrom)}
+                  {inc.worker.primaryWorkEmail} ·{" "}
+                  {_adminOrgT("orgUi.positions.incumbents.sinceDate", {
+                    date: formatPeopleDate(inc.effectiveFrom),
+                  })}
                 </span>
               </div>
               <Button

@@ -21,6 +21,7 @@ function SearchResultRow({
   isActive: boolean
   onPick: () => void
 }>) {
+  const { t: chatExtraT } = useChatExtraTranslation()
   return (
     <button
       type="button"
@@ -41,7 +42,7 @@ function SearchResultRow({
         </span>
       </div>
       <p className="line-clamp-2 break-words text-sm text-muted-foreground">
-        {msg.body || "Shared an attachment"}
+        {msg.body || chatExtraT("chatExtra.text.sharedAttachment")}
       </p>
     </button>
   )
@@ -73,8 +74,8 @@ export function SearchResultsBody({
     return (
       <p className="py-12 text-center text-xs text-muted-foreground">
         {trimmedQuery.length === 0
-          ? "Enter keywords to search message history."
-          : "Type at least 2 characters to search."}
+          ? chatExtraT("chatExtra.text.searchKeywords")
+          : chatExtraT("chatExtra.text.searchMinimum")}
       </p>
     )
   }
@@ -129,7 +130,7 @@ export function SearchResultsBody({
           key={msg.id}
           msg={msg}
           authorName={getUserSummary(msg.authorUserId).name}
-          channelTitle={channelMap.get(msg.channelId) ?? "Conversation"}
+          channelTitle={channelMap.get(msg.channelId) ?? chatExtraT("chatExtra.text.conversation")}
           isActive={idx === selectedIndex}
           onPick={() => onPick(msg.channelId, msg.id)}
         />

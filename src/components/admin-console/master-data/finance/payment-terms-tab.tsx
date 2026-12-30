@@ -51,8 +51,7 @@ function PaymentTermsToolbar({
   )
 }
 
-export function PaymentTermsTab() {
-  const { t: _adminOrgT } = useAdminOrgTranslation()
+function usePaymentTermsTabState() {
   const [page, setPage] = React.useState(1)
   const [search, setSearch] = React.useState("")
   const [status, setStatus] = React.useState("all")
@@ -97,31 +96,65 @@ export function PaymentTermsTab() {
     )
   }
 
+  const handleSetDefault = (item: PaymentTermDto) =>
+    mutations.setDefault.mutate(
+      { path: { code: item.code } },
+      { onSuccess: () => setSelected({ ...item, isDefault: true }) }
+    )
+
+  return {
+    setPage,
+    search,
+    setSearch,
+    status,
+    setStatus,
+    selected,
+    setSelected,
+    formOpen,
+    setFormOpen,
+    editing,
+    setEditing,
+    deleting,
+    setDeleting,
+    query,
+    mutations,
+    handleToggleActive,
+    handleDeleteConfirm,
+    handleSetDefault,
+  }
+}
+
+export function PaymentTermsTab() {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
+  const state = usePaymentTermsTabState()
+
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <PaymentTermsToolbar
-        search={search}
-        status={status}
+        search={state.search}
+        status={state.status}
         onSearch={(v) => {
-          setSearch(v)
-          setPage(1)
+          state.setSearch(v)
+          state.setPage(1)
         }}
         onStatus={(v) => {
-          setStatus(v)
-          setPage(1)
+          state.setStatus(v)
+          state.setPage(1)
         }}
         onAdd={() => {
-          setEditing(null)
-          setFormOpen(true)
+          state.setEditing(null)
+          state.setFormOpen(true)
         }}
       />
       <MasterDataListViewport
-        isLoading={query.isLoading}
-        isError={query.isError}
-        isEmpty={query.items.length === 0}
-        errorTitle="Failed to load payment terms"
-        errorDescription="Could not fetch payment terms."
-        onRetry={() => void query.refetch()}
+        isLoading={state.query.isLoading}
+        isError={state.query.isError}
+        isEmpty={state.query.items.length === 0}
+        errorTitle={_adminOrgT("adminUi.masterData.finance.paymentTerms.errors.loadTitle")}
+        errorDescription={_adminOrgT(
+          "adminUi.masterData.finance.paymentTerms.errors.loadDescription"
+        )}
+        onRetry={() => void state.query.refetch()}
         emptyIcon={<CalendarClockIcon />}
         emptyTitle={_adminOrgT("adminConsole.text.kc2efcc78fd", {
           defaultValue: "No payment terms found",
@@ -129,50 +162,53 @@ export function PaymentTermsTab() {
         emptyDescription={_adminOrgT("adminConsole.text.k11319b3752", {
           defaultValue: "Create a payment term or seed defaults.",
         })}
-        mobileContent={<PaymentTermsMobileList items={query.items} onSelect={setSelected} />}
-        desktopContent={<PaymentTermsTable items={query.items} onSelect={setSelected} />}
+        mobileContent={
+          <PaymentTermsMobileList items={state.query.items} onSelect={state.setSelected} />
+        }
+        desktopContent={
+          <PaymentTermsTable items={state.query.items} onSelect={state.setSelected} />
+        }
       />
       <AdminPagination
-        pageNumber={query.meta.pageNumber}
-        totalPages={query.meta.totalPages}
-        totalCount={query.meta.totalCount}
-        itemLabel="payment terms"
-        hasPrevious={query.meta.hasPrevious}
-        hasNext={query.meta.hasNext}
-        onPageChange={setPage}
+        pageNumber={state.query.meta.pageNumber}
+        totalPages={state.query.meta.totalPages}
+        totalCount={state.query.meta.totalCount}
+        itemLabel={_adminOrgT("adminUi.masterData.finance.paymentTerms.paginationLabel")}
+        hasPrevious={state.query.meta.hasPrevious}
+        hasNext={state.query.meta.hasNext}
+        onPageChange={state.setPage}
       />
       <PaymentTermDetailPanel
-        selected={selected}
-        isSettingDefault={mutations.setDefault.isPending}
-        onClose={() => setSelected(null)}
-        onSetDefault={(item) =>
-          mutations.setDefault.mutate(
-            { path: { code: item.code } },
-            { onSuccess: () => setSelected({ ...item, isDefault: true }) }
-          )
-        }
+        selected={state.selected}
+        isSettingDefault={state.mutations.setDefault.isPending}
+        onClose={() => state.setSelected(null)}
+        onSetDefault={state.handleSetDefault}
         onEdit={(item) => {
-          setEditing(item)
-          setFormOpen(true)
+          state.setEditing(item)
+          state.setFormOpen(true)
         }}
-        onToggleActive={handleToggleActive}
-        onDelete={setDeleting}
+        onToggleActive={state.handleToggleActive}
+        onDelete={state.setDeleting}
       />
-      <PaymentTermFormModal open={formOpen} editing={editing} onOpenChange={setFormOpen} />
+      <PaymentTermFormModal
+        open={state.formOpen}
+        editing={state.editing}
+        onOpenChange={state.setFormOpen}
+      />
       <AdminDeleteDialog
-        open={Boolean(deleting)}
+        open={Boolean(state.deleting)}
         title={_adminOrgT("adminConsole.text.kb67de41378", {
           defaultValue: "Delete payment term?",
         })}
-        targetName={deleting ? `${deleting.code} (${deleting.name})` : ""}
+        targetName={state.deleting ? `${state.deleting.code} (${state.deleting.name})` : ""}
         description="will be permanently deleted."
-        isPending={mutations.remove.isPending}
+        isPending={state.mutations.remove.isPending}
         onOpenChange={(o) => {
           if (!o) {
-            setDeleting(null)
+            state.setDeleting(null)
           }
         }}
-        onConfirm={handleDeleteConfirm}
+        onConfirm={state.handleDeleteConfirm}
       />
     </div>
   )

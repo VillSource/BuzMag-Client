@@ -70,7 +70,11 @@ function LanguagesTable({
             </TableCell>
             <TableCell className="text-sm">{item.nativeName ?? "—"}</TableCell>
             <TableCell>
-              <Badge variant="outline">{item.isRightToLeft ? "RTL" : "LTR"}</Badge>
+              <Badge variant="outline">
+                {item.isRightToLeft
+                  ? _adminOrgT("adminUi.masterData.geography.languages.values.rtl")
+                  : _adminOrgT("adminUi.masterData.geography.languages.values.ltr")}
+              </Badge>
             </TableCell>
             <TableCell className="pr-6 text-right">
               <Badge variant={item.isActive ? "default" : "secondary"}>
@@ -175,8 +179,10 @@ export function LanguagesTab() {
         isLoading={query.isLoading}
         isError={query.isError}
         isEmpty={query.items.length === 0}
-        errorTitle="Failed to load languages"
-        errorDescription="Could not fetch ISO languages."
+        errorTitle={_adminOrgT("adminUi.masterData.geography.languages.errors.loadTitle")}
+        errorDescription={_adminOrgT(
+          "adminUi.masterData.geography.languages.errors.loadDescription"
+        )}
         onRetry={() => void query.refetch()}
         emptyIcon={<LanguagesIcon />}
         emptyTitle={_adminOrgT("adminConsole.text.kdc547064c9", {
@@ -216,7 +222,7 @@ export function LanguagesTab() {
         pageNumber={query.meta.pageNumber}
         totalPages={query.meta.totalPages}
         totalCount={query.meta.totalCount}
-        itemLabel="languages"
+        itemLabel={_adminOrgT("adminUi.masterData.geography.languages.paginationLabel")}
         hasPrevious={query.meta.hasPrevious}
         hasNext={query.meta.hasNext}
         onPageChange={setPage}

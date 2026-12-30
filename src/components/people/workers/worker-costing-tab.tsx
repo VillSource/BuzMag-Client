@@ -42,8 +42,7 @@ function EffectiveCostingSection({
       </div>
       {!effective || effective.allocations.length === 0 ? (
         <p className="rounded-lg border border-dashed p-3 text-xs text-muted-foreground">
-          No effective cost center resolved (assign a primary seat with a cost center or schedule a
-          custom split).
+          {tPeople("peopleUi.workers.costing.emptyEffective")}
         </p>
       ) : (
         <div className="flex flex-wrap gap-2 rounded-lg border p-3">
@@ -96,7 +95,9 @@ function CostSchedulesSection({
                 <div className="flex flex-wrap items-center gap-1.5">
                   <span className="text-xs font-medium">
                     {formatPeopleDate(sch.effectiveFrom)} →{" "}
-                    {sch.effectiveTo ? formatPeopleDate(sch.effectiveTo) : "Open"}
+                    {sch.effectiveTo
+                      ? formatPeopleDate(sch.effectiveTo)
+                      : tPeople("people.conditional.open")}
                   </span>
                   {sch.isEffectiveAtEvaluatedTime && (
                     <Badge variant="default" className="text-[11px]">

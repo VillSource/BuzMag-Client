@@ -1,12 +1,8 @@
 "use client"
 
 import * as React from "react"
-import {
-  Check,
-  ChevronLeftIcon,
-  ChevronRightIcon,
-  ChevronsUpDown,
-} from "lucide-react"
+import { useTranslation } from "react-i18next"
+import { Check, ChevronLeftIcon, ChevronRightIcon, ChevronsUpDown } from "lucide-react"
 import {
   monthsForLocale,
   useCalendarContext,
@@ -23,11 +19,7 @@ import {
   CommandItem,
   CommandList,
 } from "@/components/ui/command"
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover"
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { cn } from "@/lib/utils"
 
 type ComboboxProps = {
@@ -38,17 +30,9 @@ type ComboboxProps = {
   className?: string
 }
 
-const CalendarCombobox = ({
-  value,
-  setValue,
-  data,
-  labels,
-  className,
-}: ComboboxProps) => {
+const CalendarCombobox = ({ value, setValue, data, labels, className }: ComboboxProps) => {
   const [open, setOpen] = React.useState(false)
-  const selectedLabel = value
-    ? data.find((item) => item.value === value)?.label
-    : labels.button
+  const selectedLabel = value ? data.find((item) => item.value === value)?.label : labels.button
 
   return (
     <Popover onOpenChange={setOpen} open={open}>
@@ -112,6 +96,7 @@ export const CalendarDatePicker = ({
 }) => <div className={cn("flex items-center gap-1", className)}>{children}</div>
 
 export const CalendarMonthPicker = ({ className }: { className?: string }) => {
+  const { t } = useTranslation()
   const [month, setMonth] = useCalendarMonth()
   const { locale } = useCalendarContext()
 
@@ -129,13 +114,11 @@ export const CalendarMonthPicker = ({ className }: { className?: string }) => {
       className={className}
       data={monthData}
       labels={{
-        button: "Select month",
-        empty: "No month found",
-        search: "Search month",
+        button: t("sharedUi.calendar.selectMonth"),
+        empty: t("sharedUi.calendar.noMonthFound"),
+        search: t("sharedUi.calendar.searchMonth"),
       }}
-      setValue={(value) =>
-        setMonth(Number.parseInt(value, 10) as CalendarState["month"])
-      }
+      setValue={(value) => setMonth(Number.parseInt(value, 10) as CalendarState["month"])}
       value={month.toString()}
     />
   )
@@ -150,6 +133,7 @@ export const CalendarYearPicker = ({
   start: number
   end: number
 }) => {
+  const { t } = useTranslation()
   const [year, setYear] = useCalendarYear()
   const data = React.useMemo(
     () =>
@@ -165,9 +149,9 @@ export const CalendarYearPicker = ({
       className={cn("w-24", className)}
       data={data}
       labels={{
-        button: "Select year",
-        empty: "No year found",
-        search: "Search year",
+        button: t("sharedUi.calendar.selectYear"),
+        empty: t("sharedUi.calendar.noYearFound"),
+        search: t("sharedUi.calendar.searchYear"),
       }}
       setValue={(value) => setYear(Number.parseInt(value, 10))}
       value={year.toString()}
@@ -175,11 +159,8 @@ export const CalendarYearPicker = ({
   )
 }
 
-export const CalendarDatePagination = ({
-  className,
-}: {
-  className?: string
-}) => {
+export const CalendarDatePagination = ({ className }: { className?: string }) => {
+  const { t } = useTranslation()
   const [month, setMonth] = useCalendarMonth()
   const [year, setYear] = useCalendarYear()
 
@@ -208,7 +189,7 @@ export const CalendarDatePagination = ({
         onClick={handlePreviousMonth}
         size="icon-sm"
         variant="outline"
-        aria-label="Previous month"
+        aria-label={t("sharedUi.calendar.previousMonth")}
       >
         <ChevronLeftIcon className="size-4" />
       </Button>
@@ -217,7 +198,7 @@ export const CalendarDatePagination = ({
         onClick={handleNextMonth}
         size="icon-sm"
         variant="outline"
-        aria-label="Next month"
+        aria-label={t("sharedUi.calendar.nextMonth")}
       >
         <ChevronRightIcon className="size-4" />
       </Button>

@@ -97,7 +97,12 @@ export function usePeoplePositionAssignmentMutations(workRelationshipRefId: stri
         invalidate()
         toast.add({ type: "success", title: i18n.t("people.toast.k3fefd178af") })
       },
-      onError: (err) => notifyError("Assign failed", err, "Could not assign position seat."),
+      onError: (err) =>
+        notifyError(
+          i18n.t("peopleUi.workers.positions.toast.assignErrorTitle"),
+          err,
+          i18n.t("peopleUi.workers.positions.toast.assignErrorFallback")
+        ),
     },
   })
   const transferMut = useTransferWorkerPrimaryPosition({
@@ -106,7 +111,12 @@ export function usePeoplePositionAssignmentMutations(workRelationshipRefId: stri
         invalidate()
         toast.add({ type: "success", title: i18n.t("people.toast.kccaa36bbf0") })
       },
-      onError: (err) => notifyError("Transfer failed", err, "Could not transfer primary position."),
+      onError: (err) =>
+        notifyError(
+          i18n.t("peopleUi.workers.positions.toast.transferErrorTitle"),
+          err,
+          i18n.t("peopleUi.workers.positions.toast.transferErrorFallback")
+        ),
     },
   })
   const updateMut = useUpdatePositionAssignment({
@@ -115,7 +125,12 @@ export function usePeoplePositionAssignmentMutations(workRelationshipRefId: stri
         invalidate()
         toast.add({ type: "success", title: i18n.t("people.toast.k070358bec2") })
       },
-      onError: (err) => notifyError("Update failed", err, "Could not update assignment."),
+      onError: (err) =>
+        notifyError(
+          i18n.t("peopleUi.workers.positions.toast.updateErrorTitle"),
+          err,
+          i18n.t("peopleUi.workers.positions.toast.updateErrorFallback")
+        ),
     },
   })
   const endMut = useEndPositionAssignment({
@@ -124,7 +139,12 @@ export function usePeoplePositionAssignmentMutations(workRelationshipRefId: stri
         invalidate()
         toast.add({ type: "success", title: i18n.t("people.toast.ke39007cf14") })
       },
-      onError: (err) => notifyError("End assignment failed", err, "Could not end assignment."),
+      onError: (err) =>
+        notifyError(
+          i18n.t("peopleUi.workers.positions.toast.endErrorTitle"),
+          err,
+          i18n.t("peopleUi.workers.positions.toast.endErrorFallback")
+        ),
     },
   })
 
@@ -195,7 +215,12 @@ export function usePeopleCostAllocationMutations(workRelationshipRefId: string) 
         invalidate()
         toast.add({ type: "success", title: i18n.t("people.toast.kbb2f7cac77") })
       },
-      onError: (err) => notifyError("Schedule failed", err, "Could not schedule cost allocation."),
+      onError: (err) =>
+        notifyError(
+          i18n.t("peopleUi.workers.costing.toast.scheduleErrorTitle"),
+          err,
+          i18n.t("peopleUi.workers.costing.toast.scheduleErrorFallback")
+        ),
     },
   })
   const endMut = useEndWorkerCostAllocationSchedule({
@@ -204,7 +229,12 @@ export function usePeopleCostAllocationMutations(workRelationshipRefId: string) 
         invalidate()
         toast.add({ type: "success", title: i18n.t("people.toast.k376e98aeeb") })
       },
-      onError: (err) => notifyError("Close failed", err, "Could not close cost schedule."),
+      onError: (err) =>
+        notifyError(
+          i18n.t("peopleUi.workers.costing.toast.closeErrorTitle"),
+          err,
+          i18n.t("peopleUi.workers.costing.toast.closeErrorFallback")
+        ),
     },
   })
 

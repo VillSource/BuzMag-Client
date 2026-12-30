@@ -49,7 +49,12 @@ function AvailableUsersBody({
     )
   }
   if (isError) {
-    return <AdminPanelError message="Could not load users directory." onRetry={onRetry} />
+    return (
+      <AdminPanelError
+        message={_adminOrgT("adminUi.identity.groups.errors.loadUsersDirectory")}
+        onRetry={onRetry}
+      />
+    )
   }
   if (users.length === 0) {
     return (
@@ -163,7 +168,9 @@ export function GroupAddMembersTab({
 
       <div className="flex items-center justify-between gap-2 border-t px-4 py-3">
         <span className="text-xs text-muted-foreground tabular-nums">
-          {selectedIds.size} selected
+          {_adminOrgT("adminUi.identity.groups.members.selectedCount", {
+            count: selectedIds.size,
+          })}
         </span>
         <Button
           size="sm"

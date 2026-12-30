@@ -77,6 +77,48 @@ function InstancePreviewActionButtons({
   )
 }
 
+function InstancePreviewMetadataGrid({
+  id,
+  correlationId,
+  createdAt,
+  duration,
+}: Readonly<{
+  id: string
+  correlationId?: string | null
+  createdAt?: string | null
+  duration: number | null
+}>) {
+  const { t: workflowT } = useWorkflowTranslation()
+  return (
+    <div className="grid grid-cols-2 gap-3 rounded-xl border bg-muted/20 p-3 text-xs">
+      <div className="min-w-0">
+        <span className="text-muted-foreground">
+          {workflowT("workflows.text.instance_id", { defaultValue: "Instance ID" })}
+        </span>
+        <p className="mt-0.5 truncate font-mono font-medium">{id}</p>
+      </div>
+      <div className="min-w-0">
+        <span className="text-muted-foreground">
+          {workflowT("workflows.text.correlation_id", { defaultValue: "Correlation ID" })}
+        </span>
+        <p className="mt-0.5 truncate font-mono font-medium">{correlationId || "—"}</p>
+      </div>
+      <div className="min-w-0">
+        <span className="text-muted-foreground">
+          {workflowT("workflows.text.started", { defaultValue: "Started" })}
+        </span>
+        <p className="mt-0.5 truncate font-medium">{formatRelativeTimestamp(createdAt)}</p>
+      </div>
+      <div className="min-w-0">
+        <span className="text-muted-foreground">
+          {workflowT("workflows.text.duration_2", { defaultValue: "Duration" })}
+        </span>
+        <p className="mt-0.5 truncate font-mono font-medium">{formatDurationMs(duration)}</p>
+      </div>
+    </div>
+  )
+}
+
 export function InstancePreviewPanel(props: Readonly<InstancePreviewPanelProps>) {
   const { t: _resumeT } = useResumeTranslation()
   const { t: workflowT } = useWorkflowTranslation()
@@ -101,9 +143,9 @@ export function InstancePreviewPanel(props: Readonly<InstancePreviewPanelProps>)
     <WorkflowResponsivePanel
       open={open}
       onOpenChange={onOpenChange}
-      title={summary.name || workflowTitle || "Workflow Instance"}
-      description={`Instance #${id}`}
-      fullPageLabel="Inspect Steps"
+      title={summary.name || workflowTitle || workflowT("workflowsUi.running.preview.defaultTitle")}
+      description={workflowT("workflowsUi.running.preview.instanceNumber", { id })}
+      fullPageLabel={workflowT("workflowsUi.running.preview.inspectSteps")}
       onOpenFullPage={() => onInspectExecution(id)}
     >
       <ScrollArea className="min-h-0 flex-1 overflow-y-auto">
@@ -133,36 +175,12 @@ export function InstancePreviewPanel(props: Readonly<InstancePreviewPanelProps>)
             onExport={onExport}
           />
 
-          <div className="grid grid-cols-2 gap-3 rounded-xl border bg-muted/20 p-3 text-xs">
-            <div className="min-w-0">
-              <span className="text-muted-foreground">
-                {workflowT("workflows.text.instance_id", { defaultValue: "Instance ID" })}
-              </span>
-              <p className="mt-0.5 truncate font-mono font-medium">{id}</p>
-            </div>
-            <div className="min-w-0">
-              <span className="text-muted-foreground">
-                {workflowT("workflows.text.correlation_id", { defaultValue: "Correlation ID" })}
-              </span>
-              <p className="mt-0.5 truncate font-mono font-medium">
-                {summary.correlationId || "—"}
-              </p>
-            </div>
-            <div className="min-w-0">
-              <span className="text-muted-foreground">
-                {workflowT("workflows.text.started", { defaultValue: "Started" })}
-              </span>
-              <p className="mt-0.5 truncate font-medium">
-                {formatRelativeTimestamp(summary.createdAt)}
-              </p>
-            </div>
-            <div className="min-w-0">
-              <span className="text-muted-foreground">
-                {workflowT("workflows.text.duration_2", { defaultValue: "Duration" })}
-              </span>
-              <p className="mt-0.5 truncate font-mono font-medium">{formatDurationMs(duration)}</p>
-            </div>
-          </div>
+          <InstancePreviewMetadataGrid
+            id={id}
+            correlationId={summary.correlationId}
+            createdAt={summary.createdAt}
+            duration={duration}
+          />
 
           <div className="border-t pt-3">
             <Button

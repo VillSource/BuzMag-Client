@@ -60,7 +60,12 @@ function GroupMembersList({
   }
 
   if (isError) {
-    return <AdminPanelError message="Could not load group members." onRetry={onRetry} />
+    return (
+      <AdminPanelError
+        message={_adminOrgT("adminUi.identity.groups.errors.loadMembers")}
+        onRetry={onRetry}
+      />
+    )
   }
 
   if (members.length === 0) {
@@ -93,7 +98,9 @@ function GroupMembersList({
               variant="ghost"
               size="icon-sm"
               disabled={isRemoving}
-              aria-label={`Remove ${member.fullName}`}
+              aria-label={_adminOrgT("adminUi.identity.groups.members.removeAria", {
+                name: member.fullName,
+              })}
               onClick={() => onRemove(member.userId)}
             >
               <UserMinusIcon className="text-muted-foreground" />
@@ -137,7 +144,9 @@ function GroupPanelContent({
               {_adminOrgT("adminConsole.text.k808d7dca8a", { defaultValue: "Default" })}
             </Badge>
           )}
-          {resolved.isSystemGroup && <Badge variant="secondary">System</Badge>}
+          {resolved.isSystemGroup && (
+            <Badge variant="secondary">{_adminOrgT("adminUi.shared.badges.system")}</Badge>
+          )}
           {resolved.roleNames.map((roleName) => (
             <Badge key={roleName} variant="outline">
               {roleName}
@@ -153,7 +162,11 @@ function GroupPanelContent({
       <Tabs defaultValue="members" className="flex min-h-0 flex-1 flex-col gap-0">
         <div className="border-b px-4 py-2">
           <TabsList>
-            <TabsTrigger value="members">Members ({detail.members.length})</TabsTrigger>
+            <TabsTrigger value="members">
+              {_adminOrgT("adminUi.identity.groups.members.tabCount", {
+                count: detail.members.length,
+              })}
+            </TabsTrigger>
             <TabsTrigger value="add">
               {_adminOrgT("adminConsole.text.kb51503271b", { defaultValue: "Add members" })}
             </TabsTrigger>
@@ -193,12 +206,15 @@ export function GroupMembersPanel({
   onAddMembers,
   onRemoveMember,
 }: Readonly<GroupMembersPanelProps>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   return (
     <AdminResponsivePanel
       open={Boolean(group)}
       onOpenChange={onOpenChange}
-      title={group?.name ?? "Group details"}
-      description={group?.description || "Manage group roles and members."}
+      title={group?.name ?? _adminOrgT("adminUi.identity.groups.detail.fallbackTitle")}
+      description={
+        group?.description || _adminOrgT("adminUi.identity.groups.detail.fallbackDescription")
+      }
     >
       {group && (
         <GroupPanelContent

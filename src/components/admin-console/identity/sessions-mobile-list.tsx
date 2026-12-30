@@ -91,7 +91,9 @@ function MobileSessionActionsDrawer({
   onRevokeSession: (session: IdentitySession) => void
   onRevokeAllForUser: (session: IdentitySession) => void
 }>) {
-  const title = session?.userName || session?.userEmail || "Session"
+  const { t: _adminOrgT } = useAdminOrgTranslation()
+  const title =
+    session?.userName || session?.userEmail || _adminOrgT("adminUi.identity.sessions.fallbackName")
 
   return (
     <Drawer
@@ -146,7 +148,9 @@ export function SessionsMobileList({
               <div className="flex min-w-0 flex-col gap-0.5">
                 <div className="flex items-center gap-1.5">
                   <span className="truncate text-sm font-medium">
-                    {session.userName || session.userEmail || "Unknown user"}
+                    {session.userName ||
+                      session.userEmail ||
+                      _adminOrgT("adminUi.identity.common.unknownUser")}
                   </span>
                   {session.isCurrentSession && (
                     <Badge variant="outline" className="h-4 px-1.5 text-[10px]">
@@ -171,7 +175,9 @@ export function SessionsMobileList({
               <Button
                 variant="ghost"
                 size="icon-sm"
-                aria-label={`Session actions for ${session.userName || session.id}`}
+                aria-label={_adminOrgT("adminUi.identity.sessions.actions.menuAria", {
+                  target: session.userName || session.id,
+                })}
                 onClick={(e) => {
                   e.stopPropagation()
                   setMenuSession(session)

@@ -37,7 +37,9 @@ function PermissionGroupSection({
           disabled={disabled}
           onClick={() => onToggleGroup(names, !allSelected)}
         >
-          {allSelected ? "Clear group" : "Select all"}
+          {allSelected
+            ? _adminOrgT("adminUi.identity.roles.permissions.clearGroup")
+            : _adminOrgT("adminUi.shared.actions.selectAll")}
         </Button>
       </div>
 

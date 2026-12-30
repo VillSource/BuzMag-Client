@@ -151,6 +151,7 @@ function HeaderSubtitle({
   loadingLabel?: string
   subtitle: string
 }>) {
+  const { t } = useChatExtraTranslation()
   if (typingLabel) {
     return <span className="truncate text-xs font-medium text-primary">{typingLabel}</span>
   }
@@ -158,7 +159,7 @@ function HeaderSubtitle({
     return (
       <span className="inline-flex items-center gap-1.5 truncate text-xs text-muted-foreground">
         <Spinner className="size-3 shrink-0 text-primary" />
-        <span className="truncate">{loadingLabel ?? "Syncing messages..."}</span>
+        <span className="truncate">{loadingLabel ?? t("chatUi.dynamic.syncingMessages")}</span>
       </span>
     )
   }

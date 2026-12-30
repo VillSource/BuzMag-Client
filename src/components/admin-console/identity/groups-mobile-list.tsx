@@ -118,7 +118,8 @@ export function GroupsMobileList({
                 )}
               </div>
               <span className="truncate text-xs text-muted-foreground">
-                {group.description || `${group.memberCount} members`}
+                {group.description ||
+                  _adminOrgT("adminUi.identity.groups.memberCount", { count: group.memberCount })}
               </span>
             </button>
             <div className="flex shrink-0 items-center gap-1.5">
@@ -128,7 +129,7 @@ export function GroupsMobileList({
               <Button
                 variant="ghost"
                 size="icon-sm"
-                aria-label={`Actions for ${group.name}`}
+                aria-label={_adminOrgT("adminUi.shared.actions.actionsFor", { name: group.name })}
                 onClick={(e) => {
                   e.stopPropagation()
                   setMenuGroup(group)

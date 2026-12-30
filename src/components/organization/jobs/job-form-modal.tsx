@@ -53,6 +53,84 @@ export interface JobFormModalProps {
   onUpdate: (refId: string, body: UpdateJobRequest) => Promise<unknown>
 }
 
+function JobFormFields({
+  form,
+  setField,
+}: Readonly<{
+  form: JobFormState
+  setField: <K extends keyof JobFormState>(key: K, val: JobFormState[K]) => void
+}>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
+  const families = useOrgJobFamilyOptions(true)
+  const grades = useOrgJobGradeOptions(true)
+  return (
+    <>
+      <Field>
+        <FieldLabel>
+          {_adminOrgT("organization.text.k35c173445b", { defaultValue: "Code *" })}
+        </FieldLabel>
+        <Input
+          value={form.code}
+          placeholder={_adminOrgT("orgUi.jobs.form.codePlaceholder")}
+          onChange={(e) => setField("code", e.target.value)}
+        />
+      </Field>
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <Field>
+          <FieldLabel>
+            {_adminOrgT("organization.text.k87689d3626", { defaultValue: "Job name *" })}
+          </FieldLabel>
+          <Input value={form.name} onChange={(e) => setField("name", e.target.value)} />
+        </Field>
+        <Field>
+          <FieldLabel>
+            {_adminOrgT("organization.text.kdf411eb729", {
+              defaultValue: "International name *",
+            })}
+          </FieldLabel>
+          <Input value={form.intlName} onChange={(e) => setField("intlName", e.target.value)} />
+        </Field>
+      </div>
+      <Field>
+        <FieldLabel>
+          {_adminOrgT("organization.text.k4031f899df", { defaultValue: "Job grade *" })}
+        </FieldLabel>
+        <OrgLookupSelect
+          value={form.jobGradeRefId}
+          options={grades.options}
+          placeholder={_adminOrgT("organization.text.keccfaaabb4", {
+            defaultValue: "Select job grade",
+          })}
+          onValueChange={(v) => setField("jobGradeRefId", v)}
+        />
+      </Field>
+      <Field>
+        <FieldLabel>
+          {_adminOrgT("organization.text.kb82ca03e33", { defaultValue: "Job family" })}
+        </FieldLabel>
+        <OrgLookupSelect
+          value={form.familyRefId}
+          options={families.options}
+          placeholder={_adminOrgT("organization.text.k6eef664840", { defaultValue: "None" })}
+          emptyOptionValue=""
+          emptyOptionLabel={_adminOrgT("orgUi.shared.none")}
+          onValueChange={(v) => setField("familyRefId", v)}
+        />
+      </Field>
+      <Field>
+        <FieldLabel>
+          {_adminOrgT("organization.text.k55f8ebc805", { defaultValue: "Description" })}
+        </FieldLabel>
+        <Textarea
+          rows={2}
+          value={form.description}
+          onChange={(e) => setField("description", e.target.value)}
+        />
+      </Field>
+    </>
+  )
+}
+
 function JobFormInner({
   item,
   isPending,
@@ -66,8 +144,6 @@ function JobFormInner({
   const setField = <K extends keyof JobFormState>(key: K, val: JobFormState[K]) =>
     setForm((p) => ({ ...p, [key]: val }))
 
-  const families = useOrgJobFamilyOptions(true)
-  const grades = useOrgJobGradeOptions(true)
   const canSubmit = [form.code, form.name, form.intlName, form.jobGradeRefId].every(
     (v) => v.trim().length > 0
   )
@@ -138,68 +214,7 @@ function JobFormInner({
         onSubmit={(e) => void handleSubmit(e)}
         className="flex flex-col gap-3.5"
       >
-        <Field>
-          <FieldLabel>
-            {_adminOrgT("organization.text.k35c173445b", { defaultValue: "Code *" })}
-          </FieldLabel>
-          <Input
-            value={form.code}
-            placeholder="e.g. SWE-SR"
-            onChange={(e) => setField("code", e.target.value)}
-          />
-        </Field>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <Field>
-            <FieldLabel>
-              {_adminOrgT("organization.text.k87689d3626", { defaultValue: "Job name *" })}
-            </FieldLabel>
-            <Input value={form.name} onChange={(e) => setField("name", e.target.value)} />
-          </Field>
-          <Field>
-            <FieldLabel>
-              {_adminOrgT("organization.text.kdf411eb729", {
-                defaultValue: "International name *",
-              })}
-            </FieldLabel>
-            <Input value={form.intlName} onChange={(e) => setField("intlName", e.target.value)} />
-          </Field>
-        </div>
-        <Field>
-          <FieldLabel>
-            {_adminOrgT("organization.text.k4031f899df", { defaultValue: "Job grade *" })}
-          </FieldLabel>
-          <OrgLookupSelect
-            value={form.jobGradeRefId}
-            options={grades.options}
-            placeholder={_adminOrgT("organization.text.keccfaaabb4", {
-              defaultValue: "Select job grade",
-            })}
-            onValueChange={(v) => setField("jobGradeRefId", v)}
-          />
-        </Field>
-        <Field>
-          <FieldLabel>
-            {_adminOrgT("organization.text.kb82ca03e33", { defaultValue: "Job family" })}
-          </FieldLabel>
-          <OrgLookupSelect
-            value={form.familyRefId}
-            options={families.options}
-            placeholder={_adminOrgT("organization.text.k6eef664840", { defaultValue: "None" })}
-            emptyOptionValue=""
-            emptyOptionLabel="None"
-            onValueChange={(v) => setField("familyRefId", v)}
-          />
-        </Field>
-        <Field>
-          <FieldLabel>
-            {_adminOrgT("organization.text.k55f8ebc805", { defaultValue: "Description" })}
-          </FieldLabel>
-          <Textarea
-            rows={2}
-            value={form.description}
-            onChange={(e) => setField("description", e.target.value)}
-          />
-        </Field>
+        <JobFormFields form={form} setField={setField} />
       </form>
     </OrgResponsiveModal>
   )

@@ -35,10 +35,8 @@ import type { CreateJobGradeRequest } from "@/api/generated/types/CreateJobGrade
 import type { UpdateJobFamilyRequest } from "@/api/generated/types/UpdateJobFamilyRequest"
 import type { UpdateJobGradeRequest } from "@/api/generated/types/UpdateJobGradeRequest"
 import { toast } from "@/components/ui/toast"
-import {
-  formatOrgError,
-  parseOrgPaged,
-} from "@/lib/organization/org-api-parsers"
+import { orgToast } from "@/hooks/org-toast"
+import { formatOrgError, parseOrgPaged } from "@/lib/organization/org-api-parsers"
 
 export interface JobCatalogFilters {
   pageNumber: number
@@ -61,10 +59,7 @@ export function useOrgJobFamiliesQuery(filters: JobCatalogFilters) {
       PageNumber: filters.pageNumber,
       PageSize: filters.pageSize,
       Keyword: filters.keyword.trim() || undefined,
-      IsActive:
-        filters.statusFilter === "all"
-          ? undefined
-          : filters.statusFilter === "active",
+      IsActive: filters.statusFilter === "all" ? undefined : filters.statusFilter === "active",
     },
   })
   const paged = React.useMemo(
@@ -75,10 +70,7 @@ export function useOrgJobFamiliesQuery(filters: JobCatalogFilters) {
 }
 
 export function useOrgJobFamilyDetailQuery(refId: string | null) {
-  return useGetJobFamily(
-    { path: { refId: refId ?? "" } },
-    { query: { enabled: Boolean(refId) } }
-  )
+  return useGetJobFamily({ path: { refId: refId ?? "" } }, { query: { enabled: Boolean(refId) } })
 }
 
 export function useOrgJobFamilyMutations() {
@@ -101,45 +93,58 @@ export function useOrgJobFamilyMutations() {
     mutation: {
       onSuccess: () => {
         invalidate()
-        toast.add({ type: "success", title: "Job family created" })
+        toast.add({ type: "success", title: orgToast("success.jobFamilyCreated") })
       },
-      onError: (err) => notifyError("Create failed", err, "Could not create job family."),
+      onError: (err) =>
+        notifyError(orgToast("errors.createFailed"), err, orgToast("fallback.createJobFamily")),
     },
   })
   const updateMut = useUpdateJobFamily({
     mutation: {
       onSuccess: (_, vars) => {
         invalidate(vars.path.refId)
-        toast.add({ type: "success", title: "Job family updated" })
+        toast.add({ type: "success", title: orgToast("success.jobFamilyUpdated") })
       },
-      onError: (err) => notifyError("Update failed", err, "Could not update job family."),
+      onError: (err) =>
+        notifyError(orgToast("errors.updateFailed"), err, orgToast("fallback.updateJobFamily")),
     },
   })
   const activateMut = useActivateJobFamily({
     mutation: {
       onSuccess: (_, vars) => {
         invalidate(vars.path.refId)
-        toast.add({ type: "success", title: "Job family activated" })
+        toast.add({ type: "success", title: orgToast("success.jobFamilyActivated") })
       },
-      onError: (err) => notifyError("Activation failed", err, "Could not activate job family."),
+      onError: (err) =>
+        notifyError(
+          orgToast("errors.activationFailed"),
+          err,
+          orgToast("fallback.activateJobFamily")
+        ),
     },
   })
   const deactivateMut = useDeactivateJobFamily({
     mutation: {
       onSuccess: (_, vars) => {
         invalidate(vars.path.refId)
-        toast.add({ type: "success", title: "Job family deactivated" })
+        toast.add({ type: "success", title: orgToast("success.jobFamilyDeactivated") })
       },
-      onError: (err) => notifyError("Deactivation failed", err, "Could not deactivate job family."),
+      onError: (err) =>
+        notifyError(
+          orgToast("errors.deactivationFailed"),
+          err,
+          orgToast("fallback.deactivateJobFamily")
+        ),
     },
   })
   const deleteMut = useDeleteJobFamily({
     mutation: {
       onSuccess: (_, vars) => {
         invalidate(vars.path.refId)
-        toast.add({ type: "success", title: "Job family deleted" })
+        toast.add({ type: "success", title: orgToast("success.jobFamilyDeleted") })
       },
-      onError: (err) => notifyError("Delete failed", err, "Could not delete job family."),
+      onError: (err) =>
+        notifyError(orgToast("errors.deleteFailed"), err, orgToast("fallback.deleteJobFamily")),
     },
   })
 
@@ -162,10 +167,7 @@ export function useOrgJobGradesQuery(filters: JobCatalogFilters) {
       PageNumber: filters.pageNumber,
       PageSize: filters.pageSize,
       Keyword: filters.keyword.trim() || undefined,
-      IsActive:
-        filters.statusFilter === "all"
-          ? undefined
-          : filters.statusFilter === "active",
+      IsActive: filters.statusFilter === "all" ? undefined : filters.statusFilter === "active",
     },
   })
   const paged = React.useMemo(
@@ -176,10 +178,7 @@ export function useOrgJobGradesQuery(filters: JobCatalogFilters) {
 }
 
 export function useOrgJobGradeDetailQuery(refId: string | null) {
-  return useGetJobGrade(
-    { path: { refId: refId ?? "" } },
-    { query: { enabled: Boolean(refId) } }
-  )
+  return useGetJobGrade({ path: { refId: refId ?? "" } }, { query: { enabled: Boolean(refId) } })
 }
 
 export function useOrgJobGradeMutations() {
@@ -202,45 +201,58 @@ export function useOrgJobGradeMutations() {
     mutation: {
       onSuccess: () => {
         invalidate()
-        toast.add({ type: "success", title: "Job grade created" })
+        toast.add({ type: "success", title: orgToast("success.jobGradeCreated") })
       },
-      onError: (err) => notifyError("Create failed", err, "Could not create job grade."),
+      onError: (err) =>
+        notifyError(orgToast("errors.createFailed"), err, orgToast("fallback.createJobGrade")),
     },
   })
   const updateMut = useUpdateJobGrade({
     mutation: {
       onSuccess: (_, vars) => {
         invalidate(vars.path.refId)
-        toast.add({ type: "success", title: "Job grade updated" })
+        toast.add({ type: "success", title: orgToast("success.jobGradeUpdated") })
       },
-      onError: (err) => notifyError("Update failed", err, "Could not update job grade."),
+      onError: (err) =>
+        notifyError(orgToast("errors.updateFailed"), err, orgToast("fallback.updateJobGrade")),
     },
   })
   const activateMut = useActivateJobGrade({
     mutation: {
       onSuccess: (_, vars) => {
         invalidate(vars.path.refId)
-        toast.add({ type: "success", title: "Job grade activated" })
+        toast.add({ type: "success", title: orgToast("success.jobGradeActivated") })
       },
-      onError: (err) => notifyError("Activation failed", err, "Could not activate job grade."),
+      onError: (err) =>
+        notifyError(
+          orgToast("errors.activationFailed"),
+          err,
+          orgToast("fallback.activateJobGrade")
+        ),
     },
   })
   const deactivateMut = useDeactivateJobGrade({
     mutation: {
       onSuccess: (_, vars) => {
         invalidate(vars.path.refId)
-        toast.add({ type: "success", title: "Job grade deactivated" })
+        toast.add({ type: "success", title: orgToast("success.jobGradeDeactivated") })
       },
-      onError: (err) => notifyError("Deactivation failed", err, "Could not deactivate job grade."),
+      onError: (err) =>
+        notifyError(
+          orgToast("errors.deactivationFailed"),
+          err,
+          orgToast("fallback.deactivateJobGrade")
+        ),
     },
   })
   const deleteMut = useDeleteJobGrade({
     mutation: {
       onSuccess: (_, vars) => {
         invalidate(vars.path.refId)
-        toast.add({ type: "success", title: "Job grade deleted" })
+        toast.add({ type: "success", title: orgToast("success.jobGradeDeleted") })
       },
-      onError: (err) => notifyError("Delete failed", err, "Could not delete job grade."),
+      onError: (err) =>
+        notifyError(orgToast("errors.deleteFailed"), err, orgToast("fallback.deleteJobGrade")),
     },
   })
 

@@ -118,10 +118,7 @@ export function JobsTab() {
 
   const openFullPage = (refId: string) => {
     setInspectRefId(null)
-    void navigate({
-      to: "/organization/jobs/$refId",
-      params: { refId },
-    })
+    void navigate({ to: "/organization/jobs/$refId", params: { refId } })
   }
   const handleConfirmDelete = async () => {
     if (!deleteTarget) {
@@ -174,7 +171,7 @@ export function JobsTab() {
         pageNumber={listQuery.paged.pageNumber}
         totalPages={listQuery.paged.totalPages}
         totalCount={listQuery.paged.totalCount}
-        itemLabel="jobs"
+        itemLabel={_adminOrgT("orgUi.jobs.pagination.itemLabel")}
         hasPrevious={listQuery.paged.hasPrevious}
         hasNext={listQuery.paged.hasNext}
         onPageChange={(pageNumber) => setFilters((p) => ({ ...p, pageNumber }))}

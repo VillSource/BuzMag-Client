@@ -177,7 +177,7 @@ export function PositionDetailContent(props: Readonly<PositionDetailContentProps
         <ScrollArea className="min-h-0 flex-1">
           <PositionNodeList
             nodes={item.directReports}
-            emptyText="No direct report positions assigned."
+            emptyText={_adminOrgT("orgUi.positions.detail.noDirectReports")}
             onSelect={props.onNavigatePosition}
           />
         </ScrollArea>

@@ -120,7 +120,7 @@ function CreateDefinitionFormBody({
         kind,
       })
     } catch (err) {
-      setError(formatWorkflowError(err, "Could not prepare a unique workflow ID."))
+      setError(formatWorkflowError(err, workflowT("workflowsUi.definitions.create.idError")))
     } finally {
       onCheckingChange(false)
     }
@@ -196,7 +196,9 @@ export function DefinitionCreateModal({
       title={workflowT("workflows.text.create_elsa_workflow", {
         defaultValue: "Create Elsa Workflow",
       })}
-      description={`Create a new ${activeOption.rootType} blueprint and open it in the React Flow Studio.`}
+      description={workflowT("workflowsUi.definitions.create.description", {
+        rootType: activeOption.rootType,
+      })}
       footer={
         <>
           <Button

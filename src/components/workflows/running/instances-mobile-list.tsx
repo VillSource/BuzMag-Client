@@ -34,7 +34,7 @@ export function InstancesMobileList({
           item.name ||
           (item.definitionId ? definitionNameById.get(item.definitionId) : undefined) ||
           item.definitionId ||
-          "Workflow Run"
+          workflowT("workflowsUi.running.defaultRunTitle")
         const incidents = toSafeNumber(item.incidentCount, 0)
         const duration = computeInstanceDurationMs(item.createdAt, item.finishedAt)
 

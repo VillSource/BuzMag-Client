@@ -34,7 +34,7 @@ describe("InstancesMobileList", () => {
     expect(screen.getByText("Payroll Run")).toBeInTheDocument()
     expect(screen.getByText("3")).toBeInTheDocument()
     await user.click(screen.getByText("Payroll Run"))
-    await user.click(screen.getByRole("button", { name: "Steps" }))
+    await user.click(screen.getByRole("button", { name: /steps/i }))
 
     expect(onPreviewRow).toHaveBeenCalledWith(item)
     expect(onInspectExecution).toHaveBeenCalledWith("inst-1234567890")

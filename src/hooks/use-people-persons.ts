@@ -173,7 +173,7 @@ export function usePeoplePersonMutations() {
         toast.add({
           type: "error",
           title: i18n.t("people.toast.kaac8c9cce6"),
-          description: formatPeopleError(err, "Could not create person profile."),
+          description: formatPeopleError(err, i18n.t("peopleUi.persons.toast.createErrorFallback")),
         }),
     },
   })

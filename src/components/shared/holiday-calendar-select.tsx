@@ -1,4 +1,5 @@
 import * as React from "react"
+import { useTranslation } from "react-i18next"
 import type { UnifiedOptionItemDto } from "@/api/generated/types/UnifiedOptionItemDto"
 import { MasterDataFlag } from "@/components/shared/master-data-flag"
 import { OptionSelect } from "@/components/shared/option-select"
@@ -21,8 +22,8 @@ export interface HolidayCalendarSelectProps {
 export function HolidayCalendarSelect({
   value,
   onChange,
-  placeholder = "Select holiday calendar...",
-  title = "Holiday Calendar",
+  placeholder,
+  title,
   disabled,
   clearable = true,
   className,
@@ -31,6 +32,7 @@ export function HolidayCalendarSelect({
   activeOnly = true,
   selectedLabels,
 }: Readonly<HolidayCalendarSelectProps>) {
+  const { t } = useTranslation()
   const [search, setSearch] = React.useState("")
 
   const filters = React.useMemo(
@@ -56,10 +58,10 @@ export function HolidayCalendarSelect({
       searchValue={search}
       onSearchChange={setSearch}
       filterLocally={false}
-      placeholder={placeholder}
-      searchPlaceholder="Search holiday calendars..."
-      emptyMessage="No holiday calendars found."
-      title={title}
+      placeholder={placeholder ?? t("sharedUi.holidayCalendarSelect.placeholder")}
+      searchPlaceholder={t("sharedUi.holidayCalendarSelect.searchPlaceholder")}
+      emptyMessage={t("sharedUi.holidayCalendarSelect.empty")}
+      title={title ?? t("sharedUi.holidayCalendarSelect.title")}
       disabled={disabled}
       clearable={clearable}
       className={className}
@@ -74,8 +76,7 @@ export function HolidayCalendarSelect({
       totalCount={query.totalCount}
       renderOptionPrefix={(item) => {
         const meta = item.metadata as Record<string, unknown> | undefined
-        const cc =
-          typeof meta?.countryCode === "string" ? meta.countryCode : null
+        const cc = typeof meta?.countryCode === "string" ? meta.countryCode : null
         return cc ? <MasterDataFlag kind="country" code={cc} /> : null
       }}
     />

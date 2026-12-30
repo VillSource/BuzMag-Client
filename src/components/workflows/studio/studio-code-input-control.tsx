@@ -81,7 +81,7 @@ export function CodeInputControl({
             type="button"
             variant="ghost"
             size="icon-xs"
-            title={`Expand ${language} editor`}
+            title={workflowT("workflowsUi.studio.codeEditor.expand", { language })}
             onClick={() => setExpanded(true)}
           >
             <Maximize2Icon className="size-3" />
@@ -103,7 +103,16 @@ export function CodeInputControl({
       <WorkflowResponsiveModal
         open={expanded}
         onOpenChange={setExpanded}
-        title={label ? `${label} — ${language.toUpperCase()}` : `${language.toUpperCase()} Editor`}
+        title={
+          label
+            ? workflowT("workflowsUi.studio.codeEditor.modalTitleWithLabel", {
+                label,
+                language: language.toUpperCase(),
+              })
+            : workflowT("workflowsUi.studio.codeEditor.modalTitle", {
+                language: language.toUpperCase(),
+              })
+        }
         desktopMaxWidthClass="sm:max-w-3xl"
       >
         <React.Suspense fallback={<CodeEditorFallback heightClass="h-[52vh]" />}>

@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next"
 import type {
   ModuleConfig,
   NotificationItem,
@@ -62,6 +63,7 @@ export function AppShellOverlays({
   onSelectSearchAction,
   onSignOut,
 }: Readonly<AppShellOverlaysProps>) {
+  const { t } = useTranslation()
   return (
     <>
       <DesktopNotificationDrawer
@@ -106,7 +108,9 @@ export function AppShellOverlays({
           statusText={splash.statusText}
           tenantId={bootstrap.tenant.id}
           title={bootstrap.tenant.name}
-          subtitle={`${bootstrap.tenant.authorizedModulesCount} authorized modules`}
+          subtitle={t("shell.authorizedModules", {
+            count: bootstrap.tenant.authorizedModulesCount,
+          })}
         />
       )}
     </>

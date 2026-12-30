@@ -1,4 +1,5 @@
 import { useTranslation as useChatExtraTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import { DownloadIcon, RefreshCwIcon } from "lucide-react"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -62,12 +63,13 @@ function ImageDownloadButton({
   isDownloading: boolean
   onClick: () => void
 }>) {
+  const { t: chatExtraT } = useChatExtraTranslation()
   return (
     <button
       type="button"
       disabled={isDownloading}
       onClick={onClick}
-      aria-label={`Download ${fileName}`}
+      aria-label={chatExtraT("chatExtra.text.downloadNamed", { name: fileName })}
       className="absolute right-2 bottom-2 flex size-7 items-center justify-center rounded-full bg-black/55 text-white opacity-0 backdrop-blur-xs transition-opacity hover:bg-black/75 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring group-hover:opacity-100 disabled:opacity-60"
     >
       {isDownloading ? <Spinner className="size-3.5" /> : <DownloadIcon className="size-3.5" />}
@@ -141,6 +143,7 @@ function ImageAttachmentTile({
   onPreview: (att: NormalizedChatAttachment) => void
   onDownload: (att: NormalizedChatAttachment) => void
 }>) {
+  const { t: chatExtraT } = useChatExtraTranslation()
   const { url, isLoading } = useChatAttachmentInlineUrl(attachment, true)
   const [loaded, setLoaded] = React.useState(false)
   const [failed, setFailed] = React.useState(false)
@@ -184,7 +187,9 @@ function ImageAttachmentTile({
             <button
               type="button"
               onClick={() => onPreview(attachment)}
-              aria-label={`Preview ${attachment.originalFileName}`}
+              aria-label={chatExtraT("chatExtra.text.previewNamed", {
+                name: attachment.originalFileName,
+              })}
               className="block size-full cursor-zoom-in focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
             >
               <img

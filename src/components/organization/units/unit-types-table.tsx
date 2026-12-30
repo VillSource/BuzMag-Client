@@ -32,35 +32,41 @@ export interface UnitTypesTableProps {
   onDelete: (item: OrganizationUnitTypeSummaryResponse) => void
 }
 
-function buildActions(item: OrganizationUnitTypeSummaryResponse, props: UnitTypesTableProps) {
+function buildActions(
+  item: OrganizationUnitTypeSummaryResponse,
+  props: UnitTypesTableProps,
+  t: (key: string, options: { defaultValue: string }) => string
+) {
   return [
     {
       id: "inspect",
-      label: "Quick inspect",
+      label: t("adminConsole.text.k08b6e9f997", { defaultValue: "Quick inspect" }),
       icon: <EyeIcon />,
       onSelect: () => props.onInspect(item.refId),
     },
     {
       id: "detail",
-      label: "Open full detail",
+      label: t("adminConsole.text.k93eb08fae2", { defaultValue: "Open full detail" }),
       icon: <Maximize2Icon />,
       onSelect: () => props.onOpenFullPage(item.refId),
     },
     {
       id: "edit",
-      label: "Edit",
+      label: t("adminConsole.text.k5301648dcf", { defaultValue: "Edit" }),
       icon: <PencilIcon />,
       onSelect: () => props.onEdit(item),
     },
     {
       id: "toggle",
-      label: item.isActive ? "Deactivate" : "Activate",
+      label: item.isActive
+        ? t("adminConsole.text.kd65ded9428", { defaultValue: "Deactivate" })
+        : t("adminConsole.text.k92ef08325a", { defaultValue: "Activate" }),
       icon: item.isActive ? <XCircleIcon /> : <CheckCircle2Icon />,
       onSelect: () => props.onToggleActive(item),
     },
     {
       id: "delete",
-      label: "Delete",
+      label: t("adminConsole.text.kf6fdbe48dc", { defaultValue: "Delete" }),
       icon: <Trash2Icon />,
       variant: "destructive" as const,
       separatorBefore: true,
@@ -93,7 +99,11 @@ function UnitTypesMobileList(props: Readonly<UnitTypesTableProps>) {
             <span className="truncate text-sm font-medium">{item.name}</span>
             <span className="truncate text-xs text-muted-foreground">{item.intlName}</span>
           </button>
-          <OrgRowActions title={item.name} subtitle={item.code} items={buildActions(item, props)} />
+          <OrgRowActions
+            title={item.name}
+            subtitle={item.code}
+            items={buildActions(item, props, _adminOrgT)}
+          />
         </div>
       ))}
     </div>
@@ -155,7 +165,7 @@ export function UnitTypesTable(props: Readonly<UnitTypesTableProps>) {
               <OrgRowActions
                 title={item.name}
                 subtitle={item.code}
-                items={buildActions(item, props)}
+                items={buildActions(item, props, _adminOrgT)}
               />
             </TableCell>
           </TableRow>

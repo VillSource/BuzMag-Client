@@ -1,5 +1,15 @@
 import type { HolidayEntryDto } from "@/api/generated/types/HolidayEntryDto"
+import i18n from "@/lib/i18n"
 import { parseIsoCalendarDate } from "@/lib/iso-calendar-date"
+
+const HOLIDAY_TYPE_KEYS: Record<string, string> = {
+  PUBLIC: "adminUi.masterData.holidayCalendars.types.public",
+  SUBSTITUTE: "adminUi.masterData.holidayCalendars.types.substitute",
+  COMPANY: "adminUi.masterData.holidayCalendars.types.company",
+  OPTIONAL: "adminUi.masterData.holidayCalendars.types.optional",
+}
+
+const WEEKDAY_KEYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as const
 
 export const HOLIDAY_TYPE_OPTIONS = [
   { value: "PUBLIC", label: "Public Holiday" },
@@ -25,10 +35,25 @@ export const MONTH_NAMES = [
 
 export const WEEKDAY_SHORT_LABELS = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"] as const
 
+export function getMonthName(index: number): string {
+  return i18n.t(`adminUi.shared.calendar.months.${index}`, {
+    defaultValue: MONTH_NAMES[index] ?? "",
+  })
+}
+
+export function getWeekdayShortLabels(): string[] {
+  return WEEKDAY_KEYS.map((key, index) =>
+    i18n.t(`adminUi.shared.calendar.weekdaysShort.${key}`, {
+      defaultValue: WEEKDAY_SHORT_LABELS[index],
+    })
+  )
+}
+
 export function formatHolidayTypeLabel(type: string): string {
+  const key = HOLIDAY_TYPE_KEYS[type]
   const found = HOLIDAY_TYPE_OPTIONS.find((opt) => opt.value === type)
-  if (found) {
-    return found.label
+  if (key && found) {
+    return i18n.t(key, { defaultValue: found.label })
   }
   return type
     .toLowerCase()
@@ -76,7 +101,7 @@ export function toIsoDate(year: number, monthIndex: number, day: number): string
 export function formatHolidayDisplayDate(iso: string | null | undefined): string {
   const date = iso ? parseIsoCalendarDate(iso.slice(0, 10)) : null
   if (!date) return "—"
-  return date.toLocaleDateString(undefined, {
+  return date.toLocaleDateString(i18n.resolvedLanguage ?? "en", {
     timeZone: "UTC",
     weekday: "short",
     day: "2-digit",

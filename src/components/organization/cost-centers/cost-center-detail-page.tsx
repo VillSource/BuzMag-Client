@@ -38,9 +38,9 @@ export function CostCenterDetailPage({ refId }: Readonly<{ refId: string }>) {
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col overflow-hidden">
       <OrgDetailPageHeader
-        backLabel="Back to Cost Centers"
+        backLabel={_adminOrgT("orgUi.costCenters.detail.backToList")}
         onBack={() => void navigate({ to: "/organization/cost-centers" })}
-        title={item?.name ?? "Cost Center"}
+        title={item?.name ?? _adminOrgT("orgUi.costCenters.detail.fallbackTitle")}
         subtitle={item?.intlName}
         badges={
           item ? (

@@ -95,7 +95,7 @@ export function WorkersWorkspace({
   const paged = s.listQuery.paged
   const panelTitle = s.detailQuery.data
     ? `${s.detailQuery.data.workerCode} — ${s.detailQuery.data.fullName}`
-    : "Work Relationship"
+    : tPeople("people.conditional.workRelationshipTitle")
 
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col overflow-hidden">

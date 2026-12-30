@@ -117,7 +117,7 @@ function RevealedSensitiveBody({
         title={tPeople("people.text_2382e10e3f")}
         targetName={deleteId?.documentNumber ?? ""}
         description={tPeople("people.text_303742ce65")}
-        confirmLabel="Remove"
+        confirmLabel={tPeople("people.text_e963907dac")}
         isPending={mutations.isRemovingIdentification}
         onOpenChange={(n) => !n && setDeleteId(null)}
         onConfirm={handleRemoveId}
@@ -127,7 +127,7 @@ function RevealedSensitiveBody({
         title={tPeople("people.text_e01df853df")}
         targetName={deleteEc?.contactName ?? ""}
         description={tPeople("people.text_54aff3c2e1")}
-        confirmLabel="Remove"
+        confirmLabel={tPeople("people.text_e963907dac")}
         isPending={mutations.isRemovingEmergencyContact}
         onOpenChange={(n) => !n && setDeleteEc(null)}
         onConfirm={handleRemoveEc}

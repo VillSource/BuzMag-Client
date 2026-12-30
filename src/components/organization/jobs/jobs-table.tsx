@@ -148,7 +148,10 @@ export function JobsTable(props: Readonly<JobsTableProps>) {
             <TableCell className="text-muted-foreground">{item.familyName ?? "—"}</TableCell>
             <TableCell>
               <Badge variant="outline">
-                {item.jobGradeCode} (Rank {toSafeNumber(item.jobGradeRankOrder)})
+                {_adminOrgT("orgUi.jobs.table.gradeWithRank", {
+                  code: item.jobGradeCode,
+                  rank: toSafeNumber(item.jobGradeRankOrder),
+                })}
               </Badge>
             </TableCell>
             <TableCell>

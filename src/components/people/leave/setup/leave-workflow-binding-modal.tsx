@@ -97,7 +97,7 @@ function WorkflowBindingFormBody({
   const handleSubmit = async (e: React.SyntheticEvent) => {
     e.preventDefault()
     if (!form.workflowDefinitionId || !form.triggerKey.trim()) {
-      setError("Workflow Definition and Trigger Key are required.")
+      setError(tPeople("peopleUi.leaveSetup.workflowBindings.validationRequiredFields"))
       return
     }
     const base = {

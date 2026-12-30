@@ -39,7 +39,7 @@ export function TaxBranchFields({
           <Input
             value={form.branchCode}
             disabled={isEdit}
-            placeholder="e.g. 00001"
+            placeholder={_adminOrgT("orgUi.legalEntities.taxBranches.form.branchCodePlaceholder")}
             onChange={(e) => onChange("branchCode", e.target.value)}
           />
         </Field>

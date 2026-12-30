@@ -31,8 +31,16 @@ export function AdminPagination({
     <div className="flex items-center justify-between gap-2 border-t px-3 py-2 text-xs text-muted-foreground md:px-6 md:py-2.5">
       <span className="tabular-nums">
         {totalPages > 1
-          ? `Page ${pageNumber} of ${totalPages} · ${totalCount} ${itemLabel}`
-          : `${totalCount} ${itemLabel}`}
+          ? _adminOrgT("adminUi.shared.pagination.summary", {
+              pageNumber,
+              totalPages,
+              totalCount,
+              itemLabel,
+            })
+          : _adminOrgT("adminUi.shared.pagination.totalOnly", {
+              totalCount,
+              itemLabel,
+            })}
       </span>
       {totalPages > 1 && (
         <div className="flex items-center gap-1.5">

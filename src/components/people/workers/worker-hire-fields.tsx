@@ -88,7 +88,7 @@ function HireCoreFields({
           <Label htmlFor="hw-code">{tPeople("people.text_274f5392ff")}</Label>
           <Input
             id="hw-code"
-            placeholder="EMP-0001"
+            placeholder={tPeople("peopleUi.workers.hire.workerCodePlaceholder")}
             value={form.workerCode}
             onChange={(e) => onChange("workerCode", e.target.value)}
           />
@@ -194,7 +194,7 @@ function HireSeedFields({
   return (
     <div className="flex flex-col gap-2.5 rounded-lg border p-3">
       <span className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-        Optional Initial Seat &amp; 100% Cost Center
+        {tPeople("peopleUi.workers.hire.optionalSeatCostSection")}
       </span>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div className="flex flex-col gap-1.5">

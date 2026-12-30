@@ -66,8 +66,7 @@ function PaymentMethodsToolbar({
   )
 }
 
-export function PaymentMethodsTab() {
-  const { t: _adminOrgT } = useAdminOrgTranslation()
+function usePaymentMethodsTabState() {
   const [page, setPage] = React.useState(1)
   const [search, setSearch] = React.useState("")
   const [category, setCategory] = React.useState<string | null>(null)
@@ -114,36 +113,72 @@ export function PaymentMethodsTab() {
     )
   }
 
+  const handleSetDefault = (item: PaymentMethodDto) =>
+    mutations.setDefault.mutate(
+      { path: { code: item.code } },
+      { onSuccess: () => setSelected({ ...item, isDefault: true }) }
+    )
+
+  return {
+    setPage,
+    search,
+    setSearch,
+    category,
+    setCategory,
+    status,
+    setStatus,
+    selected,
+    setSelected,
+    formOpen,
+    setFormOpen,
+    editing,
+    setEditing,
+    deleting,
+    setDeleting,
+    query,
+    mutations,
+    handleToggleActive,
+    handleDeleteConfirm,
+    handleSetDefault,
+  }
+}
+
+export function PaymentMethodsTab() {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
+  const state = usePaymentMethodsTabState()
+
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <PaymentMethodsToolbar
-        search={search}
-        category={category}
-        status={status}
+        search={state.search}
+        category={state.category}
+        status={state.status}
         onSearch={(v) => {
-          setSearch(v)
-          setPage(1)
+          state.setSearch(v)
+          state.setPage(1)
         }}
         onCategory={(v) => {
-          setCategory(v)
-          setPage(1)
+          state.setCategory(v)
+          state.setPage(1)
         }}
         onStatus={(v) => {
-          setStatus(v)
-          setPage(1)
+          state.setStatus(v)
+          state.setPage(1)
         }}
         onAdd={() => {
-          setEditing(null)
-          setFormOpen(true)
+          state.setEditing(null)
+          state.setFormOpen(true)
         }}
       />
       <MasterDataListViewport
-        isLoading={query.isLoading}
-        isError={query.isError}
-        isEmpty={query.items.length === 0}
-        errorTitle="Failed to load payment methods"
-        errorDescription="Could not fetch payment methods."
-        onRetry={() => void query.refetch()}
+        isLoading={state.query.isLoading}
+        isError={state.query.isError}
+        isEmpty={state.query.items.length === 0}
+        errorTitle={_adminOrgT("adminUi.masterData.finance.paymentMethods.errors.loadTitle")}
+        errorDescription={_adminOrgT(
+          "adminUi.masterData.finance.paymentMethods.errors.loadDescription"
+        )}
+        onRetry={() => void state.query.refetch()}
         emptyIcon={<CreditCardIcon />}
         emptyTitle={_adminOrgT("adminConsole.text.kcdc9686cf3", {
           defaultValue: "No payment methods found",
@@ -151,50 +186,53 @@ export function PaymentMethodsTab() {
         emptyDescription={_adminOrgT("adminConsole.text.k9b02b3cb07", {
           defaultValue: "Create a payment method or seed defaults.",
         })}
-        mobileContent={<PaymentMethodsMobileList items={query.items} onSelect={setSelected} />}
-        desktopContent={<PaymentMethodsTable items={query.items} onSelect={setSelected} />}
+        mobileContent={
+          <PaymentMethodsMobileList items={state.query.items} onSelect={state.setSelected} />
+        }
+        desktopContent={
+          <PaymentMethodsTable items={state.query.items} onSelect={state.setSelected} />
+        }
       />
       <AdminPagination
-        pageNumber={query.meta.pageNumber}
-        totalPages={query.meta.totalPages}
-        totalCount={query.meta.totalCount}
-        itemLabel="payment methods"
-        hasPrevious={query.meta.hasPrevious}
-        hasNext={query.meta.hasNext}
-        onPageChange={setPage}
+        pageNumber={state.query.meta.pageNumber}
+        totalPages={state.query.meta.totalPages}
+        totalCount={state.query.meta.totalCount}
+        itemLabel={_adminOrgT("adminUi.masterData.finance.paymentMethods.paginationLabel")}
+        hasPrevious={state.query.meta.hasPrevious}
+        hasNext={state.query.meta.hasNext}
+        onPageChange={state.setPage}
       />
       <PaymentMethodDetailPanel
-        selected={selected}
-        isSettingDefault={mutations.setDefault.isPending}
-        onClose={() => setSelected(null)}
-        onSetDefault={(item) =>
-          mutations.setDefault.mutate(
-            { path: { code: item.code } },
-            { onSuccess: () => setSelected({ ...item, isDefault: true }) }
-          )
-        }
+        selected={state.selected}
+        isSettingDefault={state.mutations.setDefault.isPending}
+        onClose={() => state.setSelected(null)}
+        onSetDefault={state.handleSetDefault}
         onEdit={(item) => {
-          setEditing(item)
-          setFormOpen(true)
+          state.setEditing(item)
+          state.setFormOpen(true)
         }}
-        onToggleActive={handleToggleActive}
-        onDelete={setDeleting}
+        onToggleActive={state.handleToggleActive}
+        onDelete={state.setDeleting}
       />
-      <PaymentMethodFormModal open={formOpen} editing={editing} onOpenChange={setFormOpen} />
+      <PaymentMethodFormModal
+        open={state.formOpen}
+        editing={state.editing}
+        onOpenChange={state.setFormOpen}
+      />
       <AdminDeleteDialog
-        open={Boolean(deleting)}
+        open={Boolean(state.deleting)}
         title={_adminOrgT("adminConsole.text.k3aec6c6770", {
           defaultValue: "Delete payment method?",
         })}
-        targetName={deleting ? `${deleting.code} (${deleting.name})` : ""}
+        targetName={state.deleting ? `${state.deleting.code} (${state.deleting.name})` : ""}
         description="will be permanently deleted."
-        isPending={mutations.remove.isPending}
+        isPending={state.mutations.remove.isPending}
         onOpenChange={(o) => {
           if (!o) {
-            setDeleting(null)
+            state.setDeleting(null)
           }
         }}
-        onConfirm={handleDeleteConfirm}
+        onConfirm={state.handleDeleteConfirm}
       />
     </div>
   )

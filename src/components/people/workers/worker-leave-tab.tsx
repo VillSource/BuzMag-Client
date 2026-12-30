@@ -43,7 +43,7 @@ function BalancesGrid({
     return (
       <OrgErrorState
         title={tPeople("people.text_375a2d4066")}
-        description={formatOrgError(error, "Verify worker identifier or permissions.")}
+        description={formatOrgError(error, tPeople("peopleUi.shared.loadErrorPermissions"))}
         onRetry={onRetry}
       />
     )
@@ -64,7 +64,8 @@ function BalancesGrid({
         >
           <div>
             <div className="font-medium">
-              {leaveTypeNameById.get(bal.leaveTypeRefId) ?? "Leave"}
+              {leaveTypeNameById.get(bal.leaveTypeRefId) ??
+                tPeople("peopleUi.leaveRequests.leaveFallback")}
             </div>
             <div className="text-[11px] text-muted-foreground">
               {tPeople("people.text_02c0e4a1da")} {bal.used} {tPeople("people.text_7de04d8e98")}{" "}
@@ -108,7 +109,7 @@ function RecentRequestsList({
     return (
       <OrgErrorState
         title={tPeople("people.text_f183f14227")}
-        description={formatOrgError(error, "Verify worker identifier or permissions.")}
+        description={formatOrgError(error, tPeople("peopleUi.shared.loadErrorPermissions"))}
         onRetry={onRetry}
       />
     )
@@ -129,8 +130,9 @@ function RecentRequestsList({
         >
           <div className="flex flex-col gap-0.5">
             <span className="font-medium">
-              {leaveTypeNameById.get(req.leaveTypeRefId) ?? "Leave"} ·{" "}
-              {formatLeaveUnits(req.totalUnits, req.unitType)}
+              {leaveTypeNameById.get(req.leaveTypeRefId) ??
+                tPeople("peopleUi.leaveRequests.leaveFallback")}{" "}
+              · {formatLeaveUnits(req.totalUnits, req.unitType)}
             </span>
             <span className="text-[11px] text-muted-foreground">
               {req.startDate.slice(0, 10)} → {req.endDate.slice(0, 10)}

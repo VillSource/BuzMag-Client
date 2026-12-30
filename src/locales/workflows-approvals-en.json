@@ -317,6 +317,18 @@
       "optional": " (optional)",
       "comment_placeholder": "Add a note for this decision...",
       "confirm_decision": "Are you sure you want to submit \"{{action}}\" for this document?",
+      "confirm_action_title": "Confirm {{action}}",
+      "invalid_action_input": "The request was rejected due to invalid input.",
+      "session_expired": "Your session has expired. Please sign in again.",
+      "action_forbidden": "You do not have permission to access or perform this action.",
+      "action_connection_error": "Connection was interrupted or timed out. Refresh the document before retrying.",
+      "workflow_service_error": "Something went wrong while contacting the workflow service.",
+      "submit_decision_error": "Unable to submit this decision.",
+      "decision_submitted": "Decision submitted.",
+      "action_not_applied": "Action could not be applied",
+      "action_not_applied_description": "We couldn't apply this action. Refresh the document and check the available actions.",
+      "access_denied": "Access denied",
+      "decision_failed": "Decision failed",
       "creating": "Creating...",
       "create_open_studio": "Create & Open Studio",
       "populated": "Populated",
@@ -480,9 +492,15 @@
       "execution_no_errors": "Execution completed without errors.",
       "states": "states",
       "repeated_in": "Repeated in {{name}}",
+      "repeated_label_count": "{{name}} ×{{count}}",
       "waiting_in": "Waiting in {{name}}",
       "in_progress": "In progress",
       "started_in": "Started in {{name}}"
+    },
+    "dynamic": {
+      "studioLoading": "Loading workflow studio...",
+      "definitionMissing": "Workflow definition not found",
+      "definitionLoadFailed": "Could not load workflow \"{{definitionId}}\" from the Elsa server."
     }
   }
 }

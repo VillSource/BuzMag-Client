@@ -15,6 +15,11 @@ import {
   notifyMasterDataSuccess,
   parseMasterDataPage,
 } from "@/lib/master-data/master-data-parsers"
+import {
+  masterDataErrorTitle,
+  masterDataFallback,
+  masterDataSuccess,
+} from "@/lib/master-data/master-data-toast"
 
 export function useTaxCodesQuery(params: {
   pageNumber: number
@@ -51,61 +56,85 @@ export function useTaxCodeMutations() {
     create: useCreateTaxCode({
       mutation: {
         onSuccess: () => {
-          notifyMasterDataSuccess("Tax code created")
+          notifyMasterDataSuccess(masterDataSuccess("created", "taxCode"))
           invalidate()
         },
         onError: (err) =>
-          notifyMasterDataError("Create failed", err, "Failed to create tax code."),
+          notifyMasterDataError(
+            masterDataErrorTitle("create"),
+            err,
+            masterDataFallback("create", "taxCode")
+          ),
       },
     }),
     update: useUpdateTaxCode({
       mutation: {
         onSuccess: () => {
-          notifyMasterDataSuccess("Tax code updated")
+          notifyMasterDataSuccess(masterDataSuccess("updated", "taxCode"))
           invalidate()
         },
         onError: (err) =>
-          notifyMasterDataError("Update failed", err, "Failed to update tax code."),
+          notifyMasterDataError(
+            masterDataErrorTitle("update"),
+            err,
+            masterDataFallback("update", "taxCode")
+          ),
       },
     }),
     remove: useDeleteTaxCode({
       mutation: {
         onSuccess: () => {
-          notifyMasterDataSuccess("Tax code deleted")
+          notifyMasterDataSuccess(masterDataSuccess("deleted", "taxCode"))
           invalidate()
         },
         onError: (err) =>
-          notifyMasterDataError("Delete failed", err, "Failed to delete tax code."),
+          notifyMasterDataError(
+            masterDataErrorTitle("delete"),
+            err,
+            masterDataFallback("delete", "taxCode")
+          ),
       },
     }),
     activate: useActivateTaxCode({
       mutation: {
         onSuccess: () => {
-          notifyMasterDataSuccess("Tax code activated")
+          notifyMasterDataSuccess(masterDataSuccess("activated", "taxCode"))
           invalidate()
         },
         onError: (err) =>
-          notifyMasterDataError("Action failed", err, "Failed to activate tax code."),
+          notifyMasterDataError(
+            masterDataErrorTitle("activate"),
+            err,
+            masterDataFallback("activate", "taxCode")
+          ),
       },
     }),
     deactivate: useDeactivateTaxCode({
       mutation: {
         onSuccess: () => {
-          notifyMasterDataSuccess("Tax code deactivated")
+          notifyMasterDataSuccess(masterDataSuccess("deactivated", "taxCode"))
           invalidate()
         },
         onError: (err) =>
-          notifyMasterDataError("Action failed", err, "Failed to deactivate tax code."),
+          notifyMasterDataError(
+            masterDataErrorTitle("deactivate"),
+            err,
+            masterDataFallback("deactivate", "taxCode")
+          ),
       },
     }),
     setDefault: useSetDefaultTaxCode({
       mutation: {
         onSuccess: () => {
-          notifyMasterDataSuccess("Default tax code updated")
+          notifyMasterDataSuccess(masterDataSuccess("defaultUpdated", "taxCode"))
           invalidate()
         },
         onError: (err) =>
-          notifyMasterDataError("Action failed", err, "Failed to set default tax code."),
+          notifyMasterDataError(
+            masterDataErrorTitle("action"),
+            err,
+            masterDataFallback("defaultUpdate", "taxCode")
+          ),
       },
     }),
   }

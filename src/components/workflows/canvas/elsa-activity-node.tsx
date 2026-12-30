@@ -100,6 +100,7 @@ export const ElsaActivityNode = React.memo(function ElsaActivityNode({
     inspectMeta,
     isHighlightedStep,
   } = data
+  const { t: _resumeT } = useResumeTranslation()
 
   const isHorizontal = sourcePosition === Position.Right
   const highlighted = Boolean(selected || isHighlightedStep)
@@ -151,7 +152,7 @@ export const ElsaActivityNode = React.memo(function ElsaActivityNode({
           canStartWorkflow && (
             <span className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700 dark:text-emerald-300">
               <ZapIcon className="size-2.5" />
-              Trigger
+              {_resumeT("workflows.text.trigger")}
             </span>
           )
         )}

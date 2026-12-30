@@ -145,7 +145,7 @@ export function LeaveRequestsListBody({
     return (
       <OrgErrorState
         title={tPeople("people.text_f183f14227")}
-        description={formatOrgError(error, "Verify your connection or permissions and try again.")}
+        description={formatOrgError(error, tPeople("people.text_04b28b8b42"))}
         onRetry={onRetry}
       />
     )
@@ -188,7 +188,10 @@ export function LeaveRequestsListBody({
               </Badge>
             </div>
             <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-              <span>{leaveTypeNameById.get(req.leaveTypeRefId) ?? "Leave"}</span>
+              <span>
+                {leaveTypeNameById.get(req.leaveTypeRefId) ??
+                  tPeople("peopleUi.leaveRequests.leaveFallback")}
+              </span>
               <span>
                 · {req.startDate.slice(0, 10)} → {req.endDate.slice(0, 10)}
               </span>

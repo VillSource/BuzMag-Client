@@ -3,136 +3,22 @@ import "@/lib/i18n"
 import * as React from "react"
 import { useNavigate } from "@tanstack/react-router"
 import { ReactFlowProvider } from "@xyflow/react"
-import { LockIcon } from "lucide-react"
-import { WorkflowFlowCanvas } from "@/components/workflows/canvas/workflow-flow-canvas"
 import {
   WorkflowCanvasSkeleton,
   WorkflowErrorState,
 } from "@/components/workflows/shared/workflow-list-primitives"
 import {
-  StudioInspectorBody,
-  StudioMobileDrawers,
-} from "@/components/workflows/studio/studio-inspector-panel"
-import { StudioMobileBottomBar } from "@/components/workflows/studio/studio-mobile-bottom-bar"
+  ReadOnlyCanvasNotice,
+  StudioCanvasSplitArea,
+} from "@/components/workflows/studio/studio-canvas-split-area"
+import { StudioMobileDrawers } from "@/components/workflows/studio/studio-inspector-panel"
 import { StudioSubflowBreadcrumb } from "@/components/workflows/studio/studio-subflow-breadcrumb"
-import { StudioToolboxPanel } from "@/components/workflows/studio/studio-toolbox-panel"
 import { StudioTopBar } from "@/components/workflows/studio/studio-top-bar"
 import { WorkflowRunTestModal } from "@/components/workflows/studio/workflow-run-test-modal"
 import { useWorkflowStudio } from "@/hooks/use-workflow-studio"
-import { buildSubflowCanvasKey } from "@/lib/workflows/elsa-subworkflow"
 import type { StudioInspectorTab } from "@/lib/workflows/workflow-types"
 
 type StudioState = ReturnType<typeof useWorkflowStudio>
-
-function resolveInsertAnchorLabel(studio: StudioState): string | null {
-  if (!studio.seq.insertAfterNodeId) return null
-  const anchor = studio.nodes.find((n) => n.id === studio.seq.insertAfterNodeId)
-  if (!anchor) return null
-  return `#${(anchor.data.sequenceMeta?.stepIndex ?? 0) + 1} ${anchor.data.label}`
-}
-
-function ReadOnlyCanvasNotice({ isReadonly }: Readonly<{ isReadonly?: boolean }>) {
-  const { t } = useTranslation()
-  return (
-    <div className="flex items-center gap-2 border-b bg-amber-500/10 px-4 py-1.5 text-xs text-amber-800 dark:text-amber-300">
-      <LockIcon className="size-3.5 shrink-0" />
-      <span>
-        {isReadonly
-          ? t("workflows.text.code_first_read_only")
-          : t("workflows.text.custom_root_read_only")}
-      </span>
-    </div>
-  )
-}
-
-function resolveSelectedLabel(studio: StudioState): string | undefined {
-  return studio.selectedEdge?.data?.portLabel || studio.selectedNode?.data.label
-}
-
-function StudioCanvasSplitArea(
-  props: Readonly<{
-    studio: StudioState
-    definitionId: string
-    canEdit: boolean
-    showToolbox: boolean
-    showInspector: boolean
-    onSelectNode: (nodeId: string | null) => void
-    onSelectEdge: (edgeId: string | null) => void
-    onOpenMobileToolbox: () => void
-    onOpenMobileInspector: () => void
-    onOpenTestRun: () => void
-  }>
-) {
-  const { studio, definitionId, canEdit } = props
-  const canvasKey = buildSubflowCanvasKey(definitionId, studio.subflowPath)
-  const handleDragStop = () =>
-    studio.activeKind === "sequence"
-      ? studio.seq.handleSequenceDragStop()
-      : studio.history.markDirty()
-
-  return (
-    <div className="relative flex min-h-0 flex-1 overflow-hidden">
-      {!studio.isMobile && props.showToolbox && canEdit && (
-        <aside className="flex w-[272px] shrink-0 flex-col border-r">
-          <StudioToolboxPanel
-            activeKind={studio.activeKind}
-            categorizedDescriptors={studio.catalog.categorizedDescriptors}
-            isLoading={studio.catalog.isLoadingCatalog}
-            readOnly={!canEdit}
-            insertAfterLabel={resolveInsertAnchorLabel(studio)}
-            onClearInsertAfter={() => studio.seq.setInsertAfterNodeId(null)}
-            onAddState={() => studio.sm.addStateNode()}
-            onAddActivity={(desc) => studio.addActivityNode(desc)}
-          />
-        </aside>
-      )}
-      <WorkflowFlowCanvas
-        nodes={studio.nodes}
-        edges={studio.edges}
-        canvasKey={canvasKey}
-        layoutSyncKey={studio.elkLayoutTick}
-        workflowKind={studio.activeKind}
-        readOnly={!canEdit}
-        layoutDirection={studio.layoutDirection}
-        canUndo={studio.history.canUndo}
-        canRedo={studio.history.canRedo}
-        descriptorMap={studio.catalog.descriptorMap}
-        onNodesChange={studio.onNodesChange}
-        onEdgesChange={studio.onEdgesChange}
-        onNodeDragStop={handleDragStop}
-        onConnect={studio.onConnect}
-        onSelectNode={props.onSelectNode}
-        onSelectEdge={props.onSelectEdge}
-        onDropActivity={(desc, pos) => studio.addActivityNode(desc, pos)}
-        onDropState={(pos) => studio.sm.addStateNode(pos)}
-        onAutoLayout={studio.runAutoLayout}
-        onChangeLayoutDirection={(dir) => studio.runAutoLayout(dir)}
-        onUndo={studio.handleUndo}
-        onRedo={studio.handleRedo}
-        onViewportChange={studio.setViewport}
-      />
-      {!studio.isMobile && props.showInspector && (
-        <aside className="flex w-[360px] shrink-0 flex-col border-l">
-          <StudioInspectorBody studio={studio} />
-        </aside>
-      )}
-      {studio.isMobile && (
-        <StudioMobileBottomBar
-          activeKind={studio.activeKind}
-          canEdit={canEdit}
-          selectedNodeLabel={resolveSelectedLabel(studio)}
-          isSaving={studio.mutations.isSaving}
-          onOpenToolbox={props.onOpenMobileToolbox}
-          onAddState={() => studio.sm.addStateNode()}
-          onOpenInspector={props.onOpenMobileInspector}
-          onAutoLayout={() => studio.runAutoLayout()}
-          onOpenTestRun={props.onOpenTestRun}
-          onPublish={() => void studio.handleSave(true)}
-        />
-      )}
-    </div>
-  )
-}
 
 function useStudioCloneShortcut(studio: StudioState) {
   React.useEffect(() => {
@@ -150,30 +36,21 @@ function useStudioCloneShortcut(studio: StudioState) {
   }, [studio])
 }
 
-export function WorkflowStudioWorkspace({ definitionId }: Readonly<{ definitionId: string }>) {
+function StudioWorkspaceLoaded({
+  studio,
+  definitionId,
+}: Readonly<{
+  studio: StudioState
+  definitionId: string
+}>) {
   const navigate = useNavigate()
-  const studio = useWorkflowStudio(definitionId)
-  useStudioCloneShortcut(studio)
   const [showToolbox, setShowToolbox] = React.useState(true)
   const [showInspector, setShowInspector] = React.useState(true)
   const [mobileToolboxOpen, setMobileToolboxOpen] = React.useState(false)
   const [mobileInspectorOpen, setMobileInspectorOpen] = React.useState(false)
   const [runModalOpen, setRunModalOpen] = React.useState(false)
 
-  if (studio.isLoading) {
-    return <WorkflowCanvasSkeleton label="Loading workflow studio..." />
-  }
-  if (studio.isError || !studio.draftModel) {
-    return (
-      <WorkflowErrorState
-        title="Workflow definition not found"
-        description={`Could not load workflow "${definitionId}" from the Elsa server.`}
-        onRetry={studio.retryLoad}
-      />
-    )
-  }
-
-  const { draftModel } = studio
+  const draftModel = studio.draftModel!
   const defId = draftModel.definitionId ?? definitionId
   const canEdit = Boolean(studio.isEditableFlowchart && !draftModel.isReadonly)
   const openInspectorTab = (tab: StudioInspectorTab) => {
@@ -260,4 +137,25 @@ export function WorkflowStudioWorkspace({ definitionId }: Readonly<{ definitionI
       </div>
     </ReactFlowProvider>
   )
+}
+
+export function WorkflowStudioWorkspace({ definitionId }: Readonly<{ definitionId: string }>) {
+  const { t } = useTranslation()
+  const studio = useWorkflowStudio(definitionId)
+  useStudioCloneShortcut(studio)
+
+  if (studio.isLoading) {
+    return <WorkflowCanvasSkeleton label={t("workflows.dynamic.studioLoading")} />
+  }
+  if (studio.isError || !studio.draftModel) {
+    return (
+      <WorkflowErrorState
+        title={t("workflows.dynamic.definitionMissing")}
+        description={t("workflows.dynamic.definitionLoadFailed", { definitionId })}
+        onRetry={studio.retryLoad}
+      />
+    )
+  }
+
+  return <StudioWorkspaceLoaded studio={studio} definitionId={definitionId} />
 }

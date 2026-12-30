@@ -47,7 +47,7 @@ function AccrueFormBody({
   const handleSubmit = async (e: React.SyntheticEvent) => {
     e.preventDefault()
     if (!employeeId || !leaveTypeId) {
-      setError("Please select a leave type.")
+      setError(tPeople("peopleUi.leaveBalances.validation.selectLeaveType"))
       return
     }
     try {
@@ -145,7 +145,7 @@ export function LeaveAccrueModal(
     <OrgResponsiveModal
       open={props.open}
       onOpenChange={props.onOpenChange}
-      title={`Accrue Leave Balance · ${props.policyYear}`}
+      title={tPeople("peopleUi.leaveBalances.accrueModalTitle", { year: props.policyYear })}
       description={tPeople("people.text_f87f7da68a")}
       footer={
         <>

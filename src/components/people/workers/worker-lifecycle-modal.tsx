@@ -23,16 +23,16 @@ import {
   type WorkerLifecycleKind,
 } from "@/lib/people/people-api-parsers"
 
-const TITLES: Record<WorkerLifecycleKind, string> = {
-  "confirm-probation": "Confirm probation completion",
-  "extend-probation": "Extend probation end date",
-  leave: "Start leave of absence",
-  "return-leave": "Return worker from leave",
-  suspend: "Suspend work relationship",
-  reinstate: "Reinstate suspended worker",
-  terminate: "Terminate work relationship",
-  rehire: "Rehire terminated worker",
-  "cancel-pre-hire": "Cancel future-dated pre-hire",
+const TITLE_KEYS: Record<WorkerLifecycleKind, string> = {
+  "confirm-probation": "peopleUi.workers.lifecycle.titles.confirmProbation",
+  "extend-probation": "peopleUi.workers.lifecycle.titles.extendProbation",
+  leave: "peopleUi.workers.lifecycle.titles.leave",
+  "return-leave": "peopleUi.workers.lifecycle.titles.returnLeave",
+  suspend: "peopleUi.workers.lifecycle.titles.suspend",
+  reinstate: "peopleUi.workers.lifecycle.titles.reinstate",
+  terminate: "peopleUi.workers.lifecycle.titles.terminate",
+  rehire: "peopleUi.workers.lifecycle.titles.rehire",
+  "cancel-pre-hire": "peopleUi.workers.lifecycle.titles.cancelPreHire",
 }
 
 export function WorkerLifecycleModal({
@@ -240,7 +240,7 @@ function WorkerLifecycleInner({
     <OrgResponsiveModal
       open
       onOpenChange={(n) => !mutations.isTransitionPending && !n && onClose()}
-      title={TITLES[kind]}
+      title={tPeople(TITLE_KEYS[kind])}
       description={`${worker.workerCode} — ${worker.fullName}`}
       footer={
         <>

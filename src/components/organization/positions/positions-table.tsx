@@ -97,7 +97,11 @@ function PositionsMobileList(props: Readonly<PositionsTableProps>) {
             </div>
             <span className="truncate text-sm font-medium">{item.title}</span>
             <span className="truncate text-xs text-muted-foreground">
-              {item.legalEntityName} · Job: {item.jobCode} · HC {toSafeNumber(item.headcount)}
+              {_adminOrgT("orgUi.positions.table.mobileMeta", {
+                legalEntityName: item.legalEntityName,
+                jobCode: item.jobCode,
+                headcount: toSafeNumber(item.headcount),
+              })}
             </span>
           </button>
           <OrgRowActions

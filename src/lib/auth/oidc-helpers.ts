@@ -1,6 +1,7 @@
 import type { User } from "oidc-client-ts"
 import type { UserProfile } from "@/adapters/types"
 import { isSafeRootRelativeUrl } from "@/lib/safe-url"
+import i18n from "@/lib/i18n"
 
 const RETURN_TO_STORAGE_KEY = "buzmag.oidc.returnTo"
 const REDIRECT_LOOP_STORAGE_KEY = "buzmag.oidc.redirectAttempts"
@@ -154,7 +155,7 @@ function extractRoleLabel(profile: Record<string, unknown>): string {
       return roles.join(", ")
     }
   }
-  return "Authenticated User"
+  return i18n.t("coreUi.auth.defaultRole")
 }
 
 function computeInitials(name: string): string {
@@ -186,7 +187,7 @@ export function mapOidcUserToProfile(user: User): UserProfile {
     fullName ||
     getClaimString(profile, ["preferred_username", "nickname", "email"]) ||
     subject ||
-    "User"
+    i18n.t("coreUi.auth.defaultUserName")
 
   return {
     id: subject || email || name,
@@ -205,5 +206,5 @@ export function formatAuthError(error: unknown): string {
   if (typeof error === "string" && error.trim().length > 0) {
     return error
   }
-  return "Unable to complete authentication with the identity provider."
+  return i18n.t("coreUi.auth.oidcFallback")
 }

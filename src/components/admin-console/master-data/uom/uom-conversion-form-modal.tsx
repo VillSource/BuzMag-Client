@@ -101,7 +101,7 @@ function UomConversionFields({
           step="any"
           value={form.factor}
           onChange={(e) => patch({ factor: e.target.value })}
-          placeholder="e.g. 1000 (1 KG = 1000 G)"
+          placeholder={_adminOrgT("adminUi.masterData.uom.conversions.form.factorPlaceholder")}
         />
       </div>
       <div className="space-y-1.5">
@@ -206,8 +206,11 @@ export function UomConversionFormModal({
       }}
       title={
         editing
-          ? `Edit Conversion ${editing.fromUomCode} → ${editing.toUomCode}`
-          : "Create UoM Conversion"
+          ? _adminOrgT("adminUi.masterData.uom.conversions.form.editTitle", {
+              from: editing.fromUomCode,
+              to: editing.toUomCode,
+            })
+          : _adminOrgT("adminUi.masterData.uom.conversions.form.createTitle")
       }
       description={_adminOrgT("adminConsole.text.k30cf4e0136", {
         defaultValue: "Define multiplicative conversion factors between units of measure.",

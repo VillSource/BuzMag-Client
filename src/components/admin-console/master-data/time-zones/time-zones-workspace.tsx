@@ -164,8 +164,8 @@ export function TimeZonesWorkspace() {
         isLoading={query.isLoading}
         isError={query.isError}
         isEmpty={query.items.length === 0}
-        errorTitle="Failed to load time zones"
-        errorDescription="Could not fetch canonical IANA time zones. Please try again."
+        errorTitle={_adminOrgT("adminUi.masterData.timeZones.errors.loadTitle")}
+        errorDescription={_adminOrgT("adminUi.masterData.timeZones.errors.loadDescription")}
         onRetry={() => void query.refetch()}
         emptyIcon={<ClockIcon />}
         emptyTitle={_adminOrgT("adminConsole.text.kb4e5e5d5da", {
@@ -182,7 +182,7 @@ export function TimeZonesWorkspace() {
         pageNumber={query.meta.pageNumber}
         totalPages={query.meta.totalPages}
         totalCount={query.meta.totalCount}
-        itemLabel="time zones"
+        itemLabel={_adminOrgT("adminUi.masterData.timeZones.paginationLabel")}
         hasPrevious={query.meta.hasPrevious}
         hasNext={query.meta.hasNext}
         onPageChange={setPage}

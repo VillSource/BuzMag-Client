@@ -18,7 +18,7 @@ import {
   formatTimeShort,
   getWeekDates,
   getWeekStartMonday,
-  WEEKDAY_SHORT,
+  WEEKDAY_SHORT_KEYS,
 } from "@/lib/people/time-attendance-helpers"
 
 export interface TeamRosterMatrixViewProps {
@@ -129,7 +129,7 @@ export function TeamRosterMatrixView({
     body = (
       <OrgErrorState
         title={tPeople("people.text_003d540e30")}
-        description={formatOrgError(firstError, "Failed to fetch shift roster entries.")}
+        description={formatOrgError(firstError, tPeople("peopleUi.roster.teamLoadError"))}
         onRetry={refetchAll}
       />
     )
@@ -144,7 +144,7 @@ export function TeamRosterMatrixView({
               </th>
               {weekDates.map((iso, idx) => (
                 <th key={iso} className="px-2 py-2.5 text-center font-medium text-muted-foreground">
-                  <div>{WEEKDAY_SHORT[idx]}</div>
+                  <div>{tPeople(WEEKDAY_SHORT_KEYS[idx])}</div>
                   <div className="font-mono text-[10px]">{iso.slice(5)}</div>
                 </th>
               ))}

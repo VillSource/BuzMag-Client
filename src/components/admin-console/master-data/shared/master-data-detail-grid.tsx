@@ -65,7 +65,7 @@ export function MasterDataStatusBadges({
       )}
       {isSystemSeeded && (
         <Badge variant="outline" className="text-muted-foreground">
-          System
+          {_adminOrgT("adminUi.shared.badges.system")}
         </Badge>
       )}
     </div>

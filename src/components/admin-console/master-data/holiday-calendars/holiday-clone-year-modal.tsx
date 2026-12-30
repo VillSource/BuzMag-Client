@@ -125,7 +125,9 @@ export function HolidayCloneYearModal(props: Readonly<HolidayCloneYearModalProps
       open={props.open}
       onOpenChange={props.onOpenChange}
       title={_adminOrgT("adminConsole.text.k33c27a1efa", { defaultValue: "Clone Holiday Year" })}
-      description={`Copy holiday entries from ${props.sourceCalendarLabel}`}
+      description={_adminOrgT("adminUi.masterData.holidayCalendars.clone.description", {
+        source: props.sourceCalendarLabel,
+      })}
       footer={
         <>
           <Button type="button" variant="outline" onClick={() => props.onOpenChange(false)}>

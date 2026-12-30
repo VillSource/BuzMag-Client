@@ -95,7 +95,10 @@ export function usePeopleTransactionMutations() {
         toast.add({
           type: "error",
           title: i18n.t("people.toast.k63378e3240"),
-          description: formatPeopleError(err, "Could not cancel scheduled workforce transaction."),
+          description: formatPeopleError(
+            err,
+            i18n.t("peopleUi.transactions.toast.cancelErrorFallback")
+          ),
         })
       },
     },

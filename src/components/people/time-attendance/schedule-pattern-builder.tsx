@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next"
-import "@/lib/i18n"
+import i18n from "@/lib/i18n"
 import * as React from "react"
 import { SaveIcon } from "lucide-react"
 import type { PatternDayInput } from "@/api/generated/types/PatternDayInput"
@@ -49,7 +49,7 @@ function buildInitialDays(template: WorkScheduleTemplateDto): EditablePatternDay
     const existing = byIndex.get(dayIndex)
     return {
       dayIndex,
-      label: `Cycle Day ${idx + 1}`,
+      label: i18n.t("peopleUi.shiftsSchedules.schedules.cycleDayLabel", { day: idx + 1 }),
       isWeeklyOff: existing?.isWeeklyOff ?? false,
       shiftDefinitionRefId: existing?.shiftDefinitionRefId ?? null,
     }
@@ -95,7 +95,9 @@ function PatternDayRow({
             onValueChange={(v) => onUpdate({ shiftDefinitionRefId: v })}
             options={shiftOptions}
             placeholder={tPeople("people.text_3b9e2c2bfc")}
-            ariaLabel={`Shift for ${day.label}`}
+            ariaLabel={tPeople("peopleUi.shiftsSchedules.schedules.shiftForDayAria", {
+              day: day.label,
+            })}
             triggerClassName="h-8 text-xs"
           />
         )}
@@ -135,7 +137,11 @@ export function SchedulePatternBuilder({
   const handleSave = () => {
     const missing = days.find((d) => !d.isWeeklyOff && !d.shiftDefinitionRefId)
     if (missing) {
-      setError(`Please assign a shift for ${missing.label} or mark it as Day off.`)
+      setError(
+        tPeople("peopleUi.shiftsSchedules.schedules.validationMissingShift", {
+          day: missing.label,
+        })
+      )
       return
     }
     void onSave(

@@ -97,7 +97,17 @@
       },
       "dropTo": "Drop files to upload to {{title}}",
       "uploadNotAllowed": "Uploads not allowed in this view",
-      "uploadSwitchFolder": "Switch to an uploadable folder to upload files."
+      "uploadSwitchFolder": "Switch to an uploadable folder to upload files.",
+      "file": "File",
+      "previewUrlError": "Unable to fetch an inline preview URL for this file.",
+      "invalidFileType": "Unsupported file type ({{extension}}). Allowed: {{allowed}}",
+      "emptyFile": "File is empty and cannot be uploaded.",
+      "fileTooLarge": "Exceeds {{size}} limit for {{category}} files.",
+      "unknown": "unknown",
+      "unsupportedFile": "Unsupported file.",
+      "uploadError": "Upload failed.",
+      "uploadNamedFailed": "Failed to upload {{name}}",
+      "other": "Other"
     },
     "feedback": {
       "copied": "Public link copied",

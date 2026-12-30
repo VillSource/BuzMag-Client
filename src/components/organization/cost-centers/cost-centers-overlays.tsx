@@ -32,6 +32,7 @@ function CostCenterInspectPanel({
   onEdit: (refId: string) => void
   onSetDeleteTarget: (t: { refId: string; label: string } | null) => void
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   return (
     <OrgResponsivePanel
       open={Boolean(inspectRefId)}
@@ -40,7 +41,7 @@ function CostCenterInspectPanel({
           onCloseInspect()
         }
       }}
-      title={detail?.name ?? "Cost center details"}
+      title={detail?.name ?? _adminOrgT("orgUi.costCenters.inspect.title")}
       description={detail?.code}
       onOpenFullPage={inspectRefId ? () => onOpenFullPage(inspectRefId) : undefined}
     >

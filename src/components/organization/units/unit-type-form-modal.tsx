@@ -42,6 +42,77 @@ export interface UnitTypeFormModalProps {
   onUpdate: (refId: string, body: UpdateOrganizationUnitTypeRequest) => Promise<unknown>
 }
 
+function UnitTypeFormFields({
+  form,
+  onFieldChange,
+}: Readonly<{
+  form: UnitTypeFormState
+  onFieldChange: <K extends keyof UnitTypeFormState>(key: K, val: UnitTypeFormState[K]) => void
+}>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
+  return (
+    <>
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <Field>
+          <FieldLabel>
+            {_adminOrgT("organization.text.k35c173445b", { defaultValue: "Code *" })}
+          </FieldLabel>
+          <Input
+            value={form.code}
+            placeholder={_adminOrgT("orgUi.unitTypes.form.codePlaceholder")}
+            onChange={(e) => onFieldChange("code", e.target.value)}
+          />
+        </Field>
+        <Field>
+          <FieldLabel>
+            {_adminOrgT("organization.text.k3014b322a2", { defaultValue: "Hierarchy level *" })}
+          </FieldLabel>
+          <Input
+            type="number"
+            min={0}
+            value={form.level}
+            onChange={(e) => onFieldChange("level", e.target.value)}
+          />
+        </Field>
+      </div>
+      <Field>
+        <FieldLabel>
+          {_adminOrgT("organization.text.kd145bb8309", { defaultValue: "Name *" })}
+        </FieldLabel>
+        <Input
+          value={form.name}
+          placeholder={_adminOrgT("organization.text.kdb40106a40", {
+            defaultValue: "Department",
+          })}
+          onChange={(e) => onFieldChange("name", e.target.value)}
+        />
+      </Field>
+      <Field>
+        <FieldLabel>
+          {_adminOrgT("organization.text.kdf411eb729", { defaultValue: "International name *" })}
+        </FieldLabel>
+        <Input
+          value={form.intlName}
+          placeholder={_adminOrgT("organization.text.kdb40106a40", {
+            defaultValue: "Department",
+          })}
+          onChange={(e) => onFieldChange("intlName", e.target.value)}
+        />
+      </Field>
+      <Field>
+        <FieldLabel>
+          {_adminOrgT("organization.text.k55f8ebc805", { defaultValue: "Description" })}
+        </FieldLabel>
+        <Textarea
+          rows={2}
+          value={form.description}
+          onChange={(e) => onFieldChange("description", e.target.value)}
+        />
+      </Field>
+    </>
+  )
+}
+
 function UnitTypeFormInner({
   item,
   isPending,
@@ -124,63 +195,7 @@ function UnitTypeFormInner({
         onSubmit={(e) => void handleSubmit(e)}
         className="flex flex-col gap-3.5"
       >
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <Field>
-            <FieldLabel>
-              {_adminOrgT("organization.text.k35c173445b", { defaultValue: "Code *" })}
-            </FieldLabel>
-            <Input
-              value={form.code}
-              placeholder="e.g. DEPT"
-              onChange={(e) => setField("code", e.target.value)}
-            />
-          </Field>
-          <Field>
-            <FieldLabel>
-              {_adminOrgT("organization.text.k3014b322a2", { defaultValue: "Hierarchy level *" })}
-            </FieldLabel>
-            <Input
-              type="number"
-              min={0}
-              value={form.level}
-              onChange={(e) => setField("level", e.target.value)}
-            />
-          </Field>
-        </div>
-        <Field>
-          <FieldLabel>
-            {_adminOrgT("organization.text.kd145bb8309", { defaultValue: "Name *" })}
-          </FieldLabel>
-          <Input
-            value={form.name}
-            placeholder={_adminOrgT("organization.text.kdb40106a40", {
-              defaultValue: "Department",
-            })}
-            onChange={(e) => setField("name", e.target.value)}
-          />
-        </Field>
-        <Field>
-          <FieldLabel>
-            {_adminOrgT("organization.text.kdf411eb729", { defaultValue: "International name *" })}
-          </FieldLabel>
-          <Input
-            value={form.intlName}
-            placeholder={_adminOrgT("organization.text.kdb40106a40", {
-              defaultValue: "Department",
-            })}
-            onChange={(e) => setField("intlName", e.target.value)}
-          />
-        </Field>
-        <Field>
-          <FieldLabel>
-            {_adminOrgT("organization.text.k55f8ebc805", { defaultValue: "Description" })}
-          </FieldLabel>
-          <Textarea
-            rows={2}
-            value={form.description}
-            onChange={(e) => setField("description", e.target.value)}
-          />
-        </Field>
+        <UnitTypeFormFields form={form} onFieldChange={setField} />
       </form>
     </OrgResponsiveModal>
   )

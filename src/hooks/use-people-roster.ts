@@ -174,7 +174,7 @@ export function useRosterMutations() {
         toast.add({
           type: "success",
           title: i18n.t("people.toast.kb86af45e7a"),
-          description: `Published ${count} draft entries.`,
+          description: i18n.t("peopleUi.roster.toast.bulkPublishedDescription", { count }),
         })
       },
       onError: (e) => notifyErr("Bulk publish failed", e, "Failed."),

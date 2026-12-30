@@ -47,7 +47,7 @@ function PersonNameGroupFields({
           <Label htmlFor="p-title">{tPeople("people.text_07452e2c45")}</Label>
           <Input
             id="p-title"
-            placeholder="Mr. / Ms. / นาย"
+            placeholder={tPeople("peopleUi.persons.form.localTitlePlaceholder")}
             value={form.title}
             onChange={(e) => onChange("title", e.target.value)}
           />
@@ -75,7 +75,7 @@ function PersonNameGroupFields({
           <Label htmlFor="p-ititle">{tPeople("people.text_be9fa0a610")}</Label>
           <Input
             id="p-ititle"
-            placeholder="Mr. / Ms."
+            placeholder={tPeople("peopleUi.persons.form.intlTitlePlaceholder")}
             value={form.internationalTitle}
             onChange={(e) => onChange("internationalTitle", e.target.value)}
           />
@@ -120,7 +120,7 @@ function PersonContactAndBioFields({
           <Input
             id="p-email"
             type="email"
-            placeholder="name@company.com"
+            placeholder={tPeople("peopleUi.persons.form.workEmailPlaceholder")}
             value={form.primaryWorkEmail}
             onChange={(e) => onChange("primaryWorkEmail", e.target.value)}
           />

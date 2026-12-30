@@ -37,7 +37,9 @@ function OutboundTransitionRow({
         onClick={() => onSelectTransition(edge.id)}
         className="flex min-w-0 flex-1 items-center gap-1.5 text-left hover:text-primary"
       >
-        <span className="truncate font-semibold">{edge.data?.portLabel || "Transition"}</span>
+        <span className="truncate font-semibold">
+          {edge.data?.portLabel || _resumeT("workflowsUi.studio.transition.defaultName")}
+        </span>
         <ArrowRightIcon className="size-3 shrink-0 text-muted-foreground" />
         <span className="truncate text-muted-foreground">{edge.target}</span>
       </button>

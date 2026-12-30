@@ -8,20 +8,20 @@ import { MessageScrollerItem } from "@/components/ui/message-scroller"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Spinner } from "@/components/ui/spinner"
 
-export function ChatMessagesSkeleton({
-  label = "Loading messages...",
-}: Readonly<{ label?: string }>) {
+export function ChatMessagesSkeleton({ label }: Readonly<{ label?: string }>) {
+  const { t } = useChatExtraTranslation()
+  const displayLabel = label ?? t("chat.loadingMessages")
   return (
     <div
       role="status"
       aria-live="polite"
-      aria-label={label}
+      aria-label={displayLabel}
       className="relative flex h-full flex-col justify-end gap-4 overflow-hidden p-4 animate-in fade-in-0 duration-150"
     >
       <div className="pointer-events-none absolute inset-x-0 top-3 z-10 flex justify-center">
         <div className="inline-flex items-center gap-2 rounded-full border border-border bg-background/95 px-3 py-1.5 text-xs font-medium text-muted-foreground shadow-sm backdrop-blur-xs">
           <Spinner className="size-3.5 text-primary" />
-          <span>{label}</span>
+          <span>{displayLabel}</span>
         </div>
       </div>
       <div className="flex items-start gap-3">

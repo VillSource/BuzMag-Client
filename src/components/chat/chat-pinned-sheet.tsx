@@ -41,8 +41,8 @@ function PinnedMessageCard({
       <p className="line-clamp-4 whitespace-pre-wrap [overflow-wrap:anywhere] text-sm">
         {msg.body ||
           (msg.attachments[0]
-            ? `Attachment: ${msg.attachments[0].originalFileName}`
-            : "Pinned item")}
+            ? chatExtraT("chatExtra.text.attachment", { name: msg.attachments[0].originalFileName })
+            : chatExtraT("chatExtra.text.pinnedItem"))}
       </p>
 
       <div className="flex items-center justify-end gap-1.5">

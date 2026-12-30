@@ -1,4 +1,6 @@
 import type * as React from "react"
+import { useTranslation } from "react-i18next"
+import "@/lib/i18n"
 import { cn } from "cn"
 import { Maximize2Icon } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -35,11 +37,13 @@ export function OrgResponsivePanel({
   title,
   description,
   onOpenFullPage,
-  fullPageLabel = "Full page",
+  fullPageLabel,
   desktopMaxWidthClass = "sm:max-w-xl",
   children,
 }: Readonly<OrgResponsivePanelProps>) {
+  const { t } = useTranslation()
   const isMobile = useIsMobile()
+  const resolvedFullPageLabel = fullPageLabel ?? t("orgUi.shared.openFullPage")
 
   if (isMobile) {
     return (
@@ -62,7 +66,7 @@ export function OrgResponsivePanel({
                   onClick={onOpenFullPage}
                 >
                   <Maximize2Icon className="size-3.5" />
-                  {fullPageLabel}
+                  {resolvedFullPageLabel}
                 </Button>
               )}
             </div>
@@ -93,7 +97,7 @@ export function OrgResponsivePanel({
                 onClick={onOpenFullPage}
               >
                 <Maximize2Icon className="size-3.5" />
-                {fullPageLabel}
+                {resolvedFullPageLabel}
               </Button>
             )}
           </div>

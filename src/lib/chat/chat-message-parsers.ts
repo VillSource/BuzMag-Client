@@ -1,3 +1,4 @@
+import i18n from "@/lib/i18n"
 import type {
   NormalizedChatAttachment,
   NormalizedChatMessage,
@@ -63,7 +64,9 @@ export function normalizeChatAttachment(raw: unknown): NormalizedChatAttachment 
     fileAssetId: pickTrimmedString(raw, ["fileAssetId"]),
     url: pickTrimmedString(raw, ["url"]) ?? "",
     contentType: pickTrimmedString(raw, ["contentType"]) ?? "application/octet-stream",
-    originalFileName: pickTrimmedString(raw, ["originalFileName", "fileName"]) ?? "Attachment",
+    originalFileName:
+      pickTrimmedString(raw, ["originalFileName", "fileName"]) ??
+      i18n.t("chatUi.dynamic.fallbackAttachmentName"),
     sizeBytes: Math.max(0, toFiniteNumber(raw.sizeBytes)),
   }
 }

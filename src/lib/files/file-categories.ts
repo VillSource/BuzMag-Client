@@ -1,3 +1,4 @@
+import i18n from "@/lib/i18n"
 export type FileCategoryKey = "Image" | "Document" | "Archive"
 
 export interface FileCategoryConfig {
@@ -142,7 +143,10 @@ export function validateFileForUpload(file: File): FileValidationResult {
     return {
       valid: false,
       category: null,
-      error: `Unsupported file type (${ext || "unknown"}). Allowed: ${ALL_ALLOWED_EXTENSIONS.join(", ")}`,
+      error: i18n.t("filesExtra.dynamic.invalidFileType", {
+        extension: ext || i18n.t("filesExtra.dynamic.unknown"),
+        allowed: ALL_ALLOWED_EXTENSIONS.join(", "),
+      }),
     }
   }
 
@@ -151,7 +155,7 @@ export function validateFileForUpload(file: File): FileValidationResult {
     return {
       valid: false,
       category,
-      error: "File is empty and cannot be uploaded.",
+      error: i18n.t("filesExtra.dynamic.emptyFile"),
     }
   }
 
@@ -159,7 +163,10 @@ export function validateFileForUpload(file: File): FileValidationResult {
     return {
       valid: false,
       category,
-      error: `Exceeds ${formatFileSize(config.maxBytes)} limit for ${config.label} files.`,
+      error: i18n.t("filesExtra.dynamic.fileTooLarge", {
+        size: formatFileSize(config.maxBytes),
+        category: i18n.t(`filesExtra.dynamic.category.${category}`, { defaultValue: config.label }),
+      }),
     }
   }
 

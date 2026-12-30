@@ -117,6 +117,39 @@ function toOptionalString(val: unknown): string | null {
   return typeof val === "string" && val ? val : null
 }
 
+function UsableAsActivityToggle({
+  usable,
+  readOnly,
+  onToggle,
+}: Readonly<{
+  usable: boolean
+  readOnly?: boolean
+  onToggle: (checked: boolean) => void
+}>) {
+  const { t: _resumeT } = useResumeTranslation()
+  const { t: workflowT } = useWorkflowTranslation()
+  return (
+    <div className="flex items-center justify-between gap-3 rounded-xl border bg-muted/20 p-3">
+      <div className="min-w-0 flex-1">
+        <div className="text-xs font-semibold">
+          {workflowT("workflows.text.usable_as_activity", { defaultValue: "Usable as Activity" })}
+        </div>
+        <p className="text-[11px] text-muted-foreground">
+          {_resumeT("workflows.text.resume_cc5e53ed02", {
+            defaultValue: "Expose this workflow inside the Studio Activity Toolbox.",
+          })}
+        </p>
+      </div>
+      <Switch
+        className="shrink-0"
+        checked={usable}
+        disabled={readOnly}
+        onCheckedChange={(checked) => onToggle(Boolean(checked))}
+      />
+    </div>
+  )
+}
+
 export function StudioWorkflowPropertiesTab({
   model,
   activationStrategies,
@@ -201,29 +234,16 @@ export function StudioWorkflowPropertiesTab({
         }
       />
 
-      <div className="flex items-center justify-between gap-3 rounded-xl border bg-muted/20 p-3">
-        <div className="min-w-0 flex-1">
-          <div className="text-xs font-semibold">
-            {workflowT("workflows.text.usable_as_activity", { defaultValue: "Usable as Activity" })}
-          </div>
-          <p className="text-[11px] text-muted-foreground">
-            {_resumeT("workflows.text.resume_cc5e53ed02", {
-              defaultValue: "Expose this workflow inside the Studio Activity Toolbox.",
-            })}
-          </p>
-        </div>
-        <Switch
-          className="shrink-0"
-          checked={usable}
-          disabled={readOnly}
-          onCheckedChange={(checked) =>
-            onUpdateMeta({
-              usableAsActivity: Boolean(checked),
-              options: { ...model.options, usableAsActivity: Boolean(checked) },
-            })
-          }
-        />
-      </div>
+      <UsableAsActivityToggle
+        usable={usable}
+        readOnly={readOnly}
+        onToggle={(checked) =>
+          onUpdateMeta({
+            usableAsActivity: checked,
+            options: { ...model.options, usableAsActivity: checked },
+          })
+        }
+      />
     </div>
   )
 }

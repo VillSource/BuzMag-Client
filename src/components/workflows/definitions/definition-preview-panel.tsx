@@ -1,3 +1,4 @@
+import type { TFunction } from "i18next"
 import { useTranslation as useResumeTranslation } from "react-i18next"
 import "@/lib/i18n"
 import { useTranslation as useWorkflowTranslation } from "react-i18next"
@@ -38,7 +39,10 @@ function countArrayProp(obj: Record<string, unknown> | undefined, key: string): 
   return Array.isArray(val) ? val.length : 0
 }
 
-function resolveDefinitionCounts(detail: LinkedWorkflowDefinitionModel | null | undefined) {
+function resolveDefinitionCounts(
+  detail: LinkedWorkflowDefinitionModel | null | undefined,
+  t: TFunction
+) {
   const rootObj = detail?.root as Record<string, unknown> | undefined
   const rootType = typeof rootObj?.type === "string" ? rootObj.type : undefined
   const kind = detectWorkflowKind(rootType)
@@ -47,7 +51,10 @@ function resolveDefinitionCounts(detail: LinkedWorkflowDefinitionModel | null | 
   if (kind === "statemachine") {
     return {
       kind,
-      summaryText: `${countArrayProp(rootObj, "states")} states · ${countArrayProp(rootObj, "transitions")} transitions`,
+      summaryText: t("workflowsUi.definitions.preview.statesAndTransitions", {
+        states: countArrayProp(rootObj, "states"),
+        transitions: countArrayProp(rootObj, "transitions"),
+      }),
       varCount,
     }
   }
@@ -60,6 +67,49 @@ type DefinitionPreviewActionProps = Pick<
   DefinitionPreviewPanelProps,
   "onOpenStudio" | "onRunTest" | "onPublish" | "onRetract" | "onExport" | "onDelete"
 >
+
+function DefinitionPreviewMetadataGrid({
+  defId,
+  summary,
+  varCount,
+}: Readonly<{
+  defId: string
+  summary: LinkedWorkflowDefinitionSummary
+  varCount: number
+}>) {
+  const { t: _resumeT } = useResumeTranslation()
+  const { t: workflowT } = useWorkflowTranslation()
+  return (
+    <div className="grid grid-cols-2 gap-2.5 rounded-xl border bg-muted/20 p-3 text-xs">
+      <div className="min-w-0">
+        <span className="text-muted-foreground">
+          {workflowT("workflows.text.definition_id", { defaultValue: "Definition ID" })}
+        </span>
+        <p className="mt-0.5 truncate font-mono font-medium">{defId}</p>
+      </div>
+      <div className="min-w-0">
+        <span className="text-muted-foreground">
+          {workflowT("workflows.text.created", { defaultValue: "Created" })}
+        </span>
+        <p className="mt-0.5 truncate font-medium">{formatRelativeTimestamp(summary.createdAt)}</p>
+      </div>
+      <div className="min-w-0">
+        <span className="text-muted-foreground">
+          {workflowT("workflows.text.materializer", { defaultValue: "Materializer" })}
+        </span>
+        <p className="mt-0.5 truncate font-medium">{summary.materializerName || "Json"}</p>
+      </div>
+      <div className="min-w-0">
+        <span className="text-muted-foreground">
+          {workflowT("workflows.text.variables", { defaultValue: "Variables" })}
+        </span>
+        <p className="mt-0.5 truncate font-medium">
+          {varCount} {_resumeT("workflows.text.resume_9bc7938261", { defaultValue: "defined" })}
+        </p>
+      </div>
+    </div>
+  )
+}
 
 function DefinitionPreviewScrollContent({
   summary,
@@ -82,7 +132,7 @@ function DefinitionPreviewScrollContent({
 >) {
   const { t: _resumeT } = useResumeTranslation()
   const { t: workflowT } = useWorkflowTranslation()
-  const { kind, summaryText, varCount } = resolveDefinitionCounts(detail)
+  const { kind, summaryText, varCount } = resolveDefinitionCounts(detail, workflowT)
 
   return (
     <ScrollArea className="min-h-0 flex-1 overflow-y-auto">
@@ -114,36 +164,7 @@ function DefinitionPreviewScrollContent({
           onExport={onExport}
         />
 
-        <div className="grid grid-cols-2 gap-2.5 rounded-xl border bg-muted/20 p-3 text-xs">
-          <div className="min-w-0">
-            <span className="text-muted-foreground">
-              {workflowT("workflows.text.definition_id", { defaultValue: "Definition ID" })}
-            </span>
-            <p className="mt-0.5 truncate font-mono font-medium">{defId}</p>
-          </div>
-          <div className="min-w-0">
-            <span className="text-muted-foreground">
-              {workflowT("workflows.text.created", { defaultValue: "Created" })}
-            </span>
-            <p className="mt-0.5 truncate font-medium">
-              {formatRelativeTimestamp(summary.createdAt)}
-            </p>
-          </div>
-          <div className="min-w-0">
-            <span className="text-muted-foreground">
-              {workflowT("workflows.text.materializer", { defaultValue: "Materializer" })}
-            </span>
-            <p className="mt-0.5 truncate font-medium">{summary.materializerName || "Json"}</p>
-          </div>
-          <div className="min-w-0">
-            <span className="text-muted-foreground">
-              {workflowT("workflows.text.variables", { defaultValue: "Variables" })}
-            </span>
-            <p className="mt-0.5 truncate font-medium">
-              {varCount} {_resumeT("workflows.text.resume_9bc7938261", { defaultValue: "defined" })}
-            </p>
-          </div>
-        </div>
+        <DefinitionPreviewMetadataGrid defId={defId} summary={summary} varCount={varCount} />
 
         <DefinitionPreviewLabelsAndVersions
           summary={summary}
@@ -178,6 +199,7 @@ export function DefinitionPreviewPanel({
   onOpenChange,
   ...actionProps
 }: Readonly<DefinitionPreviewPanelProps>) {
+  const { t: workflowT } = useWorkflowTranslation()
   const defId = summary ? (summary.definitionId ?? summary.id ?? null) : null
   const activeId = open ? defId : null
   const detailQuery = useWorkflowDefinitionDetail(activeId)
@@ -189,9 +211,9 @@ export function DefinitionPreviewPanel({
     <WorkflowResponsivePanel
       open={open}
       onOpenChange={onOpenChange}
-      title={summary.name || "Untitled Workflow"}
+      title={summary.name || workflowT("workflows.text.resume_b22ae037d3")}
       description={summary.description || defId}
-      fullPageLabel="Edit in Studio"
+      fullPageLabel={workflowT("workflowsUi.definitions.preview.editInStudio")}
       onOpenFullPage={() => actionProps.onOpenStudio(defId)}
     >
       <DefinitionPreviewScrollContent

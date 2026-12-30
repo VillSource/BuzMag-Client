@@ -37,9 +37,9 @@ export function LegalEntityDetailPage({ refId }: Readonly<{ refId: string }>) {
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col overflow-hidden">
       <OrgDetailPageHeader
-        backLabel="Back to Legal Entities"
+        backLabel={_adminOrgT("orgUi.legalEntities.detail.backToList")}
         onBack={() => void navigate({ to: "/organization/legal-entities" })}
-        title={entity?.legalName ?? "Legal Entity"}
+        title={entity?.legalName ?? _adminOrgT("orgUi.legalEntities.detail.fallbackTitle")}
         subtitle={entity?.intlName}
         badges={
           entity ? (

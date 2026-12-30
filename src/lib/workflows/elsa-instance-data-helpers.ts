@@ -1,4 +1,5 @@
 import type { WorkflowInstanceModel } from "@/api/generated/types/WorkflowInstanceModel"
+import i18n from "@/lib/i18n"
 import { formatRelativeTimestamp } from "@/lib/workflows/elsa-instance-parsers"
 
 export type PropertyChangeKind = "new" | "updated"
@@ -21,9 +22,7 @@ export function countPayloadEntries(payload: unknown): number {
   return Array.isArray(payload) ? payload.length : Object.keys(payload).length
 }
 
-export function extractPropertyEntries(
-  properties: unknown
-): Array<[string, unknown]> {
+export function extractPropertyEntries(properties: unknown): Array<[string, unknown]> {
   if (!properties || typeof properties !== "object" || Array.isArray(properties)) {
     return []
   }
@@ -35,9 +34,7 @@ export function formatCopyText(value: unknown): string {
   return JSON.stringify(value ?? null, null, 2)
 }
 
-export function buildPropertySnapshot(
-  entries: Array<[string, unknown]>
-): Map<string, string> {
+export function buildPropertySnapshot(entries: Array<[string, unknown]>): Map<string, string> {
   const snapshot = new Map<string, string>()
   for (const [key, val] of entries) {
     snapshot.set(key, formatCopyText(val))
@@ -65,31 +62,33 @@ function formatInstanceStatus(instance: WorkflowInstanceModel): string {
   return instance.subStatus ? `${base} (${instance.subStatus})` : base
 }
 
-export function buildInstanceMetadataRows(
-  instance: WorkflowInstanceModel
-): InstanceMetadataRow[] {
+export function buildInstanceMetadataRows(instance: WorkflowInstanceModel): InstanceMetadataRow[] {
   const state = instance.workflowState
   const rows: InstanceMetadataRow[] = [
-    { label: "Status", value: formatInstanceStatus(instance) },
-    { label: "Version", value: `v${instance.version ?? 1}`, mono: true },
-    { label: "Correlation ID", value: instance.correlationId || "—", mono: true },
+    { label: i18n.t("workflows.text.status"), value: formatInstanceStatus(instance) },
+    { label: i18n.t("workflows.text.version"), value: `v${instance.version ?? 1}`, mono: true },
     {
-      label: "Active Bookmarks",
+      label: i18n.t("workflows.text.correlation_id"),
+      value: instance.correlationId || "—",
+      mono: true,
+    },
+    {
+      label: i18n.t("workflowsUi.running.metadata.activeBookmarks"),
       value: String(state?.bookmarks?.length ?? 0),
       mono: true,
     },
-    { label: "Updated", value: formatRelativeTimestamp(instance.updatedAt) },
+    { label: i18n.t("workflows.text.updated"), value: formatRelativeTimestamp(instance.updatedAt) },
   ]
   if (state?.executionLogSequence !== undefined) {
     rows.push({
-      label: "Log Sequence",
+      label: i18n.t("workflowsUi.running.metadata.logSequence"),
       value: String(state.executionLogSequence),
       mono: true,
     })
   }
   if (instance.parentWorkflowInstanceId) {
     rows.push({
-      label: "Parent Instance",
+      label: i18n.t("workflowsUi.running.metadata.parentInstance"),
       value: instance.parentWorkflowInstanceId,
       mono: true,
     })

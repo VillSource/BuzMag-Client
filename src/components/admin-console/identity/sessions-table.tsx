@@ -51,7 +51,9 @@ function DesktopSessionMenu({
           <Button
             variant="ghost"
             size="icon-sm"
-            aria-label={`Session actions for ${session.userName || session.id}`}
+            aria-label={_adminOrgT("adminUi.identity.sessions.actions.menuAria", {
+              target: session.userName || session.id,
+            })}
             onClick={(e) => e.stopPropagation()}
           />
         }
@@ -124,7 +126,9 @@ export function SessionsTable(props: Readonly<SessionsTableProps>) {
           >
             <TableCell className="pl-6">
               <div className="flex flex-col">
-                <span className="truncate font-medium">{session.userName || "Unknown user"}</span>
+                <span className="truncate font-medium">
+                  {session.userName || _adminOrgT("adminUi.identity.common.unknownUser")}
+                </span>
                 {session.userEmail && (
                   <span className="truncate text-xs text-muted-foreground">
                     {session.userEmail}

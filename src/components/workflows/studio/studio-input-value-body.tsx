@@ -1,3 +1,5 @@
+import { useTranslation as useWorkflowTranslation } from "react-i18next"
+import "@/lib/i18n"
 import type { InputDefinition } from "@/api/generated/types/InputDefinition"
 import type { InputDescriptor } from "@/api/generated/types/InputDescriptor"
 import type { OutputDefinition } from "@/api/generated/types/OutputDefinition"
@@ -23,10 +25,7 @@ import {
   coerceUiHintOutputValue,
   normalizeVariableRefId,
 } from "@/lib/workflows/elsa-ui-value-codec"
-import type {
-  ElsaActivityJson,
-  SelectOptionItem,
-} from "@/lib/workflows/workflow-types"
+import type { ElsaActivityJson, SelectOptionItem } from "@/lib/workflows/workflow-types"
 
 export interface StudioInputValueBodyProps {
   activity: ElsaActivityJson
@@ -47,9 +46,7 @@ export interface StudioInputValueBodyProps {
 
 function toExpressionText(value: unknown): string {
   if (value === null || value === undefined) return ""
-  return typeof value === "string" ||
-    typeof value === "number" ||
-    typeof value === "boolean"
+  return typeof value === "string" || typeof value === "number" || typeof value === "boolean"
     ? String(value)
     : JSON.stringify(value, null, 2)
 }
@@ -61,11 +58,7 @@ function resolveInputControlMode(
   uiHintKind: UiHintKind
 ): InputControlMode {
   if (decoded.syntax === "Variable") return "variable"
-  const useUiHint = shouldUseUiHintControl(
-    decoded.syntax,
-    decoded.isWrapped,
-    uiHintKind
-  )
+  const useUiHint = shouldUseUiHintControl(decoded.syntax, decoded.isWrapped, uiHintKind)
   if (useUiHint && uiHintKind === "variable-picker") return "variable"
   if (useUiHint && uiHintKind === "output-picker") return "output"
   if (useUiHint) return "literal"
@@ -76,6 +69,7 @@ function resolveInputControlMode(
 }
 
 export function StudioInputValueBody(props: Readonly<StudioInputValueBodyProps>) {
+  const { t: workflowT } = useWorkflowTranslation()
   const { activity, descriptor, decoded, disabled, onChangeActivity } = props
   const mode = resolveInputControlMode(decoded, props.uiHintKind)
 
@@ -92,10 +86,7 @@ export function StudioInputValueBody(props: Readonly<StudioInputValueBodyProps>)
   if (mode === "variable") {
     return (
       <StudioInputBindingPicker
-        selectedVariableId={normalizeVariableRefId(
-          decoded.value,
-          decoded.memoryReferenceId
-        )}
+        selectedVariableId={normalizeVariableRefId(decoded.value, decoded.memoryReferenceId)}
         variables={props.variables}
         disabled={disabled}
         onSelectVariable={props.onBindVariable}
@@ -156,7 +147,9 @@ export function StudioInputValueBody(props: Readonly<StudioInputValueBodyProps>)
     <Textarea
       rows={3}
       disabled={disabled}
-      placeholder={`Enter ${decoded.syntax} expression...`}
+      placeholder={workflowT("workflowsUi.studio.input.expressionPlaceholder", {
+        syntax: decoded.syntax,
+      })}
       value={toExpressionText(decoded.value)}
       onChange={(e) => writeValue(e.target.value)}
       className="font-mono text-xs"

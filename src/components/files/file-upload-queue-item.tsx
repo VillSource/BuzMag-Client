@@ -87,6 +87,7 @@ export function FileUploadQueueItem({
   disabled: boolean
   onRemove: (id: string) => void
 }>) {
+  const { t } = useFilesExtraTranslation()
   const isBusy = getBusyStageLabel(entry) !== null
 
   return (
@@ -109,7 +110,7 @@ export function FileUploadQueueItem({
             size="icon-xs"
             disabled={disabled}
             onClick={() => onRemove(entry.id)}
-            aria-label={`Remove ${entry.file.name}`}
+            aria-label={t("chatExtra.text.remove_named", { name: entry.file.name })}
           >
             <XIcon className="size-3.5" />
           </Button>

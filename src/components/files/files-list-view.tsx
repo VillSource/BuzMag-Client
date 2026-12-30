@@ -65,6 +65,7 @@ function FileListRow({
   canMutate,
   actions,
 }: Readonly<FileListRowProps>) {
+  const { t } = useFilesExtraTranslation()
   const displayDate = isTrashView ? (file.deletedOnUtc ?? file.createdAtUtc) : file.createdAtUtc
 
   return (
@@ -110,7 +111,11 @@ function FileListRow({
       </TableCell>
 
       <TableCell className="hidden md:table-cell">
-        <Badge variant="outline">{file.category ?? "Other"}</Badge>
+        <Badge variant="outline">
+          {file.category
+            ? t(`filesExtra.dynamic.category.${file.category}`, { defaultValue: file.category })
+            : t("filesExtra.dynamic.other")}
+        </Badge>
       </TableCell>
 
       {showOwnerTypeColumn && (

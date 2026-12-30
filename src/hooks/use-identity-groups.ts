@@ -1,3 +1,4 @@
+import i18n from "@/lib/i18n"
 import * as React from "react"
 import { useQueryClient } from "@tanstack/react-query"
 import { useAddUsersToGroup } from "@/api/generated/hooks/identity/useAddUsersToGroup"
@@ -40,10 +41,7 @@ export function useIdentityGroupsQuery(search: string) {
 
 export function useIdentityGroupDetail(groupId: string | null) {
   const enabled = Boolean(groupId)
-  const groupQuery = useGetGroupById(
-    { path: { id: groupId ?? "" } },
-    { query: { enabled } }
-  )
+  const groupQuery = useGetGroupById({ path: { id: groupId ?? "" } }, { query: { enabled } })
   const membersQuery = useGetGroupMembers(
     { path: { groupId: groupId ?? "" } },
     { query: { enabled } }
@@ -54,10 +52,7 @@ export function useIdentityGroupDetail(groupId: string | null) {
     [groupQuery.data]
   )
   const members = React.useMemo(
-    () =>
-      (membersQuery.data ?? [])
-        .map(normalizeGroupMember)
-        .filter((m) => m.userId.length > 0),
+    () => (membersQuery.data ?? []).map(normalizeGroupMember).filter((m) => m.userId.length > 0),
     [membersQuery.data]
   )
 
@@ -103,9 +98,14 @@ export function useIdentityGroupMutations() {
     mutation: {
       onSuccess: () => {
         invalidateGroupLists()
-        toast.add({ type: "success", title: "Group created" })
+        toast.add({ type: "success", title: i18n.t("adminConsole.toast.ka72534ec04") })
       },
-      onError: (err) => notifyGroupError("Could not create group", err, "Failed to create group."),
+      onError: (err) =>
+        notifyGroupError(
+          i18n.t("adminConsole.toast.ka970a9afb6"),
+          err,
+          i18n.t("adminConsole.toast.kd93e52cbeb")
+        ),
     },
   })
 
@@ -113,9 +113,14 @@ export function useIdentityGroupMutations() {
     mutation: {
       onSuccess: (_, variables) => {
         invalidateGroupDetail(variables.path.id)
-        toast.add({ type: "success", title: "Group updated" })
+        toast.add({ type: "success", title: i18n.t("adminConsole.toast.kc13e7905dd") })
       },
-      onError: (err) => notifyGroupError("Could not update group", err, "Failed to update group."),
+      onError: (err) =>
+        notifyGroupError(
+          i18n.t("adminConsole.toast.k19d5b328f4"),
+          err,
+          i18n.t("adminConsole.toast.k97d901f535")
+        ),
     },
   })
 
@@ -123,9 +128,14 @@ export function useIdentityGroupMutations() {
     mutation: {
       onSuccess: () => {
         invalidateGroupLists()
-        toast.add({ type: "success", title: "Group deleted" })
+        toast.add({ type: "success", title: i18n.t("adminConsole.toast.k0420357dbb") })
       },
-      onError: (err) => notifyGroupError("Delete failed", err, "Could not delete group."),
+      onError: (err) =>
+        notifyGroupError(
+          i18n.t("adminConsole.toast.k64513b47d4"),
+          err,
+          i18n.t("adminConsole.toast.kfed2c93684")
+        ),
     },
   })
 
@@ -136,14 +146,19 @@ export function useIdentityGroupMutations() {
         const added = Number(res.addedCount)
         const skipped = res.alreadyMemberUserIds?.length ?? 0
         const description =
-          skipped > 0 ? `${skipped} already in group` : undefined
+          skipped > 0 ? i18n.t("adminConsole.toast.alreadyMembers", { count: skipped }) : undefined
         toast.add({
           type: "success",
-          title: `Added ${added} member${added === 1 ? "" : "s"}`,
+          title: i18n.t("adminConsole.toast.membersAdded", { count: added }),
           description,
         })
       },
-      onError: (err) => notifyGroupError("Add members failed", err, "Could not add members."),
+      onError: (err) =>
+        notifyGroupError(
+          i18n.t("adminConsole.toast.k2535fb8507"),
+          err,
+          i18n.t("adminConsole.toast.k4ae933f278")
+        ),
     },
   })
 
@@ -151,9 +166,14 @@ export function useIdentityGroupMutations() {
     mutation: {
       onSuccess: (_, variables) => {
         invalidateGroupDetail(variables.path.groupId)
-        toast.add({ type: "success", title: "Member removed" })
+        toast.add({ type: "success", title: i18n.t("adminConsole.toast.k1666974ad2") })
       },
-      onError: (err) => notifyGroupError("Remove failed", err, "Could not remove member."),
+      onError: (err) =>
+        notifyGroupError(
+          i18n.t("adminConsole.toast.kdebe01de25"),
+          err,
+          i18n.t("adminConsole.toast.k69b15edfd4")
+        ),
     },
   })
 
