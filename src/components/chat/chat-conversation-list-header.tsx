@@ -1,11 +1,7 @@
+import { useTranslation } from "react-i18next"
+import "@/lib/i18n"
 import type * as React from "react"
-import {
-  CompassIcon,
-  MessageSquarePlusIcon,
-  PlusIcon,
-  SearchIcon,
-  XIcon,
-} from "lucide-react"
+import { CompassIcon, MessageSquarePlusIcon, PlusIcon, SearchIcon, XIcon } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
@@ -15,11 +11,7 @@ import {
   InputGroupInput,
 } from "@/components/ui/input-group"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip"
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { useIsMobile } from "@/hooks/use-mobile"
 
 export type ChatFilterTab = "all" | "unread" | "channels" | "direct"
@@ -73,45 +65,42 @@ export interface ChatConversationListHeaderProps {
   onOpenCreateChannel: () => void
 }
 
-export function ChatConversationListHeader(
-  props: Readonly<ChatConversationListHeaderProps>
-) {
+export function ChatConversationListHeader(props: Readonly<ChatConversationListHeaderProps>) {
+  const { t } = useTranslation()
   const isMobile = useIsMobile()
 
   return (
     <div className="flex shrink-0 flex-col gap-2.5 p-3">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <h2 className="text-base font-semibold">Messages</h2>
-          {props.totalUnread > 0 && (
-            <Badge variant="secondary">{props.totalUnread}</Badge>
-          )}
+          <h2 className="text-base font-semibold">{t("chat.messages")}</h2>
+          {props.totalUnread > 0 && <Badge variant="secondary">{props.totalUnread}</Badge>}
         </div>
 
         <div className="flex items-center gap-0.5">
           <HeaderActionIconButton
-            label="Search messages"
+            label={t("chat.searchMessages")}
             isMobile={isMobile}
             onClick={props.onOpenSearch}
           >
             <SearchIcon />
           </HeaderActionIconButton>
           <HeaderActionIconButton
-            label="Browse public channels"
+            label={t("chat.browseChannels")}
             isMobile={isMobile}
             onClick={props.onOpenDiscover}
           >
             <CompassIcon />
           </HeaderActionIconButton>
           <HeaderActionIconButton
-            label="New direct message"
+            label={t("chat.newDirect")}
             isMobile={isMobile}
             onClick={props.onOpenNewDm}
           >
             <MessageSquarePlusIcon />
           </HeaderActionIconButton>
           <HeaderActionIconButton
-            label="Create channel"
+            label={t("chat.createChannel")}
             isMobile={isMobile}
             onClick={props.onOpenCreateChannel}
           >
@@ -133,14 +122,14 @@ export function ChatConversationListHeader(
               props.onSearchChange("")
             }
           }}
-          placeholder="Filter conversations..."
-          aria-label="Filter conversations"
+          placeholder={t("chat.filterPlaceholder")}
+          aria-label={t("chat.filterConversations")}
         />
         {props.search.length > 0 && (
           <InputGroupAddon align="inline-end">
             <InputGroupButton
               size="icon-xs"
-              aria-label="Clear filter"
+              aria-label={t("chat.clearFilter")}
               onClick={() => props.onSearchChange("")}
             >
               <XIcon className="size-3.5" />
@@ -154,10 +143,10 @@ export function ChatConversationListHeader(
         onValueChange={(value) => props.onFilterChange(parseFilterTab(value))}
       >
         <TabsList className="w-full">
-          <TabsTrigger value="all">All</TabsTrigger>
-          <TabsTrigger value="unread">Unread</TabsTrigger>
-          <TabsTrigger value="channels">Channels</TabsTrigger>
-          <TabsTrigger value="direct">DMs</TabsTrigger>
+          <TabsTrigger value="all">{t("chat.all")}</TabsTrigger>
+          <TabsTrigger value="unread">{t("chat.unread")}</TabsTrigger>
+          <TabsTrigger value="channels">{t("chat.channels")}</TabsTrigger>
+          <TabsTrigger value="direct">{t("chat.direct")}</TabsTrigger>
         </TabsList>
       </Tabs>
     </div>

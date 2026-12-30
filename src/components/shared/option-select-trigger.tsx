@@ -1,4 +1,5 @@
 import type * as React from "react"
+import { useTranslation } from "react-i18next"
 import { cn } from "cn"
 import { ChevronDownIcon, XIcon } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
@@ -18,6 +19,7 @@ function MultiTags({
   disabled: boolean
   onRemove: (val: string) => void
 }>) {
+  const { t } = useTranslation()
   if (values.length === 0) {
     return <span className="truncate text-muted-foreground">{placeholder}</span>
   }
@@ -33,7 +35,7 @@ function MultiTags({
             {!disabled && (
               <button
                 type="button"
-                aria-label={`Remove ${label}`}
+                aria-label={t("sharedUi.optionSelect.removeItem", { label })}
                 onClick={(e) => {
                   e.stopPropagation()
                   onRemove(val)
@@ -114,6 +116,7 @@ export function OptionSelectTrigger({
   onRemoveTag,
   ...buttonProps
 }: Readonly<OptionSelectTriggerProps>) {
+  const { t } = useTranslation()
   const showClear = clearable && hasValue && !disabled
 
   return (
@@ -157,7 +160,7 @@ export function OptionSelectTrigger({
         {showClear && (
           <button
             type="button"
-            aria-label="Clear selection"
+            aria-label={t("sharedUi.optionSelect.clearSelection")}
             onClick={onClear}
             className="pointer-events-auto rounded-xs p-0.5 text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
           >

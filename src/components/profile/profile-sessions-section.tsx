@@ -1,3 +1,5 @@
+import { useTranslation as useProfileTranslation } from "react-i18next"
+import "@/lib/i18n"
 import { LogOutIcon } from "lucide-react"
 import type { UserSessionDto } from "@/api/generated/types/UserSessionDto"
 import { SessionDeviceIcon } from "@/components/admin-console/identity/session-device-icon"
@@ -7,17 +9,16 @@ import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { formatProfileDateTime } from "@/lib/profile/profile-parsers"
 
-function formatSessionTitle(session: UserSessionDto): string {
-  const browser = [session.browser, session.browserVersion]
-    .filter(Boolean)
-    .join(" ")
-  const os = [session.operatingSystem, session.osVersion]
-    .filter(Boolean)
-    .join(" ")
+function formatSessionTitle(
+  session: UserSessionDto,
+  t: ReturnType<typeof useProfileTranslation>["t"]
+): string {
+  const browser = [session.browser, session.browserVersion].filter(Boolean).join(" ")
+  const os = [session.operatingSystem, session.osVersion].filter(Boolean).join(" ")
   if (browser && os) {
-    return `${browser} on ${os}`
+    return t("profile.dynamic.sessionTitle", { browser, os })
   }
-  return browser || os || session.deviceType || "Active session"
+  return browser || os || session.deviceType || t("profile.dynamic.activeSession")
 }
 
 function SessionRow({
@@ -29,6 +30,7 @@ function SessionRow({
   isRevokingSession: boolean
   onRevokeSession: (sessionId: string) => void
 }>) {
+  const { t: _profileT } = useProfileTranslation()
   return (
     <div className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex min-w-0 items-center gap-3">
@@ -38,16 +40,17 @@ function SessionRow({
         <div className="flex min-w-0 flex-col">
           <div className="flex flex-wrap items-center gap-1.5">
             <span className="truncate text-sm font-medium">
-              {formatSessionTitle(session)}
+              {formatSessionTitle(session, _profileT)}
             </span>
             {session.isCurrentSession && (
               <Badge variant="secondary" className="text-[10px]">
-                Your current session
+                {_profileT("profile.text.kc00e0d2992", { defaultValue: "Your current session" })}
               </Badge>
             )}
           </div>
           <span className="truncate text-xs text-muted-foreground">
-            {session.ipAddress || "Unknown IP"} · Last active{" "}
+            {session.ipAddress || _profileT("profile.dynamic.unknownIp")}{" "}
+            {_profileT("profile.text.kc2fbb6643b", { defaultValue: "· Last active" })}{" "}
             {formatProfileDateTime(session.lastActivityAt)}
           </span>
         </div>
@@ -61,7 +64,7 @@ function SessionRow({
           onClick={() => onRevokeSession(session.id ?? "")}
           className="self-start text-destructive hover:text-destructive sm:self-center"
         >
-          Revoke
+          {_profileT("profile.text.k0be720759f", { defaultValue: "Revoke" })}
         </Button>
       )}
     </div>
@@ -79,6 +82,7 @@ function SessionsListBody({
   isRevokingSession: boolean
   onRevokeSession: (sessionId: string) => void
 }>) {
+  const { t: _profileT } = useProfileTranslation()
   if (isLoading) {
     return (
       <div className="rounded-lg border px-4">
@@ -106,7 +110,9 @@ function SessionsListBody({
   if (sessions.length === 0) {
     return (
       <p className="text-sm text-muted-foreground">
-        No active sessions returned by the server.
+        {_profileT("profile.text.kba46f3c935", {
+          defaultValue: "No active sessions returned by the server.",
+        })}
       </p>
     )
   }
@@ -142,13 +148,17 @@ export function ProfileSessionsSection({
   onRevokeSession: (sessionId: string) => void
   onRequestRevokeAll: () => void
 }>) {
+  const { t: _profileT } = useProfileTranslation()
   const hasOtherSessions = sessions.some((s) => !s.isCurrentSession)
 
   return (
     <div>
       <ProfileSettingsSectionHeader
-        title="Web sessions"
-        description="Devices currently signed into your account. Revoke any session that you do not recognize."
+        title={_profileT("profile.text.ke5dbf51627", { defaultValue: "Web sessions" })}
+        description={_profileT("profile.text.kff56981d1a", {
+          defaultValue:
+            "Devices currently signed into your account. Revoke any session that you do not recognize.",
+        })}
         dataSource="live"
         action={
           hasOtherSessions ? (
@@ -159,7 +169,7 @@ export function ProfileSessionsSection({
               onClick={onRequestRevokeAll}
             >
               <LogOutIcon />
-              Revoke other sessions
+              {_profileT("profile.text.k91a9e09035", { defaultValue: "Revoke other sessions" })}
             </Button>
           ) : null
         }

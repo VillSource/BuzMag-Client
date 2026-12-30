@@ -1,10 +1,10 @@
+import { useTranslation as useResumeTranslation } from "react-i18next"
+import "@/lib/i18n"
+import { useTranslation as useWorkflowTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import { cn } from "cn"
-import {
-  ChevronDownIcon,
-  ChevronRightIcon,
-  LayersIcon,
-} from "lucide-react"
+import { ChevronDownIcon, ChevronRightIcon, LayersIcon } from "lucide-react"
 import type { WorkflowExecutionLogRecord } from "@/api/generated/types/WorkflowExecutionLogRecord"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import {
@@ -13,19 +13,8 @@ import {
 } from "@/components/workflows/canvas/elsa-inspect-node-parts"
 import { InstanceJournalTimeline } from "@/components/workflows/running/instance-journal-timeline"
 import { INSPECT_STATUS_STYLES } from "@/lib/workflows/elsa-inspect-styles"
-import {
-  formatDurationMs,
-  formatRelativeTimestamp,
-} from "@/lib/workflows/elsa-instance-parsers"
-import type {
-  ExecutionStoryMilestone,
-  InspectHoverTarget,
-} from "@/lib/workflows/workflow-types"
-
-function resolveMilestoneTimeLabel(milestone: ExecutionStoryMilestone): string {
-  if (milestone.startedAt) return formatRelativeTimestamp(milestone.startedAt)
-  return milestone.status === "waiting" ? "Active now" : "—"
-}
+import { formatDurationMs, formatRelativeTimestamp } from "@/lib/workflows/elsa-instance-parsers"
+import type { ExecutionStoryMilestone, InspectHoverTarget } from "@/lib/workflows/workflow-types"
 
 function resolveMilestoneBorder(
   status: ExecutionStoryMilestone["status"],
@@ -44,6 +33,7 @@ function StoryMilestoneRuns({
   milestone: ExecutionStoryMilestone
   onSelect: (milestone: ExecutionStoryMilestone) => void
 }>) {
+  const { t: workflowT } = useWorkflowTranslation()
   const [expanded, setExpanded] = React.useState(false)
   if (!milestone.isLoopGroup || !milestone.runs?.length) return null
 
@@ -54,8 +44,16 @@ function StoryMilestoneRuns({
         onClick={() => setExpanded((v) => !v)}
         className="mt-1.5 inline-flex items-center gap-1 text-[10px] font-medium text-muted-foreground hover:text-foreground"
       >
-        {expanded ? <ChevronDownIcon className="size-3" /> : <ChevronRightIcon className="size-3" />}
-        <span>{expanded ? "Hide individual runs" : `Show all ${milestone.count} runs`}</span>
+        {expanded ? (
+          <ChevronDownIcon className="size-3" />
+        ) : (
+          <ChevronRightIcon className="size-3" />
+        )}
+        <span>
+          {expanded
+            ? workflowT("workflows.text.hide_runs")
+            : workflowT("workflows.text.show_runs", { count: milestone.count })}
+        </span>
       </button>
 
       {expanded && (
@@ -65,9 +63,15 @@ function StoryMilestoneRuns({
               key={run.id}
               className="flex items-center justify-between gap-2 rounded-lg bg-muted/40 px-2 py-1 text-[10px]"
             >
-              <span className="font-medium text-foreground">Run #{run.runNumber}</span>
-              <span className="text-muted-foreground">{formatRelativeTimestamp(run.startedAt)}</span>
-              <span className="font-mono text-muted-foreground">{formatDurationMs(run.durationMs)}</span>
+              <span className="font-medium text-foreground">
+                {workflowT("workflows.text.run_number", { number: run.runNumber })}
+              </span>
+              <span className="text-muted-foreground">
+                {formatRelativeTimestamp(run.startedAt)}
+              </span>
+              <span className="font-mono text-muted-foreground">
+                {formatDurationMs(run.durationMs)}
+              </span>
             </div>
           ))}
           {milestone.hasSubflow && (
@@ -80,7 +84,9 @@ function StoryMilestoneRuns({
               className="mt-0.5 inline-flex items-center gap-1 self-start text-[10px] font-semibold text-primary hover:underline"
             >
               <LayersIcon className="size-3" />
-              Inspect subflow & telemetry
+              {workflowT("workflows.text.inspect_subflow_telemetry", {
+                defaultValue: "Inspect subflow & telemetry",
+              })}
             </button>
           )}
         </div>
@@ -100,6 +106,8 @@ function StoryMilestoneCard({
   onSelect: (milestone: ExecutionStoryMilestone) => void
   onHover: (target: InspectHoverTarget | null) => void
 }>) {
+  const { t: workflowT } = useWorkflowTranslation()
+  const fallbackTime = milestone.status === "waiting" ? workflowT("workflows.text.active_now") : "—"
   const hoverTarget: InspectHoverTarget = { nodeId: milestone.nodeId, edgeId: milestone.edgeId }
   const hasDuration = milestone.durationMs !== null && milestone.durationMs !== undefined
 
@@ -136,8 +144,12 @@ function StoryMilestoneCard({
         )}
 
         <div className="flex items-center justify-between gap-2 text-[10px] text-muted-foreground">
-          <span>{resolveMilestoneTimeLabel(milestone)}</span>
-          {hasDuration && <span className="font-mono">{formatDurationMs(milestone.durationMs)}</span>}
+          <span>
+            {milestone.startedAt ? formatRelativeTimestamp(milestone.startedAt) : fallbackTime}
+          </span>
+          {hasDuration && (
+            <span className="font-mono">{formatDurationMs(milestone.durationMs)}</span>
+          )}
         </div>
       </button>
 
@@ -165,6 +177,8 @@ export function InstanceExecutionStory({
   onSelectRawActivity,
   onHoverTarget,
 }: Readonly<InstanceExecutionStoryProps>) {
+  const { t: _resumeT } = useResumeTranslation()
+  const { t: workflowT } = useWorkflowTranslation()
   const [tab, setTab] = React.useState<"story" | "raw">("story")
 
   return (
@@ -176,20 +190,26 @@ export function InstanceExecutionStory({
             onClick={() => setTab("story")}
             className={cn(
               "rounded-md px-2 py-1 font-medium transition-colors",
-              tab === "story" ? "bg-background text-foreground shadow-2xs" : "text-muted-foreground hover:text-foreground"
+              tab === "story"
+                ? "bg-background text-foreground shadow-2xs"
+                : "text-muted-foreground hover:text-foreground"
             )}
           >
-            Story ({milestones.length})
+            {_resumeT("workflows.text.resume_5004758896", { defaultValue: "Story (" })}
+            {milestones.length})
           </button>
           <button
             type="button"
             onClick={() => setTab("raw")}
             className={cn(
               "rounded-md px-2 py-1 font-medium transition-colors",
-              tab === "raw" ? "bg-background text-foreground shadow-2xs" : "text-muted-foreground hover:text-foreground"
+              tab === "raw"
+                ? "bg-background text-foreground shadow-2xs"
+                : "text-muted-foreground hover:text-foreground"
             )}
           >
-            Raw Log ({rawJournal.length})
+            {_resumeT("workflows.text.resume_5d0d650b9c", { defaultValue: "Raw Log (" })}
+            {rawJournal.length})
           </button>
         </div>
       </div>
@@ -207,13 +227,15 @@ export function InstanceExecutionStory({
           <div className="flex flex-col gap-2 p-2.5">
             {milestones.length === 0 ? (
               <p className="py-8 text-center text-xs text-muted-foreground">
-                No execution milestones recorded yet.
+                {workflowT("workflows.text.no_execution_milestones_recorded_yet", {
+                  defaultValue: "No execution milestones recorded yet.",
+                })}
               </p>
             ) : (
               milestones.map((ms) => {
                 const isSelected = Boolean(
                   (ms.edgeId && ms.edgeId === selectedEdgeId) ||
-                    (!ms.edgeId && ms.nodeId && ms.nodeId === selectedNodeId)
+                  (!ms.edgeId && ms.nodeId && ms.nodeId === selectedNodeId)
                 )
                 return (
                   <StoryMilestoneCard

@@ -1,3 +1,6 @@
+import { WorkerModalFooter } from "@/components/people/workers/worker-modal-footer"
+import { useTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import type { EndAssignmentBody } from "@/api/generated/types/EndAssignmentBody"
 import type { PositionAssignmentDto } from "@/api/generated/types/PositionAssignmentDto"
@@ -57,16 +60,12 @@ function EditAssignmentInner({
   onOpenChange: (open: boolean) => void
   onSave: (refId: string, body: UpdateAssignmentBody) => Promise<unknown>
 }>) {
+  const { t: tPeople } = useTranslation()
+
   const branchOpts = usePeopleTaxBranchOptions(assignment.legalEntityRefId)
-  const [effFrom, setEffFrom] = React.useState(() =>
-    toDateInputValue(assignment.effectiveFrom)
-  )
-  const [effTo, setEffTo] = React.useState(() =>
-    toDateInputValue(assignment.effectiveTo)
-  )
-  const [fte, setFte] = React.useState(() =>
-    String(toSafeNumber(assignment.ftePercentage, 100))
-  )
+  const [effFrom, setEffFrom] = React.useState(() => toDateInputValue(assignment.effectiveFrom))
+  const [effTo, setEffTo] = React.useState(() => toDateInputValue(assignment.effectiveTo))
+  const [fte, setFte] = React.useState(() => String(toSafeNumber(assignment.ftePercentage, 100)))
   const [branchRefId, setBranchRefId] = React.useState(() =>
     safeStr(assignment.workLocationTaxBranchRefId)
   )
@@ -96,29 +95,63 @@ function EditAssignmentInner({
     <OrgResponsiveModal
       open
       onOpenChange={(n) => !isPending && onOpenChange(n)}
-      title="Edit position assignment"
+      title={tPeople("people.text_cbe49fc3c5")}
       description={`${assignment.positionCode} — ${assignment.positionTitle}`}
       footer={
-        <>
-          <Button type="button" variant="outline" disabled={isPending} onClick={() => onOpenChange(false)}>Cancel</Button>
-          <Button type="submit" form="edit-seat-form" disabled={!effFrom || isPending}>
-            {isPending && <Spinner className="size-3.5" />}
-            Save changes
-          </Button>
-        </>
+        <WorkerModalFooter
+          form="edit-seat-form"
+          pending={isPending}
+          disabled={!effFrom}
+          onClose={() => onOpenChange(false)}
+          submitKey="people.text_179359b39e"
+          destructive={false}
+        />
       }
     >
-      <form id="edit-seat-form" onSubmit={(e) => void handleSubmit(e)} className="flex flex-col gap-3">
+      <form
+        id="edit-seat-form"
+        onSubmit={(e) => void handleSubmit(e)}
+        className="flex flex-col gap-3"
+      >
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-          <div className="flex flex-col gap-1.5"><Label>Effective from *</Label><PeopleDatePicker value={effFrom} onChange={setEffFrom} clearable={false} /></div>
-          <div className="flex flex-col gap-1.5"><Label>Effective to</Label><PeopleDatePicker value={effTo} onChange={setEffTo} placeholder="Optional end date" /></div>
-          <div className="flex flex-col gap-1.5"><Label>FTE %</Label><Input type="number" min={1} max={100} value={fte} onChange={(e) => setFte(e.target.value)} /></div>
+          <div className="flex flex-col gap-1.5">
+            <Label>{tPeople("people.text_d0e71fd981")}</Label>
+            <PeopleDatePicker value={effFrom} onChange={setEffFrom} clearable={false} />
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <Label>{tPeople("people.text_07f1b26975")}</Label>
+            <PeopleDatePicker
+              value={effTo}
+              onChange={setEffTo}
+              placeholder={tPeople("people.text_ea72403842")}
+            />
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <Label>{tPeople("people.text_3c575193c0")}</Label>
+            <Input
+              type="number"
+              min={1}
+              max={100}
+              value={fte}
+              onChange={(e) => setFte(e.target.value)}
+            />
+          </div>
         </div>
         <div className="flex flex-col gap-1.5">
-          <Label>Work location tax branch</Label>
-          <OrgLookupSelect value={branchRefId} onValueChange={setBranchRefId} options={branchOpts.options} placeholder="Default branch" emptyOptionValue="" emptyOptionLabel="Default branch" />
+          <Label>{tPeople("people.text_c37c56a037")}</Label>
+          <OrgLookupSelect
+            value={branchRefId}
+            onValueChange={setBranchRefId}
+            options={branchOpts.options}
+            placeholder={tPeople("people.text_80f8aa6ac7")}
+            emptyOptionValue=""
+            emptyOptionLabel={tPeople("people.text_80f8aa6ac7")}
+          />
         </div>
-        <div className="flex flex-col gap-1.5"><Label>Reason</Label><Input value={reason} onChange={(e) => setReason(e.target.value)} /></div>
+        <div className="flex flex-col gap-1.5">
+          <Label>{tPeople("people.text_f219cc0614")}</Label>
+          <Input value={reason} onChange={(e) => setReason(e.target.value)} />
+        </div>
       </form>
     </OrgResponsiveModal>
   )
@@ -162,6 +195,8 @@ function EndAssignmentInner({
   onOpenChange: (open: boolean) => void
   onEnd: (refId: string, body: EndAssignmentBody) => Promise<unknown>
 }>) {
+  const { t: tPeople } = useTranslation()
+
   const [effTo, setEffTo] = React.useState(todayDateInputValue)
   const [reason, setReason] = React.useState("")
 
@@ -186,21 +221,43 @@ function EndAssignmentInner({
     <OrgResponsiveModal
       open
       onOpenChange={(n) => !isPending && onOpenChange(n)}
-      title="End position assignment"
+      title={tPeople("people.text_73dbb8558c")}
       description={`${assignment.positionCode} — ${assignment.positionTitle}`}
       footer={
         <>
-          <Button type="button" variant="outline" disabled={isPending} onClick={() => onOpenChange(false)}>Cancel</Button>
-          <Button type="submit" form="end-seat-form" variant="destructive" disabled={!effTo || isPending}>
+          <Button
+            type="button"
+            variant="outline"
+            disabled={isPending}
+            onClick={() => onOpenChange(false)}
+          >
+            {tPeople("people.text_77dfd2135f")}
+          </Button>
+          <Button
+            type="submit"
+            form="end-seat-form"
+            variant="destructive"
+            disabled={!effTo || isPending}
+          >
             {isPending && <Spinner className="size-3.5" />}
-            End assignment
+            {tPeople("people.text_b6a1583f65")}
           </Button>
         </>
       }
     >
-      <form id="end-seat-form" onSubmit={(e) => void handleSubmit(e)} className="flex flex-col gap-3">
-        <div className="flex flex-col gap-1.5"><Label>End effective date *</Label><PeopleDatePicker value={effTo} onChange={setEffTo} clearable={false} /></div>
-        <div className="flex flex-col gap-1.5"><Label>Reason</Label><Input value={reason} onChange={(e) => setReason(e.target.value)} /></div>
+      <form
+        id="end-seat-form"
+        onSubmit={(e) => void handleSubmit(e)}
+        className="flex flex-col gap-3"
+      >
+        <div className="flex flex-col gap-1.5">
+          <Label>{tPeople("people.text_d8cdb11c07")}</Label>
+          <PeopleDatePicker value={effTo} onChange={setEffTo} clearable={false} />
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <Label>{tPeople("people.text_f219cc0614")}</Label>
+          <Input value={reason} onChange={(e) => setReason(e.target.value)} />
+        </div>
       </form>
     </OrgResponsiveModal>
   )

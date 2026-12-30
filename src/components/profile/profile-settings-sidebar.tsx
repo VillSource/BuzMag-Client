@@ -1,8 +1,7 @@
+import { useTranslation as useProfileTranslation } from "react-i18next"
+import "@/lib/i18n"
 import { RefreshCwIcon } from "lucide-react"
-import {
-  PROFILE_NAV_GROUPS,
-  type ProfileSectionId,
-} from "@/components/profile/profile-nav"
+import { PROFILE_NAV_GROUPS, type ProfileSectionId } from "@/components/profile/profile-nav"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -19,27 +18,20 @@ export function ProfileSettingsTopBar({
   isRefreshing: boolean
   onRefresh: () => void
 }>) {
+  const { t: _profileT } = useProfileTranslation()
   const { identity, erpMock } = viewModel
 
   return (
     <div className="flex items-center justify-between gap-4 pb-4">
       <div className="flex min-w-0 items-center gap-3.5">
         <Avatar size="lg" className="size-12 shrink-0">
-          {identity.imageUrl && (
-            <AvatarImage src={identity.imageUrl} alt={identity.fullName} />
-          )}
-          <AvatarFallback className="text-sm font-semibold">
-            {identity.initials}
-          </AvatarFallback>
+          {identity.imageUrl && <AvatarImage src={identity.imageUrl} alt={identity.fullName} />}
+          <AvatarFallback className="text-sm font-semibold">{identity.initials}</AvatarFallback>
         </Avatar>
         <div className="flex min-w-0 flex-col">
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="truncate text-lg font-semibold tracking-tight">
-              {identity.fullName}
-            </h1>
-            <span className="truncate text-sm text-muted-foreground">
-              (@{identity.userName})
-            </span>
+            <h1 className="truncate text-lg font-semibold tracking-tight">{identity.fullName}</h1>
+            <span className="truncate text-sm text-muted-foreground">(@{identity.userName})</span>
             <Badge variant="outline" className="font-mono text-[10px]">
               {erpMock.employment.employeeCode}
             </Badge>
@@ -58,7 +50,9 @@ export function ProfileSettingsTopBar({
         className="shrink-0"
       >
         <RefreshCwIcon className={isRefreshing ? "animate-spin" : ""} />
-        <span className="hidden sm:inline">Refresh</span>
+        <span className="hidden sm:inline">
+          {_profileT("profile.text.k56e3badc4e", { defaultValue: "Refresh" })}
+        </span>
       </Button>
     </div>
   )
@@ -71,10 +65,13 @@ export function ProfileSettingsSidebar({
   activeSection: ProfileSectionId
   onSelectSection: (id: ProfileSectionId) => void
 }>) {
+  const { t: _profileT } = useProfileTranslation()
   return (
     <>
       <nav
-        aria-label="Profile settings navigation"
+        aria-label={_profileT("profile.text.kee5fea8f52", {
+          defaultValue: "Profile settings navigation",
+        })}
         className="flex gap-1 overflow-x-auto pb-2 md:hidden"
       >
         {PROFILE_NAV_GROUPS.flatMap((group) => group.items).map((item) => {
@@ -89,14 +86,16 @@ export function ProfileSettingsSidebar({
               className="shrink-0"
             >
               <Icon className="size-3.5" />
-              {item.label}
+              {_profileT(`profile.dynamic.navigation.${item.id}`, { defaultValue: item.label })}
             </Button>
           )
         })}
       </nav>
 
       <aside
-        aria-label="Profile settings navigation"
+        aria-label={_profileT("profile.text.kee5fea8f52", {
+          defaultValue: "Profile settings navigation",
+        })}
         className="hidden w-56 shrink-0 flex-col gap-1 md:flex"
       >
         {PROFILE_NAV_GROUPS.map((group, idx) => (
@@ -104,7 +103,7 @@ export function ProfileSettingsSidebar({
             {idx > 0 && <Separator className="my-2" />}
             {group.label && (
               <span className="px-2.5 py-1 text-xs font-semibold text-muted-foreground">
-                {group.label}
+                {_profileT("profile.dynamic.navigation.accessGroup")}
               </span>
             )}
             <div className="flex flex-col gap-0.5">
@@ -125,7 +124,11 @@ export function ProfileSettingsSidebar({
                     )}
                   >
                     <Icon className="size-4 shrink-0" />
-                    <span className="truncate">{item.label}</span>
+                    <span className="truncate">
+                      {_profileT(`profile.dynamic.navigation.${item.id}`, {
+                        defaultValue: item.label,
+                      })}
+                    </span>
                   </button>
                 )
               })}

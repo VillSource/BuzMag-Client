@@ -19,11 +19,17 @@ import {
 } from "@/api/generated/hooks/masterData/useSearchHolidayCalendars"
 import { useUpdateHolidayCalendar } from "@/api/generated/hooks/masterData/useUpdateHolidayCalendar"
 import { useUpsertHolidayEntry } from "@/api/generated/hooks/masterData/useUpsertHolidayEntry"
+import i18n from "@/lib/i18n"
 import {
   notifyMasterDataError,
   notifyMasterDataSuccess,
   parseMasterDataPage,
 } from "@/lib/master-data/master-data-parsers"
+import {
+  masterDataErrorTitle,
+  masterDataFallback,
+  masterDataSuccess,
+} from "@/lib/master-data/master-data-toast"
 
 export function useHolidayCalendarsList(params: {
   pageNumber: number
@@ -87,91 +93,118 @@ function useInvalidateHolidayCalendars() {
   return { queryClient, invalidateLists, invalidateCalendar }
 }
 
+function refHolidayMutationOpts(opts: {
+  invalidateCalendar: (refId: string) => void
+  successTitle: string
+  errorTitle: string
+  errorFallback: string
+}) {
+  return {
+    mutation: {
+      onSuccess: (_: unknown, v: { path: { refId: string } }) => {
+        notifyMasterDataSuccess(opts.successTitle)
+        opts.invalidateCalendar(v.path.refId)
+      },
+      onError: (e: unknown) => notifyMasterDataError(opts.errorTitle, e, opts.errorFallback),
+    },
+  }
+}
+
 export function useHolidayCalendarMutations() {
-  const { queryClient, invalidateLists, invalidateCalendar } =
-    useInvalidateHolidayCalendars()
+  const { queryClient, invalidateLists, invalidateCalendar } = useInvalidateHolidayCalendars()
 
   const create = useCreateHolidayCalendar({
     mutation: {
       onSuccess: () => {
-        notifyMasterDataSuccess("Holiday calendar created")
+        notifyMasterDataSuccess(masterDataSuccess("created", "calendar"))
         invalidateLists()
       },
-      onError: (e) => notifyMasterDataError("Create failed", e, "Failed to create calendar."),
+      onError: (e) =>
+        notifyMasterDataError(
+          masterDataErrorTitle("create"),
+          e,
+          masterDataFallback("create", "calendar")
+        ),
     },
   })
-  const update = useUpdateHolidayCalendar({
-    mutation: {
-      onSuccess: (_, v) => {
-        notifyMasterDataSuccess("Holiday calendar updated")
-        invalidateCalendar(v.path.refId)
-      },
-      onError: (e) => notifyMasterDataError("Update failed", e, "Failed to update calendar."),
-    },
-  })
+  const update = useUpdateHolidayCalendar(
+    refHolidayMutationOpts({
+      invalidateCalendar,
+      successTitle: masterDataSuccess("updated", "calendar"),
+      errorTitle: masterDataErrorTitle("update"),
+      errorFallback: masterDataFallback("update", "calendar"),
+    })
+  )
   const remove = useDeleteHolidayCalendar({
     mutation: {
       onSuccess: () => {
-        notifyMasterDataSuccess("Holiday calendar deleted")
+        notifyMasterDataSuccess(masterDataSuccess("deleted", "calendar"))
         invalidateLists()
       },
-      onError: (e) => notifyMasterDataError("Delete failed", e, "Failed to delete calendar."),
+      onError: (e) =>
+        notifyMasterDataError(
+          masterDataErrorTitle("delete"),
+          e,
+          masterDataFallback("delete", "calendar")
+        ),
     },
   })
-  const activate = useActivateHolidayCalendar({
-    mutation: {
-      onSuccess: (_, v) => {
-        notifyMasterDataSuccess("Holiday calendar activated")
-        invalidateCalendar(v.path.refId)
-      },
-      onError: (e) => notifyMasterDataError("Activate failed", e, "Failed to activate."),
-    },
-  })
-  const deactivate = useDeactivateHolidayCalendar({
-    mutation: {
-      onSuccess: (_, v) => {
-        notifyMasterDataSuccess("Holiday calendar deactivated")
-        invalidateCalendar(v.path.refId)
-      },
-      onError: (e) => notifyMasterDataError("Deactivate failed", e, "Failed to deactivate."),
-    },
-  })
-  const upsertEntry = useUpsertHolidayEntry({
-    mutation: {
-      onSuccess: (_, v) => {
-        notifyMasterDataSuccess("Holiday entry saved")
-        invalidateCalendar(v.path.refId)
-      },
-      onError: (e) => notifyMasterDataError("Save failed", e, "Failed to save holiday."),
-    },
-  })
-  const removeEntry = useRemoveHolidayEntry({
-    mutation: {
-      onSuccess: (_, v) => {
-        notifyMasterDataSuccess("Holiday entry removed")
-        invalidateCalendar(v.path.refId)
-      },
-      onError: (e) => notifyMasterDataError("Remove failed", e, "Failed to remove holiday."),
-    },
-  })
+  const activate = useActivateHolidayCalendar(
+    refHolidayMutationOpts({
+      invalidateCalendar,
+      successTitle: masterDataSuccess("activated", "calendar"),
+      errorTitle: masterDataErrorTitle("activate"),
+      errorFallback: masterDataFallback("activate", "calendar"),
+    })
+  )
+  const deactivate = useDeactivateHolidayCalendar(
+    refHolidayMutationOpts({
+      invalidateCalendar,
+      successTitle: masterDataSuccess("deactivated", "calendar"),
+      errorTitle: masterDataErrorTitle("deactivate"),
+      errorFallback: masterDataFallback("deactivate", "calendar"),
+    })
+  )
+  const upsertEntry = useUpsertHolidayEntry(
+    refHolidayMutationOpts({
+      invalidateCalendar,
+      successTitle: masterDataSuccess("saved", "holidayEntry"),
+      errorTitle: masterDataErrorTitle("save"),
+      errorFallback: masterDataFallback("save", "holidayEntry"),
+    })
+  )
+  const removeEntry = useRemoveHolidayEntry(
+    refHolidayMutationOpts({
+      invalidateCalendar,
+      successTitle: masterDataSuccess("removed", "holidayEntry"),
+      errorTitle: masterDataErrorTitle("remove"),
+      errorFallback: masterDataFallback("remove", "holidayEntry"),
+    })
+  )
   const cloneYear = useCloneHolidayCalendarYear({
     mutation: {
       onSuccess: (res, v) => {
         notifyMasterDataSuccess(
-          "Holiday year cloned",
-          `Copied ${res.copiedCount}, skipped ${res.skippedCount}, overwritten ${res.overwrittenCount}.`
+          masterDataSuccess("cloned", "holidayYear"),
+          i18n.t("adminUi.masterData.holidayCalendars.clone.resultSummary", {
+            copied: res.copiedCount,
+            skipped: res.skippedCount,
+            overwritten: res.overwrittenCount,
+          })
         )
         void queryClient.invalidateQueries({
           queryKey: getHolidayEntriesByYearQueryKey({
-            path: {
-              refId: v.body.targetHolidayCalendarRefId,
-              year: Number(v.body.targetYear),
-            },
+            path: { refId: v.body.targetHolidayCalendarRefId, year: Number(v.body.targetYear) },
           }),
         })
         invalidateCalendar(v.body.targetHolidayCalendarRefId)
       },
-      onError: (e) => notifyMasterDataError("Clone failed", e, "Failed to clone year."),
+      onError: (e) =>
+        notifyMasterDataError(
+          masterDataErrorTitle("clone"),
+          e,
+          masterDataFallback("clone", "holidayYear")
+        ),
     },
   })
 

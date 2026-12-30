@@ -1,0 +1,62 @@
+{
+  "masterToast": {
+    "resources": {
+      "calendar": "holiday calendar",
+      "holidayEntry": "holiday entry",
+      "holidayYear": "holiday year",
+      "conversion": "conversion",
+      "currency": "exchange rate",
+      "paymentMethod": "payment method",
+      "paymentTerm": "payment term",
+      "region": "region",
+      "sequenceRule": "document sequence rule",
+      "sequenceCounter": "sequence counter",
+      "taxCode": "tax code",
+      "uom": "unit of measure",
+      "masterDataDefaults": "master data defaults"
+    },
+    "success": {
+      "created": "{{resource}} created",
+      "updated": "{{resource}} updated",
+      "deleted": "{{resource}} deleted",
+      "activated": "{{resource}} activated",
+      "deactivated": "{{resource}} deactivated",
+      "saved": "{{resource}} saved",
+      "removed": "{{resource}} removed",
+      "defaultUpdated": "Default {{resource}} updated",
+      "seeded": "{{resource}} seeded",
+      "cloned": "{{resource}} cloned",
+      "processedExchangeRates": "Processed {{count}} exchange rate(s)"
+    },
+    "errorTitles": {
+      "create": "Create failed",
+      "update": "Update failed",
+      "delete": "Delete failed",
+      "action": "Action failed",
+      "activate": "Activate failed",
+      "deactivate": "Deactivate failed",
+      "save": "Save failed",
+      "remove": "Remove failed",
+      "clone": "Clone failed",
+      "seed": "Seed failed",
+      "preview": "Preview failed",
+      "bulk": "Bulk upsert failed"
+    },
+    "fallback": {
+      "create": "Failed to create {{resource}}.",
+      "update": "Failed to update {{resource}}.",
+      "delete": "Failed to delete {{resource}}.",
+      "activate": "Failed to activate {{resource}}.",
+      "deactivate": "Failed to deactivate {{resource}}.",
+      "save": "Failed to save {{resource}}.",
+      "remove": "Failed to remove {{resource}}.",
+      "defaultUpdate": "Failed to set default {{resource}}.",
+      "clone": "Failed to clone year.",
+      "seed": "Failed to seed default master data.",
+      "seedCounter": "Failed to seed sequence counter.",
+      "preview": "Failed to preview sequence number.",
+      "bulk": "Failed to bulk upsert exchange rates.",
+      "unexpected": "An unexpected error occurred."
+    }
+  }
+}

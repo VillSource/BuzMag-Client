@@ -1,3 +1,5 @@
+import { useTranslation as useWorkflowTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import { cn } from "cn"
 import { ChevronDownIcon, ChevronUpIcon, SearchIcon } from "lucide-react"
@@ -30,10 +32,7 @@ function useTrackedPropertyChanges(
   entries: Array<[string, unknown]>
 ): Map<string, PropertyChangeKind> {
   const signature = React.useMemo(
-    () =>
-      entries
-        .map(([key, val]) => `${key}:${formatCopyText(val)}`)
-        .join("\u0000"),
+    () => entries.map(([key, val]) => `${key}:${formatCopyText(val)}`).join("\u0000"),
     [entries]
   )
 
@@ -74,6 +73,7 @@ function PropertyEntryCard({
   value: unknown
   changeKind?: PropertyChangeKind
 }>) {
+  const { t: workflowT } = useWorkflowTranslation()
   return (
     <div
       className={cn(
@@ -94,7 +94,7 @@ function PropertyEntryCard({
                   : "bg-amber-500/15 text-amber-700 dark:text-amber-300"
               )}
             >
-              {changeKind === "new" ? "New" : "Updated"}
+              {workflowT(changeKind === "new" ? "workflows.text.new" : "workflows.text.updated")}
             </span>
           )}
         </div>
@@ -110,6 +110,7 @@ function InstanceRuntimeMetadataCard({
 }: Readonly<{
   instance: WorkflowInstanceModel
 }>) {
+  const { t: workflowT } = useWorkflowTranslation()
   const [open, setOpen] = React.useState(false)
   const rows = buildInstanceMetadataRows(instance)
 
@@ -120,20 +121,18 @@ function InstanceRuntimeMetadataCard({
         onClick={() => setOpen((v) => !v)}
         className="flex w-full items-center justify-between px-3 py-2 text-xs font-semibold text-muted-foreground hover:text-foreground"
       >
-        <span>Instance Runtime Metadata</span>
-        {open ? (
-          <ChevronUpIcon className="size-3.5" />
-        ) : (
-          <ChevronDownIcon className="size-3.5" />
-        )}
+        <span>
+          {workflowT("workflows.text.instance_runtime_metadata", {
+            defaultValue: "Instance Runtime Metadata",
+          })}
+        </span>
+        {open ? <ChevronUpIcon className="size-3.5" /> : <ChevronDownIcon className="size-3.5" />}
       </button>
       {open && (
         <div className="grid grid-cols-2 gap-2.5 border-t p-3 text-[11px]">
           {rows.map((row) => (
             <div key={row.label} className="min-w-0">
-              <div className="text-[10px] text-muted-foreground">
-                {row.label}
-              </div>
+              <div className="text-[10px] text-muted-foreground">{row.label}</div>
               <div
                 className={cn(
                   "mt-0.5 truncate font-medium text-foreground",
@@ -156,6 +155,7 @@ export function InstancePropertiesTab({
 }: Readonly<{
   instance: WorkflowInstanceModel
 }>) {
+  const { t: workflowT } = useWorkflowTranslation()
   const [query, setQuery] = React.useState("")
   const [hideEmpty, setHideEmpty] = React.useState(false)
   const propertiesPayload = instance.workflowState?.properties
@@ -171,9 +171,7 @@ export function InstancePropertiesTab({
       entries.filter(([key, val]) => {
         if (hideEmpty && isEmptyRecord(val)) return false
         if (!normalized) return true
-        return `${key} ${formatCopyText(val)}`
-          .toLowerCase()
-          .includes(normalized)
+        return `${key} ${formatCopyText(val)}`.toLowerCase().includes(normalized)
       }),
     [entries, hideEmpty, normalized]
   )
@@ -188,14 +186,16 @@ export function InstancePropertiesTab({
             <span className="inline-block size-1.5 shrink-0 animate-pulse rounded-full bg-emerald-500" />
           )}
           <span className="truncate">
-            {isRunning ? "Live monitoring" : "Snapshot"} ·{" "}
+            {workflowT(isRunning ? "workflows.text.live_monitoring" : "workflows.text.snapshot")} ·{" "}
             {formatRelativeTimestamp(instance.updatedAt)}
           </span>
         </div>
         {entries.length > 0 && (
           <CopyValueButton
             value={propertiesPayload}
-            title="Copy all workflow properties JSON"
+            title={workflowT("workflows.text.copy_all_workflow_properties_json", {
+              defaultValue: "Copy all workflow properties JSON",
+            })}
           />
         )}
       </div>
@@ -206,7 +206,9 @@ export function InstancePropertiesTab({
           <Input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Filter properties..."
+            placeholder={workflowT("workflows.text.filter_properties", {
+              defaultValue: "Filter properties...",
+            })}
             className="h-8 pl-8 text-xs"
           />
         </div>
@@ -220,24 +222,19 @@ export function InstancePropertiesTab({
               : "bg-card text-muted-foreground hover:text-foreground"
           )}
         >
-          {hideEmpty ? "Populated" : "All"}
+          {workflowT(hideEmpty ? "workflows.text.populated" : "workflows.text.all")}
         </button>
       </div>
 
       {filtered.length === 0 ? (
         <div className="rounded-xl border border-dashed p-5 text-center text-xs text-muted-foreground">
           {entries.length === 0
-            ? "No workflow properties recorded on this instance yet."
-            : "No properties match your current filter."}
+            ? workflowT("workflows.text.no_properties_recorded")
+            : workflowT("workflows.text.no_properties_match")}
         </div>
       ) : (
         filtered.map(([key, val]) => (
-          <PropertyEntryCard
-            key={key}
-            propKey={key}
-            value={val}
-            changeKind={changes.get(key)}
-          />
+          <PropertyEntryCard key={key} propKey={key} value={val} changeKind={changes.get(key)} />
         ))
       )}
 

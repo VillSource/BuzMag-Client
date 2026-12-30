@@ -1,3 +1,5 @@
+import { useTranslation as useAdminOrgTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import { PlusIcon, RulerIcon } from "lucide-react"
 import type { UnitOfMeasureDto } from "@/api/generated/types/UnitOfMeasureDto"
@@ -15,10 +17,7 @@ import { AdminSearchInput } from "@/components/admin-console/shared/admin-search
 import { MasterDataEnumSelect } from "@/components/shared/master-data-select"
 import { Button } from "@/components/ui/button"
 import { useDebouncedValue } from "@/hooks/use-debounced-value"
-import {
-  useUnitOfMeasureMutations,
-  useUnitsOfMeasureQuery,
-} from "@/hooks/use-master-data-uom"
+import { useUnitOfMeasureMutations, useUnitsOfMeasureQuery } from "@/hooks/use-master-data-uom"
 import { parseActiveFilter } from "@/lib/master-data/master-data-parsers"
 
 function UomToolbar({
@@ -38,20 +37,36 @@ function UomToolbar({
   onStatus: (v: string) => void
   onAdd: () => void
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   return (
     <div className="flex flex-wrap items-center gap-2 border-b px-3 py-2.5 md:px-6">
-      <AdminSearchInput value={search} placeholder="Search units of measure…" onChange={onSearch} />
-      <MasterDataEnumSelect enumKey="uomDimensions" value={dimension} onChange={onDimension} placeholder="All dimensions" title="Filter by Dimension" className="w-44" />
+      <AdminSearchInput
+        value={search}
+        placeholder={_adminOrgT("adminConsole.text.k84bac047c2", {
+          defaultValue: "Search units of measure…",
+        })}
+        onChange={onSearch}
+      />
+      <MasterDataEnumSelect
+        enumKey="uomDimensions"
+        value={dimension}
+        onChange={onDimension}
+        placeholder={_adminOrgT("adminConsole.text.kd9a65ba6b9", {
+          defaultValue: "All dimensions",
+        })}
+        title={_adminOrgT("adminConsole.text.ke1ffeafd08", { defaultValue: "Filter by Dimension" })}
+        className="w-44"
+      />
       <MasterDataStatusFilter value={status} onChange={onStatus} />
       <Button size="sm" className="ml-auto" onClick={onAdd}>
         <PlusIcon />
-        Add UoM
+        {_adminOrgT("adminConsole.text.k69cde8efaa", { defaultValue: "Add UoM" })}
       </Button>
     </div>
   )
 }
 
-export function UomTab() {
+function useUomTabState() {
   const [page, setPage] = React.useState(1)
   const [search, setSearch] = React.useState("")
   const [dimension, setDimension] = React.useState<string | null>(null)
@@ -89,18 +104,121 @@ export function UomTab() {
     }
     mutations.remove.mutate(
       { path: { code: deleting.code } },
-      { onSuccess: () => { setDeleting(null); setSelected(null) } }
+      {
+        onSuccess: () => {
+          setDeleting(null)
+          setSelected(null)
+        },
+      }
     )
   }
 
+  return {
+    setPage,
+    search,
+    setSearch,
+    dimension,
+    setDimension,
+    status,
+    setStatus,
+    selected,
+    setSelected,
+    formOpen,
+    setFormOpen,
+    editing,
+    setEditing,
+    deleting,
+    setDeleting,
+    query,
+    mutations,
+    handleToggleActive,
+    handleDeleteConfirm,
+  }
+}
+
+export function UomTab() {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
+  const state = useUomTabState()
+
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <UomToolbar search={search} dimension={dimension} status={status} onSearch={(v) => { setSearch(v); setPage(1) }} onDimension={(v) => { setDimension(v); setPage(1) }} onStatus={(v) => { setStatus(v); setPage(1) }} onAdd={() => { setEditing(null); setFormOpen(true) }} />
-      <MasterDataListViewport isLoading={query.isLoading} isError={query.isError} isEmpty={query.items.length === 0} errorTitle="Failed to load units of measure" errorDescription="Could not fetch units of measure." onRetry={() => void query.refetch()} emptyIcon={<RulerIcon />} emptyTitle="No units of measure found" emptyDescription="Create a unit of measure or seed defaults." mobileContent={<UomMobileList items={query.items} onSelect={setSelected} />} desktopContent={<UomTable items={query.items} onSelect={setSelected} />} />
-      <AdminPagination pageNumber={query.meta.pageNumber} totalPages={query.meta.totalPages} totalCount={query.meta.totalCount} itemLabel="units of measure" hasPrevious={query.meta.hasPrevious} hasNext={query.meta.hasNext} onPageChange={setPage} />
-      <UomDetailPanel selected={selected} onClose={() => setSelected(null)} onEdit={(item) => { setEditing(item); setFormOpen(true) }} onToggleActive={handleToggleActive} onDelete={setDeleting} />
-      <UomFormModal open={formOpen} editing={editing} onOpenChange={setFormOpen} />
-      <AdminDeleteDialog open={Boolean(deleting)} title="Delete unit of measure?" targetName={deleting ? `${deleting.code} (${deleting.name})` : ""} description="will be permanently deleted." isPending={mutations.remove.isPending} onOpenChange={(o) => { if (!o) { setDeleting(null) } }} onConfirm={handleDeleteConfirm} />
+      <UomToolbar
+        search={state.search}
+        dimension={state.dimension}
+        status={state.status}
+        onSearch={(v) => {
+          state.setSearch(v)
+          state.setPage(1)
+        }}
+        onDimension={(v) => {
+          state.setDimension(v)
+          state.setPage(1)
+        }}
+        onStatus={(v) => {
+          state.setStatus(v)
+          state.setPage(1)
+        }}
+        onAdd={() => {
+          state.setEditing(null)
+          state.setFormOpen(true)
+        }}
+      />
+      <MasterDataListViewport
+        isLoading={state.query.isLoading}
+        isError={state.query.isError}
+        isEmpty={state.query.items.length === 0}
+        errorTitle={_adminOrgT("adminUi.masterData.uom.errors.loadTitle")}
+        errorDescription={_adminOrgT("adminUi.masterData.uom.errors.loadDescription")}
+        onRetry={() => void state.query.refetch()}
+        emptyIcon={<RulerIcon />}
+        emptyTitle={_adminOrgT("adminConsole.text.k3b0038ff4b", {
+          defaultValue: "No units of measure found",
+        })}
+        emptyDescription={_adminOrgT("adminConsole.text.k56ac4ce94b", {
+          defaultValue: "Create a unit of measure or seed defaults.",
+        })}
+        mobileContent={<UomMobileList items={state.query.items} onSelect={state.setSelected} />}
+        desktopContent={<UomTable items={state.query.items} onSelect={state.setSelected} />}
+      />
+      <AdminPagination
+        pageNumber={state.query.meta.pageNumber}
+        totalPages={state.query.meta.totalPages}
+        totalCount={state.query.meta.totalCount}
+        itemLabel={_adminOrgT("adminUi.masterData.uom.paginationLabel")}
+        hasPrevious={state.query.meta.hasPrevious}
+        hasNext={state.query.meta.hasNext}
+        onPageChange={state.setPage}
+      />
+      <UomDetailPanel
+        selected={state.selected}
+        onClose={() => state.setSelected(null)}
+        onEdit={(item) => {
+          state.setEditing(item)
+          state.setFormOpen(true)
+        }}
+        onToggleActive={state.handleToggleActive}
+        onDelete={state.setDeleting}
+      />
+      <UomFormModal
+        open={state.formOpen}
+        editing={state.editing}
+        onOpenChange={state.setFormOpen}
+      />
+      <AdminDeleteDialog
+        open={Boolean(state.deleting)}
+        title={_adminOrgT("adminConsole.text.ka6d75f031f", {
+          defaultValue: "Delete unit of measure?",
+        })}
+        targetName={state.deleting ? `${state.deleting.code} (${state.deleting.name})` : ""}
+        description="will be permanently deleted."
+        isPending={state.mutations.remove.isPending}
+        onOpenChange={(o) => {
+          if (!o) {
+            state.setDeleting(null)
+          }
+        }}
+        onConfirm={state.handleDeleteConfirm}
+      />
     </div>
   )
 }

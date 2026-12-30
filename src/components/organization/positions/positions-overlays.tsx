@@ -1,3 +1,5 @@
+import { useTranslation as useAdminOrgTranslation } from "react-i18next"
+import "@/lib/i18n"
 import type { PositionDetailResponse } from "@/api/generated/types/PositionDetailResponse"
 import { PositionDetailContent } from "@/components/organization/positions/position-detail-content"
 import { PositionFormModal } from "@/components/organization/positions/position-form-modal"
@@ -30,6 +32,7 @@ function PositionInspectPanel({
   onEdit: (refId: string) => void
   onSetDeleteTarget: (t: { refId: string; label: string } | null) => void
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   return (
     <OrgResponsivePanel
       open={Boolean(inspectRefId)}
@@ -38,7 +41,7 @@ function PositionInspectPanel({
           onCloseInspect()
         }
       }}
-      title={detail?.title ?? "Position details"}
+      title={detail?.title ?? _adminOrgT("orgUi.positions.inspect.title")}
       description={detail?.code}
       onOpenFullPage={inspectRefId ? () => onOpenFullPage(inspectRefId) : undefined}
     >
@@ -49,7 +52,11 @@ function PositionInspectPanel({
         onRetry={onRefetchDetail}
         onEdit={(item) => onEdit(item.refId)}
         onToggleActive={(item) => {
-          if (item.isActive) { void mutations.deactivatePosition(item.refId) } else { void mutations.activatePosition(item.refId) }
+          if (item.isActive) {
+            void mutations.deactivatePosition(item.refId)
+          } else {
+            void mutations.activatePosition(item.refId)
+          }
         }}
         onDelete={(item) =>
           onSetDeleteTarget({ refId: item.refId, label: `${item.code} — ${item.title}` })
@@ -97,6 +104,7 @@ export function PositionsOverlays({
   onSetDeleteTarget: (t: { refId: string; label: string } | null) => void
   onConfirmDelete: () => void
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   const formEntity = editRefId ? (detail ?? null) : null
   return (
     <>
@@ -128,7 +136,7 @@ export function PositionsOverlays({
       />
       <OrgDeleteDialog
         open={Boolean(deleteTarget)}
-        title="Delete position?"
+        title={_adminOrgT("organization.text.kbec1c18b72", { defaultValue: "Delete position?" })}
         targetName={deleteTarget?.label ?? ""}
         description="will be soft-deleted."
         isPending={mutations.isDeleting}

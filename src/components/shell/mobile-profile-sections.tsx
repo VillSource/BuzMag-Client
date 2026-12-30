@@ -10,6 +10,9 @@ import {
   SunIcon,
 } from "lucide-react"
 import type { TenantInfo, UserProfile } from "@/adapters/types"
+import { LanguageSelector } from "@/components/shell/language-selector"
+import { useTranslation } from "react-i18next"
+import "@/lib/i18n"
 import type { ThemeMode } from "@/components/theme-context"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
@@ -25,16 +28,13 @@ export function ProfileSummaryCard({
   user: UserProfile
   onManageWorkspace: () => void
 }>) {
+  const { t } = useTranslation()
   return (
     <Card>
       <CardContent className="flex flex-col items-center gap-3 py-5 text-center">
         <Avatar size="lg" className="size-16 text-lg">
-          {user.avatarUrl && (
-            <AvatarImage src={user.avatarUrl} alt={user.name} />
-          )}
-          <AvatarFallback className="text-base font-semibold">
-            {user.initials}
-          </AvatarFallback>
+          {user.avatarUrl && <AvatarImage src={user.avatarUrl} alt={user.name} />}
+          <AvatarFallback className="text-base font-semibold">{user.initials}</AvatarFallback>
         </Avatar>
 
         <div className="flex min-w-0 flex-col items-center gap-1">
@@ -51,7 +51,7 @@ export function ProfileSummaryCard({
           className="mt-1 rounded-full px-5"
           onClick={onManageWorkspace}
         >
-          My Profile
+          {t("myProfile")}
         </Button>
       </CardContent>
     </Card>
@@ -73,6 +73,7 @@ export function ProfilePreferencesCard({
   onToggleTheme,
   onOpenNotifications,
 }: Readonly<ProfilePreferencesCardProps>) {
+  const { t } = useTranslation()
   return (
     <Card>
       <CardContent className="flex flex-col p-1.5">
@@ -84,21 +85,21 @@ export function ProfilePreferencesCard({
               <MoonIcon className="size-4 shrink-0 text-muted-foreground" />
             )}
             <div className="flex min-w-0 flex-col">
-              <span className="text-sm font-medium">Dark Mode</span>
+              <span className="text-sm font-medium">{t("darkMode")}</span>
               <span className="text-xs text-muted-foreground">
-                {theme === "dark"
-                  ? "Dark appearance enabled"
-                  : "Light appearance enabled"}
+                {t(theme === "dark" ? "darkEnabled" : "lightEnabled")}
               </span>
             </div>
           </div>
           <Switch
             checked={theme === "dark"}
             onCheckedChange={onToggleTheme}
-            aria-label="Toggle dark mode"
+            aria-label={t("toggleDark")}
           />
         </div>
 
+        <Separator className="my-1" />
+        <LanguageSelector />
         <Separator className="my-1" />
 
         <Button
@@ -108,7 +109,7 @@ export function ProfilePreferencesCard({
         >
           <span className="flex min-w-0 items-center gap-3">
             <BellIcon className="size-4 shrink-0 text-muted-foreground" />
-            <span className="truncate text-sm font-medium">Notifications</span>
+            <span className="truncate text-sm font-medium">{t("notifications")}</span>
           </span>
           <span className="flex shrink-0 items-center gap-1.5">
             {unreadBadge && <Badge variant="destructive">{unreadBadge}</Badge>}
@@ -122,17 +123,11 @@ export function ProfilePreferencesCard({
           <div className="flex min-w-0 items-center gap-3">
             <Building2Icon className="size-4 shrink-0 text-muted-foreground" />
             <div className="flex min-w-0 flex-col">
-              <span className="truncate text-sm font-medium">
-                {tenant.name}
-              </span>
-              <span className="text-xs text-muted-foreground">
-                Active workspace
-              </span>
+              <span className="truncate text-sm font-medium">{tenant.name}</span>
+              <span className="text-xs text-muted-foreground">{t("activeWorkspace")}</span>
             </div>
           </div>
-          <Badge variant="outline">
-            {tenant.authorizedModulesCount} modules
-          </Badge>
+          <Badge variant="outline">{t("modules", { count: tenant.authorizedModulesCount })}</Badge>
         </div>
       </CardContent>
     </Card>
@@ -146,6 +141,7 @@ export function ProfileShortcutsCard({
   onNavigate: (path: string) => void
   onSignOut: () => void
 }>) {
+  const { t } = useTranslation()
   return (
     <Card>
       <CardContent className="flex flex-col p-1.5">
@@ -156,9 +152,7 @@ export function ProfileShortcutsCard({
         >
           <span className="flex min-w-0 items-center gap-3">
             <SettingsIcon className="size-4 shrink-0 text-muted-foreground" />
-            <span className="truncate text-sm font-medium">
-              Workspace Settings
-            </span>
+            <span className="truncate text-sm font-medium">{t("workspaceSettings")}</span>
           </span>
           <ChevronRightIcon className="size-4 text-muted-foreground" />
         </Button>
@@ -170,9 +164,7 @@ export function ProfileShortcutsCard({
         >
           <span className="flex min-w-0 items-center gap-3">
             <ShieldCheckIcon className="size-4 shrink-0 text-muted-foreground" />
-            <span className="truncate text-sm font-medium">
-              Roles &amp; Security
-            </span>
+            <span className="truncate text-sm font-medium">{t("rolesSecurity")}</span>
           </span>
           <ChevronRightIcon className="size-4 text-muted-foreground" />
         </Button>
@@ -184,9 +176,7 @@ export function ProfileShortcutsCard({
         >
           <span className="flex min-w-0 items-center gap-3">
             <LifeBuoyIcon className="size-4 shrink-0 text-muted-foreground" />
-            <span className="truncate text-sm font-medium">
-              Help &amp; Support Desk
-            </span>
+            <span className="truncate text-sm font-medium">{t("helpSupport")}</span>
           </span>
           <ChevronRightIcon className="size-4 text-muted-foreground" />
         </Button>
@@ -199,7 +189,7 @@ export function ProfileShortcutsCard({
           className="h-auto justify-start gap-3 rounded-lg px-3 py-2.5 text-destructive hover:text-destructive"
         >
           <LogOutIcon className="size-4 shrink-0" />
-          <span className="text-sm font-medium">Sign out</span>
+          <span className="text-sm font-medium">{t("signOut")}</span>
         </Button>
       </CardContent>
     </Card>

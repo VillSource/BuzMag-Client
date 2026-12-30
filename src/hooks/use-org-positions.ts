@@ -30,10 +30,8 @@ import { useUpdatePosition } from "@/api/generated/hooks/organizations/useUpdate
 import type { CreatePositionRequest } from "@/api/generated/types/CreatePositionRequest"
 import type { UpdatePositionRequest } from "@/api/generated/types/UpdatePositionRequest"
 import { toast } from "@/components/ui/toast"
-import {
-  formatOrgError,
-  parseOrgPaged,
-} from "@/lib/organization/org-api-parsers"
+import { orgToast } from "@/hooks/org-toast"
+import { formatOrgError, parseOrgPaged } from "@/lib/organization/org-api-parsers"
 
 export interface PositionFilters {
   pageNumber: number
@@ -61,23 +59,13 @@ export function useOrgPositionsQuery(filters: PositionFilters) {
       PageNumber: filters.pageNumber,
       PageSize: filters.pageSize,
       Keyword: filters.keyword.trim() || undefined,
-      LegalEntityRefId:
-        filters.legalEntityRefId === "all"
-          ? undefined
-          : filters.legalEntityRefId,
-      OrgUnitRefId:
-        filters.orgUnitRefId === "all" ? undefined : filters.orgUnitRefId,
+      LegalEntityRefId: filters.legalEntityRefId === "all" ? undefined : filters.legalEntityRefId,
+      OrgUnitRefId: filters.orgUnitRefId === "all" ? undefined : filters.orgUnitRefId,
       JobRefId: filters.jobRefId === "all" ? undefined : filters.jobRefId,
-      JobGradeRefId:
-        filters.jobGradeRefId === "all" ? undefined : filters.jobGradeRefId,
-      IsActive:
-        filters.statusFilter === "all"
-          ? undefined
-          : filters.statusFilter === "active",
+      JobGradeRefId: filters.jobGradeRefId === "all" ? undefined : filters.jobGradeRefId,
+      IsActive: filters.statusFilter === "all" ? undefined : filters.statusFilter === "active",
       IsLeadership:
-        filters.leadershipFilter === "all"
-          ? undefined
-          : filters.leadershipFilter === "leadership",
+        filters.leadershipFilter === "all" ? undefined : filters.leadershipFilter === "leadership",
     },
   })
   const paged = React.useMemo(
@@ -88,10 +76,7 @@ export function useOrgPositionsQuery(filters: PositionFilters) {
 }
 
 export function useOrgPositionDetailQuery(refId: string | null) {
-  return useGetPosition(
-    { path: { refId: refId ?? "" } },
-    { query: { enabled: Boolean(refId) } }
-  )
+  return useGetPosition({ path: { refId: refId ?? "" } }, { query: { enabled: Boolean(refId) } })
 }
 
 export function useOrgPositionReportingChainQuery(refId: string | null) {
@@ -118,9 +103,7 @@ export function useOrgPositionVacancyQuery(options: {
       query: {
         LegalEntityRefId: options.legalEntityRefId,
         OrgUnitRefId:
-          options.orgUnitRefId && options.orgUnitRefId !== "all"
-            ? options.orgUnitRefId
-            : undefined,
+          options.orgUnitRefId && options.orgUnitRefId !== "all" ? options.orgUnitRefId : undefined,
         ActiveOnly: options.activeOnly,
       },
     },
@@ -164,10 +147,10 @@ export function useOrgPositionMutations() {
     mutation: {
       onSuccess: () => {
         invalidateAll()
-        toast.add({ type: "success", title: "Position created" })
+        toast.add({ type: "success", title: orgToast("success.positionCreated") })
       },
       onError: (err) =>
-        notifyError("Create failed", err, "Could not create position."),
+        notifyError(orgToast("errors.createFailed"), err, orgToast("fallback.createPosition")),
     },
   })
 
@@ -175,10 +158,10 @@ export function useOrgPositionMutations() {
     mutation: {
       onSuccess: (_, vars) => {
         invalidateAll(vars.path.refId)
-        toast.add({ type: "success", title: "Position updated" })
+        toast.add({ type: "success", title: orgToast("success.positionUpdated") })
       },
       onError: (err) =>
-        notifyError("Update failed", err, "Could not update position."),
+        notifyError(orgToast("errors.updateFailed"), err, orgToast("fallback.updatePosition")),
     },
   })
 
@@ -186,10 +169,14 @@ export function useOrgPositionMutations() {
     mutation: {
       onSuccess: (_, vars) => {
         invalidateAll(vars.path.refId)
-        toast.add({ type: "success", title: "Position activated" })
+        toast.add({ type: "success", title: orgToast("success.positionActivated") })
       },
       onError: (err) =>
-        notifyError("Activation failed", err, "Could not activate position."),
+        notifyError(
+          orgToast("errors.activationFailed"),
+          err,
+          orgToast("fallback.activatePosition")
+        ),
     },
   })
 
@@ -197,13 +184,13 @@ export function useOrgPositionMutations() {
     mutation: {
       onSuccess: (_, vars) => {
         invalidateAll(vars.path.refId)
-        toast.add({ type: "success", title: "Position deactivated" })
+        toast.add({ type: "success", title: orgToast("success.positionDeactivated") })
       },
       onError: (err) =>
         notifyError(
-          "Deactivation failed",
+          orgToast("errors.deactivationFailed"),
           err,
-          "Could not deactivate position."
+          orgToast("fallback.deactivatePosition")
         ),
     },
   })
@@ -212,26 +199,22 @@ export function useOrgPositionMutations() {
     mutation: {
       onSuccess: (_, vars) => {
         invalidateAll(vars.path.refId)
-        toast.add({ type: "success", title: "Position deleted" })
+        toast.add({ type: "success", title: orgToast("success.positionDeleted") })
       },
       onError: (err) =>
-        notifyError("Delete failed", err, "Could not delete position."),
+        notifyError(orgToast("errors.deleteFailed"), err, orgToast("fallback.deletePosition")),
     },
   })
 
   return {
-    createPosition: (body: CreatePositionRequest) =>
-      createMutation.mutateAsync({ body }),
+    createPosition: (body: CreatePositionRequest) => createMutation.mutateAsync({ body }),
     isCreating: createMutation.isPending,
     updatePosition: (refId: string, body: UpdatePositionRequest) =>
       updateMutation.mutateAsync({ path: { refId }, body }),
     isUpdating: updateMutation.isPending,
-    activatePosition: (refId: string) =>
-      activateMutation.mutateAsync({ path: { refId } }),
-    deactivatePosition: (refId: string) =>
-      deactivateMutation.mutateAsync({ path: { refId } }),
-    deletePosition: (refId: string) =>
-      deleteMutation.mutateAsync({ path: { refId } }),
+    activatePosition: (refId: string) => activateMutation.mutateAsync({ path: { refId } }),
+    deactivatePosition: (refId: string) => deactivateMutation.mutateAsync({ path: { refId } }),
+    deletePosition: (refId: string) => deleteMutation.mutateAsync({ path: { refId } }),
     isDeleting: deleteMutation.isPending,
   }
 }

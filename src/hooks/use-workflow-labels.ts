@@ -1,4 +1,5 @@
 import * as React from "react"
+import i18n from "@/lib/i18n"
 import { useQueryClient } from "@tanstack/react-query"
 import { useElsaLabelsEndpointsLabelsDeleteDelete } from "@/api/generated/hooks/elsa/useElsaLabelsEndpointsLabelsDeleteDelete"
 import {
@@ -21,19 +22,10 @@ import {
 import { asElsaRequest } from "@/lib/workflows/elsa-request-helpers"
 
 export function useWorkflowLabelsQuery() {
-  const requestBody = React.useMemo(
-    () => asElsaRequest({ page: 0, pageSize: 100 }),
-    []
-  )
+  const requestBody = React.useMemo(() => asElsaRequest({ page: 0, pageSize: 100 }), [])
   const query = useElsaLabelsEndpointsLabelsListList({ body: requestBody })
-  const labels = React.useMemo(
-    () => parseWorkflowLabels(query.data),
-    [query.data]
-  )
-  const labelMap = React.useMemo(
-    () => new Map(labels.map((item) => [item.id, item])),
-    [labels]
-  )
+  const labels = React.useMemo(() => parseWorkflowLabels(query.data), [query.data])
+  const labelMap = React.useMemo(() => new Map(labels.map((item) => [item.id, item])), [labels])
 
   return { ...query, labels, labelMap }
 }
@@ -48,10 +40,7 @@ export function useDefinitionLabelsQuery(definitionVersionOrId: string | null) {
     { body },
     { query: { enabled } }
   )
-  const labelIds = React.useMemo(
-    () => parseDefinitionLabelIds(query.data),
-    [query.data]
-  )
+  const labelIds = React.useMemo(() => parseDefinitionLabelIds(query.data), [query.data])
 
   return { ...query, labelIds }
 }
@@ -88,10 +77,14 @@ export function useWorkflowLabelMutations() {
     mutation: {
       onSuccess: () => {
         invalidateLabels()
-        toast.add({ type: "success", title: "Label created" })
+        toast.add({ type: "success", title: i18n.t("workflowsUi.labels.toasts.created") })
       },
       onError: (err) =>
-        notifyLabelError("Could not create label", err, "Create failed."),
+        notifyLabelError(
+          i18n.t("workflowsUi.labels.toasts.createFailed"),
+          err,
+          i18n.t("workflowsUi.labels.toasts.createFailedDesc")
+        ),
     },
   })
 
@@ -99,10 +92,14 @@ export function useWorkflowLabelMutations() {
     mutation: {
       onSuccess: () => {
         invalidateLabels()
-        toast.add({ type: "success", title: "Label updated" })
+        toast.add({ type: "success", title: i18n.t("workflowsUi.labels.toasts.updated") })
       },
       onError: (err) =>
-        notifyLabelError("Could not update label", err, "Update failed."),
+        notifyLabelError(
+          i18n.t("workflowsUi.labels.toasts.updateFailed"),
+          err,
+          i18n.t("workflowsUi.labels.toasts.updateFailedDesc")
+        ),
     },
   })
 
@@ -110,31 +107,37 @@ export function useWorkflowLabelMutations() {
     mutation: {
       onSuccess: () => {
         invalidateLabels()
-        toast.add({ type: "success", title: "Label deleted" })
+        toast.add({ type: "success", title: i18n.t("workflowsUi.labels.toasts.deleted") })
       },
       onError: (err) =>
-        notifyLabelError("Could not delete label", err, "Delete failed."),
+        notifyLabelError(
+          i18n.t("workflowsUi.labels.toasts.deleteFailed"),
+          err,
+          i18n.t("workflowsUi.labels.toasts.deleteFailedDesc")
+        ),
     },
   })
 
-  const assignMutation =
-    useElsaLabelsEndpointsWorkflowDefinitionLabelsUpdateUpdate({
-      mutation: {
-        onSuccess: (_, variables) => {
-          const rawBody = variables.body as unknown as Record<string, unknown>
-          const targetId = typeof rawBody.id === "string" ? rawBody.id : ""
-          void queryClient.invalidateQueries({
-            queryKey:
-              elsaLabelsEndpointsWorkflowDefinitionLabelsListListQueryKey({
-                body: asElsaRequest({ id: targetId }),
-              }),
-          })
-          toast.add({ type: "success", title: "Workflow labels updated" })
-        },
-        onError: (err) =>
-          notifyLabelError("Label assignment failed", err, "Assign failed."),
+  const assignMutation = useElsaLabelsEndpointsWorkflowDefinitionLabelsUpdateUpdate({
+    mutation: {
+      onSuccess: (_, variables) => {
+        const rawBody = variables.body as unknown as Record<string, unknown>
+        const targetId = typeof rawBody.id === "string" ? rawBody.id : ""
+        void queryClient.invalidateQueries({
+          queryKey: elsaLabelsEndpointsWorkflowDefinitionLabelsListListQueryKey({
+            body: asElsaRequest({ id: targetId }),
+          }),
+        })
+        toast.add({ type: "success", title: i18n.t("workflowsUi.labels.toasts.assigned") })
       },
-    })
+      onError: (err) =>
+        notifyLabelError(
+          i18n.t("workflowsUi.labels.toasts.assignFailed"),
+          err,
+          i18n.t("workflowsUi.labels.toasts.assignFailedDesc")
+        ),
+    },
+  })
 
   return {
     createLabel: (input: SaveWorkflowLabelInput) =>
@@ -154,8 +157,7 @@ export function useWorkflowLabelMutations() {
           color: input.color,
         }),
       }),
-    deleteLabel: (id: string) =>
-      deleteMutation.mutateAsync({ body: asElsaRequest({ id }) }),
+    deleteLabel: (id: string) => deleteMutation.mutateAsync({ body: asElsaRequest({ id }) }),
     assignDefinitionLabels: (id: string, labelIds: string[]) =>
       assignMutation.mutateAsync({ body: asElsaRequest({ id, ids: labelIds }) }),
     isSavingLabel: createMutation.isPending || updateMutation.isPending,

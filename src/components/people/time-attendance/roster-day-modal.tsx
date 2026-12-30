@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import { SendIcon, Trash2Icon } from "lucide-react"
 import type { EffectiveDayScheduleDto } from "@/api/generated/types/EffectiveDayScheduleDto"
@@ -36,13 +38,16 @@ export interface RosterDayModalProps {
 }
 
 function ResolvedDayBanner({ resolvedDay }: Readonly<{ resolvedDay: EffectiveDayScheduleDto }>) {
+  const { t: tPeople } = useTranslation()
+
   const dayTypes = useEffectiveDayTypeOptions()
   const sources = useScheduleResolutionSourceOptions()
   return (
     <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border bg-muted/30 px-3 py-2 text-xs">
       <div className="flex flex-col gap-0.5">
         <span className="font-medium">
-          Resolved: {getOptionLabel(dayTypes.labelMap, resolvedDay.dayType)}
+          {tPeople("people.text_5a8b9c61d7")}{" "}
+          {getOptionLabel(dayTypes.labelMap, resolvedDay.dayType)}
           {resolvedDay.holidayName ? ` (${resolvedDay.holidayName})` : ""}
         </span>
         {resolvedDay.startTime && (
@@ -52,7 +57,8 @@ function ResolvedDayBanner({ resolvedDay }: Readonly<{ resolvedDay: EffectiveDay
         )}
       </div>
       <Badge variant="outline" className="text-[10px]">
-        Source: {getOptionLabel(sources.labelMap, resolvedDay.resolutionSource)}
+        {tPeople("people.text_922acd282c")}{" "}
+        {getOptionLabel(sources.labelMap, resolvedDay.resolutionSource)}
       </Badge>
     </div>
   )
@@ -63,8 +69,7 @@ function initialRosterState(
   resolvedDay: EffectiveDayScheduleDto | undefined,
   shifts: ShiftDefinitionDto[]
 ) {
-  const fallbackShift: string | null =
-    resolvedDay?.shiftDefinitionRefId ?? shifts[0]?.refId ?? null
+  const fallbackShift: string | null = resolvedDay?.shiftDefinitionRefId ?? shifts[0]?.refId ?? null
   if (!rosterEntry) {
     return { entryType: "WORKING_SHIFT", shiftId: fallbackShift, note: "" }
   }
@@ -83,10 +88,20 @@ function RosterDayFormBody({
   shifts,
   onOpenChange,
   onUpsert,
-}: Readonly<Pick<
-  RosterDayModalProps,
-  "employeeId" | "workDate" | "resolvedDay" | "rosterEntry" | "shifts" | "onOpenChange" | "onUpsert"
->>) {
+}: Readonly<
+  Pick<
+    RosterDayModalProps,
+    | "employeeId"
+    | "workDate"
+    | "resolvedDay"
+    | "rosterEntry"
+    | "shifts"
+    | "onOpenChange"
+    | "onUpsert"
+  >
+>) {
+  const { t: tPeople } = useTranslation()
+
   const [form, setForm] = React.useState(() => initialRosterState(rosterEntry, resolvedDay, shifts))
   const [error, setError] = React.useState<string | null>(null)
   const entryTypes = useRosterEntryTypeOptions()
@@ -100,7 +115,7 @@ function RosterDayFormBody({
   const handleSave = async (e: React.SyntheticEvent) => {
     e.preventDefault()
     if (!employeeId || !workDate || (needsShift && !form.shiftId)) {
-      setError("Please select a shift definition for a working day.")
+      setError(tPeople("peopleUi.roster.validation.shiftRequired"))
       return
     }
     try {
@@ -125,31 +140,40 @@ function RosterDayFormBody({
           {error}
         </div>
       )}
-      <form id="roster-day-form" onSubmit={(e) => void handleSave(e)} className="flex flex-col gap-3.5">
+      <form
+        id="roster-day-form"
+        onSubmit={(e) => void handleSave(e)}
+        className="flex flex-col gap-3.5"
+      >
         <Field>
-          <FieldLabel>Entry Type *</FieldLabel>
+          <FieldLabel>{tPeople("people.text_17b98089fb")}</FieldLabel>
           <LabeledSelect
             value={form.entryType}
             onValueChange={(v) => v && patch({ entryType: v })}
             options={entryTypes.selectOptions}
-            ariaLabel="Entry Type"
+            ariaLabel={tPeople("people.text_fb689ca8bd")}
           />
         </Field>
         {needsShift && (
           <Field>
-            <FieldLabel>Shift Definition *</FieldLabel>
+            <FieldLabel>{tPeople("people.text_cd18d45900")}</FieldLabel>
             <LabeledSelect
               value={form.shiftId}
               onValueChange={(v) => patch({ shiftId: v })}
               options={shiftLookup.selectOptions}
-              placeholder="Select shift..."
-              ariaLabel="Shift Definition"
+              placeholder={tPeople("people.text_3b9e2c2bfc")}
+              ariaLabel={tPeople("people.text_a58c5cddee")}
             />
           </Field>
         )}
         <Field>
-          <FieldLabel>Note</FieldLabel>
-          <Textarea rows={2} value={form.note} placeholder="Optional shift swap or coverage note..." onChange={(e) => patch({ note: e.target.value })} />
+          <FieldLabel>{tPeople("people.text_2c924e3088")}</FieldLabel>
+          <Textarea
+            rows={2}
+            value={form.note}
+            placeholder={tPeople("people.text_7426d0938f")}
+            onChange={(e) => patch({ note: e.target.value })}
+          />
         </Field>
       </form>
     </div>
@@ -157,31 +181,60 @@ function RosterDayFormBody({
 }
 
 export function RosterDayModal(props: Readonly<RosterDayModalProps>) {
+  const { t: tPeople } = useTranslation()
+
   const { rosterEntry, isPending, onOpenChange, onDelete, onPublish } = props
   return (
     <OrgResponsiveModal
       open={props.open}
       onOpenChange={onOpenChange}
-      title={`Roster Override · ${props.workDate}`}
-      description={props.employeeName ? `Managing shift for ${props.employeeName}` : undefined}
+      title={tPeople("peopleUi.roster.overrideModalTitle", { date: props.workDate })}
+      description={
+        props.employeeName
+          ? tPeople("people.conditional.manageShiftFor", { name: props.employeeName })
+          : undefined
+      }
       footer={
         <div className="flex w-full flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-1.5">
             {rosterEntry && (
-              <Button type="button" size="sm" variant="destructive" disabled={isPending} onClick={async () => { await onDelete(rosterEntry.refId); onOpenChange(false) }}>
-                <Trash2Icon />Remove
+              <Button
+                type="button"
+                size="sm"
+                variant="destructive"
+                disabled={isPending}
+                onClick={async () => {
+                  await onDelete(rosterEntry.refId)
+                  onOpenChange(false)
+                }}
+              >
+                <Trash2Icon />
+                {tPeople("people.text_e963907dac")}
               </Button>
             )}
             {rosterEntry && rosterEntry.status !== "PUBLISHED" && (
-              <Button type="button" size="sm" variant="outline" disabled={isPending} onClick={async () => { await onPublish(rosterEntry.refId); onOpenChange(false) }}>
-                <SendIcon />Publish
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                disabled={isPending}
+                onClick={async () => {
+                  await onPublish(rosterEntry.refId)
+                  onOpenChange(false)
+                }}
+              >
+                <SendIcon />
+                {tPeople("people.text_5656400564")}
               </Button>
             )}
           </div>
           <div className="flex items-center gap-2">
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>
+            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+              {tPeople("people.text_77dfd2135f")}
+            </Button>
             <Button type="submit" form="roster-day-form" disabled={isPending}>
-              {isPending && <Spinner className="size-3.5" />}Save override
+              {isPending && <Spinner className="size-3.5" />}
+              {tPeople("people.text_56409176f9")}
             </Button>
           </div>
         </div>

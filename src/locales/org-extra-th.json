@@ -1,0 +1,280 @@
+{
+  "orgUi": {
+    "shared": {
+      "none": "ไม่มี",
+      "unassigned": "ยังไม่กำหนด",
+      "assigned": "กำหนดแล้ว",
+      "notAssigned": "ยังไม่ได้กำหนด",
+      "remove": "นำออก",
+      "allLegalEntities": "นิติบุคคลทั้งหมด",
+      "legalEntityFilterAria": "ตัวกรองนิติบุคคล",
+      "allStatus": "ทุกสถานะ",
+      "currencyPlaceholder": "THB",
+      "openFullPage": "เปิดเต็มหน้า",
+      "rowActionsAria": "การดำเนินการสำหรับ {{title}}",
+      "paginationSummary": "หน้า {{pageNumber}} จาก {{totalPages}} · {{totalCount}} {{itemLabel}}",
+      "paginationCount": "{{totalCount}} {{itemLabel}}"
+    },
+    "referenceTypes": {
+      "entriesCount": "{{count}} รายการ"
+    },
+    "costCenters": {
+      "postingStatus": {
+        "blocked": "ระงับการลงบัญชี",
+        "open": "เปิดรับการลงบัญชี"
+      },
+      "detail": {
+        "backToList": "กลับไปยังศูนย์ต้นทุน",
+        "fallbackTitle": "ศูนย์ต้นทุน"
+      },
+      "inspect": {
+        "title": "รายละเอียดศูนย์ต้นทุน"
+      },
+      "form": {
+        "parentNoneRoot": "ไม่มี (ระดับบนสุด)",
+        "codePlaceholder": "เช่น CC-1000"
+      },
+      "pagination": {
+        "itemLabel": "ศูนย์ต้นทุน"
+      }
+    },
+    "jobs": {
+      "detail": {
+        "backToList": "กลับไปยังรายการงาน",
+        "fallbackTitle": "งาน"
+      },
+      "inspect": {
+        "title": "รายละเอียดงาน"
+      },
+      "form": {
+        "codePlaceholder": "เช่น SWE-SR"
+      },
+      "filters": {
+        "allFamilies": "กลุ่มงานทั้งหมด",
+        "allGrades": "ระดับงานทั้งหมด"
+      },
+      "table": {
+        "gradeWithRank": "{{code}} (ลำดับ {{rank}})"
+      },
+      "pagination": {
+        "itemLabel": "งาน"
+      }
+    },
+    "jobFamilies": {
+      "actions": {
+        "add": "เพิ่มกลุ่มงาน"
+      },
+      "detail": {
+        "backToList": "กลับไปยังกลุ่มงาน",
+        "fallbackTitle": "กลุ่มงาน"
+      },
+      "inspect": {
+        "title": "รายละเอียดกลุ่มงาน"
+      },
+      "modal": {
+        "createTitle": "สร้างกลุ่มงาน",
+        "editTitle": "แก้ไขกลุ่มงาน"
+      },
+      "form": {
+        "codePlaceholder": "เช่น ENG",
+        "namePlaceholder": "วิศวกรรม",
+        "intlNamePlaceholder": "Engineering"
+      },
+      "pagination": {
+        "itemLabel": "กลุ่มงาน"
+      }
+    },
+    "jobGrades": {
+      "actions": {
+        "add": "เพิ่มระดับงาน"
+      },
+      "fields": {
+        "rankOrder": "ลำดับขั้น",
+        "levelCategory": "หมวดหมู่ระดับงาน"
+      },
+      "detail": {
+        "backToList": "กลับไปยังระดับงาน",
+        "fallbackTitle": "ระดับงาน"
+      },
+      "inspect": {
+        "title": "รายละเอียดระดับงาน"
+      },
+      "form": {
+        "codePlaceholder": "เช่น G5"
+      },
+      "pagination": {
+        "itemLabel": "ระดับงาน"
+      }
+    },
+    "legalEntities": {
+      "actions": {
+        "edit": "แก้ไขนิติบุคคล",
+        "delete": "ลบนิติบุคคล"
+      },
+      "table": {
+        "taxIdLabel": "เลขประจำตัวผู้เสียภาษี: {{taxId}}",
+        "activeBranchesCount": "{{count}} สาขาที่เปิดใช้งาน"
+      },
+      "inspect": {
+        "title": "รายละเอียดนิติบุคคล"
+      },
+      "detail": {
+        "backToList": "กลับไปยังนิติบุคคล",
+        "fallbackTitle": "นิติบุคคล",
+        "fiscalMonthValue": "เดือนที่ {{month}}"
+      },
+      "holidayCalendar": {
+        "modalDescription": "กำหนดปฏิทินวันหยุดเริ่มต้นสำหรับ {{legalName}}"
+      },
+      "modal": {
+        "createDescription": "ลงทะเบียนนิติบุคคลของบริษัทพร้อมสาขาสำนักงานใหญ่ (ไม่บังคับ)",
+        "editDescription": "อัปเดตข้อมูลการจดทะเบียนของ {{code}}"
+      },
+      "form": {
+        "codePlaceholder": "เช่น ACME-TH",
+        "countryPlaceholder": "เช่น TH",
+        "timeZonePlaceholder": "Asia/Bangkok"
+      },
+      "profile": {
+        "logoUrlPlaceholder": "https://...",
+        "websitePlaceholder": "https://company.example"
+      },
+      "pagination": {
+        "itemLabel": "นิติบุคคล"
+      },
+      "taxBranches": {
+        "actions": {
+          "edit": "แก้ไขสาขา",
+          "setHolidayCalendar": "กำหนดปฏิทินวันหยุด",
+          "close": "ปิดสาขา",
+          "reactivate": "เปิดใช้งานสาขาอีกครั้ง",
+          "remove": "นำสาขาออก"
+        },
+        "detail": {
+          "registeredDate": "วันที่จดทะเบียน: {{date}}",
+          "closedDate": "วันที่ปิดสาขา: {{date}}",
+          "branchCodeSubtitle": "สาขา {{code}}"
+        },
+        "holidayCalendar": {
+          "modalDescription": "กำหนดปฏิทินวันหยุดเฉพาะสำหรับ {{branchName}} (เว้นว่างเพื่อใช้ตามนิติบุคคล)"
+        },
+        "list": {
+          "registeredCountOne": "สาขาที่จดทะเบียน {{count}} สาขา",
+          "registeredCountOther": "สาขาที่จดทะเบียน {{count}} สาขา"
+        },
+        "form": {
+          "branchCodePlaceholder": "เช่น 00001"
+        },
+        "modal": {
+          "createDescription": "ลงทะเบียนสาขาหรือสถานประกอบการใหม่ภายใต้นิติบุคคลนี้",
+          "editDescription": "อัปเดตข้อมูลการจดทะเบียนสำหรับสาขา {{branchCode}}"
+        }
+      }
+    },
+    "positions": {
+      "detail": {
+        "backToList": "กลับไปยังตำแหน่งงาน",
+        "fallbackTitle": "ตำแหน่งงาน",
+        "noDirectReports": "ยังไม่มีตำแหน่งงานที่รายงานตรง"
+      },
+      "reportingChain": {
+        "empty": "ไม่พบสายการบังคับบัญชาเหนือตำแหน่งนี้"
+      },
+      "subtree": {
+        "empty": "ไม่มีตำแหน่งงานภายใต้สายบังคับบัญชานี้"
+      },
+      "incumbents": {
+        "countOne": "ผู้ดำรงตำแหน่ง {{count}} คน",
+        "countOther": "ผู้ดำรงตำแหน่ง {{count}} คน",
+        "fteBadge": "{{percentage}}% FTE",
+        "sinceDate": "ตั้งแต่ {{date}}"
+      },
+      "inspect": {
+        "title": "รายละเอียดตำแหน่งงาน"
+      },
+      "form": {
+        "codePlaceholder": "เช่น POS-ENG-01",
+        "titlePlaceholder": "รองประธานฝ่ายวิศวกรรม",
+        "intlTitlePlaceholder": "VP of Engineering",
+        "gradeInherit": "ใช้ตามงานที่อ้างอิง",
+        "reportsToTopLevel": "ไม่มี (ระดับสูงสุด)"
+      },
+      "table": {
+        "mobileMeta": "{{legalEntityName}} · งาน: {{jobCode}} · อัตรากำลัง {{headcount}}"
+      },
+      "filters": {
+        "allOrgUnits": "หน่วยงานทั้งหมด",
+        "allUnits": "หน่วยงานทั้งหมด",
+        "allJobs": "งานทั้งหมด"
+      },
+      "vacancy": {
+        "totalHeadcount": "อัตรากำลังรวม: {{count}}",
+        "filledCount": "บรรจุแล้ว: {{count}}",
+        "openCount": "อัตราว่าง: {{count}}",
+        "openBadge": "ว่าง {{count}} อัตรา",
+        "vacantBadge": "ว่าง {{count}} อัตรา"
+      },
+      "pagination": {
+        "itemLabel": "ตำแหน่งงาน"
+      }
+    },
+    "units": {
+      "common": {
+        "rootUnit": "หน่วยงานระดับบนสุด",
+        "root": "ระดับบนสุด",
+        "vacant": "ว่าง"
+      },
+      "detail": {
+        "backToList": "กลับไปยังหน่วยงาน",
+        "fallbackTitle": "หน่วยงาน"
+      },
+      "inspect": {
+        "title": "รายละเอียดหน่วยงาน"
+      },
+      "form": {
+        "codePlaceholder": "เช่น ENG-CORE",
+        "rootUnitOption": "หน่วยงานระดับบนสุด (ไม่มีต้นสังกัด)",
+        "vacantManagerOption": "ว่าง (ยังไม่กำหนด)"
+      },
+      "modal": {
+        "createDescription": "เพิ่มหน่วยงานระดับบนสุดหรือหน่วยงานย่อย",
+        "editDescription": "อัปเดตรายละเอียดสำหรับ {{code}}"
+      },
+      "moveModal": {
+        "description": "เลือกหน่วยงานต้นสังกัดใหม่สำหรับ {{unitLabel}} หรือเลื่อนเป็นหน่วยงานระดับบนสุด"
+      },
+      "managerModal": {
+        "description": "เลือกหรือล้างตำแหน่งผู้จัดการสำหรับ {{unitLabel}}",
+        "vacantOption": "ว่าง (ล้างตำแหน่งผู้จัดการ)"
+      },
+      "leadership": {
+        "vacantManager": "ตำแหน่งผู้จัดการว่าง"
+      },
+      "table": {
+        "parentLabel": "ต้นสังกัด: {{name}}",
+        "managerLabel": "ผู้จัดการ: {{title}}"
+      },
+      "pagination": {
+        "itemLabel": "หน่วยงาน"
+      }
+    },
+    "unitTypes": {
+      "fields": {
+        "hierarchyLevel": "ระดับโครงสร้าง"
+      },
+      "detail": {
+        "backToList": "กลับไปยังประเภทหน่วยงาน",
+        "fallbackTitle": "ประเภทหน่วยงาน"
+      },
+      "inspect": {
+        "title": "รายละเอียดประเภทหน่วยงาน"
+      },
+      "form": {
+        "codePlaceholder": "เช่น DEPT"
+      },
+      "pagination": {
+        "itemLabel": "ประเภทหน่วยงาน"
+      }
+    }
+  }
+}

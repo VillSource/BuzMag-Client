@@ -1,3 +1,5 @@
+import { useTranslation as useWorkflowTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import { PlusIcon } from "lucide-react"
 import type { ActivityDescriptor } from "@/api/generated/types/ActivityDescriptor"
@@ -13,10 +15,7 @@ import {
   readActivityOutputBinding,
   writeActivityOutputBinding,
 } from "@/lib/workflows/elsa-expression-codec"
-import type {
-  ElsaActivityJson,
-  SelectOptionItem,
-} from "@/lib/workflows/workflow-types"
+import type { ElsaActivityJson, SelectOptionItem } from "@/lib/workflows/workflow-types"
 
 function QuickVariableCreator({
   defaultName,
@@ -28,13 +27,10 @@ function QuickVariableCreator({
   defaultName: string
   typeName: string
   storageDriverOptions?: SelectOptionItem[]
-  onCreate: (
-    name: string,
-    typeName: string,
-    storageDriverTypeName?: string | null
-  ) => void
+  onCreate: (name: string, typeName: string, storageDriverTypeName?: string | null) => void
   onCancel: () => void
 }>) {
+  const { t: workflowT } = useWorkflowTranslation()
   const [name, setName] = React.useState(defaultName)
   const [storage, setStorage] = React.useState("")
   const defaultStorage = storageDriverOptions?.[0]?.value ?? ""
@@ -51,7 +47,9 @@ function QuickVariableCreator({
         <Input
           autoFocus
           value={name}
-          placeholder="Variable name..."
+          placeholder={workflowT("workflows.text.variable_name", {
+            defaultValue: "Variable name...",
+          })}
           onChange={(e) => setName(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === "Enter") {
@@ -62,11 +60,23 @@ function QuickVariableCreator({
           }}
           className="h-7 flex-1 text-xs"
         />
-        <Button type="button" size="sm" className="h-7 px-2 text-xs" disabled={!name.trim()} onClick={submit}>
-          Save
+        <Button
+          type="button"
+          size="sm"
+          className="h-7 px-2 text-xs"
+          disabled={!name.trim()}
+          onClick={submit}
+        >
+          {workflowT("workflows.text.save", { defaultValue: "Save" })}
         </Button>
-        <Button type="button" variant="ghost" size="sm" className="h-7 px-2 text-xs" onClick={onCancel}>
-          Cancel
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          className="h-7 px-2 text-xs"
+          onClick={onCancel}
+        >
+          {workflowT("workflows.text.cancel", { defaultValue: "Cancel" })}
         </Button>
       </div>
       {storageDriverOptions && storageDriverOptions.length > 0 && (
@@ -84,9 +94,7 @@ function QuickVariableCreator({
 
 function buildSuggestedVarName(activity: ElsaActivityJson, outName: string): string {
   const rawBase =
-    typeof activity.eventName === "string"
-      ? activity.eventName
-      : activity.name || outName
+    typeof activity.eventName === "string" ? activity.eventName : activity.name || outName
   const cleaned = rawBase.replace(/\W/g, "")
   return cleaned ? `${cleaned}Input` : "EventInput"
 }
@@ -107,6 +115,7 @@ export interface StudioSlotOutputsSectionProps {
 }
 
 export function StudioSlotOutputsSection(props: Readonly<StudioSlotOutputsSectionProps>) {
+  const { t: workflowT } = useWorkflowTranslation()
   const { activity, descriptor, variables, workflowOutputs, readOnly } = props
   const [creatingFor, setCreatingFor] = React.useState<string | null>(null)
   const outputs = (descriptor?.outputs ?? []).filter(
@@ -119,7 +128,9 @@ export function StudioSlotOutputsSection(props: Readonly<StudioSlotOutputsSectio
   return (
     <div className="flex flex-col gap-2 border-t pt-2">
       <span className="text-[11px] font-semibold text-muted-foreground">
-        {isEventActivity ? "Event Input / Outputs" : "Outputs (Save to Variable)"}
+        {workflowT(
+          isEventActivity ? "workflows.text.event_outputs" : "workflows.text.outputs_save"
+        )}
       </span>
       {outputs.map((out) => {
         const outName = out.name ?? "Result"
@@ -139,7 +150,13 @@ export function StudioSlotOutputsSection(props: Readonly<StudioSlotOutputsSectio
             </div>
             {showEventHint && (
               <p className="text-[10px] leading-snug text-muted-foreground">
-                Captures incoming event input payload into a variable for downstream actions.
+                {workflowT(
+                  "workflows.text.captures_incoming_event_input_payload_into_a_variable_for_downstream_a",
+                  {
+                    defaultValue:
+                      "Captures incoming event input payload into a variable for downstream actions.",
+                  }
+                )}
               </p>
             )}
             <StudioOutputBindingPicker
@@ -162,7 +179,9 @@ export function StudioSlotOutputsSection(props: Readonly<StudioSlotOutputsSectio
                 onClick={() => setCreatingFor(outName)}
               >
                 <PlusIcon className="size-3" />
-                New Variable & Bind
+                {workflowT("workflows.text.new_variable_bind", {
+                  defaultValue: "New Variable & Bind",
+                })}
               </Button>
             )}
             {creatingFor === outName && props.onCreateVariable && (
@@ -172,11 +191,7 @@ export function StudioSlotOutputsSection(props: Readonly<StudioSlotOutputsSectio
                 storageDriverOptions={props.storageDriverOptions}
                 onCancel={() => setCreatingFor(null)}
                 onCreate={(varName, typeName, storageDriverTypeName) => {
-                  const newId = props.onCreateVariable?.(
-                    varName,
-                    typeName,
-                    storageDriverTypeName
-                  )
+                  const newId = props.onCreateVariable?.(varName, typeName, storageDriverTypeName)
                   if (newId) {
                     props.onChangeActivity(
                       writeActivityOutputBinding(activity, outName, newId, shortType)

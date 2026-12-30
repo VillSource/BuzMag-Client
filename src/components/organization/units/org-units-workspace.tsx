@@ -1,3 +1,5 @@
+import { useTranslation as useAdminOrgTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import { useNavigate } from "@tanstack/react-router"
 import { OrgPagination } from "@/components/organization/shared/org-list-primitives"
@@ -9,22 +11,14 @@ import {
   useOrgUnitsHierarchyState,
   type OrgUnitsHierarchyState,
 } from "@/hooks/use-org-units-hierarchy"
-import {
-  collectTreeNodeIds,
-  countTreeNodes,
-} from "@/lib/organization/org-tree-helpers"
+import { collectTreeNodeIds, countTreeNodes } from "@/lib/organization/org-tree-helpers"
 
-function useHierarchyActions(
-  s: OrgUnitsHierarchyState,
-  onCountChange: (count: number) => void
-) {
+function useHierarchyActions(s: OrgUnitsHierarchyState, onCountChange: (count: number) => void) {
   const navigate = useNavigate()
 
   React.useEffect(() => {
     onCountChange(
-      s.viewMode === "tree"
-        ? countTreeNodes(s.filteredTree)
-        : s.tableQuery.paged.totalCount
+      s.viewMode === "tree" ? countTreeNodes(s.filteredTree) : s.tableQuery.paged.totalCount
     )
   }, [onCountChange, s.filteredTree, s.tableQuery.paged.totalCount, s.viewMode])
 
@@ -65,7 +59,11 @@ function useHierarchyActions(
     s.setCreateParent(null)
   }
   const toggleActive = (item: { refId: string; isActive: boolean }) => {
-    if (item.isActive) { void s.mutations.deactivateUnit(item.refId) } else { void s.mutations.activateUnit(item.refId) }
+    if (item.isActive) {
+      void s.mutations.deactivateUnit(item.refId)
+    } else {
+      void s.mutations.activateUnit(item.refId)
+    }
   }
 
   return {
@@ -83,6 +81,7 @@ function OrgUnitsHierarchyTab({
 }: Readonly<{
   onCountChange: (count: number) => void
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   const s = useOrgUnitsHierarchyState()
   const a = useHierarchyActions(s, onCountChange)
 
@@ -90,9 +89,7 @@ function OrgUnitsHierarchyTab({
     <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
       <OrgUnitsHierarchyToolbar
         viewMode={s.viewMode}
-        legalEntityValue={
-          s.viewMode === "tree" ? s.treeLeRefId : s.activeLegalEntityRefId
-        }
+        legalEntityValue={s.viewMode === "tree" ? s.treeLeRefId : s.activeLegalEntityRefId}
         legalEntityOptions={s.leOptions.options}
         keyword={s.keyword}
         activeOnly={s.activeOnly}
@@ -109,9 +106,7 @@ function OrgUnitsHierarchyTab({
         onViewModeChange={s.setViewMode}
         onToggleExpandAll={() =>
           s.setExpandedOverride(
-            s.expandedIds.size > 0
-              ? new Set()
-              : collectTreeNodeIds(s.treeQuery.nodes)
+            s.expandedIds.size > 0 ? new Set() : collectTreeNodeIds(s.treeQuery.nodes)
           )
         }
         onToggleActiveOnly={() => s.setActiveOnly((p) => !p)}
@@ -131,7 +126,7 @@ function OrgUnitsHierarchyTab({
           pageNumber={s.tableQuery.paged.pageNumber}
           totalPages={s.tableQuery.paged.totalPages}
           totalCount={s.tableQuery.paged.totalCount}
-          itemLabel="units"
+          itemLabel={_adminOrgT("orgUi.units.pagination.itemLabel")}
           hasPrevious={s.tableQuery.paged.hasPrevious}
           hasNext={s.tableQuery.paged.hasNext}
           onPageChange={s.setPageNumber}
@@ -167,13 +162,17 @@ function OrgUnitsHierarchyTab({
 }
 
 export function OrgUnitsWorkspace() {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   const [unitCount, setUnitCount] = React.useState<number | undefined>(undefined)
 
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col overflow-hidden">
       <OrgPageHeader
-        title="Organization Units"
-        description="Manage structural reporting hierarchies, parent-child units, and leadership assignments."
+        title={_adminOrgT("organization.text.k4783b61761", { defaultValue: "Organization Units" })}
+        description={_adminOrgT("organization.text.k3df266c734", {
+          defaultValue:
+            "Manage structural reporting hierarchies, parent-child units, and leadership assignments.",
+        })}
         count={unitCount}
       />
       <OrgUnitsHierarchyTab onCountChange={setUnitCount} />

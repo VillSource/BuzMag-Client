@@ -1,3 +1,5 @@
+import { useTranslation as useWorkflowTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import { PlusIcon, Trash2Icon } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -25,17 +27,11 @@ function parseDictionaryEntries(value: unknown): DictEntry[] | null {
     if (!trimmed) return []
     try {
       const parsed: unknown = JSON.parse(trimmed)
-      if (
-        typeof parsed === "object" &&
-        parsed !== null &&
-        !Array.isArray(parsed)
-      ) {
-        return Object.entries(parsed as Record<string, unknown>).map(
-          ([k, v]) => ({
-            key: k,
-            value: toDictValueString(v),
-          })
-        )
+      if (typeof parsed === "object" && parsed !== null && !Array.isArray(parsed)) {
+        return Object.entries(parsed as Record<string, unknown>).map(([k, v]) => ({
+          key: k,
+          value: toDictValueString(v),
+        }))
       }
     } catch {
       return null
@@ -66,10 +62,8 @@ function DictionaryRawEditor({
   onChange: (nextValue: string) => void
   onSwitchBack: () => void
 }>) {
-  const str =
-    value === null || value === undefined
-      ? ""
-      : toDictValueString(value)
+  const { t: workflowT } = useWorkflowTranslation()
+  const str = value === null || value === undefined ? "" : toDictValueString(value)
 
   return (
     <div className="flex flex-col gap-1">
@@ -88,7 +82,9 @@ function DictionaryRawEditor({
           className="h-6 self-start px-1.5 text-[11px]"
           onClick={onSwitchBack}
         >
-          Switch to key-value view
+          {workflowT("workflows.text.switch_to_key_value_view", {
+            defaultValue: "Switch to key-value view",
+          })}
         </Button>
       )}
     </div>
@@ -106,18 +102,19 @@ function DictionaryEntryRow({
   onChange: (patch: Partial<DictEntry>) => void
   onRemove: () => void
 }>) {
+  const { t: workflowT } = useWorkflowTranslation()
   return (
     <div className="flex items-center gap-1">
       <Input
         value={entry.key}
-        placeholder="Key"
+        placeholder={workflowT("workflows.text.key", { defaultValue: "Key" })}
         disabled={disabled}
         onChange={(e) => onChange({ key: e.target.value })}
         className="h-7 flex-1 font-mono text-xs"
       />
       <Input
         value={entry.value}
-        placeholder="Value"
+        placeholder={workflowT("workflows.text.value", { defaultValue: "Value" })}
         disabled={disabled}
         onChange={(e) => onChange({ value: e.target.value })}
         className="h-7 flex-1 text-xs"
@@ -140,6 +137,7 @@ export function DictionaryInputControl({
   disabled?: boolean
   onChange: (nextValue: Record<string, string> | string) => void
 }>) {
+  const { t: workflowT } = useWorkflowTranslation()
   const parsed = parseDictionaryEntries(value)
   const [rawMode, setRawMode] = React.useState(parsed === null)
   const entries = parsed ?? []
@@ -157,9 +155,7 @@ export function DictionaryInputControl({
   }
 
   const updateRow = (index: number, patch: Partial<DictEntry>) => {
-    const next = entries.map((row, idx) =>
-      idx === index ? { ...row, ...patch } : row
-    )
+    const next = entries.map((row, idx) => (idx === index ? { ...row, ...patch } : row))
     onChange(entriesToObject(next))
   }
 
@@ -171,9 +167,7 @@ export function DictionaryInputControl({
           entry={entry}
           disabled={disabled}
           onChange={(patch) => updateRow(idx, patch)}
-          onRemove={() =>
-            onChange(entriesToObject(entries.filter((_, i) => i !== idx)))
-          }
+          onRemove={() => onChange(entriesToObject(entries.filter((_, i) => i !== idx)))}
         />
       ))}
       <div className="flex items-center justify-between gap-2">
@@ -185,15 +179,12 @@ export function DictionaryInputControl({
             className="h-6 text-[11px]"
             onClick={() =>
               onChange(
-                entriesToObject([
-                  ...entries,
-                  { key: `key${entries.length + 1}`, value: "" },
-                ])
+                entriesToObject([...entries, { key: `key${entries.length + 1}`, value: "" }])
               )
             }
           >
             <PlusIcon className="size-3" />
-            Add Entry
+            {workflowT("workflows.text.add_entry", { defaultValue: "Add Entry" })}
           </Button>
         )}
         <Button
@@ -203,7 +194,7 @@ export function DictionaryInputControl({
           className="h-6 px-1.5 text-[11px] text-muted-foreground"
           onClick={() => setRawMode(true)}
         >
-          Raw JSON
+          {workflowT("workflows.text.raw_json", { defaultValue: "Raw JSON" })}
         </Button>
       </div>
     </div>

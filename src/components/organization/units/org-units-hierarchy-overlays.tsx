@@ -1,13 +1,14 @@
+import { useTranslation as useAdminOrgTranslation } from "react-i18next"
+import "@/lib/i18n"
 import type { OrganizationTreeNodeResponse } from "@/api/generated/types/OrganizationTreeNodeResponse"
 import type { OrganizationUnitDetailResponse } from "@/api/generated/types/OrganizationUnitDetailResponse"
 import { OrgDeleteDialog } from "@/components/organization/shared/org-list-primitives"
-import { OrgResponsivePanel } from "@/components/organization/shared/org-responsive-panel"
 import {
   OrgUnitManagerModal,
   OrgUnitMoveModal,
 } from "@/components/organization/units/org-unit-action-modals"
-import { OrgUnitDetailContent } from "@/components/organization/units/org-unit-detail-content"
 import { OrgUnitFormModal } from "@/components/organization/units/org-unit-form-modal"
+import { OrgUnitInspectPanel } from "@/components/organization/units/org-unit-inspect-panel"
 import type { useOrgUnitMutations } from "@/hooks/use-org-units"
 
 export interface OrgUnitActionTarget {
@@ -42,64 +43,6 @@ export interface OrgUnitsHierarchyOverlaysProps {
   onSetManagerTarget: (target: OrgUnitActionTarget | null) => void
   onSetDeleteTarget: (target: OrgUnitActionTarget | null) => void
   onConfirmDelete: () => void
-}
-
-type OrgUnitInspectPanelProps = Pick<
-  OrgUnitsHierarchyOverlaysProps,
-  "inspectRefId" | "detail" | "isLoadingDetail" | "isDetailError" | "mutations" | "treeLegalEntityRefId" | "onRefetchDetail" | "onCloseInspect" | "onSelectInspect" | "onOpenFullPage" | "onSetEditRefId" | "onSetMoveTarget" | "onSetManagerTarget" | "onSetDeleteTarget"
->
-
-function OrgUnitInspectPanel(props: Readonly<OrgUnitInspectPanelProps>) {
-  const { inspectRefId, detail, mutations, treeLegalEntityRefId } = props
-  return (
-    <OrgResponsivePanel
-      open={Boolean(inspectRefId)}
-      onOpenChange={(o) => {
-        if (!o) {
-          props.onCloseInspect()
-        }
-      }}
-      title={detail?.name ?? "Organization unit"}
-      description={detail?.code}
-      onOpenFullPage={
-        inspectRefId ? () => props.onOpenFullPage(inspectRefId) : undefined
-      }
-    >
-      <OrgUnitDetailContent
-        unit={detail}
-        isLoading={props.isLoadingDetail}
-        isError={props.isDetailError}
-        onRetry={props.onRefetchDetail}
-        onEdit={(item) => props.onSetEditRefId(item.refId)}
-        onMove={(item) =>
-          props.onSetMoveTarget({
-            refId: item.refId,
-            label: `${item.code} — ${item.name}`,
-            parentRefId: item.parentRefId,
-            legalEntityRefId: item.legalEntityRefId ?? treeLegalEntityRefId,
-          })
-        }
-        onAssignManager={(item) =>
-          props.onSetManagerTarget({
-            refId: item.refId,
-            label: `${item.code} — ${item.name}`,
-            managerRefId: item.managerRefId,
-            legalEntityRefId: item.legalEntityRefId ?? treeLegalEntityRefId,
-          })
-        }
-        onToggleActive={(item) => {
-          if (item.isActive) { void mutations.deactivateUnit(item.refId) } else { void mutations.activateUnit(item.refId) }
-        }}
-        onDelete={(item) =>
-          props.onSetDeleteTarget({
-            refId: item.refId,
-            label: `${item.code} — ${item.name}`,
-          })
-        }
-        onNavigateUnit={props.onSelectInspect}
-      />
-    </OrgResponsivePanel>
-  )
 }
 
 function OrgUnitMoveOverlay({
@@ -150,11 +93,7 @@ function OrgUnitManagerOverlay({
   fallbackLeRefId: string
   isPending: boolean
   onClose: () => void
-  onAssign: (
-    id: string,
-    managerRefId: string | null,
-    allowExternal: boolean
-  ) => Promise<unknown>
+  onAssign: (id: string, managerRefId: string | null, allowExternal: boolean) => Promise<unknown>
 }>) {
   if (!target) {
     return null
@@ -179,7 +118,13 @@ function OrgUnitManagerOverlay({
 
 type OrgUnitFormOverlayProps = Pick<
   OrgUnitsHierarchyOverlaysProps,
-  "mutations" | "createOpen" | "editRefId" | "detail" | "createParent" | "treeLegalEntityRefId" | "onCloseForm"
+  | "mutations"
+  | "createOpen"
+  | "editRefId"
+  | "detail"
+  | "createParent"
+  | "treeLegalEntityRefId"
+  | "onCloseForm"
 >
 
 function OrgUnitFormOverlay(props: Readonly<OrgUnitFormOverlayProps>) {
@@ -189,9 +134,7 @@ function OrgUnitFormOverlay(props: Readonly<OrgUnitFormOverlayProps>) {
     <OrgUnitFormModal
       open={createOpen || Boolean(editEntity)}
       unit={editEntity}
-      defaultLegalEntityRefId={
-        createParent?.legalEntityRefId ?? props.treeLegalEntityRefId
-      }
+      defaultLegalEntityRefId={createParent?.legalEntityRefId ?? props.treeLegalEntityRefId}
       defaultParentRefId={createParent?.parentRefId ?? ""}
       isPending={mutations.isCreating || mutations.isUpdating}
       onOpenChange={(o) => !o && props.onCloseForm()}
@@ -201,24 +144,35 @@ function OrgUnitFormOverlay(props: Readonly<OrgUnitFormOverlayProps>) {
   )
 }
 
-export function OrgUnitsHierarchyOverlays(
-  props: Readonly<OrgUnitsHierarchyOverlaysProps>
-) {
+export function OrgUnitsHierarchyOverlays(props: Readonly<OrgUnitsHierarchyOverlaysProps>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   const { mutations } = props
   return (
     <>
       <OrgUnitInspectPanel
-        inspectRefId={props.inspectRefId} detail={props.detail} isLoadingDetail={props.isLoadingDetail}
-        isDetailError={props.isDetailError} mutations={mutations} treeLegalEntityRefId={props.treeLegalEntityRefId}
-        onRefetchDetail={props.onRefetchDetail} onCloseInspect={props.onCloseInspect}
-        onSelectInspect={props.onSelectInspect} onOpenFullPage={props.onOpenFullPage}
-        onSetEditRefId={props.onSetEditRefId} onSetMoveTarget={props.onSetMoveTarget}
-        onSetManagerTarget={props.onSetManagerTarget} onSetDeleteTarget={props.onSetDeleteTarget}
+        inspectRefId={props.inspectRefId}
+        detail={props.detail}
+        isLoadingDetail={props.isLoadingDetail}
+        isDetailError={props.isDetailError}
+        mutations={mutations}
+        treeLegalEntityRefId={props.treeLegalEntityRefId}
+        onRefetchDetail={props.onRefetchDetail}
+        onCloseInspect={props.onCloseInspect}
+        onSelectInspect={props.onSelectInspect}
+        onOpenFullPage={props.onOpenFullPage}
+        onSetEditRefId={props.onSetEditRefId}
+        onSetMoveTarget={props.onSetMoveTarget}
+        onSetManagerTarget={props.onSetManagerTarget}
+        onSetDeleteTarget={props.onSetDeleteTarget}
       />
       <OrgUnitFormOverlay
-        mutations={mutations} createOpen={props.createOpen} editRefId={props.editRefId}
-        detail={props.detail} createParent={props.createParent}
-        treeLegalEntityRefId={props.treeLegalEntityRefId} onCloseForm={props.onCloseForm}
+        mutations={mutations}
+        createOpen={props.createOpen}
+        editRefId={props.editRefId}
+        detail={props.detail}
+        createParent={props.createParent}
+        treeLegalEntityRefId={props.treeLegalEntityRefId}
+        onCloseForm={props.onCloseForm}
       />
       <OrgUnitMoveOverlay
         target={props.moveTarget}
@@ -239,7 +193,9 @@ export function OrgUnitsHierarchyOverlays(
       />
       <OrgDeleteDialog
         open={Boolean(props.deleteTarget)}
-        title="Delete organization unit?"
+        title={_adminOrgT("organization.text.kc7274d2962", {
+          defaultValue: "Delete organization unit?",
+        })}
         targetName={props.deleteTarget?.label ?? ""}
         description="will be soft-deleted from the hierarchy."
         isPending={mutations.isDeleting}

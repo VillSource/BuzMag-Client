@@ -1,9 +1,8 @@
+import i18n from "@/lib/i18n"
 import { isPlainObject } from "@/lib/workflows/elsa-flowchart-helpers"
+import { makeUniqueId, stripTrailingDigits } from "@/lib/workflows/elsa-state-machine-helpers"
 import type {
   ElsaActivityJson,
-  ElsaStateMachineStateJson,
-  ElsaStateMachineTransition,
-  ElsaStateMachineTransitionJson,
   ElsaWorkflowKind,
   WorkflowLayoutDirection,
 } from "@/lib/workflows/workflow-types"
@@ -13,6 +12,15 @@ export {
   layoutSequenceNodes,
   reorderSequenceNodesByPosition,
 } from "@/lib/workflows/elsa-sequence-helpers"
+export {
+  createStateJson,
+  createStateTransitionItem,
+  createTransitionJson,
+  extractStateMeta,
+  formatTransitionLabel,
+  makeUniqueId,
+  stripTrailingDigits,
+} from "@/lib/workflows/elsa-state-machine-helpers"
 
 export interface WorkflowKindOption {
   kind: ElsaWorkflowKind
@@ -27,25 +35,43 @@ export const WORKFLOW_KIND_OPTIONS: WorkflowKindOption[] = [
   {
     kind: "flowchart",
     rootType: "Elsa.Flowchart",
-    label: "Flowchart",
-    shortLabel: "Flowchart",
-    description: "Free-form branching graph with multi-port connections and loops.",
+    get label() {
+      return i18n.t("workflowsUi.shared.kinds.flowchart.label")
+    },
+    get shortLabel() {
+      return i18n.t("workflowsUi.shared.kinds.flowchart.shortLabel")
+    },
+    get description() {
+      return i18n.t("workflowsUi.shared.kinds.flowchart.description")
+    },
     defaultLayoutDirection: "LR",
   },
   {
     kind: "sequence",
     rootType: "Elsa.Sequence",
-    label: "Sequence",
-    shortLabel: "Sequence",
-    description: "Ordered linear pipeline that executes steps one after another.",
+    get label() {
+      return i18n.t("workflowsUi.shared.kinds.sequence.label")
+    },
+    get shortLabel() {
+      return i18n.t("workflowsUi.shared.kinds.sequence.shortLabel")
+    },
+    get description() {
+      return i18n.t("workflowsUi.shared.kinds.sequence.description")
+    },
     defaultLayoutDirection: "TB",
   },
   {
     kind: "statemachine",
     rootType: "Elsa.StateMachine",
-    label: "State Machine",
-    shortLabel: "State Machine",
-    description: "Event-driven states connected by WHEN / ONLY IF / THEN transitions.",
+    get label() {
+      return i18n.t("workflowsUi.shared.kinds.stateMachine.label")
+    },
+    get shortLabel() {
+      return i18n.t("workflowsUi.shared.kinds.stateMachine.shortLabel")
+    },
+    get description() {
+      return i18n.t("workflowsUi.shared.kinds.stateMachine.description")
+    },
     defaultLayoutDirection: "LR",
   },
 ]
@@ -65,9 +91,9 @@ export function rootTypeForKind(
 }
 
 export function workflowKindLabel(kind: ElsaWorkflowKind): string {
-  if (kind === "sequence") return "Sequence"
-  if (kind === "statemachine") return "State Machine"
-  return "Flowchart"
+  if (kind === "sequence") return i18n.t("workflowsUi.shared.kinds.sequence.label")
+  if (kind === "statemachine") return i18n.t("workflowsUi.shared.kinds.stateMachine.label")
+  return i18n.t("workflowsUi.shared.kinds.flowchart.label")
 }
 
 export function createRootContainerByKind(
@@ -105,22 +131,6 @@ export function createRootContainerByKind(
 }
 
 const DEFAULT_CLONE_OFFSET = { x: 40, y: 40 }
-const DEFAULT_STATE_POSITION = { x: 160, y: 140 }
-
-export function stripTrailingDigits(value: string): string {
-  let end = value.length
-  while (end > 0 && value[end - 1] >= "0" && value[end - 1] <= "9") {
-    end -= 1
-  }
-  return value.slice(0, end)
-}
-
-export function makeUniqueId(base: string, existingIds: Set<string>): string {
-  const clean = base.replace(/\W/g, "") || "Item"
-  let index = 1
-  while (existingIds.has(`${clean}${index}`)) index += 1
-  return `${clean}${index}`
-}
 
 export function cloneActivityJson(
   source: ElsaActivityJson,
@@ -128,11 +138,10 @@ export function cloneActivityJson(
   offset = DEFAULT_CLONE_OFFSET
 ): ElsaActivityJson {
   const clone = structuredClone(source)
-  const base =
-    stripTrailingDigits(source.id) || source.type.split(".").pop() || "Step"
+  const base = stripTrailingDigits(source.id) || source.type.split(".").pop() || "Step"
   clone.id = makeUniqueId(base, existingIds)
   delete clone.nodeId
-  if (clone.name) clone.name = `${clone.name} (Copy)`
+  if (clone.name) clone.name = i18n.t("workflowsUi.studio.state.copySuffix", { name: clone.name })
   const prevMeta = isPlainObject(clone.metadata) ? clone.metadata : {}
   const prevDesigner = isPlainObject(prevMeta.designer) ? prevMeta.designer : {}
   const prevPos = isPlainObject(prevDesigner.position) ? prevDesigner.position : { x: 120, y: 120 }
@@ -158,7 +167,10 @@ export function extractForkBranches(activity: ElsaActivityJson): string[] {
   return []
 }
 
-export function writeForkBranches(activity: ElsaActivityJson, branches: string[]): ElsaActivityJson {
+export function writeForkBranches(
+  activity: ElsaActivityJson,
+  branches: string[]
+): ElsaActivityJson {
   return { ...activity, branches: branches.map((b) => b.trim()).filter(Boolean) }
 }
 
@@ -169,42 +181,6 @@ export function moveArrayItem<T>(items: T[], index: number, direction: "up" | "d
   const [moved] = next.splice(index, 1)
   next.splice(target, 0, moved)
   return next
-}
-
-export function createStateJson(
-  existingNames: Set<string>,
-  position = DEFAULT_STATE_POSITION
-): ElsaStateMachineStateJson {
-  return {
-    name: makeUniqueId("State", existingNames),
-    entry: null,
-    exit: null,
-    metadata: { designer: { position: { x: Math.round(position.x), y: Math.round(position.y) } } },
-  }
-}
-
-export function createTransitionJson(options: {
-  from: string
-  to: string
-  existingNames: Set<string>
-}): ElsaStateMachineTransitionJson {
-  return {
-    name: makeUniqueId("Transition", options.existingNames),
-    displayName: null,
-    from: options.from,
-    to: options.to,
-    trigger: null,
-    condition: null,
-    action: null,
-  }
-}
-
-export function formatTransitionLabel(transition: ElsaStateMachineTransitionJson): string {
-  const label = transition.displayName?.trim() || transition.name?.trim()
-  if (label) return label
-  const triggerLabel = transition.trigger?.name?.trim()
-  if (triggerLabel) return triggerLabel
-  return transition.trigger ? "Triggered" : "Auto"
 }
 
 export function ensureUniqueActivityTreeIds(
@@ -224,33 +200,4 @@ export function ensureUniqueActivityTreeIds(
     )
   }
   return clone
-}
-
-export function createStateTransitionItem(options: {
-  source: string
-  target: string
-  event?: string
-  existingIds?: Set<string>
-}): ElsaStateMachineTransition {
-  return {
-    id: makeUniqueId("Trans", options.existingIds ?? new Set()),
-    source: options.source,
-    target: options.target,
-    event: options.event?.trim() || "OnEvent",
-  }
-}
-
-function resolveSlotName(slot: unknown, fallback: string): string | null {
-  if (!isPlainObject(slot)) return null
-  const val = slot.name || slot.type
-  return typeof val === "string" ? val : fallback
-}
-
-export function extractStateMeta(activity: ElsaActivityJson) {
-  return {
-    isInitial: Boolean(activity.isInitial),
-    isFinal: Boolean(activity.isFinal),
-    entryName: resolveSlotName(activity.entry, "Entry"),
-    exitName: resolveSlotName(activity.exit, "Exit"),
-  }
 }

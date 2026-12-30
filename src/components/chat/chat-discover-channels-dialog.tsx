@@ -1,149 +1,15 @@
+import { useTranslation as useChatExtraTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
-import {
-  AlertCircleIcon,
-  CompassIcon,
-  HashIcon,
-  RefreshCwIcon,
-  SearchIcon,
-  UsersIcon,
-} from "lucide-react"
+import { SearchIcon } from "lucide-react"
+import { DiscoverChannelsList } from "@/components/chat/chat-discover-channels-list"
 import { ChatResponsiveModal } from "@/components/chat/chat-responsive-modal"
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { Spinner } from "@/components/ui/spinner"
 import { useAddChatMembersMutation } from "@/hooks/use-chat-mutations"
 import { useDiscoverChannelsQuery } from "@/hooks/use-chat-queries"
 import { useIsMobile } from "@/hooks/use-mobile"
-
-import type { NormalizedChatChannel } from "@/lib/chat/chat-types"
-
-function DiscoverChannelRow({
-  ch,
-  canJoin,
-  isJoining,
-  isRowJoining,
-  onJoin,
-}: Readonly<{
-  ch: NormalizedChatChannel
-  canJoin: boolean
-  isJoining: boolean
-  isRowJoining: boolean
-  onJoin: () => void
-}>) {
-  return (
-    <div className="flex items-center justify-between gap-3 rounded-lg border p-3">
-      <div className="flex min-w-0 flex-col gap-0.5">
-        <div className="flex items-center gap-1.5">
-          <HashIcon className="size-4 shrink-0 text-muted-foreground" />
-          <span className="truncate text-sm font-medium">
-            {ch.name || "Untitled"}
-          </span>
-          {ch.memberCount > 0 && (
-            <Badge variant="outline" className="shrink-0 gap-1 text-[10px]">
-              <UsersIcon className="size-3" />
-              {ch.memberCount}
-            </Badge>
-          )}
-        </div>
-        {ch.description && (
-          <p className="line-clamp-1 text-xs text-muted-foreground">
-            {ch.description}
-          </p>
-        )}
-      </div>
-      <Button
-        size="xs"
-        className="shrink-0"
-        disabled={!canJoin || isJoining}
-        onClick={onJoin}
-      >
-        {isRowJoining && <Spinner className="size-3" />}
-        Join
-      </Button>
-    </div>
-  )
-}
-
-function DiscoverChannelsList({
-  channels,
-  isLoading,
-  isError,
-  hasSearch,
-  canJoin,
-  isJoining,
-  joiningId,
-  onRetry,
-  onJoin,
-}: Readonly<{
-  channels: NormalizedChatChannel[]
-  isLoading: boolean
-  isError: boolean
-  hasSearch: boolean
-  canJoin: boolean
-  isJoining: boolean
-  joiningId: string | null
-  onRetry: () => void
-  onJoin: (channelId: string) => void
-}>) {
-  if (isLoading) {
-    return (
-      <div className="flex items-center justify-center gap-2 py-12 text-xs text-muted-foreground">
-        <Spinner className="size-4" />
-        <span>Loading channels...</span>
-      </div>
-    )
-  }
-  if (isError) {
-    return (
-      <Alert variant="destructive">
-        <AlertCircleIcon className="size-4" />
-        <AlertTitle>Unable to load channels</AlertTitle>
-        <AlertDescription className="mt-2 flex flex-col gap-2">
-          <span>Could not fetch public channels right now.</span>
-          <div>
-            <Button size="xs" variant="outline" onClick={onRetry}>
-              <RefreshCwIcon className="size-3.5" />
-              Retry
-            </Button>
-          </div>
-        </AlertDescription>
-      </Alert>
-    )
-  }
-  if (channels.length === 0) {
-    return (
-      <div className="flex flex-col items-center justify-center gap-2 py-12 text-center text-muted-foreground">
-        <CompassIcon className="size-8 opacity-50" />
-        <p className="text-sm font-medium text-foreground">
-          {hasSearch ? "No matching public channels" : "No new public channels"}
-        </p>
-        <p className="text-xs">
-          {hasSearch
-            ? "Try a different keyword or clear the search filter."
-            : "You have already joined all available public channels."}
-        </p>
-      </div>
-    )
-  }
-
-  return (
-    <>
-      {channels.map((ch) => (
-        <DiscoverChannelRow
-          key={ch.id}
-          ch={ch}
-          canJoin={canJoin}
-          isJoining={isJoining}
-          isRowJoining={joiningId === ch.id}
-          onJoin={() => onJoin(ch.id)}
-        />
-      ))}
-    </>
-  )
-}
 
 export interface ChatDiscoverChannelsDialogProps {
   open: boolean
@@ -158,6 +24,7 @@ export function ChatDiscoverChannelsDialog({
   currentUserId,
   onJoinedChannel,
 }: Readonly<ChatDiscoverChannelsDialogProps>) {
+  const { t: chatExtraT } = useChatExtraTranslation()
   const isMobile = useIsMobile()
   const [search, setSearch] = React.useState("")
   const [debouncedSearch, setDebouncedSearch] = React.useState("")
@@ -190,7 +57,10 @@ export function ChatDiscoverChannelsDialog({
       handleOpenChange(false)
       onJoinedChannel(channelId)
     },
-    { errorTitle: "Could not join channel", successTitle: "Joined channel" }
+    {
+      errorTitle: chatExtraT("chatExtra.text.joinFailed"),
+      successTitle: chatExtraT("chatExtra.text.joined"),
+    }
   )
 
   const channels = discoverQuery.data ?? []
@@ -213,8 +83,13 @@ export function ChatDiscoverChannelsDialog({
     <ChatResponsiveModal
       open={open}
       onOpenChange={handleOpenChange}
-      title="Browse Public Channels"
-      description="Discover and join open channels across your workspace."
+      title={chatExtraT("chatExtra.text.browse_public_channels", {
+        defaultValue: "Browse Public Channels",
+      })}
+      description={chatExtraT(
+        "chatExtra.text.discover_and_join_open_channels_across_your_workspace",
+        { defaultValue: "Discover and join open channels across your workspace." }
+      )}
       desktopMaxWidthClass="sm:max-w-lg"
     >
       <div className="relative">
@@ -223,7 +98,9 @@ export function ChatDiscoverChannelsDialog({
           ref={searchInputRef}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="Filter public channels..."
+          placeholder={chatExtraT("chatExtra.text.filter_public_channels", {
+            defaultValue: "Filter public channels...",
+          })}
           className="pr-8 pl-8"
         />
         {discoverQuery.isFetching && !discoverQuery.isLoading && (

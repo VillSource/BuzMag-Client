@@ -1,3 +1,5 @@
+import { useTranslation as useAdminOrgTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import { PlusIcon } from "lucide-react"
 import { AdminPageHeader } from "@/components/admin-console/shared/admin-page-header"
@@ -27,6 +29,7 @@ const INITIAL_FILTERS: UserSearchFilters = {
 }
 
 export function UsersWorkspace() {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   const [filters, setFilters] = React.useState<UserSearchFilters>(INITIAL_FILTERS)
   const [createOpen, setCreateOpen] = React.useState(false)
   const [selectedUserId, setSelectedUserId] = React.useState<string | null>(null)
@@ -42,10 +45,7 @@ export function UsersWorkspace() {
     [selectedUserId, usersQuery.paged.items]
   )
 
-  const updateFilter = <K extends keyof UserSearchFilters>(
-    key: K,
-    value: UserSearchFilters[K]
-  ) => {
+  const updateFilter = <K extends keyof UserSearchFilters>(key: K, value: UserSearchFilters[K]) => {
     setFilters((prev) => ({ ...prev, [key]: value, pageNumber: 1 }))
   }
 
@@ -71,13 +71,15 @@ export function UsersWorkspace() {
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col overflow-hidden">
       <AdminPageHeader
-        title="Users"
-        description="Manage tenant accounts, verification status, and role assignments."
+        title={_adminOrgT("adminConsole.text.k57f2b181d0", { defaultValue: "Users" })}
+        description={_adminOrgT("adminConsole.text.k73f0e2d9df", {
+          defaultValue: "Manage tenant accounts, verification status, and role assignments.",
+        })}
         count={usersQuery.paged.totalCount}
         action={
           <Button size="sm" onClick={() => setCreateOpen(true)}>
             <PlusIcon />
-            Add user
+            {_adminOrgT("adminConsole.text.kf347a8ddd2", { defaultValue: "Add user" })}
           </Button>
         }
       />
@@ -111,7 +113,7 @@ export function UsersWorkspace() {
         pageNumber={usersQuery.paged.pageNumber}
         totalPages={usersQuery.paged.totalPages}
         totalCount={usersQuery.paged.totalCount}
-        itemLabel="users"
+        itemLabel={_adminOrgT("adminUi.identity.users.paginationLabel")}
         hasPrevious={usersQuery.paged.hasPrevious}
         hasNext={usersQuery.paged.hasNext}
         onPageChange={(page) => setFilters((prev) => ({ ...prev, pageNumber: page }))}

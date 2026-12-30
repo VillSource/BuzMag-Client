@@ -1,21 +1,67 @@
 import type { UnifiedOptionItemDto } from "@/api/generated/types/UnifiedOptionItemDto"
+import i18n from "@/lib/i18n"
 
 export const SCHEDULE_MODE_OPTIONS = [
-  { value: "FIXED_WEEKLY", label: "Fixed Weekly (Mon–Sun)" },
-  { value: "ROTATING_CYCLE", label: "Rotating Cycle (N Days)" },
-  { value: "ROSTER_ONLY", label: "Roster Only" },
+  {
+    value: "FIXED_WEEKLY",
+    get label() {
+      return i18n.t("peopleUi.shiftsSchedules.enums.scheduleMode.FIXED_WEEKLY")
+    },
+  },
+  {
+    value: "ROTATING_CYCLE",
+    get label() {
+      return i18n.t("peopleUi.shiftsSchedules.enums.scheduleMode.ROTATING_CYCLE")
+    },
+  },
+  {
+    value: "ROSTER_ONLY",
+    get label() {
+      return i18n.t("peopleUi.shiftsSchedules.enums.scheduleMode.ROSTER_ONLY")
+    },
+  },
 ] as const
 
 export const HOLIDAY_BEHAVIOR_OPTIONS = [
-  { value: "AUTO_OFF", label: "Auto Off on Public Holidays" },
-  { value: "WORK_AS_SCHEDULED", label: "Work as Scheduled" },
-  { value: "HALF_DAY", label: "Half Day" },
+  {
+    value: "AUTO_OFF",
+    get label() {
+      return i18n.t("peopleUi.shiftsSchedules.enums.holidayBehavior.AUTO_OFF")
+    },
+  },
+  {
+    value: "WORK_AS_SCHEDULED",
+    get label() {
+      return i18n.t("peopleUi.shiftsSchedules.enums.holidayBehavior.WORK_AS_SCHEDULED")
+    },
+  },
+  {
+    value: "HALF_DAY",
+    get label() {
+      return i18n.t("peopleUi.shiftsSchedules.enums.holidayBehavior.HALF_DAY")
+    },
+  },
 ] as const
 
 export const ROSTER_ENTRY_TYPE_OPTIONS = [
-  { value: "WORKING_SHIFT", label: "Working Shift" },
-  { value: "WEEKLY_OFF", label: "Weekly Off" },
-  { value: "HOLIDAY_OFF", label: "Holiday Off" },
+  {
+    value: "WORKING_SHIFT",
+    get label() {
+      return i18n.t("peopleUi.roster.enums.rosterEntryType.WORKING_SHIFT")
+    },
+  },
+  {
+    value: "WEEKLY_OFF",
+    get label() {
+      return i18n.t("peopleUi.roster.enums.rosterEntryType.WEEKLY_OFF")
+    },
+  },
+  {
+    value: "HOLIDAY_OFF",
+    get label() {
+      return i18n.t("peopleUi.roster.enums.rosterEntryType.HOLIDAY_OFF")
+    },
+  },
 ] as const
 
 export const SHIFT_COLOR_PRESETS = [
@@ -31,13 +77,58 @@ export const SHIFT_COLOR_PRESETS = [
 
 /** Backend FIXED_WEEKLY uses .NET DayOfWeek: 0 = Sunday .. 6 = Saturday. */
 export const FIXED_WEEKLY_DAYS = [
-  { dayIndex: 1, label: "Monday" },
-  { dayIndex: 2, label: "Tuesday" },
-  { dayIndex: 3, label: "Wednesday" },
-  { dayIndex: 4, label: "Thursday" },
-  { dayIndex: 5, label: "Friday" },
-  { dayIndex: 6, label: "Saturday" },
-  { dayIndex: 0, label: "Sunday" },
+  {
+    dayIndex: 1,
+    get label() {
+      return i18n.t("peopleUi.shiftsSchedules.weekdays.long.mon")
+    },
+  },
+  {
+    dayIndex: 2,
+    get label() {
+      return i18n.t("peopleUi.shiftsSchedules.weekdays.long.tue")
+    },
+  },
+  {
+    dayIndex: 3,
+    get label() {
+      return i18n.t("peopleUi.shiftsSchedules.weekdays.long.wed")
+    },
+  },
+  {
+    dayIndex: 4,
+    get label() {
+      return i18n.t("peopleUi.shiftsSchedules.weekdays.long.thu")
+    },
+  },
+  {
+    dayIndex: 5,
+    get label() {
+      return i18n.t("peopleUi.shiftsSchedules.weekdays.long.fri")
+    },
+  },
+  {
+    dayIndex: 6,
+    get label() {
+      return i18n.t("peopleUi.shiftsSchedules.weekdays.long.sat")
+    },
+  },
+  {
+    dayIndex: 0,
+    get label() {
+      return i18n.t("peopleUi.shiftsSchedules.weekdays.long.sun")
+    },
+  },
+] as const
+
+export const WEEKDAY_SHORT_KEYS = [
+  "peopleUi.shiftsSchedules.weekdays.short.mon",
+  "peopleUi.shiftsSchedules.weekdays.short.tue",
+  "peopleUi.shiftsSchedules.weekdays.short.wed",
+  "peopleUi.shiftsSchedules.weekdays.short.thu",
+  "peopleUi.shiftsSchedules.weekdays.short.fri",
+  "peopleUi.shiftsSchedules.weekdays.short.sat",
+  "peopleUi.shiftsSchedules.weekdays.short.sun",
 ] as const
 
 export const WEEKDAY_SHORT = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] as const
@@ -55,13 +146,15 @@ export function formatEnumLabel(value: string): string {
 }
 
 export function formatScheduleModeLabel(mode: string): string {
-  return SCHEDULE_MODE_OPTIONS.find((o) => o.value === mode)?.label ?? formatEnumLabel(mode)
+  const key = `peopleUi.shiftsSchedules.enums.scheduleMode.${mode}`
+  if (i18n.exists(key)) return i18n.t(key)
+  return formatEnumLabel(mode)
 }
 
 export function formatHolidayBehaviorLabel(behavior: string): string {
-  return (
-    HOLIDAY_BEHAVIOR_OPTIONS.find((o) => o.value === behavior)?.label ?? formatEnumLabel(behavior)
-  )
+  const key = `peopleUi.shiftsSchedules.enums.holidayBehavior.${behavior}`
+  if (i18n.exists(key)) return i18n.t(key)
+  return formatEnumLabel(behavior)
 }
 
 export function formatTimeShort(time: string | null | undefined): string {
@@ -104,14 +197,17 @@ export function computeExpectedWorkMinutes(
 export function formatMinutesDuration(minutes: number | string | null | undefined): string {
   const num = Math.round(Number(minutes ?? 0))
   if (!Number.isFinite(num) || num <= 0) {
-    return "0m"
+    return i18n.t("peopleUi.shiftsSchedules.duration.minutesShort", { minutes: 0 })
   }
   const h = Math.floor(num / 60)
   const m = num % 60
   if (h === 0) {
-    return `${m}m`
+    return i18n.t("peopleUi.shiftsSchedules.duration.minutesShort", { minutes: m })
   }
-  return m === 0 ? `${h}h` : `${h}h ${m}m`
+  if (m === 0) {
+    return i18n.t("peopleUi.shiftsSchedules.duration.hoursShort", { hours: h })
+  }
+  return i18n.t("peopleUi.shiftsSchedules.duration.hoursMinutesShort", { hours: h, minutes: m })
 }
 
 export function toIsoDateString(date: Date): string {

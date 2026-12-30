@@ -1,16 +1,12 @@
+import { useTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import { ArrowLeftIcon, BellIcon, CheckCheckIcon, XIcon } from "lucide-react"
 import type { NotificationItem } from "@/adapters/types"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import {
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from "@/components/ui/empty"
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty"
 import {
   Item,
   ItemActions,
@@ -38,6 +34,7 @@ interface NotificationRowProps {
 }
 
 function NotificationRow({ notification, onSelect }: Readonly<NotificationRowProps>) {
+  const { t } = useTranslation()
   return (
     <Item
       variant={notification.read ? "outline" : "muted"}
@@ -58,7 +55,7 @@ function NotificationRow({ notification, onSelect }: Readonly<NotificationRowPro
       <ItemContent>
         <ItemTitle>
           <span>{notification.title}</span>
-          {!notification.read && <Badge variant="default">New</Badge>}
+          {!notification.read && <Badge variant="default">{t("shell.new")}</Badge>}
         </ItemTitle>
         <ItemDescription>{notification.description}</ItemDescription>
       </ItemContent>
@@ -84,6 +81,7 @@ function NotificationHeader({
   onClose,
   onBack,
 }: Readonly<NotificationHeaderProps>) {
+  const { t } = useTranslation()
   return (
     <div className="flex shrink-0 items-center justify-between gap-2 px-4 py-3">
       <div className="flex min-w-0 items-center gap-2">
@@ -92,12 +90,12 @@ function NotificationHeader({
             variant="ghost"
             size="icon-sm"
             onClick={onBack}
-            aria-label="Back to workspace"
+            aria-label={t("shell.backWorkspace")}
           >
             <ArrowLeftIcon />
           </Button>
         )}
-        <h2 className="text-base font-semibold">Notifications</h2>
+        <h2 className="text-base font-semibold">{t("notifications")}</h2>
         {unreadCount > 0 && <Badge variant="destructive">{unreadCount}</Badge>}
       </div>
 
@@ -105,7 +103,7 @@ function NotificationHeader({
         {unreadCount > 0 && (
           <Button variant="ghost" size="sm" onClick={onMarkAllRead}>
             <CheckCheckIcon />
-            <span>Mark all read</span>
+            <span>{t("shell.markAllRead")}</span>
           </Button>
         )}
         {onClose && (
@@ -113,7 +111,7 @@ function NotificationHeader({
             variant="ghost"
             size="icon-sm"
             onClick={onClose}
-            aria-label="Close notifications"
+            aria-label={t("shell.closeNotifications")}
           >
             <XIcon />
           </Button>
@@ -130,6 +128,7 @@ export function NotificationListView({
   onClose,
   onBack,
 }: Readonly<NotificationListViewProps>) {
+  const { t } = useTranslation()
   const [filter, setFilter] = React.useState<"all" | "unread">("all")
 
   const unreadCount = React.useMemo(
@@ -138,10 +137,7 @@ export function NotificationListView({
   )
 
   const visibleItems = React.useMemo(
-    () =>
-      filter === "unread"
-        ? notifications.filter((item) => !item.read)
-        : notifications,
+    () => (filter === "unread" ? notifications.filter((item) => !item.read) : notifications),
     [filter, notifications]
   )
 
@@ -157,13 +153,15 @@ export function NotificationListView({
       <div className="shrink-0 px-4 pb-3">
         <Tabs
           value={filter}
-          onValueChange={(value) =>
-            setFilter(value === "unread" ? "unread" : "all")
-          }
+          onValueChange={(value) => setFilter(value === "unread" ? "unread" : "all")}
         >
           <TabsList>
-            <TabsTrigger value="all">All ({notifications.length})</TabsTrigger>
-            <TabsTrigger value="unread">Unread ({unreadCount})</TabsTrigger>
+            <TabsTrigger value="all">
+              {t("shell.allCount", { count: notifications.length })}
+            </TabsTrigger>
+            <TabsTrigger value="unread">
+              {t("shell.unreadCount", { count: unreadCount })}
+            </TabsTrigger>
           </TabsList>
         </Tabs>
       </div>
@@ -178,11 +176,9 @@ export function NotificationListView({
                 <EmptyMedia variant="icon">
                   <BellIcon />
                 </EmptyMedia>
-                <EmptyTitle>All caught up</EmptyTitle>
+                <EmptyTitle>{t("shell.caughtUp")}</EmptyTitle>
                 <EmptyDescription>
-                  {filter === "unread"
-                    ? "You have no unread notifications."
-                    : "No notifications to display."}
+                  {filter === "unread" ? t("shell.noUnread") : t("shell.noNotifications")}
                 </EmptyDescription>
               </EmptyHeader>
             </Empty>

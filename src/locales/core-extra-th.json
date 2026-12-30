@@ -1,0 +1,147 @@
+{
+  "coreUi": {
+    "shell": {
+      "moduleNavigation": "เมนูนำทางของ {{name}}",
+      "placeholder": {
+        "moduleMeta": "โมดูล: {{id}}",
+        "sectionMeta": "หมวด: {{id}}",
+        "viewMeta": "มุมมอง: {{id}}",
+        "descriptionWithMenu": "พื้นที่ทำงานชั่วคราวสำหรับ {{module}} / {{menu}}",
+        "description": "พื้นที่ทำงานชั่วคราวสำหรับ {{module}}",
+        "cardTitle": "พื้นที่ทำงาน {{name}}"
+      }
+    },
+    "auth": {
+      "defaultRole": "ผู้ใช้ที่ยืนยันตัวตนแล้ว",
+      "defaultUserName": "ผู้ใช้",
+      "oidcFallback": "ไม่สามารถยืนยันตัวตนผ่าน Identity Provider ได้"
+    },
+    "notifications": {
+      "justNow": "เมื่อสักครู่",
+      "fallbackTitle": "การแจ้งเตือน"
+    },
+    "realtime": {
+      "connectionFailed": "เชื่อมต่อ Realtime Hub ไม่สำเร็จ"
+    }
+  },
+  "chatUi": {
+    "dynamic": {
+      "untitled": "ไม่มีชื่อ",
+      "untitledChannel": "ช่องไม่มีชื่อ",
+      "syncingMessages": "กำลังซิงค์ข้อความ...",
+      "fallbackUser": "ผู้ใช้",
+      "fallbackUserShortId": "ผู้ใช้ {{id}}",
+      "fallbackMember": "สมาชิก",
+      "messageDeletedPreview": "ข้อความถูกลบแล้ว",
+      "attachedPreview": "แนบไฟล์ {{name}}",
+      "newMessagePreview": "ข้อความใหม่",
+      "noteToSelf": "บันทึกส่วนตัว",
+      "selfName": "{{name}} (คุณ)",
+      "personalDirectSpace": "พื้นที่ข้อความส่วนตัว",
+      "online": "ออนไลน์",
+      "directMessage": "ข้อความส่วนตัว (DM)",
+      "groupDmMembers": "สมาชิก {{count}} คนในกลุ่ม DM",
+      "privateChannel": "ช่องส่วนตัว",
+      "publicChannel": "ช่องสาธารณะ",
+      "startConversation": "เริ่มการสนทนา",
+      "fallbackAttachmentName": "ไฟล์แนบ"
+    },
+    "feedback": {
+      "tryAgain": "โปรดลองอีกครั้ง",
+      "channelCreatedOpenFailed": "สร้างช่องแล้ว แต่ไม่สามารถเปิดได้",
+      "refreshChannelListHint": "รีเฟรชรายการช่องเพื่อดูช่องใหม่ของคุณ",
+      "channelCreated": "สร้างช่องแล้ว",
+      "channelCreateFailed": "ไม่สามารถสร้างช่องได้",
+      "dmOpenFailed": "ไม่สามารถเปิดข้อความส่วนตัวได้",
+      "missingConversationId": "เซิร์ฟเวอร์ไม่ได้ส่งคืนรหัสการสนทนา (Conversation ID)",
+      "dmStartFailed": "ไม่สามารถเริ่มข้อความส่วนตัวได้",
+      "channelUpdated": "อัปเดตช่องแล้ว",
+      "channelUpdateFailed": "ไม่สามารถอัปเดตช่องได้",
+      "channelArchived": "จัดเก็บช่องเข้าคลังแล้ว",
+      "channelArchiveFailed": "ไม่สามารถจัดเก็บช่องเข้าคลังได้",
+      "channelRestored": "กู้คืนช่องแล้ว",
+      "channelRestoreFailed": "ไม่สามารถกู้คืนช่องได้",
+      "addMembersFailed": "ไม่สามารถเพิ่มสมาชิกได้",
+      "removeMemberFailed": "ไม่สามารถลบสมาชิกออกได้",
+      "attachmentNoDownloadUrl": "ไม่มี URL สำหรับดาวน์โหลดไฟล์แนบนี้",
+      "downloadFailed": "ดาวน์โหลดไม่สำเร็จ",
+      "downloadAttachmentFallback": "ไม่สามารถดาวน์โหลดไฟล์แนบได้",
+      "loadOlderFailed": "ไม่สามารถโหลดข้อความเก่ากว่าได้",
+      "messageNotFoundTitle": "ไม่พบข้อความในประวัติล่าสุด",
+      "messageNotFoundDescription": "ไม่พบข้อความดังกล่าวในประวัติที่โหลดไว้"
+    }
+  },
+  "filesUi": {
+    "feedback": {
+      "fetchFailed": "ไม่สามารถโหลดรายการไฟล์จากเซิร์ฟเวอร์ได้",
+      "validationFailed": "การตรวจสอบไฟล์ไม่ผ่าน",
+      "downloadUrlMissing": "ไม่สามารถรับ URL สำหรับดาวน์โหลดไฟล์นี้ได้",
+      "uploadUrlFormatError": "รูปแบบข้อมูล URL สำหรับอัปโหลดจากเซิร์ฟเวอร์ไม่ถูกต้อง",
+      "uploadUrlMissingFields": "ข้อมูลตอบกลับสำหรับอัปโหลดไม่มี fileId และ uploadUrl",
+      "uploadAborted": "ยกเลิกการอัปโหลดไฟล์แล้ว",
+      "storageUploadHttpError": "อัปโหลดไฟล์ไปยังพื้นที่จัดเก็บไม่สำเร็จ (HTTP {{status}})",
+      "storageUploadNetworkError": "เกิดข้อผิดพลาดทางเครือข่ายระหว่างอัปโหลดไฟล์ไปยังพื้นที่จัดเก็บ"
+    }
+  },
+  "profileUi": {
+    "tenant": {
+      "defaultPlan": "องค์กร (Enterprise)",
+      "unavailable": "ไม่ระบุ"
+    }
+  },
+  "sharedUi": {
+    "dateRangePicker": {
+      "presets": {
+        "today": "วันนี้",
+        "tomorrow": "พรุ่งนี้",
+        "thisWeek": "สัปดาห์นี้",
+        "next7Days": "7 วันข้างหน้า",
+        "thisMonth": "เดือนนี้"
+      },
+      "clear": "ล้างช่วงวันที่",
+      "pick": "เลือกช่วงวันที่"
+    },
+    "holidayCalendarSelect": {
+      "placeholder": "เลือกปฏิทินวันหยุด...",
+      "title": "ปฏิทินวันหยุด",
+      "searchPlaceholder": "ค้นหาปฏิทินวันหยุด...",
+      "empty": "ไม่พบปฏิทินวันหยุด"
+    },
+    "select": {
+      "placeholder": "เลือก...",
+      "empty": "ไม่มีตัวเลือก"
+    },
+    "optionSelect": {
+      "title": "เลือกตัวเลือก",
+      "placeholder": "เลือกตัวเลือก...",
+      "loadingMore": "กำลังโหลดเพิ่มเติม...",
+      "loadMore": "โหลดเพิ่มเติม",
+      "loadFailed": "โหลดตัวเลือกไม่สำเร็จ",
+      "retry": "ลองใหม่",
+      "loading": "กำลังโหลดตัวเลือก...",
+      "empty": "ไม่พบตัวเลือกที่ตรงกัน",
+      "clearSearch": "ล้างการค้นหา",
+      "searchPlaceholder": "ค้นหาตัวเลือก...",
+      "showingCount": "แสดง {{shown}} จาก {{total}} รายการ",
+      "removeItem": "ลบ {{label}}",
+      "clearSelection": "ล้างการเลือก"
+    },
+    "timeZoneSelect": {
+      "placeholder": "เลือกเขตเวลา...",
+      "searchPlaceholder": "ค้นหารหัส IANA ชื่อ หรือค่าต่างเวลา UTC...",
+      "empty": "ไม่พบเขตเวลาที่ตรงกัน",
+      "title": "เลือกเขตเวลา"
+    },
+    "calendar": {
+      "selectMonth": "เลือกเดือน",
+      "noMonthFound": "ไม่พบเดือนที่ค้นหา",
+      "searchMonth": "ค้นหาเดือน",
+      "selectYear": "เลือกปี",
+      "noYearFound": "ไม่พบปีที่ค้นหา",
+      "searchYear": "ค้นหาปี",
+      "previousMonth": "เดือนก่อนหน้า",
+      "nextMonth": "เดือนถัดไป",
+      "moreItems": "+อีก {{count}} รายการ"
+    }
+  }
+}

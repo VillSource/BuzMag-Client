@@ -1,3 +1,5 @@
+import { useTranslation as useAdminOrgTranslation } from "react-i18next"
+import "@/lib/i18n"
 import type { PositionVacancyResponse } from "@/api/generated/types/PositionVacancyResponse"
 import { OrgStatusBadge } from "@/components/organization/shared/org-list-primitives"
 import { Badge } from "@/components/ui/badge"
@@ -27,6 +29,7 @@ export function VacancyMobileList({
   items: PositionVacancyResponse[]
   onInspect: (refId: string) => void
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   return (
     <div className="flex flex-col divide-y">
       {items.map((row) => {
@@ -47,11 +50,11 @@ export function VacancyMobileList({
               </div>
               {row.isVacant ? (
                 <Badge variant="destructive" className="text-[11px]">
-                  {cap.vacant} open
+                  {_adminOrgT("orgUi.positions.vacancy.openBadge", { count: cap.vacant })}
                 </Badge>
               ) : (
                 <Badge variant="secondary" className="text-[11px]">
-                  Filled
+                  {_adminOrgT("organization.text.ka7419509e7", { defaultValue: "Filled" })}
                 </Badge>
               )}
             </div>
@@ -75,15 +78,26 @@ export function VacancyDesktopTable({
   items: PositionVacancyResponse[]
   onInspect: (refId: string) => void
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   return (
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead className="pl-6">Position</TableHead>
-          <TableHead>Capacity</TableHead>
-          <TableHead>Filled</TableHead>
-          <TableHead>Vacancies</TableHead>
-          <TableHead className="pr-6">Status</TableHead>
+          <TableHead className="pl-6">
+            {_adminOrgT("organization.text.kcf1c85adba", { defaultValue: "Position" })}
+          </TableHead>
+          <TableHead>
+            {_adminOrgT("organization.text.k45bd908df4", { defaultValue: "Capacity" })}
+          </TableHead>
+          <TableHead>
+            {_adminOrgT("organization.text.ka7419509e7", { defaultValue: "Filled" })}
+          </TableHead>
+          <TableHead>
+            {_adminOrgT("organization.text.k8e4aafd764", { defaultValue: "Vacancies" })}
+          </TableHead>
+          <TableHead className="pr-6">
+            {_adminOrgT("organization.text.kbae7d5be70", { defaultValue: "Status" })}
+          </TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -106,9 +120,7 @@ export function VacancyDesktopTable({
               <TableCell className="w-44">
                 <div className="flex items-center gap-2">
                   <Progress value={cap.pct} className="h-1.5 flex-1" />
-                  <span className="text-xs tabular-nums text-muted-foreground">
-                    {cap.pct}%
-                  </span>
+                  <span className="text-xs tabular-nums text-muted-foreground">{cap.pct}%</span>
                 </div>
               </TableCell>
               <TableCell className="tabular-nums">
@@ -116,9 +128,13 @@ export function VacancyDesktopTable({
               </TableCell>
               <TableCell>
                 {row.isVacant ? (
-                  <Badge variant="destructive">{cap.vacant} vacant</Badge>
+                  <Badge variant="destructive">
+                    {_adminOrgT("orgUi.positions.vacancy.vacantBadge", { count: cap.vacant })}
+                  </Badge>
                 ) : (
-                  <Badge variant="secondary">Full</Badge>
+                  <Badge variant="secondary">
+                    {_adminOrgT("organization.text.k10b28a8c1e", { defaultValue: "Full" })}
+                  </Badge>
                 )}
               </TableCell>
               <TableCell className="pr-6">

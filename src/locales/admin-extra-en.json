@@ -1,0 +1,424 @@
+{
+  "adminUi": {
+    "shared": {
+      "actions": {
+        "selectAll": "Select all",
+        "actionsFor": "Actions for {{name}}"
+      },
+      "badges": {
+        "system": "System"
+      },
+      "status": {
+        "enabled": "Enabled",
+        "off": "Off",
+        "unsavedChanges": "Unsaved changes",
+        "upToDate": "Up to date"
+      },
+      "values": {
+        "yes": "Yes",
+        "no": "No"
+      },
+      "empty": {
+        "noDescription": "No description"
+      },
+      "errors": {
+        "unexpected": "An unexpected error occurred."
+      },
+      "confirmations": {
+        "revokeSession": "Revoke session"
+      },
+      "pagination": {
+        "summary": "Page {{pageNumber}} of {{totalPages}} · {{totalCount}} {{itemLabel}}",
+        "totalOnly": "{{totalCount}} {{itemLabel}}"
+      },
+      "calendar": {
+        "months": {
+          "0": "January",
+          "1": "February",
+          "2": "March",
+          "3": "April",
+          "4": "May",
+          "5": "June",
+          "6": "July",
+          "7": "August",
+          "8": "September",
+          "9": "October",
+          "10": "November",
+          "11": "December"
+        },
+        "weekdaysShort": {
+          "mon": "Mo",
+          "tue": "Tu",
+          "wed": "We",
+          "thu": "Th",
+          "fri": "Fr",
+          "sat": "Sa",
+          "sun": "Su"
+        }
+      }
+    },
+    "identity": {
+      "common": {
+        "unnamedUser": "Unnamed User",
+        "unnamedRole": "Unnamed Role",
+        "unnamedGroup": "Unnamed Group",
+        "unknownUser": "Unknown User"
+      },
+      "users": {
+        "paginationLabel": "users",
+        "columns": {
+          "twoFactor": "2FA"
+        },
+        "status": {
+          "verified": "Verified",
+          "unverified": "Unverified",
+          "twoFactor": "2FA"
+        },
+        "actions": {
+          "activate": "Activate user",
+          "deactivate": "Deactivate user"
+        },
+        "form": {
+          "hidePassword": "Hide password",
+          "showPassword": "Show password",
+          "firstNamePlaceholder": "Alex",
+          "lastNamePlaceholder": "Morgan",
+          "usernamePlaceholder": "alex.morgan",
+          "emailPlaceholder": "alex.morgan@company.com"
+        },
+        "detail": {
+          "fallbackTitle": "User details",
+          "groupsTabCount": "Groups ({{count}})"
+        },
+        "errors": {
+          "loadRoles": "Could not load user roles.",
+          "loadGroups": "Could not load user groups."
+        }
+      },
+      "roles": {
+        "createRole": "Create role",
+        "paginationLabel": "roles",
+        "permissionCount": "{{count}} permissions",
+        "permissions": {
+          "clearGroup": "Clear group",
+          "panelTitleNamed": "{{name}} permissions",
+          "panelTitle": "Role permissions",
+          "panelDescription": "Select the permissions granted to this role.",
+          "generalGroup": "General"
+        },
+        "errors": {
+          "loadPermissions": "Could not load permission catalog."
+        }
+      },
+      "groups": {
+        "createGroup": "Create group",
+        "memberCount": "{{count}} members",
+        "members": {
+          "selectedCount": "{{count}} selected",
+          "removeAria": "Remove {{name}}",
+          "tabCount": "Members ({{count}})"
+        },
+        "detail": {
+          "fallbackTitle": "Group details",
+          "fallbackDescription": "Manage group roles and members."
+        },
+        "errors": {
+          "loadUsersDirectory": "Could not load users directory.",
+          "loadMembers": "Could not load group members."
+        }
+      },
+      "sessions": {
+        "paginationLabel": "sessions",
+        "fallbackName": "Session",
+        "unknownBrowser": "Unknown browser",
+        "unknownOs": "Unknown OS",
+        "deviceTypes": {
+          "desktop": "Desktop"
+        },
+        "actions": {
+          "revokeDeviceAria": "Revoke {{device}}",
+          "menuAria": "Session actions for {{target}}"
+        },
+        "detail": {
+          "fallbackTitle": "Session details"
+        },
+        "errors": {
+          "loadUserSessions": "Could not load user's other sessions."
+        }
+      }
+    },
+    "masterData": {
+      "seed": {
+        "confirmDescription": "This idempotently adds any missing ISO countries, regions, languages, currencies, units of measure, conversions, tax codes, payment terms, payment methods, and default document sequences. Existing records are preserved.",
+        "alreadyUpToDate": "All default master data is already up to date.",
+        "addedSummary": "Added {{summary}}.",
+        "entities": {
+          "countries": "countries",
+          "regions": "regions",
+          "languages": "languages",
+          "currencies": "currencies",
+          "uoms": "units of measure",
+          "conversions": "conversions",
+          "taxCodes": "tax codes",
+          "paymentTerms": "payment terms",
+          "paymentMethods": "payment methods",
+          "sequences": "document sequences"
+        }
+      },
+      "geography": {
+        "countries": {
+          "paginationLabel": "countries",
+          "columns": {
+            "alpha3": "Alpha-3"
+          },
+          "errors": {
+            "loadTitle": "Failed to load countries",
+            "loadDescription": "Could not fetch ISO countries. Please try again."
+          }
+        },
+        "languages": {
+          "paginationLabel": "languages",
+          "fields": {
+            "iso6392B": "ISO 639-2/B",
+            "iso6392T": "ISO 639-2/T"
+          },
+          "values": {
+            "rtl": "RTL",
+            "ltr": "LTR"
+          },
+          "errors": {
+            "loadTitle": "Failed to load languages",
+            "loadDescription": "Could not fetch ISO languages."
+          }
+        },
+        "regions": {
+          "paginationLabel": "regions",
+          "form": {
+            "codePlaceholder": "e.g. TH-10",
+            "postalPrefixPlaceholder": "e.g. 10",
+            "editTitle": "Edit Region {{code}}",
+            "createTitle": "Create Region"
+          },
+          "errors": {
+            "loadTitle": "Failed to load regions",
+            "loadDescription": "Could not fetch regions."
+          }
+        }
+      },
+      "currencies": {
+        "paginationLabel": "currencies",
+        "decimalsCount": "{{count}} decimals",
+        "fields": {
+          "iso4217Code": "ISO 4217 Code",
+          "symbolPosition": "Symbol Position",
+          "cashRoundingIncrement": "Cash Rounding Increment"
+        },
+        "values": {
+          "beforeAmount": "Before amount",
+          "afterAmount": "After amount"
+        },
+        "errors": {
+          "loadTitle": "Failed to load currencies",
+          "loadDescription": "Could not fetch ISO currencies."
+        },
+        "exchangeRates": {
+          "paginationLabel": "exchange rates",
+          "perUnitMultiplier": " (per {{multiplier}})",
+          "fields": {
+            "unitMultiplier": "Unit Multiplier"
+          },
+          "form": {
+            "sourcePlaceholderShort": "e.g. BOT",
+            "sourcePlaceholder": "e.g. BOT, ECB",
+            "ratePlaceholder": "e.g. 35.25",
+            "editTitle": "Edit Exchange Rate {{base}}/{{target}}",
+            "createTitle": "Create Exchange Rate",
+            "createSubmit": "Create Rate"
+          },
+          "errors": {
+            "loadTitle": "Failed to load exchange rates",
+            "loadDescription": "Could not fetch exchange rates."
+          }
+        }
+      },
+      "finance": {
+        "paymentMethods": {
+          "paginationLabel": "payment methods",
+          "fields": {
+            "category": "Category",
+            "surcharge": "Surcharge",
+            "requiresBankAccount": "Requires Bank Account",
+            "requiresReferenceNumber": "Requires Reference #",
+            "requiresChequeDate": "Requires Cheque Date"
+          },
+          "form": {
+            "codePlaceholder": "e.g. BANK_TRANSFER",
+            "editTitle": "Edit Payment Method {{code}}",
+            "createTitle": "Create Payment Method"
+          },
+          "errors": {
+            "loadTitle": "Failed to load payment methods",
+            "loadDescription": "Could not fetch payment methods."
+          }
+        },
+        "paymentTerms": {
+          "paginationLabel": "payment terms",
+          "columns": {
+            "cod": "COD"
+          },
+          "fields": {
+            "netDays": "Net Days",
+            "endOfMonth": "End of Month",
+            "earlyDiscount": "Early Discount",
+            "cashOnDelivery": "Cash on Delivery"
+          },
+          "values": {
+            "discountWithinDays": "{{percent}}% within {{days}} days"
+          },
+          "form": {
+            "codePlaceholder": "e.g. NET30",
+            "editTitle": "Edit Payment Term {{code}}",
+            "createTitle": "Create Payment Term"
+          },
+          "errors": {
+            "loadTitle": "Failed to load payment terms",
+            "loadDescription": "Could not fetch payment terms."
+          }
+        },
+        "taxCodes": {
+          "paginationLabel": "tax codes",
+          "fields": {
+            "calculation": "Calculation",
+            "recoverable": "Recoverable",
+            "salesGlAccount": "Sales GL Account",
+            "purchaseGlAccount": "Purchase GL Account"
+          },
+          "values": {
+            "taxInclusive": "Tax Inclusive",
+            "taxExclusive": "Tax Exclusive"
+          },
+          "form": {
+            "codePlaceholder": "e.g. VAT7",
+            "editTitle": "Edit Tax Code {{code}}"
+          },
+          "errors": {
+            "loadTitle": "Failed to load tax codes",
+            "loadDescription": "Could not fetch tax codes."
+          }
+        }
+      },
+      "uom": {
+        "paginationLabel": "units of measure",
+        "form": {
+          "codePlaceholder": "e.g. KG",
+          "symbolPlaceholder": "e.g. kg",
+          "editTitle": "Edit Unit of Measure {{code}}",
+          "createTitle": "Create Unit of Measure"
+        },
+        "errors": {
+          "loadTitle": "Failed to load units of measure",
+          "loadDescription": "Could not fetch units of measure."
+        },
+        "conversions": {
+          "paginationLabel": "conversions",
+          "form": {
+            "factorPlaceholder": "e.g. 1000 (1 KG = 1000 G)",
+            "editTitle": "Edit Conversion {{from}} → {{to}}",
+            "createTitle": "Create UoM Conversion"
+          },
+          "errors": {
+            "loadTitle": "Failed to load UoM conversions",
+            "loadDescription": "Could not fetch conversion rules."
+          }
+        }
+      },
+      "sequences": {
+        "paginationLabel": "document sequences",
+        "documentTypes": {
+          "errors": {
+            "loadTitle": "Failed to load document types",
+            "loadDescription": "Could not fetch registered document types."
+          }
+        },
+        "counters": {
+          "lastFormatted": "Last: {{value}}",
+          "allocatedCount": "Allocated: {{count}}",
+          "scopePlaceholder": "GLOBAL",
+          "periodPlaceholder": "e.g. 2026 or 2026-12"
+        },
+        "preview": {
+          "description": "Simulates the formatted number for {{code}} without mutating counters. Document numbers are generated only by system/jobs.",
+          "scopeLabel": "Scope:",
+          "periodLabel": "Period:",
+          "dateLabel": "Date:"
+        },
+        "form": {
+          "codePlaceholder": "e.g. INV-DEFAULT",
+          "templatePlaceholder": "{PREFIX}{YYYY}{MM}-{SEQ}",
+          "prefixPlaceholder": "e.g. INV-",
+          "editTitle": "Edit Sequence Rule {{code}}",
+          "createTitle": "Create Sequence Rule"
+        },
+        "errors": {
+          "loadTitle": "Failed to load document sequences",
+          "loadDescription": "Could not fetch document sequence rules."
+        }
+      },
+      "timeZones": {
+        "paginationLabel": "time zones",
+        "values": {
+          "fixed": "Fixed"
+        },
+        "errors": {
+          "loadTitle": "Failed to load time zones",
+          "loadDescription": "Could not fetch canonical IANA time zones. Please try again."
+        }
+      },
+      "holidayCalendars": {
+        "paginationLabel": "holiday calendars",
+        "actions": {
+          "editCalendar": "Edit calendar"
+        },
+        "detail": {
+          "fallbackTitle": "Holiday Calendar"
+        },
+        "types": {
+          "public": "Public Holiday",
+          "substitute": "Substitute Holiday",
+          "company": "Company Holiday",
+          "optional": "Optional Holiday"
+        },
+        "entries": {
+          "substituteFor": "Substitute for {{date}}",
+          "count_one": "{{count}} holiday",
+          "count_other": "{{count}} holidays",
+          "paid": "Paid",
+          "unpaid": "Unpaid"
+        },
+        "form": {
+          "codePlaceholder": "TH-STD",
+          "countryAria": "Country",
+          "namePlaceholder": "Thailand Standard Holidays",
+          "intlNamePlaceholder": "Thailand Public & Bank Holidays",
+          "editTitle": "Edit Holiday Calendar",
+          "createTitle": "New Holiday Calendar",
+          "editDescription": "Updating {{code}}",
+          "createDescription": "Create a country or company holiday calendar"
+        },
+        "entryForm": {
+          "dateAria": "Holiday Date",
+          "typeAria": "Holiday Type",
+          "namePlaceholder": "Songkran Festival",
+          "intlNamePlaceholder": "Thai New Year",
+          "substituteDateAria": "Substitute For Date",
+          "editTitle": "Edit Holiday Entry",
+          "createTitle": "Add Holiday Entry"
+        },
+        "clone": {
+          "description": "Copy holiday entries from {{source}}",
+          "resultSummary": "Copied {{copied}}, skipped {{skipped}}, overwritten {{overwritten}}."
+        }
+      }
+    }
+  }
+}

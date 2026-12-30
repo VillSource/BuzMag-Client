@@ -1,3 +1,5 @@
+import { useTranslation as useChatExtraTranslation } from "react-i18next"
+import "@/lib/i18n"
 import { PinIcon, ReplyIcon } from "lucide-react"
 import { ChatMessageActions } from "@/components/chat/chat-message-actions"
 import { ChatPresenceAvatar } from "@/components/chat/chat-presence-avatar"
@@ -21,6 +23,7 @@ export function ChatMessageHeaderRow({
   isGrouped: boolean
   isDeleted: boolean
 }>) {
+  const { t: chatExtraT } = useChatExtraTranslation()
   const showEdited = Boolean(message.editedAtUtc) && !isDeleted
   const showPinned = message.isPinned && !isDeleted
 
@@ -30,11 +33,15 @@ export function ChatMessageHeaderRow({
     }
     return (
       <MessageHeader className="gap-1.5 text-[11px]">
-        {showEdited && <span className="italic">(edited)</span>}
+        {showEdited && (
+          <span className="italic">
+            {chatExtraT("chatExtra.text.edited", { defaultValue: "(edited)" })}
+          </span>
+        )}
         {showPinned && (
           <span className="inline-flex items-center gap-0.5 text-primary">
             <PinIcon className="size-3" />
-            Pinned
+            {chatExtraT("chatExtra.text.pinned", { defaultValue: "Pinned" })}
           </span>
         )}
       </MessageHeader>
@@ -49,12 +56,14 @@ export function ChatMessageHeaderRow({
         {formatMessageTimestamp(message.createdAtUtc)}
       </span>
       {showEdited && (
-        <span className="shrink-0 whitespace-nowrap italic">(edited)</span>
+        <span className="shrink-0 whitespace-nowrap italic">
+          {chatExtraT("chatExtra.text.edited", { defaultValue: "(edited)" })}
+        </span>
       )}
       {showPinned && (
         <span className="inline-flex shrink-0 items-center gap-0.5 whitespace-nowrap text-primary">
           <PinIcon className="size-3" />
-          Pinned
+          {chatExtraT("chatExtra.text.pinned", { defaultValue: "Pinned" })}
         </span>
       )}
     </MessageHeader>
@@ -127,6 +136,7 @@ export function MessageReplyQuoteSlot({
   isMe: boolean
   onJumpToMessage: (messageId: string) => void
 }>) {
+  const { t: chatExtraT } = useChatExtraTranslation()
   if (!message.parentMessageId || isDeleted) {
     return null
   }
@@ -134,7 +144,7 @@ export function MessageReplyQuoteSlot({
     <ChatMessageReplyQuote
       parentMessageId={message.parentMessageId}
       parentMessage={parentMessage}
-      parentAuthorName={parentAuthorName ?? "Earlier message"}
+      parentAuthorName={parentAuthorName ?? chatExtraT("chatExtra.text.earlierMessage")}
       isMe={isMe}
       onJumpToParent={onJumpToMessage}
     />
@@ -160,11 +170,7 @@ export function MessageDesktopActionsSlot({
   canModerate: boolean
   isPinning?: boolean
   reactions: GroupedChatReaction[]
-  onToggleReaction: (
-    messageId: string,
-    emoji: string,
-    alreadyReacted: boolean
-  ) => void
+  onToggleReaction: (messageId: string, emoji: string, alreadyReacted: boolean) => void
   onReply: () => void
   onEdit: () => void
   onDelete: () => void

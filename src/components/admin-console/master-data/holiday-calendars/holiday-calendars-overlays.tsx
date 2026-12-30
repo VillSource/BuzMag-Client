@@ -1,3 +1,5 @@
+import { useTranslation as useAdminOrgTranslation } from "react-i18next"
+import "@/lib/i18n"
 import type { HolidayCalendarSummaryDto } from "@/api/generated/types/HolidayCalendarSummaryDto"
 import type { HolidayEntryDto } from "@/api/generated/types/HolidayEntryDto"
 import { HolidayCalendarFormModal } from "@/components/admin-console/master-data/holiday-calendars/holiday-calendar-form-modal"
@@ -27,6 +29,7 @@ export interface HolidayCalendarsOverlaysProps {
 }
 
 export function HolidayCalendarsOverlays(props: Readonly<HolidayCalendarsOverlaysProps>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   const { mutations, activeCalendarId, selectedCalendar } = props
 
   return (
@@ -37,9 +40,7 @@ export function HolidayCalendarsOverlays(props: Readonly<HolidayCalendarsOverlay
         isPending={mutations.create.isPending || mutations.update.isPending}
         onOpenChange={props.onFormOpenChange}
         onCreate={(body) => mutations.create.mutateAsync({ body })}
-        onUpdate={(refId, body) =>
-          mutations.update.mutateAsync({ path: { refId }, body })
-        }
+        onUpdate={(refId, body) => mutations.update.mutateAsync({ path: { refId }, body })}
       />
 
       <HolidayEntryFormModal
@@ -79,7 +80,9 @@ export function HolidayCalendarsOverlays(props: Readonly<HolidayCalendarsOverlay
 
       <AdminDeleteDialog
         open={Boolean(props.deleteCalTarget)}
-        title="Delete holiday calendar?"
+        title={_adminOrgT("adminConsole.text.k66b28d2576", {
+          defaultValue: "Delete holiday calendar?",
+        })}
         targetName={
           props.deleteCalTarget
             ? `${props.deleteCalTarget.code} — ${props.deleteCalTarget.name}`
@@ -101,7 +104,9 @@ export function HolidayCalendarsOverlays(props: Readonly<HolidayCalendarsOverlay
 
       <AdminDeleteDialog
         open={Boolean(props.deleteEntryTarget)}
-        title="Remove holiday entry?"
+        title={_adminOrgT("adminConsole.text.k5d6815a8dd", {
+          defaultValue: "Remove holiday entry?",
+        })}
         targetName={props.deleteEntryTarget?.name ?? ""}
         description="will be removed from this calendar."
         isPending={mutations.removeEntry.isPending}

@@ -11,12 +11,7 @@ export interface OrgPageHeaderProps {
   action?: React.ReactNode
 }
 
-export function OrgPageHeader({
-  title,
-  description,
-  count,
-  action,
-}: Readonly<OrgPageHeaderProps>) {
+export function OrgPageHeader({ title, description, count, action }: Readonly<OrgPageHeaderProps>) {
   const isMobile = useIsMobile()
   if (isMobile) {
     return null
@@ -73,20 +68,12 @@ export function OrgDetailPageHeader({
           </Button>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <h1 className="truncate text-base font-semibold tracking-tight md:text-lg">
-            {title}
-          </h1>
+          <h1 className="truncate text-base font-semibold tracking-tight md:text-lg">{title}</h1>
           {badges}
         </div>
-        {subtitle && (
-          <p className="truncate text-xs text-muted-foreground">{subtitle}</p>
-        )}
+        {subtitle && <p className="truncate text-xs text-muted-foreground">{subtitle}</p>}
       </div>
-      {actions && (
-        <div className="flex shrink-0 flex-wrap items-center gap-2">
-          {actions}
-        </div>
-      )}
+      {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
     </div>
   )
 }

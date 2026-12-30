@@ -1,20 +1,14 @@
+import { useTranslation } from "react-i18next"
+import { th } from "date-fns/locale"
+import "@/lib/i18n"
 import * as React from "react"
 import { cn } from "cn"
 import { format, isValid, parse } from "date-fns"
 import { CalendarIcon, XIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Calendar } from "@/components/ui/calendar"
-import {
-  Drawer,
-  DrawerContent,
-  DrawerHeader,
-  DrawerTitle,
-} from "@/components/ui/drawer"
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover"
+import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from "@/components/ui/drawer"
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { useIsMobile } from "@/hooks/use-mobile"
 
 export interface DatePickerProps {
@@ -41,11 +35,12 @@ function DateClearButton({
   visible: boolean
   onClear: () => void
 }>) {
+  const { t } = useTranslation()
   if (!visible) return null
   return (
     <button
       type="button"
-      aria-label="Clear date"
+      aria-label={t("datePicker.clear")}
       onClick={onClear}
       className="absolute right-1.5 flex size-5 items-center justify-center rounded-sm text-muted-foreground hover:bg-muted hover:text-foreground"
     >
@@ -65,9 +60,11 @@ function SingleCalendarPanel({
   clearable: boolean
   onSelect: (date: Date | undefined) => void
 }>) {
+  const { t, i18n } = useTranslation()
   return (
     <div className="flex flex-col">
       <Calendar
+        locale={i18n.resolvedLanguage === "th" ? th : undefined}
         mode="single"
         selected={selected}
         defaultMonth={selected ?? defaultMonth}
@@ -78,11 +75,11 @@ function SingleCalendarPanel({
       />
       <div className="flex items-center justify-between border-t px-3 py-2">
         <Button type="button" size="xs" variant="ghost" onClick={() => onSelect(new Date())}>
-          Today
+          {t("datePicker.today")}
         </Button>
         {clearable && selected && (
           <Button type="button" size="xs" variant="ghost" onClick={() => onSelect(undefined)}>
-            Clear
+            {t("datePicker.clearAction")}
           </Button>
         )}
       </div>
@@ -90,20 +87,29 @@ function SingleCalendarPanel({
   )
 }
 
-function formatSingleLabel(selected: Date | undefined, placeholder: string): string {
-  return selected ? format(selected, "MMM d, yyyy") : placeholder
+function formatSingleLabel(
+  selected: Date | undefined,
+  placeholder: string,
+  language: string
+): string {
+  if (!selected) return placeholder
+  return language === "th"
+    ? format(selected, "d MMM yyyy", { locale: th })
+    : format(selected, "MMM d, yyyy")
 }
 
 export function DatePicker({
   value,
   onChange,
-  placeholder = "Pick a date",
+  placeholder,
   ariaLabel,
   clearable = true,
   disabled,
   className,
   defaultMonthYear,
 }: Readonly<DatePickerProps>) {
+  const { t, i18n } = useTranslation()
+  const displayPlaceholder = placeholder ?? t("datePicker.pick")
   const isMobile = useIsMobile()
   const [open, setOpen] = React.useState(false)
   const selected = React.useMemo(() => parseIsoDate(value), [value])
@@ -111,7 +117,7 @@ export function DatePicker({
     () => (defaultMonthYear ? new Date(defaultMonthYear, 0, 1) : undefined),
     [defaultMonthYear]
   )
-  const label = ariaLabel ?? placeholder
+  const label = ariaLabel ?? displayPlaceholder
   const canClear = Boolean(clearable && selected && !disabled)
   const handleSelect = (date: Date | undefined) => {
     onChange(date ? format(date, "yyyy-MM-dd") : "")
@@ -131,7 +137,9 @@ export function DatePicker({
       )}
     >
       <CalendarIcon className="size-3.5 shrink-0 text-muted-foreground" />
-      <span className="truncate">{formatSingleLabel(selected, placeholder)}</span>
+      <span className="truncate">
+        {formatSingleLabel(selected, displayPlaceholder, i18n.resolvedLanguage ?? "en")}
+      </span>
     </Button>
   )
 

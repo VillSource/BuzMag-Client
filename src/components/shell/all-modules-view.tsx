@@ -1,24 +1,13 @@
+import { useTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import { SearchIcon, XIcon } from "lucide-react"
-import type {
-  ModuleCategory,
-  ModuleConfig,
-  TenantInfo,
-} from "@/adapters/types"
+import type { ModuleCategory, ModuleConfig, TenantInfo } from "@/adapters/types"
 import { ModuleGridCard } from "@/components/shell/module-grid-card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import {
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyTitle,
-} from "@/components/ui/empty"
-import {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupInput,
-} from "@/components/ui/input-group"
+import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty"
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { Separator } from "@/components/ui/separator"
 
@@ -39,9 +28,7 @@ function filterModulesByQuery(modules: ModuleConfig[], query: string) {
       mod.sections.some(
         (section) =>
           section.label.toLowerCase().includes(normalized) ||
-          section.items.some((item) =>
-            item.label.toLowerCase().includes(normalized)
-          )
+          section.items.some((item) => item.label.toLowerCase().includes(normalized))
       )
   )
 }
@@ -84,9 +71,7 @@ function ModuleCategoryGroup({
     <div className="flex flex-col gap-2.5">
       {showSeparator && <Separator />}
       <div className="flex items-center justify-between">
-        <span className="text-xs font-medium tracking-wider text-muted-foreground">
-          {label}
-        </span>
+        <span className="text-xs font-medium tracking-wider text-muted-foreground">{label}</span>
         <Badge variant="outline">{items.length}</Badge>
       </div>
 
@@ -113,24 +98,20 @@ function AllModulesHeader({
   moduleCount: number
   onClose?: () => void
 }>) {
+  const { t } = useTranslation()
   return (
     <div className="flex shrink-0 items-start justify-between gap-2 px-4 pt-3 pb-3">
       <div className="flex min-w-0 flex-col gap-1">
         <div className="flex items-center gap-2">
-          <h2 className="text-base font-semibold leading-none">All modules</h2>
+          <h2 className="text-base font-semibold leading-none">{t("shell.allModules")}</h2>
           <Badge variant="secondary">{moduleCount}</Badge>
         </div>
         <p className="text-xs text-muted-foreground">
-          {tenant.name} · {tenant.authorizedModulesCount} authorized modules
+          {tenant.name} · {t("shell.authorizedModules", { count: tenant.authorizedModulesCount })}
         </p>
       </div>
       {onClose && (
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          onClick={onClose}
-          aria-label="Close all modules"
-        >
+        <Button variant="ghost" size="icon-sm" onClick={onClose} aria-label={t("shell.closeAll")}>
           <XIcon />
         </Button>
       )}
@@ -148,6 +129,7 @@ export function AllModulesView({
   isExpanded = true,
   onRequestExpand,
 }: Readonly<AllModulesViewProps>) {
+  const { t } = useTranslation()
   const [query, setQuery] = React.useState("")
   const lastScrollTopRef = React.useRef(0)
 
@@ -179,11 +161,7 @@ export function AllModulesView({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <AllModulesHeader
-        tenant={tenant}
-        moduleCount={modules.length}
-        onClose={onClose}
-      />
+      <AllModulesHeader tenant={tenant} moduleCount={modules.length} onClose={onClose} />
 
       <div className="shrink-0 px-4 pb-3">
         <InputGroup>
@@ -193,8 +171,8 @@ export function AllModulesView({
           <InputGroupInput
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Filter modules..."
-            aria-label="Filter modules"
+            placeholder={t("shell.filterPlaceholder")}
+            aria-label={t("shell.filterModules")}
           />
         </InputGroup>
       </div>
@@ -207,17 +185,15 @@ export function AllModulesView({
           {grouped.length === 0 ? (
             <Empty>
               <EmptyHeader>
-                <EmptyTitle>No modules found</EmptyTitle>
-                <EmptyDescription>
-                  No authorized modules match &ldquo;{query}&rdquo;.
-                </EmptyDescription>
+                <EmptyTitle>{t("shell.noModules")}</EmptyTitle>
+                <EmptyDescription>{t("shell.noModulesMatch", { query })}</EmptyDescription>
               </EmptyHeader>
             </Empty>
           ) : (
             grouped.map((group, groupIndex) => (
               <ModuleCategoryGroup
                 key={group.key}
-                label={group.label}
+                label={t(`shell.${group.key}`)}
                 items={group.items}
                 showSeparator={groupIndex > 0}
                 activeModuleId={activeModuleId}

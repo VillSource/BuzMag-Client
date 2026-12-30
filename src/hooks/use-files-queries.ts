@@ -1,9 +1,4 @@
-import {
-  keepPreviousData,
-  useMutation,
-  useQuery,
-  useQueryClient,
-} from "@tanstack/react-query"
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { fileOwnerTypeAdapter } from "@/adapters"
 import { finalizeFileUpload } from "@/api/generated/clients/files/finalizeFileUpload"
 import { getFileDownloadUrl } from "@/api/generated/clients/files/getFileDownloadUrl"
@@ -15,10 +10,7 @@ import {
   getFileMetadataQueryKey,
   useGetFileMetadata,
 } from "@/api/generated/hooks/files/useGetFileMetadata"
-import {
-  listMyFilesQueryKey,
-  useListMyFiles,
-} from "@/api/generated/hooks/files/useListMyFiles"
+import { listMyFilesQueryKey, useListMyFiles } from "@/api/generated/hooks/files/useListMyFiles"
 import {
   listSharedFilesQueryKey,
   useListSharedFiles,
@@ -37,16 +29,14 @@ import {
   type NormalizedFileAsset,
   type PagedFilesResult,
 } from "@/lib/files/file-api-parsers"
-import {
-  inferContentType,
-  validateFileForUpload,
-} from "@/lib/files/file-categories"
+import { inferContentType, validateFileForUpload } from "@/lib/files/file-categories"
 import {
   patchFileItemsInRaw,
   resolveUploadedAsset,
   triggerBrowserDownload,
   uploadBlobToPresignedUrl,
 } from "@/lib/files/file-upload-transport"
+import i18n from "@/lib/i18n"
 
 export const filesExtraQueryKeys = {
   ownerTypes: ["files", "owner-types"] as const,
@@ -73,8 +63,7 @@ export function useMyFilesPagedQuery(options: PagedQueryOptions) {
       query: {
         enabled: options.enabled ?? true,
         placeholderData: keepPreviousData,
-        select: (raw) =>
-          parsePagedFilesResponse(raw, options.page, options.pageSize),
+        select: (raw) => parsePagedFilesResponse(raw, options.page, options.pageSize),
       },
     }
   )
@@ -87,8 +76,7 @@ export function useSharedFilesPagedQuery(options: PagedQueryOptions) {
       query: {
         enabled: options.enabled ?? true,
         placeholderData: keepPreviousData,
-        select: (raw) =>
-          parsePagedFilesResponse(raw, options.page, options.pageSize),
+        select: (raw) => parsePagedFilesResponse(raw, options.page, options.pageSize),
       },
     }
   )
@@ -101,8 +89,7 @@ export function useTrashedFilesPagedQuery(options: PagedQueryOptions) {
       query: {
         enabled: options.enabled ?? true,
         placeholderData: keepPreviousData,
-        select: (raw) =>
-          parsePagedFilesResponse(raw, options.page, options.pageSize),
+        select: (raw) => parsePagedFilesResponse(raw, options.page, options.pageSize),
       },
     }
   )
@@ -115,7 +102,10 @@ export function useFileMetadataDetailQuery(fileId: string | undefined) {
   )
 }
 
-export function useFileInlinePreviewUrlQuery(options: { fileId: string | undefined; enabled: boolean }) {
+export function useFileInlinePreviewUrlQuery(options: {
+  fileId: string | undefined
+  enabled: boolean
+}) {
   return useGetFileDownloadUrl<string | null>(
     { path: { id: options.fileId ?? "" }, query: { inline: true } },
     {
@@ -134,18 +124,13 @@ function invalidateFileLists(queryClient: ReturnType<typeof useQueryClient>) {
   void queryClient.invalidateQueries({ queryKey: listTrashedFilesQueryKey() })
 }
 
-function removeFileFromPagedCaches(
-  queryClient: ReturnType<typeof useQueryClient>,
-  fileId: string
-) {
+function removeFileFromPagedCaches(queryClient: ReturnType<typeof useQueryClient>, fileId: string) {
   for (const queryKey of [
     listMyFilesQueryKey(),
     listSharedFilesQueryKey(),
     listTrashedFilesQueryKey(),
   ]) {
-    queryClient.setQueriesData({ queryKey }, (old) =>
-      patchFileItemsInRaw(old, fileId)
-    )
+    queryClient.setQueriesData({ queryKey }, (old) => patchFileItemsInRaw(old, fileId))
   }
 }
 
@@ -166,7 +151,7 @@ export function useUploadFilePipelineMutation() {
     mutationFn: async (input: UploadFileInput) => {
       const validation = validateFileForUpload(input.file)
       if (!validation.valid || !validation.category) {
-        throw new Error(validation.error ?? "File validation failed.")
+        throw new Error(validation.error ?? i18n.t("filesUi.feedback.validationFailed"))
       }
 
       const contentType = inferContentType(input.file)
@@ -202,12 +187,7 @@ export function useUploadFilePipelineMutation() {
         throwOnError: true,
       }).unwrap()
 
-      return resolveUploadedAsset(
-        finalized,
-        fileId,
-        uploadUrl,
-        input.visibility
-      )
+      return resolveUploadedAsset(finalized, fileId, uploadUrl, input.visibility)
     },
     onSuccess: () => {
       invalidateFileLists(queryClient)
@@ -255,7 +235,9 @@ export function useFilesRestoreMutation() {
 
 export function useFilesDownloadMutation() {
   return useMutation({
-    mutationFn: async (file: Pick<NormalizedFileAsset, "id" | "originalFileName" | "publicUrl">) => {
+    mutationFn: async (
+      file: Pick<NormalizedFileAsset, "id" | "originalFileName" | "publicUrl">
+    ) => {
       const raw = await getFileDownloadUrl({
         path: { id: file.id },
         query: { inline: false },
@@ -263,7 +245,7 @@ export function useFilesDownloadMutation() {
       }).unwrap()
       const url = parseDownloadUrlResponse(raw) ?? file.publicUrl
       if (!url) {
-        throw new Error("Could not obtain a download URL for this file.")
+        throw new Error(i18n.t("filesUi.feedback.downloadUrlMissing"))
       }
       triggerBrowserDownload(url, file.originalFileName)
       return url

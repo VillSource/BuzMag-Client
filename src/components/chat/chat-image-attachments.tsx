@@ -1,3 +1,5 @@
+import { useTranslation as useChatExtraTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import { DownloadIcon, RefreshCwIcon } from "lucide-react"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -18,10 +20,7 @@ function clampImageAspect(naturalWidth: number, naturalHeight: number): number {
   if (naturalWidth <= 0 || naturalHeight <= 0) {
     return DEFAULT_IMAGE_ASPECT
   }
-  return Math.min(
-    MAX_IMAGE_ASPECT,
-    Math.max(MIN_IMAGE_ASPECT, naturalWidth / naturalHeight)
-  )
+  return Math.min(MAX_IMAGE_ASPECT, Math.max(MIN_IMAGE_ASPECT, naturalWidth / naturalHeight))
 }
 
 function getImageGridCellClass(index: number, total: number): string {
@@ -35,16 +34,21 @@ function getImageGridCellClass(index: number, total: number): string {
 }
 
 function ImageLoadError({ onRetry }: Readonly<{ onRetry: () => void }>) {
+  const { t: chatExtraT } = useChatExtraTranslation()
   return (
     <div className="flex size-full flex-col items-center justify-center gap-1.5 px-3 text-center text-xs text-muted-foreground">
-      <span className="max-w-full truncate">Image failed to load</span>
+      <span className="max-w-full truncate">
+        {chatExtraT("chatExtra.text.image_failed_to_load", {
+          defaultValue: "Image failed to load",
+        })}
+      </span>
       <button
         type="button"
         onClick={onRetry}
         className="inline-flex items-center gap-1 rounded-md border bg-background px-2 py-1 text-[11px] text-foreground hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         <RefreshCwIcon className="size-3" />
-        Retry
+        {chatExtraT("chatExtra.text.retry", { defaultValue: "Retry" })}
       </button>
     </div>
   )
@@ -59,19 +63,16 @@ function ImageDownloadButton({
   isDownloading: boolean
   onClick: () => void
 }>) {
+  const { t: chatExtraT } = useChatExtraTranslation()
   return (
     <button
       type="button"
       disabled={isDownloading}
       onClick={onClick}
-      aria-label={`Download ${fileName}`}
+      aria-label={chatExtraT("chatExtra.text.downloadNamed", { name: fileName })}
       className="absolute right-2 bottom-2 flex size-7 items-center justify-center rounded-full bg-black/55 text-white opacity-0 backdrop-blur-xs transition-opacity hover:bg-black/75 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring group-hover:opacity-100 disabled:opacity-60"
     >
-      {isDownloading ? (
-        <Spinner className="size-3.5" />
-      ) : (
-        <DownloadIcon className="size-3.5" />
-      )}
+      {isDownloading ? <Spinner className="size-3.5" /> : <DownloadIcon className="size-3.5" />}
     </button>
   )
 }
@@ -142,6 +143,7 @@ function ImageAttachmentTile({
   onPreview: (att: NormalizedChatAttachment) => void
   onDownload: (att: NormalizedChatAttachment) => void
 }>) {
+  const { t: chatExtraT } = useChatExtraTranslation()
   const { url, isLoading } = useChatAttachmentInlineUrl(attachment, true)
   const [loaded, setLoaded] = React.useState(false)
   const [failed, setFailed] = React.useState(false)
@@ -167,10 +169,7 @@ function ImageAttachmentTile({
   }
 
   return (
-    <div
-      className={containerClass}
-      style={isGridItem ? undefined : { aspectRatio }}
-    >
+    <div className={containerClass} style={isGridItem ? undefined : { aspectRatio }}>
       {failed ? (
         <ImageLoadError
           onRetry={() => {
@@ -188,7 +187,9 @@ function ImageAttachmentTile({
             <button
               type="button"
               onClick={() => onPreview(attachment)}
-              aria-label={`Preview ${attachment.originalFileName}`}
+              aria-label={chatExtraT("chatExtra.text.previewNamed", {
+                name: attachment.originalFileName,
+              })}
               className="block size-full cursor-zoom-in focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
             >
               <img

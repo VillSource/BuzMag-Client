@@ -1,0 +1,349 @@
+{
+  "peopleUi": {
+    "shared": {
+      "loadErrorPermissions": "โปรดตรวจสอบรหัสพนักงานหรือสิทธิ์การเข้าถึง",
+      "loadErrorPermissionsRetry": "โปรดตรวจสอบรหัสพนักงานหรือสิทธิ์การเข้าถึงแล้วลองอีกครั้ง",
+      "enums": {
+        "gender": {
+          "Male": "ชาย",
+          "Female": "หญิง",
+          "NonBinary": "นอนไบนารี",
+          "Unspecified": "ไม่ระบุ"
+        },
+        "identificationType": {
+          "NationalId": "บัตรประจำตัวประชาชน",
+          "Passport": "หนังสือเดินทาง",
+          "TaxId": "เลขประจำตัวผู้เสียภาษี",
+          "WorkPermit": "ใบอนุญาตทำงาน",
+          "DriverLicense": "ใบอนุญาตขับขี่",
+          "Other": "อื่นๆ"
+        },
+        "workerType": {
+          "Employee": "พนักงานประจำ",
+          "ContingentWorker": "พนักงานชั่วคราว/อัตราจ้าง",
+          "Contractor": "ผู้รับเหมา/สัญญาจ้าง",
+          "NonWorker": "ไม่ใช่พนักงาน"
+        },
+        "engagementCategory": {
+          "FullTimePermanent": "ประจำเต็มเวลา",
+          "PartTimePermanent": "ประจำไม่เต็มเวลา",
+          "FixedTerm": "สัญญาจ้างกำหนดระยะเวลา",
+          "Contractor": "ผู้รับเหมาอิสระ",
+          "Intern": "นักศึกษาฝึกงาน",
+          "Temporary": "พนักงานชั่วคราว"
+        },
+        "relationshipStatus": {
+          "PreHire": "รอเริ่มงาน",
+          "Probation": "ทดลองงาน",
+          "Active": "ปฏิบัติงาน",
+          "OnLeave": "ลางานระยะยาว",
+          "Suspended": "พักงาน",
+          "Terminated": "สิ้นสุดการจ้างงาน",
+          "Cancelled": "ยกเลิก"
+        },
+        "assignmentType": {
+          "Primary": "ตำแหน่งหลัก",
+          "Secondary": "ตำแหน่งรอง",
+          "Acting": "รักษาการ",
+          "Secondment": "ปฏิบัติงานชั่วคราวต่างหน่วยงาน"
+        },
+        "terminationCategory": {
+          "Voluntary": "ลาออกโดยสมัครใจ",
+          "Involuntary": "เลิกจ้าง",
+          "EndOfContract": "สิ้นสุดสัญญาจ้าง",
+          "Retirement": "เกษียณอายุ",
+          "MutualAgreement": "ตกลงร่วมกัน"
+        },
+        "workforceActionType": {
+          "CreatePerson": "สร้างข้อมูลบุคคล",
+          "ChangeLegalName": "เปลี่ยนชื่อทางกฎหมาย",
+          "Hire": "จ้างงาน",
+          "Rehire": "จ้างกลับเข้าทำงาน",
+          "ConfirmProbation": "ยืนยันผ่านทดลองงาน",
+          "ExtendProbation": "ขยายเวลาทดลองงาน",
+          "TransferPosition": "โอนย้ายตำแหน่ง",
+          "AssignPosition": "มอบหมายตำแหน่ง",
+          "EndPositionAssignment": "สิ้นสุดการมอบหมายตำแหน่ง",
+          "ScheduleCostAllocation": "กำหนดการปันส่วนต้นทุน",
+          "LeaveOfAbsence": "ลางานระยะยาว",
+          "ReturnFromLeave": "กลับเข้าทำงานหลังลา",
+          "Suspend": "พักงาน",
+          "Reinstate": "คืนสถานะพนักงาน",
+          "Terminate": "สิ้นสุดการจ้างงาน"
+        }
+      }
+    },
+    "persons": {
+      "bindUserDescription": "เชื่อมโยง {{name}} กับบัญชีผู้ใช้สำหรับเข้าสู่ระบบ",
+      "form": {
+        "localTitlePlaceholder": "นาย / นาง / นางสาว",
+        "intlTitlePlaceholder": "Mr. / Ms.",
+        "workEmailPlaceholder": "name@company.com"
+      },
+      "tabs": {
+        "workforceReporting": "การจ้างงานและสายบังคับบัญชา",
+        "sensitiveIds": "ข้อมูลอ่อนไหวและเอกสารยืนยันตัวตน"
+      },
+      "workforce": {
+        "noPrimarySeat": "ไม่มีตำแหน่งหลัก"
+      },
+      "toast": {
+        "createErrorFallback": "ไม่สามารถสร้างข้อมูลบุคคลได้"
+      }
+    },
+    "workers": {
+      "costing": {
+        "emptyEffective": "ไม่พบศูนย์ต้นทุนที่มีผล (กรุณามอบหมายตำแหน่งหลักที่มีศูนย์ต้นทุน หรือกำหนดการปันส่วนต้นทุนแบบกำหนดเอง)",
+        "toast": {
+          "scheduleErrorTitle": "กำหนดการปันส่วนไม่สำเร็จ",
+          "scheduleErrorFallback": "ไม่สามารถกำหนดการปันส่วนต้นทุนได้",
+          "closeErrorTitle": "ปิดกำหนดการไม่สำเร็จ",
+          "closeErrorFallback": "ไม่สามารถปิดกำหนดการปันส่วนต้นทุนได้"
+        }
+      },
+      "hire": {
+        "workerCodePlaceholder": "EMP-0001",
+        "optionalSeatCostSection": "ตำแหน่งเริ่มต้นและศูนย์ต้นทุน 100% (ไม่บังคับ)",
+        "toast": {
+          "hireErrorFallback": "ไม่สามารถบันทึกการจ้างพนักงานได้"
+        }
+      },
+      "lifecycle": {
+        "titles": {
+          "confirmProbation": "ยืนยันการผ่านทดลองงาน",
+          "extendProbation": "ขยายวันสิ้นสุดทดลองงาน",
+          "leave": "เริ่มการลางานระยะยาว",
+          "returnLeave": "บันทึกพนักงานกลับเข้าทำงาน",
+          "suspend": "พักงานพนักงาน",
+          "reinstate": "คืนสถานะพนักงานที่ถูกพักงาน",
+          "terminate": "สิ้นสุดความสัมพันธ์การจ้างงาน",
+          "rehire": "จ้างพนักงานที่สิ้นสุดการจ้างงานกลับเข้าทำงาน",
+          "cancelPreHire": "ยกเลิกการรับเข้าทำงานล่วงหน้า"
+        },
+        "actions": {
+          "rehire": "จ้างกลับเข้าทำงาน",
+          "cancelPreHire": "ยกเลิกการรับเข้าล่วงหน้า",
+          "terminate": "สิ้นสุดการจ้างงาน",
+          "returnLeave": "กลับเข้าทำงานหลังลา",
+          "reinstate": "คืนสถานะพนักงาน",
+          "confirmProbation": "ยืนยันผ่านทดลองงาน",
+          "extendProbation": "ขยายเวลาทดลองงาน",
+          "leave": "เริ่มการลางานระยะยาว",
+          "suspend": "พักงานพนักงาน"
+        }
+      },
+      "positions": {
+        "fteBadge": "{{percent}}% FTE",
+        "toast": {
+          "assignErrorTitle": "มอบหมายตำแหน่งไม่สำเร็จ",
+          "assignErrorFallback": "ไม่สามารถมอบหมายตำแหน่งได้",
+          "transferErrorTitle": "โอนย้ายตำแหน่งไม่สำเร็จ",
+          "transferErrorFallback": "ไม่สามารถโอนย้ายตำแหน่งหลักได้",
+          "updateErrorTitle": "อัปเดตไม่สำเร็จ",
+          "updateErrorFallback": "ไม่สามารถอัปเดตการมอบหมายตำแหน่งได้",
+          "endErrorTitle": "สิ้นสุดการมอบหมายไม่สำเร็จ",
+          "endErrorFallback": "ไม่สามารถสิ้นสุดการมอบหมายตำแหน่งได้"
+        }
+      },
+      "schedule": {
+        "notAssigned": "ยังไม่ได้มอบหมาย"
+      }
+    },
+    "transactions": {
+      "columns": {
+        "actionSummary": "รายการและสรุปผล"
+      },
+      "toast": {
+        "cancelErrorFallback": "ไม่สามารถยกเลิกรายการธุรกรรมบุคลากรที่กำหนดไว้ได้"
+      }
+    },
+    "shiftsSchedules": {
+      "shifts": {
+        "codePlaceholder": "DAY-09",
+        "namePlaceholder": "กะเช้าปกติ",
+        "colorPresetAria": "สี {{color}}",
+        "toast": {
+          "createErrorFallback": "ไม่สามารถสร้างกะการทำงานได้",
+          "updateErrorFallback": "ไม่สามารถอัปเดตกะการทำงานได้",
+          "deleteErrorFallback": "ไม่สามารถลบกะการทำงานได้",
+          "activateErrorFallback": "ไม่สามารถเปิดใช้งานกะการทำงานได้",
+          "deactivateErrorFallback": "ไม่สามารถปิดใช้งานกะการทำงานได้"
+        }
+      },
+      "schedules": {
+        "cycleDayLabel": "วันที่ {{day}} ของรอบ",
+        "shiftForDayAria": "กะการทำงานสำหรับ {{day}}",
+        "validationMissingShift": "กรุณากำหนดกะการทำงานสำหรับ {{day}} หรือระบุเป็นวันหยุด",
+        "codePlaceholder": "OFFICE-5D",
+        "namePlaceholder": "เวลาทำงานสำนักงานปกติ (จันทร์–ศุกร์)",
+        "patternPanelTitle": "รูปแบบตารางเวลาทำงาน",
+        "templateFallback": "เทมเพลตตารางเวลาทำงาน",
+        "toast": {
+          "createErrorFallback": "ไม่สามารถสร้างเทมเพลตตารางเวลาทำงานได้",
+          "updateErrorFallback": "ไม่สามารถอัปเดตเทมเพลตตารางเวลาทำงานได้",
+          "deleteErrorFallback": "ไม่สามารถลบเทมเพลตตารางเวลาทำงานได้",
+          "activateErrorFallback": "ไม่สามารถเปิดใช้งานได้",
+          "deactivateErrorFallback": "ไม่สามารถปิดใช้งานได้",
+          "savePatternErrorFallback": "ไม่สามารถบันทึกรูปแบบตารางเวลาทำงานได้"
+        }
+      },
+      "enums": {
+        "scheduleMode": {
+          "FIXED_WEEKLY": "รายสัปดาห์คงที่ (จันทร์–อาทิตย์)",
+          "ROTATING_CYCLE": "หมุนเวียนตามรอบ (N วัน)",
+          "ROSTER_ONLY": "กำหนดผ่านตารางกะเท่านั้น"
+        },
+        "holidayBehavior": {
+          "AUTO_OFF": "หยุดอัตโนมัติในวันหยุดนักขัตฤกษ์",
+          "WORK_AS_SCHEDULED": "ทำงานตามตารางปกติ",
+          "HALF_DAY": "ทำงานครึ่งวัน"
+        }
+      },
+      "weekdays": {
+        "long": {
+          "mon": "วันจันทร์",
+          "tue": "วันอังคาร",
+          "wed": "วันพุธ",
+          "thu": "วันพฤหัสบดี",
+          "fri": "วันศุกร์",
+          "sat": "วันเสาร์",
+          "sun": "วันอาทิตย์"
+        },
+        "short": {
+          "mon": "จ.",
+          "tue": "อ.",
+          "wed": "พ.",
+          "thu": "พฤ.",
+          "fri": "ศ.",
+          "sat": "ส.",
+          "sun": "อา."
+        }
+      },
+      "duration": {
+        "minutesShort": "{{minutes}} นาที",
+        "hoursShort": "{{hours}} ชม.",
+        "hoursMinutesShort": "{{hours}} ชม. {{minutes}} นาที"
+      }
+    },
+    "roster": {
+      "assignments": {
+        "validationTemplateAndStartRequired": "กรุณาระบุเทมเพลตตารางเวลาทำงานและวันที่มีผลเริ่มต้น",
+        "validationAnchorRequired": "กรุณาระบุวันที่เริ่มรอบสำหรับเทมเพลตแบบหมุนเวียน",
+        "validationEndBeforeStart": "วันที่มีผลสิ้นสุดต้องเป็นวันเดียวกันหรือหลังวันที่มีผลเริ่มต้น",
+        "fallbackTargetName": "การมอบหมายตารางเวลาทำงาน",
+        "anchorLabel": "เริ่มรอบ {{date}}"
+      },
+      "validation": {
+        "invalidDateRange": "กรุณาเลือกช่วงวันที่ที่ถูกต้อง",
+        "shiftRequired": "กรุณาเลือกกะการทำงานสำหรับวันทำงาน"
+      },
+      "overrideModalTitle": "กำหนดตารางกะเฉพาะวัน · {{date}}",
+      "teamLoadError": "ไม่สามารถโหลดข้อมูลตารางกะการทำงานได้",
+      "workerLoadError": "ไม่สามารถโหลดตารางเวลาทำงานหรือตารางกะของพนักงานนี้ได้",
+      "toast": {
+        "bulkPublishedDescription": "เผยแพร่รายการฉบับร่างแล้ว {{count}} รายการ"
+      },
+      "enums": {
+        "rosterEntryType": {
+          "WORKING_SHIFT": "กะการทำงาน",
+          "WEEKLY_OFF": "วันหยุดประจำสัปดาห์",
+          "HOLIDAY_OFF": "วันหยุดนักขัตฤกษ์"
+        }
+      },
+      "calendar": {
+        "scheduled": "ตามตาราง",
+        "off": "หยุด",
+        "publicHoliday": "วันหยุดนักขัตฤกษ์",
+        "holiday": "วันหยุด"
+      }
+    },
+    "leaveRequests": {
+      "detailTitle": "คำขอลา",
+      "leaveFallback": "การลา",
+      "previewError": "ไม่สามารถคำนวณตัวอย่างการลาได้",
+      "validationEndDateBeforeStart": "วันที่สิ้นสุดต้องเป็นวันเดียวกันหรือหลังวันที่เริ่มต้น",
+      "saveAndSubmit": "บันทึกและส่งคำขอ",
+      "attachments": {
+        "uploadFailedTitle": "อัปโหลดไม่สำเร็จ ({{fileName}})",
+        "uploadFailedDescription": "ไม่สามารถอัปโหลดไฟล์ได้",
+        "downloadFailedTitle": "ดาวน์โหลดไม่สำเร็จ",
+        "downloadFailedDescription": "ไม่สามารถดาวน์โหลดไฟล์ได้"
+      },
+      "toast": {
+        "errorFallback": "ดำเนินการไม่สำเร็จ",
+        "currentStatus": "สถานะปัจจุบันคือ {{status}}",
+        "createDraftSuccess": "บันทึกฉบับร่างคำขอลาแล้ว",
+        "createDraftError": "บันทึกฉบับร่างไม่สำเร็จ",
+        "updateDraftSuccess": "อัปเดตฉบับร่างคำขอลาแล้ว",
+        "updateDraftError": "อัปเดตไม่สำเร็จ",
+        "submitSuccess": "ส่งคำขอลาแล้ว",
+        "submitError": "ส่งคำขอลาไม่สำเร็จ",
+        "approveSuccess": "อนุมัติคำขอลาแล้ว",
+        "approveError": "อนุมัติไม่สำเร็จ",
+        "rejectSuccess": "ปฏิเสธคำขอลาแล้ว",
+        "rejectError": "ปฏิเสธไม่สำเร็จ",
+        "returnSuccess": "ส่งกลับคำขอลาแล้ว",
+        "returnError": "ส่งกลับไม่สำเร็จ",
+        "cancelSuccess": "ยกเลิกคำขอลาแล้ว",
+        "cancelError": "ยกเลิกไม่สำเร็จ"
+      },
+      "enums": {
+        "portion": {
+          "FULL_DAY": "เต็มวัน",
+          "FIRST_HALF": "ครึ่งวันเช้า",
+          "SECOND_HALF": "ครึ่งวันบ่าย",
+          "HOURS": "รายชั่วโมง"
+        },
+        "status": {
+          "DRAFT": "ฉบับร่าง",
+          "SUBMITTED": "ส่งคำขอแล้ว",
+          "APPROVED": "อนุมัติแล้ว",
+          "RETURNED": "ส่งกลับแก้ไข",
+          "REJECTED": "ปฏิเสธแล้ว",
+          "CANCELLED": "ยกเลิกแล้ว"
+        }
+      },
+      "units": {
+        "hour_one": "{{value}} ชม.",
+        "hour_other": "{{value}} ชม.",
+        "day_one": "{{value}} วัน",
+        "day_other": "{{value}} วัน"
+      }
+    },
+    "leaveBalances": {
+      "validation": {
+        "selectLeaveType": "กรุณาเลือกประเภทการลา",
+        "nonZeroDelta": "จำนวนที่ปรับต้องเป็นตัวเลขที่ไม่ใช่ศูนย์"
+      },
+      "adjustModalTitle": "ปรับยอดวันลาคงเหลือ · {{year}}",
+      "accrueModalTitle": "เพิ่มสิทธิ์วันลา · {{year}}",
+      "ledger": {
+        "expiresLabel": "หมดอายุ: {{date}}",
+        "panelTitle": "ประวัติรายการ · {{leaveType}}",
+        "panelDescription": "ปีนโยบาย {{year}} · คงเหลือ: {{available}}"
+      },
+      "toast": {
+        "accrueErrorFallback": "ไม่สามารถเพิ่มสิทธิ์วันลาได้",
+        "adjustErrorFallback": "ไม่สามารถปรับยอดวันลาคงเหลือได้"
+      }
+    },
+    "leaveSetup": {
+      "policies": {
+        "carryOverMaxDays": "· ยกมาสูงสุด {{days}} วัน",
+        "validationRequiredFields": "กรุณากรอกข้อมูลนโยบายที่จำเป็นให้ครบถ้วน",
+        "codePlaceholder": "TH-ANNUAL-STD",
+        "namePlaceholder": "นโยบายลาพักร้อนประจำปี (ประเทศไทย)"
+      },
+      "workflowBindings": {
+        "validationRequiredFields": "กรุณาระบุนิยาม Workflow และ Trigger Key"
+      },
+      "enums": {
+        "accrualType": {
+          "UPFRONT_YEARLY": "ให้สิทธิ์ล่วงหน้ารายปี",
+          "MONTHLY_PRORATED": "สะสมรายเดือนตามสัดส่วน",
+          "EARNED_BY_EVENT": "ได้รับสิทธิ์ตามเหตุการณ์"
+        }
+      }
+    }
+  }
+}

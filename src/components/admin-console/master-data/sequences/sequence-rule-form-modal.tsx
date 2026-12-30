@@ -1,3 +1,5 @@
+import { useTranslation as useAdminOrgTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import type { NumberSequenceRuleDto } from "@/api/generated/types/NumberSequenceRuleDto"
 import {
@@ -39,16 +41,13 @@ function SequenceRuleFormBody({
 }>) {
   const { create, update } = useNumberSequenceMutations()
   const isPending = create.isPending || update.isPending
-  const [form, setForm] = React.useState<SequenceRuleFormState>(() =>
-    getInitialRuleState(editing)
-  )
+  const [form, setForm] = React.useState<SequenceRuleFormState>(() => getInitialRuleState(editing))
 
   React.useEffect(() => {
     onPendingChange(isPending)
   }, [isPending, onPendingChange])
 
-  const patch = (next: Partial<SequenceRuleFormState>) =>
-    setForm((prev) => ({ ...prev, ...next }))
+  const patch = (next: Partial<SequenceRuleFormState>) => setForm((prev) => ({ ...prev, ...next }))
   const isEditing = Boolean(editing)
 
   const handleSubmit = (e: React.SyntheticEvent) => {
@@ -75,7 +74,11 @@ function SequenceRuleFormBody({
   }
 
   return (
-    <form id="seq-rule-form" onSubmit={handleSubmit} className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+    <form
+      id="seq-rule-form"
+      onSubmit={handleSubmit}
+      className="grid grid-cols-1 gap-4 sm:grid-cols-2"
+    >
       <SequenceRuleFields form={form} isEditing={isEditing} patch={patch} />
     </form>
   )
@@ -90,6 +93,7 @@ export function SequenceRuleFormModal({
   editing: NumberSequenceRuleDto | null
   onOpenChange: (open: boolean) => void
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   const [isPending, setIsPending] = React.useState(false)
 
   return (
@@ -101,18 +105,29 @@ export function SequenceRuleFormModal({
         }
       }}
       title={
-        editing ? `Edit Sequence Rule ${editing.code}` : "Create Sequence Rule"
+        editing
+          ? _adminOrgT("adminUi.masterData.sequences.form.editTitle", { code: editing.code })
+          : _adminOrgT("adminUi.masterData.sequences.form.createTitle")
       }
-      description="Configure document numbering templates and reset policies."
+      description={_adminOrgT("adminConsole.text.k8c6375fbb9", {
+        defaultValue: "Configure document numbering templates and reset policies.",
+      })}
       desktopMaxWidthClass="sm:max-w-xl"
       footer={
         <>
-          <Button type="button" variant="outline" disabled={isPending} onClick={() => onOpenChange(false)}>
-            Cancel
+          <Button
+            type="button"
+            variant="outline"
+            disabled={isPending}
+            onClick={() => onOpenChange(false)}
+          >
+            {_adminOrgT("adminConsole.text.k77dfd2135f", { defaultValue: "Cancel" })}
           </Button>
           <Button type="submit" form="seq-rule-form" disabled={isPending}>
             {isPending && <Spinner className="size-3.5" />}
-            {editing ? "Save Changes" : "Create Rule"}
+            {editing
+              ? _adminOrgT("adminConsole.text.kfa2984b367", { defaultValue: "Save Changes" })
+              : _adminOrgT("adminConsole.text.k90a7ac4854", { defaultValue: "Create Rule" })}
           </Button>
         </>
       }

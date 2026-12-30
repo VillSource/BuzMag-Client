@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import { PlusIcon, XCircleIcon } from "lucide-react"
 import type { CostAllocationScheduleDto } from "@/api/generated/types/CostAllocationScheduleDto"
@@ -22,35 +24,31 @@ function EffectiveCostingSection({
 }: Readonly<{
   effective: WorkerEffectiveCostingDto | undefined
 }>) {
+  const { t: tPeople } = useTranslation()
+
   return (
     <section className="flex flex-col gap-2">
       <div className="flex items-center justify-between gap-2">
         <h3 className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-          Effective Costing Resolution
+          {tPeople("people.text_31c615a886")}
         </h3>
         {effective && (
           <Badge variant="secondary" className="text-[11px]">
             {effective.isFromCustomSchedule
-              ? "Custom split schedule"
-              : "Primary position fallback"}
+              ? tPeople("people.conditional.keda392194f")
+              : tPeople("people.conditional.k1cfe666b01")}
           </Badge>
         )}
       </div>
       {!effective || effective.allocations.length === 0 ? (
         <p className="rounded-lg border border-dashed p-3 text-xs text-muted-foreground">
-          No effective cost center resolved (assign a primary seat with a cost
-          center or schedule a custom split).
+          {tPeople("peopleUi.workers.costing.emptyEffective")}
         </p>
       ) : (
         <div className="flex flex-wrap gap-2 rounded-lg border p-3">
           {effective.allocations.map((line) => (
-            <Badge
-              key={line.costCenterRefId}
-              variant="outline"
-              className="font-mono text-xs"
-            >
-              {line.costCenterCode ?? line.costCenterRefId}:{" "}
-              {toSafeNumber(line.percentage)}%
+            <Badge key={line.costCenterRefId} variant="outline" className="font-mono text-xs">
+              {line.costCenterCode ?? line.costCenterRefId}: {toSafeNumber(line.percentage)}%
             </Badge>
           ))}
         </div>
@@ -68,20 +66,23 @@ function CostSchedulesSection({
   onSchedule: () => void
   onEnd: (sch: CostAllocationScheduleDto) => void
 }>) {
+  const { t: tPeople } = useTranslation()
+
   return (
     <section className="flex flex-col gap-2">
       <div className="flex items-center justify-between gap-2">
         <h3 className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-          Cost Split Schedules ({schedules.length})
+          {tPeople("people.text_c7df63a097")}
+          {schedules.length})
         </h3>
         <Button size="sm" variant="outline" onClick={onSchedule}>
           <PlusIcon />
-          Schedule 100% split
+          {tPeople("people.text_e1cca39627")}
         </Button>
       </div>
       {schedules.length === 0 ? (
         <p className="rounded-lg border border-dashed p-3 text-xs text-muted-foreground">
-          No custom cost center split schedules configured.
+          {tPeople("people.text_4a8602d702")}
         </p>
       ) : (
         <div className="divide-y rounded-lg border">
@@ -94,11 +95,13 @@ function CostSchedulesSection({
                 <div className="flex flex-wrap items-center gap-1.5">
                   <span className="text-xs font-medium">
                     {formatPeopleDate(sch.effectiveFrom)} →{" "}
-                    {sch.effectiveTo ? formatPeopleDate(sch.effectiveTo) : "Open"}
+                    {sch.effectiveTo
+                      ? formatPeopleDate(sch.effectiveTo)
+                      : tPeople("people.conditional.open")}
                   </span>
                   {sch.isEffectiveAtEvaluatedTime && (
                     <Badge variant="default" className="text-[11px]">
-                      Effective
+                      {tPeople("people.text_b034605d10")}
                     </Badge>
                   )}
                 </div>
@@ -118,7 +121,7 @@ function CostSchedulesSection({
                 <Button
                   size="icon-sm"
                   variant="ghost"
-                  aria-label="Close schedule"
+                  aria-label={tPeople("people.text_5ccfbf0c42")}
                   onClick={() => onEnd(sch)}
                 >
                   <XCircleIcon className="text-destructive" />
@@ -139,6 +142,8 @@ export function WorkerCostingTab({
   workRelationshipRefId: string
   legalEntityRefId: string
 }>) {
+  const { t: tPeople } = useTranslation()
+
   const costing = usePeopleWorkerCostingQueries(workRelationshipRefId)
   const mutations = usePeopleCostAllocationMutations(workRelationshipRefId)
 
@@ -185,8 +190,8 @@ export function WorkerCostingTab({
   if (costing.isSchedulesError) {
     return (
       <OrgErrorState
-        title="Could not load cost allocations"
-        description="Retry to load effective costing and split schedules."
+        title={tPeople("people.text_0d35fd5aa0")}
+        description={tPeople("people.text_b3d4a5d981")}
         onRetry={costing.refetchAll}
       />
     )

@@ -1,3 +1,5 @@
+import { useTranslation as useAdminOrgTranslation } from "react-i18next"
+import "@/lib/i18n"
 import type { UomConversionDto } from "@/api/generated/types/UomConversionDto"
 import {
   MasterDataDetailGrid,
@@ -22,6 +24,7 @@ export function UomConversionsMobileList({
   items: UomConversionDto[]
   onSelect: (item: UomConversionDto) => void
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   return (
     <>
       {items.map((item) => (
@@ -36,13 +39,13 @@ export function UomConversionsMobileList({
               1 {item.fromUomCode} = {item.factor} {item.toUomCode}
             </div>
             {item.description && (
-              <p className="truncate text-xs text-muted-foreground">
-                {item.description}
-              </p>
+              <p className="truncate text-xs text-muted-foreground">{item.description}</p>
             )}
           </div>
           <Badge variant={item.isActive ? "default" : "secondary"}>
-            {item.isActive ? "Active" : "Inactive"}
+            {item.isActive
+              ? _adminOrgT("adminConsole.text.ka733b809d2", { defaultValue: "Active" })
+              : _adminOrgT("adminConsole.text.k09af574c7f", { defaultValue: "Inactive" })}
           </Badge>
         </button>
       ))}
@@ -57,37 +60,48 @@ export function UomConversionsTable({
   items: UomConversionDto[]
   onSelect: (item: UomConversionDto) => void
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   return (
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead className="pl-6">Conversion</TableHead>
-          <TableHead>Factor</TableHead>
-          <TableHead>Inverse</TableHead>
-          <TableHead>Description</TableHead>
-          <TableHead className="pr-6 text-right">Status</TableHead>
+          <TableHead className="pl-6">
+            {_adminOrgT("adminConsole.text.k9151f8433f", { defaultValue: "Conversion" })}
+          </TableHead>
+          <TableHead>
+            {_adminOrgT("adminConsole.text.k451edd79bd", { defaultValue: "Factor" })}
+          </TableHead>
+          <TableHead>
+            {_adminOrgT("adminConsole.text.kbbe739383e", { defaultValue: "Inverse" })}
+          </TableHead>
+          <TableHead>
+            {_adminOrgT("adminConsole.text.k55f8ebc805", { defaultValue: "Description" })}
+          </TableHead>
+          <TableHead className="pr-6 text-right">
+            {_adminOrgT("adminConsole.text.kbae7d5be70", { defaultValue: "Status" })}
+          </TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
         {items.map((item) => (
-          <TableRow
-            key={item.refId}
-            className="cursor-pointer"
-            onClick={() => onSelect(item)}
-          >
+          <TableRow key={item.refId} className="cursor-pointer" onClick={() => onSelect(item)}>
             <TableCell className="pl-6 font-mono font-medium">
               {item.fromUomCode} → {item.toUomCode}
             </TableCell>
             <TableCell className="font-mono tabular-nums">{item.factor}</TableCell>
             <TableCell className="text-xs">
-              {item.allowInverse ? "Allowed" : "One-way"}
+              {item.allowInverse
+                ? _adminOrgT("adminConsole.text.k77c7b4909d", { defaultValue: "Allowed" })
+                : _adminOrgT("adminConsole.text.k4596fe1e8e", { defaultValue: "One-way" })}
             </TableCell>
             <TableCell className="text-xs text-muted-foreground">
               {item.description ?? "—"}
             </TableCell>
             <TableCell className="pr-6 text-right">
               <Badge variant={item.isActive ? "default" : "secondary"}>
-                {item.isActive ? "Active" : "Inactive"}
+                {item.isActive
+                  ? _adminOrgT("adminConsole.text.ka733b809d2", { defaultValue: "Active" })
+                  : _adminOrgT("adminConsole.text.k09af574c7f", { defaultValue: "Inactive" })}
               </Badge>
             </TableCell>
           </TableRow>
@@ -110,6 +124,7 @@ export function UomConversionDetailPanel({
   onToggleActive: (item: UomConversionDto) => void
   onDelete: (item: UomConversionDto) => void
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   return (
     <AdminResponsivePanel
       open={Boolean(selected)}
@@ -143,7 +158,9 @@ export function UomConversionDetailPanel({
               { label: "Factor", value: String(selected.factor), mono: true },
               {
                 label: "Allow Inverse",
-                value: selected.allowInverse ? "Yes" : "No",
+                value: selected.allowInverse
+                  ? _adminOrgT("adminUi.shared.values.yes")
+                  : _adminOrgT("adminUi.shared.values.no"),
               },
               { label: "Description", value: selected.description, fullWidth: true },
             ]}

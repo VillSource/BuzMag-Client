@@ -11,11 +11,7 @@ import type {
   WaitingActionSummary,
 } from "@/lib/workflows/workflow-types"
 
-const CONTAINER_ACTIVITY_TYPES = new Set([
-  "Elsa.Flowchart",
-  "Elsa.Sequence",
-  "Elsa.StateMachine",
-])
+const CONTAINER_ACTIVITY_TYPES = new Set(["Elsa.Flowchart", "Elsa.Sequence", "Elsa.StateMachine"])
 
 export function isContainerSlot(activity?: ElsaActivityJson | null): boolean {
   return Boolean(activity && CONTAINER_ACTIVITY_TYPES.has(activity.type))
@@ -39,16 +35,13 @@ export function lookupSlotOverlay(
   slot?: ElsaActivityJson | null
 ): ActivityExecutionOverlay | undefined {
   if (!slot) return undefined
-  return (
-    executionMap.get(slot.id) ??
-    (slot.nodeId ? executionMap.get(slot.nodeId) : undefined)
-  )
+  return executionMap.get(slot.id) ?? (slot.nodeId ? executionMap.get(slot.nodeId) : undefined)
 }
 
-export function resolveEdgeFriendlyLabel(edge: ElsaCanvasEdge): string {
+export function resolveEdgeFriendlyLabel(edge: ElsaCanvasEdge, fallbackLabel = "Next"): string {
   const tr = edge.data?.transition
   if (tr) return formatTransitionLabel(tr)
-  return edge.data?.portLabel || "Next"
+  return edge.data?.portLabel || fallbackLabel
 }
 
 export function isOverlayWaiting(
@@ -57,9 +50,7 @@ export function isOverlayWaiting(
 ): boolean {
   if (overlay?.status !== "Running") return false
   return Boolean(
-    overlay.isActivelyBookmarked ||
-      overlay.hasBookmarks ||
-      instance?.subStatus === "Suspended"
+    overlay.isActivelyBookmarked || overlay.hasBookmarks || instance?.subStatus === "Suspended"
   )
 }
 
@@ -77,9 +68,7 @@ export function resolveOverlayInspectStatus(
   return "unreached"
 }
 
-export function buildFaultMessageMap(
-  incidents?: ActivityIncident[] | null
-): Map<string, string> {
+export function buildFaultMessageMap(incidents?: ActivityIncident[] | null): Map<string, string> {
   const map = new Map<string, string>()
   for (const inc of incidents ?? []) {
     if (inc.activityId && inc.message && !map.has(inc.activityId)) {
@@ -94,9 +83,7 @@ export function indexSummariesByActivity(
 ): Map<string, ActivityExecutionRecordSummary[]> {
   const map = new Map<string, ActivityExecutionRecordSummary[]>()
   for (const rec of summaries) {
-    const keys = [rec.activityId, rec.activityNodeId].filter(
-      (k): k is string => Boolean(k)
-    )
+    const keys = [rec.activityId, rec.activityNodeId].filter((k): k is string => Boolean(k))
     for (const key of new Set(keys)) {
       const list = map.get(key)
       if (list) list.push(rec)
@@ -111,7 +98,9 @@ export function getSlotSummaries(
   slot?: ElsaActivityJson | null
 ): ActivityExecutionRecordSummary[] {
   if (!slot) return []
-  return summaryIndex.get(slot.id) ?? (slot.nodeId ? summaryIndex.get(slot.nodeId) : undefined) ?? []
+  return (
+    summaryIndex.get(slot.id) ?? (slot.nodeId ? summaryIndex.get(slot.nodeId) : undefined) ?? []
+  )
 }
 
 export function computeElapsedSince(iso?: string | null): number | null {

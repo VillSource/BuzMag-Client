@@ -1,3 +1,4 @@
+import i18n from "@/lib/i18n"
 import * as React from "react"
 import { useQueryClient } from "@tanstack/react-query"
 import {
@@ -40,12 +41,8 @@ function buildUserSearchQuery(filters: UserSearchFilters) {
     PageNumber: filters.pageNumber,
     PageSize: filters.pageSize,
     Search: filters.search.trim() || undefined,
-    IsActive:
-      filters.statusFilter === "all" ? undefined : filters.statusFilter === "active",
-    EmailConfirmed:
-      filters.emailFilter === "all"
-        ? undefined
-        : filters.emailFilter === "verified",
+    IsActive: filters.statusFilter === "all" ? undefined : filters.statusFilter === "active",
+    EmailConfirmed: filters.emailFilter === "all" ? undefined : filters.emailFilter === "verified",
     RoleId: filters.roleId === "all" ? undefined : filters.roleId,
   }
 }
@@ -66,19 +63,10 @@ export function useIdentityUsersQuery(filters: UserSearchFilters) {
 
 export function useIdentityUserDetailQueries(userId: string | null) {
   const enabled = Boolean(userId)
-  const rolesQuery = useGetUserRoles(
-    { path: { id: userId ?? "" } },
-    { query: { enabled } }
-  )
-  const groupsQuery = useGetUserGroups(
-    { path: { userId: userId ?? "" } },
-    { query: { enabled } }
-  )
+  const rolesQuery = useGetUserRoles({ path: { id: userId ?? "" } }, { query: { enabled } })
+  const groupsQuery = useGetUserGroups({ path: { userId: userId ?? "" } }, { query: { enabled } })
 
-  const roles = React.useMemo(
-    () => normalizeUserRoles(rolesQuery.data),
-    [rolesQuery.data]
-  )
+  const roles = React.useMemo(() => normalizeUserRoles(rolesQuery.data), [rolesQuery.data])
   const groups = React.useMemo(
     () => (groupsQuery.data ?? []).map(normalizeGroup),
     [groupsQuery.data]
@@ -104,44 +92,22 @@ function notifyError(title: string, error: unknown, fallback: string) {
   })
 }
 
-export function useIdentityUserMutations() {
-  const queryClient = useQueryClient()
-
-  const invalidateUserLists = React.useCallback(() => {
-    void queryClient.invalidateQueries({ queryKey: searchUsersQueryKey() })
-    void queryClient.invalidateQueries({ queryKey: listUsersQueryKey() })
-  }, [queryClient])
-
-  const registerMutation = useRegisterUser({
-    mutation: {
-      onSuccess: () => {
-        invalidateUserLists()
-        toast.add({ type: "success", title: "User created" })
-      },
-      onError: (err) => notifyError("Could not create user", err, "Failed to register user."),
-    },
-  })
-
-  const toggleStatusMutation = useToggleUserStatus({
-    mutation: {
-      onSuccess: (_, variables) => {
-        invalidateUserLists()
-        toast.add({
-          type: "success",
-          title: variables.body.activateUser ? "User activated" : "User deactivated",
-        })
-      },
-      onError: (err) => notifyError("Status update failed", err, "Could not update user status."),
-    },
-  })
-
+function useUserAdminMutations(
+  invalidateUserLists: () => void,
+  queryClient: ReturnType<typeof useQueryClient>
+) {
   const confirmEmailMutation = useAdminConfirmEmail({
     mutation: {
       onSuccess: () => {
         invalidateUserLists()
-        toast.add({ type: "success", title: "Email confirmed" })
+        toast.add({ type: "success", title: i18n.t("adminConsole.toast.k86e753d528") })
       },
-      onError: (err) => notifyError("Confirmation failed", err, "Could not confirm user email."),
+      onError: (err) =>
+        notifyError(
+          i18n.t("adminConsole.toast.k2de4357c31"),
+          err,
+          i18n.t("adminConsole.toast.kb82013e835")
+        ),
     },
   })
 
@@ -149,9 +115,14 @@ export function useIdentityUserMutations() {
     mutation: {
       onSuccess: () => {
         invalidateUserLists()
-        toast.add({ type: "success", title: "User deleted" })
+        toast.add({ type: "success", title: i18n.t("adminConsole.toast.kc7134d6795") })
       },
-      onError: (err) => notifyError("Delete failed", err, "Could not delete user."),
+      onError: (err) =>
+        notifyError(
+          i18n.t("adminConsole.toast.k64513b47d4"),
+          err,
+          i18n.t("adminConsole.toast.kb7c45a14d6")
+        ),
     },
   })
 
@@ -165,11 +136,67 @@ export function useIdentityUserMutations() {
         void queryClient.invalidateQueries({
           queryKey: getUserGroupsQueryKey({ path: { userId: variables.path.id } }),
         })
-        toast.add({ type: "success", title: "User roles updated" })
+        toast.add({ type: "success", title: i18n.t("adminConsole.toast.k17e2e878ef") })
       },
-      onError: (err) => notifyError("Role update failed", err, "Could not assign roles."),
+      onError: (err) =>
+        notifyError(
+          i18n.t("adminConsole.toast.kf1ccadbcde"),
+          err,
+          i18n.t("adminConsole.toast.k38695a2898")
+        ),
     },
   })
+
+  return { confirmEmailMutation, deleteMutation, assignRolesMutation }
+}
+
+export function useIdentityUserMutations() {
+  const queryClient = useQueryClient()
+
+  const invalidateUserLists = React.useCallback(() => {
+    void queryClient.invalidateQueries({ queryKey: searchUsersQueryKey() })
+    void queryClient.invalidateQueries({ queryKey: listUsersQueryKey() })
+  }, [queryClient])
+
+  const registerMutation = useRegisterUser({
+    mutation: {
+      onSuccess: () => {
+        invalidateUserLists()
+        toast.add({ type: "success", title: i18n.t("adminConsole.toast.ke159a1be85") })
+      },
+      onError: (err) =>
+        notifyError(
+          i18n.t("adminConsole.toast.k141331113e"),
+          err,
+          i18n.t("adminConsole.toast.kfc10c8d5a2")
+        ),
+    },
+  })
+
+  const toggleStatusMutation = useToggleUserStatus({
+    mutation: {
+      onSuccess: (_, variables) => {
+        invalidateUserLists()
+        toast.add({
+          type: "success",
+          title: variables.body.activateUser
+            ? i18n.t("adminConsole.toast.k8d6e8eecf5")
+            : i18n.t("adminConsole.toast.k54121e8269"),
+        })
+      },
+      onError: (err) =>
+        notifyError(
+          i18n.t("adminConsole.toast.ka24450dce2"),
+          err,
+          i18n.t("adminConsole.toast.ke8864bc4b5")
+        ),
+    },
+  })
+
+  const { confirmEmailMutation, deleteMutation, assignRolesMutation } = useUserAdminMutations(
+    invalidateUserLists,
+    queryClient
+  )
 
   return {
     registerUser: (body: RegisterUserCommand) => registerMutation.mutateAsync({ body }),

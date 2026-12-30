@@ -1,3 +1,5 @@
+import { useTranslation as useAdminOrgTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import { CalendarClockIcon, PlusIcon } from "lucide-react"
 import type { PaymentTermDto } from "@/api/generated/types/PaymentTermDto"
@@ -14,10 +16,7 @@ import { AdminPagination } from "@/components/admin-console/shared/admin-paginat
 import { AdminSearchInput } from "@/components/admin-console/shared/admin-search-bar"
 import { Button } from "@/components/ui/button"
 import { useDebouncedValue } from "@/hooks/use-debounced-value"
-import {
-  usePaymentTermMutations,
-  usePaymentTermsQuery,
-} from "@/hooks/use-master-data-finance"
+import { usePaymentTermMutations, usePaymentTermsQuery } from "@/hooks/use-master-data-finance"
 import { parseActiveFilter } from "@/lib/master-data/master-data-parsers"
 
 function PaymentTermsToolbar({
@@ -33,19 +32,26 @@ function PaymentTermsToolbar({
   onStatus: (v: string) => void
   onAdd: () => void
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   return (
     <div className="flex flex-wrap items-center gap-2 border-b px-3 py-2.5 md:px-6">
-      <AdminSearchInput value={search} placeholder="Search payment terms…" onChange={onSearch} />
+      <AdminSearchInput
+        value={search}
+        placeholder={_adminOrgT("adminConsole.text.k1a64a686c6", {
+          defaultValue: "Search payment terms…",
+        })}
+        onChange={onSearch}
+      />
       <MasterDataStatusFilter value={status} onChange={onStatus} />
       <Button size="sm" className="ml-auto" onClick={onAdd}>
         <PlusIcon />
-        Add Payment Term
+        {_adminOrgT("adminConsole.text.k998d7554d4", { defaultValue: "Add Payment Term" })}
       </Button>
     </div>
   )
 }
 
-export function PaymentTermsTab() {
+function usePaymentTermsTabState() {
   const [page, setPage] = React.useState(1)
   const [search, setSearch] = React.useState("")
   const [status, setStatus] = React.useState("all")
@@ -81,18 +87,129 @@ export function PaymentTermsTab() {
     }
     mutations.remove.mutate(
       { path: { code: deleting.code } },
-      { onSuccess: () => { setDeleting(null); setSelected(null) } }
+      {
+        onSuccess: () => {
+          setDeleting(null)
+          setSelected(null)
+        },
+      }
     )
   }
 
+  const handleSetDefault = (item: PaymentTermDto) =>
+    mutations.setDefault.mutate(
+      { path: { code: item.code } },
+      { onSuccess: () => setSelected({ ...item, isDefault: true }) }
+    )
+
+  return {
+    setPage,
+    search,
+    setSearch,
+    status,
+    setStatus,
+    selected,
+    setSelected,
+    formOpen,
+    setFormOpen,
+    editing,
+    setEditing,
+    deleting,
+    setDeleting,
+    query,
+    mutations,
+    handleToggleActive,
+    handleDeleteConfirm,
+    handleSetDefault,
+  }
+}
+
+export function PaymentTermsTab() {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
+  const state = usePaymentTermsTabState()
+
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <PaymentTermsToolbar search={search} status={status} onSearch={(v) => { setSearch(v); setPage(1) }} onStatus={(v) => { setStatus(v); setPage(1) }} onAdd={() => { setEditing(null); setFormOpen(true) }} />
-      <MasterDataListViewport isLoading={query.isLoading} isError={query.isError} isEmpty={query.items.length === 0} errorTitle="Failed to load payment terms" errorDescription="Could not fetch payment terms." onRetry={() => void query.refetch()} emptyIcon={<CalendarClockIcon />} emptyTitle="No payment terms found" emptyDescription="Create a payment term or seed defaults." mobileContent={<PaymentTermsMobileList items={query.items} onSelect={setSelected} />} desktopContent={<PaymentTermsTable items={query.items} onSelect={setSelected} />} />
-      <AdminPagination pageNumber={query.meta.pageNumber} totalPages={query.meta.totalPages} totalCount={query.meta.totalCount} itemLabel="payment terms" hasPrevious={query.meta.hasPrevious} hasNext={query.meta.hasNext} onPageChange={setPage} />
-      <PaymentTermDetailPanel selected={selected} isSettingDefault={mutations.setDefault.isPending} onClose={() => setSelected(null)} onSetDefault={(item) => mutations.setDefault.mutate({ path: { code: item.code } }, { onSuccess: () => setSelected({ ...item, isDefault: true }) })} onEdit={(item) => { setEditing(item); setFormOpen(true) }} onToggleActive={handleToggleActive} onDelete={setDeleting} />
-      <PaymentTermFormModal open={formOpen} editing={editing} onOpenChange={setFormOpen} />
-      <AdminDeleteDialog open={Boolean(deleting)} title="Delete payment term?" targetName={deleting ? `${deleting.code} (${deleting.name})` : ""} description="will be permanently deleted." isPending={mutations.remove.isPending} onOpenChange={(o) => { if (!o) { setDeleting(null) } }} onConfirm={handleDeleteConfirm} />
+      <PaymentTermsToolbar
+        search={state.search}
+        status={state.status}
+        onSearch={(v) => {
+          state.setSearch(v)
+          state.setPage(1)
+        }}
+        onStatus={(v) => {
+          state.setStatus(v)
+          state.setPage(1)
+        }}
+        onAdd={() => {
+          state.setEditing(null)
+          state.setFormOpen(true)
+        }}
+      />
+      <MasterDataListViewport
+        isLoading={state.query.isLoading}
+        isError={state.query.isError}
+        isEmpty={state.query.items.length === 0}
+        errorTitle={_adminOrgT("adminUi.masterData.finance.paymentTerms.errors.loadTitle")}
+        errorDescription={_adminOrgT(
+          "adminUi.masterData.finance.paymentTerms.errors.loadDescription"
+        )}
+        onRetry={() => void state.query.refetch()}
+        emptyIcon={<CalendarClockIcon />}
+        emptyTitle={_adminOrgT("adminConsole.text.kc2efcc78fd", {
+          defaultValue: "No payment terms found",
+        })}
+        emptyDescription={_adminOrgT("adminConsole.text.k11319b3752", {
+          defaultValue: "Create a payment term or seed defaults.",
+        })}
+        mobileContent={
+          <PaymentTermsMobileList items={state.query.items} onSelect={state.setSelected} />
+        }
+        desktopContent={
+          <PaymentTermsTable items={state.query.items} onSelect={state.setSelected} />
+        }
+      />
+      <AdminPagination
+        pageNumber={state.query.meta.pageNumber}
+        totalPages={state.query.meta.totalPages}
+        totalCount={state.query.meta.totalCount}
+        itemLabel={_adminOrgT("adminUi.masterData.finance.paymentTerms.paginationLabel")}
+        hasPrevious={state.query.meta.hasPrevious}
+        hasNext={state.query.meta.hasNext}
+        onPageChange={state.setPage}
+      />
+      <PaymentTermDetailPanel
+        selected={state.selected}
+        isSettingDefault={state.mutations.setDefault.isPending}
+        onClose={() => state.setSelected(null)}
+        onSetDefault={state.handleSetDefault}
+        onEdit={(item) => {
+          state.setEditing(item)
+          state.setFormOpen(true)
+        }}
+        onToggleActive={state.handleToggleActive}
+        onDelete={state.setDeleting}
+      />
+      <PaymentTermFormModal
+        open={state.formOpen}
+        editing={state.editing}
+        onOpenChange={state.setFormOpen}
+      />
+      <AdminDeleteDialog
+        open={Boolean(state.deleting)}
+        title={_adminOrgT("adminConsole.text.kb67de41378", {
+          defaultValue: "Delete payment term?",
+        })}
+        targetName={state.deleting ? `${state.deleting.code} (${state.deleting.name})` : ""}
+        description="will be permanently deleted."
+        isPending={state.mutations.remove.isPending}
+        onOpenChange={(o) => {
+          if (!o) {
+            state.setDeleting(null)
+          }
+        }}
+        onConfirm={state.handleDeleteConfirm}
+      />
     </div>
   )
 }

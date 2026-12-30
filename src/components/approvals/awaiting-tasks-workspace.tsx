@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import { useNavigate } from "@tanstack/react-router"
 import { RefreshCwIcon } from "lucide-react"
@@ -9,6 +11,7 @@ import { useAwaitingApprovalTasksQuery } from "@/hooks/use-approval-queries"
 import { useTenantUsersDirectory } from "@/hooks/use-chat-users"
 
 export function AwaitingTasksWorkspace() {
+  const { t } = useTranslation()
   const navigate = useNavigate()
   const [pageNumber, setPageNumber] = React.useState(1)
   const [pageSize, setPageSize] = React.useState(20)
@@ -42,12 +45,10 @@ export function AwaitingTasksWorkspace() {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex flex-col gap-1">
           <div className="flex items-center gap-2">
-            <h1 className="text-xl font-semibold tracking-tight">Awaiting My Action</h1>
+            <h1 className="text-xl font-semibold tracking-tight">{t("approvals.awaitingTitle")}</h1>
             {totalCount > 0 && <Badge variant="secondary">{totalCount.toLocaleString()}</Badge>}
           </div>
-          <p className="text-sm text-muted-foreground">
-            Pending document assignments waiting for your review and decision.
-          </p>
+          <p className="text-sm text-muted-foreground">{t("approvals.awaitingDescription")}</p>
         </div>
 
         <Button
@@ -58,7 +59,7 @@ export function AwaitingTasksWorkspace() {
           onClick={() => void query.refetch()}
         >
           <RefreshCwIcon className={query.isRefetching ? "animate-spin" : undefined} />
-          Refresh
+          {t("approvals.refresh")}
         </Button>
       </div>
 
@@ -71,8 +72,8 @@ export function AwaitingTasksWorkspace() {
         isFetching={query.isFetching}
         isError={query.isError}
         error={query.error}
-        emptyTitle="Nothing is waiting for your action"
-        emptyDescription="New assignments will appear here automatically when a workflow requests your decision."
+        emptyTitle={t("approvals.awaitingEmptyTitle")}
+        emptyDescription={t("approvals.awaitingEmptyDescription")}
         resolveUserName={resolveUserName}
         onRetry={() => void query.refetch()}
         onSelectTask={handleSelectTask}

@@ -1,3 +1,5 @@
+import { useTranslation as useAdminOrgTranslation } from "react-i18next"
+import "@/lib/i18n"
 import { FolderTreeIcon, GitBranchIcon, PlusIcon } from "lucide-react"
 import type { OrganizationTreeNodeResponse } from "@/api/generated/types/OrganizationTreeNodeResponse"
 import type { OrganizationUnitSummaryResponse } from "@/api/generated/types/OrganizationUnitSummaryResponse"
@@ -45,12 +47,17 @@ export function OrgUnitsTreePane({
   onDelete: (n: OrganizationTreeNodeResponse) => void
   onCreateRoot: () => void
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   if (!leRefId && !isLoading) {
     return (
       <OrgEmptyState
         icon={<FolderTreeIcon />}
-        title="Create a legal entity first"
-        description="Organization trees are scoped per legal entity."
+        title={_adminOrgT("organization.text.kc483a55558", {
+          defaultValue: "Create a legal entity first",
+        })}
+        description={_adminOrgT("organization.text.kb4d94282d5", {
+          defaultValue: "Organization trees are scoped per legal entity.",
+        })}
       />
     )
   }
@@ -60,8 +67,12 @@ export function OrgUnitsTreePane({
   if (isError) {
     return (
       <OrgErrorState
-        title="Could not load organization tree"
-        description="Check your connection or permissions and try again."
+        title={_adminOrgT("organization.text.k75386055c2", {
+          defaultValue: "Could not load organization tree",
+        })}
+        description={_adminOrgT("organization.text.kb915111f1a", {
+          defaultValue: "Check your connection or permissions and try again.",
+        })}
         onRetry={onRetry}
       />
     )
@@ -70,12 +81,16 @@ export function OrgUnitsTreePane({
     return (
       <OrgEmptyState
         icon={<GitBranchIcon />}
-        title="No organization units found"
-        description="Add a root unit to start building this legal entity's hierarchy."
+        title={_adminOrgT("organization.text.k4d19ba2fec", {
+          defaultValue: "No organization units found",
+        })}
+        description={_adminOrgT("organization.text.ka30d214a59", {
+          defaultValue: "Add a root unit to start building this legal entity's hierarchy.",
+        })}
         action={
           <Button size="sm" onClick={onCreateRoot}>
             <PlusIcon />
-            Add root unit
+            {_adminOrgT("organization.text.k6baa1b8eca", { defaultValue: "Add root unit" })}
           </Button>
         }
       />
@@ -125,14 +140,19 @@ export function OrgUnitsTablePane({
   onToggleActive: (u: OrganizationUnitSummaryResponse) => void
   onDelete: (u: OrganizationUnitSummaryResponse) => void
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   if (isLoading) {
     return <OrgListSkeleton />
   }
   if (isError) {
     return (
       <OrgErrorState
-        title="Could not load organization units"
-        description="Check your connection or permissions and try again."
+        title={_adminOrgT("organization.text.k4e143ecfca", {
+          defaultValue: "Could not load organization units",
+        })}
+        description={_adminOrgT("organization.text.kb915111f1a", {
+          defaultValue: "Check your connection or permissions and try again.",
+        })}
         onRetry={onRetry}
       />
     )
@@ -141,8 +161,12 @@ export function OrgUnitsTablePane({
     return (
       <OrgEmptyState
         icon={<GitBranchIcon />}
-        title="No organization units found"
-        description="Try adjusting your search or create a new unit."
+        title={_adminOrgT("organization.text.k4d19ba2fec", {
+          defaultValue: "No organization units found",
+        })}
+        description={_adminOrgT("organization.text.ke8589e318b", {
+          defaultValue: "Try adjusting your search or create a new unit.",
+        })}
       />
     )
   }

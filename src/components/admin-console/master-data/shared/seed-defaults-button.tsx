@@ -1,3 +1,5 @@
+import { useTranslation as useAdminOrgTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import { DatabaseZapIcon } from "lucide-react"
 import {
@@ -16,6 +18,7 @@ import { Spinner } from "@/components/ui/spinner"
 import { useMasterDataSeed } from "@/hooks/use-master-data-seed"
 
 export function SeedDefaultsButton({ compact = false }: Readonly<{ compact?: boolean }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   const [open, setOpen] = React.useState(false)
   const seed = useMasterDataSeed()
 
@@ -30,7 +33,7 @@ export function SeedDefaultsButton({ compact = false }: Readonly<{ compact?: boo
       >
         {seed.isPending ? <Spinner className="size-3.5" /> : <DatabaseZapIcon />}
         <span className={compact ? "hidden sm:inline" : undefined}>
-          Seed Defaults
+          {_adminOrgT("adminConsole.text.k8bf85c4ebe", { defaultValue: "Seed Defaults" })}
         </span>
       </Button>
 
@@ -47,17 +50,18 @@ export function SeedDefaultsButton({ compact = false }: Readonly<{ compact?: boo
             <AlertDialogMedia>
               <DatabaseZapIcon className="text-primary" />
             </AlertDialogMedia>
-            <AlertDialogTitle>Seed default master data?</AlertDialogTitle>
+            <AlertDialogTitle>
+              {_adminOrgT("adminConsole.text.k9a6f904262", {
+                defaultValue: "Seed default master data?",
+              })}
+            </AlertDialogTitle>
             <AlertDialogDescription>
-              This idempotently adds any missing ISO countries, regions,
-              languages, currencies, units of measure, conversions, tax codes,
-              payment terms, payment methods, and default number sequences.
-              Existing records are preserved.
+              {_adminOrgT("adminUi.masterData.seed.confirmDescription")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel disabled={seed.isPending}>
-              Cancel
+              {_adminOrgT("adminConsole.text.k77dfd2135f", { defaultValue: "Cancel" })}
             </AlertDialogCancel>
             <AlertDialogAction
               disabled={seed.isPending}
@@ -68,7 +72,7 @@ export function SeedDefaultsButton({ compact = false }: Readonly<{ compact?: boo
               }}
             >
               {seed.isPending && <Spinner className="size-3.5" />}
-              Seed Defaults
+              {_adminOrgT("adminConsole.text.k8bf85c4ebe", { defaultValue: "Seed Defaults" })}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

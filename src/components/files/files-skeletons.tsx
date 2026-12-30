@@ -1,3 +1,5 @@
+import { useTranslation as useFilesExtraTranslation } from "react-i18next"
+import "@/lib/i18n"
 import { Skeleton } from "@/components/ui/skeleton"
 import type { FilesViewMode } from "@/lib/files/file-view-helpers"
 
@@ -98,11 +100,12 @@ function FilesMobileCardSkeleton() {
 }
 
 export function FilesWorkspaceSkeleton() {
+  const { t: _filesExtraT } = useFilesExtraTranslation()
   return (
     <div
       role="status"
       aria-live="polite"
-      aria-label="Loading files"
+      aria-label={_filesExtraT("filesExtra.text.k3b1423820c", { defaultValue: "Loading files" })}
       className="flex h-full min-h-0 flex-1 bg-background"
     >
       <FilesSidebarSkeleton />
@@ -192,10 +195,7 @@ export function FilesContentSkeleton({
           <Skeleton className="size-4" />
         </div>
         {LIST_SKELETON_KEYS.map((key, index) => (
-          <div
-            key={key}
-            className="flex items-center gap-4 border-b px-4 py-3 last:border-b-0"
-          >
+          <div key={key} className="flex items-center gap-4 border-b px-4 py-3 last:border-b-0">
             <div className="flex w-[36%] min-w-0 items-center gap-3">
               <Skeleton className="size-6 shrink-0 rounded-md" />
               <Skeleton className={index % 2 === 0 ? "h-4 w-3/4" : "h-4 w-1/2"} />

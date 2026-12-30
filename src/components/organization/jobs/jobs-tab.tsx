@@ -1,3 +1,5 @@
+import { useTranslation as useAdminOrgTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import { useNavigate } from "@tanstack/react-router"
 import { BriefcaseIcon, PlusIcon } from "lucide-react"
@@ -54,14 +56,17 @@ function JobsBody({
   onToggleActive: (item: JobSummaryResponse) => void
   onDelete: (item: JobSummaryResponse) => void
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   if (isLoading) {
     return <OrgListSkeleton />
   }
   if (isError) {
     return (
       <OrgErrorState
-        title="Could not load jobs"
-        description="Check your connection or permissions and try again."
+        title={_adminOrgT("organization.text.kd4a67ceaff", { defaultValue: "Could not load jobs" })}
+        description={_adminOrgT("organization.text.kb915111f1a", {
+          defaultValue: "Check your connection or permissions and try again.",
+        })}
         onRetry={onRetry}
       />
     )
@@ -70,12 +75,14 @@ function JobsBody({
     return (
       <OrgEmptyState
         icon={<BriefcaseIcon />}
-        title="No jobs found"
-        description="Create standardized job templates to assign to positions."
+        title={_adminOrgT("organization.text.k3378876f7b", { defaultValue: "No jobs found" })}
+        description={_adminOrgT("organization.text.k050b17ee0d", {
+          defaultValue: "Create standardized job templates to assign to positions.",
+        })}
         action={
           <Button size="sm" onClick={onCreate}>
             <PlusIcon />
-            Add job
+            {_adminOrgT("organization.text.k935b63997f", { defaultValue: "Add job" })}
           </Button>
         }
       />
@@ -94,13 +101,13 @@ function JobsBody({
 }
 
 export function JobsTab() {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   const navigate = useNavigate()
   const [filters, setFilters] = React.useState(INITIAL_FILTERS)
   const [inspectRefId, setInspectRefId] = React.useState<string | null>(null)
   const [editRefId, setEditRefId] = React.useState<string | null>(null)
   const [createOpen, setCreateOpen] = React.useState(false)
-  const [deleteTarget, setDeleteTarget] =
-    React.useState<JobSummaryResponse | null>(null)
+  const [deleteTarget, setDeleteTarget] = React.useState<JobSummaryResponse | null>(null)
 
   const listQuery = useOrgJobsQuery({
     ...filters,
@@ -111,10 +118,7 @@ export function JobsTab() {
 
   const openFullPage = (refId: string) => {
     setInspectRefId(null)
-    void navigate({
-      to: "/organization/jobs/$refId",
-      params: { refId },
-    })
+    void navigate({ to: "/organization/jobs/$refId", params: { refId } })
   }
   const handleConfirmDelete = async () => {
     if (!deleteTarget) {
@@ -154,7 +158,11 @@ export function JobsTab() {
           onOpenFullPage={openFullPage}
           onEdit={setEditRefId}
           onToggleActive={(item) => {
-            if (item.isActive) { void mutations.deactivateJob(item.refId) } else { void mutations.activateJob(item.refId) }
+            if (item.isActive) {
+              void mutations.deactivateJob(item.refId)
+            } else {
+              void mutations.activateJob(item.refId)
+            }
           }}
           onDelete={setDeleteTarget}
         />
@@ -163,7 +171,7 @@ export function JobsTab() {
         pageNumber={listQuery.paged.pageNumber}
         totalPages={listQuery.paged.totalPages}
         totalCount={listQuery.paged.totalCount}
-        itemLabel="jobs"
+        itemLabel={_adminOrgT("orgUi.jobs.pagination.itemLabel")}
         hasPrevious={listQuery.paged.hasPrevious}
         hasNext={listQuery.paged.hasNext}
         onPageChange={(pageNumber) => setFilters((p) => ({ ...p, pageNumber }))}
@@ -184,7 +192,7 @@ export function JobsTab() {
       />
       <OrgDeleteDialog
         open={Boolean(deleteTarget)}
-        title="Delete job?"
+        title={_adminOrgT("organization.text.k72591db2be", { defaultValue: "Delete job?" })}
         targetName={deleteTarget ? `${deleteTarget.code} — ${deleteTarget.name}` : ""}
         description="will be soft-deleted."
         isPending={mutations.isDeleting}

@@ -1,3 +1,5 @@
+import { useTranslation as useAdminOrgTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import { useNavigate } from "@tanstack/react-router"
 import { PositionDetailContent } from "@/components/organization/positions/position-detail-content"
@@ -8,12 +10,10 @@ import {
 } from "@/components/organization/shared/org-list-primitives"
 import { OrgDetailPageHeader } from "@/components/organization/shared/org-page-header"
 import { Badge } from "@/components/ui/badge"
-import {
-  useOrgPositionDetailQuery,
-  useOrgPositionMutations,
-} from "@/hooks/use-org-positions"
+import { useOrgPositionDetailQuery, useOrgPositionMutations } from "@/hooks/use-org-positions"
 
 export function PositionDetailPage({ refId }: Readonly<{ refId: string }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   const navigate = useNavigate()
   const detailQuery = useOrgPositionDetailQuery(refId)
   const mutations = useOrgPositionMutations()
@@ -35,9 +35,9 @@ export function PositionDetailPage({ refId }: Readonly<{ refId: string }>) {
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col overflow-hidden">
       <OrgDetailPageHeader
-        backLabel="Back to Positions"
+        backLabel={_adminOrgT("orgUi.positions.detail.backToList")}
         onBack={() => void navigate({ to: "/organization/positions" })}
-        title={item?.title ?? "Position"}
+        title={item?.title ?? _adminOrgT("orgUi.positions.detail.fallbackTitle")}
         subtitle={item?.intlTitle}
         badges={
           item ? (
@@ -46,7 +46,11 @@ export function PositionDetailPage({ refId }: Readonly<{ refId: string }>) {
                 {item.code}
               </Badge>
               <Badge variant="secondary">{item.jobGrade.code}</Badge>
-              {item.isLeadership && <Badge variant="outline">Leadership</Badge>}
+              {item.isLeadership && (
+                <Badge variant="outline">
+                  {_adminOrgT("organization.text.kf5427e8f6f", { defaultValue: "Leadership" })}
+                </Badge>
+              )}
               <OrgStatusBadge active={item.isActive} />
             </>
           ) : undefined
@@ -61,7 +65,11 @@ export function PositionDetailPage({ refId }: Readonly<{ refId: string }>) {
           onRetry={() => void detailQuery.refetch()}
           onEdit={() => setEditOpen(true)}
           onToggleActive={(target) => {
-            if (target.isActive) { void mutations.deactivatePosition(target.refId) } else { void mutations.activatePosition(target.refId) }
+            if (target.isActive) {
+              void mutations.deactivatePosition(target.refId)
+            } else {
+              void mutations.activatePosition(target.refId)
+            }
           }}
           onDelete={() => setDeleteOpen(true)}
           onNavigatePosition={(posId) =>
@@ -84,7 +92,7 @@ export function PositionDetailPage({ refId }: Readonly<{ refId: string }>) {
 
       <OrgDeleteDialog
         open={deleteOpen}
-        title="Delete position?"
+        title={_adminOrgT("organization.text.kbec1c18b72", { defaultValue: "Delete position?" })}
         targetName={item ? `${item.code} — ${item.title}` : refId}
         description="will be soft-deleted."
         isPending={mutations.isDeleting}

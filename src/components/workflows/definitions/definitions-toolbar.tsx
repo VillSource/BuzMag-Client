@@ -1,12 +1,7 @@
+import { useTranslation as useWorkflowTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
-import {
-  PlusIcon,
-  RocketIcon,
-  SearchIcon,
-  Trash2Icon,
-  UndoDotIcon,
-  UploadIcon,
-} from "lucide-react"
+import { PlusIcon, RocketIcon, SearchIcon, Trash2Icon, UndoDotIcon, UploadIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import {
@@ -43,16 +38,17 @@ function DefinitionsFilterGroup({
   labels: WorkflowLabelModel[]
   onChangeFilters: (patch: Partial<WorkflowDefinitionListFilters>) => void
 }>) {
+  const { t: workflowT } = useWorkflowTranslation()
   return (
     <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
       <div className="relative min-w-[200px] flex-1 sm:max-w-xs">
         <SearchIcon className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
         <Input
           value={filters.searchTerm}
-          onChange={(e) =>
-            onChangeFilters({ searchTerm: e.target.value, page: 1 })
-          }
-          placeholder="Search workflows..."
+          onChange={(e) => onChangeFilters({ searchTerm: e.target.value, page: 1 })}
+          placeholder={workflowT("workflows.text.search_workflows", {
+            defaultValue: "Search workflows...",
+          })}
           className="h-8 pl-8 text-xs"
         />
       </div>
@@ -61,8 +57,7 @@ function DefinitionsFilterGroup({
         value={filters.statusFilter}
         onValueChange={(val) =>
           onChangeFilters({
-            statusFilter:
-              (val as WorkflowDefinitionListFilters["statusFilter"]) ?? "all",
+            statusFilter: (val as WorkflowDefinitionListFilters["statusFilter"]) ?? "all",
             page: 1,
           })
         }
@@ -71,24 +66,32 @@ function DefinitionsFilterGroup({
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="all">All Statuses</SelectItem>
-          <SelectItem value="published">Published</SelectItem>
-          <SelectItem value="draft">Drafts</SelectItem>
+          <SelectItem value="all">
+            {workflowT("workflows.text.all_statuses", { defaultValue: "All Statuses" })}
+          </SelectItem>
+          <SelectItem value="published">
+            {workflowT("workflows.text.published", { defaultValue: "Published" })}
+          </SelectItem>
+          <SelectItem value="draft">
+            {workflowT("workflows.text.drafts", { defaultValue: "Drafts" })}
+          </SelectItem>
         </SelectContent>
       </Select>
 
       {labels.length > 0 && (
         <Select
           value={filters.labelId}
-          onValueChange={(val) =>
-            onChangeFilters({ labelId: val ?? "all", page: 1 })
-          }
+          onValueChange={(val) => onChangeFilters({ labelId: val ?? "all", page: 1 })}
         >
           <SelectTrigger className="w-[144px] text-xs">
-            <SelectValue placeholder="All Labels" />
+            <SelectValue
+              placeholder={workflowT("workflows.text.all_labels", { defaultValue: "All Labels" })}
+            />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">All Labels</SelectItem>
+            <SelectItem value="all">
+              {workflowT("workflows.text.all_labels", { defaultValue: "All Labels" })}
+            </SelectItem>
             {labels.map((lbl) => (
               <SelectItem key={lbl.id} value={lbl.id}>
                 {lbl.name}
@@ -114,10 +117,13 @@ function DefinitionsBulkActions({
   onBulkRetract: () => void
   onBulkDelete: () => void
 }>) {
+  const { t: workflowT } = useWorkflowTranslation()
   if (selectedCount === 0) return null
   return (
     <div className="flex items-center gap-1 rounded-lg border bg-card px-1.5 py-0.5">
-      <span className="px-1 text-xs font-medium">{selectedCount} selected</span>
+      <span className="px-1 text-xs font-medium">
+        {selectedCount} {workflowT("workflows.text.selected", { defaultValue: "selected" })}
+      </span>
       <Button
         type="button"
         variant="ghost"
@@ -127,7 +133,7 @@ function DefinitionsBulkActions({
         onClick={onBulkPublish}
       >
         <RocketIcon className="size-3.5" />
-        Publish
+        {workflowT("workflows.text.publish", { defaultValue: "Publish" })}
       </Button>
       <Button
         type="button"
@@ -138,7 +144,7 @@ function DefinitionsBulkActions({
         onClick={onBulkRetract}
       >
         <UndoDotIcon className="size-3.5" />
-        Retract
+        {workflowT("workflows.text.retract", { defaultValue: "Retract" })}
       </Button>
       <Button
         type="button"
@@ -155,6 +161,7 @@ function DefinitionsBulkActions({
 }
 
 export function DefinitionsToolbar(props: Readonly<DefinitionsToolbarProps>) {
+  const { t: workflowT } = useWorkflowTranslation()
   const fileInputRef = React.useRef<HTMLInputElement>(null)
 
   return (
@@ -194,12 +201,14 @@ export function DefinitionsToolbar(props: Readonly<DefinitionsToolbarProps>) {
           onClick={() => fileInputRef.current?.click()}
         >
           <UploadIcon className="size-3.5" />
-          <span className="hidden sm:inline">Import JSON</span>
+          <span className="hidden sm:inline">
+            {workflowT("workflows.text.import_json", { defaultValue: "Import JSON" })}
+          </span>
         </Button>
 
         <Button type="button" size="sm" onClick={props.onOpenCreate}>
           <PlusIcon className="size-3.5" />
-          New Workflow
+          {workflowT("workflows.text.new_workflow", { defaultValue: "New Workflow" })}
         </Button>
       </div>
     </div>

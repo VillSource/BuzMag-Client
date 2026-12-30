@@ -1,4 +1,5 @@
 import type { PendingUserActionDto } from "@/api/generated/types/PendingUserActionDto"
+import i18n from "@/lib/i18n"
 import type {
   ApprovalActionMetadata,
   ApprovalActionVariant,
@@ -204,7 +205,7 @@ function extractProblemMessage(error: unknown): string | undefined {
 
 export function classifyApprovalActionError(
   error: unknown,
-  fallback = "Something went wrong while contacting the workflow service."
+  fallbackKey = "workflows.text.workflow_service_error"
 ): ClassifiedApprovalError {
   const status = extractErrorStatus(error)
   const message = extractProblemMessage(error)
@@ -212,29 +213,29 @@ export function classifyApprovalActionError(
     return {
       kind: "validation",
       status,
-      message: message ?? "The request was rejected due to invalid input.",
+      message: message ?? i18n.t("workflows.text.invalid_action_input"),
     }
   }
   if (status === 401) {
     return {
       kind: "unauthorized",
       status,
-      message: "Your session has expired. Please sign in again.",
+      message: i18n.t("workflows.text.session_expired"),
     }
   }
   if (status === 403) {
     return {
       kind: "forbidden",
       status,
-      message: "You do not have permission to access or perform this action.",
+      message: i18n.t("workflows.text.action_forbidden"),
     }
   }
   if (error instanceof TypeError || message?.toLowerCase().includes("timeout")) {
     return {
       kind: "network",
       status,
-      message: "Connection was interrupted or timed out. Refresh the document before retrying.",
+      message: i18n.t("workflows.text.action_connection_error"),
     }
   }
-  return { kind: "unknown", status, message: message ?? fallback }
+  return { kind: "unknown", status, message: message ?? i18n.t(fallbackKey) }
 }

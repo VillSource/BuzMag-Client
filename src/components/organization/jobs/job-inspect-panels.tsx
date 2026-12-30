@@ -1,15 +1,11 @@
+import { useTranslation as useAdminOrgTranslation } from "react-i18next"
+import "@/lib/i18n"
 import type { JobDetailResponse } from "@/api/generated/types/JobDetailResponse"
 import type { JobFamilyDetailResponse } from "@/api/generated/types/JobFamilyDetailResponse"
 import type { JobGradeDetailResponse } from "@/api/generated/types/JobGradeDetailResponse"
-import {
-  OrgDetailRow,
-  OrgStatusBadge,
-} from "@/components/organization/shared/org-list-primitives"
+import { OrgDetailRow, OrgStatusBadge } from "@/components/organization/shared/org-list-primitives"
 import { OrgResponsivePanel } from "@/components/organization/shared/org-responsive-panel"
-import {
-  formatOrgDate,
-  toSafeNumber,
-} from "@/lib/organization/org-api-parsers"
+import { formatOrgDate, toSafeNumber } from "@/lib/organization/org-api-parsers"
 
 export function JobInspectPanel({
   inspectRefId,
@@ -22,6 +18,7 @@ export function JobInspectPanel({
   onClose: () => void
   onOpenFullPage: (refId: string) => void
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   const rows = detail
     ? [
         { label: "Code", value: detail.code },
@@ -46,7 +43,7 @@ export function JobInspectPanel({
           onClose()
         }
       }}
-      title={detail?.name ?? "Job details"}
+      title={detail?.name ?? _adminOrgT("orgUi.jobs.inspect.title")}
       description={detail?.code}
       onOpenFullPage={inspectRefId ? () => onOpenFullPage(inspectRefId) : undefined}
     >
@@ -70,6 +67,7 @@ export function JobFamilyInspectPanel({
   onClose: () => void
   onOpenFullPage: (refId: string) => void
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   const rows = detail
     ? [
         { label: "Code", value: detail.code },
@@ -89,7 +87,7 @@ export function JobFamilyInspectPanel({
           onClose()
         }
       }}
-      title={detail?.name ?? "Job family details"}
+      title={detail?.name ?? _adminOrgT("orgUi.jobFamilies.inspect.title")}
       description={detail?.code}
       onOpenFullPage={inspectRefId ? () => onOpenFullPage(inspectRefId) : undefined}
     >
@@ -113,13 +111,20 @@ export function JobGradeInspectPanel({
   onClose: () => void
   onOpenFullPage: (refId: string) => void
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   const rows = detail
     ? [
         { label: "Code", value: detail.code },
         { label: "Name", value: detail.name },
         { label: "International name", value: detail.intlName },
-        { label: "Rank order", value: toSafeNumber(detail.rankOrder) },
-        { label: "Level category", value: detail.category || "—" },
+        {
+          label: _adminOrgT("orgUi.jobGrades.fields.rankOrder"),
+          value: toSafeNumber(detail.rankOrder),
+        },
+        {
+          label: _adminOrgT("orgUi.jobGrades.fields.levelCategory"),
+          value: detail.category || "—",
+        },
         { label: "Status", value: <OrgStatusBadge active={detail.isActive} /> },
         { label: "Description", value: detail.description || "—" },
         { label: "Created", value: formatOrgDate(detail.createdOnUtc) },
@@ -134,7 +139,7 @@ export function JobGradeInspectPanel({
           onClose()
         }
       }}
-      title={detail?.name ?? "Job grade details"}
+      title={detail?.name ?? _adminOrgT("orgUi.jobGrades.inspect.title")}
       description={detail?.code}
       onOpenFullPage={inspectRefId ? () => onOpenFullPage(inspectRefId) : undefined}
     >

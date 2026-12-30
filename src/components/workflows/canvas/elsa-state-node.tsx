@@ -1,14 +1,11 @@
+import { useTranslation as useResumeTranslation } from "react-i18next"
+import "@/lib/i18n"
+import { useTranslation as useWorkflowTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import { Handle, type NodeProps, Position } from "@xyflow/react"
 import { cn } from "cn"
-import {
-  CopyIcon,
-  LogInIcon,
-  LogOutIcon,
-  PlayIcon,
-  PlusIcon,
-  Trash2Icon,
-} from "lucide-react"
+import { CopyIcon, LogInIcon, LogOutIcon, PlayIcon, PlusIcon, Trash2Icon } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { InspectStateCardBody } from "@/components/workflows/canvas/elsa-inspect-node-parts"
@@ -29,6 +26,7 @@ function StateHeaderActions({
   meta?: ElsaStateNodeMeta
   readOnly: boolean
 }>) {
+  const { t: workflowT } = useWorkflowTranslation()
   if (readOnly || !meta) return null
 
   return (
@@ -37,7 +35,9 @@ function StateHeaderActions({
         type="button"
         variant={meta.isInitial ? "secondary" : "ghost"}
         size="icon-xs"
-        title="Set as initial state"
+        title={workflowT("workflows.text.set_as_initial_state", {
+          defaultValue: "Set as initial state",
+        })}
         onClick={(e) => {
           e.stopPropagation()
           meta.onSetInitial?.(id)
@@ -49,7 +49,9 @@ function StateHeaderActions({
         type="button"
         variant="ghost"
         size="icon-xs"
-        title="Add outbound transition"
+        title={workflowT("workflows.text.add_outbound_transition", {
+          defaultValue: "Add outbound transition",
+        })}
         onClick={(e) => {
           e.stopPropagation()
           meta.onAddTransitionFrom?.(id)
@@ -61,7 +63,7 @@ function StateHeaderActions({
         type="button"
         variant="ghost"
         size="icon-xs"
-        title="Clone state"
+        title={workflowT("workflows.text.clone_state", { defaultValue: "Clone state" })}
         onClick={(e) => {
           e.stopPropagation()
           meta.onCloneState?.(id)
@@ -73,7 +75,7 @@ function StateHeaderActions({
         type="button"
         variant="ghost"
         size="icon-xs"
-        title="Delete state"
+        title={workflowT("workflows.text.delete_state", { defaultValue: "Delete state" })}
         onClick={(e) => {
           e.stopPropagation()
           meta.onDeleteState?.(id)
@@ -98,6 +100,7 @@ function StateRoleBadges({
   isInitial: boolean
   isTerminal: boolean
 }>) {
+  const { t: workflowT } = useWorkflowTranslation()
   return (
     <div className="flex min-w-0 items-center gap-1.5">
       {isInitial && (
@@ -105,7 +108,7 @@ function StateRoleBadges({
           variant="outline"
           className="border-emerald-500/40 bg-emerald-500/10 px-1.5 text-[10px] text-emerald-700 dark:text-emerald-300"
         >
-          Initial
+          {workflowT("workflows.text.initial", { defaultValue: "Initial" })}
         </Badge>
       )}
       {isTerminal && (
@@ -113,12 +116,12 @@ function StateRoleBadges({
           variant="outline"
           className="border-amber-500/40 bg-amber-500/10 px-1.5 text-[10px] text-amber-700 dark:text-amber-300"
         >
-          Terminal
+          {workflowT("workflows.text.terminal", { defaultValue: "Terminal" })}
         </Badge>
       )}
       {!isInitial && !isTerminal && (
         <Badge variant="secondary" className="px-1.5 text-[10px]">
-          State
+          {workflowT("workflows.text.state", { defaultValue: "State" })}
         </Badge>
       )}
     </div>
@@ -154,6 +157,7 @@ function StudioStateCardBody({
   stateMeta?: ElsaStateNodeMeta
   readOnly: boolean
 }>) {
+  const { t: _resumeT } = useResumeTranslation()
   return (
     <>
       <div className={cn("h-1 w-full", resolveStudioAccent(isInitial, isTerminal))} />
@@ -166,11 +170,17 @@ function StudioStateCardBody({
         <div className="flex flex-col gap-1 text-[11px] text-muted-foreground">
           <div className="flex min-w-0 items-center gap-1.5">
             <LogInIcon className="size-3 shrink-0" />
-            <span className="min-w-0 truncate">Entry: {entryName ?? "None"}</span>
+            <span className="min-w-0 truncate">
+              {_resumeT("workflows.text.resume_765752189c", { defaultValue: "Entry:" })}{" "}
+              {entryName ?? _resumeT("workflowsUi.canvas.state.none")}
+            </span>
           </div>
           <div className="flex min-w-0 items-center gap-1.5">
             <LogOutIcon className="size-3 shrink-0" />
-            <span className="min-w-0 truncate">Exit: {exitName ?? "None"}</span>
+            <span className="min-w-0 truncate">
+              {_resumeT("workflows.text.resume_09b80c6bff", { defaultValue: "Exit:" })}{" "}
+              {exitName ?? _resumeT("workflowsUi.canvas.state.none")}
+            </span>
           </div>
         </div>
       </div>

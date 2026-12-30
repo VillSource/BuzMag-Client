@@ -1,27 +1,23 @@
+import { useTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import type { SendMessageAttachmentInput } from "@/api/generated/types/SendMessageAttachmentInput"
-import {
-  ComposerToolbarAddon,
-  PendingUploadsStrip,
-} from "@/components/chat/chat-composer-parts"
+import { ComposerToolbarAddon, PendingUploadsStrip } from "@/components/chat/chat-composer-parts"
 import { ChatMentionSuggestionsMenu } from "@/components/chat/chat-mention-menu"
 import { ChatComposerReplyBanner } from "@/components/chat/chat-reply-quote"
 import { InputGroup, InputGroupTextarea } from "@/components/ui/input-group"
 import { useChatComposerAttachments } from "@/hooks/use-chat-attachments"
 import { useChatMentionAutocomplete } from "@/hooks/use-chat-mention-autocomplete"
-import type {
-  ChatUserSummary,
-  NormalizedChatMessage,
-} from "@/lib/chat/chat-types"
+import type { ChatUserSummary, NormalizedChatMessage } from "@/lib/chat/chat-types"
 import { FILE_INPUT_ACCEPT } from "@/lib/files/file-categories"
 
 const EMPTY_MENTIONABLE_USERS: ChatUserSummary[] = []
 
 function resolveSendLabel(isUploading: boolean, isSending: boolean): string {
   if (isUploading) {
-    return "Uploading"
+    return "chatExtra.text.uploading"
   }
-  return isSending ? "Sending" : "Send"
+  return isSending ? "chatExtra.text.sending" : "chatExtra.text.send"
 }
 
 function useFocusOnReplyChange(
@@ -150,6 +146,7 @@ export interface ChatComposerProps {
 }
 
 export function ChatComposer(props: Readonly<ChatComposerProps>) {
+  const { t } = useTranslation()
   const { channelId, isSending, onSendMessage } = props
   const disabled = Boolean(props.disabled)
   const mentionableUsers = props.mentionableUsers ?? EMPTY_MENTIONABLE_USERS
@@ -176,8 +173,7 @@ export function ChatComposer(props: Readonly<ChatComposerProps>) {
     }
     const ok = await onSendMessage({
       body: draft.trim() || null,
-      attachments:
-        uploads.readyAttachments.length > 0 ? uploads.readyAttachments : null,
+      attachments: uploads.readyAttachments.length > 0 ? uploads.readyAttachments : null,
     })
     if (ok !== false) {
       setDraft("")
@@ -205,15 +201,9 @@ export function ChatComposer(props: Readonly<ChatComposerProps>) {
         />
       )}
 
-      <PendingUploadsStrip
-        items={uploads.items}
-        onRemove={uploads.removeAttachment}
-      />
+      <PendingUploadsStrip items={uploads.items} onRemove={uploads.removeAttachment} />
 
-      <ComposerHiddenFileInput
-        inputRef={fileInputRef}
-        onFilesSelected={uploads.addFiles}
-      />
+      <ComposerHiddenFileInput inputRef={fileInputRef} onFilesSelected={uploads.addFiles} />
 
       <ComposerInputBox
         textareaRef={textareaRef}
@@ -231,7 +221,7 @@ export function ChatComposer(props: Readonly<ChatComposerProps>) {
             disabled={disabled}
             isBusy={isBusy}
             isSendDisabled={isSendDisabled}
-            sendLabel={resolveSendLabel(uploads.isUploading, isSending)}
+            sendLabel={t(resolveSendLabel(uploads.isUploading, isSending))}
             mentionableUsers={mentionableUsers}
             onPickFiles={() => fileInputRef.current?.click()}
             onInsertMention={mentions.selectUser}

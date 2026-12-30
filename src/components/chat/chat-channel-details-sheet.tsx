@@ -1,3 +1,5 @@
+import { useTranslation as useChatExtraTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import { ChannelLifecycleActions } from "@/components/chat/chat-channel-lifecycle-actions"
 import { ChatChannelMembersSection } from "@/components/chat/chat-channel-members-section"
@@ -11,16 +13,14 @@ import { Spinner } from "@/components/ui/spinner"
 import { Switch } from "@/components/ui/switch"
 import { Textarea } from "@/components/ui/textarea"
 import { useUpdateChatChannelMutation } from "@/hooks/use-chat-mutations"
-import type {
-  ChatUserSummary,
-  ResolvedChatConversation,
-} from "@/lib/chat/chat-types"
+import type { ChatUserSummary, ResolvedChatConversation } from "@/lib/chat/chat-types"
 
 function ChannelSettingsEditor({
   conversation,
 }: Readonly<{
   conversation: ResolvedChatConversation
 }>) {
+  const { t: chatExtraT } = useChatExtraTranslation()
   const initialName = conversation.raw.name ?? ""
   const initialDescription = conversation.raw.description ?? ""
   const initialPrivate = conversation.isPrivate
@@ -53,11 +53,13 @@ function ChannelSettingsEditor({
   return (
     <form onSubmit={handleSave} className="flex flex-col gap-3">
       <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-        Channel Settings
+        {chatExtraT("chatExtra.text.channel_settings", { defaultValue: "Channel Settings" })}
       </h3>
 
       <div className="flex flex-col gap-1.5">
-        <Label htmlFor="edit-channel-name">Name</Label>
+        <Label htmlFor="edit-channel-name">
+          {chatExtraT("chatExtra.text.name", { defaultValue: "Name" })}
+        </Label>
         <Input
           id="edit-channel-name"
           value={name}
@@ -68,7 +70,9 @@ function ChannelSettingsEditor({
       </div>
 
       <div className="flex flex-col gap-1.5">
-        <Label htmlFor="edit-channel-desc">Description</Label>
+        <Label htmlFor="edit-channel-desc">
+          {chatExtraT("chatExtra.text.description", { defaultValue: "Description" })}
+        </Label>
         <Textarea
           id="edit-channel-desc"
           value={description}
@@ -80,13 +84,15 @@ function ChannelSettingsEditor({
 
       <div className="flex items-center justify-between rounded-lg border p-2.5">
         <Label htmlFor="edit-channel-private" className="cursor-pointer text-sm">
-          Private channel
+          {chatExtraT("chatExtra.text.private_channel", { defaultValue: "Private channel" })}
         </Label>
         <Switch
           id="edit-channel-private"
           checked={isPrivate}
           onCheckedChange={setIsPrivate}
-          aria-label="Private channel"
+          aria-label={chatExtraT("chatExtra.text.private_channel", {
+            defaultValue: "Private channel",
+          })}
         />
       </div>
 
@@ -96,7 +102,7 @@ function ChannelSettingsEditor({
         disabled={!name.trim() || !isDirty || updateMutation.isPending}
       >
         {updateMutation.isPending && <Spinner className="size-3.5" />}
-        Save changes
+        {chatExtraT("chatExtra.text.save_changes", { defaultValue: "Save changes" })}
       </Button>
     </form>
   )
@@ -108,10 +114,7 @@ export interface ChatChannelDetailsSheetProps {
   conversation: ResolvedChatConversation | undefined
   allUsers: ChatUserSummary[]
   currentUserId: string
-  getUserSummary: (
-    userId: string,
-    fallbackName?: string | null
-  ) => ChatUserSummary
+  getUserSummary: (userId: string, fallbackName?: string | null) => ChatUserSummary
   onLeftOrArchived: () => void
 }
 
@@ -136,10 +139,7 @@ export function ChatChannelDetailsSheet(props: Readonly<ChatChannelDetailsSheetP
         <div className="flex flex-col gap-5 p-4">
           {canAdmin && (
             <>
-              <ChannelSettingsEditor
-                key={editorKey}
-                conversation={conversation}
-              />
+              <ChannelSettingsEditor key={editorKey} conversation={conversation} />
               <Separator />
             </>
           )}

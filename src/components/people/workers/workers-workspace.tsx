@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import { useNavigate } from "@tanstack/react-router"
 import { PlusIcon } from "lucide-react"
@@ -81,36 +83,72 @@ function useWorkersWorkspaceState(initialHirePersonRefId?: string) {
   }
 }
 
+function WorkersDetailPanel({
+  state: s,
+  title,
+}: Readonly<{
+  state: ReturnType<typeof useWorkersWorkspaceState>
+  title: string
+}>) {
+  return (
+    <OrgResponsivePanel
+      open={Boolean(s.inspectRefId)}
+      onOpenChange={(open) => !open && s.setInspectRefId(null)}
+      title={title}
+      description={s.detailQuery.data?.primaryWorkEmail}
+      onOpenFullPage={s.inspectRefId ? () => s.openFullPage(s.inspectRefId!) : undefined}
+      desktopMaxWidthClass="sm:max-w-2xl"
+    >
+      <WorkerDetailContent
+        item={s.detailQuery.data}
+        isLoading={s.detailQuery.isLoading}
+        isError={s.detailQuery.isError}
+        onRetry={() => void s.detailQuery.refetch()}
+        onEditTerms={() => s.setTermsOpen(true)}
+        onTriggerLifecycle={(_, kind) => s.setLifecycleKind(kind)}
+      />
+    </OrgResponsivePanel>
+  )
+}
+
 export function WorkersWorkspace({
   initialHirePersonRefId,
 }: Readonly<{
   initialHirePersonRefId?: string
 }>) {
+  const { t: tPeople } = useTranslation()
+
   const isMobile = useIsMobile()
   const s = useWorkersWorkspaceState(initialHirePersonRefId)
   const paged = s.listQuery.paged
   const panelTitle = s.detailQuery.data
     ? `${s.detailQuery.data.workerCode} — ${s.detailQuery.data.fullName}`
-    : "Work Relationship"
+    : tPeople("people.conditional.workRelationshipTitle")
 
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col overflow-hidden">
       <OrgPageHeader
-        title="Workers"
-        description="Manage per-company work relationships, lifecycle transitions, position seats, and cost splits."
+        title={tPeople("people.text_b6ef3acd0f")}
+        description={tPeople("people.text_bced8032e8")}
         count={paged.totalCount}
         action={
           <Button size="sm" onClick={() => s.setHireOpen(true)}>
             <PlusIcon />
-            Hire worker
+            {tPeople("people.text_25a4defd37")}
           </Button>
         }
       />
       <WorkersToolbar
         isMobile={isMobile}
         state={s.toolbar}
-        onPatch={(p) => { s.setToolbar((prev) => ({ ...prev, ...p })); s.setPageNumber(1) }}
-        onReset={() => { s.setToolbar(INITIAL_TOOLBAR); s.setPageNumber(1) }}
+        onPatch={(p) => {
+          s.setToolbar((prev) => ({ ...prev, ...p }))
+          s.setPageNumber(1)
+        }}
+        onReset={() => {
+          s.setToolbar(INITIAL_TOOLBAR)
+          s.setPageNumber(1)
+        }}
         onOpenHire={() => s.setHireOpen(true)}
       />
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
@@ -131,28 +169,12 @@ export function WorkersWorkspace({
         pageNumber={paged.pageNumber}
         totalPages={paged.totalPages}
         totalCount={paged.totalCount}
-        itemLabel="workers"
+        itemLabel={tPeople("people.text_f74e09031a")}
         hasPrevious={paged.hasPrevious}
         hasNext={paged.hasNext}
         onPageChange={s.setPageNumber}
       />
-      <OrgResponsivePanel
-        open={Boolean(s.inspectRefId)}
-        onOpenChange={(open) => !open && s.setInspectRefId(null)}
-        title={panelTitle}
-        description={s.detailQuery.data?.primaryWorkEmail}
-        onOpenFullPage={s.inspectRefId ? () => s.openFullPage(s.inspectRefId!) : undefined}
-        desktopMaxWidthClass="sm:max-w-2xl"
-      >
-        <WorkerDetailContent
-          item={s.detailQuery.data}
-          isLoading={s.detailQuery.isLoading}
-          isError={s.detailQuery.isError}
-          onRetry={() => void s.detailQuery.refetch()}
-          onEditTerms={() => s.setTermsOpen(true)}
-          onTriggerLifecycle={(_, kind) => s.setLifecycleKind(kind)}
-        />
-      </OrgResponsivePanel>
+      <WorkersDetailPanel state={s} title={panelTitle} />
       <WorkerHireModal
         open={s.hireOpen}
         defaultPersonRefId={initialHirePersonRefId}
@@ -166,8 +188,19 @@ export function WorkersWorkspace({
         }}
         onHire={s.mutations.hireWorker}
       />
-      <WorkerTermsModal open={s.termsOpen} worker={s.detailQuery.data ?? null} isPending={s.mutations.isUpdatingTerms} onOpenChange={s.setTermsOpen} onSave={s.mutations.updateTerms} />
-      <WorkerLifecycleModal kind={s.lifecycleKind} worker={s.detailQuery.data ?? null} mutations={s.mutations} onClose={() => s.setLifecycleKind(null)} />
+      <WorkerTermsModal
+        open={s.termsOpen}
+        worker={s.detailQuery.data ?? null}
+        isPending={s.mutations.isUpdatingTerms}
+        onOpenChange={s.setTermsOpen}
+        onSave={s.mutations.updateTerms}
+      />
+      <WorkerLifecycleModal
+        kind={s.lifecycleKind}
+        worker={s.detailQuery.data ?? null}
+        mutations={s.mutations}
+        onClose={() => s.setLifecycleKind(null)}
+      />
     </div>
   )
 }

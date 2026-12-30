@@ -1,3 +1,7 @@
+import { useTranslation as useResumeTranslation } from "react-i18next"
+import "@/lib/i18n"
+import { useTranslation as useWorkflowTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import { CheckIcon, CopyIcon, RotateCcwIcon, UploadIcon } from "lucide-react"
 import type { LinkedWorkflowDefinitionSummary } from "@/api/generated/types/LinkedWorkflowDefinitionSummary"
@@ -22,10 +26,14 @@ export function StudioWorkflowVersionsTab({
   readOnly?: boolean
   onRevert: (version: number) => void
 }>) {
+  const { t: _resumeT } = useResumeTranslation()
+  const { t: workflowT } = useWorkflowTranslation()
   if (versions.length === 0) {
     return (
       <p className="p-6 text-center text-xs text-muted-foreground">
-        Version history will appear once saved versions are available.
+        {_resumeT("workflows.text.resume_45c5fa9c12", {
+          defaultValue: "Version history will appear once saved versions are available.",
+        })}
       </p>
     )
   }
@@ -42,21 +50,17 @@ export function StudioWorkflowVersionsTab({
           >
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-1.5">
-                <span className="font-mono text-xs font-semibold">
-                  v{verNum}
-                </span>
-                <DefinitionPublishBadge
-                  isPublished={ver.isPublished}
-                  isReadonly={ver.isReadonly}
-                />
+                <span className="font-mono text-xs font-semibold">v{verNum}</span>
+                <DefinitionPublishBadge isPublished={ver.isPublished} isReadonly={ver.isReadonly} />
                 {ver.isLatest && (
                   <Badge variant="secondary" className="text-[10px]">
-                    Latest
+                    {_resumeT("workflows.text.resume_decd7ca800", { defaultValue: "Latest" })}
                   </Badge>
                 )}
               </div>
               <p className="mt-1 text-[11px] text-muted-foreground">
-                Created {formatRelativeTimestamp(ver.createdAt)}
+                {workflowT("workflows.text.created", { defaultValue: "Created" })}{" "}
+                {formatRelativeTimestamp(ver.createdAt)}
               </p>
             </div>
             {!readOnly && !isCurrent && (
@@ -69,7 +73,7 @@ export function StudioWorkflowVersionsTab({
                 onClick={() => onRevert(verNum)}
               >
                 <RotateCcwIcon className="size-3.5" />
-                Revert
+                {_resumeT("workflows.text.resume_272607a7bd", { defaultValue: "Revert" })}
               </Button>
             )}
           </div>
@@ -88,6 +92,7 @@ export function StudioWorkflowJsonTab({
   readOnly?: boolean
   onApplyJson: (jsonText: string) => boolean
 }>) {
+  const { t: _resumeT } = useResumeTranslation()
   const serialized = React.useMemo(
     () => JSON.stringify(buildSerializedModel(), null, 2),
     [buildSerializedModel]
@@ -100,14 +105,14 @@ export function StudioWorkflowJsonTab({
   const handleCopy = async () => {
     await navigator.clipboard.writeText(displayText)
     setCopied(true)
-    toast.add({ type: "success", title: "Workflow JSON copied" })
+    toast.add({ type: "success", title: _resumeT("workflowsUi.studio.json.copiedToast") })
     setTimeout(() => setCopied(false), 1500)
   }
 
   return (
     <div className="flex flex-col gap-2.5 p-3.5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="text-xs font-semibold">Elsa v3 Workflow JSON</span>
+        <span className="text-xs font-semibold">{_resumeT("workflowsUi.studio.json.heading")}</span>
         <div className="flex shrink-0 items-center gap-1.5">
           <Button type="button" variant="outline" size="sm" onClick={handleCopy}>
             {copied ? (
@@ -115,7 +120,7 @@ export function StudioWorkflowJsonTab({
             ) : (
               <CopyIcon className="size-3.5" />
             )}
-            Copy
+            {_resumeT("workflows.text.resume_af74f7c536", { defaultValue: "Copy" })}
           </Button>
           {!readOnly && (
             <Button
@@ -129,7 +134,7 @@ export function StudioWorkflowJsonTab({
               }}
             >
               <UploadIcon className="size-3.5" />
-              Apply to Canvas
+              {_resumeT("workflows.text.resume_2ee9b3d1d7", { defaultValue: "Apply to Canvas" })}
             </Button>
           )}
         </div>

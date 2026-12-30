@@ -1,3 +1,5 @@
+import { useTranslation as useChatExtraTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import { ChatPresenceAvatar } from "@/components/chat/chat-presence-avatar"
 import { resolveMentionHandle } from "@/lib/chat/chat-mentions"
@@ -18,6 +20,7 @@ export function ChatMentionSuggestionsMenu({
   onHoverIndex: (index: number) => void
   onSelectUser: (user: ChatUserSummary) => void
 }>) {
+  const { t: chatExtraT } = useChatExtraTranslation()
   const activeOptionRef = React.useRef<HTMLButtonElement | null>(null)
 
   React.useEffect(() => {
@@ -33,11 +36,13 @@ export function ChatMentionSuggestionsMenu({
   return (
     <div
       role="listbox"
-      aria-label="Mention channel member"
+      aria-label={chatExtraT("chatExtra.text.mention_channel_member", {
+        defaultValue: "Mention channel member",
+      })}
       className="absolute inset-x-0 bottom-full z-30 mb-1.5 overflow-hidden rounded-xl border bg-popover text-popover-foreground shadow-md"
     >
       <div className="border-b px-2.5 py-1.5 text-[11px] font-medium text-muted-foreground">
-        Channel members
+        {chatExtraT("chatExtra.text.channel_members", { defaultValue: "Channel members" })}
       </div>
 
       {users.length === 0 ? (
@@ -68,9 +73,7 @@ export function ChatMentionSuggestionsMenu({
                   online={user.online}
                   size="sm"
                 />
-                <span className="min-w-0 flex-1 truncate font-medium">
-                  {user.name}
-                </span>
+                <span className="min-w-0 flex-1 truncate font-medium">{user.name}</span>
                 <span className="shrink-0 truncate text-muted-foreground">
                   @{resolveMentionHandle(user)}
                 </span>

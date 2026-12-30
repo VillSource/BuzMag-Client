@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next"
+import "@/lib/i18n"
 import {
   Select,
   SelectContent,
@@ -23,7 +25,7 @@ export function StorageDriverSelect({
   value,
   options,
   triggerClassName,
-  placeholder = "Storage driver",
+  placeholder,
   showSelectedDescription = false,
   onChange,
 }: Readonly<{
@@ -34,13 +36,16 @@ export function StorageDriverSelect({
   showSelectedDescription?: boolean
   onChange: (value: string) => void
 }>) {
+  const { t } = useTranslation()
   const selectedOption = options.find((opt) => opt.value === value)
 
   return (
     <div className="flex min-w-0 flex-1 flex-col gap-1">
       <Select value={value} onValueChange={(v) => onChange(v ?? "")}>
         <SelectTrigger className={triggerClassName ?? "h-8 w-full text-xs"}>
-          <SelectValue placeholder={placeholder}>
+          <SelectValue
+            placeholder={placeholder ?? t("workflowsUi.studio.variables.storageDriverPlaceholder")}
+          >
             {value ? resolveStorageLabel(value, options) : null}
           </SelectValue>
         </SelectTrigger>

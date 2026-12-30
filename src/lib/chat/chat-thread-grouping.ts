@@ -1,13 +1,8 @@
 import * as React from "react"
 import { toast } from "@/components/ui/toast"
-import {
-  formatMessageDateGroup,
-  isConsecutiveSameAuthor,
-} from "@/lib/chat/chat-formatters"
-import type {
-  NormalizedChannelMember,
-  NormalizedChatMessage,
-} from "@/lib/chat/chat-types"
+import { formatMessageDateGroup, isConsecutiveSameAuthor } from "@/lib/chat/chat-formatters"
+import i18n from "@/lib/i18n"
+import type { NormalizedChannelMember, NormalizedChatMessage } from "@/lib/chat/chat-types"
 
 const MAX_AUTO_HISTORY_FETCHES = 25
 const IN_CHAT_HIGHLIGHT_MS = 2_400
@@ -21,10 +16,7 @@ export function buildSeenCountMap(
   const map = new Map<string, number>()
   for (const member of members) {
     if (member.userId !== currentUserId && member.lastReadMessageId) {
-      map.set(
-        member.lastReadMessageId,
-        (map.get(member.lastReadMessageId) ?? 0) + 1
-      )
+      map.set(member.lastReadMessageId, (map.get(member.lastReadMessageId) ?? 0) + 1)
     }
   }
   return map
@@ -39,11 +31,7 @@ function resolveJumpClearDelayMs(options: {
   if (options.isLoaded) {
     return IN_CHAT_HIGHLIGHT_MS
   }
-  if (
-    !options.hasMoreMessages &&
-    !options.isLoadingOlder &&
-    !options.isLoadingMessages
-  ) {
+  if (!options.hasMoreMessages && !options.isLoadingOlder && !options.isLoadingMessages) {
     return JUMP_NOT_FOUND_CLEAR_MS
   }
   return JUMP_SAFETY_TIMEOUT_MS
@@ -92,9 +80,7 @@ export function useJumpToMessageState(options: {
     }))
   }, [urlJumpNonce, urlMessageId])
 
-  const isJumpTargetLoaded = Boolean(
-    jumpTarget && messagesById.has(jumpTarget.messageId)
-  )
+  const isJumpTargetLoaded = Boolean(jumpTarget && messagesById.has(jumpTarget.messageId))
 
   React.useEffect(() => {
     if (!jumpTarget) {
@@ -143,14 +129,15 @@ export type GroupedThreadEntry =
     }
 
 export function groupMessagesByDateAndBurst(
-  messages: NormalizedChatMessage[]
+  messages: NormalizedChatMessage[],
+  language?: string
 ): GroupedThreadEntry[] {
   const entries: GroupedThreadEntry[] = []
   let lastGroup: string | null = null
   let prevMsg: NormalizedChatMessage | null = null
 
   for (const msg of messages) {
-    const group = formatMessageDateGroup(msg.createdAtUtc)
+    const group = formatMessageDateGroup(msg.createdAtUtc, language)
     if (group !== lastGroup) {
       entries.push({
         kind: "marker",
@@ -197,28 +184,21 @@ export function useAutoLoadOlderForTarget(options: {
   const [exhaustedId, setExhaustedId] = React.useState<string | null>(null)
 
   React.useEffect(() => {
-    if (
-      !targetMessageId ||
-      isTargetPresent ||
-      isLoadingMessages ||
-      isLoadingOlder
-    ) {
+    if (!targetMessageId || isTargetPresent || isLoadingMessages || isLoadingOlder) {
       return
     }
     if (attemptsRef.current.id !== targetMessageId) {
       attemptsRef.current = { id: targetMessageId, count: 0 }
     }
     const isStopped =
-      !hasMoreMessages ||
-      olderLoadError ||
-      attemptsRef.current.count >= MAX_AUTO_HISTORY_FETCHES
+      !hasMoreMessages || olderLoadError || attemptsRef.current.count >= MAX_AUTO_HISTORY_FETCHES
     if (isStopped) {
       if (notifiedRef.current !== targetMessageId) {
         notifiedRef.current = targetMessageId
         toast.add({
           type: "info",
-          title: "Message not found in recent history",
-          description: "Could not locate that message in loaded history.",
+          title: i18n.t("chatUi.feedback.messageNotFoundTitle"),
+          description: i18n.t("chatUi.feedback.messageNotFoundDescription"),
         })
         queueMicrotask(() => setExhaustedId(targetMessageId))
       }
@@ -237,7 +217,6 @@ export function useAutoLoadOlderForTarget(options: {
   ])
 
   return Boolean(
-    targetMessageId &&
-      (exhaustedId === targetMessageId || !hasMoreMessages || olderLoadError)
+    targetMessageId && (exhaustedId === targetMessageId || !hasMoreMessages || olderLoadError)
   )
 }

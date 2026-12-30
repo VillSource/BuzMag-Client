@@ -1,10 +1,9 @@
+import { useTranslation as useResumeTranslation } from "react-i18next"
+import "@/lib/i18n"
+import { useTranslation as useWorkflowTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
-import {
-  ArrowDownToLineIcon,
-  ArrowUpFromLineIcon,
-  PlusIcon,
-  Trash2Icon,
-} from "lucide-react"
+import { ArrowDownToLineIcon, ArrowUpFromLineIcon, PlusIcon, Trash2Icon } from "lucide-react"
 import type { InputDefinition } from "@/api/generated/types/InputDefinition"
 import type { OutputDefinition } from "@/api/generated/types/OutputDefinition"
 import { Badge } from "@/components/ui/badge"
@@ -36,10 +35,9 @@ function IoAddForm({
   typeOptions: SelectOptionItem[]
   onAdd: (name: string, type: string) => void
 }>) {
+  const { t: _resumeT } = useResumeTranslation()
   const [name, setName] = React.useState("")
-  const [selectedType, setSelectedType] = React.useState(
-    typeOptions[0]?.value || "String"
-  )
+  const [selectedType, setSelectedType] = React.useState(typeOptions[0]?.value || "String")
 
   const handleSubmit = (e: React.SyntheticEvent) => {
     e.preventDefault()
@@ -52,7 +50,7 @@ function IoAddForm({
   const options =
     typeOptions.length > 0
       ? typeOptions
-      : [{ label: "String", value: "String" }]
+      : [{ label: _resumeT("workflowsUi.studio.types.string"), value: "String" }]
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-1.5 pt-1">
@@ -61,17 +59,13 @@ function IoAddForm({
         <Input
           value={name}
           onChange={(e) => setName(e.target.value)}
-          placeholder="Name (e.g. OrderId)"
+          placeholder={_resumeT("workflows.text.resume_bff9d5bfcb", {
+            defaultValue: "Name (e.g. OrderId)",
+          })}
           className="h-7 min-w-0 flex-1 text-xs"
         />
-        <Select
-          value={selectedType}
-          onValueChange={(v) => setSelectedType(v || "String")}
-        >
-          <SelectTrigger
-            size="sm"
-            className="h-7 w-[108px] shrink-0 text-[11px]"
-          >
+        <Select value={selectedType} onValueChange={(v) => setSelectedType(v || "String")}>
+          <SelectTrigger size="sm" className="h-7 w-[108px] shrink-0 text-[11px]">
             <SelectValue />
           </SelectTrigger>
           <SelectContent align="end">
@@ -98,6 +92,7 @@ function IoAddForm({
 
 function IoSection<T extends IoItem>({
   title,
+  addLabel,
   icon,
   items,
   typeOptions,
@@ -106,6 +101,7 @@ function IoSection<T extends IoItem>({
   onRemove,
 }: Readonly<{
   title: string
+  addLabel: string
   icon: React.ReactNode
   items: T[]
   typeOptions: SelectOptionItem[]
@@ -113,6 +109,7 @@ function IoSection<T extends IoItem>({
   onAdd: (name: string, type: string) => void
   onRemove: (name: string) => void
 }>) {
+  const { t: _resumeT } = useResumeTranslation()
   return (
     <div className="flex flex-col gap-2.5 rounded-xl border bg-muted/15 p-3">
       <div className="flex items-center justify-between">
@@ -127,7 +124,9 @@ function IoSection<T extends IoItem>({
 
       {items.length === 0 && (
         <p className="text-[11px] text-muted-foreground">
-          No {title.toLowerCase()} defined yet.
+          {_resumeT("workflows.text.resume_816c52fd2b", { defaultValue: "No" })}{" "}
+          {title.toLowerCase()}{" "}
+          {_resumeT("workflows.text.resume_bd46b29105", { defaultValue: "defined yet." })}
         </p>
       )}
 
@@ -137,9 +136,7 @@ function IoSection<T extends IoItem>({
           className="flex items-center justify-between gap-2 rounded-lg border bg-card px-2.5 py-1.5"
         >
           <div className="min-w-0 flex-1">
-            <div className="truncate text-xs font-medium">
-              {item.displayName || item.name}
-            </div>
+            <div className="truncate text-xs font-medium">{item.displayName || item.name}</div>
             <div className="truncate font-mono text-[10px] text-muted-foreground">
               {item.name} · {typeof item.type === "string" && item.type ? item.type : "Object"}
             </div>
@@ -158,13 +155,7 @@ function IoSection<T extends IoItem>({
         </div>
       ))}
 
-      {!readOnly && (
-        <IoAddForm
-          label={`Add ${title.slice(0, -1)}`}
-          typeOptions={typeOptions}
-          onAdd={onAdd}
-        />
-      )}
+      {!readOnly && <IoAddForm label={addLabel} typeOptions={typeOptions} onAdd={onAdd} />}
     </div>
   )
 }
@@ -184,40 +175,33 @@ export function StudioWorkflowIoTab({
   onChangeInputs: (next: InputDefinition[]) => void
   onChangeOutputs: (next: OutputDefinition[]) => void
 }>) {
+  const { t: workflowT } = useWorkflowTranslation()
   return (
     <div className="flex flex-col gap-3 p-3.5">
       <IoSection
-        title="Inputs"
+        title={workflowT("workflows.text.inputs", { defaultValue: "Inputs" })}
+        addLabel={workflowT("workflowsUi.studio.io.addInput")}
         icon={<ArrowDownToLineIcon className="size-3.5 text-sky-500" />}
         items={inputs}
         typeOptions={typeOptions}
         readOnly={readOnly}
         onAdd={(name, type) =>
-          onChangeInputs([
-            ...inputs,
-            { name, displayName: name, type, category: "Primitives" },
-          ])
+          onChangeInputs([...inputs, { name, displayName: name, type, category: "Primitives" }])
         }
-        onRemove={(name) =>
-          onChangeInputs(inputs.filter((item) => item.name !== name))
-        }
+        onRemove={(name) => onChangeInputs(inputs.filter((item) => item.name !== name))}
       />
 
       <IoSection
-        title="Outputs"
+        title={workflowT("workflows.text.outputs", { defaultValue: "Outputs" })}
+        addLabel={workflowT("workflowsUi.studio.io.addOutput")}
         icon={<ArrowUpFromLineIcon className="size-3.5 text-emerald-500" />}
         items={outputs}
         typeOptions={typeOptions}
         readOnly={readOnly}
         onAdd={(name, type) =>
-          onChangeOutputs([
-            ...outputs,
-            { name, displayName: name, type, category: "Primitives" },
-          ])
+          onChangeOutputs([...outputs, { name, displayName: name, type, category: "Primitives" }])
         }
-        onRemove={(name) =>
-          onChangeOutputs(outputs.filter((item) => item.name !== name))
-        }
+        onRemove={(name) => onChangeOutputs(outputs.filter((item) => item.name !== name))}
       />
     </div>
   )

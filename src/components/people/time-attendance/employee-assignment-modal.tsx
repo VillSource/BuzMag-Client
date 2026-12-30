@@ -1,14 +1,16 @@
+import { useTranslation } from "react-i18next"
+import i18n from "@/lib/i18n"
 import * as React from "react"
 import type { AssignEmployeeScheduleCommand } from "@/api/generated/types/AssignEmployeeScheduleCommand"
 import type { EmployeeScheduleAssignmentDto } from "@/api/generated/types/EmployeeScheduleAssignmentDto"
 import type { UpdateEmployeeScheduleAssignmentRequest } from "@/api/generated/types/UpdateEmployeeScheduleAssignmentRequest"
 import type { WorkScheduleTemplateSummaryDto } from "@/api/generated/types/WorkScheduleTemplateSummaryDto"
+import {
+  AssignmentFormFields,
+  type AssignmentFormState,
+} from "@/components/people/time-attendance/employee-assignment-fields"
 import { OrgResponsiveModal } from "@/components/organization/shared/org-responsive-modal"
-import { DatePicker } from "@/components/shared/date-picker"
-import { HolidayCalendarSelect } from "@/components/shared/holiday-calendar-select"
-import { LabeledSelect } from "@/components/shared/labeled-select"
 import { Button } from "@/components/ui/button"
-import { Field, FieldLabel } from "@/components/ui/field"
 import { Spinner } from "@/components/ui/spinner"
 import { useScheduleTemplateLookupOptions } from "@/hooks/use-time-attendance-options"
 import { toIsoDateString } from "@/lib/people/time-attendance-helpers"
@@ -21,16 +23,13 @@ export interface EmployeeAssignmentModalProps {
   isPending: boolean
   onOpenChange: (open: boolean) => void
   onCreate: (body: AssignEmployeeScheduleCommand) => Promise<unknown>
-  onUpdate: (
-    id: string,
-    body: UpdateEmployeeScheduleAssignmentRequest
-  ) => Promise<unknown>
+  onUpdate: (id: string, body: UpdateEmployeeScheduleAssignmentRequest) => Promise<unknown>
 }
 
 function initialAssignmentState(
   assignment: EmployeeScheduleAssignmentDto | null,
   templates: WorkScheduleTemplateSummaryDto[]
-) {
+): AssignmentFormState {
   if (!assignment) {
     return {
       templateId: templates[0]?.refId ?? null,
@@ -50,18 +49,23 @@ function initialAssignmentState(
 }
 
 function validateAssignmentForm(
-  form: { templateId: string | null; effectiveFrom: string; effectiveTo: string; cycleAnchorDate: string },
+  form: {
+    templateId: string | null
+    effectiveFrom: string
+    effectiveTo: string
+    cycleAnchorDate: string
+  },
   employeeId: string,
   isRotating: boolean
 ): string | null {
   if (!form.templateId || !form.effectiveFrom || !employeeId) {
-    return "Work schedule template and effective start date are required."
+    return i18n.t("peopleUi.roster.assignments.validationTemplateAndStartRequired")
   }
   if (isRotating && !form.cycleAnchorDate) {
-    return "Cycle anchor date is required for rotating cycle templates."
+    return i18n.t("peopleUi.roster.assignments.validationAnchorRequired")
   }
   if (form.effectiveTo && form.effectiveTo < form.effectiveFrom) {
-    return "Effective To date must be on or after Effective From date."
+    return i18n.t("peopleUi.roster.assignments.validationEndBeforeStart")
   }
   return null
 }
@@ -77,17 +81,15 @@ function EmployeeAssignmentFormBody({
   const [form, setForm] = React.useState(() => initialAssignmentState(assignment, templates))
   const [error, setError] = React.useState<string | null>(null)
   const templateLookup = useScheduleTemplateLookupOptions({ isActive: true })
-  const patch = (p: Partial<typeof form>) => {
+  const patch = (p: Partial<AssignmentFormState>) => {
     setError(null)
     setForm((s) => ({ ...s, ...p }))
   }
 
-  const selectedTemplateOpt = templateLookup.options.find(
-    (o) => o.value === form.templateId
-  )
+  const selectedTemplateOpt = templateLookup.options.find((o) => o.value === form.templateId)
   const isRotating =
-    (selectedTemplateOpt?.metadata as Record<string, unknown> | undefined)
-      ?.scheduleMode === "ROTATING_CYCLE"
+    (selectedTemplateOpt?.metadata as Record<string, unknown> | undefined)?.scheduleMode ===
+    "ROTATING_CYCLE"
 
   const handleSubmit = async (e: React.SyntheticEvent) => {
     e.preventDefault()
@@ -113,62 +115,46 @@ function EmployeeAssignmentFormBody({
   }
 
   return (
-    <form id="employee-assignment-form" onSubmit={(e) => void handleSubmit(e)} className="flex flex-col gap-3.5">
-      {error && (
-        <div className="rounded-md border border-destructive/40 bg-destructive/5 px-3 py-2 text-xs text-destructive">
-          {error}
-        </div>
-      )}
-      <Field>
-        <FieldLabel>Work Schedule Template *</FieldLabel>
-        <LabeledSelect
-          value={form.templateId}
-          onValueChange={(v) => patch({ templateId: v })}
-          options={templateLookup.selectOptions}
-          placeholder="Select schedule template..."
-          ariaLabel="Work Schedule Template"
-        />
-      </Field>
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <Field>
-          <FieldLabel>Effective From *</FieldLabel>
-          <DatePicker value={form.effectiveFrom} onChange={(v) => patch({ effectiveFrom: v })} clearable={false} ariaLabel="Effective From" />
-        </Field>
-        <Field>
-          <FieldLabel>Effective To</FieldLabel>
-          <DatePicker value={form.effectiveTo} onChange={(v) => patch({ effectiveTo: v })} placeholder="Ongoing" ariaLabel="Effective To" />
-        </Field>
-      </div>
-      <Field>
-        <FieldLabel>
-          {isRotating
-            ? "Cycle Anchor Date *"
-            : "Cycle Anchor Date (for Rotating Cycle)"}
-        </FieldLabel>
-        <DatePicker value={form.cycleAnchorDate} onChange={(v) => patch({ cycleAnchorDate: v })} placeholder="Optional anchor date" ariaLabel="Cycle Anchor Date" clearable={!isRotating} />
-      </Field>
-      <Field>
-        <FieldLabel>Holiday Calendar Override (optional)</FieldLabel>
-        <HolidayCalendarSelect value={form.holidayCalendarOverrideRefId} onChange={(v) => patch({ holidayCalendarOverrideRefId: v })} placeholder="Inherit from Branch / Legal Entity" clearable />
-      </Field>
+    <form
+      id="employee-assignment-form"
+      onSubmit={(e) => void handleSubmit(e)}
+      className="flex flex-col gap-3.5"
+    >
+      <AssignmentFormFields
+        form={form}
+        error={error}
+        isRotating={isRotating}
+        templateOptions={templateLookup.selectOptions}
+        onPatch={patch}
+      />
     </form>
   )
 }
 
 export function EmployeeAssignmentModal(props: Readonly<EmployeeAssignmentModalProps>) {
+  const { t: tPeople } = useTranslation()
+
   const isEdit = Boolean(props.assignment)
   return (
     <OrgResponsiveModal
       open={props.open}
       onOpenChange={props.onOpenChange}
-      title={isEdit ? "Edit Schedule Assignment" : "Assign Work Schedule"}
-      description="Link a work schedule template and optional holiday calendar override"
+      title={
+        isEdit
+          ? tPeople("people.conditional.k2558487ac6")
+          : tPeople("people.conditional.k37deb5a043")
+      }
+      description={tPeople("people.text_df0c42df6b")}
       footer={
         <>
-          <Button type="button" variant="outline" onClick={() => props.onOpenChange(false)}>Cancel</Button>
+          <Button type="button" variant="outline" onClick={() => props.onOpenChange(false)}>
+            {tPeople("people.text_77dfd2135f")}
+          </Button>
           <Button type="submit" form="employee-assignment-form" disabled={props.isPending}>
             {props.isPending && <Spinner className="size-3.5" />}
-            {isEdit ? "Save assignment" : "Assign schedule"}
+            {isEdit
+              ? tPeople("people.conditional.kdecaec6a5e")
+              : tPeople("people.conditional.k6611d41030")}
           </Button>
         </>
       }

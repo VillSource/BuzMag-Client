@@ -1,3 +1,4 @@
+import i18n from "@/lib/i18n"
 import * as React from "react"
 import { useQueryClient } from "@tanstack/react-query"
 import { useApproveLeaveRequest } from "@/api/generated/hooks/leave/useApproveLeaveRequest"
@@ -27,6 +28,7 @@ import type { SubmitLeaveRequestBody } from "@/api/generated/types/SubmitLeaveRe
 import type { UpdateLeaveRequestDraftRequest } from "@/api/generated/types/UpdateLeaveRequestDraftRequest"
 import { toast } from "@/components/ui/toast"
 import { formatOrgError, parseOrgPaged } from "@/lib/organization/org-api-parsers"
+import { formatLeaveStatusLabel } from "@/lib/people/leave-helpers"
 
 export function useLeaveRequestsListQuery(params: {
   pageNumber: number
@@ -91,40 +93,83 @@ function useInvalidateLeaveRequests() {
   )
 }
 
-const onErr = (title: string) => (e: unknown) =>
-  toast.add({ type: "error", title, description: formatOrgError(e, "Request failed.") })
+const onErr = (titleKey: string) => (e: unknown) =>
+  toast.add({
+    type: "error",
+    title: i18n.t(titleKey),
+    description: formatOrgError(e, i18n.t("peopleUi.leaveRequests.toast.errorFallback")),
+  })
 
-function notifyOutcome(title: string, res: LeaveOutcomeResultDto) {
+function notifyOutcome(titleKey: string, res: LeaveOutcomeResultDto) {
   if (res.applied) {
-    toast.add({ type: "success", title })
+    toast.add({ type: "success", title: i18n.t(titleKey) })
   } else {
     toast.add({
       type: "info",
-      title: "Action not applied",
-      description: res.message || `Current status is ${res.status}.`,
+      title: i18n.t("people.toast.k709363b9b6"),
+      description:
+        res.message ||
+        i18n.t("peopleUi.leaveRequests.toast.currentStatus", {
+          status: formatLeaveStatusLabel(res.status),
+        }),
     })
   }
 }
 
 export function useLeaveRequestMutations() {
   const inv = useInvalidateLeaveRequests()
-  const ok = (title: string) => (_: unknown, v?: { path?: { refId?: string } }) => {
+  const ok = (titleKey: string) => (_: unknown, v?: { path?: { refId?: string } }) => {
     inv(v?.path?.refId)
-    toast.add({ type: "success", title })
+    toast.add({ type: "success", title: i18n.t(titleKey) })
   }
   const okOutcome =
-    (title: string) => (res: LeaveOutcomeResultDto, v?: { path?: { refId?: string } }) => {
+    (titleKey: string) => (res: LeaveOutcomeResultDto, v?: { path?: { refId?: string } }) => {
       inv(v?.path?.refId)
-      notifyOutcome(title, res)
+      notifyOutcome(titleKey, res)
     }
 
-  const createDraft = useCreateLeaveRequestDraft({ mutation: { onSuccess: ok("Leave draft saved"), onError: onErr("Save draft failed") } })
-  const updateDraft = useUpdateLeaveRequestDraft({ mutation: { onSuccess: ok("Leave draft updated"), onError: onErr("Update failed") } })
-  const submit = useSubmitLeaveRequest({ mutation: { onSuccess: ok("Leave request submitted"), onError: onErr("Submit failed") } })
-  const approve = useApproveLeaveRequest({ mutation: { onSuccess: okOutcome("Leave request approved"), onError: onErr("Approve failed") } })
-  const reject = useRejectLeaveRequest({ mutation: { onSuccess: okOutcome("Leave request rejected"), onError: onErr("Reject failed") } })
-  const returnReq = useReturnLeaveRequest({ mutation: { onSuccess: okOutcome("Leave request returned"), onError: onErr("Return failed") } })
-  const cancel = useCancelLeaveRequest({ mutation: { onSuccess: okOutcome("Leave request cancelled"), onError: onErr("Cancel failed") } })
+  const createDraft = useCreateLeaveRequestDraft({
+    mutation: {
+      onSuccess: ok("peopleUi.leaveRequests.toast.createDraftSuccess"),
+      onError: onErr("peopleUi.leaveRequests.toast.createDraftError"),
+    },
+  })
+  const updateDraft = useUpdateLeaveRequestDraft({
+    mutation: {
+      onSuccess: ok("peopleUi.leaveRequests.toast.updateDraftSuccess"),
+      onError: onErr("peopleUi.leaveRequests.toast.updateDraftError"),
+    },
+  })
+  const submit = useSubmitLeaveRequest({
+    mutation: {
+      onSuccess: ok("peopleUi.leaveRequests.toast.submitSuccess"),
+      onError: onErr("peopleUi.leaveRequests.toast.submitError"),
+    },
+  })
+  const approve = useApproveLeaveRequest({
+    mutation: {
+      onSuccess: okOutcome("peopleUi.leaveRequests.toast.approveSuccess"),
+      onError: onErr("peopleUi.leaveRequests.toast.approveError"),
+    },
+  })
+  const reject = useRejectLeaveRequest({
+    mutation: {
+      onSuccess: okOutcome("peopleUi.leaveRequests.toast.rejectSuccess"),
+      onError: onErr("peopleUi.leaveRequests.toast.rejectError"),
+    },
+  })
+  const returnReq = useReturnLeaveRequest({
+    mutation: {
+      onSuccess: okOutcome("peopleUi.leaveRequests.toast.returnSuccess"),
+      onError: onErr("peopleUi.leaveRequests.toast.returnError"),
+    },
+  })
+  const cancel = useCancelLeaveRequest({
+    mutation: {
+      onSuccess: okOutcome("peopleUi.leaveRequests.toast.cancelSuccess"),
+      onError: onErr("peopleUi.leaveRequests.toast.cancelError"),
+    },
+  })
   const previewMutation = usePreviewLeaveRequest()
   const previewMutateAsync = previewMutation.mutateAsync
   const preview = React.useCallback(
@@ -134,14 +179,25 @@ export function useLeaveRequestMutations() {
 
   return {
     createDraft: (body: CreateLeaveRequestDraftCommand) => createDraft.mutateAsync({ body }),
-    updateDraft: (refId: string, body: UpdateLeaveRequestDraftRequest) => updateDraft.mutateAsync({ path: { refId }, body }),
-    submit: (refId: string, body?: SubmitLeaveRequestBody) => submit.mutateAsync({ path: { refId }, body }),
-    approve: (refId: string, body: ApproveLeaveRequestBody) => approve.mutateAsync({ path: { refId }, body }),
-    reject: (refId: string, body: RejectLeaveRequestBody) => reject.mutateAsync({ path: { refId }, body }),
-    returnRequest: (refId: string, body: ReturnLeaveRequestBody) => returnReq.mutateAsync({ path: { refId }, body }),
-    cancel: (refId: string, body?: CancelLeaveRequestBody) => cancel.mutateAsync({ path: { refId }, body }),
+    updateDraft: (refId: string, body: UpdateLeaveRequestDraftRequest) =>
+      updateDraft.mutateAsync({ path: { refId }, body }),
+    submit: (refId: string, body?: SubmitLeaveRequestBody) =>
+      submit.mutateAsync({ path: { refId }, body }),
+    approve: (refId: string, body: ApproveLeaveRequestBody) =>
+      approve.mutateAsync({ path: { refId }, body }),
+    reject: (refId: string, body: RejectLeaveRequestBody) =>
+      reject.mutateAsync({ path: { refId }, body }),
+    returnRequest: (refId: string, body: ReturnLeaveRequestBody) =>
+      returnReq.mutateAsync({ path: { refId }, body }),
+    cancel: (refId: string, body?: CancelLeaveRequestBody) =>
+      cancel.mutateAsync({ path: { refId }, body }),
     preview,
     isSaving: createDraft.isPending || updateDraft.isPending || submit.isPending,
-    isActing: approve.isPending || reject.isPending || returnReq.isPending || cancel.isPending || submit.isPending,
+    isActing:
+      approve.isPending ||
+      reject.isPending ||
+      returnReq.isPending ||
+      cancel.isPending ||
+      submit.isPending,
   }
 }

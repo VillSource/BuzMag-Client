@@ -1,3 +1,5 @@
+import { useTranslation as useAdminOrgTranslation } from "react-i18next"
+import "@/lib/i18n"
 import type { TaxCodeDto } from "@/api/generated/types/TaxCodeDto"
 import {
   MasterDataDetailGrid,
@@ -54,25 +56,34 @@ export function TaxCodesTable({
   items: TaxCodeDto[]
   onSelect: (item: TaxCodeDto) => void
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   return (
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead className="pl-6">Code</TableHead>
-          <TableHead>Name</TableHead>
-          <TableHead>Type</TableHead>
-          <TableHead>Rate</TableHead>
-          <TableHead>Mode</TableHead>
-          <TableHead className="pr-6 text-right">Status</TableHead>
+          <TableHead className="pl-6">
+            {_adminOrgT("adminConsole.text.kadac69379a", { defaultValue: "Code" })}
+          </TableHead>
+          <TableHead>
+            {_adminOrgT("adminConsole.text.k709a23220f", { defaultValue: "Name" })}
+          </TableHead>
+          <TableHead>
+            {_adminOrgT("adminConsole.text.k3deb745651", { defaultValue: "Type" })}
+          </TableHead>
+          <TableHead>
+            {_adminOrgT("adminConsole.text.k3a9c736b31", { defaultValue: "Rate" })}
+          </TableHead>
+          <TableHead>
+            {_adminOrgT("adminConsole.text.ka7b93d2128", { defaultValue: "Mode" })}
+          </TableHead>
+          <TableHead className="pr-6 text-right">
+            {_adminOrgT("adminConsole.text.kbae7d5be70", { defaultValue: "Status" })}
+          </TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
         {items.map((item) => (
-          <TableRow
-            key={item.code}
-            className="cursor-pointer"
-            onClick={() => onSelect(item)}
-          >
+          <TableRow key={item.code} className="cursor-pointer" onClick={() => onSelect(item)}>
             <TableCell className="pl-6 font-mono font-medium">{item.code}</TableCell>
             <TableCell>
               <div className="font-medium">{item.name}</div>
@@ -83,7 +94,9 @@ export function TaxCodesTable({
             </TableCell>
             <TableCell className="font-mono tabular-nums">{item.rate}%</TableCell>
             <TableCell className="text-xs text-muted-foreground">
-              {item.isInclusive ? "Inclusive" : "Exclusive"}
+              {item.isInclusive
+                ? _adminOrgT("adminConsole.text.ka878d2c74b", { defaultValue: "Inclusive" })
+                : _adminOrgT("adminConsole.text.k7a549a1696", { defaultValue: "Exclusive" })}
             </TableCell>
             <TableCell className="pr-6 text-right">
               <div className="flex justify-end">
@@ -114,6 +127,7 @@ export function TaxCodeDetailPanel({
   onToggleActive: (item: TaxCodeDto) => void
   onDelete: (item: TaxCodeDto) => void
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   return (
     <AdminResponsivePanel
       open={Boolean(selected)}
@@ -151,9 +165,16 @@ export function TaxCodeDetailPanel({
               { label: "Rounding Mode", value: selected.roundingMode },
               {
                 label: "Calculation",
-                value: selected.isInclusive ? "Tax Inclusive" : "Tax Exclusive",
+                value: selected.isInclusive
+                  ? _adminOrgT("adminUi.masterData.finance.taxCodes.values.taxInclusive")
+                  : _adminOrgT("adminUi.masterData.finance.taxCodes.values.taxExclusive"),
               },
-              { label: "Recoverable", value: selected.isRecoverable ? "Yes" : "No" },
+              {
+                label: "Recoverable",
+                value: selected.isRecoverable
+                  ? _adminOrgT("adminUi.shared.values.yes")
+                  : _adminOrgT("adminUi.shared.values.no"),
+              },
               { label: "Sales GL Account", value: selected.salesGlAccountCode, mono: true },
               { label: "Purchase GL Account", value: selected.purchaseGlAccountCode, mono: true },
             ]}

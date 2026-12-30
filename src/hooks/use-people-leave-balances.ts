@@ -1,3 +1,4 @@
+import i18n from "@/lib/i18n"
 import * as React from "react"
 import { useQueryClient } from "@tanstack/react-query"
 import { useAccrueLeaveBalance } from "@/api/generated/hooks/leave/useAccrueLeaveBalance"
@@ -9,20 +10,14 @@ import type { AdjustLeaveBalanceCommand } from "@/api/generated/types/AdjustLeav
 import { toast } from "@/components/ui/toast"
 import { formatOrgError, parseOrgPaged } from "@/lib/organization/org-api-parsers"
 
-export function useEmployeeLeaveBalancesQuery(
-  employeeRefId: string | null,
-  policyYear: number
-) {
+export function useEmployeeLeaveBalancesQuery(employeeRefId: string | null, policyYear: number) {
   return useGetLeaveBalancesByEmployeeAndYear(
     { query: { employeeRefId: employeeRefId ?? "", policyYear } },
     { query: { enabled: Boolean(employeeRefId), staleTime: 30 * 1000 } }
   )
 }
 
-export function useLeaveLedgerQuery(
-  leaveBalanceRefId: string | null,
-  pageNumber: number
-) {
+export function useLeaveLedgerQuery(leaveBalanceRefId: string | null, pageNumber: number) {
   const query = useGetLeaveLedgerEntries(
     {
       path: { refId: leaveBalanceRefId ?? "" },
@@ -46,9 +41,7 @@ export function useLeaveBalanceMutations() {
         typeof q.queryKey[0] === "object" &&
         q.queryKey[0] !== null &&
         "url" in q.queryKey[0] &&
-        String((q.queryKey[0] as { url?: string }).url).includes(
-          "/leave/balances"
-        ),
+        String((q.queryKey[0] as { url?: string }).url).includes("/leave/balances"),
     })
   }, [queryClient])
 
@@ -56,13 +49,16 @@ export function useLeaveBalanceMutations() {
     mutation: {
       onSuccess: () => {
         invalidateBalances()
-        toast.add({ type: "success", title: "Leave balance accrued" })
+        toast.add({ type: "success", title: i18n.t("people.toast.k77dae94a5d") })
       },
       onError: (err) =>
         toast.add({
           type: "error",
-          title: "Accrual failed",
-          description: formatOrgError(err, "Could not accrue leave balance."),
+          title: i18n.t("people.toast.kf4b9ca962a"),
+          description: formatOrgError(
+            err,
+            i18n.t("peopleUi.leaveBalances.toast.accrueErrorFallback")
+          ),
         }),
     },
   })
@@ -71,22 +67,23 @@ export function useLeaveBalanceMutations() {
     mutation: {
       onSuccess: () => {
         invalidateBalances()
-        toast.add({ type: "success", title: "Leave balance adjusted" })
+        toast.add({ type: "success", title: i18n.t("people.toast.k264496df81") })
       },
       onError: (err) =>
         toast.add({
           type: "error",
-          title: "Adjustment failed",
-          description: formatOrgError(err, "Could not adjust leave balance."),
+          title: i18n.t("people.toast.k649a497d36"),
+          description: formatOrgError(
+            err,
+            i18n.t("peopleUi.leaveBalances.toast.adjustErrorFallback")
+          ),
         }),
     },
   })
 
   return {
-    accrueBalance: (body: AccrueLeaveBalanceCommand) =>
-      accrueMutation.mutateAsync({ body }),
-    adjustBalance: (body: AdjustLeaveBalanceCommand) =>
-      adjustMutation.mutateAsync({ body }),
+    accrueBalance: (body: AccrueLeaveBalanceCommand) => accrueMutation.mutateAsync({ body }),
+    adjustBalance: (body: AdjustLeaveBalanceCommand) => adjustMutation.mutateAsync({ body }),
     isAccruing: accrueMutation.isPending,
     isAdjusting: adjustMutation.isPending,
   }

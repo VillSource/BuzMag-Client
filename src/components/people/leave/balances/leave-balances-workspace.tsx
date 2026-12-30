@@ -1,25 +1,19 @@
+import { useTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
-import {
-  ChevronLeftIcon,
-  ChevronRightIcon,
-  PlusIcon,
-  SlidersHorizontalIcon,
-} from "lucide-react"
 import type { LeaveBalanceDto } from "@/api/generated/types/LeaveBalanceDto"
-import type { LeaveTypeDto } from "@/api/generated/types/LeaveTypeDto"
-import { OrgErrorState } from "@/components/organization/shared/org-list-primitives"
 import { OrgPageHeader } from "@/components/organization/shared/org-page-header"
-import { LeaveBalanceCards } from "@/components/people/leave/balances/leave-balance-cards"
 import {
   LeaveAccrueModal,
   LeaveAdjustModal,
 } from "@/components/people/leave/balances/leave-balance-modals"
+import {
+  BalanceActionButtons,
+  BalancesToolbar,
+  BalancesViewport,
+} from "@/components/people/leave/balances/leave-balances-workspace-parts"
 import { LeaveLedgerPanel } from "@/components/people/leave/balances/leave-ledger-panel"
-import { PeopleLegalEntityFilter } from "@/components/people/shared/people-primitives"
-import { OptionSelect } from "@/components/shared/option-select"
-import { Button } from "@/components/ui/button"
 import { ScrollArea } from "@/components/ui/scroll-area"
-import { Skeleton } from "@/components/ui/skeleton"
 import { useIsMobile } from "@/hooks/use-mobile"
 import {
   useEmployeeLeaveBalancesQuery,
@@ -27,7 +21,6 @@ import {
 } from "@/hooks/use-people-leave-balances"
 import { useLeaveTypesQuery } from "@/hooks/use-people-leave-setup"
 import { usePeopleWorkerOptions } from "@/hooks/use-people-lookups"
-import { formatOrgError } from "@/lib/organization/org-api-parsers"
 import { useOrganizationContext } from "@/lib/organization/org-legal-entity-context"
 import { resolveWorkerApiId } from "@/lib/people/time-attendance-helpers"
 
@@ -36,84 +29,33 @@ export interface LeaveBalancesWorkspaceProps {
   initialYear?: number
 }
 
-function BalancesViewport({
-  employeeId,
-  isLoading,
-  isError,
-  error,
-  balances,
-  leaveTypesById,
-  onRetry,
-  onOpenLedger,
-  onAccrue,
-  onAdjust,
-}: Readonly<{
-  employeeId: string | null
-  isLoading: boolean
-  isError: boolean
-  error: unknown
-  balances: LeaveBalanceDto[]
-  leaveTypesById: Map<string, LeaveTypeDto>
-  onRetry: () => void
-  onOpenLedger: (b: LeaveBalanceDto) => void
-  onAccrue: (ltId: string) => void
-  onAdjust: (ltId: string) => void
-}>) {
-  if (!employeeId) {
-    return <div className="rounded-xl border border-dashed p-10 text-center text-sm text-muted-foreground">Select a worker above to view their leave balances.</div>
-  }
-  if (isLoading) {
-    return (
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-        {["a", "b", "c"].map((k) => <Skeleton key={k} className="h-44 rounded-xl" />)}
-      </div>
-    )
-  }
-  if (isError) {
-    return (
-      <OrgErrorState
-        title="Could not load leave balances"
-        description={formatOrgError(error, "Verify worker identifier or permissions and try again.")}
-        onRetry={onRetry}
-      />
-    )
-  }
-  return (
-    <LeaveBalanceCards
-      balances={balances}
-      leaveTypesById={leaveTypesById}
-      onOpenLedger={onOpenLedger}
-      onAccrue={onAccrue}
-      onAdjust={onAdjust}
-    />
-  )
-}
-
-function BalanceActionButtons({
-  onAdjust,
-  onAccrue,
-}: Readonly<{
-  onAdjust: () => void
-  onAccrue: () => void
-}>) {
-  return (
-    <div className="flex items-center gap-2">
-      <Button size="sm" variant="outline" onClick={onAdjust}><SlidersHorizontalIcon />Adjust</Button>
-      <Button size="sm" onClick={onAccrue}><PlusIcon />Accrue Balance</Button>
-    </div>
-  )
+function getLedgerName(
+  balance: LeaveBalanceDto | null,
+  leaveTypes: ReturnType<typeof useLeaveTypesQuery>["paged"]["items"] extends (infer T)[]
+    ? Map<string, T>
+    : never,
+  fallback: string
+) {
+  return balance ? (leaveTypes.get(balance.leaveTypeRefId)?.name ?? fallback) : ""
 }
 
 export function LeaveBalancesWorkspace({
   initialEmployeeId,
   initialYear,
 }: Readonly<LeaveBalancesWorkspaceProps>) {
+  const { t: tPeople } = useTranslation()
+
   const isMobile = useIsMobile()
   const { activeLegalEntityRefId } = useOrganizationContext()
-  const [pickedEmployeeId, setPickedEmployeeId] = React.useState<string | null>(initialEmployeeId ?? null)
+  const [pickedEmployeeId, setPickedEmployeeId] = React.useState<string | null>(
+    initialEmployeeId ?? null
+  )
   const [policyYear, setPolicyYear] = React.useState(() => initialYear ?? new Date().getFullYear())
   const [ledgerBalance, setLedgerBalance] = React.useState<LeaveBalanceDto | null>(null)
-  const [modal, setModal] = React.useState<{ kind: "accrue" | "adjust" | null; leaveTypeId: string | null }>({ kind: null, leaveTypeId: null })
+  const [modal, setModal] = React.useState<{
+    kind: "accrue" | "adjust" | null
+    leaveTypeId: string | null
+  }>({ kind: null, leaveTypeId: null })
 
   const workersQuery = usePeopleWorkerOptions({ legalEntityRefId: activeLegalEntityRefId })
   const workerOptions = React.useMemo(
@@ -128,37 +70,33 @@ export function LeaveBalancesWorkspace({
     () => new Map(leaveTypesQuery.paged.items.map((lt) => [lt.refId, lt])),
     [leaveTypesQuery.paged.items]
   )
-  const ledgerName = React.useMemo(() => {
-    if (!ledgerBalance) return ""
-    return leaveTypesById.get(ledgerBalance.leaveTypeRefId)?.name ?? "Leave"
-  }, [ledgerBalance, leaveTypesById])
+  const ledgerName = getLedgerName(
+    ledgerBalance,
+    leaveTypesById,
+    tPeople("peopleUi.leaveRequests.leaveFallback")
+  )
 
   const openAdjust = () => setModal({ kind: "adjust", leaveTypeId: null })
   const openAccrue = () => setModal({ kind: "accrue", leaveTypeId: null })
+  const closeModal = () => setModal({ kind: null, leaveTypeId: null })
 
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
       <OrgPageHeader
-        title="Leave Balances"
-        description="Inspect worker entitlements, pending/used leave, accruals, manual adjustments, and audit ledger"
+        title={tPeople("people.text_84ea3feefd")}
+        description={tPeople("people.text_4d7292dee2")}
         action={employeeId && <BalanceActionButtons onAdjust={openAdjust} onAccrue={openAccrue} />}
       />
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3 sm:px-6">
-        <div className="flex flex-wrap items-center gap-2">
-          <PeopleLegalEntityFilter className="w-44" />
-          <div className="w-64 sm:w-72">
-            <OptionSelect value={employeeId} onChange={(v) => setPickedEmployeeId(v)} options={workerOptions} filterLocally clearable={false} placeholder="Select a worker..." title="Select Worker" />
-          </div>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center gap-1.5">
-            <Button type="button" variant="outline" size="icon-sm" onClick={() => setPolicyYear((y) => y - 1)}><ChevronLeftIcon className="size-4" /></Button>
-            <span className="min-w-16 text-center text-sm font-semibold tabular-nums">{policyYear}</span>
-            <Button type="button" variant="outline" size="icon-sm" onClick={() => setPolicyYear((y) => y + 1)}><ChevronRightIcon className="size-4" /></Button>
-          </div>
-          {isMobile && employeeId && <BalanceActionButtons onAdjust={openAdjust} onAccrue={openAccrue} />}
-        </div>
-      </div>
+      <BalancesToolbar
+        employeeId={employeeId}
+        workerOptions={workerOptions}
+        policyYear={policyYear}
+        isMobile={isMobile}
+        onEmployeeChange={setPickedEmployeeId}
+        onYearChange={(delta) => setPolicyYear((y) => y + delta)}
+        onAdjust={openAdjust}
+        onAccrue={openAccrue}
+      />
       <ScrollArea className="min-h-0 flex-1">
         <div className="p-4 sm:p-6">
           <BalancesViewport
@@ -175,11 +113,33 @@ export function LeaveBalancesWorkspace({
           />
         </div>
       </ScrollArea>
-      <LeaveLedgerPanel balance={ledgerBalance} leaveTypeName={ledgerName} onOpenChange={(o) => !o && setLedgerBalance(null)} />
+      <LeaveLedgerPanel
+        balance={ledgerBalance}
+        leaveTypeName={ledgerName}
+        onOpenChange={(o) => !o && setLedgerBalance(null)}
+      />
       {employeeId && (
         <>
-          <LeaveAccrueModal open={modal.kind === "accrue"} employeeId={employeeId} policyYear={policyYear} defaultLeaveTypeId={modal.leaveTypeId} leaveTypes={leaveTypesQuery.paged.items} isPending={mutations.isAccruing} onOpenChange={(o) => !o && setModal({ kind: null, leaveTypeId: null })} onAccrue={mutations.accrueBalance} />
-          <LeaveAdjustModal open={modal.kind === "adjust"} employeeId={employeeId} policyYear={policyYear} defaultLeaveTypeId={modal.leaveTypeId} leaveTypes={leaveTypesQuery.paged.items} isPending={mutations.isAdjusting} onOpenChange={(o) => !o && setModal({ kind: null, leaveTypeId: null })} onAdjust={mutations.adjustBalance} />
+          <LeaveAccrueModal
+            open={modal.kind === "accrue"}
+            employeeId={employeeId}
+            policyYear={policyYear}
+            defaultLeaveTypeId={modal.leaveTypeId}
+            leaveTypes={leaveTypesQuery.paged.items}
+            isPending={mutations.isAccruing}
+            onOpenChange={(o) => !o && closeModal()}
+            onAccrue={mutations.accrueBalance}
+          />
+          <LeaveAdjustModal
+            open={modal.kind === "adjust"}
+            employeeId={employeeId}
+            policyYear={policyYear}
+            defaultLeaveTypeId={modal.leaveTypeId}
+            leaveTypes={leaveTypesQuery.paged.items}
+            isPending={mutations.isAdjusting}
+            onOpenChange={(o) => !o && closeModal()}
+            onAdjust={mutations.adjustBalance}
+          />
         </>
       )}
     </div>

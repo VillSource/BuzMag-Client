@@ -1,136 +1,22 @@
+import { useTranslation as useAdminOrgTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
-import { LockIcon, PlusIcon } from "lucide-react"
-import { AdminDeleteDialog } from "@/components/admin-console/shared/admin-delete-dialog"
+import { PlusIcon } from "lucide-react"
 import {
-  AdminEmptyState,
-  AdminErrorState,
-  AdminListSkeleton,
-} from "@/components/admin-console/shared/admin-list-states"
+  RolesListRegion,
+  RolesOverlays,
+} from "@/components/admin-console/identity/roles-workspace-sections"
 import { AdminPageHeader } from "@/components/admin-console/shared/admin-page-header"
 import { AdminPagination } from "@/components/admin-console/shared/admin-pagination"
 import { AdminSearchBar } from "@/components/admin-console/shared/admin-search-bar"
-import { RoleFormModal } from "@/components/admin-console/identity/role-form-modal"
-import { RolePermissionsPanel } from "@/components/admin-console/identity/role-permissions-panel"
-import { RolesTable } from "@/components/admin-console/identity/roles-table"
 import { Button } from "@/components/ui/button"
 import { useDebouncedValue } from "@/hooks/use-debounced-value"
-import {
-  useIdentityRoleMutations,
-  useIdentityRolesQuery,
-} from "@/hooks/use-identity-roles"
+import { useIdentityRoleMutations, useIdentityRolesQuery } from "@/hooks/use-identity-roles"
 import type { IdentityRole } from "@/lib/identity/identity-api-parsers"
 
 const PAGE_SIZE = 10
 
-function RolesListRegion({
-  isLoading,
-  isError,
-  roles,
-  onRetry,
-  onOpenCreate,
-  onManagePermissions,
-  onEditRole,
-  onRequestDelete,
-}: Readonly<{
-  isLoading: boolean
-  isError: boolean
-  roles: IdentityRole[]
-  onRetry: () => void
-  onOpenCreate: () => void
-  onManagePermissions: (role: IdentityRole) => void
-  onEditRole: (role: IdentityRole) => void
-  onRequestDelete: (role: IdentityRole) => void
-}>) {
-  if (isLoading) {
-    return <AdminListSkeleton />
-  }
-  if (isError) {
-    return (
-      <AdminErrorState
-        title="Could not load roles"
-        description="Check your permissions or try refreshing the roles list."
-        onRetry={onRetry}
-      />
-    )
-  }
-  if (roles.length === 0) {
-    return (
-      <AdminEmptyState
-        icon={<LockIcon />}
-        title="No roles found"
-        description="Create a role to start assigning permissions."
-        action={
-          <Button size="sm" onClick={onOpenCreate}>
-            <PlusIcon />
-            New role
-          </Button>
-        }
-      />
-    )
-  }
-  return (
-    <RolesTable
-      roles={roles}
-      onManagePermissions={onManagePermissions}
-      onEditRole={onEditRole}
-      onRequestDelete={onRequestDelete}
-    />
-  )
-}
-
-function RolesOverlays({
-  formOpen,
-  editingRole,
-  permissionsRole,
-  deleteTarget,
-  mutations,
-  onFormOpenChange,
-  onClosePermissions,
-  onCancelDelete,
-  onConfirmDelete,
-}: Readonly<{
-  formOpen: boolean
-  editingRole: IdentityRole | null
-  permissionsRole: IdentityRole | null
-  deleteTarget: IdentityRole | null
-  mutations: ReturnType<typeof useIdentityRoleMutations>
-  onFormOpenChange: (open: boolean) => void
-  onClosePermissions: () => void
-  onCancelDelete: () => void
-  onConfirmDelete: () => void
-}>) {
-  return (
-    <>
-      <RoleFormModal
-        open={formOpen}
-        editingRole={editingRole}
-        isPending={mutations.isSavingRole}
-        onOpenChange={onFormOpenChange}
-        onSubmit={(payload) => mutations.saveRole(payload)}
-      />
-      <RolePermissionsPanel
-        role={permissionsRole}
-        isSaving={mutations.isUpdatingPermissions}
-        onOpenChange={(open) => !open && onClosePermissions()}
-        onSavePermissions={(roleId, permissions) =>
-          mutations.updateRolePermissions(roleId, permissions)
-        }
-      />
-      <AdminDeleteDialog
-        open={Boolean(deleteTarget)}
-        title="Delete role?"
-        targetName={deleteTarget?.name ?? ""}
-        description="will be permanently removed and detached from assigned users."
-        confirmLabel="Delete role"
-        isPending={mutations.isDeletingRole}
-        onOpenChange={(open) => !open && onCancelDelete()}
-        onConfirm={onConfirmDelete}
-      />
-    </>
-  )
-}
-
-export function RolesWorkspace() {
+function useRolesWorkspaceState() {
   const [search, setSearch] = React.useState("")
   const [pageNumber, setPageNumber] = React.useState(1)
   const [formOpen, setFormOpen] = React.useState(false)
@@ -157,16 +43,12 @@ export function RolesWorkspace() {
   }
 
   const handleConfirmDelete = async () => {
-    if (!deleteTarget) {
-      return
-    }
+    if (!deleteTarget) return
     const targetId = deleteTarget.id
     try {
       await mutations.deleteRole(targetId)
       setDeleteTarget(null)
-      if (permissionsRoleId === targetId) {
-        setPermissionsRoleId(null)
-      }
+      if (permissionsRoleId === targetId) setPermissionsRoleId(null)
       if (rolesQuery.paged.items.length === 1 && pageNumber > 1) {
         setPageNumber((prev) => prev - 1)
       }
@@ -175,60 +57,98 @@ export function RolesWorkspace() {
     }
   }
 
+  return {
+    search,
+    setSearch,
+    setPageNumber,
+    formOpen,
+    setFormOpen,
+    editingRole,
+    setEditingRole,
+    setPermissionsRoleId,
+    deleteTarget,
+    setDeleteTarget,
+    rolesQuery,
+    mutations,
+    permissionsRole,
+    openCreateModal,
+    handleConfirmDelete,
+  }
+}
+
+export function RolesWorkspace() {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
+  const s = useRolesWorkspaceState()
+
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col overflow-hidden">
       <AdminPageHeader
-        title="Roles"
-        description="Define tenant roles and configure permission policies."
-        count={rolesQuery.paged.totalCount}
+        title={_adminOrgT("adminConsole.text.k47dcc27d6e", { defaultValue: "Roles" })}
+        description={_adminOrgT("adminConsole.text.k1a8949b96c", {
+          defaultValue: "Define tenant roles and configure permission policies.",
+        })}
+        count={s.rolesQuery.paged.totalCount}
         action={
-          <Button size="sm" onClick={openCreateModal}>
+          <Button size="sm" onClick={s.openCreateModal}>
             <PlusIcon />
-            New role
+            {_adminOrgT("adminConsole.text.k165fb5e1e3", { defaultValue: "New role" })}
           </Button>
         }
       />
       <AdminSearchBar
-        value={search}
-        placeholder="Search roles..."
-        onChange={(value) => { setSearch(value); setPageNumber(1) }}
+        value={s.search}
+        placeholder={_adminOrgT("adminConsole.text.k0167ccd1f1", {
+          defaultValue: "Search roles...",
+        })}
+        onChange={(value) => {
+          s.setSearch(value)
+          s.setPageNumber(1)
+        }}
         mobileAction={
-          <Button type="button" size="icon" aria-label="New role" onClick={openCreateModal}>
+          <Button
+            type="button"
+            size="icon"
+            aria-label={_adminOrgT("adminConsole.text.k165fb5e1e3", { defaultValue: "New role" })}
+            onClick={s.openCreateModal}
+          >
             <PlusIcon />
           </Button>
         }
       />
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
         <RolesListRegion
-          isLoading={rolesQuery.isLoading}
-          isError={rolesQuery.isError}
-          roles={rolesQuery.paged.items}
-          onRetry={() => void rolesQuery.refetch()}
-          onOpenCreate={openCreateModal}
-          onManagePermissions={(role) => setPermissionsRoleId(role.id)}
-          onEditRole={(role) => { setEditingRole(role); setFormOpen(true) }}
-          onRequestDelete={setDeleteTarget}
+          isLoading={s.rolesQuery.isLoading}
+          isError={s.rolesQuery.isError}
+          roles={s.rolesQuery.paged.items}
+          onRetry={() => void s.rolesQuery.refetch()}
+          onOpenCreate={s.openCreateModal}
+          onManagePermissions={(role) => s.setPermissionsRoleId(role.id)}
+          onEditRole={(role) => {
+            s.setEditingRole(role)
+            s.setFormOpen(true)
+          }}
+          onRequestDelete={s.setDeleteTarget}
         />
       </div>
       <AdminPagination
-        pageNumber={rolesQuery.paged.pageNumber}
-        totalPages={rolesQuery.paged.totalPages}
-        totalCount={rolesQuery.paged.totalCount}
-        itemLabel="roles"
-        hasPrevious={rolesQuery.paged.hasPrevious}
-        hasNext={rolesQuery.paged.hasNext}
-        onPageChange={setPageNumber}
+        pageNumber={s.rolesQuery.paged.pageNumber}
+        totalPages={s.rolesQuery.paged.totalPages}
+        totalCount={s.rolesQuery.paged.totalCount}
+        itemLabel={_adminOrgT("adminUi.identity.roles.paginationLabel")}
+        hasPrevious={s.rolesQuery.paged.hasPrevious}
+        hasNext={s.rolesQuery.paged.hasNext}
+        onPageChange={s.setPageNumber}
       />
       <RolesOverlays
-        formOpen={formOpen}
-        editingRole={editingRole}
-        permissionsRole={permissionsRole}
-        deleteTarget={deleteTarget}
-        mutations={mutations}
-        onFormOpenChange={setFormOpen}
-        onClosePermissions={() => setPermissionsRoleId(null)}
-        onCancelDelete={() => setDeleteTarget(null)}
-        onConfirmDelete={() => void handleConfirmDelete()}
+        formOpen={s.formOpen}
+        editingRole={s.editingRole}
+        permissionsRole={s.permissionsRole}
+        deleteTarget={s.deleteTarget}
+        mutations={s.mutations}
+        onFormOpenChange={s.setFormOpen}
+        onClosePermissions={() => s.setPermissionsRoleId(null)}
+        onCancelDelete={() => s.setDeleteTarget(null)}
+        onConfirmDelete={() => void s.handleConfirmDelete()}
       />
     </div>
   )

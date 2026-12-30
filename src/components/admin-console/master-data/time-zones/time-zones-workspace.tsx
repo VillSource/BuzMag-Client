@@ -1,3 +1,5 @@
+import { useTranslation as useAdminOrgTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import { ClockIcon } from "lucide-react"
 import type { TimeZoneDto } from "@/api/generated/types/TimeZoneDto"
@@ -59,19 +61,22 @@ function TimeZonesToolbar({
   onDstChange: (v: string) => void
   onStatusChange: (v: string) => void
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   return (
     <div className="flex flex-wrap items-center gap-2 border-b px-3 py-2.5 md:px-6">
       <AdminSearchInput
         value={search}
-        placeholder="Search IANA ID, name, or offset…"
+        placeholder={_adminOrgT("adminConsole.text.kd3a4470118", {
+          defaultValue: "Search IANA ID, name, or offset…",
+        })}
         onChange={onSearchChange}
       />
       <MasterDataLookupSelect
         lookupKey="countries"
         value={countryCode}
         onChange={onCountryChange}
-        placeholder="All countries"
-        title="Filter by Country"
+        placeholder={_adminOrgT("adminConsole.text.kb5fccc286f", { defaultValue: "All countries" })}
+        title={_adminOrgT("adminConsole.text.k77db53b36d", { defaultValue: "Filter by Country" })}
         className="w-44"
       />
       <Select
@@ -79,8 +84,13 @@ function TimeZonesToolbar({
         items={DST_FILTER_ITEMS}
         onValueChange={(v) => onDstChange(v ?? "all")}
       >
-        <SelectTrigger className="w-32" aria-label="DST filter">
-          <SelectValue placeholder="All DST" />
+        <SelectTrigger
+          className="w-32"
+          aria-label={_adminOrgT("adminConsole.text.k8433b50457", { defaultValue: "DST filter" })}
+        >
+          <SelectValue
+            placeholder={_adminOrgT("adminConsole.text.kcbbda75bcb", { defaultValue: "All DST" })}
+          />
         </SelectTrigger>
         <SelectContent>
           {Object.entries(DST_FILTER_ITEMS).map(([value, label]) => (
@@ -99,6 +109,7 @@ function TimeZonesToolbar({
 }
 
 export function TimeZonesWorkspace() {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   const [page, setPage] = React.useState(1)
   const [search, setSearch] = React.useState("")
   const [countryCode, setCountryCode] = React.useState<string | null>(null)
@@ -118,8 +129,11 @@ export function TimeZonesWorkspace() {
   return (
     <div className="flex h-full min-h-0 flex-col">
       <AdminPageHeader
-        title="Time Zones"
-        description="View canonical IANA time zones, UTC offsets, and daylight saving metadata."
+        title={_adminOrgT("adminConsole.text.kfd6da341ee", { defaultValue: "Time Zones" })}
+        description={_adminOrgT("adminConsole.text.kc6b1f0c06d", {
+          defaultValue:
+            "View canonical IANA time zones, UTC offsets, and daylight saving metadata.",
+        })}
         action={<SeedDefaultsButton />}
       />
 
@@ -150,12 +164,16 @@ export function TimeZonesWorkspace() {
         isLoading={query.isLoading}
         isError={query.isError}
         isEmpty={query.items.length === 0}
-        errorTitle="Failed to load time zones"
-        errorDescription="Could not fetch canonical IANA time zones. Please try again."
+        errorTitle={_adminOrgT("adminUi.masterData.timeZones.errors.loadTitle")}
+        errorDescription={_adminOrgT("adminUi.masterData.timeZones.errors.loadDescription")}
         onRetry={() => void query.refetch()}
         emptyIcon={<ClockIcon />}
-        emptyTitle="No time zones found"
-        emptyDescription="Try adjusting your search or filters."
+        emptyTitle={_adminOrgT("adminConsole.text.kb4e5e5d5da", {
+          defaultValue: "No time zones found",
+        })}
+        emptyDescription={_adminOrgT("adminConsole.text.k34a8a584bd", {
+          defaultValue: "Try adjusting your search or filters.",
+        })}
         mobileContent={<TimeZoneMobileList items={query.items} onSelect={setSelected} />}
         desktopContent={<TimeZonesTable items={query.items} onSelect={setSelected} />}
       />
@@ -164,7 +182,7 @@ export function TimeZonesWorkspace() {
         pageNumber={query.meta.pageNumber}
         totalPages={query.meta.totalPages}
         totalCount={query.meta.totalCount}
-        itemLabel="time zones"
+        itemLabel={_adminOrgT("adminUi.masterData.timeZones.paginationLabel")}
         hasPrevious={query.meta.hasPrevious}
         hasNext={query.meta.hasNext}
         onPageChange={setPage}

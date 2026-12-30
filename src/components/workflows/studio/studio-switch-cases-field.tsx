@@ -1,3 +1,5 @@
+import { useTranslation as useResumeTranslation } from "react-i18next"
+import "@/lib/i18n"
 import { PlusIcon, Trash2Icon } from "lucide-react"
 import type { InputDefinition } from "@/api/generated/types/InputDefinition"
 import type { OutputDefinition } from "@/api/generated/types/OutputDefinition"
@@ -8,10 +10,7 @@ import { Label } from "@/components/ui/label"
 import { StudioJsExpressionEditor } from "@/components/workflows/studio/studio-js-expression-editor"
 import { writeSwitchCases } from "@/lib/workflows/elsa-expression-codec"
 import { extractSwitchCases } from "@/lib/workflows/elsa-port-resolver"
-import type {
-  ElsaActivityJson,
-  SwitchCaseItem,
-} from "@/lib/workflows/workflow-types"
+import type { ElsaActivityJson, SwitchCaseItem } from "@/lib/workflows/workflow-types"
 
 export interface StudioSwitchCasesFieldProps {
   activity: ElsaActivityJson
@@ -40,13 +39,16 @@ function SwitchCaseRow({
     onDelete: (idx: number) => void
   }
 }>) {
+  const { t: _resumeT } = useResumeTranslation()
   return (
     <div className="flex flex-col gap-2 rounded-lg border bg-card p-2.5">
       <div className="flex items-center gap-1.5">
         <Input
           value={switchCase.label}
           disabled={ctx.readOnly}
-          placeholder="Outcome port label"
+          placeholder={_resumeT("workflows.text.resume_f954c66ef4", {
+            defaultValue: "Outcome port label",
+          })}
           onChange={(e) => ctx.onUpdate(index, { label: e.target.value })}
           className="h-7 min-w-0 flex-1 text-xs font-medium"
         />
@@ -69,7 +71,10 @@ function SwitchCaseRow({
             ? String(switchCase.condition.value)
             : ""
         }
-        label={switchCase.label || `Case ${index + 1}`}
+        label={
+          switchCase.label ||
+          _resumeT("workflowsUi.studio.switch.caseNumber", { number: index + 1 })
+        }
         definitionId={ctx.definitionId}
         variables={ctx.variables}
         workflowInputs={ctx.workflowInputs}
@@ -90,6 +95,7 @@ function SwitchCaseRow({
 }
 
 export function StudioSwitchCasesField(props: Readonly<StudioSwitchCasesFieldProps>) {
+  const { t: _resumeT } = useResumeTranslation()
   const {
     activity,
     definitionId,
@@ -100,13 +106,15 @@ export function StudioSwitchCasesField(props: Readonly<StudioSwitchCasesFieldPro
     onChangeActivity,
   } = props
   const cases = extractSwitchCases(activity)
-  const commitCases = (next: SwitchCaseItem[]) =>
-    onChangeActivity(writeSwitchCases(activity, next))
+  const commitCases = (next: SwitchCaseItem[]) => onChangeActivity(writeSwitchCases(activity, next))
 
   const handleAddCase = () =>
     commitCases([
       ...cases,
-      { label: `Case ${cases.length + 1}`, condition: { type: "JavaScript", value: "true" } },
+      {
+        label: _resumeT("workflowsUi.studio.switch.caseNumber", { number: cases.length + 1 }),
+        condition: { type: "JavaScript", value: "true" },
+      },
     ])
 
   const rowCtx = {
@@ -117,15 +125,14 @@ export function StudioSwitchCasesField(props: Readonly<StudioSwitchCasesFieldPro
     readOnly,
     onUpdate: (idx: number, patch: Partial<SwitchCaseItem>) =>
       commitCases(cases.map((item, i) => (i === idx ? { ...item, ...patch } : item))),
-    onDelete: (idx: number) =>
-      commitCases(cases.filter((_, itemIdx) => itemIdx !== idx)),
+    onDelete: (idx: number) => commitCases(cases.filter((_, itemIdx) => itemIdx !== idx)),
   }
 
   return (
     <div className="flex flex-col gap-2.5 rounded-xl border bg-muted/25 p-3">
       <div className="flex items-center justify-between gap-2">
         <Label className="min-w-0 truncate text-xs font-semibold">
-          Switch Branch Cases
+          {_resumeT("workflows.text.resume_588df39a1d", { defaultValue: "Switch Branch Cases" })}
         </Label>
         <Button
           type="button"
@@ -136,13 +143,12 @@ export function StudioSwitchCasesField(props: Readonly<StudioSwitchCasesFieldPro
           onClick={handleAddCase}
         >
           <PlusIcon className="size-3.5" />
-          Add Case
+          {_resumeT("workflows.text.resume_aad2d12bdc", { defaultValue: "Add Case" })}
         </Button>
       </div>
       {cases.length === 0 && (
         <p className="text-xs text-muted-foreground">
-          No branch cases configured yet. Each case adds an output port handle
-          to this Switch node.
+          {_resumeT("workflowsUi.studio.switch.emptyCases")}
         </p>
       )}
       {cases.map((switchCase, index) => (

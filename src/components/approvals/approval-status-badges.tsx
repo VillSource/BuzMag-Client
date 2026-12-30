@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next"
+import "@/lib/i18n"
 import { cn } from "cn"
 import type { WorkflowTaskDtoExecutionStatusEnumKey } from "@/api/generated/types/WorkflowTaskDto"
 import { Badge } from "@/components/ui/badge"
@@ -35,12 +37,13 @@ export function ApprovalStatusBadge({
   status: WorkflowTaskDtoExecutionStatusEnumKey
   className?: string
 }>) {
+  const { t } = useTranslation()
   return (
     <Badge
       variant="outline"
       className={cn("font-medium", EXECUTION_STATUS_CLASSES[status], className)}
     >
-      {status}
+      {t(`approvals.status.${status}`, { defaultValue: status })}
     </Badge>
   )
 }
@@ -52,16 +55,18 @@ export function ApprovalAssignmentStatusBadge({
   status: string | null | undefined
   className?: string
 }>) {
+  const { t } = useTranslation()
   const trimmed = status?.trim()
   if (!trimmed) {
     return null
   }
+  const known = trimmed.toLowerCase()
   const colorClass =
     ASSIGNMENT_STATUS_CLASSES[trimmed.toLowerCase()] ??
     "border-muted-foreground/30 bg-muted text-muted-foreground"
   return (
     <Badge variant="outline" className={cn("font-medium", colorClass, className)}>
-      {trimmed}
+      {t(`workflows.text.assignment_${known}`, { defaultValue: trimmed })}
     </Badge>
   )
 }

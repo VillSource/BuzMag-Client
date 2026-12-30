@@ -1,3 +1,5 @@
+import { useTranslation as useWorkflowTranslation } from "react-i18next"
+import "@/lib/i18n"
 import {
   AlertCircleIcon,
   ChevronLeftIcon,
@@ -69,12 +71,12 @@ export function ApprovalEmptyState({
 
 function getApprovalErrorTitle(kind: string): string {
   if (kind === "forbidden") {
-    return "Missing permission"
+    return "workflows.text.missing_permission"
   }
   if (kind === "unauthorized") {
-    return "Sign in required"
+    return "workflows.text.sign_in_required"
   }
-  return "Could not load tasks"
+  return "workflows.text.could_not_load_tasks"
 }
 
 export function ApprovalErrorState({
@@ -84,8 +86,12 @@ export function ApprovalErrorState({
   error: unknown
   onRetry: () => void
 }>) {
+  const { t: workflowT } = useWorkflowTranslation()
   const { signIn } = useAuth()
-  const classified = classifyApprovalActionError(error, "Unable to load approval tasks.")
+  const classified = classifyApprovalActionError(
+    error,
+    workflowT("workflows.text.unable_load_tasks")
+  )
   const isForbidden = classified.kind === "forbidden"
   const isUnauthorized = classified.kind === "unauthorized"
 
@@ -94,18 +100,18 @@ export function ApprovalErrorState({
       <Empty>
         <EmptyHeader>
           <EmptyMedia variant="icon">{isForbidden ? <LockIcon /> : <AlertCircleIcon />}</EmptyMedia>
-          <EmptyTitle>{getApprovalErrorTitle(classified.kind)}</EmptyTitle>
+          <EmptyTitle>{workflowT(getApprovalErrorTitle(classified.kind))}</EmptyTitle>
           <EmptyDescription>{classified.message}</EmptyDescription>
         </EmptyHeader>
         <EmptyContent>
           {isUnauthorized ? (
             <Button size="sm" onClick={() => void signIn()}>
-              Sign in again
+              {workflowT("workflows.text.sign_in_again", { defaultValue: "Sign in again" })}
             </Button>
           ) : (
             <Button size="sm" variant="outline" onClick={onRetry}>
               <RefreshCwIcon />
-              Try again
+              {workflowT("workflows.text.try_again", { defaultValue: "Try again" })}
             </Button>
           )}
         </EmptyContent>
@@ -137,6 +143,7 @@ export function ApprovalPaginationBar({
   onPageChange,
   onPageSizeChange,
 }: Readonly<ApprovalPaginationBarProps>) {
+  const { t: workflowT } = useWorkflowTranslation()
   if (totalCount === 0) {
     return null
   }
@@ -145,15 +152,20 @@ export function ApprovalPaginationBar({
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-3 text-xs text-muted-foreground">
       <span>
-        Page <strong className="text-foreground">{pageNumber}</strong> of{" "}
-        <strong className="text-foreground">{safeTotalPages}</strong> ({totalCount.toLocaleString()}{" "}
-        total)
+        {workflowT("workflows.text.pagination", {
+          page: pageNumber,
+          totalPages: safeTotalPages,
+          count: totalCount,
+        })}
       </span>
 
       <div className="flex items-center gap-2">
         <LabeledSelect
           value={String(pageSize)}
-          options={PAGE_SIZE_OPTIONS}
+          options={PAGE_SIZE_OPTIONS.map((option) => ({
+            value: option.value,
+            label: workflowT("workflows.text.per_page", { count: Number(option.value) }),
+          }))}
           onValueChange={(val) => {
             const parsed = Number(val)
             if (Number.isFinite(parsed) && parsed > 0) {
@@ -161,7 +173,7 @@ export function ApprovalPaginationBar({
             }
           }}
           triggerClassName="h-8 w-28 text-xs"
-          ariaLabel="Rows per page"
+          ariaLabel={workflowT("workflows.text.rows_per_page")}
         />
         <Button
           type="button"
@@ -171,7 +183,7 @@ export function ApprovalPaginationBar({
           onClick={() => onPageChange(Math.max(1, pageNumber - 1))}
         >
           <ChevronLeftIcon />
-          Prev
+          {workflowT("workflows.text.prev", { defaultValue: "Prev" })}
         </Button>
         <Button
           type="button"
@@ -180,7 +192,7 @@ export function ApprovalPaginationBar({
           disabled={!hasNext || isLoading}
           onClick={() => onPageChange(pageNumber + 1)}
         >
-          Next
+          {workflowT("workflows.text.next", { defaultValue: "Next" })}
           <ChevronRightIcon />
         </Button>
       </div>

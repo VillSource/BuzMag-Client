@@ -21,6 +21,11 @@ import {
   notifyMasterDataSuccess,
   parseMasterDataPage,
 } from "@/lib/master-data/master-data-parsers"
+import {
+  masterDataErrorTitle,
+  masterDataFallback,
+  masterDataSuccess,
+} from "@/lib/master-data/master-data-toast"
 
 export function useNumberSequenceRulesQuery(params: {
   pageNumber: number
@@ -55,10 +60,7 @@ export function useNumberSequenceCountersQuery(code: string | null) {
   )
 }
 
-export function useMasterDataDocumentTypesQuery(params: {
-  keyword?: string
-  moduleName?: string
-}) {
+export function useMasterDataDocumentTypesQuery(params: { keyword?: string; moduleName?: string }) {
   return useGetDocumentTypes(
     {
       query: {
@@ -68,6 +70,23 @@ export function useMasterDataDocumentTypesQuery(params: {
     },
     { query: { staleTime: 5 * 60 * 1000 } }
   )
+}
+
+function sequenceMutationOpts(opts: {
+  invalidate: () => void
+  successTitle: string
+  errorTitle: string
+  errorFallback: string
+}) {
+  return {
+    mutation: {
+      onSuccess: () => {
+        notifyMasterDataSuccess(opts.successTitle)
+        opts.invalidate()
+      },
+      onError: (err: unknown) => notifyMasterDataError(opts.errorTitle, err, opts.errorFallback),
+    },
+  }
 }
 
 export function useNumberSequenceMutations() {
@@ -81,74 +100,70 @@ export function useNumberSequenceMutations() {
   }
 
   return {
-    create: useCreateNumberSequenceRule({
-      mutation: {
-        onSuccess: () => {
-          notifyMasterDataSuccess("Number sequence rule created")
-          invalidate()
-        },
-        onError: (err) =>
-          notifyMasterDataError("Create failed", err, "Failed to create sequence rule."),
-      },
-    }),
-    update: useUpdateNumberSequenceRule({
-      mutation: {
-        onSuccess: () => {
-          notifyMasterDataSuccess("Number sequence rule updated")
-          invalidate()
-        },
-        onError: (err) =>
-          notifyMasterDataError("Update failed", err, "Failed to update sequence rule."),
-      },
-    }),
-    remove: useDeleteNumberSequenceRule({
-      mutation: {
-        onSuccess: () => {
-          notifyMasterDataSuccess("Number sequence rule deleted")
-          invalidate()
-        },
-        onError: (err) =>
-          notifyMasterDataError("Delete failed", err, "Failed to delete sequence rule."),
-      },
-    }),
-    activate: useActivateNumberSequenceRule({
-      mutation: {
-        onSuccess: () => {
-          notifyMasterDataSuccess("Sequence rule activated")
-          invalidate()
-        },
-        onError: (err) =>
-          notifyMasterDataError("Action failed", err, "Failed to activate sequence rule."),
-      },
-    }),
-    deactivate: useDeactivateNumberSequenceRule({
-      mutation: {
-        onSuccess: () => {
-          notifyMasterDataSuccess("Sequence rule deactivated")
-          invalidate()
-        },
-        onError: (err) =>
-          notifyMasterDataError("Action failed", err, "Failed to deactivate sequence rule."),
-      },
-    }),
+    create: useCreateNumberSequenceRule(
+      sequenceMutationOpts({
+        invalidate,
+        successTitle: masterDataSuccess("created", "sequenceRule"),
+        errorTitle: masterDataErrorTitle("create"),
+        errorFallback: masterDataFallback("create", "sequenceRule"),
+      })
+    ),
+    update: useUpdateNumberSequenceRule(
+      sequenceMutationOpts({
+        invalidate,
+        successTitle: masterDataSuccess("updated", "sequenceRule"),
+        errorTitle: masterDataErrorTitle("update"),
+        errorFallback: masterDataFallback("update", "sequenceRule"),
+      })
+    ),
+    remove: useDeleteNumberSequenceRule(
+      sequenceMutationOpts({
+        invalidate,
+        successTitle: masterDataSuccess("deleted", "sequenceRule"),
+        errorTitle: masterDataErrorTitle("delete"),
+        errorFallback: masterDataFallback("delete", "sequenceRule"),
+      })
+    ),
+    activate: useActivateNumberSequenceRule(
+      sequenceMutationOpts({
+        invalidate,
+        successTitle: masterDataSuccess("activated", "sequenceRule"),
+        errorTitle: masterDataErrorTitle("action"),
+        errorFallback: masterDataFallback("activate", "sequenceRule"),
+      })
+    ),
+    deactivate: useDeactivateNumberSequenceRule(
+      sequenceMutationOpts({
+        invalidate,
+        successTitle: masterDataSuccess("deactivated", "sequenceRule"),
+        errorTitle: masterDataErrorTitle("action"),
+        errorFallback: masterDataFallback("deactivate", "sequenceRule"),
+      })
+    ),
     seedCounter: useSeedNumberSequenceCounter({
       mutation: {
         onSuccess: (_data, vars) => {
-          notifyMasterDataSuccess("Sequence counter seeded")
+          notifyMasterDataSuccess(masterDataSuccess("seeded", "sequenceCounter"))
           void queryClient.invalidateQueries({
-            queryKey: getNumberSequenceCountersQueryKey({
-              path: { code: vars.path.code },
-            }),
+            queryKey: getNumberSequenceCountersQueryKey({ path: { code: vars.path.code } }),
           })
         },
         onError: (err) =>
-          notifyMasterDataError("Seed failed", err, "Failed to seed counter."),
+          notifyMasterDataError(
+            masterDataErrorTitle("seed"),
+            err,
+            masterDataFallback("seedCounter", "sequenceCounter")
+          ),
       },
     }),
     preview: usePreviewNumberSequence({
       mutation: {
         onError: (err) =>
-          notifyMasterDataError("Preview failed", err, "Failed to preview sequence number."),
+          notifyMasterDataError(
+            masterDataErrorTitle("preview"),
+            err,
+            masterDataFallback("preview", "sequenceRule")
+          ),
       },
     }),
   }

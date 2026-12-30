@@ -60,21 +60,13 @@ export function RosterRoute() {
 export function LeaveRequestsRoute() {
   const search = useSearch({ from: "/people/leave-requests/" })
   return (
-    <LeaveRequestsWorkspace
-      initialEmployeeId={search.employeeId}
-      initialStatus={search.status}
-    />
+    <LeaveRequestsWorkspace initialEmployeeId={search.employeeId} initialStatus={search.status} />
   )
 }
 
 export function LeaveBalancesRoute() {
   const search = useSearch({ from: "/people/leave-balances/" })
-  return (
-    <LeaveBalancesWorkspace
-      initialEmployeeId={search.employeeId}
-      initialYear={search.year}
-    />
-  )
+  return <LeaveBalancesWorkspace initialEmployeeId={search.employeeId} initialYear={search.year} />
 }
 
 export function LeaveSetupRoute() {

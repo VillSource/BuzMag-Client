@@ -1,3 +1,5 @@
+import { useTranslation as useAdminOrgTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import type { CreatePositionRequest } from "@/api/generated/types/CreatePositionRequest"
 import type { PositionDetailResponse } from "@/api/generated/types/PositionDetailResponse"
@@ -111,6 +113,7 @@ function PositionFormInner({
   onCreate,
   onUpdate,
 }: Readonly<Omit<PositionFormModalProps, "open">>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   const isEdit = Boolean(item)
   const [form, setForm] = React.useState(() => buildInitialPosition(item, defaultLegalEntityRefId))
   const setField = <K extends keyof PositionFormState>(key: K, val: PositionFormState[K]) =>
@@ -150,8 +153,15 @@ function PositionFormInner({
           onOpenChange(n)
         }
       }}
-      title={isEdit ? "Edit position" : "Create position"}
-      description="Define a position seat, reporting hierarchy, headcount, and approval authority."
+      title={
+        isEdit
+          ? _adminOrgT("organization.text.kc989a5c372", { defaultValue: "Edit position" })
+          : _adminOrgT("organization.text.k8b40310416", { defaultValue: "Create position" })
+      }
+      description={_adminOrgT("organization.text.k559d4e1cbd", {
+        defaultValue:
+          "Define a position seat, reporting hierarchy, headcount, and approval authority.",
+      })}
       desktopMaxWidthClass="sm:max-w-xl"
       footer={
         <>
@@ -161,11 +171,13 @@ function PositionFormInner({
             disabled={isPending}
             onClick={() => onOpenChange(false)}
           >
-            Cancel
+            {_adminOrgT("organization.text.k77dfd2135f", { defaultValue: "Cancel" })}
           </Button>
           <Button type="submit" form="org-position-form" disabled={!canSubmit || isPending}>
             {isPending && <Spinner className="size-3.5" />}
-            {isEdit ? "Save changes" : "Create position"}
+            {isEdit
+              ? _adminOrgT("organization.text.k179359b39e", { defaultValue: "Save changes" })
+              : _adminOrgT("organization.text.k8b40310416", { defaultValue: "Create position" })}
           </Button>
         </>
       }
@@ -181,7 +193,13 @@ function PositionFormInner({
           excludeSelfRefId={item?.refId}
           onChange={setField}
         />
-        {datesInvalid && <FieldError>Valid to must be on or after Valid from.</FieldError>}
+        {datesInvalid && (
+          <FieldError>
+            {_adminOrgT("organization.text.kf591bb9082", {
+              defaultValue: "Valid to must be on or after Valid from.",
+            })}
+          </FieldError>
+        )}
       </form>
     </OrgResponsiveModal>
   )

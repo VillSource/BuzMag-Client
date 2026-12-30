@@ -1,3 +1,5 @@
+import { useTranslation as useAdminOrgTranslation } from "react-i18next"
+import "@/lib/i18n"
 import {
   CheckCircle2Icon,
   EyeIcon,
@@ -72,10 +74,7 @@ function JobsMobileList(props: Readonly<JobsTableProps>) {
   return (
     <div className="flex flex-col divide-y">
       {props.items.map((item) => (
-        <div
-          key={item.refId}
-          className="flex items-start justify-between gap-3 px-3.5 py-3"
-        >
+        <div key={item.refId} className="flex items-start justify-between gap-3 px-3.5 py-3">
           <button
             type="button"
             onClick={() => props.onInspect(item.refId)}
@@ -96,11 +95,7 @@ function JobsMobileList(props: Readonly<JobsTableProps>) {
               {item.intlName}
             </span>
           </button>
-          <OrgRowActions
-            title={item.name}
-            subtitle={item.code}
-            items={buildActions(item, props)}
-          />
+          <OrgRowActions title={item.name} subtitle={item.code} items={buildActions(item, props)} />
         </div>
       ))}
     </div>
@@ -108,6 +103,7 @@ function JobsMobileList(props: Readonly<JobsTableProps>) {
 }
 
 export function JobsTable(props: Readonly<JobsTableProps>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   const isMobile = useIsMobile()
   if (isMobile) {
     return <JobsMobileList {...props} />
@@ -116,11 +112,21 @@ export function JobsTable(props: Readonly<JobsTableProps>) {
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead className="pl-6">Job</TableHead>
-          <TableHead>Family</TableHead>
-          <TableHead>Grade</TableHead>
-          <TableHead>Status</TableHead>
-          <TableHead className="w-14 pr-6 text-right">Actions</TableHead>
+          <TableHead className="pl-6">
+            {_adminOrgT("organization.text.k30c8cb83b9", { defaultValue: "Job" })}
+          </TableHead>
+          <TableHead>
+            {_adminOrgT("organization.text.k4efb6cb7c0", { defaultValue: "Family" })}
+          </TableHead>
+          <TableHead>
+            {_adminOrgT("organization.text.kaecc49c153", { defaultValue: "Grade" })}
+          </TableHead>
+          <TableHead>
+            {_adminOrgT("organization.text.kbae7d5be70", { defaultValue: "Status" })}
+          </TableHead>
+          <TableHead className="w-14 pr-6 text-right">
+            {_adminOrgT("organization.text.kc3cd636a58", { defaultValue: "Actions" })}
+          </TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -133,22 +139,19 @@ export function JobsTable(props: Readonly<JobsTableProps>) {
             <TableCell className="pl-6">
               <div className="flex flex-col">
                 <div className="flex items-center gap-2">
-                  <span className="font-mono text-xs text-muted-foreground">
-                    {item.code}
-                  </span>
+                  <span className="font-mono text-xs text-muted-foreground">{item.code}</span>
                   <span className="font-medium">{item.name}</span>
                 </div>
-                <span className="text-xs text-muted-foreground">
-                  {item.intlName}
-                </span>
+                <span className="text-xs text-muted-foreground">{item.intlName}</span>
               </div>
             </TableCell>
-            <TableCell className="text-muted-foreground">
-              {item.familyName ?? "—"}
-            </TableCell>
+            <TableCell className="text-muted-foreground">{item.familyName ?? "—"}</TableCell>
             <TableCell>
               <Badge variant="outline">
-                {item.jobGradeCode} (Rank {toSafeNumber(item.jobGradeRankOrder)})
+                {_adminOrgT("orgUi.jobs.table.gradeWithRank", {
+                  code: item.jobGradeCode,
+                  rank: toSafeNumber(item.jobGradeRankOrder),
+                })}
               </Badge>
             </TableCell>
             <TableCell>

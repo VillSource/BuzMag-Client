@@ -1,3 +1,5 @@
+import { useTranslation as useFilesExtraTranslation } from "react-i18next"
+import "@/lib/i18n"
 import {
   CopyIcon,
   DownloadIcon,
@@ -39,6 +41,7 @@ export function FileDetailsProperties({
   file: NormalizedFileAsset
   isLoading: boolean
 }>) {
+  const { t: _filesExtraT } = useFilesExtraTranslation()
   if (isLoading) {
     return (
       <div className="flex flex-col gap-3">
@@ -54,30 +57,39 @@ export function FileDetailsProperties({
 
   return (
     <div className="flex flex-col gap-3">
-      <DetailPropertyRow label="Resource (Owner Type)" value={file.ownerType} />
-      <DetailPropertyRow label="Owner ID" value={file.ownerId ?? "—"} />
-      <DetailPropertyRow label="Content Type" value={file.contentType} />
       <DetailPropertyRow
-        label="Size"
+        label={_filesExtraT("filesExtra.text.k73691ebfc3", {
+          defaultValue: "Resource (Owner Type)",
+        })}
+        value={file.ownerType}
+      />
+      <DetailPropertyRow
+        label={_filesExtraT("filesExtra.text.k512fe5148f", { defaultValue: "Owner ID" })}
+        value={file.ownerId ?? "—"}
+      />
+      <DetailPropertyRow
+        label={_filesExtraT("filesExtra.text.k863ed7dbce", { defaultValue: "Content Type" })}
+        value={file.contentType}
+      />
+      <DetailPropertyRow
+        label={_filesExtraT("filesExtra.text.kb7152342a2", { defaultValue: "Size" })}
         value={`${formatFileSize(file.sizeBytes)} (${file.sizeBytes.toLocaleString()} bytes)`}
       />
       <DetailPropertyRow
-        label="Uploaded"
+        label={_filesExtraT("filesExtra.text.k80c494898a", { defaultValue: "Uploaded" })}
         value={formatFileDateTime(file.createdAtUtc)}
       />
       {file.deletedOnUtc && (
         <DetailPropertyRow
-          label="Deleted"
+          label={_filesExtraT("filesExtra.text.k441bda6cd8", { defaultValue: "Deleted" })}
           value={formatFileDateTime(file.deletedOnUtc)}
         />
       )}
       {file.publicUrl && (
         <DetailPropertyRow
-          label="Public URL"
+          label={_filesExtraT("filesExtra.text.k07dc5c14fc", { defaultValue: "Public URL" })}
           value={
-            <span className="text-xs font-normal text-muted-foreground">
-              {file.publicUrl}
-            </span>
+            <span className="text-xs font-normal text-muted-foreground">{file.publicUrl}</span>
           }
         />
       )}
@@ -98,33 +110,21 @@ export function FileDetailsQuickActions({
   onDownload: (file: NormalizedFileAsset) => void
   onCopyPublicUrl: (file: NormalizedFileAsset) => void
 }>) {
+  const { t: _filesExtraT } = useFilesExtraTranslation()
   return (
     <div className="flex flex-wrap gap-2">
       <Button size="sm" variant="outline" onClick={() => onPreview(file)}>
         <EyeIcon className="size-3.5" />
-        Preview
+        {_filesExtraT("filesExtra.text.kf1fbb2b43d", { defaultValue: "Preview" })}
       </Button>
-      <Button
-        size="sm"
-        variant="outline"
-        disabled={isDownloading}
-        onClick={() => onDownload(file)}
-      >
-        {isDownloading ? (
-          <Spinner className="size-3.5" />
-        ) : (
-          <DownloadIcon className="size-3.5" />
-        )}
-        Download
+      <Button size="sm" variant="outline" disabled={isDownloading} onClick={() => onDownload(file)}>
+        {isDownloading ? <Spinner className="size-3.5" /> : <DownloadIcon className="size-3.5" />}
+        {_filesExtraT("filesExtra.text.ka479c9c34e", { defaultValue: "Download" })}
       </Button>
       {file.visibility === "Public" && file.publicUrl && (
-        <Button
-          size="sm"
-          variant="outline"
-          onClick={() => onCopyPublicUrl(file)}
-        >
+        <Button size="sm" variant="outline" onClick={() => onCopyPublicUrl(file)}>
           <CopyIcon className="size-3.5" />
-          Copy link
+          {_filesExtraT("filesExtra.text.k2f84eea5d4", { defaultValue: "Copy link" })}
         </Button>
       )}
     </div>
@@ -148,12 +148,7 @@ function VisibilityToggleButton({
   }
 
   return (
-    <Button
-      variant="outline"
-      className="flex-1"
-      disabled={isUpdating}
-      onClick={onClick}
-    >
+    <Button variant="outline" className="flex-1" disabled={isUpdating} onClick={onClick}>
       {icon}
       Make {nextVisibility}
     </Button>
@@ -177,15 +172,12 @@ export function FileDetailsFooter({
   isUpdatingVisibility: boolean
   isRestoring?: boolean
   variant?: "sheet" | "drawer"
-  onToggleVisibility: (
-    file: NormalizedFileAsset,
-    nextVisibility: VisibilityKey
-  ) => void
+  onToggleVisibility: (file: NormalizedFileAsset, nextVisibility: VisibilityKey) => void
   onRequestDelete: (file: NormalizedFileAsset) => void
   onRestore: (file: NormalizedFileAsset) => void
 }>) {
-  const nextVisibility: VisibilityKey =
-    file.visibility === "Public" ? "Private" : "Public"
+  const { t: _filesExtraT } = useFilesExtraTranslation()
+  const nextVisibility: VisibilityKey = file.visibility === "Public" ? "Private" : "Public"
   const Footer = variant === "drawer" ? DrawerFooter : SheetFooter
   const footerClass =
     variant === "drawer"
@@ -195,17 +187,9 @@ export function FileDetailsFooter({
   if (isTrashView) {
     return (
       <Footer className={footerClass}>
-        <Button
-          className="w-full"
-          disabled={isRestoring}
-          onClick={() => onRestore(file)}
-        >
-          {isRestoring ? (
-            <Spinner className="size-4" />
-          ) : (
-            <RotateCcwIcon className="size-4" />
-          )}
-          Restore file
+        <Button className="w-full" disabled={isRestoring} onClick={() => onRestore(file)}>
+          {isRestoring ? <Spinner className="size-4" /> : <RotateCcwIcon className="size-4" />}
+          {_filesExtraT("filesExtra.text.k7aabe41366", { defaultValue: "Restore file" })}
         </Button>
       </Footer>
     )
@@ -225,7 +209,7 @@ export function FileDetailsFooter({
         />
         <Button variant="destructive" onClick={() => onRequestDelete(file)}>
           <Trash2Icon className="size-4" />
-          Trash
+          {_filesExtraT("filesExtra.text.ke3bf62bb7f", { defaultValue: "Trash" })}
         </Button>
       </div>
     </Footer>

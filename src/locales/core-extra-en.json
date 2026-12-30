@@ -1,0 +1,147 @@
+{
+  "coreUi": {
+    "shell": {
+      "moduleNavigation": "{{name}} navigation",
+      "placeholder": {
+        "moduleMeta": "Module: {{id}}",
+        "sectionMeta": "Section: {{id}}",
+        "viewMeta": "View: {{id}}",
+        "descriptionWithMenu": "Active workspace placeholder for {{module}} / {{menu}}.",
+        "description": "Active workspace placeholder for {{module}}.",
+        "cardTitle": "{{name}} Workspace"
+      }
+    },
+    "auth": {
+      "defaultRole": "Authenticated User",
+      "defaultUserName": "User",
+      "oidcFallback": "Unable to complete authentication with the identity provider."
+    },
+    "notifications": {
+      "justNow": "Just now",
+      "fallbackTitle": "Notification"
+    },
+    "realtime": {
+      "connectionFailed": "Realtime hub connection failed."
+    }
+  },
+  "chatUi": {
+    "dynamic": {
+      "untitled": "Untitled",
+      "untitledChannel": "Untitled Channel",
+      "syncingMessages": "Syncing messages...",
+      "fallbackUser": "User",
+      "fallbackUserShortId": "User {{id}}",
+      "fallbackMember": "Member",
+      "messageDeletedPreview": "Message deleted",
+      "attachedPreview": "Attached {{name}}",
+      "newMessagePreview": "New message",
+      "noteToSelf": "Note to Self",
+      "selfName": "{{name}} (You)",
+      "personalDirectSpace": "Personal direct space",
+      "online": "Online",
+      "directMessage": "Direct message",
+      "groupDmMembers": "{{count}} members in group DM",
+      "privateChannel": "Private channel",
+      "publicChannel": "Public channel",
+      "startConversation": "Start a conversation",
+      "fallbackAttachmentName": "Attachment"
+    },
+    "feedback": {
+      "tryAgain": "Please try again.",
+      "channelCreatedOpenFailed": "Channel created but could not be opened",
+      "refreshChannelListHint": "Refresh the channel list to see your new channel.",
+      "channelCreated": "Channel created",
+      "channelCreateFailed": "Could not create channel",
+      "dmOpenFailed": "Could not open direct message",
+      "missingConversationId": "The server did not return a conversation ID.",
+      "dmStartFailed": "Could not start direct message",
+      "channelUpdated": "Channel updated",
+      "channelUpdateFailed": "Could not update channel",
+      "channelArchived": "Channel archived",
+      "channelArchiveFailed": "Could not archive channel",
+      "channelRestored": "Channel restored",
+      "channelRestoreFailed": "Could not restore channel",
+      "addMembersFailed": "Could not add members",
+      "removeMemberFailed": "Could not remove member",
+      "attachmentNoDownloadUrl": "No download URL available for this attachment.",
+      "downloadFailed": "Download failed",
+      "downloadAttachmentFallback": "Could not download attachment.",
+      "loadOlderFailed": "Could not load older messages",
+      "messageNotFoundTitle": "Message not found in recent history",
+      "messageNotFoundDescription": "Could not locate that message in loaded history."
+    }
+  },
+  "filesUi": {
+    "feedback": {
+      "fetchFailed": "Unable to fetch files from the server.",
+      "validationFailed": "File validation failed.",
+      "downloadUrlMissing": "Could not obtain a download URL for this file.",
+      "uploadUrlFormatError": "Unexpected upload URL response format from server.",
+      "uploadUrlMissingFields": "Upload URL response did not include fileId and uploadUrl.",
+      "uploadAborted": "File upload was aborted.",
+      "storageUploadHttpError": "Storage upload failed with HTTP status {{status}}.",
+      "storageUploadNetworkError": "Network error while uploading file to storage."
+    }
+  },
+  "profileUi": {
+    "tenant": {
+      "defaultPlan": "Enterprise",
+      "unavailable": "Not available"
+    }
+  },
+  "sharedUi": {
+    "dateRangePicker": {
+      "presets": {
+        "today": "Today",
+        "tomorrow": "Tomorrow",
+        "thisWeek": "This Week",
+        "next7Days": "Next 7 Days",
+        "thisMonth": "This Month"
+      },
+      "clear": "Clear date range",
+      "pick": "Pick a date range"
+    },
+    "holidayCalendarSelect": {
+      "placeholder": "Select holiday calendar...",
+      "title": "Holiday Calendar",
+      "searchPlaceholder": "Search holiday calendars...",
+      "empty": "No holiday calendars found."
+    },
+    "select": {
+      "placeholder": "Select...",
+      "empty": "No options available"
+    },
+    "optionSelect": {
+      "title": "Select option",
+      "placeholder": "Select option…",
+      "loadingMore": "Loading more…",
+      "loadMore": "Load more",
+      "loadFailed": "Failed to load options.",
+      "retry": "Retry",
+      "loading": "Loading options…",
+      "empty": "No matching options found.",
+      "clearSearch": "Clear search",
+      "searchPlaceholder": "Search options…",
+      "showingCount": "Showing {{shown}} of {{total}}",
+      "removeItem": "Remove {{label}}",
+      "clearSelection": "Clear selection"
+    },
+    "timeZoneSelect": {
+      "placeholder": "Select time zone…",
+      "searchPlaceholder": "Search IANA ID, name, or UTC offset…",
+      "empty": "No matching time zones found.",
+      "title": "Select Time Zone"
+    },
+    "calendar": {
+      "selectMonth": "Select month",
+      "noMonthFound": "No month found",
+      "searchMonth": "Search month",
+      "selectYear": "Select year",
+      "noYearFound": "No year found",
+      "searchYear": "Search year",
+      "previousMonth": "Previous month",
+      "nextMonth": "Next month",
+      "moreItems": "+{{count}} more"
+    }
+  }
+}

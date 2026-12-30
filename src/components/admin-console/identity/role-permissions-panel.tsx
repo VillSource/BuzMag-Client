@@ -1,3 +1,5 @@
+import { useTranslation as useAdminOrgTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import { AdminPanelError } from "@/components/admin-console/shared/admin-list-states"
 import { AdminResponsivePanel } from "@/components/admin-console/shared/admin-responsive-panel"
@@ -7,10 +9,7 @@ import { Button } from "@/components/ui/button"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { Spinner } from "@/components/ui/spinner"
 import { useRolePermissionsDetail } from "@/hooks/use-identity-roles"
-import {
-  groupPermissionsByResource,
-  type IdentityRole,
-} from "@/lib/identity/identity-api-parsers"
+import { groupPermissionsByResource, type IdentityRole } from "@/lib/identity/identity-api-parsers"
 
 export interface RolePermissionsPanelProps {
   role: IdentityRole | null
@@ -32,6 +31,7 @@ function RolePermissionsFooter({
   onReset: () => void
   onSave: () => void
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   return (
     <div className="flex items-center justify-between gap-2 border-t px-4 py-3">
       <span className="text-xs text-muted-foreground tabular-nums">
@@ -40,12 +40,12 @@ function RolePermissionsFooter({
       <div className="flex items-center gap-2">
         {dirty && (
           <Button type="button" variant="ghost" size="sm" disabled={isSaving} onClick={onReset}>
-            Reset
+            {_adminOrgT("adminConsole.text.k44c57abd88", { defaultValue: "Reset" })}
           </Button>
         )}
         <Button type="button" size="sm" disabled={!dirty || isSaving} onClick={onSave}>
           {isSaving && <Spinner className="size-3.5" />}
-          Save permissions
+          {_adminOrgT("adminConsole.text.kf5f940cfe2", { defaultValue: "Save permissions" })}
         </Button>
       </div>
     </div>
@@ -61,6 +61,7 @@ function RolePermissionsBody({
   isSaving: boolean
   onSavePermissions: (roleId: string, permissions: string[]) => Promise<unknown>
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   const detail = useRolePermissionsDetail(role.id)
   const [search, setSearch] = React.useState("")
   const [draftSelected, setDraftSelected] = React.useState<Set<string> | null>(null)
@@ -96,13 +97,18 @@ function RolePermissionsBody({
         <AdminSearchInput
           value={search}
           onChange={setSearch}
-          placeholder="Filter permissions by resource or action..."
+          placeholder={_adminOrgT("adminConsole.text.k4560704c26", {
+            defaultValue: "Filter permissions by resource or action...",
+          })}
           className="w-full"
         />
       </div>
       <ScrollArea className="min-h-0 flex-1">
         {detail.isError ? (
-          <AdminPanelError message="Could not load permission catalog." onRetry={detail.refetch} />
+          <AdminPanelError
+            message={_adminOrgT("adminUi.identity.roles.errors.loadPermissions")}
+            onRetry={detail.refetch}
+          />
         ) : (
           <PermissionListContent
             isLoading={detail.isLoading}
@@ -143,12 +149,19 @@ export function RolePermissionsPanel({
   onOpenChange,
   onSavePermissions,
 }: Readonly<RolePermissionsPanelProps>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   return (
     <AdminResponsivePanel
       open={Boolean(role)}
       onOpenChange={onOpenChange}
-      title={role ? `${role.name} permissions` : "Role permissions"}
-      description={role?.description || "Select the permissions granted to this role."}
+      title={
+        role
+          ? _adminOrgT("adminUi.identity.roles.permissions.panelTitleNamed", { name: role.name })
+          : _adminOrgT("adminUi.identity.roles.permissions.panelTitle")
+      }
+      description={
+        role?.description || _adminOrgT("adminUi.identity.roles.permissions.panelDescription")
+      }
       desktopMaxWidthClass="sm:max-w-xl"
     >
       {role && (

@@ -1,3 +1,4 @@
+import i18n from "@/lib/i18n"
 import * as React from "react"
 import { useQueryClient } from "@tanstack/react-query"
 import { useActivateWorkScheduleTemplate } from "@/api/generated/hooks/timeAttendance/useActivateWorkScheduleTemplate"
@@ -59,6 +60,23 @@ function notifyErr(title: string, err: unknown, fallback: string) {
   toast.add({ type: "error", title, description: formatOrgError(err, fallback) })
 }
 
+function refScheduleMutationOpts(opts: {
+  inv: (refId?: string) => void
+  successTitle: string
+  errorTitle: string
+  errorFallback: string
+}) {
+  return {
+    mutation: {
+      onSuccess: (_: unknown, v: { path: { refId: string } }) => {
+        opts.inv(v.path.refId)
+        toast.add({ type: "success", title: opts.successTitle })
+      },
+      onError: (e: unknown) => notifyErr(opts.errorTitle, e, opts.errorFallback),
+    },
+  }
+}
+
 export function useWorkScheduleTemplateMutations() {
   const qc = useQueryClient()
   const inv = React.useCallback(
@@ -77,56 +95,62 @@ export function useWorkScheduleTemplateMutations() {
     mutation: {
       onSuccess: () => {
         inv()
-        toast.add({ type: "success", title: "Work schedule template created" })
+        toast.add({ type: "success", title: i18n.t("people.toast.k05c3520627") })
       },
-      onError: (e) => notifyErr("Create failed", e, "Could not create template."),
+      onError: (e) =>
+        notifyErr(
+          i18n.t("people.toast.kaac8c9cce6"),
+          e,
+          i18n.t("peopleUi.shiftsSchedules.schedules.toast.createErrorFallback")
+        ),
     },
   })
-  const update = useUpdateWorkScheduleTemplate({
-    mutation: {
-      onSuccess: (_, v) => {
-        inv(v.path.refId)
-        toast.add({ type: "success", title: "Work schedule template updated" })
-      },
-      onError: (e) => notifyErr("Update failed", e, "Could not update template."),
-    },
-  })
+  const update = useUpdateWorkScheduleTemplate(
+    refScheduleMutationOpts({
+      inv,
+      successTitle: i18n.t("people.toast.k70ee314660"),
+      errorTitle: i18n.t("people.toast.k4de04cd91a"),
+      errorFallback: i18n.t("peopleUi.shiftsSchedules.schedules.toast.updateErrorFallback"),
+    })
+  )
   const remove = useDeleteWorkScheduleTemplate({
     mutation: {
       onSuccess: () => {
         inv()
-        toast.add({ type: "success", title: "Work schedule template deleted" })
+        toast.add({ type: "success", title: i18n.t("people.toast.kf67c34c0bb") })
       },
-      onError: (e) => notifyErr("Delete failed", e, "Could not delete template."),
+      onError: (e) =>
+        notifyErr(
+          i18n.t("people.toast.k64513b47d4"),
+          e,
+          i18n.t("peopleUi.shiftsSchedules.schedules.toast.deleteErrorFallback")
+        ),
     },
   })
-  const activate = useActivateWorkScheduleTemplate({
-    mutation: {
-      onSuccess: (_, v) => {
-        inv(v.path.refId)
-        toast.add({ type: "success", title: "Schedule template activated" })
-      },
-      onError: (e) => notifyErr("Activate failed", e, "Could not activate."),
-    },
-  })
-  const deactivate = useDeactivateWorkScheduleTemplate({
-    mutation: {
-      onSuccess: (_, v) => {
-        inv(v.path.refId)
-        toast.add({ type: "success", title: "Schedule template deactivated" })
-      },
-      onError: (e) => notifyErr("Deactivate failed", e, "Could not deactivate."),
-    },
-  })
-  const replacePattern = useReplaceSchedulePatternDays({
-    mutation: {
-      onSuccess: (_, v) => {
-        inv(v.path.refId)
-        toast.add({ type: "success", title: "Schedule pattern days saved" })
-      },
-      onError: (e) => notifyErr("Save pattern failed", e, "Could not save pattern."),
-    },
-  })
+  const activate = useActivateWorkScheduleTemplate(
+    refScheduleMutationOpts({
+      inv,
+      successTitle: i18n.t("people.toast.k6747c6be24"),
+      errorTitle: i18n.t("people.toast.k22fce9109c"),
+      errorFallback: i18n.t("peopleUi.shiftsSchedules.schedules.toast.activateErrorFallback"),
+    })
+  )
+  const deactivate = useDeactivateWorkScheduleTemplate(
+    refScheduleMutationOpts({
+      inv,
+      successTitle: i18n.t("people.toast.k31567383b4"),
+      errorTitle: i18n.t("people.toast.k41d3fb04d5"),
+      errorFallback: i18n.t("peopleUi.shiftsSchedules.schedules.toast.deactivateErrorFallback"),
+    })
+  )
+  const replacePattern = useReplaceSchedulePatternDays(
+    refScheduleMutationOpts({
+      inv,
+      successTitle: i18n.t("people.toast.k3358b956c2"),
+      errorTitle: i18n.t("people.toast.k0ad8a794b8"),
+      errorFallback: i18n.t("peopleUi.shiftsSchedules.schedules.toast.savePatternErrorFallback"),
+    })
+  )
 
   return {
     createTemplate: (body: CreateWorkScheduleTemplateCommand) => create.mutateAsync({ body }),

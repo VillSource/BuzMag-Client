@@ -2,6 +2,7 @@ import type { FileAssetDto } from "@/api/generated/types/FileAssetDto"
 import type { FileAssetStatusKey } from "@/api/generated/types/FileAssetStatus"
 import type { VisibilityKey } from "@/api/generated/types/Visibility"
 import { resolveFileCategory, type FileCategoryKey } from "@/lib/files/file-categories"
+import i18n from "@/lib/i18n"
 
 export interface NormalizedFileAsset {
   id: string
@@ -170,7 +171,7 @@ function extractHeaders(raw: Record<string, unknown>): Record<string, string> {
 export function parseUploadUrlResponse(raw: unknown): ParsedUploadUrlResult {
   const unwrapped = isRecord(raw) && isRecord(raw.data) ? raw.data : raw
   if (!isRecord(unwrapped)) {
-    throw new Error("Unexpected upload URL response format from server.")
+    throw new Error(i18n.t("filesUi.feedback.uploadUrlFormatError"))
   }
 
   const fileId =
@@ -183,7 +184,7 @@ export function parseUploadUrlResponse(raw: unknown): ParsedUploadUrlResult {
     toStringOrNull(unwrapped.url)
 
   if (!fileId || !uploadUrl) {
-    throw new Error("Upload URL response did not include fileId and uploadUrl.")
+    throw new Error(i18n.t("filesUi.feedback.uploadUrlMissingFields"))
   }
 
   return {

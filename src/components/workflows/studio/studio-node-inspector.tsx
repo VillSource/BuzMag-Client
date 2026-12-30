@@ -1,3 +1,7 @@
+import { useTranslation as useResumeTranslation } from "react-i18next"
+import "@/lib/i18n"
+import { useTranslation as useWorkflowTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import { CopyIcon, Trash2Icon } from "lucide-react"
 import type { ExpressionDescriptorModel } from "@/api/generated/types/ExpressionDescriptorModel"
@@ -18,10 +22,7 @@ import {
 } from "@/components/workflows/studio/studio-node-inspector-tabs"
 import { StudioSwitchCasesField } from "@/components/workflows/studio/studio-switch-cases-field"
 import type { SubflowPathSegment } from "@/lib/workflows/elsa-subworkflow"
-import type {
-  ElsaActivityJson,
-  ElsaCanvasNode,
-} from "@/lib/workflows/workflow-types"
+import type { ElsaActivityJson, ElsaCanvasNode } from "@/lib/workflows/workflow-types"
 
 export interface StudioNodeInspectorProps {
   node: ElsaCanvasNode
@@ -31,9 +32,7 @@ export interface StudioNodeInspectorProps {
   workflowInputs: InputDefinition[]
   workflowOutputs: OutputDefinition[]
   readOnly?: boolean
-  onUpdateActivity: (
-    updater: (prev: ElsaActivityJson) => ElsaActivityJson
-  ) => void
+  onUpdateActivity: (updater: (prev: ElsaActivityJson) => ElsaActivityJson) => void
   onOpenSubflow?: (segment: SubflowPathSegment) => void
   onCloneNode?: () => void
   onDeleteNode: () => void
@@ -50,6 +49,7 @@ function NodeInspectorHeader({
   onCloneNode?: () => void
   onDeleteNode: () => void
 }>) {
+  const { t: workflowT } = useWorkflowTranslation()
   const { activity, categoryVisual } = node.data
   return (
     <div className="flex items-start justify-between gap-2 border-b px-3.5 py-3">
@@ -59,9 +59,7 @@ function NodeInspectorHeader({
             iconKey={categoryVisual.iconKey}
             className={`size-3.5 shrink-0 ${categoryVisual.iconTextClass}`}
           />
-          <span className="truncate text-sm font-semibold">
-            {node.data.label}
-          </span>
+          <span className="truncate text-sm font-semibold">{node.data.label}</span>
         </div>
         <p className="mt-0.5 truncate font-mono text-[11px] text-muted-foreground">
           {activity.type} · #{activity.id}
@@ -74,7 +72,9 @@ function NodeInspectorHeader({
               type="button"
               variant="ghost"
               size="icon-sm"
-              title="Duplicate activity node (Ctrl+D)"
+              title={workflowT("workflows.text.duplicate_activity_node_ctrl_d", {
+                defaultValue: "Duplicate activity node (Ctrl+D)",
+              })}
               onClick={onCloneNode}
             >
               <CopyIcon className="size-3.5" />
@@ -84,7 +84,9 @@ function NodeInspectorHeader({
             type="button"
             variant="ghost"
             size="icon-sm"
-            title="Delete activity node"
+            title={workflowT("workflows.text.delete_activity_node", {
+              defaultValue: "Delete activity node",
+            })}
             onClick={onDeleteNode}
           >
             <Trash2Icon className="size-4 text-destructive" />
@@ -111,9 +113,9 @@ type NodeInputsTabContentProps = Pick<
 }
 
 function NodeInputsTabContent(props: Readonly<NodeInputsTabContentProps>) {
+  const { t: workflowT } = useWorkflowTranslation()
   const { activity, browsableInputs, flags } = props
-  const handleReplace = (next: ElsaActivityJson) =>
-    props.onUpdateActivity(() => next)
+  const handleReplace = (next: ElsaActivityJson) => props.onUpdateActivity(() => next)
 
   return (
     <TabsContent value="inputs" className="m-0 flex flex-col gap-2.5 p-3.5">
@@ -137,7 +139,9 @@ function NodeInputsTabContent(props: Readonly<NodeInputsTabContentProps>) {
       )}
       {flags.inputCount === 0 && (
         <p className="py-6 text-center text-xs text-muted-foreground">
-          No input properties required for this activity.
+          {workflowT("workflows.text.no_input_properties_required_for_this_activity", {
+            defaultValue: "No input properties required for this activity.",
+          })}
         </p>
       )}
       {browsableInputs.map((inputDesc) => (
@@ -159,8 +163,9 @@ function NodeInputsTabContent(props: Readonly<NodeInputsTabContentProps>) {
 }
 
 export function StudioNodeInspector(props: Readonly<StudioNodeInspectorProps>) {
-  const { node, variables, readOnly, onUpdateActivity, onCloneNode, onDeleteNode } =
-    props
+  const { t: _resumeT } = useResumeTranslation()
+  const { t: workflowT } = useWorkflowTranslation()
+  const { node, variables, readOnly, onUpdateActivity, onCloneNode, onDeleteNode } = props
   const { activity, descriptor } = node.data
   const isSwitchNode = /Switch/i.test(activity.type)
   const isForkNode = /Fork/i.test(activity.type)
@@ -179,8 +184,7 @@ export function StudioNodeInspector(props: Readonly<StudioNodeInspectorProps>) {
     [descriptor?.inputs, isForkNode, isSwitchNode]
   )
 
-  const inputCount =
-    browsableInputs.length + (isSwitchNode ? 1 : 0) + (isForkNode ? 1 : 0)
+  const inputCount = browsableInputs.length + (isSwitchNode ? 1 : 0) + (isForkNode ? 1 : 0)
 
   return (
     <div className="flex h-full min-h-0 flex-col">
@@ -203,13 +207,14 @@ export function StudioNodeInspector(props: Readonly<StudioNodeInspectorProps>) {
         <div className="border-b px-3.5 py-2">
           <TabsList className="grid w-full grid-cols-3">
             <TabsTrigger value="inputs" className="text-xs">
-              Inputs ({inputCount})
+              {_resumeT("workflows.text.resume_b10997f84c", { defaultValue: "Inputs (" })}
+              {inputCount})
             </TabsTrigger>
             <TabsTrigger value="outputs" className="text-xs">
-              Outputs
+              {workflowT("workflows.text.outputs", { defaultValue: "Outputs" })}
             </TabsTrigger>
             <TabsTrigger value="common" className="text-xs">
-              Common
+              {workflowT("workflows.text.common", { defaultValue: "Common" })}
             </TabsTrigger>
           </TabsList>
         </div>

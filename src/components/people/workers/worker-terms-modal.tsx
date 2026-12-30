@@ -1,14 +1,16 @@
+import { WorkerReasonField } from "@/components/people/workers/worker-reason-field"
+import { WorkerModalFooter } from "@/components/people/workers/worker-modal-footer"
+import { useTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import type { UpdateTermsBody } from "@/api/generated/types/UpdateTermsBody"
 import type { WorkRelationshipDetailDto } from "@/api/generated/types/WorkRelationshipDetailDto"
 import { OrgLookupSelect } from "@/components/organization/shared/org-lookup-select"
 import { OrgResponsiveModal } from "@/components/organization/shared/org-responsive-modal"
 import { PeopleDatePicker } from "@/components/people/shared/people-date-picker"
-import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Spinner } from "@/components/ui/spinner"
 import { usePeopleEngagementCategoryOptions } from "@/hooks/use-people-lookups"
 import {
   fromDateInputValue,
@@ -56,6 +58,8 @@ function WorkerTermsInner({
   onOpenChange: (open: boolean) => void
   onSave: (refId: string, body: UpdateTermsBody) => Promise<unknown>
 }>) {
+  const { t: tPeople } = useTranslation()
+
   const categories = usePeopleEngagementCategoryOptions()
   const [category, setCategory] = React.useState(worker.engagementCategory)
   const [effectiveDate, setEffectiveDate] = React.useState(todayDateInputValue)
@@ -81,9 +85,7 @@ function WorkerTermsInner({
         engagementCategory: category,
         effectiveDateUtc: effUtc,
         expectedEndDateUtc: fromDateInputValue(expectedEndDate),
-        noticePeriodDays: noticeDays.trim()
-          ? toSafeNumber(noticeDays, 0)
-          : null,
+        noticePeriodDays: noticeDays.trim() ? toSafeNumber(noticeDays, 0) : null,
         isPrimaryRelationship: isPrimary,
         reason: normalizeNullableText(reason),
       })
@@ -97,47 +99,67 @@ function WorkerTermsInner({
     <OrgResponsiveModal
       open
       onOpenChange={(n) => !isPending && onOpenChange(n)}
-      title="Edit engagement terms"
+      title={tPeople("people.text_4ab9bb2e65")}
       description={`${worker.workerCode} — ${worker.fullName}`}
       footer={
-        <>
-          <Button type="button" variant="outline" disabled={isPending} onClick={() => onOpenChange(false)}>Cancel</Button>
-          <Button type="submit" form="worker-terms-form" disabled={!canSubmit || isPending}>
-            {isPending && <Spinner className="size-3.5" />}
-            Save terms
-          </Button>
-        </>
+        <WorkerModalFooter
+          form="worker-terms-form"
+          pending={isPending}
+          disabled={!canSubmit}
+          onClose={() => onOpenChange(false)}
+          submitKey="people.text_6fae42f2c7"
+          destructive={false}
+        />
       }
     >
-      <form id="worker-terms-form" onSubmit={(e) => void handleSubmit(e)} className="flex flex-col gap-3">
+      <form
+        id="worker-terms-form"
+        onSubmit={(e) => void handleSubmit(e)}
+        className="flex flex-col gap-3"
+      >
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div className="flex flex-col gap-1.5">
-            <Label>Engagement category *</Label>
-            <OrgLookupSelect value={category} onValueChange={setCategory} options={categories.options} placeholder="Category" />
+            <Label>{tPeople("people.text_816a23c505")}</Label>
+            <OrgLookupSelect
+              value={category}
+              onValueChange={setCategory}
+              options={categories.options}
+              placeholder={tPeople("people.text_a3c686e711")}
+            />
           </div>
           <div className="flex flex-col gap-1.5">
-            <Label>Effective date *</Label>
+            <Label>{tPeople("people.text_fef2dd9409")}</Label>
             <PeopleDatePicker value={effectiveDate} onChange={setEffectiveDate} clearable={false} />
           </div>
         </div>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div className="flex flex-col gap-1.5">
-            <Label>Expected end date</Label>
-            <PeopleDatePicker value={expectedEndDate} onChange={setExpectedEndDate} placeholder="Optional end date" />
+            <Label>{tPeople("people.text_1033ced98b")}</Label>
+            <PeopleDatePicker
+              value={expectedEndDate}
+              onChange={setExpectedEndDate}
+              placeholder={tPeople("people.text_ea72403842")}
+            />
           </div>
           <div className="flex flex-col gap-1.5">
-            <Label>Notice period (days)</Label>
-            <Input type="number" min={0} value={noticeDays} onChange={(e) => setNoticeDays(e.target.value)} />
+            <Label>{tPeople("people.text_3afd92420c")}</Label>
+            <Input
+              type="number"
+              min={0}
+              value={noticeDays}
+              onChange={(e) => setNoticeDays(e.target.value)}
+            />
           </div>
         </div>
         <label className="flex items-center gap-2 text-sm">
           <Checkbox checked={isPrimary} onCheckedChange={(c) => setIsPrimary(Boolean(c))} />
-          Primary company relationship
+          {tPeople("people.text_84226a9b24")}
         </label>
-        <div className="flex flex-col gap-1.5">
-          <Label>Reason</Label>
-          <Input placeholder="Optional change note" value={reason} onChange={(e) => setReason(e.target.value)} />
-        </div>
+        <WorkerReasonField
+          value={reason}
+          onChange={setReason}
+          placeholder={tPeople("people.text_ffb295b1f7")}
+        />
       </form>
     </OrgResponsiveModal>
   )

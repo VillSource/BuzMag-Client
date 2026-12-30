@@ -1,3 +1,5 @@
+import { useTranslation as useAdminOrgTranslation } from "react-i18next"
+import "@/lib/i18n"
 import type { CostCenterDetailResponse } from "@/api/generated/types/CostCenterDetailResponse"
 import { CostCenterDetailContent } from "@/components/organization/cost-centers/cost-center-detail-content"
 import { CostCenterFormModal } from "@/components/organization/cost-centers/cost-center-form-modal"
@@ -30,6 +32,7 @@ function CostCenterInspectPanel({
   onEdit: (refId: string) => void
   onSetDeleteTarget: (t: { refId: string; label: string } | null) => void
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   return (
     <OrgResponsivePanel
       open={Boolean(inspectRefId)}
@@ -38,7 +41,7 @@ function CostCenterInspectPanel({
           onCloseInspect()
         }
       }}
-      title={detail?.name ?? "Cost center details"}
+      title={detail?.name ?? _adminOrgT("orgUi.costCenters.inspect.title")}
       description={detail?.code}
       onOpenFullPage={inspectRefId ? () => onOpenFullPage(inspectRefId) : undefined}
     >
@@ -49,10 +52,18 @@ function CostCenterInspectPanel({
         onRetry={onRefetchDetail}
         onEdit={(item) => onEdit(item.refId)}
         onTogglePosting={(item) => {
-          if (item.isPostingBlocked) { void mutations.unblockPosting(item.refId) } else { void mutations.blockPosting(item.refId) }
+          if (item.isPostingBlocked) {
+            void mutations.unblockPosting(item.refId)
+          } else {
+            void mutations.blockPosting(item.refId)
+          }
         }}
         onToggleActive={(item) => {
-          if (item.isActive) { void mutations.deactivateCostCenter(item.refId) } else { void mutations.activateCostCenter(item.refId) }
+          if (item.isActive) {
+            void mutations.deactivateCostCenter(item.refId)
+          } else {
+            void mutations.activateCostCenter(item.refId)
+          }
         }}
         onDelete={(item) =>
           onSetDeleteTarget({ refId: item.refId, label: `${item.code} — ${item.name}` })
@@ -100,6 +111,7 @@ export function CostCentersOverlays({
   onSetDeleteTarget: (t: { refId: string; label: string } | null) => void
   onConfirmDelete: () => void
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   const formEntity = editRefId ? (detail ?? null) : null
   return (
     <>
@@ -131,7 +143,7 @@ export function CostCentersOverlays({
       />
       <OrgDeleteDialog
         open={Boolean(deleteTarget)}
-        title="Delete cost center?"
+        title={_adminOrgT("organization.text.k8eb6a3d9e2", { defaultValue: "Delete cost center?" })}
         targetName={deleteTarget?.label ?? ""}
         description="will be soft-deleted."
         isPending={mutations.isDeleting}

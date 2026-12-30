@@ -12,6 +12,7 @@ import {
 } from "@/lib/files/file-api-parsers"
 import { resolveFileCategory } from "@/lib/files/file-categories"
 import { triggerBrowserDownload } from "@/lib/files/file-upload-transport"
+import i18n from "@/lib/i18n"
 
 export const CHAT_CHANNEL_OWNER_TYPE = "ChatChannel"
 
@@ -102,7 +103,7 @@ export function useDownloadChatAttachmentMutation() {
         }
       }
       if (!attachment.url) {
-        throw new Error("No download URL available for this attachment.")
+        throw new Error(i18n.t("chatUi.feedback.attachmentNoDownloadUrl"))
       }
       triggerBrowserDownload(attachment.url, attachment.originalFileName)
       return attachment.url
@@ -110,8 +111,11 @@ export function useDownloadChatAttachmentMutation() {
     onError: (err) => {
       toast.add({
         type: "error",
-        title: "Download failed",
-        description: formatApiErrorMessage(err, "Could not download attachment."),
+        title: i18n.t("chatUi.feedback.downloadFailed"),
+        description: formatApiErrorMessage(
+          err,
+          i18n.t("chatUi.feedback.downloadAttachmentFallback")
+        ),
       })
     },
   })

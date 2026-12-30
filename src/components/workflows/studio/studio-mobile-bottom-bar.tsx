@@ -1,10 +1,6 @@
-import {
-  LayoutGridIcon,
-  PlayIcon,
-  PlusIcon,
-  RocketIcon,
-  SlidersHorizontalIcon,
-} from "lucide-react"
+import { useTranslation as useWorkflowTranslation } from "react-i18next"
+import "@/lib/i18n"
+import { LayoutGridIcon, PlayIcon, PlusIcon, RocketIcon, SlidersHorizontalIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 
 import type { ElsaWorkflowKind } from "@/lib/workflows/workflow-types"
@@ -40,6 +36,7 @@ export function StudioMobileBottomBar({
   onOpenTestRun,
   onPublish,
 }: Readonly<StudioMobileBottomBarProps>) {
+  const { t: workflowT } = useWorkflowTranslation()
   const addLabel = resolveAddLabel(activeKind)
 
   return (
@@ -51,11 +48,7 @@ export function StudioMobileBottomBar({
             variant="default"
             size="sm"
             className="rounded-xl text-xs"
-            onClick={
-              activeKind === "statemachine" && onAddState
-                ? onAddState
-                : onOpenToolbox
-            }
+            onClick={activeKind === "statemachine" && onAddState ? onAddState : onOpenToolbox}
           >
             <PlusIcon className="size-3.5" />
             {addLabel}
@@ -71,7 +64,7 @@ export function StudioMobileBottomBar({
         >
           <SlidersHorizontalIcon className="size-3.5 shrink-0" />
           <span className="truncate">
-            {selectedNodeLabel || "Settings"}
+            {selectedNodeLabel || workflowT("workflows.text.settings")}
           </span>
         </Button>
 
@@ -79,7 +72,7 @@ export function StudioMobileBottomBar({
           type="button"
           variant="ghost"
           size="icon-sm"
-          title="Auto-Layout"
+          title={workflowT("workflows.text.auto_layout", { defaultValue: "Auto-Layout" })}
           onClick={onAutoLayout}
         >
           <LayoutGridIcon className="size-4" />
@@ -89,7 +82,7 @@ export function StudioMobileBottomBar({
           type="button"
           variant="ghost"
           size="icon-sm"
-          title="Run"
+          title={workflowT("workflows.text.run", { defaultValue: "Run" })}
           onClick={onOpenTestRun}
         >
           <PlayIcon className="size-4 text-emerald-600 dark:text-emerald-400" />
@@ -101,7 +94,7 @@ export function StudioMobileBottomBar({
             variant="secondary"
             size="icon-sm"
             disabled={isSaving}
-            title="Publish"
+            title={workflowT("workflows.text.publish", { defaultValue: "Publish" })}
             onClick={onPublish}
           >
             <RocketIcon className="size-4" />

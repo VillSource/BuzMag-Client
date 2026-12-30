@@ -1,3 +1,5 @@
+import { th } from "date-fns/locale"
+import i18n from "@/lib/i18n"
 import { formatDistanceToNowStrict } from "date-fns"
 import type { ActivityExecutionRecord } from "@/api/generated/types/ActivityExecutionRecord"
 import type { ActivityExecutionRecordSummary } from "@/api/generated/types/ActivityExecutionRecordSummary"
@@ -7,10 +9,7 @@ import type { ResolvedVariableModel } from "@/api/generated/types/ResolvedVariab
 import type { WorkflowExecutionLogRecord } from "@/api/generated/types/WorkflowExecutionLogRecord"
 import type { WorkflowInstanceModel } from "@/api/generated/types/WorkflowInstanceModel"
 import type { WorkflowInstanceSummary } from "@/api/generated/types/WorkflowInstanceSummary"
-import {
-  extractItemsArray,
-  toSafeNumber,
-} from "@/lib/workflows/elsa-api-parsers"
+import { extractItemsArray, toSafeNumber } from "@/lib/workflows/elsa-api-parsers"
 import type {
   ActivityExecutionOverlay,
   PagedWorkflowInstances,
@@ -28,9 +27,7 @@ export function parsePagedInstances(raw: unknown): PagedWorkflowInstances {
   return { items, totalCount }
 }
 
-export function parseWorkflowInstanceModel(
-  raw: unknown
-): WorkflowInstanceModel | null {
+export function parseWorkflowInstanceModel(raw: unknown): WorkflowInstanceModel | null {
   if (!isRecord(raw)) {
     return null
   }
@@ -40,15 +37,11 @@ export function parseWorkflowInstanceModel(
   return null
 }
 
-export function parseExecutionSummaries(
-  raw: unknown
-): ActivityExecutionRecordSummary[] {
+export function parseExecutionSummaries(raw: unknown): ActivityExecutionRecordSummary[] {
   return extractItemsArray<ActivityExecutionRecordSummary>(raw)
 }
 
-export function parseActivityExecutions(
-  raw: unknown
-): ActivityExecutionRecord[] {
+export function parseActivityExecutions(raw: unknown): ActivityExecutionRecord[] {
   return extractItemsArray<ActivityExecutionRecord>(raw)
 }
 
@@ -65,13 +58,9 @@ export function filterActivityExecutionsForTarget(
   })
 }
 
-export function parseJournalRecords(
-  raw: unknown
-): WorkflowExecutionLogRecord[] {
+export function parseJournalRecords(raw: unknown): WorkflowExecutionLogRecord[] {
   const items = extractItemsArray<WorkflowExecutionLogRecord>(raw)
-  return items.toSorted(
-    (a, b) => toSafeNumber(a.sequence, 0) - toSafeNumber(b.sequence, 0)
-  )
+  return items.toSorted((a, b) => toSafeNumber(a.sequence, 0) - toSafeNumber(b.sequence, 0))
 }
 
 export function parseInstanceVariables(raw: unknown): ResolvedVariableModel[] {
@@ -89,10 +78,7 @@ const STATUS_PRIORITY: Record<ActivityStatusKey, number> = {
   Canceled: 1,
 }
 
-function computeDuration(
-  startedAt?: string,
-  completedAt?: string | null
-): number | null {
+function computeDuration(startedAt?: string, completedAt?: string | null): number | null {
   if (!startedAt) {
     return null
   }
@@ -111,9 +97,7 @@ function pickHigherPriorityStatus(
   if (!incoming) {
     return current
   }
-  return (STATUS_PRIORITY[incoming] ?? 0) >= (STATUS_PRIORITY[current] ?? 0)
-    ? incoming
-    : current
+  return (STATUS_PRIORITY[incoming] ?? 0) >= (STATUS_PRIORITY[current] ?? 0) ? incoming : current
 }
 
 function collectActiveBookmarkKeys(bookmarks?: Bookmark[] | null): Set<string> {
@@ -159,10 +143,7 @@ function createInitialOverlay(
   }
 }
 
-function incrementStatusCounters(
-  existing: ActivityExecutionOverlay,
-  status: ActivityStatusKey
-) {
+function incrementStatusCounters(existing: ActivityExecutionOverlay, status: ActivityStatusKey) {
   if (status === "Completed") existing.completedCount = (existing.completedCount ?? 0) + 1
   if (status === "Canceled") existing.canceledCount = (existing.canceledCount ?? 0) + 1
   if (status === "Running") existing.runningCount = (existing.runningCount ?? 0) + 1
@@ -235,7 +216,10 @@ export function formatRelativeTimestamp(iso?: string | null): string {
   if (Number.isNaN(parsed.getTime())) {
     return "—"
   }
-  return formatDistanceToNowStrict(parsed, { addSuffix: true })
+  return formatDistanceToNowStrict(parsed, {
+    addSuffix: true,
+    locale: i18n.resolvedLanguage === "th" ? th : undefined,
+  })
 }
 
 export function computeInstanceDurationMs(

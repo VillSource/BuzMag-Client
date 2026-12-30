@@ -1,3 +1,5 @@
+import { useTranslation as useAdminOrgTranslation } from "react-i18next"
+import "@/lib/i18n"
 import { PlusIcon, UsersIcon } from "lucide-react"
 import { AdminDeleteDialog } from "@/components/admin-console/shared/admin-delete-dialog"
 import {
@@ -33,14 +35,19 @@ export function UsersListRegion({
   onConfirmEmail: (userId: string) => void
   onRequestDelete: (user: IdentityUser) => void
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   if (isLoading) {
     return <AdminListSkeleton />
   }
   if (isError) {
     return (
       <AdminErrorState
-        title="Could not load users"
-        description="Check your permissions or try refreshing the user directory."
+        title={_adminOrgT("adminConsole.text.k47dd74c0c4", {
+          defaultValue: "Could not load users",
+        })}
+        description={_adminOrgT("adminConsole.text.kceb8723374", {
+          defaultValue: "Check your permissions or try refreshing the user directory.",
+        })}
         onRetry={onRetry}
       />
     )
@@ -49,12 +56,14 @@ export function UsersListRegion({
     return (
       <AdminEmptyState
         icon={<UsersIcon />}
-        title="No users found"
-        description="Try adjusting your search filters or create a new user."
+        title={_adminOrgT("adminConsole.text.k612eb3c64c", { defaultValue: "No users found" })}
+        description={_adminOrgT("adminConsole.text.kecc721ca78", {
+          defaultValue: "Try adjusting your search filters or create a new user.",
+        })}
         action={
           <Button size="sm" onClick={onOpenCreate}>
             <PlusIcon />
-            Add user
+            {_adminOrgT("adminConsole.text.kf347a8ddd2", { defaultValue: "Add user" })}
           </Button>
         }
       />
@@ -92,6 +101,7 @@ export function UsersOverlays({
   onCancelDelete: () => void
   onConfirmDelete: () => void
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   return (
     <>
       <UserCreateModal
@@ -115,7 +125,7 @@ export function UsersOverlays({
       />
       <AdminDeleteDialog
         open={Boolean(deleteTarget)}
-        title="Delete user?"
+        title={_adminOrgT("adminConsole.text.k9e3c91b064", { defaultValue: "Delete user?" })}
         targetName={deleteTarget?.fullName ?? ""}
         description="will be permanently removed from this tenant."
         confirmLabel="Delete user"

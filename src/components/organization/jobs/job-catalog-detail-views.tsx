@@ -1,3 +1,5 @@
+import { useTranslation as useAdminOrgTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import { useNavigate } from "@tanstack/react-router"
 import type { JobFamilyDetailResponse } from "@/api/generated/types/JobFamilyDetailResponse"
@@ -14,14 +16,8 @@ import {
   useOrgJobGradeDetailQuery,
   useOrgJobGradeMutations,
 } from "@/hooks/use-org-job-catalogs"
-import {
-  useOrgUnitTypeDetailQuery,
-  useOrgUnitTypeMutations,
-} from "@/hooks/use-org-unit-types"
-import {
-  formatOrgDate,
-  toSafeNumber,
-} from "@/lib/organization/org-api-parsers"
+import { useOrgUnitTypeDetailQuery, useOrgUnitTypeMutations } from "@/hooks/use-org-unit-types"
+import { formatOrgDate, toSafeNumber } from "@/lib/organization/org-api-parsers"
 
 function buildFamilyRows(item: JobFamilyDetailResponse | undefined) {
   if (!item) {
@@ -37,7 +33,7 @@ function buildFamilyRows(item: JobFamilyDetailResponse | undefined) {
   ]
 }
 
-function buildGradeRows(item: JobGradeDetailResponse | undefined) {
+function buildGradeRows(item: JobGradeDetailResponse | undefined, t: (key: string) => string) {
   if (!item) {
     return []
   }
@@ -45,15 +41,18 @@ function buildGradeRows(item: JobGradeDetailResponse | undefined) {
     { label: "Code", value: item.code },
     { label: "Name", value: item.name },
     { label: "International name", value: item.intlName },
-    { label: "Rank order", value: toSafeNumber(item.rankOrder) },
-    { label: "Level category", value: item.category || "—" },
+    { label: t("orgUi.jobGrades.fields.rankOrder"), value: toSafeNumber(item.rankOrder) },
+    { label: t("orgUi.jobGrades.fields.levelCategory"), value: item.category || "—" },
     { label: "Description", value: item.description || "—" },
     { label: "Created", value: formatOrgDate(item.createdOnUtc) },
     { label: "Last modified", value: formatOrgDate(item.lastModifiedOnUtc) },
   ]
 }
 
-function buildUnitTypeRows(item: OrganizationUnitTypeDetailResponse | undefined) {
+function buildUnitTypeRows(
+  item: OrganizationUnitTypeDetailResponse | undefined,
+  t: (key: string) => string
+) {
   if (!item) {
     return []
   }
@@ -61,7 +60,7 @@ function buildUnitTypeRows(item: OrganizationUnitTypeDetailResponse | undefined)
     { label: "Code", value: item.code },
     { label: "Name", value: item.name },
     { label: "International name", value: item.intlName },
-    { label: "Hierarchy level", value: toSafeNumber(item.level) },
+    { label: t("orgUi.unitTypes.fields.hierarchyLevel"), value: toSafeNumber(item.level) },
     { label: "Description", value: item.description || "—" },
     { label: "Created", value: formatOrgDate(item.createdOnUtc) },
     { label: "Last modified", value: formatOrgDate(item.lastModifiedOnUtc) },
@@ -69,6 +68,7 @@ function buildUnitTypeRows(item: OrganizationUnitTypeDetailResponse | undefined)
 }
 
 export function FamilyDetailView({ refId }: Readonly<{ refId: string }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   const navigate = useNavigate()
   const query = useOrgJobFamilyDetailQuery(refId)
   const mut = useOrgJobFamilyMutations()
@@ -82,9 +82,9 @@ export function FamilyDetailView({ refId }: Readonly<{ refId: string }>) {
   return (
     <>
       <CatalogDetailFrame
-        backLabel="Back to Job Families"
+        backLabel={_adminOrgT("orgUi.jobFamilies.detail.backToList")}
         onBack={goBack}
-        title={item?.name ?? "Job Family"}
+        title={item?.name ?? _adminOrgT("orgUi.jobFamilies.detail.fallbackTitle")}
         subtitle={item?.intlName}
         code={item?.code}
         isActive={item?.isActive}
@@ -94,7 +94,11 @@ export function FamilyDetailView({ refId }: Readonly<{ refId: string }>) {
         onEdit={() => setEditOpen(true)}
         onToggleActive={() => {
           if (!item) return
-          if (item.isActive) { void mut.deactivateFamily(refId) } else { void mut.activateFamily(refId) }
+          if (item.isActive) {
+            void mut.deactivateFamily(refId)
+          } else {
+            void mut.activateFamily(refId)
+          }
         }}
         onDelete={() => setDelOpen(true)}
         rows={buildFamilyRows(item)}
@@ -109,7 +113,7 @@ export function FamilyDetailView({ refId }: Readonly<{ refId: string }>) {
       />
       <OrgDeleteDialog
         open={delOpen}
-        title="Delete job family?"
+        title={_adminOrgT("organization.text.kebed7a8c71", { defaultValue: "Delete job family?" })}
         targetName={targetName}
         description="will be soft-deleted."
         isPending={mut.isDeleting}
@@ -124,6 +128,7 @@ export function FamilyDetailView({ refId }: Readonly<{ refId: string }>) {
 }
 
 export function GradeDetailView({ refId }: Readonly<{ refId: string }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   const navigate = useNavigate()
   const query = useOrgJobGradeDetailQuery(refId)
   const mut = useOrgJobGradeMutations()
@@ -137,9 +142,9 @@ export function GradeDetailView({ refId }: Readonly<{ refId: string }>) {
   return (
     <>
       <CatalogDetailFrame
-        backLabel="Back to Job Grades"
+        backLabel={_adminOrgT("orgUi.jobGrades.detail.backToList")}
         onBack={goBack}
-        title={item?.name ?? "Job Grade"}
+        title={item?.name ?? _adminOrgT("orgUi.jobGrades.detail.fallbackTitle")}
         subtitle={item?.intlName}
         code={item?.code}
         isActive={item?.isActive}
@@ -149,10 +154,14 @@ export function GradeDetailView({ refId }: Readonly<{ refId: string }>) {
         onEdit={() => setEditOpen(true)}
         onToggleActive={() => {
           if (!item) return
-          if (item.isActive) { void mut.deactivateGrade(refId) } else { void mut.activateGrade(refId) }
+          if (item.isActive) {
+            void mut.deactivateGrade(refId)
+          } else {
+            void mut.activateGrade(refId)
+          }
         }}
         onDelete={() => setDelOpen(true)}
-        rows={buildGradeRows(item)}
+        rows={buildGradeRows(item, _adminOrgT)}
       />
       <JobGradeFormModal
         open={editOpen}
@@ -164,7 +173,7 @@ export function GradeDetailView({ refId }: Readonly<{ refId: string }>) {
       />
       <OrgDeleteDialog
         open={delOpen}
-        title="Delete job grade?"
+        title={_adminOrgT("organization.text.ka1bc8f5b70", { defaultValue: "Delete job grade?" })}
         targetName={targetName}
         description="will be soft-deleted."
         isPending={mut.isDeleting}
@@ -179,6 +188,7 @@ export function GradeDetailView({ refId }: Readonly<{ refId: string }>) {
 }
 
 export function UnitTypeDetailView({ refId }: Readonly<{ refId: string }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   const navigate = useNavigate()
   const query = useOrgUnitTypeDetailQuery(refId)
   const mut = useOrgUnitTypeMutations()
@@ -192,9 +202,9 @@ export function UnitTypeDetailView({ refId }: Readonly<{ refId: string }>) {
   return (
     <>
       <CatalogDetailFrame
-        backLabel="Back to Unit Types"
+        backLabel={_adminOrgT("orgUi.unitTypes.detail.backToList")}
         onBack={goBack}
-        title={item?.name ?? "Unit Type"}
+        title={item?.name ?? _adminOrgT("orgUi.unitTypes.detail.fallbackTitle")}
         subtitle={item?.intlName}
         code={item?.code}
         isActive={item?.isActive}
@@ -204,10 +214,14 @@ export function UnitTypeDetailView({ refId }: Readonly<{ refId: string }>) {
         onEdit={() => setEditOpen(true)}
         onToggleActive={() => {
           if (!item) return
-          if (item.isActive) { void mut.deactivateUnitType(refId) } else { void mut.activateUnitType(refId) }
+          if (item.isActive) {
+            void mut.deactivateUnitType(refId)
+          } else {
+            void mut.activateUnitType(refId)
+          }
         }}
         onDelete={() => setDelOpen(true)}
-        rows={buildUnitTypeRows(item)}
+        rows={buildUnitTypeRows(item, _adminOrgT)}
       />
       <UnitTypeFormModal
         open={editOpen}
@@ -219,7 +233,7 @@ export function UnitTypeDetailView({ refId }: Readonly<{ refId: string }>) {
       />
       <OrgDeleteDialog
         open={delOpen}
-        title="Delete unit type?"
+        title={_adminOrgT("organization.text.kf99581b5da", { defaultValue: "Delete unit type?" })}
         targetName={targetName}
         description="will be removed."
         isPending={mut.isDeleting}

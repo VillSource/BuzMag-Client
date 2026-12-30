@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import { useNavigate } from "@tanstack/react-router"
 import { RefreshCwIcon } from "lucide-react"
@@ -28,6 +30,7 @@ function isValidStatusFilter(value: unknown): value is ApprovalTaskStatusFilter 
 }
 
 export function MyTasksWorkspace() {
+  const { t } = useTranslation()
   const navigate = useNavigate()
   const [status, setStatus] = React.useState<ApprovalTaskStatusFilter>("all")
   const [pageNumber, setPageNumber] = React.useState(1)
@@ -67,10 +70,8 @@ export function MyTasksWorkspace() {
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 p-4 sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex flex-col gap-1">
-          <h1 className="text-xl font-semibold tracking-tight">My Tasks</h1>
-          <p className="text-sm text-muted-foreground">
-            Track approval progress and history for documents you own or workflows you started.
-          </p>
+          <h1 className="text-xl font-semibold tracking-tight">{t("approvals.myTasksTitle")}</h1>
+          <p className="text-sm text-muted-foreground">{t("approvals.myTasksDescription")}</p>
         </div>
 
         <Button
@@ -81,7 +82,7 @@ export function MyTasksWorkspace() {
           onClick={() => void query.refetch()}
         >
           <RefreshCwIcon className={query.isRefetching ? "animate-spin" : undefined} />
-          Refresh
+          {t("approvals.refresh")}
         </Button>
       </div>
 
@@ -89,7 +90,7 @@ export function MyTasksWorkspace() {
         <TabsList>
           {STATUS_FILTERS.map((opt) => (
             <TabsTrigger key={opt.value} value={opt.value}>
-              {opt.label}
+              {t(`approvals.status.${opt.value}`)}
             </TabsTrigger>
           ))}
         </TabsList>
@@ -104,8 +105,8 @@ export function MyTasksWorkspace() {
         isFetching={query.isFetching}
         isError={query.isError}
         error={query.error}
-        emptyTitle="No tasks match this filter."
-        emptyDescription="Try selecting a different status filter or check back after submitting a document."
+        emptyTitle={t("approvals.myTasksEmptyTitle")}
+        emptyDescription={t("approvals.myTasksEmptyDescription")}
         resolveUserName={resolveUserName}
         onRetry={() => void query.refetch()}
         onSelectTask={handleSelectTask}

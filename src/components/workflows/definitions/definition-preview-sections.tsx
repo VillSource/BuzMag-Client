@@ -1,10 +1,8 @@
-import {
-  DownloadIcon,
-  PencilRulerIcon,
-  PlayIcon,
-  RocketIcon,
-  UndoDotIcon,
-} from "lucide-react"
+import { useTranslation as useResumeTranslation } from "react-i18next"
+import "@/lib/i18n"
+import { useTranslation as useWorkflowTranslation } from "react-i18next"
+import "@/lib/i18n"
+import { DownloadIcon, PencilRulerIcon, PlayIcon, RocketIcon, UndoDotIcon } from "lucide-react"
 import type { LinkedWorkflowDefinitionSummary } from "@/api/generated/types/LinkedWorkflowDefinitionSummary"
 import { Button } from "@/components/ui/button"
 import {
@@ -35,51 +33,32 @@ export function DefinitionPreviewActions({
   onRetract: (definitionId: string) => void
   onExport: (item: LinkedWorkflowDefinitionSummary) => void
 }>) {
+  const { t: workflowT } = useWorkflowTranslation()
   return (
     <div className="flex flex-wrap gap-2">
       <Button type="button" size="sm" onClick={() => onOpenStudio(defId)}>
         <PencilRulerIcon className="size-3.5" />
-        Open Visual Studio
+        {workflowT("workflows.text.open_visual_studio", { defaultValue: "Open Visual Studio" })}
       </Button>
-      <Button
-        type="button"
-        variant="outline"
-        size="sm"
-        onClick={() => onRunTest(summary)}
-      >
+      <Button type="button" variant="outline" size="sm" onClick={() => onRunTest(summary)}>
         <PlayIcon className="size-3.5 text-emerald-600" />
-        Run
+        {workflowT("workflows.text.run", { defaultValue: "Run" })}
       </Button>
       {!summary.isReadonly &&
         (summary.isPublished ? (
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => onRetract(defId)}
-          >
+          <Button type="button" variant="outline" size="sm" onClick={() => onRetract(defId)}>
             <UndoDotIcon className="size-3.5" />
-            Unpublish
+            {workflowT("workflows.text.unpublish", { defaultValue: "Unpublish" })}
           </Button>
         ) : (
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => onPublish(defId)}
-          >
+          <Button type="button" variant="outline" size="sm" onClick={() => onPublish(defId)}>
             <RocketIcon className="size-3.5" />
-            Publish
+            {workflowT("workflows.text.publish", { defaultValue: "Publish" })}
           </Button>
         ))}
-      <Button
-        type="button"
-        variant="outline"
-        size="sm"
-        onClick={() => onExport(summary)}
-      >
+      <Button type="button" variant="outline" size="sm" onClick={() => onExport(summary)}>
         <DownloadIcon className="size-3.5" />
-        Export
+        {workflowT("workflows.text.export", { defaultValue: "Export" })}
       </Button>
     </div>
   )
@@ -94,15 +73,14 @@ export function DefinitionPreviewLabelsAndVersions({
   labelTargetId: string
   versions: LinkedWorkflowDefinitionSummary[]
 }>) {
+  const { t: _resumeT } = useResumeTranslation()
+  const { t: workflowT } = useWorkflowTranslation()
   const { labels } = useWorkflowLabelsQuery()
   const { labelIds } = useDefinitionLabelsQuery(labelTargetId)
-  const { assignDefinitionLabels, isAssigningLabels } =
-    useWorkflowLabelMutations()
+  const { assignDefinitionLabels, isAssigningLabels } = useWorkflowLabelMutations()
 
   const toggleLabel = (id: string) => {
-    const next = labelIds.includes(id)
-      ? labelIds.filter((item) => item !== id)
-      : [...labelIds, id]
+    const next = labelIds.includes(id) ? labelIds.filter((item) => item !== id) : [...labelIds, id]
     void assignDefinitionLabels(labelTargetId, next)
   }
 
@@ -110,7 +88,9 @@ export function DefinitionPreviewLabelsAndVersions({
     <>
       {labels.length > 0 && (
         <div className="flex flex-col gap-2">
-          <span className="text-xs font-semibold">Assigned Labels</span>
+          <span className="text-xs font-semibold">
+            {workflowT("workflows.text.assigned_labels", { defaultValue: "Assigned Labels" })}
+          </span>
           <div className="flex flex-wrap gap-1.5">
             {labels.map((lbl) => {
               const active = labelIds.includes(lbl.id)
@@ -121,9 +101,7 @@ export function DefinitionPreviewLabelsAndVersions({
                   disabled={summary.isReadonly || isAssigningLabels}
                   onClick={() => toggleLabel(lbl.id)}
                   className={`max-w-full rounded-full transition-opacity ${
-                    active
-                      ? "ring-2 ring-primary/40"
-                      : "opacity-50 hover:opacity-100"
+                    active ? "ring-2 ring-primary/40" : "opacity-50 hover:opacity-100"
                   }`}
                 >
                   <WorkflowLabelPill label={lbl} />
@@ -136,7 +114,8 @@ export function DefinitionPreviewLabelsAndVersions({
 
       <div className="flex flex-col gap-2">
         <span className="text-xs font-semibold">
-          Version History ({versions.length})
+          {_resumeT("workflows.text.resume_b7037fc28a", { defaultValue: "Version History (" })}
+          {versions.length})
         </span>
         <div className="flex flex-col gap-1.5">
           {versions.slice(0, 6).map((ver) => (
@@ -146,10 +125,7 @@ export function DefinitionPreviewLabelsAndVersions({
             >
               <div className="flex items-center gap-2">
                 <span className="font-mono font-semibold">v{ver.version}</span>
-                <DefinitionPublishBadge
-                  isPublished={ver.isPublished}
-                  isReadonly={ver.isReadonly}
-                />
+                <DefinitionPublishBadge isPublished={ver.isPublished} isReadonly={ver.isReadonly} />
               </div>
               <span className="text-muted-foreground">
                 {formatRelativeTimestamp(ver.createdAt)}

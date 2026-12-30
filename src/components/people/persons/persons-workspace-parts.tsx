@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next"
+import "@/lib/i18n"
 import { PlusIcon, UsersIcon, XIcon } from "lucide-react"
 import type { PersonSummaryDto } from "@/api/generated/types/PersonSummaryDto"
 import { OrgLookupSelect } from "@/components/organization/shared/org-lookup-select"
@@ -39,17 +41,17 @@ export function PersonsToolbar({
   onReset: () => void
   onOpenCreate: () => void
 }>) {
+  const { t: tPeople } = useTranslation()
+
   const hasFilters = Boolean(
-    state.keyword.trim() ||
-      state.boundFilter !== "all" ||
-      state.statusFilter !== "all"
+    state.keyword.trim() || state.boundFilter !== "all" || state.statusFilter !== "all"
   )
 
   return (
     <div className="flex flex-wrap items-center gap-2 border-b px-3 py-2.5 md:px-6">
       <OrgSearchInput
         value={state.keyword}
-        placeholder="Search name, nickname, or email..."
+        placeholder={tPeople("people.text_872e58b623")}
         onChange={(keyword) => onPatch({ keyword })}
         className="min-w-44 flex-1 sm:max-w-xs"
       />
@@ -59,10 +61,18 @@ export function PersonsToolbar({
         onValueChange={(v) =>
           onPatch({ boundFilter: (v || "all") as PersonsToolbarState["boundFilter"] })
         }
-        options={BOUND_OPTIONS}
-        placeholder="User account"
+        options={BOUND_OPTIONS.map((option) => ({
+          value: option.value,
+          label: tPeople(
+            option.value === "bound" ? "people.review.boundUser" : "people.review.unbound"
+          ),
+          description: option.description,
+          disable: option.disable,
+          metadata: option.metadata,
+        }))}
+        placeholder={tPeople("people.text_9430dfdcac")}
         emptyOptionValue="all"
-        emptyOptionLabel="All accounts"
+        emptyOptionLabel={tPeople("people.text_6a19f24f69")}
         className="w-36"
       />
       <OrgLookupSelect
@@ -70,22 +80,28 @@ export function PersonsToolbar({
         onValueChange={(v) =>
           onPatch({ statusFilter: (v || "all") as PersonsToolbarState["statusFilter"] })
         }
-        options={STATUS_OPTIONS}
-        placeholder="Status"
+        options={STATUS_OPTIONS.map((option) => ({
+          value: option.value,
+          label: tPeople(`people.actions.${option.value}`),
+          description: option.description,
+          disable: option.disable,
+          metadata: option.metadata,
+        }))}
+        placeholder={tPeople("people.text_bae7d5be70")}
         emptyOptionValue="all"
-        emptyOptionLabel="All statuses"
+        emptyOptionLabel={tPeople("people.text_6405179d24")}
         className="w-32"
       />
       {hasFilters && (
         <Button type="button" variant="ghost" size="sm" onClick={onReset}>
           <XIcon />
-          Clear
+          {tPeople("people.text_719ea396ad")}
         </Button>
       )}
       {isMobile && (
         <Button
           size="icon"
-          aria-label="Add person"
+          aria-label={tPeople("people.text_3b10561bca")}
           className="ml-auto shrink-0"
           onClick={onOpenCreate}
         >
@@ -119,14 +135,16 @@ export function PersonsListBody({
   onToggleActive: (item: PersonSummaryDto) => void
   onDelete: (item: PersonSummaryDto) => void
 }>) {
+  const { t: tPeople } = useTranslation()
+
   if (isLoading) {
     return <OrgListSkeleton />
   }
   if (isError) {
     return (
       <OrgErrorState
-        title="Could not load persons"
-        description="Verify your connection and retry."
+        title={tPeople("people.text_28cecf89ac")}
+        description={tPeople("people.text_4ca80d42aa")}
         onRetry={onRetry}
       />
     )
@@ -135,12 +153,12 @@ export function PersonsListBody({
     return (
       <OrgEmptyState
         icon={<UsersIcon />}
-        title="No person profiles found"
-        description="Create a workforce person record to start onboarding and company engagements."
+        title={tPeople("people.text_a170ebdc95")}
+        description={tPeople("people.text_a8e2ff7029")}
         action={
           <Button size="sm" onClick={onCreate}>
             <PlusIcon />
-            Add person
+            {tPeople("people.text_3b10561bca")}
           </Button>
         }
       />

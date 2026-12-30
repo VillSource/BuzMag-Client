@@ -1,3 +1,5 @@
+import { useTranslation as useAdminOrgTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import { UserPlusIcon } from "lucide-react"
 import { AdminPanelError } from "@/components/admin-console/shared/admin-list-states"
@@ -29,6 +31,7 @@ function AvailableUsersBody({
   onRetry: () => void
   onToggleUser: (userId: string, checked: boolean) => void
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   if (isLoading) {
     return (
       <div className="flex flex-col divide-y px-4">
@@ -48,7 +51,7 @@ function AvailableUsersBody({
   if (isError) {
     return (
       <AdminPanelError
-        message="Could not load users directory."
+        message={_adminOrgT("adminUi.identity.groups.errors.loadUsersDirectory")}
         onRetry={onRetry}
       />
     )
@@ -56,17 +59,14 @@ function AvailableUsersBody({
   if (users.length === 0) {
     return (
       <p className="p-4 text-sm text-muted-foreground">
-        No eligible users found.
+        {_adminOrgT("adminConsole.text.k16ee73a10f", { defaultValue: "No eligible users found." })}
       </p>
     )
   }
   return (
     <div className="flex flex-col divide-y px-4">
       {users.map((user) => (
-        <label
-          key={user.id}
-          className="flex cursor-pointer items-center gap-3 py-2.5 text-sm"
-        >
+        <label key={user.id} className="flex cursor-pointer items-center gap-3 py-2.5 text-sm">
           <Checkbox
             checked={selectedIds.has(user.id)}
             disabled={isAdding}
@@ -98,6 +98,7 @@ export function GroupAddMembersTab({
   isAdding: boolean
   onAddMembers: (groupId: string, userIds: string[]) => Promise<unknown>
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   const [search, setSearch] = React.useState("")
   const [selectedIds, setSelectedIds] = React.useState<Set<string>>(new Set())
   const debouncedSearch = useDebouncedValue(search, 250)
@@ -146,7 +147,9 @@ export function GroupAddMembersTab({
         <AdminSearchInput
           value={search}
           onChange={setSearch}
-          placeholder="Search users to add..."
+          placeholder={_adminOrgT("adminConsole.text.kbffd086bc8", {
+            defaultValue: "Search users to add...",
+          })}
           className="w-full"
         />
       </div>
@@ -165,7 +168,9 @@ export function GroupAddMembersTab({
 
       <div className="flex items-center justify-between gap-2 border-t px-4 py-3">
         <span className="text-xs text-muted-foreground tabular-nums">
-          {selectedIds.size} selected
+          {_adminOrgT("adminUi.identity.groups.members.selectedCount", {
+            count: selectedIds.size,
+          })}
         </span>
         <Button
           size="sm"
@@ -173,7 +178,7 @@ export function GroupAddMembersTab({
           onClick={() => void handleAdd()}
         >
           {isAdding ? <Spinner className="size-3.5" /> : <UserPlusIcon />}
-          Add members
+          {_adminOrgT("adminConsole.text.kb51503271b", { defaultValue: "Add members" })}
         </Button>
       </div>
     </div>

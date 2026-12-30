@@ -1,0 +1,106 @@
+{
+  "chat": {
+    "messages": "Messages",
+    "searchMessages": "Search messages",
+    "browseChannels": "Browse public channels",
+    "newDirect": "New direct message",
+    "createChannel": "Create channel",
+    "filterConversations": "Filter conversations",
+    "filterPlaceholder": "Filter conversations...",
+    "clearFilter": "Clear filter",
+    "all": "All",
+    "unread": "Unread",
+    "channels": "Channels",
+    "direct": "DMs",
+    "loadingChats": "Loading chats",
+    "selectConversation": "Select a conversation",
+    "selectDescription": "Choose a thread from the list to view messages. Unread threads stay unread until you open them.",
+    "loadingConversation": "Loading conversation",
+    "loadingMessages": "Loading messages...",
+    "unavailable": "Conversation unavailable",
+    "unavailableDescription": "This conversation could not be loaded or you no longer have access to it.",
+    "retry": "Retry",
+    "backToChats": "Back to chats",
+    "noMatching": "No matching conversations",
+    "noMatchingDescription": "Try a different keyword or clear the filter.",
+    "allCaughtUp": "All caught up",
+    "noUnread": "You have no unread messages right now.",
+    "noConversations": "No conversations",
+    "noConversationsDescription": "Create a channel, start a direct message, or browse public channels.",
+    "loadError": "Unable to load conversations",
+    "checkConnection": "Please check your connection and try again.",
+    "archived": "Archived",
+    "typing": "Typing..."
+  },
+  "files": {
+    "upload": "Upload",
+    "refresh": "Refresh",
+    "refreshFiles": "Refresh files",
+    "listView": "List view",
+    "gridView": "Grid view",
+    "searchFiles": "Search files",
+    "searchIn": "Search in {{title}}...",
+    "clearSearch": "Clear search",
+    "filterCategory": "Filter by category",
+    "filterVisibility": "Filter by visibility",
+    "sortFiles": "Sort files",
+    "openResources": "Open file resources",
+    "backResources": "Back to resources",
+    "loadError": "Unable to load files",
+    "tryAgain": "Try again",
+    "clearFilters": "Clear filters",
+    "uploadFiles": "Upload files",
+    "noMatching": "No matching files",
+    "trashEmpty": "Trash is empty",
+    "noFilesIn": "No files in {{title}}",
+    "emptyFiltered": "Try clearing your search query or adjusting the category and visibility filters.",
+    "emptyTrash": "Soft-deleted files will appear here until retention cleanup.",
+    "emptyShared": "Public files shared across your tenant will appear here.",
+    "emptyResource": "Files associated with this resource will appear here automatically.",
+    "emptyUpload": "Upload images, documents, or zip archives, or drag and drop files right here.",
+    "previous": "Previous",
+    "next": "Next",
+    "pagination": "Page {{page}} of {{totalPages}} · {{count}} total files",
+    "category": {
+      "all": "All types",
+      "Image": "Images",
+      "Document": "Documents",
+      "Archive": "Archives"
+    },
+    "visibility": {
+      "all": "All visibility",
+      "Public": "Public",
+      "Private": "Private"
+    },
+    "sort": {
+      "newest": "Newest first",
+      "oldest": "Oldest first",
+      "name-asc": "Name (A–Z)",
+      "size-desc": "Largest first"
+    },
+    "allTitle": "All My Files",
+    "allDescription": "Every file you uploaded across all resources",
+    "sharedTitle": "Shared with me",
+    "sharedDescription": "Public files available across your workspace tenant",
+    "trashTitle": "Trash",
+    "trashDescription": "Soft-deleted files awaiting retention cleanup",
+    "imagesCount": "{{count}} images",
+    "docsCount": "{{count}} docs",
+    "archivesCount": "{{count}} archives",
+    "itemsCount": "{{count}} items",
+    "resources": {
+      "MyFiles": {
+        "title": "My Files",
+        "description": "Personal drive documents, images, and archives"
+      },
+      "ChatChannel": {
+        "title": "Chat Channels",
+        "description": "Attachments uploaded inside chat channels"
+      },
+      "User": {
+        "title": "Profile Images",
+        "description": "User profile photos and avatar assets"
+      }
+    }
+  }
+}

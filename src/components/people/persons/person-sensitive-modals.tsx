@@ -1,21 +1,17 @@
+import { useTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
-import type { PersonIdentificationDto } from "@/api/generated/types/PersonIdentificationDto"
 import type { PersonSensitiveProfileDto } from "@/api/generated/types/PersonSensitiveProfileDto"
 import type { UpdatePersonSensitiveRequest } from "@/api/generated/types/UpdatePersonSensitiveRequest"
-import type { UpsertIdentificationRequest } from "@/api/generated/types/UpsertIdentificationRequest"
 import { OrgLookupSelect } from "@/components/organization/shared/org-lookup-select"
 import { OrgResponsiveModal } from "@/components/organization/shared/org-responsive-modal"
 import { PeopleDatePicker } from "@/components/people/shared/people-date-picker"
 import { Button } from "@/components/ui/button"
-import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Spinner } from "@/components/ui/spinner"
 import { Textarea } from "@/components/ui/textarea"
-import {
-  usePeopleGenderOptions,
-  usePeopleIdentificationTypeOptions,
-} from "@/hooks/use-people-lookups"
+import { usePeopleGenderOptions } from "@/hooks/use-people-lookups"
 import {
   formatAddressSummary,
   normalizeNullableText,
@@ -24,6 +20,7 @@ import {
 } from "@/lib/people/people-api-parsers"
 
 export { PersonEmergencyContactModal } from "@/components/people/persons/person-emergency-contact-modal"
+export { PersonIdentificationModal } from "@/components/people/persons/person-identification-modal"
 
 export function PersonDemographicsModal({
   open,
@@ -41,7 +38,97 @@ export function PersonDemographicsModal({
   if (!open) {
     return null
   }
-  return <DemographicsInner profile={profile} isPending={isPending} onOpenChange={onOpenChange} onSave={onSave} />
+  return (
+    <DemographicsInner
+      profile={profile}
+      isPending={isPending}
+      onOpenChange={onOpenChange}
+      onSave={onSave}
+    />
+  )
+}
+
+interface DemographicsFormValues {
+  dob: string
+  gender: string
+  nat: string
+  personalEmail: string
+  mobilePhone: string
+  rawAddress: string
+}
+
+function DemographicsFields({
+  values,
+  onChange,
+}: Readonly<{
+  values: DemographicsFormValues
+  onChange: <K extends keyof DemographicsFormValues>(
+    key: K,
+    value: DemographicsFormValues[K]
+  ) => void
+}>) {
+  const { t: tPeople } = useTranslation()
+  const genderQuery = usePeopleGenderOptions()
+
+  return (
+    <>
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <div className="flex flex-col gap-1.5">
+          <Label>{tPeople("people.text_9518425f41")}</Label>
+          <PeopleDatePicker
+            value={values.dob}
+            onChange={(v) => onChange("dob", v)}
+            placeholder={tPeople("people.text_b64a36736c")}
+          />
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <Label>{tPeople("people.text_8a754c61c2")}</Label>
+          <OrgLookupSelect
+            value={values.gender}
+            onValueChange={(v) => onChange("gender", v)}
+            options={genderQuery.options}
+            placeholder={tPeople("people.text_8a754c61c2")}
+            emptyOptionValue=""
+            emptyOptionLabel={tPeople("people.text_a6e7eb706e")}
+          />
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <Label>{tPeople("people.text_4f57d8a029")}</Label>
+          <Input
+            maxLength={3}
+            className="uppercase"
+            value={values.nat}
+            onChange={(e) => onChange("nat", e.target.value)}
+          />
+        </div>
+      </div>
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div className="flex flex-col gap-1.5">
+          <Label>{tPeople("people.text_09d8de9592")}</Label>
+          <Input
+            type="email"
+            value={values.personalEmail}
+            onChange={(e) => onChange("personalEmail", e.target.value)}
+          />
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <Label>{tPeople("people.text_e59c8a1b88")}</Label>
+          <Input
+            value={values.mobilePhone}
+            onChange={(e) => onChange("mobilePhone", e.target.value)}
+          />
+        </div>
+      </div>
+      <div className="flex flex-col gap-1.5">
+        <Label>{tPeople("people.text_40679b7602")}</Label>
+        <Textarea
+          rows={2}
+          value={values.rawAddress}
+          onChange={(e) => onChange("rawAddress", e.target.value)}
+        />
+      </div>
+    </>
+  )
 }
 
 function DemographicsInner({
@@ -55,16 +142,24 @@ function DemographicsInner({
   onOpenChange: (open: boolean) => void
   onSave: (body: UpdatePersonSensitiveRequest) => Promise<unknown>
 }>) {
-  const genderQuery = usePeopleGenderOptions()
-  const [dob, setDob] = React.useState(() => toDateInputValue(profile?.dateOfBirth))
-  const [gender, setGender] = React.useState(() => safeStr(profile?.gender))
-  const [nat, setNat] = React.useState(() => safeStr(profile?.nationalityCode))
-  const [personalEmail, setPersonalEmail] = React.useState(() => safeStr(profile?.personalEmail))
-  const [mobilePhone, setMobilePhone] = React.useState(() => safeStr(profile?.mobilePhone))
-  const [rawAddress, setRawAddress] = React.useState(() => {
+  const { t: tPeople } = useTranslation()
+
+  const [values, setValues] = React.useState<DemographicsFormValues>(() => {
     const summary = formatAddressSummary(profile?.currentAddress)
-    return summary === "—" ? "" : summary
+    return {
+      dob: toDateInputValue(profile?.dateOfBirth),
+      gender: safeStr(profile?.gender),
+      nat: safeStr(profile?.nationalityCode),
+      personalEmail: safeStr(profile?.personalEmail),
+      mobilePhone: safeStr(profile?.mobilePhone),
+      rawAddress: summary === "—" ? "" : summary,
+    }
   })
+
+  const setField = <K extends keyof DemographicsFormValues>(
+    key: K,
+    value: DemographicsFormValues[K]
+  ) => setValues((prev) => ({ ...prev, [key]: value }))
 
   const handleSubmit = async (e: React.SyntheticEvent) => {
     e.preventDefault()
@@ -73,12 +168,12 @@ function DemographicsInner({
     }
     try {
       await onSave({
-        dateOfBirth: normalizeNullableText(dob),
-        gender: normalizeNullableText(gender),
-        nationalityCode: normalizeNullableText(nat.toUpperCase()),
-        personalEmail: normalizeNullableText(personalEmail),
-        mobilePhone: normalizeNullableText(mobilePhone),
-        currentAddress: rawAddress.trim() ? { rawAddress: rawAddress.trim() } : null,
+        dateOfBirth: normalizeNullableText(values.dob),
+        gender: normalizeNullableText(values.gender),
+        nationalityCode: normalizeNullableText(values.nat.toUpperCase()),
+        personalEmail: normalizeNullableText(values.personalEmail),
+        mobilePhone: normalizeNullableText(values.mobilePhone),
+        currentAddress: values.rawAddress.trim() ? { rawAddress: values.rawAddress.trim() } : null,
       })
       onOpenChange(false)
     } catch {
@@ -90,127 +185,31 @@ function DemographicsInner({
     <OrgResponsiveModal
       open
       onOpenChange={(n) => !isPending && onOpenChange(n)}
-      title="Edit sensitive demographics"
-      description="PDPA-protected personal contact, demographics, and home address."
+      title={tPeople("people.text_0988972d51")}
+      description={tPeople("people.text_61d9b119eb")}
       footer={
         <>
-          <Button type="button" variant="outline" disabled={isPending} onClick={() => onOpenChange(false)}>Cancel</Button>
+          <Button
+            type="button"
+            variant="outline"
+            disabled={isPending}
+            onClick={() => onOpenChange(false)}
+          >
+            {tPeople("people.text_77dfd2135f")}
+          </Button>
           <Button type="submit" form="person-sensitive-form" disabled={isPending}>
             {isPending && <Spinner className="size-3.5" />}
-            Save sensitive profile
+            {tPeople("people.text_75d4909173")}
           </Button>
         </>
       }
     >
-      <form id="person-sensitive-form" onSubmit={(e) => void handleSubmit(e)} className="flex flex-col gap-3">
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-          <div className="flex flex-col gap-1.5"><Label>Date of birth</Label><PeopleDatePicker value={dob} onChange={setDob} placeholder="Select DOB" /></div>
-          <div className="flex flex-col gap-1.5">
-            <Label>Gender</Label>
-            <OrgLookupSelect value={gender} onValueChange={setGender} options={genderQuery.options} placeholder="Gender" emptyOptionValue="" emptyOptionLabel="Unspecified" />
-          </div>
-          <div className="flex flex-col gap-1.5"><Label>Nationality (ISO)</Label><Input maxLength={3} className="uppercase" value={nat} onChange={(e) => setNat(e.target.value)} /></div>
-        </div>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <div className="flex flex-col gap-1.5"><Label>Personal email</Label><Input type="email" value={personalEmail} onChange={(e) => setPersonalEmail(e.target.value)} /></div>
-          <div className="flex flex-col gap-1.5"><Label>Mobile phone</Label><Input value={mobilePhone} onChange={(e) => setMobilePhone(e.target.value)} /></div>
-        </div>
-        <div className="flex flex-col gap-1.5"><Label>Residential address</Label><Textarea rows={2} value={rawAddress} onChange={(e) => setRawAddress(e.target.value)} /></div>
-      </form>
-    </OrgResponsiveModal>
-  )
-}
-
-export function PersonIdentificationModal({
-  open,
-  item,
-  isPending,
-  onOpenChange,
-  onSave,
-}: Readonly<{
-  open: boolean
-  item: PersonIdentificationDto | null
-  isPending: boolean
-  onOpenChange: (open: boolean) => void
-  onSave: (body: UpsertIdentificationRequest) => Promise<unknown>
-}>) {
-  if (!open) {
-    return null
-  }
-  return <IdentificationInner key={item?.referenceId ?? "new"} item={item} isPending={isPending} onOpenChange={onOpenChange} onSave={onSave} />
-}
-
-function IdentificationInner({
-  item,
-  isPending,
-  onOpenChange,
-  onSave,
-}: Readonly<{
-  item: PersonIdentificationDto | null
-  isPending: boolean
-  onOpenChange: (open: boolean) => void
-  onSave: (body: UpsertIdentificationRequest) => Promise<unknown>
-}>) {
-  const idTypes = usePeopleIdentificationTypeOptions()
-  const [idType, setIdType] = React.useState(() => item?.identificationType ?? "NationalId")
-  const [country, setCountry] = React.useState(() => item?.issuingCountryCode ?? "TH")
-  const [docNo, setDocNo] = React.useState(() => safeStr(item?.documentNumber))
-  const [issuedDate, setIssuedDate] = React.useState(() => toDateInputValue(item?.issuedDate))
-  const [expiryDate, setExpiryDate] = React.useState(() => toDateInputValue(item?.expiryDate))
-  const [isPrimary, setIsPrimary] = React.useState(() => item?.isPrimary ?? false)
-
-  const canSubmit = [idType, country, docNo].every((v) => v.trim().length > 0)
-
-  const handleSubmit = async (e: React.SyntheticEvent) => {
-    e.preventDefault()
-    if (!canSubmit || isPending) {
-      return
-    }
-    try {
-      await onSave({
-        identificationRefId: item?.referenceId ?? null,
-        identificationType: idType,
-        issuingCountryCode: country.trim().toUpperCase(),
-        documentNumber: docNo.trim(),
-        issuedDate: normalizeNullableText(issuedDate),
-        expiryDate: normalizeNullableText(expiryDate),
-        isPrimary,
-      })
-      onOpenChange(false)
-    } catch {
-      // Handled by toast.
-    }
-  }
-
-  return (
-    <OrgResponsiveModal
-      open
-      onOpenChange={(n) => !isPending && onOpenChange(n)}
-      title={item ? "Edit identification" : "Add identification"}
-      footer={
-        <>
-          <Button type="button" variant="outline" disabled={isPending} onClick={() => onOpenChange(false)}>Cancel</Button>
-          <Button type="submit" form="person-id-form" disabled={!canSubmit || isPending}>
-            {isPending && <Spinner className="size-3.5" />}
-            Save document
-          </Button>
-        </>
-      }
-    >
-      <form id="person-id-form" onSubmit={(e) => void handleSubmit(e)} className="flex flex-col gap-3">
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <div className="flex flex-col gap-1.5"><Label>Document type *</Label><OrgLookupSelect value={idType} onValueChange={setIdType} options={idTypes.options} placeholder="Type" /></div>
-          <div className="flex flex-col gap-1.5"><Label>Issuing country *</Label><Input maxLength={3} className="uppercase" value={country} onChange={(e) => setCountry(e.target.value)} /></div>
-        </div>
-        <div className="flex flex-col gap-1.5"><Label>Document number *</Label><Input value={docNo} onChange={(e) => setDocNo(e.target.value)} /></div>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <div className="flex flex-col gap-1.5"><Label>Issued date</Label><PeopleDatePicker value={issuedDate} onChange={setIssuedDate} placeholder="Issued date" /></div>
-          <div className="flex flex-col gap-1.5"><Label>Expiry date</Label><PeopleDatePicker value={expiryDate} onChange={setExpiryDate} placeholder="Expiry date" /></div>
-        </div>
-        <label className="flex items-center gap-2 text-sm">
-          <Checkbox checked={isPrimary} onCheckedChange={(c) => setIsPrimary(Boolean(c))} />
-          Primary identification document
-        </label>
+      <form
+        id="person-sensitive-form"
+        onSubmit={(e) => void handleSubmit(e)}
+        className="flex flex-col gap-3"
+      >
+        <DemographicsFields values={values} onChange={setField} />
       </form>
     </OrgResponsiveModal>
   )

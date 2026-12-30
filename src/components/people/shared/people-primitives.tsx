@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next"
+import "@/lib/i18n"
 import { cn } from "cn"
 import { OrgLookupSelect } from "@/components/organization/shared/org-lookup-select"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
@@ -15,9 +17,7 @@ export function PersonInitialsAvatar({
 }>) {
   return (
     <Avatar className={cn("size-8 shrink-0", className)}>
-      <AvatarFallback className="text-xs font-medium">
-        {getInitials(fullName)}
-      </AvatarFallback>
+      <AvatarFallback className="text-xs font-medium">{getInitials(fullName)}</AvatarFallback>
     </Avatar>
   )
 }
@@ -54,8 +54,9 @@ export function PeopleLegalEntityFilter({
 }: Readonly<{
   className?: string
 }>) {
-  const { activeLegalEntityRefId, setActiveLegalEntityRefId } =
-    useOrganizationContext()
+  const { t: tPeople } = useTranslation()
+
+  const { activeLegalEntityRefId, setActiveLegalEntityRefId } = useOrganizationContext()
   const leQuery = useOrgLegalEntityOptions()
 
   return (
@@ -63,10 +64,10 @@ export function PeopleLegalEntityFilter({
       value={activeLegalEntityRefId}
       onValueChange={setActiveLegalEntityRefId}
       options={leQuery.options}
-      placeholder="All legal entities"
+      placeholder={tPeople("people.text_f6d9ad9928")}
       emptyOptionValue="all"
-      emptyOptionLabel="All legal entities"
-      ariaLabel="Filter by legal entity"
+      emptyOptionLabel={tPeople("people.text_f6d9ad9928")}
+      ariaLabel={tPeople("people.text_e389a7cbaa")}
       className={className}
     />
   )

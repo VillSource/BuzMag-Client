@@ -5,6 +5,7 @@ import { useListChannelMessages } from "@/api/generated/hooks/chat/useListChanne
 import { listMessageRepliesQueryOptions } from "@/api/generated/hooks/chat/useListMessageReplies"
 import { toast } from "@/components/ui/toast"
 import { formatApiErrorMessage } from "@/lib/files/file-api-parsers"
+import i18n from "@/lib/i18n"
 import {
   collectScannedPagesForTarget,
   type OlderReplyDiscoveryResult,
@@ -12,10 +13,7 @@ import {
   useOlderMessagesRealtimePatch,
   useOlderReplyParentsDiscovery,
 } from "@/hooks/use-chat-older-reply-discovery"
-import {
-  parseMessagesList,
-  parseMessagesPage,
-} from "@/lib/chat/chat-api-parsers"
+import { parseMessagesList, parseMessagesPage } from "@/lib/chat/chat-api-parsers"
 import {
   collectReplyParentIds,
   filterVisibleReplies,
@@ -26,24 +24,23 @@ import {
   resolvePromotedHasOlder,
   type ScopedOlderState,
 } from "@/lib/chat/chat-thread-merge"
-import type {
-  NormalizedChatMessage,
-  ParsedMessagesPage,
-} from "@/lib/chat/chat-types"
+import type { NormalizedChatMessage, ParsedMessagesPage } from "@/lib/chat/chat-types"
 
 export const CHAT_MESSAGES_PAGE_SIZE = 40
 
 const EMPTY_MESSAGES: NormalizedChatMessage[] = []
 
 function buildRepliesQueryConfig(id: string) {
-  return Object.assign(
-    listMessageRepliesQueryOptions({ path: { id }, query: { pageSize: 50 } }),
-    { staleTime: 30_000, select: parseMessagesList }
-  )
+  return Object.assign(listMessageRepliesQueryOptions({ path: { id }, query: { pageSize: 50 } }), {
+    staleTime: 30_000,
+    select: parseMessagesList,
+  })
 }
 
 function combineReplyQueries(results: Array<{ data: unknown }>): NormalizedChatMessage[] {
-  const collected = results.flatMap((q) => (q.data ? (q.data as NormalizedChatMessage[]) : EMPTY_MESSAGES))
+  const collected = results.flatMap((q) =>
+    q.data ? (q.data as NormalizedChatMessage[]) : EMPTY_MESSAGES
+  )
   return collected.length > 0 ? collected : EMPTY_MESSAGES
 }
 
@@ -98,7 +95,10 @@ async function fetchOlderChannelPage(options: {
     const page = parseMessagesPage(raw, CHAT_MESSAGES_PAGE_SIZE)
     setOlderState((prev) => ({
       channelId,
-      items: mergeDeduplicatedMessages([page.items, prev.channelId === channelId ? prev.items : []]),
+      items: mergeDeduplicatedMessages([
+        page.items,
+        prev.channelId === channelId ? prev.items : [],
+      ]),
       hasOlder: page.hasMore && page.items.length > 0,
     }))
   } catch (err) {
@@ -108,8 +108,8 @@ async function fetchOlderChannelPage(options: {
     onError()
     toast.add({
       type: "error",
-      title: "Could not load older messages",
-      description: formatApiErrorMessage(err, "Please try again."),
+      title: i18n.t("chatUi.feedback.loadOlderFailed"),
+      description: formatApiErrorMessage(err, i18n.t("chatUi.feedback.tryAgain")),
     })
   }
 }
@@ -145,7 +145,10 @@ function useLoadOlderMessagesAction(options: {
       if (promoted) {
         setOlderState((prev) => ({
           channelId,
-          items: mergeDeduplicatedMessages([promoted.items, prev.channelId === channelId ? prev.items : []]),
+          items: mergeDeduplicatedMessages([
+            promoted.items,
+            prev.channelId === channelId ? prev.items : [],
+          ]),
           hasOlder: resolvePromotedHasOlder(prev, channelId, promoted),
         }))
         return
@@ -194,12 +197,8 @@ function useScopedOlderMessages(channelId: string | undefined) {
   return { olderMessages, hasOlderOverride, setOlderState }
 }
 
-export function useChannelMessagesThread(
-  channelId: string | undefined,
-  targetMessageId?: string
-) {
-  const { olderMessages, hasOlderOverride, setOlderState } =
-    useScopedOlderMessages(channelId)
+export function useChannelMessagesThread(channelId: string | undefined, targetMessageId?: string) {
+  const { olderMessages, hasOlderOverride, setOlderState } = useScopedOlderMessages(channelId)
 
   const latestQuery = useListChannelMessages<ParsedMessagesPage>(
     {
@@ -216,10 +215,7 @@ export function useChannelMessagesThread(
   )
 
   const latestData = latestQuery.data
-  const latestItems = React.useMemo(
-    () => latestData?.items ?? [],
-    [latestData?.items]
-  )
+  const latestItems = React.useMemo(() => latestData?.items ?? [], [latestData?.items])
   const latestHasMore = latestData?.hasMore ?? false
   const discovery = useOlderReplyParentsDiscovery({
     channelId,

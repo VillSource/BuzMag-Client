@@ -1,12 +1,8 @@
+import { useTranslation as useWorkflowTranslation } from "react-i18next"
+import "@/lib/i18n"
 import { PlayIcon } from "lucide-react"
 import type { WorkflowInstanceSummary } from "@/api/generated/types/WorkflowInstanceSummary"
-import {
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from "@/components/ui/empty"
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { InstancesMobileList } from "@/components/workflows/running/instances-mobile-list"
 import { InstancesTable } from "@/components/workflows/running/instances-table"
@@ -46,6 +42,7 @@ export function InstancesMainBody({
   onExport: (instanceId: string) => void
   onDelete: (item: WorkflowInstanceSummary) => void
 }>) {
+  const { t: workflowT } = useWorkflowTranslation()
   if (isLoading) return <WorkflowListSkeleton />
   if (isError) return <WorkflowErrorState onRetry={onRetry} />
   if (items.length === 0) {
@@ -56,10 +53,19 @@ export function InstancesMainBody({
             <EmptyMedia variant="icon">
               <PlayIcon className="size-5" />
             </EmptyMedia>
-            <EmptyTitle>No workflow instances found</EmptyTitle>
+            <EmptyTitle>
+              {workflowT("workflows.text.no_workflow_instances_found", {
+                defaultValue: "No workflow instances found",
+              })}
+            </EmptyTitle>
             <EmptyDescription>
-              Executed and running Elsa workflows will appear here with live
-              status and step traces.
+              {workflowT(
+                "workflows.text.executed_and_running_elsa_workflows_will_appear_here_with_live_status_",
+                {
+                  defaultValue:
+                    "Executed and running Elsa workflows will appear here with live status and step traces.",
+                }
+              )}
             </EmptyDescription>
           </EmptyHeader>
         </Empty>

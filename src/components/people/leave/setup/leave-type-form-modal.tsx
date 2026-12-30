@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import type { CreateLeaveTypeCommand } from "@/api/generated/types/CreateLeaveTypeCommand"
 import type { LeaveTypeDto } from "@/api/generated/types/LeaveTypeDto"
@@ -84,6 +86,8 @@ function LeaveTypeFormBody({
   onCreate,
   onUpdate,
 }: Readonly<Omit<LeaveTypeFormModalProps, "open" | "isPending">>) {
+  const { t: tPeople } = useTranslation()
+
   const isEdit = Boolean(leaveType)
   const [form, setForm] = React.useState(() => initialLtState(leaveType))
   const patch = (p: Partial<LtState>) => setForm((s) => ({ ...s, ...p }))
@@ -110,16 +114,44 @@ function LeaveTypeFormBody({
   }
 
   return (
-    <form id="leave-type-form" onSubmit={(e) => void handleSubmit(e)} className="flex flex-col gap-3.5">
+    <form
+      id="leave-type-form"
+      onSubmit={(e) => void handleSubmit(e)}
+      className="flex flex-col gap-3.5"
+    >
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <Field><FieldLabel>Code *</FieldLabel><Input value={form.code} disabled={isEdit} required placeholder="ANNUAL" onChange={(e) => patch({ code: e.target.value })} /></Field>
-        <Field><FieldLabel>Name *</FieldLabel><Input value={form.name} required placeholder="Annual Leave" onChange={(e) => patch({ name: e.target.value })} /></Field>
+        <Field>
+          <FieldLabel>{tPeople("people.text_35c173445b")}</FieldLabel>
+          <Input
+            value={form.code}
+            disabled={isEdit}
+            required
+            placeholder="ANNUAL"
+            onChange={(e) => patch({ code: e.target.value })}
+          />
+        </Field>
+        <Field>
+          <FieldLabel>{tPeople("people.text_d145bb8309")}</FieldLabel>
+          <Input
+            value={form.name}
+            required
+            placeholder={tPeople("people.text_29a915169b")}
+            onChange={(e) => patch({ name: e.target.value })}
+          />
+        </Field>
       </div>
-      <Field><FieldLabel>International Name</FieldLabel><Input value={form.internationalName} placeholder="Annual Paid Vacation" onChange={(e) => patch({ internationalName: e.target.value })} /></Field>
+      <Field>
+        <FieldLabel>{tPeople("people.text_48abb31be5")}</FieldLabel>
+        <Input
+          value={form.internationalName}
+          placeholder={tPeople("people.text_771a1d4922")}
+          onChange={(e) => patch({ internationalName: e.target.value })}
+        />
+      </Field>
       <div className="divide-y rounded-lg border">
-        {FLAG_ITEMS.map(({ key, label }) => (
+        {FLAG_ITEMS.map(({ key }) => (
           <label key={key} className="flex items-center justify-between gap-3 px-3 py-2 text-sm">
-            <span>{label}</span>
+            <span>{tPeople(`people.flags.${key}`)}</span>
             <Switch checked={Boolean(form[key])} onCheckedChange={(v) => patch({ [key]: v })} />
           </label>
         ))}
@@ -129,19 +161,29 @@ function LeaveTypeFormBody({
 }
 
 export function LeaveTypeFormModal(props: Readonly<LeaveTypeFormModalProps>) {
+  const { t: tPeople } = useTranslation()
+
   const isEdit = Boolean(props.leaveType)
   return (
     <OrgResponsiveModal
       open={props.open}
       onOpenChange={props.onOpenChange}
-      title={isEdit ? "Edit Leave Type" : "New Leave Type"}
-      description="Configure pay status, allowed portions, and day-counting rules"
+      title={
+        isEdit
+          ? tPeople("people.conditional.k646298b72d")
+          : tPeople("people.conditional.k9c321f4add")
+      }
+      description={tPeople("people.text_3c585ae698")}
       footer={
         <>
-          <Button type="button" variant="outline" onClick={() => props.onOpenChange(false)}>Cancel</Button>
+          <Button type="button" variant="outline" onClick={() => props.onOpenChange(false)}>
+            {tPeople("people.text_77dfd2135f")}
+          </Button>
           <Button type="submit" form="leave-type-form" disabled={props.isPending}>
             {props.isPending && <Spinner className="size-3.5" />}
-            {isEdit ? "Save leave type" : "Create leave type"}
+            {isEdit
+              ? tPeople("people.conditional.kb2a3c63d2d")
+              : tPeople("people.conditional.kaf7ae2a64d")}
           </Button>
         </>
       }

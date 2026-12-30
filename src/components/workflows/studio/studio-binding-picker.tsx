@@ -1,3 +1,5 @@
+import { useTranslation as useWorkflowTranslation } from "react-i18next"
+import "@/lib/i18n"
 import type { OutputDefinition } from "@/api/generated/types/OutputDefinition"
 import type { VariableDefinition } from "@/api/generated/types/VariableDefinition"
 import {
@@ -42,12 +44,15 @@ function BindingDisplayLabel({
     <span className="inline-flex min-w-0 max-w-full flex-wrap items-baseline gap-x-1.5 gap-y-0.5 text-left leading-snug whitespace-normal wrap-anywhere">
       <span className="font-medium text-foreground">{name}</span>
       {typeLabel && (
-        <span className="font-mono text-[10px] text-muted-foreground">
-          ({typeLabel})
-        </span>
+        <span className="font-mono text-[10px] text-muted-foreground">({typeLabel})</span>
       )}
     </span>
   )
+}
+
+function UnboundLabel() {
+  const { t: workflowT } = useWorkflowTranslation()
+  return <span className="text-muted-foreground">{workflowT("workflows.text.not_bound")}</span>
 }
 
 function renderOutputSelectedValue(
@@ -71,7 +76,7 @@ function renderOutputSelectedValue(
       />
     )
   }
-  return <span className="text-muted-foreground">(Not bound)</span>
+  return <UnboundLabel />
 }
 
 export interface StudioInputBindingPickerProps {
@@ -89,13 +94,14 @@ export function StudioInputBindingPicker({
   placeholder,
   onSelectVariable,
 }: Readonly<StudioInputBindingPickerProps>) {
+  const { t: workflowT } = useWorkflowTranslation()
   const validVars = variables.filter((v) => Boolean(resolveVarKey(v)))
-  const matchedVar = validVars.find(
-    (v) => resolveVarKey(v) === selectedVariableId
-  )
+  const matchedVar = validVars.find((v) => resolveVarKey(v) === selectedVariableId)
   const resolvedPlaceholder =
     placeholder ??
-    (validVars.length === 0 ? "No variables defined" : "Select variable...")
+    workflowT(
+      validVars.length === 0 ? "workflows.text.no_variables" : "workflows.text.select_variable"
+    )
 
   return (
     <Select
@@ -147,6 +153,7 @@ export function StudioOutputBindingPicker({
   disabled,
   onSelect,
 }: Readonly<StudioOutputBindingPickerProps>) {
+  const { t: workflowT } = useWorkflowTranslation()
   const validVars = variables.filter((v) => Boolean(resolveVarKey(v)))
   const validOutputs = workflowOutputs.filter((o) => Boolean(o.name?.trim()))
   const hasAny = validVars.length > 0 || validOutputs.length > 0
@@ -175,17 +182,23 @@ export function StudioOutputBindingPicker({
       }}
     >
       <SelectTrigger className={TRIGGER_CLASS}>
-        <SelectValue placeholder="Bind output to variable or output...">
+        <SelectValue
+          placeholder={workflowT("workflows.text.bind_output_to_variable_or_output", {
+            defaultValue: "Bind output to variable or output...",
+          })}
+        >
           {renderOutputSelectedValue(matchedVar, matchedOut)}
         </SelectValue>
       </SelectTrigger>
       <SelectContent>
         <SelectItem value={NONE_VALUE} className={ITEM_CLASS}>
-          (Not bound)
+          {workflowT("workflows.text.not_bound", { defaultValue: "(Not bound)" })}
         </SelectItem>
         {validVars.length > 0 && (
           <SelectGroup>
-            <SelectLabel>Variables</SelectLabel>
+            <SelectLabel>
+              {workflowT("workflows.text.variables", { defaultValue: "Variables" })}
+            </SelectLabel>
             {validVars.map((v) => {
               const id = resolveVarKey(v)
               return (
@@ -206,7 +219,9 @@ export function StudioOutputBindingPicker({
         {validVars.length > 0 && validOutputs.length > 0 && <SelectSeparator />}
         {validOutputs.length > 0 && (
           <SelectGroup>
-            <SelectLabel>Workflow Outputs</SelectLabel>
+            <SelectLabel>
+              {workflowT("workflows.text.workflow_outputs", { defaultValue: "Workflow Outputs" })}
+            </SelectLabel>
             {validOutputs.map((out) => {
               const name = out.name!.trim()
               return (

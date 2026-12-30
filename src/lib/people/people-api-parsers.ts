@@ -1,3 +1,4 @@
+import i18n from "@/lib/i18n"
 import type { UnifiedOptionItemDto } from "@/api/generated/types/UnifiedOptionItemDto"
 
 export {
@@ -102,13 +103,16 @@ export function formatPeopleDateTime(value: string | null | undefined): string {
   if (Number.isNaN(parsed.getTime())) {
     return "—"
   }
-  return new Intl.DateTimeFormat(undefined, {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  }).format(parsed)
+  return new Intl.DateTimeFormat(
+    i18n.resolvedLanguage === "th" ? "th-TH-u-ca-gregory" : undefined,
+    {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    }
+  ).format(parsed)
 }
 
 export function todayDateInputValue(): string {
@@ -142,36 +146,53 @@ export function isScheduledTransactionState(state: string | null | undefined): b
   return norm.includes("schedul") || norm.includes("pending") || norm.includes("future")
 }
 
+const LIFECYCLE_LABEL_KEYS: Record<WorkerLifecycleKind, string> = {
+  "confirm-probation": "peopleUi.workers.lifecycle.actions.confirmProbation",
+  "extend-probation": "peopleUi.workers.lifecycle.actions.extendProbation",
+  leave: "peopleUi.workers.lifecycle.actions.leave",
+  "return-leave": "peopleUi.workers.lifecycle.actions.returnLeave",
+  suspend: "peopleUi.workers.lifecycle.actions.suspend",
+  reinstate: "peopleUi.workers.lifecycle.actions.reinstate",
+  terminate: "peopleUi.workers.lifecycle.actions.terminate",
+  rehire: "peopleUi.workers.lifecycle.actions.rehire",
+  "cancel-pre-hire": "peopleUi.workers.lifecycle.actions.cancelPreHire",
+}
+
 const SPECIAL_STATUS_ACTIONS: Array<{
   pattern: RegExp
-  actions: WorkerLifecycleOption[]
+  actions: Array<{ kind: WorkerLifecycleKind; destructive?: boolean }>
 }> = [
   {
     pattern: /^(?:terminat|cancel)/,
-    actions: [{ kind: "rehire", label: "Rehire worker" }],
+    actions: [{ kind: "rehire" }],
   },
   {
     pattern: /prehire|pre-hire|pending/,
     actions: [
-      { kind: "cancel-pre-hire", label: "Cancel pre-hire", destructive: true },
-      { kind: "terminate", label: "Terminate", destructive: true },
+      { kind: "cancel-pre-hire", destructive: true },
+      { kind: "terminate", destructive: true },
     ],
   },
   {
     pattern: /leave/,
-    actions: [
-      { kind: "return-leave", label: "Return from leave" },
-      { kind: "terminate", label: "Terminate", destructive: true },
-    ],
+    actions: [{ kind: "return-leave" }, { kind: "terminate", destructive: true }],
   },
   {
     pattern: /suspend/,
-    actions: [
-      { kind: "reinstate", label: "Reinstate worker" },
-      { kind: "terminate", label: "Terminate", destructive: true },
-    ],
+    actions: [{ kind: "reinstate" }, { kind: "terminate", destructive: true }],
   },
 ]
+
+function toLifecycleOption(entry: {
+  kind: WorkerLifecycleKind
+  destructive?: boolean
+}): WorkerLifecycleOption {
+  return {
+    kind: entry.kind,
+    label: i18n.t(LIFECYCLE_LABEL_KEYS[entry.kind]),
+    ...(entry.destructive ? { destructive: true } : {}),
+  }
+}
 
 export function getWorkerLifecycleActions(
   currentStatus: string | null | undefined,
@@ -180,19 +201,17 @@ export function getWorkerLifecycleActions(
   const norm = (currentStatus ?? "").trim().toLowerCase()
   const matched = SPECIAL_STATUS_ACTIONS.find((entry) => entry.pattern.test(norm))
   if (matched) {
-    return matched.actions
+    return matched.actions.map(toLifecycleOption)
   }
-  const probation: WorkerLifecycleOption[] =
+  const probation: Array<{ kind: WorkerLifecycleKind; destructive?: boolean }> =
     norm.includes("probat") || hasProbationEnd
-      ? [
-          { kind: "confirm-probation", label: "Confirm probation" },
-          { kind: "extend-probation", label: "Extend probation" },
-        ]
+      ? [{ kind: "confirm-probation" }, { kind: "extend-probation" }]
       : []
-  return [
+  const actions: Array<{ kind: WorkerLifecycleKind; destructive?: boolean }> = [
     ...probation,
-    { kind: "leave", label: "Start leave of absence" },
-    { kind: "suspend", label: "Suspend worker" },
-    { kind: "terminate", label: "Terminate", destructive: true },
+    { kind: "leave" },
+    { kind: "suspend" },
+    { kind: "terminate", destructive: true },
   ]
+  return actions.map(toLifecycleOption)
 }

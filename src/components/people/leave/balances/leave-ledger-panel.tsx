@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import { cn } from "cn"
 import type { LeaveBalanceDto } from "@/api/generated/types/LeaveBalanceDto"
@@ -17,6 +19,8 @@ export interface LeaveLedgerPanelProps {
 }
 
 function LedgerBody({ balanceId }: Readonly<{ balanceId: string }>) {
+  const { t: tPeople } = useTranslation()
+
   const [pageNumber, setPageNumber] = React.useState(1)
   const query = useLeaveLedgerQuery(balanceId, pageNumber)
   const txTypes = useLeaveLedgerTransactionTypeOptions()
@@ -25,14 +29,16 @@ function LedgerBody({ balanceId }: Readonly<{ balanceId: string }>) {
   if (query.isLoading) {
     return (
       <div className="flex flex-col gap-2">
-        {["a", "b", "c", "d", "e"].map((k) => <Skeleton key={k} className="h-14 rounded-lg" />)}
+        {["a", "b", "c", "d", "e"].map((k) => (
+          <Skeleton key={k} className="h-14 rounded-lg" />
+        ))}
       </div>
     )
   }
   if (items.length === 0) {
     return (
       <div className="rounded-lg border border-dashed p-6 text-center text-xs text-muted-foreground">
-        No ledger entries recorded for this balance yet.
+        {tPeople("people.text_d695133e83")}
       </div>
     )
   }
@@ -47,13 +53,30 @@ function LedgerBody({ balanceId }: Readonly<{ balanceId: string }>) {
             <div key={entry.refId} className="flex items-start justify-between gap-3 px-3.5 py-2.5">
               <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <div className="flex items-center gap-2">
-                  <Badge variant="outline" className="text-[10px]">{getOptionLabel(txTypes.labelMap, entry.transactionType)}</Badge>
-                  {entry.expiresAt && <span className="text-[11px] text-muted-foreground">Exp: {entry.expiresAt.slice(0, 10)}</span>}
+                  <Badge variant="outline" className="text-[10px]">
+                    {getOptionLabel(txTypes.labelMap, entry.transactionType)}
+                  </Badge>
+                  {entry.expiresAt && (
+                    <span className="text-[11px] text-muted-foreground">
+                      {tPeople("peopleUi.leaveBalances.ledger.expiresLabel", {
+                        date: entry.expiresAt.slice(0, 10),
+                      })}
+                    </span>
+                  )}
                 </div>
                 {entry.remark && <p className="text-xs text-foreground">{entry.remark}</p>}
-                <span className="text-[11px] text-muted-foreground">{new Date(entry.createdAt).toLocaleString()}</span>
+                <span className="text-[11px] text-muted-foreground">
+                  {new Date(entry.createdAt).toLocaleString()}
+                </span>
               </div>
-              <span className={cn("shrink-0 font-mono text-sm font-semibold tabular-nums", isPos ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400")}>
+              <span
+                className={cn(
+                  "shrink-0 font-mono text-sm font-semibold tabular-nums",
+                  isPos
+                    ? "text-emerald-600 dark:text-emerald-400"
+                    : "text-rose-600 dark:text-rose-400"
+                )}
+              >
                 {isPos ? `+${amount}` : amount}
               </span>
             </div>
@@ -62,9 +85,28 @@ function LedgerBody({ balanceId }: Readonly<{ balanceId: string }>) {
       </div>
       {query.paged.totalPages > 1 && (
         <div className="flex items-center justify-between pt-2">
-          <Button type="button" size="xs" variant="outline" disabled={pageNumber <= 1} onClick={() => setPageNumber((p) => p - 1)}>Previous</Button>
-          <span className="text-xs text-muted-foreground tabular-nums">Page {pageNumber} of {query.paged.totalPages}</span>
-          <Button type="button" size="xs" variant="outline" disabled={pageNumber >= query.paged.totalPages} onClick={() => setPageNumber((p) => p + 1)}>Next</Button>
+          <Button
+            type="button"
+            size="xs"
+            variant="outline"
+            disabled={pageNumber <= 1}
+            onClick={() => setPageNumber((p) => p - 1)}
+          >
+            {tPeople("people.text_50f94286ba")}
+          </Button>
+          <span className="text-xs text-muted-foreground tabular-nums">
+            {tPeople("people.text_fb06270f7c")} {pageNumber} {tPeople("people.text_de04fa0e29")}{" "}
+            {query.paged.totalPages}
+          </span>
+          <Button
+            type="button"
+            size="xs"
+            variant="outline"
+            disabled={pageNumber >= query.paged.totalPages}
+            onClick={() => setPageNumber((p) => p + 1)}
+          >
+            {tPeople("people.text_bc981983e7")}
+          </Button>
         </div>
       )}
     </div>
@@ -76,12 +118,21 @@ export function LeaveLedgerPanel({
   leaveTypeName,
   onOpenChange,
 }: Readonly<LeaveLedgerPanelProps>) {
+  const { t } = useTranslation()
+
   return (
     <OrgResponsivePanel
       open={Boolean(balance)}
       onOpenChange={onOpenChange}
-      title={`${leaveTypeName} Ledger`}
-      description={balance ? `Policy Year ${balance.policyYear} · Available: ${balance.available}` : undefined}
+      title={t("peopleUi.leaveBalances.ledger.panelTitle", { leaveType: leaveTypeName })}
+      description={
+        balance
+          ? t("peopleUi.leaveBalances.ledger.panelDescription", {
+              year: balance.policyYear,
+              available: balance.available,
+            })
+          : undefined
+      }
       desktopMaxWidthClass="sm:max-w-lg"
     >
       <ScrollArea className="min-h-0 flex-1">

@@ -1,3 +1,5 @@
+import { useTranslation as useFilesExtraTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import { ExternalLinkIcon, RefreshCwIcon } from "lucide-react"
 import pdfWorkerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url"
@@ -71,10 +73,13 @@ function useVisiblePageObserver({
 }
 
 function PdfLoadingFallback() {
+  const { t: _filesExtraT } = useFilesExtraTranslation()
   return (
     <div className="flex flex-col items-center justify-center gap-2 py-16">
       <Spinner className="size-6" />
-      <span className="text-xs text-muted-foreground">Loading PDF...</span>
+      <span className="text-xs text-muted-foreground">
+        {_filesExtraT("filesExtra.text.k3f59edc19d", { defaultValue: "Loading PDF..." })}
+      </span>
     </div>
   )
 }
@@ -86,28 +91,31 @@ function PdfErrorFallback({
   previewUrl: string
   onRetry: () => void
 }>) {
+  const { t: _filesExtraT } = useFilesExtraTranslation()
   return (
     <div className="flex h-full w-full items-center justify-center p-4">
       <Alert variant="destructive" className="max-w-md">
-        <AlertTitle>Failed to load PDF</AlertTitle>
+        <AlertTitle>
+          {_filesExtraT("filesExtra.text.k8e6d5b34f5", { defaultValue: "Failed to load PDF" })}
+        </AlertTitle>
         <AlertDescription className="mt-2 flex flex-col gap-2">
           <span>
-            The PDF could not be rendered inline. It may be corrupted or blocked
-            by cross-origin settings.
+            {_filesExtraT("filesExtra.text.k444465bbdc", {
+              defaultValue:
+                "The PDF could not be rendered inline. It may be corrupted or blocked by cross-origin settings.",
+            })}
           </span>
           <div className="flex flex-wrap gap-2">
             <Button size="sm" variant="outline" onClick={onRetry}>
               <RefreshCwIcon className="size-3.5" />
-              Retry
+              {_filesExtraT("filesExtra.text.k9f5cd8a2e8", { defaultValue: "Retry" })}
             </Button>
             <Button
               size="sm"
-              render={
-                <a href={previewUrl} target="_blank" rel="noopener noreferrer" />
-              }
+              render={<a href={previewUrl} target="_blank" rel="noopener noreferrer" />}
             >
               <ExternalLinkIcon className="size-3.5" />
-              Open in new tab
+              {_filesExtraT("filesExtra.text.k71bf47a728", { defaultValue: "Open in new tab" })}
             </Button>
           </div>
         </AlertDescription>
@@ -149,8 +157,7 @@ export default function PdfPreviewViewer({
     })
   }
 
-  const baseWidth =
-    containerWidth > 0 ? Math.min(containerWidth, MAX_BASE_WIDTH) : undefined
+  const baseWidth = containerWidth > 0 ? Math.min(containerWidth, MAX_BASE_WIDTH) : undefined
   const frameClass = fullScreen
     ? "relative h-full w-full overflow-hidden bg-muted/30"
     : "relative h-[60vh] overflow-hidden rounded-xl border bg-muted/20"
@@ -166,10 +173,7 @@ export default function PdfPreviewViewer({
           file={previewUrl}
           loading={<PdfLoadingFallback />}
           error={
-            <PdfErrorFallback
-              previewUrl={previewUrl}
-              onRetry={() => setRetryKey((k) => k + 1)}
-            />
+            <PdfErrorFallback previewUrl={previewUrl} onRetry={() => setRetryKey((k) => k + 1)} />
           }
           onLoadSuccess={({ numPages: total }) => {
             setNumPages(total)

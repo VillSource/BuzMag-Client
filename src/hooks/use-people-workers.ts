@@ -1,3 +1,5 @@
+import { localizePeopleMessage } from "@/lib/people/people-message"
+import i18n from "@/lib/i18n"
 import * as React from "react"
 import { useQueryClient } from "@tanstack/react-query"
 import { useCancelPreHire } from "@/api/generated/hooks/people/useCancelPreHire"
@@ -59,13 +61,13 @@ function wrToastOpts<TVars extends { path: { workRelationshipRefId: string } }>(
     mutation: {
       onSuccess: (_: unknown, vars: TVars) => {
         invalidate(vars.path.workRelationshipRefId)
-        toast.add({ type: "success" as const, title: successTitle })
+        toast.add({ type: "success" as const, title: localizePeopleMessage(successTitle) })
       },
       onError: (err: unknown) =>
         toast.add({
           type: "error" as const,
-          title: errorTitle,
-          description: formatPeopleError(err, fallback),
+          title: localizePeopleMessage(errorTitle),
+          description: formatPeopleError(err, localizePeopleMessage(fallback)),
         }),
     },
   }
@@ -113,10 +115,20 @@ function useWorkerTransitionMutations(invalidate: (refId?: string) => void) {
     wrToastOpts(invalidate, "Probation extended", "Extend failed", "Could not extend probation.")
   )
   const leaveMut = useStartWorkerLeaveOfAbsence(
-    wrToastOpts(invalidate, "Placed on leave of absence", "Leave failed", "Could not start leave of absence.")
+    wrToastOpts(
+      invalidate,
+      "Placed on leave of absence",
+      "Leave failed",
+      "Could not start leave of absence."
+    )
   )
   const returnMut = useReturnWorkerFromLeave(
-    wrToastOpts(invalidate, "Returned from leave", "Return failed", "Could not return worker from leave.")
+    wrToastOpts(
+      invalidate,
+      "Returned from leave",
+      "Return failed",
+      "Could not return worker from leave."
+    )
   )
   const suspendMut = useSuspendWorker(
     wrToastOpts(invalidate, "Worker suspended", "Suspend failed", "Could not suspend worker.")
@@ -181,7 +193,8 @@ export function usePeopleWorkerMutations() {
       void queryClient.invalidateQueries({
         predicate: (q) => {
           const first = q.queryKey[0]
-          const url = typeof first === "object" && first !== null && "url" in first ? String(first.url) : ""
+          const url =
+            typeof first === "object" && first !== null && "url" in first ? String(first.url) : ""
           return (
             url.includes("/work-relationships/by-person/") ||
             url.includes("/position-assignments/") ||
@@ -202,18 +215,26 @@ export function usePeopleWorkerMutations() {
     mutation: {
       onSuccess: () => {
         invalidate()
-        toast.add({ type: "success", title: "Worker hired" })
+        toast.add({ type: "success", title: i18n.t("people.toast.k679c5d2486") })
       },
       onError: (err) =>
         toast.add({
           type: "error",
-          title: "Hire failed",
-          description: formatPeopleError(err, "Could not hire worker."),
+          title: i18n.t("people.toast.k24d923c888"),
+          description: formatPeopleError(
+            err,
+            i18n.t("peopleUi.workers.hire.toast.hireErrorFallback")
+          ),
         }),
     },
   })
   const termsMut = useUpdateWorkRelationshipTerms(
-    wrToastOpts(invalidate, "Engagement terms updated", "Update failed", "Could not update engagement terms.")
+    wrToastOpts(
+      invalidate,
+      "Engagement terms updated",
+      "Update failed",
+      "Could not update engagement terms."
+    )
   )
   const transitions = useWorkerTransitionMutations(invalidate)
 

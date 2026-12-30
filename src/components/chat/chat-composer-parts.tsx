@@ -1,3 +1,6 @@
+import type { TFunction } from "i18next"
+import { useTranslation as useChatExtraTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import { AtSignIcon, PaperclipIcon, SendHorizontalIcon, XIcon } from "lucide-react"
 import { ChatPresenceAvatar } from "@/components/chat/chat-presence-avatar"
@@ -12,18 +15,9 @@ import {
   AttachmentMedia,
   AttachmentTitle,
 } from "@/components/ui/attachment"
-import {
-  Drawer,
-  DrawerContent,
-  DrawerHeader,
-  DrawerTitle,
-} from "@/components/ui/drawer"
+import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from "@/components/ui/drawer"
 import { InputGroupAddon, InputGroupButton } from "@/components/ui/input-group"
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover"
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Spinner } from "@/components/ui/spinner"
 import { mergeFileAssetMetadata } from "@/hooks/use-chat-attachment-download"
 import { useIsMobile } from "@/hooks/use-mobile"
@@ -43,9 +37,14 @@ function resolvePendingDisplayMeta(item: PendingChatAttachment) {
   )
 }
 
-function formatUploadStatusLabel(item: PendingChatAttachment, sizeBytes: number): string {
-  if (item.status === "uploading") return `Uploading ${item.progress}%`
-  if (item.status === "error") return item.error ?? "Upload failed"
+function formatUploadStatusLabel(
+  item: PendingChatAttachment,
+  sizeBytes: number,
+  t: TFunction
+): string {
+  if (item.status === "uploading")
+    return t("chatExtra.text.uploading_progress", { progress: item.progress })
+  if (item.status === "error") return item.error ?? t("chatExtra.text.upload_failed")
   return formatFileSize(sizeBytes)
 }
 
@@ -56,6 +55,7 @@ export function PendingUploadsStrip({
   items: PendingChatAttachment[]
   onRemove: (localId: string) => void
 }>) {
+  const { t } = useChatExtraTranslation()
   if (items.length === 0) {
     return null
   }
@@ -79,13 +79,13 @@ export function PendingUploadsStrip({
             <AttachmentContent>
               <AttachmentTitle>{meta.fileName}</AttachmentTitle>
               <AttachmentDescription>
-                {formatUploadStatusLabel(item, meta.sizeBytes)}
+                {formatUploadStatusLabel(item, meta.sizeBytes, t)}
               </AttachmentDescription>
             </AttachmentContent>
             <AttachmentActions>
               <AttachmentAction
                 onClick={() => onRemove(item.localId)}
-                aria-label={`Remove ${meta.fileName}`}
+                aria-label={t("chatExtra.text.remove_named", { name: meta.fileName })}
               >
                 <XIcon />
               </AttachmentAction>
@@ -138,6 +138,7 @@ export function MentionPickerButton({
   users: ChatUserSummary[]
   onSelectUser: (user: ChatUserSummary) => void
 }>) {
+  const { t: chatExtraT } = useChatExtraTranslation()
   const isMobile = useIsMobile()
   const [open, setOpen] = React.useState(false)
   if (users.length === 0) {
@@ -155,19 +156,20 @@ export function MentionPickerButton({
           size="icon-xs"
           disabled={disabled}
           onClick={() => setOpen(true)}
-          aria-label="Mention teammate"
+          aria-label={chatExtraT("chatExtra.text.mention_teammate", {
+            defaultValue: "Mention teammate",
+          })}
         >
           <AtSignIcon />
         </InputGroupButton>
-        <Drawer
-          open={open}
-          onOpenChange={setOpen}
-          swipeDirection="down"
-          showSwipeHandle
-        >
+        <Drawer open={open} onOpenChange={setOpen} swipeDirection="down" showSwipeHandle>
           <DrawerContent className="max-h-[70dvh]">
             <DrawerHeader className="border-b pb-3 text-left group-data-[swipe-axis=y]/drawer-popup:text-left">
-              <DrawerTitle>Mention channel member</DrawerTitle>
+              <DrawerTitle>
+                {chatExtraT("chatExtra.text.mention_channel_member", {
+                  defaultValue: "Mention channel member",
+                })}
+              </DrawerTitle>
             </DrawerHeader>
             <div className="min-h-0 flex-1 overflow-y-auto p-2 pb-[max(1rem,env(safe-area-inset-bottom))]">
               <MentionPickerList users={users} onPick={handlePick} />
@@ -185,7 +187,9 @@ export function MentionPickerButton({
           <InputGroupButton
             size="icon-xs"
             disabled={disabled}
-            aria-label="Mention teammate"
+            aria-label={chatExtraT("chatExtra.text.mention_teammate", {
+              defaultValue: "Mention teammate",
+            })}
           />
         }
       >
@@ -193,7 +197,7 @@ export function MentionPickerButton({
       </PopoverTrigger>
       <PopoverContent className="w-64 p-1.5" align="start">
         <div className="px-2 pb-1 text-[11px] font-medium text-muted-foreground">
-          Channel members
+          {chatExtraT("chatExtra.text.channel_members", { defaultValue: "Channel members" })}
         </div>
         <div className="max-h-48 overflow-y-auto">
           <MentionPickerList users={users} onPick={handlePick} />
@@ -222,6 +226,7 @@ export function ComposerToolbarAddon({
   onInsertMention: (user: ChatUserSummary) => void
   onSubmit: () => void
 }>) {
+  const { t: chatExtraT } = useChatExtraTranslation()
   return (
     <InputGroupAddon align="block-end" className="justify-between">
       <div className="flex items-center gap-1">
@@ -229,7 +234,7 @@ export function ComposerToolbarAddon({
           size="icon-xs"
           disabled={disabled}
           onClick={onPickFiles}
-          aria-label="Attach files"
+          aria-label={chatExtraT("chatExtra.text.attach_files", { defaultValue: "Attach files" })}
         >
           <PaperclipIcon />
         </InputGroupButton>
@@ -240,12 +245,7 @@ export function ComposerToolbarAddon({
         />
       </div>
 
-      <InputGroupButton
-        variant="default"
-        size="xs"
-        disabled={isSendDisabled}
-        onClick={onSubmit}
-      >
+      <InputGroupButton variant="default" size="xs" disabled={isSendDisabled} onClick={onSubmit}>
         {isBusy ? <Spinner /> : <SendHorizontalIcon />}
         <span>{sendLabel}</span>
       </InputGroupButton>

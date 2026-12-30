@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import { cn } from "cn"
 import type { VisibilityKey } from "@/api/generated/types/Visibility"
@@ -30,10 +32,7 @@ interface FileGridCardProps {
   onDownload: (file: NormalizedFileAsset) => void
   onInspect: (file: NormalizedFileAsset) => void
   onCopyPublicUrl: (file: NormalizedFileAsset) => void
-  onToggleVisibility: (
-    file: NormalizedFileAsset,
-    nextVisibility: VisibilityKey
-  ) => void
+  onToggleVisibility: (file: NormalizedFileAsset, nextVisibility: VisibilityKey) => void
   onRequestDelete: (file: NormalizedFileAsset) => void
   onRestore: (file: NormalizedFileAsset) => void
 }
@@ -47,15 +46,7 @@ function handleGridCardKeyDown(options: {
   onInspect: (file: NormalizedFileAsset) => void
   onPreview: (file: NormalizedFileAsset) => void
 }) {
-  const {
-    event,
-    file,
-    isMobile,
-    isTrashView,
-    onSelectFile,
-    onInspect,
-    onPreview,
-  } = options
+  const { event, file, isMobile, isTrashView, onSelectFile, onInspect, onPreview } = options
   if (event.target !== event.currentTarget) {
     return
   }
@@ -82,27 +73,21 @@ function FileGridCardFooter({
   isTrashView: boolean
   showOwnerTypeColumn: boolean
 }>) {
+  useTranslation()
   return (
     <CardFooter className="flex flex-wrap items-center justify-between gap-2 bg-transparent pt-0 text-xs text-muted-foreground">
       <div className="flex min-w-0 flex-wrap items-center gap-1.5">
         <FileVisibilityBadge visibility={file.visibility} />
         <FileStatusBadge status={file.status} />
         {showOwnerTypeColumn && (
-          <Badge
-            variant="outline"
-            className="hidden max-w-28 truncate sm:inline-flex"
-          >
+          <Badge variant="outline" className="hidden max-w-28 truncate sm:inline-flex">
             {file.ownerType}
           </Badge>
         )}
       </div>
       <span className="shrink-0 tabular-nums">
         {formatFileSize(file.sizeBytes)} ·{" "}
-        {formatFileDate(
-          isTrashView
-            ? (file.deletedOnUtc ?? file.createdAtUtc)
-            : file.createdAtUtc
-        )}
+        {formatFileDate(isTrashView ? (file.deletedOnUtc ?? file.createdAtUtc) : file.createdAtUtc)}
       </span>
     </CardFooter>
   )
@@ -160,15 +145,8 @@ const FileGridCard = React.memo(function FileGridCard({
       )}
     >
       <CardHeader className="flex flex-row items-center gap-2 space-y-0">
-        <FileTypeIcon
-          fileName={file.originalFileName}
-          category={file.category}
-          size="sm"
-        />
-        <span
-          className="min-w-0 flex-1 truncate text-sm font-medium"
-          title={file.originalFileName}
-        >
+        <FileTypeIcon fileName={file.originalFileName} category={file.category} size="sm" />
+        <span className="min-w-0 flex-1 truncate text-sm font-medium" title={file.originalFileName}>
           {file.originalFileName}
         </span>
         <FileItemActionsMenu
@@ -189,11 +167,7 @@ const FileGridCard = React.memo(function FileGridCard({
       </CardHeader>
 
       <CardContent>
-        <FileThumbnail
-          file={file}
-          variant="grid"
-          isTrashView={isTrashView}
-        />
+        <FileThumbnail file={file} variant="grid" isTrashView={isTrashView} />
       </CardContent>
 
       <FileGridCardFooter

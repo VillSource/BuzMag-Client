@@ -1,3 +1,5 @@
+import { useTranslation as useAdminOrgTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import type { CostCenterDetailResponse } from "@/api/generated/types/CostCenterDetailResponse"
 import type { CreateCostCenterRequest } from "@/api/generated/types/CreateCostCenterRequest"
@@ -56,6 +58,48 @@ function isCostCenterValid(form: CostCenterFormState, isEdit: boolean): boolean 
   return base.every((v) => v.trim().length > 0) && (isEdit || Boolean(form.legalEntityRefId))
 }
 
+function buildCostCenterPayload(form: CostCenterFormState) {
+  return {
+    code: form.code.trim(),
+    name: form.name.trim(),
+    intlName: form.intlName.trim(),
+    functionType: form.functionType,
+    description: normalizeNullableText(form.description),
+    parentRefId: normalizeNullableText(form.parentRefId),
+    orgUnitRefId: normalizeNullableText(form.orgUnitRefId),
+    responsibleRefId: normalizeNullableText(form.responsibleRefId),
+    validFrom: fromDateInputValue(form.validFrom),
+    validTo: fromDateInputValue(form.validTo),
+  }
+}
+
+function CostCenterFormFooter({
+  isEdit,
+  canSubmit,
+  isPending,
+  onCancel,
+}: Readonly<{
+  isEdit: boolean
+  canSubmit: boolean
+  isPending: boolean
+  onCancel: () => void
+}>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
+  return (
+    <>
+      <Button type="button" variant="outline" disabled={isPending} onClick={onCancel}>
+        {_adminOrgT("organization.text.k77dfd2135f", { defaultValue: "Cancel" })}
+      </Button>
+      <Button type="submit" form="org-cost-center-form" disabled={!canSubmit || isPending}>
+        {isPending && <Spinner className="size-3.5" />}
+        {isEdit
+          ? _adminOrgT("organization.text.k179359b39e", { defaultValue: "Save changes" })
+          : _adminOrgT("organization.text.kf2a5f25e91", { defaultValue: "Create cost center" })}
+      </Button>
+    </>
+  )
+}
+
 export interface CostCenterFormModalProps {
   open: boolean
   item: CostCenterDetailResponse | null
@@ -74,6 +118,7 @@ function CostCenterFormInner({
   onCreate,
   onUpdate,
 }: Readonly<Omit<CostCenterFormModalProps, "open">>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   const isEdit = Boolean(item)
   const [form, setForm] = React.useState(() => buildInitial(item, defaultLegalEntityRefId))
   const setField = <K extends keyof CostCenterFormState>(key: K, val: CostCenterFormState[K]) =>
@@ -87,18 +132,7 @@ function CostCenterFormInner({
     if (!canSubmit || isPending) {
       return
     }
-    const base = {
-      code: form.code.trim(),
-      name: form.name.trim(),
-      intlName: form.intlName.trim(),
-      functionType: form.functionType,
-      description: normalizeNullableText(form.description),
-      parentRefId: normalizeNullableText(form.parentRefId),
-      orgUnitRefId: normalizeNullableText(form.orgUnitRefId),
-      responsibleRefId: normalizeNullableText(form.responsibleRefId),
-      validFrom: fromDateInputValue(form.validFrom),
-      validTo: fromDateInputValue(form.validTo),
-    }
+    const base = buildCostCenterPayload(form)
     try {
       if (item) {
         await onUpdate(item.refId, base)
@@ -124,24 +158,22 @@ function CostCenterFormInner({
           onOpenChange(n)
         }
       }}
-      title={isEdit ? "Edit cost center" : "Create cost center"}
-      description="Configure accounting cost center hierarchy and functional classification."
+      title={
+        isEdit
+          ? _adminOrgT("organization.text.k779ce8a605", { defaultValue: "Edit cost center" })
+          : _adminOrgT("organization.text.kf2a5f25e91", { defaultValue: "Create cost center" })
+      }
+      description={_adminOrgT("organization.text.kcda7b00813", {
+        defaultValue: "Configure accounting cost center hierarchy and functional classification.",
+      })}
       desktopMaxWidthClass="sm:max-w-xl"
       footer={
-        <>
-          <Button
-            type="button"
-            variant="outline"
-            disabled={isPending}
-            onClick={() => onOpenChange(false)}
-          >
-            Cancel
-          </Button>
-          <Button type="submit" form="org-cost-center-form" disabled={!canSubmit || isPending}>
-            {isPending && <Spinner className="size-3.5" />}
-            {isEdit ? "Save changes" : "Create cost center"}
-          </Button>
-        </>
+        <CostCenterFormFooter
+          isEdit={isEdit}
+          canSubmit={canSubmit}
+          isPending={isPending}
+          onCancel={() => onOpenChange(false)}
+        />
       }
     >
       <form
@@ -155,7 +187,13 @@ function CostCenterFormInner({
           excludeParentRefId={item?.refId}
           onChange={setField}
         />
-        {datesInvalid && <FieldError>Valid to must be on or after Valid from.</FieldError>}
+        {datesInvalid && (
+          <FieldError>
+            {_adminOrgT("organization.text.kf591bb9082", {
+              defaultValue: "Valid to must be on or after Valid from.",
+            })}
+          </FieldError>
+        )}
       </form>
     </OrgResponsiveModal>
   )

@@ -1,10 +1,10 @@
+import type { TFunction } from "i18next"
+import { useTranslation as useResumeTranslation } from "react-i18next"
+import "@/lib/i18n"
+import { useTranslation as useWorkflowTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
-import {
-  AlertTriangleIcon,
-  ChevronDownIcon,
-  ChevronUpIcon,
-  XIcon,
-} from "lucide-react"
+import { AlertTriangleIcon, ChevronDownIcon, ChevronUpIcon, XIcon } from "lucide-react"
 import type { ActivityExecutionRecord } from "@/api/generated/types/ActivityExecutionRecord"
 import type { ResolvedVariableModel } from "@/api/generated/types/ResolvedVariableModel"
 import type { WorkflowInstanceModel } from "@/api/generated/types/WorkflowInstanceModel"
@@ -22,23 +22,19 @@ import {
   formatDurationMs,
   formatRelativeTimestamp,
 } from "@/lib/workflows/elsa-instance-parsers"
-import {
-  detectSubflowSlots,
-  type SubflowPathSegment,
-} from "@/lib/workflows/elsa-subworkflow"
+import { detectSubflowSlots, type SubflowPathSegment } from "@/lib/workflows/elsa-subworkflow"
 import type {
   ElsaCanvasNode,
   NodeInspectMeta,
   WorkflowExecutionSummary,
 } from "@/lib/workflows/workflow-types"
 
-function resolveNodeStatusSentence(meta: NodeInspectMeta): string {
-  if (meta.status === "waiting") return "Currently paused here awaiting action."
-  if (meta.status === "running") return "Currently executing."
-  if (meta.status === "faulted") return "Encountered an error during execution."
-  if (meta.status === "unreached") return "Not reached in this workflow run."
-  const times = meta.visitCount === 1 ? "time" : "times"
-  return `Visited ${meta.visitCount} ${times} during this run.`
+function resolveNodeStatusSentence(meta: NodeInspectMeta, t: TFunction): string {
+  if (meta.status === "waiting") return t("workflowsUi.running.inspector.statusWaiting")
+  if (meta.status === "running") return t("workflowsUi.running.inspector.statusRunning")
+  if (meta.status === "faulted") return t("workflowsUi.running.inspector.statusFaulted")
+  if (meta.status === "unreached") return t("workflowsUi.running.inspector.statusUnreached")
+  return t("workflowsUi.running.inspector.statusVisited", { count: meta.visitCount })
 }
 
 function TelemetryRecordsBody({
@@ -48,11 +44,20 @@ function TelemetryRecordsBody({
   executions: ActivityExecutionRecord[]
   isLoading?: boolean
 }>) {
-  if (isLoading) return <p className="text-[11px] text-muted-foreground">Loading telemetry...</p>
+  const { t: _resumeT } = useResumeTranslation()
+  const { t: workflowT } = useWorkflowTranslation()
+  if (isLoading)
+    return (
+      <p className="text-[11px] text-muted-foreground">
+        {workflowT("workflows.text.loading_telemetry", { defaultValue: "Loading telemetry..." })}
+      </p>
+    )
   if (executions.length === 0) {
     return (
       <p className="text-[11px] text-muted-foreground">
-        No low-level activity records recorded directly on this node.
+        {workflowT("workflows.text.no_low_level_activity_records_recorded_directly_on_this_node", {
+          defaultValue: "No low-level activity records recorded directly on this node.",
+        })}
       </p>
     )
   }
@@ -61,17 +66,30 @@ function TelemetryRecordsBody({
       {executions.map((rec, idx) => (
         <div key={rec.id ?? idx} className="flex flex-col gap-2 rounded-lg border bg-card p-2.5">
           <div className="flex items-center justify-between text-[11px]">
-            <span className="font-semibold">Run #{idx + 1}</span>
+            <span className="font-semibold">
+              {_resumeT("workflows.text.resume_3141ef4f8e", { defaultValue: "Run #" })}
+              {idx + 1}
+            </span>
             <span className="font-mono text-muted-foreground">
               {formatDurationMs(computeInstanceDurationMs(rec.startedAt, rec.completedAt))}
             </span>
           </div>
           <div className="text-[10px] text-muted-foreground">
-            Started {formatRelativeTimestamp(rec.startedAt)}
+            {workflowT("workflows.text.started", { defaultValue: "Started" })}{" "}
+            {formatRelativeTimestamp(rec.startedAt)}
           </div>
-          <CollapsibleJsonBlock title="Inputs" payload={rec.activityState} />
-          <CollapsibleJsonBlock title="Outputs" payload={rec.outputs} />
-          <CollapsibleJsonBlock title="Properties" payload={rec.properties} />
+          <CollapsibleJsonBlock
+            title={workflowT("workflows.text.inputs", { defaultValue: "Inputs" })}
+            payload={rec.activityState}
+          />
+          <CollapsibleJsonBlock
+            title={workflowT("workflows.text.outputs", { defaultValue: "Outputs" })}
+            payload={rec.outputs}
+          />
+          <CollapsibleJsonBlock
+            title={workflowT("workflows.text.properties", { defaultValue: "Properties" })}
+            payload={rec.properties}
+          />
         </div>
       ))}
     </>
@@ -87,6 +105,7 @@ function TechnicalNodeTelemetry({
   executions: ActivityExecutionRecord[]
   isLoading?: boolean
 }>) {
+  const { t: workflowT } = useWorkflowTranslation()
   const [open, setOpen] = React.useState(false)
   return (
     <div className="rounded-xl border bg-muted/15">
@@ -95,7 +114,11 @@ function TechnicalNodeTelemetry({
         onClick={() => setOpen((v) => !v)}
         className="flex w-full items-center justify-between gap-2 px-3 py-2 text-xs font-semibold text-muted-foreground hover:text-foreground"
       >
-        <span>Technical Telemetry & JSON</span>
+        <span>
+          {workflowT("workflows.text.technical_telemetry_json", {
+            defaultValue: "Technical Telemetry & JSON",
+          })}
+        </span>
         {open ? <ChevronUpIcon className="size-3.5" /> : <ChevronDownIcon className="size-3.5" />}
       </button>
 
@@ -124,22 +147,23 @@ function SelectedNodeFriendlyBody({
   onOpenSubflow?: (segment: SubflowPathSegment) => void
   onSelectEdge?: (edgeId: string) => void
 }>) {
+  const { t: workflowT } = useWorkflowTranslation()
   const inspect = node.data.inspectMeta
-  const hasConfiguredSubflows = detectSubflowSlots(
-    node.data.activity,
-    node.data.descriptor
-  ).some((slot) => slot.childCount > 0 || slot.hasContent)
+  const hasConfiguredSubflows = detectSubflowSlots(node.data.activity, node.data.descriptor).some(
+    (slot) => slot.childCount > 0 || slot.hasContent
+  )
 
   return (
     <div className="flex flex-col gap-3 p-3.5">
       {inspect && (
         <div className="rounded-xl border bg-muted/20 p-3 text-xs">
           <div className="font-medium text-foreground">
-            {resolveNodeStatusSentence(inspect)}
+            {resolveNodeStatusSentence(inspect, workflowT)}
           </div>
           {inspect.durationMs !== null && inspect.durationMs !== undefined && (
             <div className="mt-1 font-mono text-[11px] text-muted-foreground">
-              Duration: {formatDurationMs(inspect.durationMs)}
+              {workflowT("workflows.text.duration", { defaultValue: "Duration:" })}{" "}
+              {formatDurationMs(inspect.durationMs)}
             </div>
           )}
         </div>
@@ -162,11 +186,7 @@ function SelectedNodeFriendlyBody({
         />
       )}
 
-      <TechnicalNodeTelemetry
-        node={node}
-        executions={executions}
-        isLoading={isLoadingExecutions}
-      />
+      <TechnicalNodeTelemetry node={node} executions={executions} isLoading={isLoadingExecutions} />
     </div>
   )
 }
@@ -184,9 +204,17 @@ export interface InstanceFriendlyInspectorProps {
 }
 
 export function InstanceFriendlyInspector(props: Readonly<InstanceFriendlyInspectorProps>) {
+  const { t: workflowT } = useWorkflowTranslation()
   const {
-    instance, summary, selectedNode, executions, variables,
-    isLoadingExecutions, onOpenSubflow, onSelectEdge, onClose,
+    instance,
+    summary,
+    selectedNode,
+    executions,
+    variables,
+    isLoadingExecutions,
+    onOpenSubflow,
+    onSelectEdge,
+    onClose,
   } = props
   const inspect = selectedNode?.data.inspectMeta
 
@@ -195,12 +223,18 @@ export function InstanceFriendlyInspector(props: Readonly<InstanceFriendlyInspec
       <div className="flex items-center justify-between gap-2 border-b px-3.5 py-2.5">
         <div className="flex min-w-0 items-center gap-2">
           <span className="truncate text-sm font-semibold">
-            {selectedNode ? selectedNode.data.label : "Run Summary"}
+            {selectedNode ? selectedNode.data.label : workflowT("workflows.text.run_summary")}
           </span>
           {inspect && <InspectStatusPill status={inspect.status} compact />}
         </div>
         {onClose && (
-          <Button type="button" variant="ghost" size="icon-xs" title="Close details" onClick={onClose}>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-xs"
+            title={workflowT("workflows.text.close_details", { defaultValue: "Close details" })}
+            onClick={onClose}
+          >
             <XIcon className="size-3.5" />
           </Button>
         )}

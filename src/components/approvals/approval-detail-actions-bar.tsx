@@ -1,3 +1,5 @@
+import { useTranslation as useWorkflowTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import {
   AlertCircleIcon,
@@ -47,26 +49,31 @@ function renderActionIcon(actionName: string) {
 }
 
 function ActionsErrorAlert({ error, onRetry }: Readonly<{ error: unknown; onRetry: () => void }>) {
+  const { t: workflowT } = useWorkflowTranslation()
   const { signIn } = useAuth()
-  const classified = classifyApprovalActionError(error, "Unable to load available actions.")
+  const classified = classifyApprovalActionError(error, "workflows.text.unable_load_actions")
   const isForbidden = classified.kind === "forbidden"
 
   return (
     <Alert variant={isForbidden ? "default" : "destructive"}>
       {isForbidden ? <LockIcon className="size-4" /> : <AlertCircleIcon className="size-4" />}
       <AlertTitle>
-        {isForbidden ? "Actions unavailable" : "Could not load available actions"}
+        {workflowT(
+          isForbidden
+            ? "workflows.text.actions_unavailable"
+            : "workflows.text.could_not_load_actions"
+        )}
       </AlertTitle>
       <AlertDescription className="flex flex-wrap items-center justify-between gap-2">
         <span>{classified.message}</span>
         {classified.kind === "unauthorized" ? (
           <Button size="xs" onClick={() => void signIn()}>
-            Sign in again
+            {workflowT("workflows.text.sign_in_again", { defaultValue: "Sign in again" })}
           </Button>
         ) : (
           <Button size="xs" variant="outline" onClick={onRetry}>
             <RefreshCwIcon className="size-3" />
-            Retry
+            {workflowT("workflows.text.retry", { defaultValue: "Retry" })}
           </Button>
         )}
       </AlertDescription>
@@ -78,12 +85,21 @@ function ActionsEmptyNotice({
   isRefetching,
   onRefresh,
 }: Readonly<{ isRefetching: boolean; onRefresh: () => void }>) {
+  const { t: workflowT } = useWorkflowTranslation()
   return (
     <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border bg-muted/30 px-4 py-3 text-sm text-muted-foreground">
-      <span>No decision actions are currently available for your account on this task.</span>
+      <span>
+        {workflowT(
+          "workflows.text.no_decision_actions_are_currently_available_for_your_account_on_this_t",
+          {
+            defaultValue:
+              "No decision actions are currently available for your account on this task.",
+          }
+        )}
+      </span>
       <Button type="button" size="xs" variant="outline" disabled={isRefetching} onClick={onRefresh}>
         <RefreshCwIcon className="size-3" />
-        Check again
+        {workflowT("workflows.text.check_again", { defaultValue: "Check again" })}
       </Button>
     </div>
   )
@@ -119,12 +135,17 @@ function AvailableActionsCard({
   isPending: boolean
   onSelect: (action: EligibleApprovalAction) => void
 }>) {
+  const { t: workflowT } = useWorkflowTranslation()
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-card p-4">
       <div className="flex flex-col gap-0.5">
-        <span className="text-sm font-medium text-foreground">Available Actions</span>
+        <span className="text-sm font-medium text-foreground">
+          {workflowT("workflows.text.available_actions", { defaultValue: "Available Actions" })}
+        </span>
         <span className="text-xs text-muted-foreground">
-          Choose a decision to submit for this workflow assignment.
+          {workflowT("workflows.text.choose_a_decision_to_submit_for_this_workflow_assignment", {
+            defaultValue: "Choose a decision to submit for this workflow assignment.",
+          })}
         </span>
       </div>
 

@@ -1,3 +1,5 @@
+import { useTranslation as useChatExtraTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import { ArchiveIcon, ArchiveRestoreIcon, LogOutIcon } from "lucide-react"
 import {
@@ -32,6 +34,7 @@ function LifecycleConfirmDialog({
   onClose: () => void
   onConfirm: () => void
 }>) {
+  const { t: chatExtraT } = useChatExtraTranslation()
   const isArchive = confirmKind === "archive"
   return (
     <AlertDialog
@@ -45,23 +48,24 @@ function LifecycleConfirmDialog({
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>
-            {isArchive ? "Archive channel?" : "Leave channel?"}
+            {chatExtraT(
+              isArchive ? "chatExtra.text.archive_question" : "chatExtra.text.leave_question"
+            )}
           </AlertDialogTitle>
           <AlertDialogDescription>
-            {isArchive
-              ? `Archiving "${title}" will make it read-only for all members until restored.`
-              : `You will stop receiving messages from "${title}" until you rejoin or are re-invited.`}
+            {chatExtraT(
+              isArchive ? "chatExtra.text.archive_description" : "chatExtra.text.leave_description",
+              { title }
+            )}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel disabled={isBusy}>Cancel</AlertDialogCancel>
-          <AlertDialogAction
-            variant="destructive"
-            disabled={isBusy}
-            onClick={onConfirm}
-          >
+          <AlertDialogCancel disabled={isBusy}>
+            {chatExtraT("chatExtra.text.cancel", { defaultValue: "Cancel" })}
+          </AlertDialogCancel>
+          <AlertDialogAction variant="destructive" disabled={isBusy} onClick={onConfirm}>
             {isBusy && <Spinner className="size-3.5" />}
-            {isArchive ? "Archive" : "Leave"}
+            {chatExtraT(isArchive ? "chatExtra.text.archive" : "chatExtra.text.leave")}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
@@ -84,31 +88,19 @@ function AdminArchiveOrRestoreButton({
   onArchive: () => void
   onRestore: () => void
 }>) {
+  const { t: chatExtraT } = useChatExtraTranslation()
   if (isArchived) {
     return (
       <Button variant="secondary" size="sm" disabled={isBusy} onClick={onRestore}>
-        {isRestoring ? (
-          <Spinner className="size-4" />
-        ) : (
-          <ArchiveRestoreIcon className="size-4" />
-        )}
-        Restore channel
+        {isRestoring ? <Spinner className="size-4" /> : <ArchiveRestoreIcon className="size-4" />}
+        {chatExtraT("chatExtra.text.restore_channel", { defaultValue: "Restore channel" })}
       </Button>
     )
   }
   return (
-    <Button
-      variant="destructive"
-      size="sm"
-      disabled={isBusy}
-      onClick={onArchive}
-    >
-      {isArchiving ? (
-        <Spinner className="size-4" />
-      ) : (
-        <ArchiveIcon className="size-4" />
-      )}
-      Archive channel
+    <Button variant="destructive" size="sm" disabled={isBusy} onClick={onArchive}>
+      {isArchiving ? <Spinner className="size-4" /> : <ArchiveIcon className="size-4" />}
+      {chatExtraT("chatExtra.text.archive_channel", { defaultValue: "Archive channel" })}
     </Button>
   )
 }
@@ -124,9 +116,8 @@ export function ChannelLifecycleActions({
   canAdmin: boolean
   onDone: () => void
 }>) {
-  const [confirmKind, setConfirmKind] = React.useState<
-    "leave" | "archive" | null
-  >(null)
+  const { t: chatExtraT } = useChatExtraTranslation()
+  const [confirmKind, setConfirmKind] = React.useState<"leave" | "archive" | null>(null)
   const archiveMutation = useArchiveChatChannelMutation(() => {
     setConfirmKind(null)
     onDone()
@@ -137,13 +128,13 @@ export function ChannelLifecycleActions({
       setConfirmKind(null)
       onDone()
     },
-    { errorTitle: "Could not leave channel", successTitle: "Left channel" }
+    {
+      errorTitle: chatExtraT("chatExtra.text.leave_failed"),
+      successTitle: chatExtraT("chatExtra.text.left_channel"),
+    }
   )
 
-  const isBusy =
-    archiveMutation.isPending ||
-    restoreMutation.isPending ||
-    leaveMutation.isPending
+  const isBusy = archiveMutation.isPending || restoreMutation.isPending || leaveMutation.isPending
 
   const handleConfirm = () => {
     if (confirmKind === "leave" && currentUserId) {
@@ -170,7 +161,7 @@ export function ChannelLifecycleActions({
             ) : (
               <LogOutIcon className="size-4" />
             )}
-            Leave channel
+            {chatExtraT("chatExtra.text.leave_channel", { defaultValue: "Leave channel" })}
           </Button>
         )}
 
@@ -181,9 +172,7 @@ export function ChannelLifecycleActions({
             isArchiving={archiveMutation.isPending}
             isRestoring={restoreMutation.isPending}
             onArchive={() => setConfirmKind("archive")}
-            onRestore={() =>
-              restoreMutation.mutate({ path: { id: conversation.id } })
-            }
+            onRestore={() => restoreMutation.mutate({ path: { id: conversation.id } })}
           />
         )}
       </div>

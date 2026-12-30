@@ -24,10 +24,8 @@ import type { UpdateLegalEntityProfileRequest } from "@/api/generated/types/Upda
 import type { UpdateLegalEntityRequest } from "@/api/generated/types/UpdateLegalEntityRequest"
 import type { UpdateTaxBranchRequest } from "@/api/generated/types/UpdateTaxBranchRequest"
 import { toast } from "@/components/ui/toast"
-import {
-  formatOrgError,
-  parseOrgPaged,
-} from "@/lib/organization/org-api-parsers"
+import { orgToast } from "@/hooks/org-toast"
+import { formatOrgError, parseOrgPaged } from "@/lib/organization/org-api-parsers"
 
 export interface LegalEntityFilters {
   pageNumber: number
@@ -61,10 +59,7 @@ export function useOrgLegalEntitiesQuery(filters: LegalEntityFilters) {
 }
 
 export function useOrgLegalEntityDetailQuery(refId: string | null) {
-  return useGetLegalEntity(
-    { path: { refId: refId ?? "" } },
-    { query: { enabled: Boolean(refId) } }
-  )
+  return useGetLegalEntity({ path: { refId: refId ?? "" } }, { query: { enabled: Boolean(refId) } })
 }
 
 export function useOrgLegalEntityMutations() {
@@ -91,10 +86,10 @@ export function useOrgLegalEntityMutations() {
     mutation: {
       onSuccess: () => {
         invalidateAll()
-        toast.add({ type: "success", title: "Legal entity created" })
+        toast.add({ type: "success", title: orgToast("success.legalEntityCreated") })
       },
       onError: (err) =>
-        notifyError("Create failed", err, "Could not create legal entity."),
+        notifyError(orgToast("errors.createFailed"), err, orgToast("fallback.createLegalEntity")),
     },
   })
 
@@ -102,10 +97,10 @@ export function useOrgLegalEntityMutations() {
     mutation: {
       onSuccess: (_, vars) => {
         invalidateAll(vars.path.refId)
-        toast.add({ type: "success", title: "Legal entity updated" })
+        toast.add({ type: "success", title: orgToast("success.legalEntityUpdated") })
       },
       onError: (err) =>
-        notifyError("Update failed", err, "Could not update legal entity."),
+        notifyError(orgToast("errors.updateFailed"), err, orgToast("fallback.updateLegalEntity")),
     },
   })
 
@@ -113,13 +108,13 @@ export function useOrgLegalEntityMutations() {
     mutation: {
       onSuccess: (_, vars) => {
         invalidateAll(vars.path.refId)
-        toast.add({ type: "success", title: "Company profile updated" })
+        toast.add({ type: "success", title: orgToast("success.companyProfileUpdated") })
       },
       onError: (err) =>
         notifyError(
-          "Profile update failed",
+          orgToast("errors.profileUpdateFailed"),
           err,
-          "Could not update company profile."
+          orgToast("fallback.updateCompanyProfile")
         ),
     },
   })
@@ -128,16 +123,15 @@ export function useOrgLegalEntityMutations() {
     mutation: {
       onSuccess: (_, vars) => {
         invalidateAll(vars.path.refId)
-        toast.add({ type: "success", title: "Legal entity deleted" })
+        toast.add({ type: "success", title: orgToast("success.legalEntityDeleted") })
       },
       onError: (err) =>
-        notifyError("Delete failed", err, "Could not delete legal entity."),
+        notifyError(orgToast("errors.deleteFailed"), err, orgToast("fallback.deleteLegalEntity")),
     },
   })
 
   return {
-    createLegalEntity: (body: CreateLegalEntityRequest) =>
-      createMutation.mutateAsync({ body }),
+    createLegalEntity: (body: CreateLegalEntityRequest) => createMutation.mutateAsync({ body }),
     isCreating: createMutation.isPending,
     updateLegalEntity: (refId: string, body: UpdateLegalEntityRequest) =>
       updateMutation.mutateAsync({ path: { refId }, body }),
@@ -145,8 +139,7 @@ export function useOrgLegalEntityMutations() {
     updateProfile: (refId: string, body: UpdateLegalEntityProfileRequest) =>
       profileMutation.mutateAsync({ path: { refId }, body }),
     isUpdatingProfile: profileMutation.isPending,
-    deleteLegalEntity: (refId: string) =>
-      deleteMutation.mutateAsync({ path: { refId } }),
+    deleteLegalEntity: (refId: string) => deleteMutation.mutateAsync({ path: { refId } }),
     isDeleting: deleteMutation.isPending,
   }
 }
@@ -167,10 +160,10 @@ export function useOrgTaxBranchMutations(legalEntityRefId: string) {
     mutation: {
       onSuccess: () => {
         invalidate()
-        toast.add({ type: "success", title: "Tax branch added" })
+        toast.add({ type: "success", title: orgToast("success.taxBranchAdded") })
       },
       onError: (err) =>
-        notifyError("Add branch failed", err, "Could not add tax branch."),
+        notifyError(orgToast("errors.addBranchFailed"), err, orgToast("fallback.addTaxBranch")),
     },
   })
 
@@ -178,10 +171,14 @@ export function useOrgTaxBranchMutations(legalEntityRefId: string) {
     mutation: {
       onSuccess: () => {
         invalidate()
-        toast.add({ type: "success", title: "Tax branch updated" })
+        toast.add({ type: "success", title: orgToast("success.taxBranchUpdated") })
       },
       onError: (err) =>
-        notifyError("Update branch failed", err, "Could not update tax branch."),
+        notifyError(
+          orgToast("errors.updateBranchFailed"),
+          err,
+          orgToast("fallback.updateTaxBranch")
+        ),
     },
   })
 
@@ -189,10 +186,14 @@ export function useOrgTaxBranchMutations(legalEntityRefId: string) {
     mutation: {
       onSuccess: () => {
         invalidate()
-        toast.add({ type: "success", title: "Tax branch activated" })
+        toast.add({ type: "success", title: orgToast("success.taxBranchActivated") })
       },
       onError: (err) =>
-        notifyError("Activation failed", err, "Could not activate tax branch."),
+        notifyError(
+          orgToast("errors.activationFailed"),
+          err,
+          orgToast("fallback.activateTaxBranch")
+        ),
     },
   })
 
@@ -200,10 +201,10 @@ export function useOrgTaxBranchMutations(legalEntityRefId: string) {
     mutation: {
       onSuccess: () => {
         invalidate()
-        toast.add({ type: "success", title: "Tax branch closed" })
+        toast.add({ type: "success", title: orgToast("success.taxBranchClosed") })
       },
       onError: (err) =>
-        notifyError("Close failed", err, "Could not close tax branch."),
+        notifyError(orgToast("errors.closeFailed"), err, orgToast("fallback.closeTaxBranch")),
     },
   })
 
@@ -211,10 +212,10 @@ export function useOrgTaxBranchMutations(legalEntityRefId: string) {
     mutation: {
       onSuccess: () => {
         invalidate()
-        toast.add({ type: "success", title: "Tax branch removed" })
+        toast.add({ type: "success", title: orgToast("success.taxBranchRemoved") })
       },
       onError: (err) =>
-        notifyError("Remove failed", err, "Could not remove tax branch."),
+        notifyError(orgToast("errors.removeFailed"), err, orgToast("fallback.removeTaxBranch")),
     },
   })
 

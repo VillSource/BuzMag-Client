@@ -1,3 +1,4 @@
+import i18n from "@/lib/i18n"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import type { FileOwnerTypeResource } from "@/adapters/file-owner-type-adapter"
 import type { NormalizedFileAsset } from "@/lib/files/file-api-parsers"
@@ -315,4 +316,16 @@ describe("file-view-helpers (black-box)", () => {
       expect(formatRelativeFileDate("2026-06-13T12:00:00Z")).toBe("2 days ago")
     })
   })
+})
+
+it("formats Thai file dates with the Gregorian year", async () => {
+  await i18n.changeLanguage("th")
+  try {
+    const value = formatFileDate("2026-06-13T08:30:00")
+    expect(value).toContain("2026")
+    expect(value).toMatch(/[\u0E00-\u0E7F]/)
+    expect(value).not.toContain("2569")
+  } finally {
+    await i18n.changeLanguage("en")
+  }
 })

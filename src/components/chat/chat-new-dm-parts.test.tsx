@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest"
-import { cleanup, render, screen } from "@testing-library/react"
+import { act, cleanup, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import {
@@ -8,6 +8,7 @@ import {
   SelectedRecipientsBar,
   UserPickerScrollList,
 } from "@/components/chat/chat-new-dm-parts"
+import i18n from "@/lib/i18n"
 import type { ChatUserSummary } from "@/lib/chat/chat-types"
 
 const sampleUsers: ChatUserSummary[] = [
@@ -85,6 +86,21 @@ describe("chat-new-dm-parts", () => {
     expect(aliceBtn).toHaveAttribute("aria-pressed", "true")
     await user.click(screen.getByRole("button", { name: /Bob/i }))
     expect(onToggle).toHaveBeenCalledWith("u2")
+  })
+
+  it("updates a displayed validation message when the language changes", async () => {
+    const user = userEvent.setup()
+    render(<ManualUserIdAdder currentUserId="user" onAddId={vi.fn()} />)
+    await user.type(screen.getByPlaceholderText("Or enter User ID (UUID)..."), "invalid")
+    await user.click(screen.getByRole("button", { name: "Add" }))
+    expect(screen.getByText("Enter a valid UUID user ID.")).toBeInTheDocument()
+    await act(async () => {
+      await i18n.changeLanguage("th")
+    })
+    expect(screen.getByText("กรอก User ID (UUID) ให้ถูกต้อง")).toBeInTheDocument()
+    await act(async () => {
+      await i18n.changeLanguage("en")
+    })
   })
 
   it("ManualUserIdAdder validates UUID format and blocks adding self", async () => {

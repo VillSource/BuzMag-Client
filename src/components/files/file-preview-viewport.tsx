@@ -1,3 +1,5 @@
+import { useTranslation as useFilesExtraTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import { DownloadIcon, RefreshCwIcon } from "lucide-react"
 import {
@@ -26,6 +28,7 @@ function ImagePreviewFrame({
   fullScreen?: boolean
   onDownload: (file: NormalizedFileAsset) => void
 }>) {
+  const { t: _filesExtraT } = useFilesExtraTranslation()
   const [loaded, setLoaded] = React.useState(false)
   const [failed, setFailed] = React.useState(false)
   const [retryKey, setRetryKey] = React.useState(0)
@@ -33,13 +36,16 @@ function ImagePreviewFrame({
   if (failed) {
     return (
       <PreviewCenteredState fullScreen={fullScreen}>
-        <Alert
-          variant="destructive"
-          className={fullScreen ? "max-w-md" : undefined}
-        >
-          <AlertTitle>Image failed to load</AlertTitle>
+        <Alert variant="destructive" className={fullScreen ? "max-w-md" : undefined}>
+          <AlertTitle>
+            {_filesExtraT("filesExtra.text.kde047910e7", { defaultValue: "Image failed to load" })}
+          </AlertTitle>
           <AlertDescription className="mt-2 flex flex-col gap-2">
-            <span>The preview image could not be decoded or the URL expired.</span>
+            <span>
+              {_filesExtraT("filesExtra.text.kdf366edb17", {
+                defaultValue: "The preview image could not be decoded or the URL expired.",
+              })}
+            </span>
             <div className="flex flex-wrap gap-2">
               <Button
                 size="sm"
@@ -51,19 +57,15 @@ function ImagePreviewFrame({
                 }}
               >
                 <RefreshCwIcon className="size-3.5" />
-                Retry
+                {_filesExtraT("filesExtra.text.k9f5cd8a2e8", { defaultValue: "Retry" })}
               </Button>
-              <Button
-                size="sm"
-                disabled={isDownloading}
-                onClick={() => onDownload(file)}
-              >
+              <Button size="sm" disabled={isDownloading} onClick={() => onDownload(file)}>
                 {isDownloading ? (
                   <Spinner className="size-3.5" />
                 ) : (
                   <DownloadIcon className="size-3.5" />
                 )}
-                Download
+                {_filesExtraT("filesExtra.text.ka479c9c34e", { defaultValue: "Download" })}
               </Button>
             </div>
           </AlertDescription>
@@ -101,9 +103,7 @@ function ImagePreviewFrame({
   )
 }
 
-const LazyPdfPreviewViewer = React.lazy(
-  () => import("@/components/files/pdf-preview-viewer")
-)
+const LazyPdfPreviewViewer = React.lazy(() => import("@/components/files/pdf-preview-viewer"))
 
 function PdfPreviewFrame({
   previewUrl,
@@ -154,13 +154,7 @@ export function FilePreviewViewport({
   }
 
   if (error || !previewUrl) {
-    return (
-      <PreviewUnavailableState
-        error={error}
-        fullScreen={fullScreen}
-        onRetry={onRetry}
-      />
-    )
+    return <PreviewUnavailableState error={error} fullScreen={fullScreen} onRetry={onRetry} />
   }
 
   if (isImageFile(file.originalFileName, file.contentType)) {
@@ -176,11 +170,5 @@ export function FilePreviewViewport({
     )
   }
 
-  return (
-    <PdfPreviewFrame
-      key={file.id}
-      previewUrl={previewUrl}
-      fullScreen={fullScreen}
-    />
-  )
+  return <PdfPreviewFrame key={file.id} previewUrl={previewUrl} fullScreen={fullScreen} />
 }

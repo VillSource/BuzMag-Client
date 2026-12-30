@@ -29,10 +29,8 @@ import type { CreateOrganizationUnitRequest } from "@/api/generated/types/Create
 import type { MoveOrganizationUnitRequest } from "@/api/generated/types/MoveOrganizationUnitRequest"
 import type { UpdateOrganizationUnitRequest } from "@/api/generated/types/UpdateOrganizationUnitRequest"
 import { toast } from "@/components/ui/toast"
-import {
-  formatOrgError,
-  parseOrgPaged,
-} from "@/lib/organization/org-api-parsers"
+import { orgToast } from "@/hooks/org-toast"
+import { formatOrgError, parseOrgPaged } from "@/lib/organization/org-api-parsers"
 
 export interface OrgUnitFilters {
   pageNumber: number
@@ -58,15 +56,9 @@ export function useOrgUnitsQuery(filters: OrgUnitFilters) {
       PageNumber: filters.pageNumber,
       PageSize: filters.pageSize,
       Keyword: filters.keyword.trim() || undefined,
-      LegalEntityRefId:
-        filters.legalEntityRefId === "all"
-          ? undefined
-          : filters.legalEntityRefId,
+      LegalEntityRefId: filters.legalEntityRefId === "all" ? undefined : filters.legalEntityRefId,
       TypeRefId: filters.typeRefId === "all" ? undefined : filters.typeRefId,
-      IsActive:
-        filters.statusFilter === "all"
-          ? undefined
-          : filters.statusFilter === "active",
+      IsActive: filters.statusFilter === "all" ? undefined : filters.statusFilter === "active",
       VacantManagerOnly: filters.vacantManagerOnly ? true : undefined,
     },
   })
@@ -110,36 +102,39 @@ function useOrgUnitLifecycle(invalidate: (refId?: string) => void) {
     mutation: {
       onSuccess: (_, v) => {
         invalidate(v.path.refId)
-        toast.add({ type: "success", title: "Organization unit activated" })
+        toast.add({ type: "success", title: orgToast("success.organizationUnitActivated") })
       },
       onError: (e) =>
-        notifyError("Activation failed", e, "Could not activate unit."),
+        notifyError(orgToast("errors.activationFailed"), e, orgToast("fallback.activateUnit")),
     },
   })
   const deactivate = useDeactivateOrganizationUnit({
     mutation: {
       onSuccess: (_, v) => {
         invalidate(v.path.refId)
-        toast.add({ type: "success", title: "Organization unit deactivated" })
+        toast.add({ type: "success", title: orgToast("success.organizationUnitDeactivated") })
       },
       onError: (e) =>
-        notifyError("Deactivation failed", e, "Could not deactivate unit."),
+        notifyError(orgToast("errors.deactivationFailed"), e, orgToast("fallback.deactivateUnit")),
     },
   })
   const remove = useDeleteOrganizationUnit({
     mutation: {
       onSuccess: (_, v) => {
         invalidate(v.path.refId)
-        toast.add({ type: "success", title: "Organization unit deleted" })
+        toast.add({ type: "success", title: orgToast("success.organizationUnitDeleted") })
       },
       onError: (e) =>
-        notifyError("Delete failed", e, "Could not delete organization unit."),
+        notifyError(
+          orgToast("errors.deleteFailed"),
+          e,
+          orgToast("fallback.deleteOrganizationUnit")
+        ),
     },
   })
   return {
     activateUnit: (refId: string) => activate.mutateAsync({ path: { refId } }),
-    deactivateUnit: (refId: string) =>
-      deactivate.mutateAsync({ path: { refId } }),
+    deactivateUnit: (refId: string) => deactivate.mutateAsync({ path: { refId } }),
     deleteUnit: (refId: string) => remove.mutateAsync({ path: { refId } }),
     isDeleting: remove.isPending,
   }
@@ -174,47 +169,54 @@ export function useOrgUnitMutations() {
     mutation: {
       onSuccess: () => {
         invalidate()
-        toast.add({ type: "success", title: "Organization unit created" })
+        toast.add({ type: "success", title: orgToast("success.organizationUnitCreated") })
       },
       onError: (e) =>
-        notifyError("Create failed", e, "Could not create organization unit."),
+        notifyError(
+          orgToast("errors.createFailed"),
+          e,
+          orgToast("fallback.createOrganizationUnit")
+        ),
     },
   })
   const update = useUpdateOrganizationUnit({
     mutation: {
       onSuccess: (_, v) => {
         invalidate(v.path.refId)
-        toast.add({ type: "success", title: "Organization unit updated" })
+        toast.add({ type: "success", title: orgToast("success.organizationUnitUpdated") })
       },
       onError: (e) =>
-        notifyError("Update failed", e, "Could not update organization unit."),
+        notifyError(
+          orgToast("errors.updateFailed"),
+          e,
+          orgToast("fallback.updateOrganizationUnit")
+        ),
     },
   })
   const move = useMoveOrganizationUnit({
     mutation: {
       onSuccess: (_, v) => {
         invalidate(v.path.refId)
-        toast.add({ type: "success", title: "Organization unit moved" })
+        toast.add({ type: "success", title: orgToast("success.organizationUnitMoved") })
       },
       onError: (e) =>
-        notifyError("Move failed", e, "Could not move organization unit."),
+        notifyError(orgToast("errors.moveFailed"), e, orgToast("fallback.moveOrganizationUnit")),
     },
   })
   const manager = useAssignOrganizationUnitManagerPosition({
     mutation: {
       onSuccess: (_, v) => {
         invalidate(v.path.refId)
-        toast.add({ type: "success", title: "Manager position updated" })
+        toast.add({ type: "success", title: orgToast("success.managerPositionUpdated") })
       },
       onError: (e) =>
-        notifyError("Manager update failed", e, "Could not update manager."),
+        notifyError(orgToast("errors.managerUpdateFailed"), e, orgToast("fallback.updateManager")),
     },
   })
   const lifecycle = useOrgUnitLifecycle(invalidate)
 
   return {
-    createUnit: (body: CreateOrganizationUnitRequest) =>
-      create.mutateAsync({ body }),
+    createUnit: (body: CreateOrganizationUnitRequest) => create.mutateAsync({ body }),
     isCreating: create.isPending,
     updateUnit: (refId: string, body: UpdateOrganizationUnitRequest) =>
       update.mutateAsync({ path: { refId }, body }),

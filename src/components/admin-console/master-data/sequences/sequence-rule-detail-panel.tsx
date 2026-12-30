@@ -1,3 +1,5 @@
+import { useTranslation as useAdminOrgTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import { EyeIcon } from "lucide-react"
 import type { NumberSequencePreviewDto } from "@/api/generated/types/NumberSequencePreviewDto"
@@ -28,30 +30,33 @@ function SequencePreviewSection({
   isPending: boolean
   onPreview: () => void
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between gap-2">
         <div>
-          <h3 className="text-sm font-semibold">Dry-Run Preview</h3>
+          <h3 className="text-sm font-semibold">
+            {_adminOrgT("adminConsole.text.k9f6d3c043b", { defaultValue: "Dry-Run Preview" })}
+          </h3>
           <p className="text-xs text-muted-foreground">
-            Simulates the formatted number for {rule.code} without mutating
-            counters. Document numbers are generated only by system/jobs.
+            {_adminOrgT("adminUi.masterData.sequences.preview.description", { code: rule.code })}
           </p>
         </div>
         <Button size="sm" variant="outline" disabled={isPending} onClick={onPreview}>
           {isPending ? <Spinner className="size-3.5" /> : <EyeIcon />}
-          Preview
+          {_adminOrgT("adminConsole.text.kf1fbb2b43d", { defaultValue: "Preview" })}
         </Button>
       </div>
       {previewResult && (
         <div className="rounded-md border bg-muted/40 p-3 text-sm">
-          <div className="font-mono text-base font-semibold">
-            {previewResult.formattedSample}
-          </div>
+          <div className="font-mono text-base font-semibold">{previewResult.formattedSample}</div>
           <div className="mt-1 text-xs text-muted-foreground">
-            Scope: <span className="font-mono">{previewResult.scopeBucketKey}</span> ·
-            Period: <span className="font-mono">{previewResult.periodBucketKey}</span> ·
-            Date: {previewResult.localReferenceDate}
+            {_adminOrgT("adminUi.masterData.sequences.preview.scopeLabel")}{" "}
+            <span className="font-mono">{previewResult.scopeBucketKey}</span> ·{" "}
+            {_adminOrgT("adminUi.masterData.sequences.preview.periodLabel")}{" "}
+            <span className="font-mono">{previewResult.periodBucketKey}</span> ·{" "}
+            {_adminOrgT("adminUi.masterData.sequences.preview.dateLabel")}{" "}
+            {previewResult.localReferenceDate}
           </div>
         </div>
       )}
@@ -71,8 +76,7 @@ function SequenceRuleDetailBody({
   onToggleActive: (rule: NumberSequenceRuleDto) => void
 }>) {
   const { preview } = useNumberSequenceMutations()
-  const [previewResult, setPreviewResult] =
-    React.useState<NumberSequencePreviewDto | null>(null)
+  const [previewResult, setPreviewResult] = React.useState<NumberSequencePreviewDto | null>(null)
   const [seedOpen, setSeedOpen] = React.useState(false)
 
   return (
@@ -100,7 +104,10 @@ function SequenceRuleDetailBody({
             { label: "Overflow Policy", value: rule.overflowPolicy },
             { label: "Prefix", value: rule.prefix, mono: true },
             { label: "Suffix", value: rule.suffix, mono: true },
-            { label: "Start / Padding", value: `${rule.startNumber} / ${rule.paddingLength} (${rule.paddingChar})` },
+            {
+              label: "Start / Padding",
+              value: `${rule.startNumber} / ${rule.paddingLength} (${rule.paddingChar})`,
+            },
             { label: "Time Zone", value: rule.timeZoneId },
           ]}
         />

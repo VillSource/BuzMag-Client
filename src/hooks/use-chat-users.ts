@@ -8,6 +8,7 @@ import { useAuth } from "@/lib/auth"
 import { computeInitials } from "@/lib/chat/chat-formatters"
 import type { ChatUserSummary } from "@/lib/chat/chat-types"
 import { usePresenceSnapshot } from "@/lib/realtime"
+import i18n from "@/lib/i18n"
 
 const EMPTY_USER_IDS: readonly string[] = []
 
@@ -19,7 +20,9 @@ function formatUserDtoName(dto: UserDto): string {
   if (full) {
     return full
   }
-  return dto.userName?.trim() || dto.email?.trim() || dto.id || "User"
+  return (
+    dto.userName?.trim() || dto.email?.trim() || dto.id || i18n.t("chatUi.dynamic.fallbackUser")
+  )
 }
 
 function mapUserDtoToSummary(
@@ -70,9 +73,7 @@ function buildUserDirectoryMap(options: {
   return map
 }
 
-export function useTenantUsersDirectory(
-  extraUserIds: readonly string[] = EMPTY_USER_IDS
-) {
+export function useTenantUsersDirectory(extraUserIds: readonly string[] = EMPTY_USER_IDS) {
   const { userProfile, isAuthenticated } = useAuth()
   const currentUserId = userProfile?.id ?? ""
 
@@ -111,10 +112,7 @@ export function useTenantUsersDirectory(
   )
 
   const users = React.useMemo(
-    () =>
-      [...directoryMap.values()].toSorted((a, b) =>
-        a.name.localeCompare(b.name)
-      ),
+    () => [...directoryMap.values()].toSorted((a, b) => a.name.localeCompare(b.name)),
     [directoryMap]
   )
 
@@ -124,8 +122,12 @@ export function useTenantUsersDirectory(
       if (existing) {
         return existing
       }
-      const shortId = userId.length > 8 ? `User ${userId.slice(0, 8)}` : userId
-      const resolvedName = fallbackName?.trim() || shortId || "Member"
+      const shortId =
+        userId.length > 8
+          ? i18n.t("chatUi.dynamic.fallbackUserShortId", { id: userId.slice(0, 8) })
+          : userId
+      const resolvedName =
+        fallbackName?.trim() || shortId || i18n.t("chatUi.dynamic.fallbackMember")
       return {
         id: userId,
         name: resolvedName,

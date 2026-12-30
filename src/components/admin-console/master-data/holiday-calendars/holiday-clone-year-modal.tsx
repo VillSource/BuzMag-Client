@@ -1,3 +1,5 @@
+import { useTranslation as useAdminOrgTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import type { CloneHolidayCalendarYearRequest } from "@/api/generated/types/CloneHolidayCalendarYearRequest"
 import { AdminResponsiveModal } from "@/components/admin-console/shared/admin-responsive-modal"
@@ -25,10 +27,9 @@ function HolidayCloneYearFormBody({
   onOpenChange,
   onClone,
 }: Readonly<Omit<HolidayCloneYearModalProps, "open" | "isPending">>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   const [fromYear, setFromYear] = React.useState(String(sourceYear))
-  const [targetCalendarId, setTargetCalendarId] = React.useState<string | null>(
-    sourceCalendarId
-  )
+  const [targetCalendarId, setTargetCalendarId] = React.useState<string | null>(sourceCalendarId)
   const [targetYear, setTargetYear] = React.useState(String(sourceYear + 1))
   const [overwriteExisting, setOverwriteExisting] = React.useState(false)
 
@@ -60,7 +61,9 @@ function HolidayCloneYearFormBody({
     >
       <div className="grid grid-cols-2 gap-3">
         <Field>
-          <FieldLabel>Source Year *</FieldLabel>
+          <FieldLabel>
+            {_adminOrgT("adminConsole.text.ke8cbfa4d18", { defaultValue: "Source Year *" })}
+          </FieldLabel>
           <Input
             type="number"
             min={2000}
@@ -70,7 +73,9 @@ function HolidayCloneYearFormBody({
           />
         </Field>
         <Field>
-          <FieldLabel>Target Year *</FieldLabel>
+          <FieldLabel>
+            {_adminOrgT("adminConsole.text.kcdb0908dd2", { defaultValue: "Target Year *" })}
+          </FieldLabel>
           <Input
             type="number"
             min={2000}
@@ -81,7 +86,11 @@ function HolidayCloneYearFormBody({
         </Field>
       </div>
       <Field>
-        <FieldLabel>Target Holiday Calendar *</FieldLabel>
+        <FieldLabel>
+          {_adminOrgT("adminConsole.text.k6193b008b8", {
+            defaultValue: "Target Holiday Calendar *",
+          })}
+        </FieldLabel>
         <HolidayCalendarSelect
           value={targetCalendarId}
           onChange={(v) => setTargetCalendarId(v)}
@@ -92,43 +101,41 @@ function HolidayCloneYearFormBody({
       </Field>
       <label className="flex items-center justify-between gap-3 rounded-lg border p-3 text-sm">
         <div>
-          <div className="font-medium">Overwrite existing entries</div>
+          <div className="font-medium">
+            {_adminOrgT("adminConsole.text.k2e0ed11c6b", {
+              defaultValue: "Overwrite existing entries",
+            })}
+          </div>
           <div className="text-xs text-muted-foreground">
-            Replace holidays already defined on the same target date
+            {_adminOrgT("adminConsole.text.ka3d14bc86d", {
+              defaultValue: "Replace holidays already defined on the same target date",
+            })}
           </div>
         </div>
-        <Switch
-          checked={overwriteExisting}
-          onCheckedChange={setOverwriteExisting}
-        />
+        <Switch checked={overwriteExisting} onCheckedChange={setOverwriteExisting} />
       </label>
     </form>
   )
 }
 
 export function HolidayCloneYearModal(props: Readonly<HolidayCloneYearModalProps>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   return (
     <AdminResponsiveModal
       open={props.open}
       onOpenChange={props.onOpenChange}
-      title="Clone Holiday Year"
-      description={`Copy holiday entries from ${props.sourceCalendarLabel}`}
+      title={_adminOrgT("adminConsole.text.k33c27a1efa", { defaultValue: "Clone Holiday Year" })}
+      description={_adminOrgT("adminUi.masterData.holidayCalendars.clone.description", {
+        source: props.sourceCalendarLabel,
+      })}
       footer={
         <>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => props.onOpenChange(false)}
-          >
-            Cancel
+          <Button type="button" variant="outline" onClick={() => props.onOpenChange(false)}>
+            {_adminOrgT("adminConsole.text.k77dfd2135f", { defaultValue: "Cancel" })}
           </Button>
-          <Button
-            type="submit"
-            form="holiday-clone-year-form"
-            disabled={props.isPending}
-          >
+          <Button type="submit" form="holiday-clone-year-form" disabled={props.isPending}>
             {props.isPending && <Spinner className="size-3.5" />}
-            Clone holidays
+            {_adminOrgT("adminConsole.text.kfcb0488c56", { defaultValue: "Clone holidays" })}
           </Button>
         </>
       }

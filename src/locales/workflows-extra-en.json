@@ -1,0 +1,324 @@
+{
+  "workflowsUi": {
+    "canvas": {
+      "inspect": {
+        "visitedCount": "Visited {{count}} times",
+        "visitedOnce": "Visited once"
+      },
+      "state": {
+        "none": "None"
+      },
+      "empty": {
+        "flowchartTitle": "Empty workflow canvas",
+        "flowchartDescription": "Drag an activity from the toolbox or tap + Activity to start building.",
+        "sequenceTitle": "Empty sequence pipeline",
+        "sequenceDescription": "Add activities from the toolbox to build an ordered step-by-step sequence.",
+        "stateMachineTitle": "Empty state machine",
+        "stateMachineDescription": "Add a state from the toolbox or drag + Add State onto the canvas to begin."
+      },
+      "toolbar": {
+        "layoutHorizontal": "Horizontal",
+        "layoutVertical": "Vertical",
+        "switchLayoutAria": "Switch to {{direction}} layout",
+        "switchLayoutTitle": "{{current}} layout — click to switch to {{next}}"
+      }
+    },
+    "definitions": {
+      "create": {
+        "idError": "Could not prepare a unique workflow ID.",
+        "description": "Create a new {{rootType}} blueprint and open it in the React Flow Studio."
+      },
+      "preview": {
+        "statesAndTransitions": "{{states}} states · {{transitions}} transitions",
+        "editInStudio": "Edit in Studio"
+      },
+      "deleteConfirm": {
+        "description": "Permanently delete \"{{name}}\"?"
+      },
+      "bulkDeleteConfirm": {
+        "title": "Delete {{count}} selected workflows?"
+      },
+      "toasts": {
+        "exportFailed": "Export failed",
+        "exportFailedDesc": "Could not export workflow JSON.",
+        "savedAndPublished": "Workflow saved & published",
+        "saveFailed": "Save failed",
+        "saveFailedDesc": "Could not save.",
+        "published": "Workflow published",
+        "publishFailed": "Publish failed",
+        "publishFailedDesc": "Publish failed.",
+        "unpublished": "Workflow unpublished",
+        "retractFailed": "Retract failed",
+        "retractFailedDesc": "Retract failed.",
+        "deleted": "Workflow deleted",
+        "deleteFailed": "Delete failed",
+        "deleteFailedDesc": "Delete failed.",
+        "bulkPublished": "Selected workflows published",
+        "bulkPublishFailed": "Bulk publish failed",
+        "bulkRetracted": "Selected workflows retracted",
+        "bulkRetractFailed": "Bulk retract failed",
+        "bulkDeleted": "Selected workflows deleted",
+        "bulkDeleteFailed": "Bulk delete failed",
+        "revertedVersion": "Reverted to v{{version}}",
+        "revertFailed": "Revert failed",
+        "revertFailedDesc": "Could not revert.",
+        "imported": "Workflow JSON imported",
+        "importFailed": "Import failed",
+        "importFailedDesc": "Could not import.",
+        "executionFailed": "Execution failed",
+        "executionFailedDesc": "Could not run."
+      }
+    },
+    "labels": {
+      "deleteConfirm": {
+        "description": "Remove \"{{name}}\" from workflow label definitions?"
+      },
+      "toasts": {
+        "created": "Label created",
+        "createFailed": "Could not create label",
+        "createFailedDesc": "Create failed.",
+        "updated": "Label updated",
+        "updateFailed": "Could not update label",
+        "updateFailedDesc": "Update failed.",
+        "deleted": "Label deleted",
+        "deleteFailed": "Could not delete label",
+        "deleteFailedDesc": "Delete failed.",
+        "assigned": "Workflow labels updated",
+        "assignFailed": "Label assignment failed",
+        "assignFailedDesc": "Assign failed."
+      }
+    },
+    "running": {
+      "defaultRunTitle": "Workflow Run",
+      "data": {
+        "copyValue": "Copy value",
+        "variableFallback": "Variable #{{index}}",
+        "tabs": {
+          "varsCount": "Vars ({{count}})",
+          "varsTitle": "Workflow Variables ({{count}})",
+          "props": "Props",
+          "propsTitle": "Workflow Properties ({{count}})",
+          "input": "Input",
+          "inputTitle": "Workflow Input ({{count}})",
+          "output": "Output",
+          "outputTitle": "Workflow Output ({{count}})"
+        },
+        "emptyInput": "No workflow input was provided for this run.",
+        "emptyOutput": "No workflow output has been produced yet."
+      },
+      "execution": {
+        "defaultTitle": "Workflow Execution",
+        "loadFailed": "Could not load execution instance \"{{instanceId}}\"."
+      },
+      "inspector": {
+        "statusWaiting": "Currently paused here awaiting action.",
+        "statusRunning": "Currently executing.",
+        "statusFaulted": "Encountered an error during execution.",
+        "statusUnreached": "Not reached in this workflow run.",
+        "statusVisited_one": "Visited {{count}} time during this run.",
+        "statusVisited_other": "Visited {{count}} times during this run.",
+        "exceptionFallback": "Exception"
+      },
+      "preview": {
+        "defaultTitle": "Workflow Instance",
+        "instanceNumber": "Instance #{{id}}",
+        "inspectSteps": "Inspect Steps"
+      },
+      "transition": {
+        "canceledCount": " · Canceled {{count}}"
+      },
+      "bulkDeleteConfirm": {
+        "title": "Delete {{count}} selected instances?"
+      },
+      "metadata": {
+        "activeBookmarks": "Active Bookmarks",
+        "logSequence": "Log Sequence",
+        "parentInstance": "Parent Instance"
+      },
+      "toasts": {
+        "instanceCancelled": "Workflow instance cancelled",
+        "cancelFailed": "Cancel failed",
+        "cancelFailedDesc": "Could not cancel.",
+        "instanceDeleted": "Workflow instance deleted",
+        "deleteFailed": "Delete failed",
+        "deleteFailedDesc": "Could not delete.",
+        "bulkInstancesCancelled": "Selected instances cancelled",
+        "bulkCancelFailed": "Bulk cancel failed",
+        "bulkInstancesDeleted": "Selected instances deleted",
+        "bulkDeleteFailed": "Bulk delete failed",
+        "exportFailed": "Export failed",
+        "exportInstanceFailedDesc": "Could not export instance."
+      }
+    },
+    "shared": {
+      "error": {
+        "defaultTitle": "Could not load workflow data",
+        "defaultDescription": "Check your connection to the Elsa workflow service and try again."
+      },
+      "panel": {
+        "openStudio": "Open Studio"
+      },
+      "loadingWorkflow": "Loading workflow...",
+      "badge": {
+        "draft": "Draft"
+      },
+      "toasts": {
+        "genericFailed": "Failed."
+      },
+      "kinds": {
+        "flowchart": {
+          "label": "Flowchart",
+          "shortLabel": "Flowchart",
+          "description": "Free-form branching graph with multi-port connections and loops."
+        },
+        "sequence": {
+          "label": "Sequence",
+          "shortLabel": "Sequence",
+          "description": "Ordered linear pipeline that executes steps one after another."
+        },
+        "stateMachine": {
+          "label": "State Machine",
+          "shortLabel": "State Machine",
+          "description": "Event-driven states connected by WHEN / ONLY IF / THEN transitions."
+        }
+      },
+      "catalog": {
+        "storage": {
+          "workflowInstance": "Workflow Instance",
+          "memory": "Memory"
+        }
+      }
+    },
+    "studio": {
+      "activityPicker": {
+        "selectTitle": "Select {{title}}"
+      },
+      "slot": {
+        "stepCount_one": "{{count}} step",
+        "stepCount_other": "{{count}} steps"
+      },
+      "codeEditor": {
+        "expand": "Expand {{language}} editor",
+        "modalTitleWithLabel": "{{label}} — {{language}}",
+        "modalTitle": "{{language}} Editor"
+      },
+      "inputMode": {
+        "variable": "Variable",
+        "javascript": "JavaScript"
+      },
+      "input": {
+        "expressionPlaceholder": "Enter {{syntax}} expression..."
+      },
+      "inspector": {
+        "tabs": {
+          "edge": "Edge",
+          "io": "I/O",
+          "vars": "Vars",
+          "json": "JSON"
+        }
+      },
+      "jsEditor": {
+        "modalTitle": "{{label}} — JavaScript"
+      },
+      "stateInspector": {
+        "initialState": "Initial State",
+        "onEntryTitle": "On Entry",
+        "onEntryHint": "Runs automatically when entering this state.",
+        "onExitTitle": "On Exit",
+        "onExitHint": "Runs before executing an accepted transition action."
+      },
+      "stateValidation": {
+        "emptyName": "State name cannot be empty.",
+        "duplicateName": "State \"{{name}}\" already exists."
+      },
+      "state": {
+        "copySuffix": "{{name}} (Copy)"
+      },
+      "transition": {
+        "defaultName": "Transition",
+        "whenTriggerTitle": "WHEN · Trigger",
+        "whenTriggerHint": "Leave empty for an automatic (immediate) transition.",
+        "thenActionTitle": "THEN · Action",
+        "thenActionHint": "Executes after source Exit and before target Entry."
+      },
+      "syntax": {
+        "javascript": "JavaScript",
+        "literal": "Literal",
+        "liquid": "Liquid"
+      },
+      "variables": {
+        "storageDriverPlaceholder": "Storage driver",
+        "empty": "No workflow variables defined yet. Variables let activities share data across execution steps."
+      },
+      "subflow": {
+        "root": "Root"
+      },
+      "switch": {
+        "caseNumber": "Case {{number}}",
+        "emptyCases": "No branch cases configured yet. Each case adds an output port handle to this Switch node."
+      },
+      "types": {
+        "string": "String"
+      },
+      "io": {
+        "addInput": "Add Input",
+        "addOutput": "Add Output"
+      },
+      "json": {
+        "copiedToast": "Workflow JSON copied",
+        "heading": "Elsa v3 Workflow JSON"
+      },
+      "toasts": {
+        "jsonApplied": "Applied JSON to canvas",
+        "invalidJsonTitle": "Invalid workflow JSON",
+        "syntaxError": "Syntax error"
+      },
+      "runTest": {
+        "correlationPlaceholder": "e.g. ORD-2026-0042",
+        "inputPayloadLabel": "Input Payload JSON (Optional)",
+        "close": "Close",
+        "goToRunning": "Go to Running",
+        "successDescription": "The run request was submitted successfully. Open the running view when you are ready to inspect it.",
+        "runAgain": "Run again"
+      },
+      "containers": {
+        "sequenceDescription": "Execute nested activities sequentially in order.",
+        "flowchartDescription": "Execute nested activities as a branching flowchart."
+      },
+      "slots": {
+        "then": "Then",
+        "else": "Else",
+        "body": "Body",
+        "entry": "Entry",
+        "exit": "Exit",
+        "nestedSteps": "Nested Steps"
+      },
+      "uiHints": {
+        "checkbox": "Toggle",
+        "checkList": "Checklist",
+        "radioList": "Radio List",
+        "dropDown": "Dropdown",
+        "multiText": "Multi-text",
+        "multiLine": "Multiline",
+        "singleLine": "Single Line",
+        "password": "Password",
+        "codeEditor": "Code Editor",
+        "jsonEditor": "JSON Editor",
+        "dictionary": "Dictionary",
+        "variablePicker": "Variable",
+        "typePicker": "Type Picker",
+        "outputPicker": "Output",
+        "outcomes": "Outcomes",
+        "workflowPicker": "Workflow",
+        "httpStatusCodes": "HTTP Codes",
+        "cronExpression": "Cron",
+        "colorPicker": "Color",
+        "datePicker": "Date",
+        "dateTimePicker": "Date & Time",
+        "number": "Number",
+        "timespan": "TimeSpan",
+        "literal": "Literal"
+      }
+    }
+  }
+}

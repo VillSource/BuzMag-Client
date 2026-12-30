@@ -1,12 +1,8 @@
+import { OptionRow } from "@/components/shared/option-select-row"
 import * as React from "react"
+import { useTranslation } from "react-i18next"
 import { cn } from "cn"
-import {
-  CheckIcon,
-  Loader2Icon,
-  RefreshCwIcon,
-  SearchIcon,
-  XIcon,
-} from "lucide-react"
+import { Loader2Icon, RefreshCwIcon, SearchIcon, XIcon } from "lucide-react"
 import type { UnifiedOptionItemDto } from "@/api/generated/types/UnifiedOptionItemDto"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -33,60 +29,6 @@ export interface OptionSelectListProps {
   listClassName?: string
 }
 
-function OptionCheckIndicator({ selected, multiple }: Readonly<{ selected: boolean; multiple: boolean }>) {
-  return (
-    <span
-      className={cn(
-        "mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-sm border",
-        multiple ? "border-input" : "border-transparent",
-        selected && multiple && "border-primary bg-primary text-primary-foreground",
-        selected && !multiple && "text-primary"
-      )}
-    >
-      {selected && <CheckIcon className="size-3.5" />}
-    </span>
-  )
-}
-
-function OptionRow({
-  item,
-  selected,
-  multiple,
-  prefix,
-  onSelect,
-}: Readonly<{
-  item: UnifiedOptionItemDto
-  selected: boolean
-  multiple: boolean
-  prefix?: React.ReactNode
-  onSelect: (item: UnifiedOptionItemDto) => void
-}>) {
-  return (
-    <button
-      type="button"
-      disabled={item.disable}
-      onClick={() => onSelect(item)}
-      className={cn(
-        "flex w-full items-start gap-2.5 rounded-md px-2.5 py-2 text-left text-sm transition-colors",
-        "hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:outline-none",
-        selected && "bg-accent/60 font-medium",
-        item.disable && "pointer-events-none opacity-50"
-      )}
-    >
-      <OptionCheckIndicator selected={selected} multiple={multiple} />
-      {prefix && <span className="mt-0.5 flex shrink-0 items-center">{prefix}</span>}
-      <span className="flex min-w-0 flex-1 flex-col">
-        <span className="truncate">{item.label}</span>
-        {item.description && (
-          <span className="truncate text-xs text-muted-foreground">
-            {item.description}
-          </span>
-        )}
-      </span>
-    </button>
-  )
-}
-
 function LoadMoreSentinel({
   hasMore,
   isLoadingMore,
@@ -96,6 +38,7 @@ function LoadMoreSentinel({
   isLoadingMore: boolean
   onLoadMore?: () => void
 }>) {
+  const { t } = useTranslation()
   const { ref, isVisible } = useElementVisibility<HTMLDivElement>()
 
   React.useEffect(() => {
@@ -121,10 +64,10 @@ function LoadMoreSentinel({
         {isLoadingMore ? (
           <>
             <Loader2Icon className="size-3.5 animate-spin" />
-            Loading more…
+            {t("sharedUi.optionSelect.loadingMore")}
           </>
         ) : (
-          "Load more"
+          t("sharedUi.optionSelect.loadMore")
         )}
       </Button>
     </div>
@@ -133,18 +76,24 @@ function LoadMoreSentinel({
 
 type OptionSelectListBodyProps = Omit<
   OptionSelectListProps,
-  "searchValue" | "onSearchChange" | "searchPlaceholder" | "isFetching" | "totalCount" | "listClassName"
+  | "searchValue"
+  | "onSearchChange"
+  | "searchPlaceholder"
+  | "isFetching"
+  | "totalCount"
+  | "listClassName"
 >
 
 function OptionSelectListBody(props: Readonly<OptionSelectListBodyProps>) {
+  const { t } = useTranslation()
   if (props.isError) {
     return (
       <div className="flex flex-col items-center gap-2 py-6 text-center text-xs text-muted-foreground">
-        <span>Failed to load options.</span>
+        <span>{t("sharedUi.optionSelect.loadFailed")}</span>
         {props.onRetry && (
           <Button type="button" variant="outline" size="sm" onClick={props.onRetry}>
             <RefreshCwIcon className="size-3.5" />
-            Retry
+            {t("sharedUi.optionSelect.retry")}
           </Button>
         )}
       </div>
@@ -155,7 +104,7 @@ function OptionSelectListBody(props: Readonly<OptionSelectListBodyProps>) {
     return (
       <div className="flex items-center justify-center gap-2 py-6 text-xs text-muted-foreground">
         <Loader2Icon className="size-4 animate-spin" />
-        Loading options…
+        {t("sharedUi.optionSelect.loading")}
       </div>
     )
   }
@@ -163,7 +112,7 @@ function OptionSelectListBody(props: Readonly<OptionSelectListBodyProps>) {
   if (props.options.length === 0) {
     return (
       <div className="py-6 text-center text-xs text-muted-foreground">
-        {props.emptyMessage ?? "No matching options found."}
+        {props.emptyMessage ?? t("sharedUi.optionSelect.empty")}
       </div>
     )
   }
@@ -200,6 +149,7 @@ function SearchHeader({
   placeholder: string
   showSpinner: boolean
 }>) {
+  const { t } = useTranslation()
   return (
     <div className="relative border-b p-2">
       <SearchIcon className="pointer-events-none absolute top-1/2 left-4.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
@@ -216,7 +166,7 @@ function SearchHeader({
       {!showSpinner && searchValue && (
         <button
           type="button"
-          aria-label="Clear search"
+          aria-label={t("sharedUi.optionSelect.clearSearch")}
           onClick={() => onSearchChange("")}
           className="absolute top-1/2 right-4 -translate-y-1/2 rounded-sm p-0.5 text-muted-foreground hover:text-foreground"
         >
@@ -228,33 +178,36 @@ function SearchHeader({
 }
 
 export function OptionSelectList({
-  searchValue, onSearchChange, searchPlaceholder, isFetching, totalCount, listClassName, ...bodyProps
+  searchValue,
+  onSearchChange,
+  searchPlaceholder,
+  isFetching,
+  totalCount,
+  listClassName,
+  ...bodyProps
 }: Readonly<OptionSelectListProps>) {
-  const showSpinner = Boolean(
-    bodyProps.isLoading || (isFetching && !bodyProps.isLoadingMore)
-  )
+  const { t } = useTranslation()
+  const showSpinner = Boolean(bodyProps.isLoading || (isFetching && !bodyProps.isLoadingMore))
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <SearchHeader
         searchValue={searchValue}
         onSearchChange={onSearchChange}
-        placeholder={searchPlaceholder ?? "Search options…"}
+        placeholder={searchPlaceholder ?? t("sharedUi.optionSelect.searchPlaceholder")}
         showSpinner={showSpinner}
       />
 
-      <div
-        className={cn(
-          "min-h-0 flex-1 overflow-y-auto p-1",
-          listClassName ?? "max-h-64"
-        )}
-      >
+      <div className={cn("min-h-0 flex-1 overflow-y-auto p-1", listClassName ?? "max-h-64")}>
         <OptionSelectListBody {...bodyProps} />
       </div>
 
       {typeof totalCount === "number" && bodyProps.options.length > 0 && (
         <div className="border-t px-2.5 py-1.5 text-[11px] text-muted-foreground tabular-nums">
-          Showing {bodyProps.options.length} of {totalCount}
+          {t("sharedUi.optionSelect.showingCount", {
+            shown: bodyProps.options.length,
+            total: totalCount,
+          })}
         </div>
       )}
     </div>

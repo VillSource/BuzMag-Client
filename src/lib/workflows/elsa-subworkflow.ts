@@ -1,21 +1,18 @@
 import type { Viewport } from "@xyflow/react"
-import type { ActivityDescriptor } from "@/api/generated/types/ActivityDescriptor"
 import type { LinkedWorkflowDefinitionModel } from "@/api/generated/types/LinkedWorkflowDefinitionModel"
 import type { WorkflowDefinitionModel } from "@/api/generated/types/WorkflowDefinitionModel"
 import { isPlainObject } from "@/lib/workflows/elsa-flowchart-helpers"
 import { serializeFlowToDefinition } from "@/lib/workflows/elsa-flowchart-serializer"
-import {
-  readStateMachineSlot,
-  writeStateMachineSlot,
-} from "@/lib/workflows/elsa-subworkflow-sm"
+import { toDisplayLabel } from "@/lib/workflows/elsa-subworkflow-slots"
+import { readStateMachineSlot, writeStateMachineSlot } from "@/lib/workflows/elsa-subworkflow-sm"
 import type {
-  ElsaActivityJson,
   ElsaCanvasEdge,
   ElsaCanvasNode,
   WorkflowLayoutDirection,
 } from "@/lib/workflows/workflow-types"
 
 export { switchContainerKind } from "@/lib/workflows/elsa-subworkflow-sm"
+export { detectSubflowSlots, type SubflowSlotInfo } from "@/lib/workflows/elsa-subworkflow-slots"
 
 export interface SubflowPathSegment {
   nodeId: string
@@ -25,10 +22,7 @@ export interface SubflowPathSegment {
   preferredContainerType?: "Elsa.Flowchart" | "Elsa.Sequence"
 }
 
-export function buildSubflowCanvasKey(
-  rootKey: string,
-  path: SubflowPathSegment[]
-): string {
+export function buildSubflowCanvasKey(rootKey: string, path: SubflowPathSegment[]): string {
   if (path.length === 0) return `${rootKey}::__root__`
   const pathKey = path.map((s) => `${s.nodeId}:${s.slotKey}`).join("/")
   return `${rootKey}::${pathKey}`
@@ -40,91 +34,6 @@ export function toPreferredContainerType(
   if (kind === "flowchart") return "Elsa.Flowchart"
   if (kind === "sequence") return "Elsa.Sequence"
   return undefined
-}
-
-export interface SubflowSlotInfo {
-  slotKey: string
-  displayName: string
-  childCount: number
-  hasContent: boolean
-  isSelfContainer: boolean
-}
-
-const CONTAINER_TYPES = new Set([
-  "Elsa.Flowchart",
-  "Elsa.Sequence",
-  "Elsa.StateMachine",
-  "Elsa.Container",
-])
-
-const KNOWN_SLOTS_BY_TYPE: Record<string, Array<{ key: string; label: string }>> = {
-  "Elsa.If": [
-    { key: "then", label: "Then" },
-    { key: "else", label: "Else" },
-  ],
-  "Elsa.ForEach": [{ key: "body", label: "Body" }],
-  "Elsa.ParallelForEach": [{ key: "body", label: "Body" }],
-  "Elsa.While": [{ key: "body", label: "Body" }],
-  "Elsa.For": [{ key: "body", label: "Body" }],
-  "Elsa.State": [
-    { key: "entry", label: "Entry" },
-    { key: "exit", label: "Exit" },
-  ],
-}
-
-const FALLBACK_SLOT_KEYS = ["then", "else", "body", "entry", "exit", "catch"]
-
-const countChildren = (value: unknown) => {
-  if (!isPlainObject(value)) return 0
-  return Array.isArray(value.activities) ? value.activities.length : 1
-}
-const toSlotKey = (name: string) => name.charAt(0).toLowerCase() + name.slice(1)
-const toDisplayLabel = (key: string) => key.charAt(0).toUpperCase() + key.slice(1)
-
-function appendEmbeddedSlots(
-  slotMap: Map<string, string>,
-  descriptor?: ActivityDescriptor
-) {
-  for (const port of descriptor?.ports ?? []) {
-    const rawName = port.name?.trim()
-    if (rawName && String(port.type ?? "").toLowerCase() === "embedded") {
-      slotMap.set(toSlotKey(rawName), port.displayName || rawName)
-    }
-  }
-}
-
-function appendKnownAndFallbackSlots(
-  slotMap: Map<string, string>,
-  activity: ElsaActivityJson
-) {
-  for (const item of KNOWN_SLOTS_BY_TYPE[activity.type] ?? []) {
-    if (!slotMap.has(item.key)) slotMap.set(item.key, item.label)
-  }
-  for (const key of FALLBACK_SLOT_KEYS) {
-    if (isPlainObject(activity[key]) && !slotMap.has(key)) {
-      slotMap.set(key, toDisplayLabel(key))
-    }
-  }
-}
-
-export function detectSubflowSlots(
-  activity: ElsaActivityJson,
-  descriptor?: ActivityDescriptor
-): SubflowSlotInfo[] {
-  if (CONTAINER_TYPES.has(activity.type)) {
-    const count = Array.isArray(activity.activities) ? activity.activities.length : 0
-    return [{ slotKey: "__self__", displayName: "Nested Steps", childCount: count, hasContent: count > 0, isSelfContainer: true }]
-  }
-  const slotMap = new Map<string, string>()
-  appendEmbeddedSlots(slotMap, descriptor)
-  appendKnownAndFallbackSlots(slotMap, activity)
-  return Array.from(slotMap.entries()).map(([slotKey, displayName]) => ({
-    slotKey,
-    displayName,
-    childCount: countChildren(activity[slotKey]),
-    hasContent: isPlainObject(activity[slotKey]),
-    isSelfContainer: false,
-  }))
 }
 
 export function createEmptyContainerForSlot(
@@ -185,14 +94,24 @@ export function readContainerAtPath(
   let current: Record<string, unknown> = root
   for (const segment of path) {
     if (current.type === "Elsa.StateMachine") {
-      current = ensureEditableContainer(readStateMachineSlot(current, segment), segment.nodeId, segment.slotKey, segment.preferredContainerType)
+      current = ensureEditableContainer(
+        readStateMachineSlot(current, segment),
+        segment.nodeId,
+        segment.slotKey,
+        segment.preferredContainerType
+      )
       continue
     }
     const idx = findActivityIndex(current, segment.nodeId)
     if (idx < 0) return null
     const target = (current.activities as Record<string, unknown>[])[idx]
     const raw = segment.slotKey === "__self__" ? target : target[segment.slotKey]
-    current = ensureEditableContainer(raw, segment.nodeId, segment.slotKey, segment.preferredContainerType)
+    current = ensureEditableContainer(
+      raw,
+      segment.nodeId,
+      segment.slotKey,
+      segment.preferredContainerType
+    )
   }
   return current
 }
@@ -209,7 +128,12 @@ function writeNestedAtIndex(
     const slotVal = readStateMachineSlot(container, seg)
     const updated = isLeaf
       ? nextValue
-      : writeNestedAtIndex(ensureEditableContainer(slotVal, seg.nodeId, seg.slotKey, seg.preferredContainerType), path, depth + 1, nextValue)
+      : writeNestedAtIndex(
+          ensureEditableContainer(slotVal, seg.nodeId, seg.slotKey, seg.preferredContainerType),
+          path,
+          depth + 1,
+          nextValue
+        )
     return writeStateMachineSlot(container, seg, updated)
   }
   const list = Array.isArray(container.activities) ? [...container.activities] : []
@@ -219,11 +143,26 @@ function writeNestedAtIndex(
   if (seg.slotKey === "__self__") {
     list[idx] = isLeaf
       ? { ...target, ...nextValue, id: target.id }
-      : writeNestedAtIndex(ensureEditableContainer(target, seg.nodeId, seg.slotKey, seg.preferredContainerType), path, depth + 1, nextValue)
+      : writeNestedAtIndex(
+          ensureEditableContainer(target, seg.nodeId, seg.slotKey, seg.preferredContainerType),
+          path,
+          depth + 1,
+          nextValue
+        )
   } else {
     target[seg.slotKey] = isLeaf
       ? nextValue
-      : writeNestedAtIndex(ensureEditableContainer(target[seg.slotKey], seg.nodeId, seg.slotKey, seg.preferredContainerType), path, depth + 1, nextValue)
+      : writeNestedAtIndex(
+          ensureEditableContainer(
+            target[seg.slotKey],
+            seg.nodeId,
+            seg.slotKey,
+            seg.preferredContainerType
+          ),
+          path,
+          depth + 1,
+          nextValue
+        )
     list[idx] = target
   }
   return { ...container, activities: list }
@@ -235,7 +174,9 @@ export function writeContainerAtPath(
   nextContainer: Record<string, unknown>
 ): Record<string, unknown> {
   if (path.length === 0) return nextContainer
-  const safeRoot = isPlainObject(root) ? root : { id: "Flowchart1", type: "Elsa.Flowchart", version: 1, activities: [], connections: [] }
+  const safeRoot = isPlainObject(root)
+    ? root
+    : { id: "Flowchart1", type: "Elsa.Flowchart", version: 1, activities: [], connections: [] }
   return writeNestedAtIndex(safeRoot, path, 0, nextContainer)
 }
 
@@ -248,12 +189,21 @@ export function buildSerializedModelWithPath(options: {
   layoutDirection?: WorkflowLayoutDirection
 }): WorkflowDefinitionModel {
   const { definition, path, nodes, edges, viewport, layoutDirection } = options
-  if (path.length === 0) return serializeFlowToDefinition({ definition, nodes, edges, viewport, layoutDirection })
-  const subRoot = readContainerAtPath(definition.root, path) ?? createEmptyContainerForSlot("Sub", "Inner")
+  if (path.length === 0)
+    return serializeFlowToDefinition({ definition, nodes, edges, viewport, layoutDirection })
+  const subRoot =
+    readContainerAtPath(definition.root, path) ?? createEmptyContainerForSlot("Sub", "Inner")
   const serializedSub = serializeFlowToDefinition({
     definition: { ...definition, root: subRoot as LinkedWorkflowDefinitionModel["root"] },
-    nodes, edges, viewport, layoutDirection,
+    nodes,
+    edges,
+    viewport,
+    layoutDirection,
   })
-  const nextRoot = writeContainerAtPath(definition.root, path, serializedSub.root as unknown as Record<string, unknown>)
+  const nextRoot = writeContainerAtPath(
+    definition.root,
+    path,
+    serializedSub.root as unknown as Record<string, unknown>
+  )
   return { ...serializedSub, root: nextRoot as WorkflowDefinitionModel["root"] }
 }

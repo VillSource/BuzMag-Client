@@ -1,3 +1,5 @@
+import { useTranslation as useAdminOrgTranslation } from "react-i18next"
+import "@/lib/i18n"
 import { LayersIcon, PlusIcon } from "lucide-react"
 import type { OrganizationUnitTypeDetailResponse } from "@/api/generated/types/OrganizationUnitTypeDetailResponse"
 import type { OrganizationUnitTypeSummaryResponse } from "@/api/generated/types/OrganizationUnitTypeSummaryResponse"
@@ -20,10 +22,7 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import type { UnitTypeFilters } from "@/hooks/use-org-unit-types"
-import {
-  formatOrgDate,
-  toSafeNumber,
-} from "@/lib/organization/org-api-parsers"
+import { formatOrgDate, toSafeNumber } from "@/lib/organization/org-api-parsers"
 
 export function UnitTypesToolbar({
   filters,
@@ -34,11 +33,14 @@ export function UnitTypesToolbar({
   onPatch: (patch: Partial<UnitTypeFilters>) => void
   onOpenCreate: () => void
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   return (
     <div className="flex flex-wrap items-center gap-2 border-b px-3 py-2.5 md:px-6">
       <OrgSearchInput
         value={filters.keyword}
-        placeholder="Search unit types..."
+        placeholder={_adminOrgT("organization.text.kbdd64136c3", {
+          defaultValue: "Search unit types...",
+        })}
         onChange={(keyword) => onPatch({ keyword, pageNumber: 1 })}
         className="min-w-44 flex-1 sm:max-w-xs"
       />
@@ -52,17 +54,25 @@ export function UnitTypesToolbar({
         }
       >
         <SelectTrigger className="w-32">
-          <SelectValue placeholder="Status" />
+          <SelectValue
+            placeholder={_adminOrgT("organization.text.kbae7d5be70", { defaultValue: "Status" })}
+          />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="all">All status</SelectItem>
-          <SelectItem value="active">Active</SelectItem>
-          <SelectItem value="inactive">Inactive</SelectItem>
+          <SelectItem value="all">
+            {_adminOrgT("organization.text.k543fccc982", { defaultValue: "All status" })}
+          </SelectItem>
+          <SelectItem value="active">
+            {_adminOrgT("organization.text.ka733b809d2", { defaultValue: "Active" })}
+          </SelectItem>
+          <SelectItem value="inactive">
+            {_adminOrgT("organization.text.k09af574c7f", { defaultValue: "Inactive" })}
+          </SelectItem>
         </SelectContent>
       </Select>
       <Button type="button" size="sm" className="ml-auto" onClick={onOpenCreate}>
         <PlusIcon />
-        Add unit type
+        {_adminOrgT("organization.text.kb436c25fc1", { defaultValue: "Add unit type" })}
       </Button>
     </div>
   )
@@ -79,6 +89,7 @@ export function UnitTypeInspectPanel({
   onClose: () => void
   onOpenFullPage: (refId: string) => void
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   const rows = detail
     ? [
         { label: "Code", value: detail.code },
@@ -95,7 +106,7 @@ export function UnitTypeInspectPanel({
     <OrgResponsivePanel
       open={Boolean(inspectRefId)}
       onOpenChange={(o) => !o && onClose()}
-      title={detail?.name ?? "Unit type details"}
+      title={detail?.name ?? _adminOrgT("orgUi.unitTypes.inspect.title")}
       description={detail?.code}
       onOpenFullPage={inspectRefId ? () => onOpenFullPage(inspectRefId) : undefined}
     >
@@ -131,14 +142,19 @@ export function UnitTypesBody({
   onToggleActive: (item: OrganizationUnitTypeSummaryResponse) => void
   onDelete: (item: OrganizationUnitTypeSummaryResponse) => void
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   if (isLoading) {
     return <OrgListSkeleton />
   }
   if (isError) {
     return (
       <OrgErrorState
-        title="Could not load unit types"
-        description="Check your connection or permissions and try again."
+        title={_adminOrgT("organization.text.k38e5df6586", {
+          defaultValue: "Could not load unit types",
+        })}
+        description={_adminOrgT("organization.text.kb915111f1a", {
+          defaultValue: "Check your connection or permissions and try again.",
+        })}
         onRetry={onRetry}
       />
     )
@@ -147,12 +163,14 @@ export function UnitTypesBody({
     return (
       <OrgEmptyState
         icon={<LayersIcon />}
-        title="No unit types yet"
-        description="Create unit types (Division, Department, Team) before structuring units."
+        title={_adminOrgT("organization.text.k7bdd51e638", { defaultValue: "No unit types yet" })}
+        description={_adminOrgT("organization.text.kcb8a4b5191", {
+          defaultValue: "Create unit types (Division, Department, Team) before structuring units.",
+        })}
         action={
           <Button size="sm" onClick={onCreate}>
             <PlusIcon />
-            Add unit type
+            {_adminOrgT("organization.text.kb436c25fc1", { defaultValue: "Add unit type" })}
           </Button>
         }
       />

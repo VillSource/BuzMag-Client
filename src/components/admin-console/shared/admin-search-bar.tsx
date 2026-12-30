@@ -1,3 +1,5 @@
+import { useTranslation as useAdminOrgTranslation } from "react-i18next"
+import "@/lib/i18n"
 import type * as React from "react"
 import { SearchIcon, XIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -14,6 +16,7 @@ export function AdminSearchInput({
   onChange: (value: string) => void
   className?: string
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   return (
     <div className={`relative ${className}`}>
       <SearchIcon className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
@@ -28,7 +31,7 @@ export function AdminSearchInput({
           type="button"
           variant="ghost"
           size="icon-xs"
-          aria-label="Clear search"
+          aria-label={_adminOrgT("adminConsole.text.k67300d0fed", { defaultValue: "Clear search" })}
           onClick={() => onChange("")}
           className="absolute top-1/2 right-1.5 -translate-y-1/2 text-muted-foreground"
         >

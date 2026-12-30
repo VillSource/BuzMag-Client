@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next"
+import "@/lib/i18n"
 import {
   BriefcaseIcon,
   CheckCircle2Icon,
@@ -31,36 +33,40 @@ export interface PersonsTableProps {
   onDelete: (item: PersonSummaryDto) => void
 }
 
-function buildPersonActions(item: PersonSummaryDto, props: PersonsTableProps) {
+function buildPersonActions(
+  item: PersonSummaryDto,
+  props: PersonsTableProps,
+  tPeople: ReturnType<typeof useTranslation>["t"]
+) {
   return [
     {
       id: "inspect",
-      label: "Quick inspect",
+      label: tPeople("people.review.quickInspect"),
       icon: <EyeIcon />,
       onSelect: () => props.onInspect(item.referenceId),
     },
     {
       id: "full",
-      label: "Open full profile",
+      label: tPeople("people.review.fullProfile"),
       icon: <Maximize2Icon />,
       onSelect: () => props.onOpenFullPage(item.referenceId),
     },
     {
       id: "hire",
-      label: "Hire into company",
+      label: tPeople("people.review.hire"),
       icon: <BriefcaseIcon />,
       separatorBefore: true,
       onSelect: () => props.onHire(item.referenceId),
     },
     {
       id: "active",
-      label: item.isActive ? "Deactivate" : "Activate",
+      label: tPeople(item.isActive ? "people.actions.deactivate" : "people.actions.activate"),
       icon: item.isActive ? <XCircleIcon /> : <CheckCircle2Icon />,
       onSelect: () => props.onToggleActive(item),
     },
     {
       id: "delete",
-      label: "Delete",
+      label: tPeople("people.actions.delete"),
       icon: <Trash2Icon />,
       variant: "destructive" as const,
       separatorBefore: true,
@@ -70,13 +76,12 @@ function buildPersonActions(item: PersonSummaryDto, props: PersonsTableProps) {
 }
 
 function PersonsMobileList(props: Readonly<PersonsTableProps>) {
+  const { t: tPeople } = useTranslation()
+
   return (
     <div className="flex flex-col divide-y">
       {props.items.map((item) => (
-        <div
-          key={item.referenceId}
-          className="flex items-start justify-between gap-3 px-3.5 py-3"
-        >
+        <div key={item.referenceId} className="flex items-start justify-between gap-3 px-3.5 py-3">
           <button
             type="button"
             onClick={() => props.onInspect(item.referenceId)}
@@ -85,9 +90,7 @@ function PersonsMobileList(props: Readonly<PersonsTableProps>) {
             <PersonInitialsAvatar fullName={item.fullName} />
             <div className="flex min-w-0 flex-1 flex-col gap-0.5">
               <div className="flex flex-wrap items-center gap-1.5">
-                <span className="truncate text-sm font-medium">
-                  {item.fullName}
-                </span>
+                <span className="truncate text-sm font-medium">{item.fullName}</span>
                 <OrgStatusBadge active={item.isActive} />
               </div>
               <span className="truncate text-xs text-muted-foreground">
@@ -95,11 +98,11 @@ function PersonsMobileList(props: Readonly<PersonsTableProps>) {
               </span>
               <div className="mt-0.5 flex flex-wrap items-center gap-1.5">
                 <Badge variant="secondary" className="text-[11px]">
-                  {toSafeNumber(item.activeRelationshipCount)} engagements
+                  {toSafeNumber(item.activeRelationshipCount)} {tPeople("people.text_0c5af593d9")}
                 </Badge>
                 {item.userId && (
                   <Badge variant="outline" className="text-[11px]">
-                    User bound
+                    {tPeople("people.text_a7ab824624")}
                   </Badge>
                 )}
               </div>
@@ -108,7 +111,7 @@ function PersonsMobileList(props: Readonly<PersonsTableProps>) {
           <OrgRowActions
             title={item.fullName}
             subtitle={item.primaryWorkEmail}
-            items={buildPersonActions(item, props)}
+            items={buildPersonActions(item, props, tPeople)}
           />
         </div>
       ))}
@@ -117,6 +120,8 @@ function PersonsMobileList(props: Readonly<PersonsTableProps>) {
 }
 
 export function PersonsTable(props: Readonly<PersonsTableProps>) {
+  const { t: tPeople } = useTranslation()
+
   const isMobile = useIsMobile()
   if (isMobile) {
     return <PersonsMobileList {...props} />
@@ -126,12 +131,14 @@ export function PersonsTable(props: Readonly<PersonsTableProps>) {
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead className="pl-6">Person</TableHead>
-          <TableHead>Work Contact</TableHead>
-          <TableHead>Identity User</TableHead>
-          <TableHead>Engagements</TableHead>
-          <TableHead>Status</TableHead>
-          <TableHead className="w-14 pr-6 text-right">Actions</TableHead>
+          <TableHead className="pl-6">{tPeople("people.text_8c41ae8846")}</TableHead>
+          <TableHead>{tPeople("people.text_5ef99cda04")}</TableHead>
+          <TableHead>{tPeople("people.text_09093c1a58")}</TableHead>
+          <TableHead>{tPeople("people.text_b9421782aa")}</TableHead>
+          <TableHead>{tPeople("people.text_bae7d5be70")}</TableHead>
+          <TableHead className="w-14 pr-6 text-right">
+            {tPeople("people.text_c3cd636a58")}
+          </TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -159,20 +166,18 @@ export function PersonsTable(props: Readonly<PersonsTableProps>) {
               <div className="flex flex-col">
                 <span className="text-sm">{item.primaryWorkEmail}</span>
                 {item.workPhone && (
-                  <span className="text-xs text-muted-foreground">
-                    {item.workPhone}
-                  </span>
+                  <span className="text-xs text-muted-foreground">{item.workPhone}</span>
                 )}
               </div>
             </TableCell>
             <TableCell>
               <Badge variant={item.userId ? "secondary" : "outline"}>
-                {item.userId ? "Bound" : "Unbound"}
+                {tPeople(item.userId ? "people.review.bound" : "people.review.unbound")}
               </Badge>
             </TableCell>
             <TableCell>
               <Badge variant="outline" className="tabular-nums">
-                {toSafeNumber(item.activeRelationshipCount)} active
+                {toSafeNumber(item.activeRelationshipCount)} {tPeople("people.text_2bb6b986c5")}
               </Badge>
             </TableCell>
             <TableCell>
@@ -182,7 +187,7 @@ export function PersonsTable(props: Readonly<PersonsTableProps>) {
               <OrgRowActions
                 title={item.fullName}
                 subtitle={item.primaryWorkEmail}
-                items={buildPersonActions(item, props)}
+                items={buildPersonActions(item, props, tPeople)}
               />
             </TableCell>
           </TableRow>

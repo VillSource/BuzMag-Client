@@ -1,3 +1,5 @@
+import { useTranslation as useFilesExtraTranslation } from "react-i18next"
+import "@/lib/i18n"
 import type * as React from "react"
 import {
   CopyIcon,
@@ -61,29 +63,30 @@ function MobileStandardActions({
   nextVisibility: VisibilityKey
   runAndClose: (fn: () => void) => void
 }>) {
+  const { t: _filesExtraT } = useFilesExtraTranslation()
   const { file } = props
   return (
     <>
       <MobileFileActionRow
         icon={<EyeIcon className="size-4" />}
-        label="Preview"
+        label={_filesExtraT("filesExtra.text.kf1fbb2b43d", { defaultValue: "Preview" })}
         onClick={() => runAndClose(() => props.onPreview(file))}
       />
       <MobileFileActionRow
         icon={<DownloadIcon className="size-4" />}
-        label="Download"
+        label={_filesExtraT("filesExtra.text.ka479c9c34e", { defaultValue: "Download" })}
         disabled={props.isDownloading}
         onClick={() => runAndClose(() => props.onDownload(file))}
       />
       <MobileFileActionRow
         icon={<InfoIcon className="size-4" />}
-        label="Details"
+        label={_filesExtraT("filesExtra.text.kdc3decbb93", { defaultValue: "Details" })}
         onClick={() => runAndClose(() => props.onInspect(file))}
       />
       {file.visibility === "Public" && file.publicUrl && (
         <MobileFileActionRow
           icon={<CopyIcon className="size-4" />}
-          label="Copy public link"
+          label={_filesExtraT("filesExtra.text.ka06b066cea", { defaultValue: "Copy public link" })}
           onClick={() => runAndClose(() => props.onCopyPublicUrl(file))}
         />
       )}
@@ -98,15 +101,17 @@ function MobileStandardActions({
                 <LockIcon className="size-4" />
               )
             }
-            label={`Make ${nextVisibility}`}
+            label={_filesExtraT(
+              nextVisibility === "Public"
+                ? "filesExtra.dynamic.makePublic"
+                : "filesExtra.dynamic.makePrivate"
+            )}
             disabled={props.isUpdatingVisibility}
-            onClick={() =>
-              runAndClose(() => props.onToggleVisibility(file, nextVisibility))
-            }
+            onClick={() => runAndClose(() => props.onToggleVisibility(file, nextVisibility))}
           />
           <MobileFileActionRow
             icon={<Trash2Icon className="size-4" />}
-            label="Move to Trash"
+            label={_filesExtraT("filesExtra.text.kdffd3b9a8a", { defaultValue: "Move to Trash" })}
             destructive
             onClick={() => runAndClose(() => props.onRequestDelete(file))}
           />
@@ -127,6 +132,7 @@ export function MobileFileActionsDrawer({
   open: boolean
   onOpenChange: (open: boolean) => void
 }>) {
+  const { t: _filesExtraT } = useFilesExtraTranslation()
   const { file } = props
   const runAndClose = (fn: () => void) => {
     onOpenChange(false)
@@ -134,12 +140,7 @@ export function MobileFileActionsDrawer({
   }
 
   return (
-    <Drawer
-      open={open}
-      onOpenChange={onOpenChange}
-      swipeDirection="down"
-      showSwipeHandle
-    >
+    <Drawer open={open} onOpenChange={onOpenChange} swipeDirection="down" showSwipeHandle>
       <DrawerContent onClick={(e) => e.stopPropagation()}>
         <DrawerHeader className="border-b pb-3 text-left group-data-[swipe-axis=y]/drawer-popup:text-left">
           <DrawerTitle className="truncate">{file.originalFileName}</DrawerTitle>
@@ -150,13 +151,17 @@ export function MobileFileActionsDrawer({
             <>
               <MobileFileActionRow
                 icon={<InfoIcon className="size-4" />}
-                label="File details"
+                label={_filesExtraT("filesExtra.text.k79ef39fda2", {
+                  defaultValue: "File details",
+                })}
                 onClick={() => runAndClose(() => props.onInspect(file))}
               />
               <Separator className="my-1" />
               <MobileFileActionRow
                 icon={<RotateCcwIcon className="size-4" />}
-                label="Restore file"
+                label={_filesExtraT("filesExtra.text.k7aabe41366", {
+                  defaultValue: "Restore file",
+                })}
                 disabled={props.isRestoring}
                 onClick={() => runAndClose(() => props.onRestore(file))}
               />

@@ -1,3 +1,5 @@
+import { useTranslation as useAdminOrgTranslation } from "react-i18next"
+import "@/lib/i18n"
 import { PlusIcon } from "lucide-react"
 import { OrgSearchInput } from "@/components/organization/shared/org-list-primitives"
 import { OrgLookupSelect } from "@/components/organization/shared/org-lookup-select"
@@ -11,10 +13,7 @@ import {
 } from "@/components/ui/select"
 import type { JobCatalogFilters } from "@/hooks/use-org-job-catalogs"
 import type { JobFilters } from "@/hooks/use-org-jobs"
-import {
-  useOrgJobFamilyOptions,
-  useOrgJobGradeOptions,
-} from "@/hooks/use-org-lookups"
+import { useOrgJobFamilyOptions, useOrgJobGradeOptions } from "@/hooks/use-org-lookups"
 
 export function JobsToolbar({
   filters,
@@ -25,31 +24,34 @@ export function JobsToolbar({
   onPatch: (patch: Partial<JobFilters>) => void
   onOpenCreate: () => void
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   const familyOptions = useOrgJobFamilyOptions()
   const gradeOptions = useOrgJobGradeOptions()
   return (
     <div className="flex flex-wrap items-center gap-2 border-b px-3 py-2.5 md:px-6">
       <OrgSearchInput
         value={filters.keyword}
-        placeholder="Search jobs..."
+        placeholder={_adminOrgT("organization.text.k7ebe8e44dc", {
+          defaultValue: "Search jobs...",
+        })}
         onChange={(keyword) => onPatch({ keyword, pageNumber: 1 })}
         className="min-w-40 flex-1 sm:max-w-xs"
       />
       <OrgLookupSelect
         value={filters.familyRefId}
         options={familyOptions.options}
-        placeholder="All families"
+        placeholder={_adminOrgT("organization.text.k7a3d99acec", { defaultValue: "All families" })}
         emptyOptionValue="all"
-        emptyOptionLabel="All families"
+        emptyOptionLabel={_adminOrgT("orgUi.jobs.filters.allFamilies")}
         className="w-40"
         onValueChange={(familyRefId) => onPatch({ familyRefId, pageNumber: 1 })}
       />
       <OrgLookupSelect
         value={filters.jobGradeRefId}
         options={gradeOptions.options}
-        placeholder="All grades"
+        placeholder={_adminOrgT("organization.text.k614d8ab38c", { defaultValue: "All grades" })}
         emptyOptionValue="all"
-        emptyOptionLabel="All grades"
+        emptyOptionLabel={_adminOrgT("orgUi.jobs.filters.allGrades")}
         className="w-36"
         onValueChange={(jobGradeRefId) => onPatch({ jobGradeRefId, pageNumber: 1 })}
       />
@@ -63,17 +65,25 @@ export function JobsToolbar({
         }
       >
         <SelectTrigger className="w-28">
-          <SelectValue placeholder="Status" />
+          <SelectValue
+            placeholder={_adminOrgT("organization.text.kbae7d5be70", { defaultValue: "Status" })}
+          />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="all">All status</SelectItem>
-          <SelectItem value="active">Active</SelectItem>
-          <SelectItem value="inactive">Inactive</SelectItem>
+          <SelectItem value="all">
+            {_adminOrgT("organization.text.k543fccc982", { defaultValue: "All status" })}
+          </SelectItem>
+          <SelectItem value="active">
+            {_adminOrgT("organization.text.ka733b809d2", { defaultValue: "Active" })}
+          </SelectItem>
+          <SelectItem value="inactive">
+            {_adminOrgT("organization.text.k09af574c7f", { defaultValue: "Inactive" })}
+          </SelectItem>
         </SelectContent>
       </Select>
       <Button type="button" size="sm" className="ml-auto" onClick={onOpenCreate}>
         <PlusIcon />
-        Add job
+        {_adminOrgT("organization.text.k935b63997f", { defaultValue: "Add job" })}
       </Button>
     </div>
   )
@@ -92,6 +102,7 @@ export function JobCatalogToolbar({
   onPatch: (patch: Partial<JobCatalogFilters>) => void
   onOpenCreate: () => void
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   return (
     <div className="flex flex-wrap items-center gap-2 border-b px-3 py-2.5 md:px-6">
       <OrgSearchInput
@@ -110,12 +121,20 @@ export function JobCatalogToolbar({
         }
       >
         <SelectTrigger className="w-28">
-          <SelectValue placeholder="Status" />
+          <SelectValue
+            placeholder={_adminOrgT("organization.text.kbae7d5be70", { defaultValue: "Status" })}
+          />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="all">All status</SelectItem>
-          <SelectItem value="active">Active</SelectItem>
-          <SelectItem value="inactive">Inactive</SelectItem>
+          <SelectItem value="all">
+            {_adminOrgT("organization.text.k543fccc982", { defaultValue: "All status" })}
+          </SelectItem>
+          <SelectItem value="active">
+            {_adminOrgT("organization.text.ka733b809d2", { defaultValue: "Active" })}
+          </SelectItem>
+          <SelectItem value="inactive">
+            {_adminOrgT("organization.text.k09af574c7f", { defaultValue: "Inactive" })}
+          </SelectItem>
         </SelectContent>
       </Select>
       <Button type="button" size="sm" className="ml-auto" onClick={onOpenCreate}>

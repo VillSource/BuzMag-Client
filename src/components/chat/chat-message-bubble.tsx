@@ -1,3 +1,5 @@
+import { useTranslation as useChatExtraTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import { ChatMessageAttachments } from "@/components/chat/chat-message-attachments"
 import {
@@ -67,6 +69,7 @@ export function InlineMessageEditor({
   onSave: (body: string) => void
   onCancel: () => void
 }>) {
+  const { t: chatExtraT } = useChatExtraTranslation()
   const [text, setText] = React.useState(initialBody)
   const textareaRef = React.useRef<HTMLTextAreaElement>(null)
 
@@ -117,11 +120,11 @@ export function InlineMessageEditor({
       />
       <div className="flex items-center justify-end gap-1.5">
         <Button size="xs" variant="ghost" disabled={isSaving} onClick={onCancel}>
-          Cancel
+          {chatExtraT("chatExtra.text.cancel", { defaultValue: "Cancel" })}
         </Button>
         <Button size="xs" disabled={!text.trim() || isSaving} onClick={handleSave}>
           {isSaving && <Spinner className="size-3" />}
-          Save
+          {chatExtraT("chatExtra.text.save", { defaultValue: "Save" })}
         </Button>
       </div>
     </div>
@@ -137,11 +140,7 @@ function TextMessageBubble({
   message: NormalizedChatMessage
   isMe: boolean
   reactions: GroupedChatReaction[]
-  onToggleReaction: (
-    messageId: string,
-    emoji: string,
-    alreadyReacted: boolean
-  ) => void
+  onToggleReaction: (messageId: string, emoji: string, alreadyReacted: boolean) => void
 }>) {
   if (!message.body) {
     return null
@@ -165,24 +164,23 @@ function TextMessageBubble({
   )
 }
 
-export function ChatMessageBubbleStack(props: Readonly<{
-  message: NormalizedChatMessage
-  isMe: boolean
-  isDeleted: boolean
-  isEditing: boolean
-  isSavingEdit?: boolean
-  reactions: GroupedChatReaction[]
-  replyQuoteSlot?: React.ReactNode
-  actionsSlot?: React.ReactNode
-  onCancelEdit: () => void
-  onSaveEdit: (nextBody: string) => void
-  onToggleReaction: (
-    messageId: string,
-    emoji: string,
-    alreadyReacted: boolean
-  ) => void
-  onPreviewAttachment: (attachment: NormalizedChatAttachment) => void
-}>) {
+export function ChatMessageBubbleStack(
+  props: Readonly<{
+    message: NormalizedChatMessage
+    isMe: boolean
+    isDeleted: boolean
+    isEditing: boolean
+    isSavingEdit?: boolean
+    reactions: GroupedChatReaction[]
+    replyQuoteSlot?: React.ReactNode
+    actionsSlot?: React.ReactNode
+    onCancelEdit: () => void
+    onSaveEdit: (nextBody: string) => void
+    onToggleReaction: (messageId: string, emoji: string, alreadyReacted: boolean) => void
+    onPreviewAttachment: (attachment: NormalizedChatAttachment) => void
+  }>
+) {
+  const { t: chatExtraT } = useChatExtraTranslation()
   const { message, isMe, reactions } = props
   const align = isMe ? "end" : "start"
   const groupAlignClass = isMe
@@ -194,7 +192,9 @@ export function ChatMessageBubbleStack(props: Readonly<{
       <BubbleGroup className={groupAlignClass}>
         <Bubble align={align} variant="outline">
           <BubbleContent className="italic text-muted-foreground">
-            This message was deleted.
+            {chatExtraT("chatExtra.text.this_message_was_deleted", {
+              defaultValue: "This message was deleted.",
+            })}
           </BubbleContent>
         </Bubble>
       </BubbleGroup>

@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next"
+import "@/lib/i18n"
 import { XIcon } from "lucide-react"
 import type { TenantInfo, UserProfile } from "@/adapters/types"
 import { BrandLogo } from "@/components/brand/brand-logo"
@@ -44,6 +46,7 @@ export function MobileProfileDrawer({
   onNavigateToPath,
   onSignOut,
 }: Readonly<MobileProfileDrawerProps>) {
+  const { t } = useTranslation()
   const unreadBadge = formatBadgeCount(unreadNotificationsCount)
   const { markNavigatingAway } = useMobileBackGesture({
     open,
@@ -67,10 +70,9 @@ export function MobileProfileDrawer({
     <Drawer open={open} onOpenChange={onOpenChange} swipeDirection="down">
       <DrawerContent className="h-dvh max-h-dvh bg-muted [--drawer-content-height:100dvh] data-[swipe-axis=y]:[--drawer-content-max-height:100dvh] data-[swipe-direction=down]:rounded-none data-[swipe-direction=down]:border-t-0 dark:bg-background">
         <DrawerHeader className="sr-only">
-          <DrawerTitle>Account &amp; workspace</DrawerTitle>
+          <DrawerTitle>{t("shell.accountWorkspace")}</DrawerTitle>
           <DrawerDescription>
-            Manage account details, theme preference, and workspace shortcuts
-            for {user.name}.
+            {t("shell.accountDescription", { name: user.name })}
           </DrawerDescription>
         </DrawerHeader>
 
@@ -79,7 +81,7 @@ export function MobileProfileDrawer({
             variant="ghost"
             size="icon"
             onClick={() => onOpenChange(false)}
-            aria-label="Close account drawer"
+            aria-label={t("shell.closeAccount")}
           >
             <XIcon />
           </Button>
@@ -93,9 +95,7 @@ export function MobileProfileDrawer({
               tenantId={tenant.id}
               alt={tenant.name}
             />
-            <span className="truncate text-sm font-semibold">
-              {tenant.name}
-            </span>
+            <span className="truncate text-sm font-semibold">{tenant.name}</span>
           </div>
 
           <div className="size-9 shrink-0" aria-hidden="true" />
@@ -103,10 +103,7 @@ export function MobileProfileDrawer({
 
         <ScrollArea className="min-h-0 flex-1">
           <div className="mx-auto flex w-full max-w-md flex-col gap-3 px-4 pt-1 pb-8">
-            <ProfileSummaryCard
-              user={user}
-              onManageWorkspace={() => handleNavigate("/profile")}
-            />
+            <ProfileSummaryCard user={user} onManageWorkspace={() => handleNavigate("/profile")} />
 
             <ProfilePreferencesCard
               tenant={tenant}

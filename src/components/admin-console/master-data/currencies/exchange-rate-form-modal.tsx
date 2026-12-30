@@ -1,26 +1,15 @@
+import { useTranslation as useAdminOrgTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import type { ExchangeRateDto } from "@/api/generated/types/ExchangeRateDto"
-import { AdminResponsiveModal } from "@/components/admin-console/shared/admin-responsive-modal"
 import {
-  MasterDataEnumSelect,
-  MasterDataLookupSelect,
-} from "@/components/shared/master-data-select"
+  ExchangeRateFields,
+  type RateFormState,
+} from "@/components/admin-console/master-data/currencies/exchange-rate-form-fields"
+import { AdminResponsiveModal } from "@/components/admin-console/shared/admin-responsive-modal"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
 import { Spinner } from "@/components/ui/spinner"
 import { useExchangeRateMutations } from "@/hooks/use-master-data-currencies"
-
-interface RateFormState {
-  baseCurrency: string | null
-  targetCurrency: string | null
-  rateType: string | null
-  rate: string
-  unitMultiplier: string
-  effectiveDate: string
-  expiryDate: string
-  source: string
-}
 
 function getInitialRateState(editing: ExchangeRateDto | null): RateFormState {
   if (!editing) {
@@ -63,53 +52,6 @@ function isValidRateForm(form: RateFormState, isEditing: boolean): boolean {
   )
 }
 
-function ExchangeRateFields({
-  form,
-  isEditing,
-  patch,
-}: Readonly<{
-  form: RateFormState
-  isEditing: boolean
-  patch: (next: Partial<RateFormState>) => void
-}>) {
-  return (
-    <>
-      <div className="space-y-1.5">
-        <Label>Base Currency *</Label>
-        <MasterDataLookupSelect lookupKey="currencies" value={form.baseCurrency} onChange={(v) => patch({ baseCurrency: v })} disabled={isEditing} placeholder="Select base…" title="Select Base Currency" />
-      </div>
-      <div className="space-y-1.5">
-        <Label>Target Currency *</Label>
-        <MasterDataLookupSelect lookupKey="currencies" value={form.targetCurrency} onChange={(v) => patch({ targetCurrency: v })} disabled={isEditing} placeholder="Select target…" title="Select Target Currency" />
-      </div>
-      <div className="space-y-1.5">
-        <Label>Rate Type *</Label>
-        <MasterDataEnumSelect enumKey="exchangeRateTypes" value={form.rateType} onChange={(v) => patch({ rateType: v })} disabled={isEditing} placeholder="Select rate type…" title="Select Rate Type" />
-      </div>
-      <div className="space-y-1.5">
-        <Label htmlFor="fx-rate">Rate *</Label>
-        <Input id="fx-rate" type="number" step="any" value={form.rate} onChange={(e) => patch({ rate: e.target.value })} placeholder="e.g. 35.25" />
-      </div>
-      <div className="space-y-1.5">
-        <Label htmlFor="fx-multiplier">Unit Multiplier</Label>
-        <Input id="fx-multiplier" type="number" min="1" value={form.unitMultiplier} onChange={(e) => patch({ unitMultiplier: e.target.value })} />
-      </div>
-      <div className="space-y-1.5">
-        <Label htmlFor="fx-effective">Effective Date *</Label>
-        <Input id="fx-effective" type="date" value={form.effectiveDate} disabled={isEditing} onChange={(e) => patch({ effectiveDate: e.target.value })} />
-      </div>
-      <div className="space-y-1.5">
-        <Label htmlFor="fx-expiry">Expiry Date</Label>
-        <Input id="fx-expiry" type="date" value={form.expiryDate} onChange={(e) => patch({ expiryDate: e.target.value })} />
-      </div>
-      <div className="space-y-1.5">
-        <Label htmlFor="fx-source">Source</Label>
-        <Input id="fx-source" value={form.source} onChange={(e) => patch({ source: e.target.value })} placeholder="e.g. BOT, ECB" />
-      </div>
-    </>
-  )
-}
-
 function ExchangeRateFormBody({
   editing,
   onClose,
@@ -121,16 +63,13 @@ function ExchangeRateFormBody({
 }>) {
   const { create, update } = useExchangeRateMutations()
   const isPending = create.isPending || update.isPending
-  const [form, setForm] = React.useState<RateFormState>(() =>
-    getInitialRateState(editing)
-  )
+  const [form, setForm] = React.useState<RateFormState>(() => getInitialRateState(editing))
 
   React.useEffect(() => {
     onPendingChange(isPending)
   }, [isPending, onPendingChange])
 
-  const patch = (next: Partial<RateFormState>) =>
-    setForm((prev) => ({ ...prev, ...next }))
+  const patch = (next: Partial<RateFormState>) => setForm((prev) => ({ ...prev, ...next }))
 
   const isEditing = Boolean(editing)
 
@@ -165,7 +104,11 @@ function ExchangeRateFormBody({
   }
 
   return (
-    <form id="exchange-rate-form" onSubmit={handleSubmit} className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+    <form
+      id="exchange-rate-form"
+      onSubmit={handleSubmit}
+      className="grid grid-cols-1 gap-4 sm:grid-cols-2"
+    >
       <ExchangeRateFields form={form} isEditing={isEditing} patch={patch} />
     </form>
   )
@@ -180,6 +123,7 @@ export function ExchangeRateFormModal({
   editing: ExchangeRateDto | null
   onOpenChange: (open: boolean) => void
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   const [isPending, setIsPending] = React.useState(false)
 
   return (
@@ -192,19 +136,31 @@ export function ExchangeRateFormModal({
       }}
       title={
         editing
-          ? `Edit Rate ${editing.baseCurrencyCode}/${editing.targetCurrencyCode}`
-          : "Create Exchange Rate"
+          ? _adminOrgT("adminUi.masterData.currencies.exchangeRates.form.editTitle", {
+              base: editing.baseCurrencyCode,
+              target: editing.targetCurrencyCode,
+            })
+          : _adminOrgT("adminUi.masterData.currencies.exchangeRates.form.createTitle")
       }
-      description="Configure dated currency conversion rates."
+      description={_adminOrgT("adminConsole.text.k115bbf4364", {
+        defaultValue: "Configure dated currency conversion rates.",
+      })}
       desktopMaxWidthClass="sm:max-w-lg"
       footer={
         <>
-          <Button type="button" variant="outline" disabled={isPending} onClick={() => onOpenChange(false)}>
-            Cancel
+          <Button
+            type="button"
+            variant="outline"
+            disabled={isPending}
+            onClick={() => onOpenChange(false)}
+          >
+            {_adminOrgT("adminConsole.text.k77dfd2135f", { defaultValue: "Cancel" })}
           </Button>
           <Button type="submit" form="exchange-rate-form" disabled={isPending}>
             {isPending && <Spinner className="size-3.5" />}
-            {editing ? "Save Changes" : "Create Rate"}
+            {editing
+              ? _adminOrgT("adminConsole.text.kfa2984b367", { defaultValue: "Save Changes" })
+              : _adminOrgT("adminUi.masterData.currencies.exchangeRates.form.createSubmit")}
           </Button>
         </>
       }

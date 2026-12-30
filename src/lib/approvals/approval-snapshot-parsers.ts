@@ -1,3 +1,4 @@
+import i18n from "@/lib/i18n"
 import type { WorkflowTaskDto } from "@/api/generated/types/WorkflowTaskDto"
 import type { ParsedDocumentSnapshot, ParsedSnapshotField } from "@/lib/approvals/approval-types"
 import { isSafeRootRelativeUrl } from "@/lib/safe-url"
@@ -25,10 +26,13 @@ export function formatApprovalTimestamp(isoUtc: string | null | undefined): stri
   if (Number.isNaN(date.getTime())) {
     return "—"
   }
-  return new Intl.DateTimeFormat(undefined, {
-    dateStyle: "medium",
-    timeStyle: "short",
-  }).format(date)
+  return new Intl.DateTimeFormat(
+    i18n.resolvedLanguage === "th" ? "th-TH-u-ca-gregory" : undefined,
+    {
+      dateStyle: "medium",
+      timeStyle: "short",
+    }
+  ).format(date)
 }
 
 function formatSnapshotString(key: string, label: string, raw: string): ParsedSnapshotField | null {

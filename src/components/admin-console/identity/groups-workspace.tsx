@@ -1,147 +1,13 @@
 import * as React from "react"
-import { LayersIcon, PlusIcon } from "lucide-react"
 import {
-  GroupFormModal,
-  type GroupFormPayload,
-} from "@/components/admin-console/identity/group-form-modal"
-import { GroupMembersPanel } from "@/components/admin-console/identity/group-members-panel"
-import { GroupsTable } from "@/components/admin-console/identity/groups-table"
-import { AdminDeleteDialog } from "@/components/admin-console/shared/admin-delete-dialog"
-import {
-  AdminEmptyState,
-  AdminErrorState,
-  AdminListSkeleton,
-} from "@/components/admin-console/shared/admin-list-states"
-import { AdminPageHeader } from "@/components/admin-console/shared/admin-page-header"
-import { AdminSearchBar } from "@/components/admin-console/shared/admin-search-bar"
-import { Button } from "@/components/ui/button"
+  GroupsListRegion,
+  GroupsOverlays,
+  GroupsWorkspaceHeader,
+} from "@/components/admin-console/identity/groups-workspace-parts"
 import { useDebouncedValue } from "@/hooks/use-debounced-value"
-import {
-  useIdentityGroupMutations,
-  useIdentityGroupsQuery,
-} from "@/hooks/use-identity-groups"
+import { useIdentityGroupMutations, useIdentityGroupsQuery } from "@/hooks/use-identity-groups"
 import { useAllIdentityRolesQuery } from "@/hooks/use-identity-roles"
-import type { IdentityGroup, IdentityRole } from "@/lib/identity/identity-api-parsers"
-
-function GroupsListRegion({
-  isLoading,
-  isError,
-  groups,
-  onRetry,
-  onOpenCreate,
-  onSelectGroup,
-  onEditGroup,
-  onRequestDelete,
-}: Readonly<{
-  isLoading: boolean
-  isError: boolean
-  groups: IdentityGroup[]
-  onRetry: () => void
-  onOpenCreate: () => void
-  onSelectGroup: (group: IdentityGroup) => void
-  onEditGroup: (group: IdentityGroup) => void
-  onRequestDelete: (group: IdentityGroup) => void
-}>) {
-  if (isLoading) {
-    return <AdminListSkeleton />
-  }
-  if (isError) {
-    return (
-      <AdminErrorState
-        title="Could not load groups"
-        description="Check your permissions or try refreshing the groups list."
-        onRetry={onRetry}
-      />
-    )
-  }
-  if (groups.length === 0) {
-    return (
-      <AdminEmptyState
-        icon={<LayersIcon />}
-        title="No groups found"
-        description="Create a group to manage shared roles and memberships."
-        action={
-          <Button size="sm" onClick={onOpenCreate}>
-            <PlusIcon />
-            New group
-          </Button>
-        }
-      />
-    )
-  }
-  return (
-    <GroupsTable
-      groups={groups}
-      onSelectGroup={onSelectGroup}
-      onEditGroup={onEditGroup}
-      onRequestDelete={onRequestDelete}
-    />
-  )
-}
-
-function GroupsOverlays({
-  formOpen,
-  editingGroup,
-  selectedGroup,
-  deleteTarget,
-  roles,
-  mutations,
-  onFormOpenChange,
-  onSaveGroup,
-  onCloseMembers,
-  onEditGroup,
-  onCancelDelete,
-  onConfirmDelete,
-}: Readonly<{
-  formOpen: boolean
-  editingGroup: IdentityGroup | null
-  selectedGroup: IdentityGroup | null
-  deleteTarget: IdentityGroup | null
-  roles: IdentityRole[]
-  mutations: ReturnType<typeof useIdentityGroupMutations>
-  onFormOpenChange: (open: boolean) => void
-  onSaveGroup: (payload: GroupFormPayload) => Promise<unknown>
-  onCloseMembers: () => void
-  onEditGroup: (group: IdentityGroup) => void
-  onCancelDelete: () => void
-  onConfirmDelete: () => void
-}>) {
-  return (
-    <>
-      <GroupFormModal
-        open={formOpen}
-        editingGroup={editingGroup}
-        roles={roles}
-        isPending={mutations.isSavingGroup}
-        onOpenChange={onFormOpenChange}
-        onSubmit={onSaveGroup}
-      />
-      <GroupMembersPanel
-        group={selectedGroup}
-        isAddingMembers={mutations.isAddingMembers}
-        isRemovingMember={mutations.isRemovingMember}
-        onOpenChange={(open) => !open && onCloseMembers()}
-        onEditGroup={onEditGroup}
-        onAddMembers={(groupId, userIds) =>
-          mutations.addUsersToGroup(groupId, userIds)
-        }
-        onRemoveMember={(groupId, userId) =>
-          mutations.removeUserFromGroup(groupId, userId)
-        }
-      />
-      <AdminDeleteDialog
-        open={Boolean(deleteTarget)}
-        title="Delete group?"
-        targetName={deleteTarget?.name ?? ""}
-        description="will be removed. Members will lose roles inherited from this group."
-        confirmLabel="Delete group"
-        isPending={mutations.isDeletingGroup}
-        onOpenChange={(open) => !open && onCancelDelete()}
-        onConfirm={onConfirmDelete}
-      />
-    </>
-  )
-}
+import type { IdentityGroup } from "@/lib/identity/identity-api-parsers"
 
 export function GroupsWorkspace() {
   const [search, setSearch] = React.useState("")
@@ -165,6 +31,11 @@ export function GroupsWorkspace() {
     setFormOpen(true)
   }
 
+  const openEditModal = (group: IdentityGroup) => {
+    setEditingGroup(group)
+    setFormOpen(true)
+  }
+
   const handleConfirmDelete = async () => {
     if (!deleteTarget) {
       return
@@ -183,26 +54,11 @@ export function GroupsWorkspace() {
 
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col overflow-hidden">
-      <AdminPageHeader
-        title="Groups"
-        description="Organize users into groups with shared role assignments."
+      <GroupsWorkspaceHeader
         count={groupsQuery.groups.length}
-        action={
-          <Button size="sm" onClick={openCreateModal}>
-            <PlusIcon />
-            New group
-          </Button>
-        }
-      />
-      <AdminSearchBar
-        value={search}
-        placeholder="Search groups..."
-        onChange={setSearch}
-        mobileAction={
-          <Button type="button" size="icon" aria-label="New group" onClick={openCreateModal}>
-            <PlusIcon />
-          </Button>
-        }
+        search={search}
+        onSearchChange={setSearch}
+        onOpenCreate={openCreateModal}
       />
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
         <GroupsListRegion
@@ -212,7 +68,7 @@ export function GroupsWorkspace() {
           onRetry={() => void groupsQuery.refetch()}
           onOpenCreate={openCreateModal}
           onSelectGroup={(group) => setSelectedGroupId(group.id)}
-          onEditGroup={(group) => { setEditingGroup(group); setFormOpen(true) }}
+          onEditGroup={openEditModal}
           onRequestDelete={setDeleteTarget}
         />
       </div>
@@ -230,7 +86,7 @@ export function GroupsWorkspace() {
             : mutations.createGroup(payload)
         }
         onCloseMembers={() => setSelectedGroupId(null)}
-        onEditGroup={(group) => { setEditingGroup(group); setFormOpen(true) }}
+        onEditGroup={openEditModal}
         onCancelDelete={() => setDeleteTarget(null)}
         onConfirmDelete={() => void handleConfirmDelete()}
       />

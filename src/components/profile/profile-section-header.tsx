@@ -1,3 +1,5 @@
+import { useTranslation as useProfileTranslation } from "react-i18next"
+import "@/lib/i18n"
 import type * as React from "react"
 import { Badge } from "@/components/ui/badge"
 
@@ -12,6 +14,7 @@ export function ProfileSettingsSectionHeader({
   dataSource?: "live" | "mock"
   action?: React.ReactNode
 }>) {
+  const { t: _profileT } = useProfileTranslation()
   return (
     <div className="mb-5 flex flex-col gap-2 border-b pb-3 sm:flex-row sm:items-end sm:justify-between">
       <div className="flex min-w-0 flex-col gap-0.5">
@@ -19,12 +22,12 @@ export function ProfileSettingsSectionHeader({
           <h2 className="text-xl font-semibold tracking-tight">{title}</h2>
           {dataSource === "live" && (
             <Badge variant="secondary" className="text-[10px] font-medium">
-              Live API
+              {_profileT("profile.text.k618bed8109", { defaultValue: "Live API" })}
             </Badge>
           )}
           {dataSource === "mock" && (
             <Badge variant="outline" className="text-[10px] font-medium">
-              ERP Preview
+              {_profileT("profile.text.kbfdb450f09", { defaultValue: "ERP Preview" })}
             </Badge>
           )}
         </div>

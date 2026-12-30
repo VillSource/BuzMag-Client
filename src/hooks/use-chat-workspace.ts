@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import { useNavigate, useRouter } from "@tanstack/react-router"
 import { useMarkChatChannelReadMutation } from "@/hooks/use-chat-mutations"
@@ -9,19 +11,9 @@ import {
   useMyChannelsQuery,
 } from "@/hooks/use-chat-queries"
 import { useTenantUsersDirectory } from "@/hooks/use-chat-users"
-import {
-  formatTypingUsersLabel,
-  resolveChannelConversation,
-} from "@/lib/chat/chat-formatters"
-import type {
-  NormalizedChatChannel,
-  ResolvedChatConversation,
-} from "@/lib/chat/chat-types"
-import {
-  useAllTypingByChannel,
-  useChannelRealtimeRoom,
-  useChannelTyping,
-} from "@/lib/realtime"
+import { formatTypingUsersLabel, resolveChannelConversation } from "@/lib/chat/chat-formatters"
+import type { NormalizedChatChannel, ResolvedChatConversation } from "@/lib/chat/chat-types"
+import { useAllTypingByChannel, useChannelRealtimeRoom, useChannelTyping } from "@/lib/realtime"
 
 function collectParticipantIds(
   channels: NormalizedChatChannel[],
@@ -76,8 +68,7 @@ function useAutoMarkChannelRead(
       return
     }
     const hasUnread = (activeConversation?.unreadCount ?? 0) > 0
-    const isDifferentCursor =
-      activeConversation?.raw.lastReadMessageId !== latestMessageId
+    const isDifferentCursor = activeConversation?.raw.lastReadMessageId !== latestMessageId
     const key = `${activeChannelId}:${latestMessageId}`
     if ((hasUnread || isDifferentCursor) && lastMarkedRef.current !== key) {
       lastMarkedRef.current = key
@@ -105,12 +96,11 @@ function useAutoMarkChannelRead(
 }
 
 function useResolvedChatConversations(conversationId: string | undefined) {
+  const { i18n } = useTranslation()
+  const language = i18n.resolvedLanguage
   const channelsQuery = useMyChannelsQuery()
   const detailQuery = useChannelDetailQuery(conversationId)
-  const rawChannels = React.useMemo(
-    () => channelsQuery.data ?? [],
-    [channelsQuery.data]
-  )
+  const rawChannels = React.useMemo(() => channelsQuery.data ?? [], [channelsQuery.data])
   const extraUserIds = React.useMemo(
     () => collectParticipantIds(rawChannels, detailQuery.data),
     [detailQuery.data, rawChannels]
@@ -121,13 +111,13 @@ function useResolvedChatConversations(conversationId: string | undefined) {
     () =>
       rawChannels.map((channel) =>
         resolveChannelConversation({
-          channel:
-            detailQuery.data?.id === channel.id ? detailQuery.data : channel,
+          channel: detailQuery.data?.id === channel.id ? detailQuery.data : channel,
           currentUserId: directory.currentUserId,
           getUser: directory.getUserSummary,
+          language,
         })
       ),
-    [detailQuery.data, directory, rawChannels]
+    [detailQuery.data, directory, rawChannels, language]
   )
 
   const activeConversation = React.useMemo(() => {
@@ -140,9 +130,10 @@ function useResolvedChatConversations(conversationId: string | undefined) {
           channel: detailQuery.data,
           currentUserId: directory.currentUserId,
           getUser: directory.getUserSummary,
+          language,
         })
       : undefined
-  }, [conversationId, conversations, detailQuery.data, directory])
+  }, [conversationId, conversations, detailQuery.data, directory, language])
 
   return {
     isLoadingChannels: channelsQuery.isLoading,
@@ -161,21 +152,18 @@ export function useChatWorkspace(options: {
   conversationId?: string
   highlightedMessageId?: string
 }) {
+  const { i18n } = useTranslation()
+  const language = i18n.resolvedLanguage
   const { conversationId, highlightedMessageId } = options
   const navigate = useNavigate()
   const router = useRouter()
   const dialogs = useChatDialogsState()
-  const {
-    effectiveConversationId,
-    isSwitchingConversation,
-    startSwitch,
-    clearSwitch,
-  } = usePendingConversationSwitch(conversationId)
+  const { effectiveConversationId, isSwitchingConversation, startSwitch, clearSwitch } =
+    usePendingConversationSwitch(conversationId)
   const resolved = useResolvedChatConversations(effectiveConversationId)
   const [urlJumpNonce, setUrlJumpNonce] = React.useState(0)
 
-  const activeChannelId =
-    resolved.activeConversation?.id ?? effectiveConversationId
+  const activeChannelId = resolved.activeConversation?.id ?? effectiveConversationId
   useChannelRealtimeRoom(activeChannelId)
 
   const thread = useChannelMessagesThread(activeChannelId, highlightedMessageId)
@@ -196,15 +184,13 @@ export function useChatWorkspace(options: {
     () =>
       formatTypingUsersLabel(
         typing.typingUserIds,
-        (uid) => resolved.directory.getUserSummary(uid).name
+        (uid) => resolved.directory.getUserSummary(uid).name,
+        language
       ),
-    [resolved.directory, typing.typingUserIds]
+    [resolved.directory, typing.typingUserIds, language]
   )
 
-  useAutoMarkChannelRead(
-    resolved.activeConversation,
-    thread.messages.at(-1)?.id
-  )
+  useAutoMarkChannelRead(resolved.activeConversation, thread.messages.at(-1)?.id)
 
   const selectConversation = React.useCallback(
     (nextId: string, targetMessageId?: string) => {

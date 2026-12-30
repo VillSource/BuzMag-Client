@@ -1,3 +1,5 @@
+import { useTranslation as useWorkflowTranslation } from "react-i18next"
+import "@/lib/i18n"
 import { ActivityIcon, AlertTriangleIcon } from "lucide-react"
 import type { WorkflowInstanceSummary } from "@/api/generated/types/WorkflowInstanceSummary"
 import { Badge } from "@/components/ui/badge"
@@ -23,22 +25,18 @@ export function InstancesMobileList({
   onPreviewRow,
   onInspectExecution,
 }: Readonly<InstancesMobileListProps>) {
+  const { t: workflowT } = useWorkflowTranslation()
   return (
     <div className="flex flex-col gap-2.5 p-3">
       {items.map((item) => {
         const id = item.id ?? ""
         const defTitle =
           item.name ||
-          (item.definitionId
-            ? definitionNameById.get(item.definitionId)
-            : undefined) ||
+          (item.definitionId ? definitionNameById.get(item.definitionId) : undefined) ||
           item.definitionId ||
-          "Workflow Run"
+          workflowT("workflowsUi.running.defaultRunTitle")
         const incidents = toSafeNumber(item.incidentCount, 0)
-        const duration = computeInstanceDurationMs(
-          item.createdAt,
-          item.finishedAt
-        )
+        const duration = computeInstanceDurationMs(item.createdAt, item.finishedAt)
 
         return (
           <div
@@ -57,10 +55,7 @@ export function InstancesMobileList({
                 </p>
               </div>
               <div className="shrink-0">
-                <InstanceStatusBadge
-                  status={item.status}
-                  subStatus={item.subStatus}
-                />
+                <InstanceStatusBadge status={item.status} subStatus={item.subStatus} />
               </div>
             </button>
 
@@ -90,7 +85,7 @@ export function InstancesMobileList({
                 }}
               >
                 <ActivityIcon className="size-3.5" />
-                Steps
+                {workflowT("workflows.text.steps", { defaultValue: "Steps" })}
               </Button>
             </div>
           </div>

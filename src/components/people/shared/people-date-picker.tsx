@@ -1,20 +1,14 @@
+import { useTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import { cn } from "cn"
 import { format, isValid, parse } from "date-fns"
+import { enUS, th } from "date-fns/locale"
 import { CalendarIcon, XIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Calendar } from "@/components/ui/calendar"
-import {
-  Drawer,
-  DrawerContent,
-  DrawerHeader,
-  DrawerTitle,
-} from "@/components/ui/drawer"
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover"
+import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from "@/components/ui/drawer"
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { useIsMobile } from "@/hooks/use-mobile"
 
 export interface PeopleDatePickerProps {
@@ -60,6 +54,9 @@ function DatePickerTriggerButton({
   onClear: () => void
   onClick?: () => void
 }>) {
+  const { t: tPeople, i18n } = useTranslation()
+  const datePattern = i18n.resolvedLanguage === "th" ? "d MMM yyyy" : "MMM d, yyyy"
+
   return (
     <div className={cn("relative flex items-center", className)}>
       <Button
@@ -78,13 +75,15 @@ function DatePickerTriggerButton({
       >
         <CalendarIcon className="size-3.5 shrink-0 text-muted-foreground" />
         <span className="truncate">
-          {selected ? format(selected, "MMM d, yyyy") : placeholder}
+          {selected
+            ? format(selected, datePattern, { locale: i18n.resolvedLanguage === "th" ? th : enUS })
+            : placeholder}
         </span>
       </Button>
       {clearable && selected && !disabled && (
         <button
           type="button"
-          aria-label="Clear date"
+          aria-label={tPeople("people.text_a0aea5917b")}
           onClick={(e) => {
             e.stopPropagation()
             onClear()
@@ -102,13 +101,15 @@ export function PeopleDatePicker({
   id,
   value,
   onChange,
-  placeholder = "Pick a date",
+  placeholder,
   ariaLabel,
   title,
   clearable = true,
   disabled,
   className,
 }: Readonly<PeopleDatePickerProps>) {
+  const { t, i18n } = useTranslation()
+  const placeholderText = placeholder ?? t("people.pickDate")
   const isMobile = useIsMobile()
   const [open, setOpen] = React.useState(false)
   const selected = React.useMemo(() => parseDateValue(value), [value])
@@ -121,6 +122,7 @@ export function PeopleDatePicker({
   const calendarNode = (
     <Calendar
       mode="single"
+      locale={i18n.resolvedLanguage === "th" ? th : enUS}
       selected={selected}
       defaultMonth={selected}
       captionLayout="dropdown"
@@ -136,7 +138,7 @@ export function PeopleDatePicker({
         <DatePickerTriggerButton
           id={id}
           selected={selected}
-          placeholder={placeholder}
+          placeholder={placeholderText}
           ariaLabel={ariaLabel}
           title={title}
           clearable={clearable}
@@ -145,15 +147,10 @@ export function PeopleDatePicker({
           onClear={() => onChange("")}
           onClick={() => setOpen(true)}
         />
-        <Drawer
-          open={open}
-          onOpenChange={setOpen}
-          swipeDirection="down"
-          showSwipeHandle
-        >
+        <Drawer open={open} onOpenChange={setOpen} swipeDirection="down" showSwipeHandle>
           <DrawerContent>
             <DrawerHeader className="border-b pb-3 text-left group-data-[swipe-axis=y]/drawer-popup:text-left">
-              <DrawerTitle>{ariaLabel ?? placeholder}</DrawerTitle>
+              <DrawerTitle>{ariaLabel ?? placeholderText}</DrawerTitle>
             </DrawerHeader>
             <div className="flex justify-center p-4">{calendarNode}</div>
           </DrawerContent>
@@ -169,7 +166,7 @@ export function PeopleDatePicker({
           <DatePickerTriggerButton
             id={id}
             selected={selected}
-            placeholder={placeholder}
+            placeholder={placeholderText}
             ariaLabel={ariaLabel}
             title={title}
             clearable={clearable}

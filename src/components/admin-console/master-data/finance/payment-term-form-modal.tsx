@@ -1,23 +1,15 @@
+import { useTranslation as useAdminOrgTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import type { PaymentTermDto } from "@/api/generated/types/PaymentTermDto"
+import {
+  PaymentTermFields,
+  type PaymentTermFormState,
+} from "@/components/admin-console/master-data/finance/payment-term-form-fields"
 import { AdminResponsiveModal } from "@/components/admin-console/shared/admin-responsive-modal"
 import { Button } from "@/components/ui/button"
-import { Checkbox } from "@/components/ui/checkbox"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
 import { Spinner } from "@/components/ui/spinner"
 import { usePaymentTermMutations } from "@/hooks/use-master-data-finance"
-
-interface PaymentTermFormState {
-  code: string
-  name: string
-  internationalName: string
-  netDays: string
-  discountPercent: string
-  discountDays: string
-  endOfMonth: boolean
-  isCashOnDelivery: boolean
-}
 
 function getInitialTermState(editing: PaymentTermDto | null): PaymentTermFormState {
   if (!editing) {
@@ -44,55 +36,6 @@ function getInitialTermState(editing: PaymentTermDto | null): PaymentTermFormSta
   }
 }
 
-function PaymentTermFields({
-  form,
-  isEditing,
-  patch,
-}: Readonly<{
-  form: PaymentTermFormState
-  isEditing: boolean
-  patch: (next: Partial<PaymentTermFormState>) => void
-}>) {
-  return (
-    <>
-      <div className="space-y-1.5">
-        <Label htmlFor="term-code">Code *</Label>
-        <Input id="term-code" value={form.code} disabled={isEditing} onChange={(e) => patch({ code: e.target.value })} placeholder="e.g. NET30" />
-      </div>
-      <div className="space-y-1.5">
-        <Label htmlFor="term-net">Net Days</Label>
-        <Input id="term-net" type="number" min="0" value={form.netDays} onChange={(e) => patch({ netDays: e.target.value })} />
-      </div>
-      <div className="space-y-1.5">
-        <Label htmlFor="term-name">Name *</Label>
-        <Input id="term-name" value={form.name} onChange={(e) => patch({ name: e.target.value })} placeholder="Local name" />
-      </div>
-      <div className="space-y-1.5">
-        <Label htmlFor="term-intl">International Name *</Label>
-        <Input id="term-intl" value={form.internationalName} onChange={(e) => patch({ internationalName: e.target.value })} placeholder="English name" />
-      </div>
-      <div className="space-y-1.5">
-        <Label htmlFor="term-disc-pct">Early Discount (%)</Label>
-        <Input id="term-disc-pct" type="number" step="any" min="0" value={form.discountPercent} onChange={(e) => patch({ discountPercent: e.target.value })} />
-      </div>
-      <div className="space-y-1.5">
-        <Label htmlFor="term-disc-days">Discount Days</Label>
-        <Input id="term-disc-days" type="number" min="0" value={form.discountDays} onChange={(e) => patch({ discountDays: e.target.value })} />
-      </div>
-      <div className="flex items-center gap-4 sm:col-span-2">
-        <label className="flex items-center gap-2 text-sm">
-          <Checkbox checked={form.endOfMonth} onCheckedChange={(v) => patch({ endOfMonth: Boolean(v) })} />
-          End of Month
-        </label>
-        <label className="flex items-center gap-2 text-sm">
-          <Checkbox checked={form.isCashOnDelivery} onCheckedChange={(v) => patch({ isCashOnDelivery: Boolean(v) })} />
-          Cash on Delivery (COD)
-        </label>
-      </div>
-    </>
-  )
-}
-
 function PaymentTermFormBody({
   editing,
   onClose,
@@ -115,7 +58,12 @@ function PaymentTermFormBody({
 
   const handleSubmit = (e: React.SyntheticEvent) => {
     e.preventDefault()
-    if (!form.name.trim() || !form.internationalName.trim() || (!isEditing && !form.code.trim()) || isPending) {
+    if (
+      !form.name.trim() ||
+      !form.internationalName.trim() ||
+      (!isEditing && !form.code.trim()) ||
+      isPending
+    ) {
       return
     }
     const common = {
@@ -131,11 +79,18 @@ function PaymentTermFormBody({
       update.mutate({ path: { code: editing.code }, body: common }, { onSuccess: onClose })
       return
     }
-    create.mutate({ body: { code: form.code.trim(), ...common, isActive: true } }, { onSuccess: onClose })
+    create.mutate(
+      { body: { code: form.code.trim(), ...common, isActive: true } },
+      { onSuccess: onClose }
+    )
   }
 
   return (
-    <form id="payment-term-form" onSubmit={handleSubmit} className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+    <form
+      id="payment-term-form"
+      onSubmit={handleSubmit}
+      className="grid grid-cols-1 gap-4 sm:grid-cols-2"
+    >
       <PaymentTermFields form={form} isEditing={isEditing} patch={patch} />
     </form>
   )
@@ -150,6 +105,7 @@ export function PaymentTermFormModal({
   editing: PaymentTermDto | null
   onOpenChange: (open: boolean) => void
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   const [isPending, setIsPending] = React.useState(false)
 
   return (
@@ -160,17 +116,32 @@ export function PaymentTermFormModal({
           onOpenChange(next)
         }
       }}
-      title={editing ? `Edit Payment Term ${editing.code}` : "Create Payment Term"}
-      description="Configure credit days, early-payment discounts, and COD flags."
+      title={
+        editing
+          ? _adminOrgT("adminUi.masterData.finance.paymentTerms.form.editTitle", {
+              code: editing.code,
+            })
+          : _adminOrgT("adminUi.masterData.finance.paymentTerms.form.createTitle")
+      }
+      description={_adminOrgT("adminConsole.text.kfeabf11afd", {
+        defaultValue: "Configure credit days, early-payment discounts, and COD flags.",
+      })}
       desktopMaxWidthClass="sm:max-w-lg"
       footer={
         <>
-          <Button type="button" variant="outline" disabled={isPending} onClick={() => onOpenChange(false)}>
-            Cancel
+          <Button
+            type="button"
+            variant="outline"
+            disabled={isPending}
+            onClick={() => onOpenChange(false)}
+          >
+            {_adminOrgT("adminConsole.text.k77dfd2135f", { defaultValue: "Cancel" })}
           </Button>
           <Button type="submit" form="payment-term-form" disabled={isPending}>
             {isPending && <Spinner className="size-3.5" />}
-            {editing ? "Save Changes" : "Create Term"}
+            {editing
+              ? _adminOrgT("adminConsole.text.kfa2984b367", { defaultValue: "Save Changes" })
+              : _adminOrgT("adminConsole.text.k0ce48ea225", { defaultValue: "Create Term" })}
           </Button>
         </>
       }

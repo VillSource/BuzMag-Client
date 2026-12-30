@@ -5,6 +5,7 @@ import type { PagedResponseOfUserDto } from "@/api/generated/types/PagedResponse
 import type { RoleDto } from "@/api/generated/types/RoleDto"
 import type { UserDto } from "@/api/generated/types/UserDto"
 import type { UserRoleDto } from "@/api/generated/types/UserRoleDto"
+import i18n from "@/lib/i18n"
 
 export {
   formatIdentityError,
@@ -95,7 +96,10 @@ export function normalizeUser(dto: UserDto): IdentityUser {
   const userName = cleanString(dto.userName)
   const email = cleanString(dto.email)
   const fullName =
-    [firstName, lastName].filter(Boolean).join(" ") || userName || email || "Unnamed User"
+    [firstName, lastName].filter(Boolean).join(" ") ||
+    userName ||
+    email ||
+    i18n.t("adminUi.identity.common.unnamedUser")
 
   return {
     id: cleanString(dto.id),
@@ -116,7 +120,7 @@ export function normalizeUser(dto: UserDto): IdentityUser {
 export function normalizeRole(dto: RoleDto): IdentityRole {
   return {
     id: cleanString(dto.id),
-    name: cleanString(dto.name, "Unnamed Role"),
+    name: cleanString(dto.name, i18n.t("adminUi.identity.common.unnamedRole")),
     description: cleanString(dto.description),
     permissions: Array.isArray(dto.permissions)
       ? dto.permissions.map((permission) => cleanString(permission)).filter(Boolean)
@@ -127,7 +131,7 @@ export function normalizeRole(dto: RoleDto): IdentityRole {
 export function normalizeGroup(dto: GroupDto): IdentityGroup {
   return {
     id: cleanString(dto.id),
-    name: cleanString(dto.name, "Unnamed Group"),
+    name: cleanString(dto.name, i18n.t("adminUi.identity.common.unnamedGroup")),
     description: cleanString(dto.description),
     isDefault: Boolean(dto.isDefault),
     isSystemGroup: Boolean(dto.isSystemGroup),
@@ -144,7 +148,10 @@ export function normalizeGroupMember(dto: GroupMemberDto): IdentityGroupMember {
   const userName = cleanString(dto.userName)
   const email = cleanString(dto.email)
   const fullName =
-    [firstName, lastName].filter(Boolean).join(" ") || userName || email || "Unknown User"
+    [firstName, lastName].filter(Boolean).join(" ") ||
+    userName ||
+    email ||
+    i18n.t("adminUi.identity.common.unknownUser")
 
   return {
     userId: cleanString(dto.userId),

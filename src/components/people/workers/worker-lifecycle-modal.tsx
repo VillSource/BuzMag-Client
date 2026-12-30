@@ -1,18 +1,13 @@
+import { WorkerModalFooter } from "@/components/people/workers/worker-modal-footer"
+import { useTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import type { WorkRelationshipDetailDto } from "@/api/generated/types/WorkRelationshipDetailDto"
-import { OrgLookupSelect } from "@/components/organization/shared/org-lookup-select"
 import { OrgResponsiveModal } from "@/components/organization/shared/org-responsive-modal"
 import { PeopleDatePicker } from "@/components/people/shared/people-date-picker"
-import { Button } from "@/components/ui/button"
-import { Checkbox } from "@/components/ui/checkbox"
+import { LifecycleKindFields } from "@/components/people/workers/worker-lifecycle-kind-fields"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Spinner } from "@/components/ui/spinner"
-import { useOrgPositionLookupOptions } from "@/hooks/use-org-lookups"
-import {
-  usePeopleEngagementCategoryOptions,
-  usePeopleTerminationCategoryOptions,
-} from "@/hooks/use-people-lookups"
 import type { usePeopleWorkerMutations } from "@/hooks/use-people-workers"
 import {
   fromDateInputValue,
@@ -21,16 +16,16 @@ import {
   type WorkerLifecycleKind,
 } from "@/lib/people/people-api-parsers"
 
-const TITLES: Record<WorkerLifecycleKind, string> = {
-  "confirm-probation": "Confirm probation completion",
-  "extend-probation": "Extend probation end date",
-  leave: "Start leave of absence",
-  "return-leave": "Return worker from leave",
-  suspend: "Suspend work relationship",
-  reinstate: "Reinstate suspended worker",
-  terminate: "Terminate work relationship",
-  rehire: "Rehire terminated worker",
-  "cancel-pre-hire": "Cancel future-dated pre-hire",
+const TITLE_KEYS: Record<WorkerLifecycleKind, string> = {
+  "confirm-probation": "peopleUi.workers.lifecycle.titles.confirmProbation",
+  "extend-probation": "peopleUi.workers.lifecycle.titles.extendProbation",
+  leave: "peopleUi.workers.lifecycle.titles.leave",
+  "return-leave": "peopleUi.workers.lifecycle.titles.returnLeave",
+  suspend: "peopleUi.workers.lifecycle.titles.suspend",
+  reinstate: "peopleUi.workers.lifecycle.titles.reinstate",
+  terminate: "peopleUi.workers.lifecycle.titles.terminate",
+  rehire: "peopleUi.workers.lifecycle.titles.rehire",
+  "cancel-pre-hire": "peopleUi.workers.lifecycle.titles.cancelPreHire",
 }
 
 export function WorkerLifecycleModal({
@@ -107,62 +102,26 @@ async function executeLifecycleTransition(opts: {
   return simpleMap[kind](refId, { effectiveDateUtc: dateUtc, reason })
 }
 
-function LifecycleKindFields({
+function LifecycleDateField({
   kind,
-  legalEntityRefId,
-  termCategory,
-  onTermCategory,
-  eligibleRehire,
-  onEligibleRehire,
-  rehireCategory,
-  onRehireCategory,
-  rehirePositionId,
-  onRehirePositionId,
+  value,
+  onChange,
 }: Readonly<{
   kind: WorkerLifecycleKind
-  legalEntityRefId: string
-  termCategory: string
-  onTermCategory: (v: string) => void
-  eligibleRehire: boolean
-  onEligibleRehire: (v: boolean) => void
-  rehireCategory: string
-  onRehireCategory: (v: string) => void
-  rehirePositionId: string
-  onRehirePositionId: (v: string) => void
+  value: string
+  onChange: (value: string) => void
 }>) {
-  const termCategories = usePeopleTerminationCategoryOptions(kind === "terminate")
-  const engCategories = usePeopleEngagementCategoryOptions(kind === "rehire")
-  const posOpts = useOrgPositionLookupOptions(legalEntityRefId, kind === "rehire")
-
-  if (kind === "terminate") {
-    return (
-      <>
-        <div className="flex flex-col gap-1.5">
-          <Label>Termination category *</Label>
-          <OrgLookupSelect value={termCategory} onValueChange={onTermCategory} options={termCategories.options} placeholder="Category" />
-        </div>
-        <label className="flex items-center gap-2 text-sm">
-          <Checkbox checked={eligibleRehire} onCheckedChange={(c) => onEligibleRehire(Boolean(c))} />
-          Eligible for future rehire
-        </label>
-      </>
-    )
-  }
-  if (kind === "rehire") {
-    return (
-      <>
-        <div className="flex flex-col gap-1.5">
-          <Label>Engagement category *</Label>
-          <OrgLookupSelect value={rehireCategory} onValueChange={onRehireCategory} options={engCategories.options} placeholder="Category" />
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <Label>Initial primary position</Label>
-          <OrgLookupSelect value={rehirePositionId} onValueChange={onRehirePositionId} options={posOpts.options} placeholder="None (assign later)" emptyOptionValue="" emptyOptionLabel="None (assign later)" />
-        </div>
-      </>
-    )
-  }
-  return null
+  const { t } = useTranslation()
+  return (
+    <div className="flex flex-col gap-1.5">
+      <Label>
+        {kind === "extend-probation"
+          ? t("people.conditional.ka8b58e5d64")
+          : t("people.conditional.kfef2dd9409")}
+      </Label>
+      <PeopleDatePicker value={value} onChange={onChange} clearable={false} />
+    </div>
+  )
 }
 
 function WorkerLifecycleInner({
@@ -176,6 +135,8 @@ function WorkerLifecycleInner({
   mutations: ReturnType<typeof usePeopleWorkerMutations>
   onClose: () => void
 }>) {
+  const { t: tPeople } = useTranslation()
+
   const [dateVal, setDateVal] = React.useState(todayDateInputValue)
   const [termCategory, setTermCategory] = React.useState("Voluntary")
   const [eligibleRehire, setEligibleRehire] = React.useState(true)
@@ -214,25 +175,25 @@ function WorkerLifecycleInner({
     <OrgResponsiveModal
       open
       onOpenChange={(n) => !mutations.isTransitionPending && !n && onClose()}
-      title={TITLES[kind]}
+      title={tPeople(TITLE_KEYS[kind])}
       description={`${worker.workerCode} — ${worker.fullName}`}
       footer={
-        <>
-          <Button type="button" variant="outline" disabled={mutations.isTransitionPending} onClick={onClose}>Cancel</Button>
-          <Button type="submit" form="worker-lifecycle-form" variant={isDestructive ? "destructive" : "default"} disabled={!canSubmit || mutations.isTransitionPending}>
-            {mutations.isTransitionPending && <Spinner className="size-3.5" />}
-            Confirm
-          </Button>
-        </>
+        <WorkerModalFooter
+          form="worker-lifecycle-form"
+          pending={mutations.isTransitionPending}
+          disabled={!canSubmit}
+          onClose={onClose}
+          submitKey="people.text_04a212215e"
+          destructive={isDestructive}
+        />
       }
     >
-      <form id="worker-lifecycle-form" onSubmit={(e) => void handleSubmit(e)} className="flex flex-col gap-3">
-        {needsDate && (
-          <div className="flex flex-col gap-1.5">
-            <Label>{kind === "extend-probation" ? "New probation end date *" : "Effective date *"}</Label>
-            <PeopleDatePicker value={dateVal} onChange={setDateVal} clearable={false} />
-          </div>
-        )}
+      <form
+        id="worker-lifecycle-form"
+        onSubmit={(e) => void handleSubmit(e)}
+        className="flex flex-col gap-3"
+      >
+        {needsDate && <LifecycleDateField kind={kind} value={dateVal} onChange={setDateVal} />}
         <LifecycleKindFields
           kind={kind}
           legalEntityRefId={worker.legalEntityRefId}
@@ -246,8 +207,12 @@ function WorkerLifecycleInner({
           onRehirePositionId={setRehirePositionId}
         />
         <div className="flex flex-col gap-1.5">
-          <Label>Reason / audit note</Label>
-          <Input placeholder="Record business reason..." value={reason} onChange={(e) => setReason(e.target.value)} />
+          <Label>{tPeople("people.text_53913303e3")}</Label>
+          <Input
+            placeholder={tPeople("people.text_1d064d9756")}
+            value={reason}
+            onChange={(e) => setReason(e.target.value)}
+          />
         </div>
       </form>
     </OrgResponsiveModal>

@@ -1,3 +1,5 @@
+import { useTranslation as useAdminOrgTranslation } from "react-i18next"
+import "@/lib/i18n"
 import type { ExchangeRateDto } from "@/api/generated/types/ExchangeRateDto"
 import {
   MasterDataDetailGrid,
@@ -23,6 +25,7 @@ export function ExchangeRatesMobileList({
   items: ExchangeRateDto[]
   onSelect: (item: ExchangeRateDto) => void
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   return (
     <>
       {items.map((item) => (
@@ -45,7 +48,9 @@ export function ExchangeRatesMobileList({
             </p>
           </div>
           <Badge variant={item.isActive ? "default" : "secondary"}>
-            {item.isActive ? "Active" : "Inactive"}
+            {item.isActive
+              ? _adminOrgT("adminConsole.text.ka733b809d2", { defaultValue: "Active" })
+              : _adminOrgT("adminConsole.text.k09af574c7f", { defaultValue: "Inactive" })}
           </Badge>
         </button>
       ))}
@@ -60,25 +65,34 @@ export function ExchangeRatesTable({
   items: ExchangeRateDto[]
   onSelect: (item: ExchangeRateDto) => void
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   return (
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead className="pl-6">Pair</TableHead>
-          <TableHead>Type</TableHead>
-          <TableHead>Rate</TableHead>
-          <TableHead>Effective Date</TableHead>
-          <TableHead>Source</TableHead>
-          <TableHead className="pr-6 text-right">Status</TableHead>
+          <TableHead className="pl-6">
+            {_adminOrgT("adminConsole.text.k2537f88ac2", { defaultValue: "Pair" })}
+          </TableHead>
+          <TableHead>
+            {_adminOrgT("adminConsole.text.k3deb745651", { defaultValue: "Type" })}
+          </TableHead>
+          <TableHead>
+            {_adminOrgT("adminConsole.text.k3a9c736b31", { defaultValue: "Rate" })}
+          </TableHead>
+          <TableHead>
+            {_adminOrgT("adminConsole.text.k120d939851", { defaultValue: "Effective Date" })}
+          </TableHead>
+          <TableHead>
+            {_adminOrgT("adminConsole.text.k6da13addb0", { defaultValue: "Source" })}
+          </TableHead>
+          <TableHead className="pr-6 text-right">
+            {_adminOrgT("adminConsole.text.kbae7d5be70", { defaultValue: "Status" })}
+          </TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
         {items.map((item) => (
-          <TableRow
-            key={item.refId}
-            className="cursor-pointer"
-            onClick={() => onSelect(item)}
-          >
+          <TableRow key={item.refId} className="cursor-pointer" onClick={() => onSelect(item)}>
             <TableCell className="pl-6 font-mono font-medium">
               <span className="inline-flex items-center gap-1.5">
                 <MasterDataFlag kind="currency" code={item.baseCurrencyCode} />
@@ -94,18 +108,18 @@ export function ExchangeRatesTable({
             <TableCell className="font-mono tabular-nums">
               {item.rate}
               {Number(item.unitMultiplier) > 1
-                ? ` (per ${item.unitMultiplier})`
+                ? _adminOrgT("adminUi.masterData.currencies.exchangeRates.perUnitMultiplier", {
+                    multiplier: item.unitMultiplier,
+                  })
                 : ""}
             </TableCell>
-            <TableCell className="text-xs tabular-nums">
-              {item.effectiveDate}
-            </TableCell>
-            <TableCell className="text-xs text-muted-foreground">
-              {item.source ?? "—"}
-            </TableCell>
+            <TableCell className="text-xs tabular-nums">{item.effectiveDate}</TableCell>
+            <TableCell className="text-xs text-muted-foreground">{item.source ?? "—"}</TableCell>
             <TableCell className="pr-6 text-right">
               <Badge variant={item.isActive ? "default" : "secondary"}>
-                {item.isActive ? "Active" : "Inactive"}
+                {item.isActive
+                  ? _adminOrgT("adminConsole.text.ka733b809d2", { defaultValue: "Active" })
+                  : _adminOrgT("adminConsole.text.k09af574c7f", { defaultValue: "Inactive" })}
               </Badge>
             </TableCell>
           </TableRow>
@@ -136,14 +150,8 @@ export function ExchangeRateDetailPanel({
           onClose()
         }
       }}
-      title={
-        selected
-          ? `${selected.baseCurrencyCode} → ${selected.targetCurrencyCode}`
-          : ""
-      }
-      description={
-        selected ? `${selected.rateType} · ${selected.effectiveDate}` : undefined
-      }
+      title={selected ? `${selected.baseCurrencyCode} → ${selected.targetCurrencyCode}` : ""}
+      description={selected ? `${selected.rateType} · ${selected.effectiveDate}` : undefined}
     >
       {selected && (
         <div className="flex flex-col gap-4 overflow-y-auto p-4">

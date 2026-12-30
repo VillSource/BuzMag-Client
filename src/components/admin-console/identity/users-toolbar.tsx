@@ -1,3 +1,6 @@
+import { translateAdminOrgLabel } from "@/components/admin-console/shared/admin-org-labels"
+import { useTranslation as useAdminOrgTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import { PlusIcon, SlidersHorizontalIcon, XIcon } from "lucide-react"
 import { AdminSearchInput } from "@/components/admin-console/shared/admin-search-bar"
@@ -63,9 +66,10 @@ function FilterSelects({
   onEmailChange: (value: UserEmailFilter) => void
   onRoleChange: (value: string) => void
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   const triggerClass = fullWidth ? "w-full" : undefined
   const roleOptions = [
-    { value: "all", label: "All roles" },
+    { value: "all", label: translateAdminOrgLabel(_adminOrgT, "All roles") },
     ...roles.map((role) => ({ value: role.id, label: role.name })),
   ]
 
@@ -73,23 +77,29 @@ function FilterSelects({
     <>
       <LabeledSelect
         value={statusFilter}
-        options={STATUS_FILTER_OPTIONS}
-        ariaLabel="Account status"
+        options={STATUS_FILTER_OPTIONS.map((option) => ({
+          value: option.value,
+          label: translateAdminOrgLabel(_adminOrgT, option.label),
+        }))}
+        ariaLabel={translateAdminOrgLabel(_adminOrgT, "Account status")}
         className={triggerClass ?? "w-32"}
         onValueChange={(v) => onStatusChange((v ?? "all") as UserStatusFilter)}
       />
       <LabeledSelect
         value={emailFilter}
-        options={EMAIL_FILTER_OPTIONS}
-        ariaLabel="Email verification"
+        options={EMAIL_FILTER_OPTIONS.map((option) => ({
+          value: option.value,
+          label: translateAdminOrgLabel(_adminOrgT, option.label),
+        }))}
+        ariaLabel={translateAdminOrgLabel(_adminOrgT, "Email verification")}
         className={triggerClass ?? "w-34"}
         onValueChange={(v) => onEmailChange((v ?? "all") as UserEmailFilter)}
       />
       <LabeledSelect
         value={roleId}
         options={roleOptions}
-        ariaLabel="Role"
-        placeholder="All roles"
+        ariaLabel={translateAdminOrgLabel(_adminOrgT, "Role")}
+        placeholder={_adminOrgT("adminConsole.text.k0caca0d6c5", { defaultValue: "All roles" })}
         className={triggerClass ?? "w-40"}
         onValueChange={(v) => onRoleChange(v ?? "all")}
       />
@@ -108,15 +118,20 @@ function MobileUsersFilterDrawer({
   props: UsersToolbarProps
   onOpenChange: (open: boolean) => void
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   return (
     <Drawer open={open} onOpenChange={onOpenChange} swipeDirection="down" showSwipeHandle>
       <DrawerContent>
         <DrawerHeader className="border-b pb-3 text-left group-data-[swipe-axis=y]/drawer-popup:text-left">
-          <DrawerTitle>Filter users</DrawerTitle>
+          <DrawerTitle>
+            {_adminOrgT("adminConsole.text.k8cfc14a859", { defaultValue: "Filter users" })}
+          </DrawerTitle>
         </DrawerHeader>
         <div className="flex flex-col gap-3.5 p-4">
           <Field>
-            <FieldLabel>Account status</FieldLabel>
+            <FieldLabel>
+              {_adminOrgT("adminConsole.text.k8dd86c6d6c", { defaultValue: "Account status" })}
+            </FieldLabel>
             <FilterSelects
               statusFilter={props.statusFilter}
               emailFilter={props.emailFilter}
@@ -140,11 +155,11 @@ function MobileUsersFilterDrawer({
                 onOpenChange(false)
               }}
             >
-              Reset
+              {_adminOrgT("adminConsole.text.k44c57abd88", { defaultValue: "Reset" })}
             </Button>
           )}
           <Button type="button" className="flex-1" onClick={() => onOpenChange(false)}>
-            Done
+            {_adminOrgT("adminConsole.text.ke9b450d14b", { defaultValue: "Done" })}
           </Button>
         </DrawerFooter>
       </DrawerContent>
@@ -153,6 +168,7 @@ function MobileUsersFilterDrawer({
 }
 
 export function UsersToolbar(props: Readonly<UsersToolbarProps>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   const isMobile = useIsMobile()
   const [filterDrawerOpen, setFilterDrawerOpen] = React.useState(false)
 
@@ -167,7 +183,9 @@ export function UsersToolbar(props: Readonly<UsersToolbarProps>) {
         <div className="flex items-center gap-2 border-b px-3 py-2.5">
           <AdminSearchInput
             value={props.search}
-            placeholder="Search users..."
+            placeholder={_adminOrgT("adminConsole.text.k8cdc4c0930", {
+              defaultValue: "Search users...",
+            })}
             onChange={props.onSearchChange}
             className="min-w-0 flex-1"
           />
@@ -175,7 +193,9 @@ export function UsersToolbar(props: Readonly<UsersToolbarProps>) {
             type="button"
             variant={activeFilterCount > 0 ? "secondary" : "outline"}
             size="icon"
-            aria-label="Filter users"
+            aria-label={_adminOrgT("adminConsole.text.k8cfc14a859", {
+              defaultValue: "Filter users",
+            })}
             className="relative shrink-0"
             onClick={() => setFilterDrawerOpen(true)}
           >
@@ -189,7 +209,7 @@ export function UsersToolbar(props: Readonly<UsersToolbarProps>) {
           <Button
             type="button"
             size="icon"
-            aria-label="Add user"
+            aria-label={_adminOrgT("adminConsole.text.kf347a8ddd2", { defaultValue: "Add user" })}
             className="shrink-0"
             onClick={props.onOpenCreate}
           >
@@ -212,7 +232,9 @@ export function UsersToolbar(props: Readonly<UsersToolbarProps>) {
     <div className="flex flex-wrap items-center gap-2 border-b px-6 py-2.5">
       <AdminSearchInput
         value={props.search}
-        placeholder="Search name, username, or email..."
+        placeholder={_adminOrgT("adminConsole.text.ke7ec8ce8ef", {
+          defaultValue: "Search name, username, or email...",
+        })}
         onChange={props.onSearchChange}
         className="min-w-52 flex-1 sm:max-w-xs"
       />
@@ -228,7 +250,7 @@ export function UsersToolbar(props: Readonly<UsersToolbarProps>) {
       {hasAnyFilter && (
         <Button variant="ghost" size="sm" onClick={props.onResetFilters}>
           <XIcon />
-          Clear
+          {_adminOrgT("adminConsole.text.k719ea396ad", { defaultValue: "Clear" })}
         </Button>
       )}
     </div>

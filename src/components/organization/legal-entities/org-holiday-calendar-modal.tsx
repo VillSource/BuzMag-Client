@@ -1,3 +1,5 @@
+import { useTranslation as useAdminOrgTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import { OrgResponsiveModal } from "@/components/organization/shared/org-responsive-modal"
 import { HolidayCalendarSelect } from "@/components/shared/holiday-calendar-select"
@@ -30,6 +32,7 @@ function OrgHolidayCalendarForm({
   onOpenChange: (open: boolean) => void
   onSave: (holidayCalendarId: string | null) => Promise<unknown>
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   const [calendarId, setCalendarId] = React.useState<string | null>(initialCalendarId ?? null)
   const detail = useHolidayCalendarDetail(initialCalendarId ?? null)
   const selectedLabels = React.useMemo(() => {
@@ -57,13 +60,17 @@ function OrgHolidayCalendarForm({
       className="flex flex-col gap-3"
     >
       <Field>
-        <FieldLabel>Holiday Calendar</FieldLabel>
+        <FieldLabel>
+          {_adminOrgT("organization.text.kdb7dd22e36", { defaultValue: "Holiday Calendar" })}
+        </FieldLabel>
         <HolidayCalendarSelect
           value={calendarId}
           onChange={(v) => setCalendarId(v)}
           countryCode={countryCode}
           selectedLabels={selectedLabels}
-          placeholder="None (clear assignment)"
+          placeholder={_adminOrgT("organization.text.k3667c2c9a4", {
+            defaultValue: "None (clear assignment)",
+          })}
           clearable
         />
       </Field>
@@ -81,6 +88,7 @@ export function OrgHolidayCalendarModal({
   onOpenChange,
   onSave,
 }: Readonly<OrgHolidayCalendarModalProps>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   return (
     <OrgResponsiveModal
       open={open}
@@ -95,11 +103,11 @@ export function OrgHolidayCalendarModal({
             disabled={isPending}
             onClick={() => onOpenChange(false)}
           >
-            Cancel
+            {_adminOrgT("organization.text.k77dfd2135f", { defaultValue: "Cancel" })}
           </Button>
           <Button type="submit" form="org-holiday-calendar-form" disabled={isPending}>
             {isPending && <Spinner className="size-3.5" />}
-            Save
+            {_adminOrgT("organization.text.kefc007a393", { defaultValue: "Save" })}
           </Button>
         </>
       }

@@ -25,6 +25,11 @@ import {
   notifyMasterDataSuccess,
   parseMasterDataPage,
 } from "@/lib/master-data/master-data-parsers"
+import {
+  masterDataErrorTitle,
+  masterDataFallback,
+  masterDataSuccess,
+} from "@/lib/master-data/master-data-toast"
 
 export function usePaymentTermsQuery(params: {
   pageNumber: number
@@ -48,6 +53,23 @@ export function usePaymentTermsQuery(params: {
   return { ...query, items: parsed.items, meta: parsed.meta }
 }
 
+function paymentMutationOpts(opts: {
+  invalidate: () => void
+  successTitle: string
+  errorTitle: string
+  errorFallback: string
+}) {
+  return {
+    mutation: {
+      onSuccess: () => {
+        notifyMasterDataSuccess(opts.successTitle)
+        opts.invalidate()
+      },
+      onError: (err: unknown) => notifyMasterDataError(opts.errorTitle, err, opts.errorFallback),
+    },
+  }
+}
+
 export function usePaymentTermMutations() {
   const queryClient = useQueryClient()
   const invalidate = () => {
@@ -56,66 +78,54 @@ export function usePaymentTermMutations() {
   }
 
   return {
-    create: useCreatePaymentTerm({
-      mutation: {
-        onSuccess: () => {
-          notifyMasterDataSuccess("Payment term created")
-          invalidate()
-        },
-        onError: (err) =>
-          notifyMasterDataError("Create failed", err, "Failed to create payment term."),
-      },
-    }),
-    update: useUpdatePaymentTerm({
-      mutation: {
-        onSuccess: () => {
-          notifyMasterDataSuccess("Payment term updated")
-          invalidate()
-        },
-        onError: (err) =>
-          notifyMasterDataError("Update failed", err, "Failed to update payment term."),
-      },
-    }),
-    remove: useDeletePaymentTerm({
-      mutation: {
-        onSuccess: () => {
-          notifyMasterDataSuccess("Payment term deleted")
-          invalidate()
-        },
-        onError: (err) =>
-          notifyMasterDataError("Delete failed", err, "Failed to delete payment term."),
-      },
-    }),
-    activate: useActivatePaymentTerm({
-      mutation: {
-        onSuccess: () => {
-          notifyMasterDataSuccess("Payment term activated")
-          invalidate()
-        },
-        onError: (err) =>
-          notifyMasterDataError("Action failed", err, "Failed to activate payment term."),
-      },
-    }),
-    deactivate: useDeactivatePaymentTerm({
-      mutation: {
-        onSuccess: () => {
-          notifyMasterDataSuccess("Payment term deactivated")
-          invalidate()
-        },
-        onError: (err) =>
-          notifyMasterDataError("Action failed", err, "Failed to deactivate payment term."),
-      },
-    }),
-    setDefault: useSetDefaultPaymentTerm({
-      mutation: {
-        onSuccess: () => {
-          notifyMasterDataSuccess("Default payment term updated")
-          invalidate()
-        },
-        onError: (err) =>
-          notifyMasterDataError("Action failed", err, "Failed to set default payment term."),
-      },
-    }),
+    create: useCreatePaymentTerm(
+      paymentMutationOpts({
+        invalidate,
+        successTitle: masterDataSuccess("created", "paymentTerm"),
+        errorTitle: masterDataErrorTitle("create"),
+        errorFallback: masterDataFallback("create", "paymentTerm"),
+      })
+    ),
+    update: useUpdatePaymentTerm(
+      paymentMutationOpts({
+        invalidate,
+        successTitle: masterDataSuccess("updated", "paymentTerm"),
+        errorTitle: masterDataErrorTitle("update"),
+        errorFallback: masterDataFallback("update", "paymentTerm"),
+      })
+    ),
+    remove: useDeletePaymentTerm(
+      paymentMutationOpts({
+        invalidate,
+        successTitle: masterDataSuccess("deleted", "paymentTerm"),
+        errorTitle: masterDataErrorTitle("delete"),
+        errorFallback: masterDataFallback("delete", "paymentTerm"),
+      })
+    ),
+    activate: useActivatePaymentTerm(
+      paymentMutationOpts({
+        invalidate,
+        successTitle: masterDataSuccess("activated", "paymentTerm"),
+        errorTitle: masterDataErrorTitle("action"),
+        errorFallback: masterDataFallback("activate", "paymentTerm"),
+      })
+    ),
+    deactivate: useDeactivatePaymentTerm(
+      paymentMutationOpts({
+        invalidate,
+        successTitle: masterDataSuccess("deactivated", "paymentTerm"),
+        errorTitle: masterDataErrorTitle("action"),
+        errorFallback: masterDataFallback("deactivate", "paymentTerm"),
+      })
+    ),
+    setDefault: useSetDefaultPaymentTerm(
+      paymentMutationOpts({
+        invalidate,
+        successTitle: masterDataSuccess("defaultUpdated", "paymentTerm"),
+        errorTitle: masterDataErrorTitle("action"),
+        errorFallback: masterDataFallback("defaultUpdate", "paymentTerm"),
+      })
+    ),
   }
 }
 
@@ -151,65 +161,53 @@ export function usePaymentMethodMutations() {
   }
 
   return {
-    create: useCreatePaymentMethod({
-      mutation: {
-        onSuccess: () => {
-          notifyMasterDataSuccess("Payment method created")
-          invalidate()
-        },
-        onError: (err) =>
-          notifyMasterDataError("Create failed", err, "Failed to create payment method."),
-      },
-    }),
-    update: useUpdatePaymentMethod({
-      mutation: {
-        onSuccess: () => {
-          notifyMasterDataSuccess("Payment method updated")
-          invalidate()
-        },
-        onError: (err) =>
-          notifyMasterDataError("Update failed", err, "Failed to update payment method."),
-      },
-    }),
-    remove: useDeletePaymentMethod({
-      mutation: {
-        onSuccess: () => {
-          notifyMasterDataSuccess("Payment method deleted")
-          invalidate()
-        },
-        onError: (err) =>
-          notifyMasterDataError("Delete failed", err, "Failed to delete payment method."),
-      },
-    }),
-    activate: useActivatePaymentMethod({
-      mutation: {
-        onSuccess: () => {
-          notifyMasterDataSuccess("Payment method activated")
-          invalidate()
-        },
-        onError: (err) =>
-          notifyMasterDataError("Action failed", err, "Failed to activate payment method."),
-      },
-    }),
-    deactivate: useDeactivatePaymentMethod({
-      mutation: {
-        onSuccess: () => {
-          notifyMasterDataSuccess("Payment method deactivated")
-          invalidate()
-        },
-        onError: (err) =>
-          notifyMasterDataError("Action failed", err, "Failed to deactivate payment method."),
-      },
-    }),
-    setDefault: useSetDefaultPaymentMethod({
-      mutation: {
-        onSuccess: () => {
-          notifyMasterDataSuccess("Default payment method updated")
-          invalidate()
-        },
-        onError: (err) =>
-          notifyMasterDataError("Action failed", err, "Failed to set default payment method."),
-      },
-    }),
+    create: useCreatePaymentMethod(
+      paymentMutationOpts({
+        invalidate,
+        successTitle: masterDataSuccess("created", "paymentMethod"),
+        errorTitle: masterDataErrorTitle("create"),
+        errorFallback: masterDataFallback("create", "paymentMethod"),
+      })
+    ),
+    update: useUpdatePaymentMethod(
+      paymentMutationOpts({
+        invalidate,
+        successTitle: masterDataSuccess("updated", "paymentMethod"),
+        errorTitle: masterDataErrorTitle("update"),
+        errorFallback: masterDataFallback("update", "paymentMethod"),
+      })
+    ),
+    remove: useDeletePaymentMethod(
+      paymentMutationOpts({
+        invalidate,
+        successTitle: masterDataSuccess("deleted", "paymentMethod"),
+        errorTitle: masterDataErrorTitle("delete"),
+        errorFallback: masterDataFallback("delete", "paymentMethod"),
+      })
+    ),
+    activate: useActivatePaymentMethod(
+      paymentMutationOpts({
+        invalidate,
+        successTitle: masterDataSuccess("activated", "paymentMethod"),
+        errorTitle: masterDataErrorTitle("action"),
+        errorFallback: masterDataFallback("activate", "paymentMethod"),
+      })
+    ),
+    deactivate: useDeactivatePaymentMethod(
+      paymentMutationOpts({
+        invalidate,
+        successTitle: masterDataSuccess("deactivated", "paymentMethod"),
+        errorTitle: masterDataErrorTitle("action"),
+        errorFallback: masterDataFallback("deactivate", "paymentMethod"),
+      })
+    ),
+    setDefault: useSetDefaultPaymentMethod(
+      paymentMutationOpts({
+        invalidate,
+        successTitle: masterDataSuccess("defaultUpdated", "paymentMethod"),
+        errorTitle: masterDataErrorTitle("action"),
+        errorFallback: masterDataFallback("defaultUpdate", "paymentMethod"),
+      })
+    ),
   }
 }

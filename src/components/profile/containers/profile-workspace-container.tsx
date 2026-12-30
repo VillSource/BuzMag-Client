@@ -1,3 +1,5 @@
+import { useTranslation as useProfileTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import {
   ProfilePasswordSecuritySection,
@@ -44,9 +46,7 @@ function ProfileActiveSectionContent({
           isSaving={mutations.isUpdatingProfile}
           isUpdatingImage={mutations.isUpdatingImage}
           onSave={mutations.updateProfile}
-          onUploadImage={(file) =>
-            mutations.uploadAndSetProfileImage(file, viewModel.identity.id)
-          }
+          onUploadImage={(file) => mutations.uploadAndSetProfileImage(file, viewModel.identity.id)}
           onRemoveImage={mutations.removeProfileImage}
         />
       )
@@ -81,11 +81,12 @@ function ProfileActiveSectionContent({
 }
 
 function ProfileWorkspaceSkeleton() {
+  const { t: _profileT } = useProfileTranslation()
   return (
     <div
       role="status"
       aria-live="polite"
-      aria-label="Loading profile"
+      aria-label={_profileT("profile.text.kbbe4cbd55c", { defaultValue: "Loading profile" })}
       className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-4 p-4 sm:p-6"
     >
       <div className="flex items-center justify-between gap-3 border-b pb-4">
@@ -148,12 +149,10 @@ function ProfileWorkspaceSkeleton() {
 }
 
 export function ProfileWorkspaceContainer() {
-  const [activeSection, setActiveSection] =
-    React.useState<ProfileSectionId>("public-profile")
+  const [activeSection, setActiveSection] = React.useState<ProfileSectionId>("public-profile")
   const [revokeAllOpen, setRevokeAllOpen] = React.useState(false)
 
-  const { viewModel, isLoadingProfile, isLoadingSessions, refetchAll } =
-    useProfileQueries()
+  const { viewModel, isLoadingProfile, isLoadingSessions, refetchAll } = useProfileQueries()
   const mutations = useProfileMutations()
 
   if (isLoadingProfile && !viewModel.fallbackUser) {

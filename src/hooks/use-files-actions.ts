@@ -1,3 +1,4 @@
+import i18n from "@/lib/i18n"
 import * as React from "react"
 import type { VisibilityKey } from "@/api/generated/types/Visibility"
 import { toast } from "@/components/ui/toast"
@@ -7,10 +8,7 @@ import {
   useFilesRestoreMutation,
   useFilesVisibilityMutation,
 } from "@/hooks/use-files-queries"
-import {
-  formatApiErrorMessage,
-  type NormalizedFileAsset,
-} from "@/lib/files/file-api-parsers"
+import { formatApiErrorMessage, type NormalizedFileAsset } from "@/lib/files/file-api-parsers"
 
 function showSuccessToast(title: string, description: string) {
   toast.add({ type: "success", title, description })
@@ -30,12 +28,12 @@ async function copyPublicFileLink(file: NormalizedFileAsset) {
   }
   try {
     await navigator.clipboard.writeText(file.publicUrl)
-    showSuccessToast("Public link copied", file.originalFileName)
+    showSuccessToast(i18n.t("filesExtra.feedback.copied"), file.originalFileName)
   } catch {
     toast.add({
       type: "error",
-      title: "Could not copy link",
-      description: "Clipboard access was denied by the browser.",
+      title: i18n.t("filesExtra.feedback.copyFailed"),
+      description: i18n.t("filesExtra.feedback.clipboardDenied"),
     })
   }
 }
@@ -60,7 +58,11 @@ function usePerFileActionHandlers(options: UseFilesActionsOptions) {
   }>({ download: null, restore: null, visibility: null, delete: null })
 
   const setPendingField = React.useCallback(
-    (key: "download" | "restore" | "visibility" | "delete", id: string | null, matchId?: string) => {
+    (
+      key: "download" | "restore" | "visibility" | "delete",
+      id: string | null,
+      matchId?: string
+    ) => {
       setPending((prev) => {
         if (matchId && prev[key] !== matchId) {
           return prev
@@ -80,7 +82,11 @@ function usePerFileActionHandlers(options: UseFilesActionsOptions) {
       downloadMutation.mutate(file, {
         onSettled: () => setPendingField("download", null, file.id),
         onError: (err) =>
-          showErrorToast("Download failed", err, "Unable to download."),
+          showErrorToast(
+            i18n.t("filesExtra.feedback.downloadFailed"),
+            err,
+            i18n.t("filesExtra.feedback.downloadFallback")
+          ),
       })
     },
     [downloadMutation, pending.download, setPendingField]
@@ -102,10 +108,21 @@ function usePerFileActionHandlers(options: UseFilesActionsOptions) {
               visibility: dto.visibility,
               publicUrl: dto.publicUrl,
             })
-            showSuccessToast(`File is now ${nextVisibility}`, file.originalFileName)
+            showSuccessToast(
+              i18n.t(
+                nextVisibility === "Public"
+                  ? "filesExtra.feedback.nowPublic"
+                  : "filesExtra.feedback.nowPrivate"
+              ),
+              file.originalFileName
+            )
           },
           onError: (err) =>
-            showErrorToast("Visibility update failed", err, "Could not update visibility."),
+            showErrorToast(
+              i18n.t("filesExtra.feedback.visibilityFailed"),
+              err,
+              i18n.t("filesExtra.feedback.visibilityFallback")
+            ),
         }
       )
     },
@@ -147,10 +164,14 @@ export function useFilesActions(options: UseFilesActionsOptions) {
           onSettled: () => core.setPendingField("delete", null, file.id),
           onSuccess: () => {
             onFileRemoved(file.id)
-            showSuccessToast("Moved to Trash", file.originalFileName)
+            showSuccessToast(i18n.t("filesExtra.feedback.moved"), file.originalFileName)
           },
           onError: (err) =>
-            showErrorToast("Delete failed", err, "Could not delete file."),
+            showErrorToast(
+              i18n.t("filesExtra.feedback.deleteFailed"),
+              err,
+              i18n.t("filesExtra.feedback.deleteFallback")
+            ),
         }
       )
     },
@@ -169,10 +190,14 @@ export function useFilesActions(options: UseFilesActionsOptions) {
           onSettled: () => core.setPendingField("restore", null, file.id),
           onSuccess: () => {
             onFileRemoved(file.id)
-            showSuccessToast("File restored", file.originalFileName)
+            showSuccessToast(i18n.t("filesExtra.feedback.restored"), file.originalFileName)
           },
           onError: (err) =>
-            showErrorToast("Restore failed", err, "Could not restore file."),
+            showErrorToast(
+              i18n.t("filesExtra.feedback.restoreFailed"),
+              err,
+              i18n.t("filesExtra.feedback.restoreFallback")
+            ),
         }
       )
     },

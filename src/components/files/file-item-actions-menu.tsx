@@ -1,3 +1,5 @@
+import { useTranslation as useFilesExtraTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import {
   CopyIcon,
@@ -34,10 +36,7 @@ export interface FileItemActionsMenuProps {
   onDownload: (file: NormalizedFileAsset) => void
   onInspect: (file: NormalizedFileAsset) => void
   onCopyPublicUrl: (file: NormalizedFileAsset) => void
-  onToggleVisibility: (
-    file: NormalizedFileAsset,
-    nextVisibility: VisibilityKey
-  ) => void
+  onToggleVisibility: (file: NormalizedFileAsset, nextVisibility: VisibilityKey) => void
   onRequestDelete: (file: NormalizedFileAsset) => void
   onRestore: (file: NormalizedFileAsset) => void
 }
@@ -45,21 +44,19 @@ export interface FileItemActionsMenuProps {
 function DesktopFileMenuItems(
   props: Readonly<FileItemActionsMenuProps & { nextVisibility: VisibilityKey }>
 ) {
+  const { t: _filesExtraT } = useFilesExtraTranslation()
   const { file, nextVisibility } = props
   if (props.isTrashView) {
     return (
       <>
         <DropdownMenuItem onClick={() => props.onInspect(file)}>
           <InfoIcon />
-          File details
+          {_filesExtraT("filesExtra.text.k79ef39fda2", { defaultValue: "File details" })}
         </DropdownMenuItem>
         <DropdownMenuSeparator />
-        <DropdownMenuItem
-          disabled={props.isRestoring}
-          onClick={() => props.onRestore(file)}
-        >
+        <DropdownMenuItem disabled={props.isRestoring} onClick={() => props.onRestore(file)}>
           <RotateCcwIcon />
-          Restore file
+          {_filesExtraT("filesExtra.text.k7aabe41366", { defaultValue: "Restore file" })}
         </DropdownMenuItem>
       </>
     )
@@ -69,23 +66,20 @@ function DesktopFileMenuItems(
     <>
       <DropdownMenuItem onClick={() => props.onPreview(file)}>
         <EyeIcon />
-        Preview
+        {_filesExtraT("filesExtra.text.kf1fbb2b43d", { defaultValue: "Preview" })}
       </DropdownMenuItem>
-      <DropdownMenuItem
-        disabled={props.isDownloading}
-        onClick={() => props.onDownload(file)}
-      >
+      <DropdownMenuItem disabled={props.isDownloading} onClick={() => props.onDownload(file)}>
         <DownloadIcon />
-        Download
+        {_filesExtraT("filesExtra.text.ka479c9c34e", { defaultValue: "Download" })}
       </DropdownMenuItem>
       <DropdownMenuItem onClick={() => props.onInspect(file)}>
         <InfoIcon />
-        Details
+        {_filesExtraT("filesExtra.text.kdc3decbb93", { defaultValue: "Details" })}
       </DropdownMenuItem>
       {file.visibility === "Public" && file.publicUrl && (
         <DropdownMenuItem onClick={() => props.onCopyPublicUrl(file)}>
           <CopyIcon />
-          Copy public link
+          {_filesExtraT("filesExtra.text.ka06b066cea", { defaultValue: "Copy public link" })}
         </DropdownMenuItem>
       )}
       {props.canMutate && (
@@ -96,14 +90,15 @@ function DesktopFileMenuItems(
             onClick={() => props.onToggleVisibility(file, nextVisibility)}
           >
             {nextVisibility === "Public" ? <GlobeIcon /> : <LockIcon />}
-            Make {nextVisibility}
+            {_filesExtraT(
+              nextVisibility === "Public"
+                ? "filesExtra.dynamic.makePublic"
+                : "filesExtra.dynamic.makePrivate"
+            )}
           </DropdownMenuItem>
-          <DropdownMenuItem
-            variant="destructive"
-            onClick={() => props.onRequestDelete(file)}
-          >
+          <DropdownMenuItem variant="destructive" onClick={() => props.onRequestDelete(file)}>
             <Trash2Icon />
-            Move to Trash
+            {_filesExtraT("filesExtra.text.kdffd3b9a8a", { defaultValue: "Move to Trash" })}
           </DropdownMenuItem>
         </>
       )}
@@ -112,11 +107,11 @@ function DesktopFileMenuItems(
 }
 
 export function FileItemActionsMenu(props: Readonly<FileItemActionsMenuProps>) {
+  const { t: _filesExtraT } = useFilesExtraTranslation()
   const isMobile = useIsMobile()
   const [drawerOpen, setDrawerOpen] = React.useState(false)
   const { file } = props
-  const nextVisibility: VisibilityKey =
-    file.visibility === "Public" ? "Private" : "Public"
+  const nextVisibility: VisibilityKey = file.visibility === "Public" ? "Private" : "Public"
 
   if (isMobile) {
     return (
@@ -124,7 +119,9 @@ export function FileItemActionsMenu(props: Readonly<FileItemActionsMenuProps>) {
         <Button
           variant="ghost"
           size="icon-sm"
-          aria-label={`Actions for ${file.originalFileName}`}
+          aria-label={_filesExtraT("filesExtra.dynamic.actionsFor", {
+            name: file.originalFileName,
+          })}
           onClick={(event) => {
             event.stopPropagation()
             setDrawerOpen(true)
@@ -149,7 +146,9 @@ export function FileItemActionsMenu(props: Readonly<FileItemActionsMenuProps>) {
           <Button
             variant="ghost"
             size="icon-sm"
-            aria-label={`Actions for ${file.originalFileName}`}
+            aria-label={_filesExtraT("filesExtra.dynamic.actionsFor", {
+              name: file.originalFileName,
+            })}
             onClick={(event) => event.stopPropagation()}
           />
         }

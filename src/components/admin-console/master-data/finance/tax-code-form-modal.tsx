@@ -1,26 +1,15 @@
+import { useTranslation as useAdminOrgTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import type { TaxCodeDto } from "@/api/generated/types/TaxCodeDto"
+import {
+  TaxCodeFields,
+  type TaxCodeFormState,
+} from "@/components/admin-console/master-data/finance/tax-code-form-fields"
 import { AdminResponsiveModal } from "@/components/admin-console/shared/admin-responsive-modal"
-import { MasterDataEnumSelect } from "@/components/shared/master-data-select"
 import { Button } from "@/components/ui/button"
-import { Checkbox } from "@/components/ui/checkbox"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
 import { Spinner } from "@/components/ui/spinner"
 import { useTaxCodeMutations } from "@/hooks/use-master-data-finance"
-
-interface TaxCodeFormState {
-  code: string
-  name: string
-  internationalName: string
-  taxType: string | null
-  rate: string
-  roundingMode: string | null
-  isInclusive: boolean
-  isRecoverable: boolean
-  salesGl: string
-  purchaseGl: string
-}
 
 function getInitialTaxState(editing: TaxCodeDto | null): TaxCodeFormState {
   if (!editing) {
@@ -54,68 +43,9 @@ function getInitialTaxState(editing: TaxCodeDto | null): TaxCodeFormState {
 function isValidTaxForm(form: TaxCodeFormState, isEditing: boolean): boolean {
   const rateNum = Number(form.rate)
   const hasCore =
-    Boolean(form.name.trim()) &&
-    Boolean(form.internationalName.trim()) &&
-    Boolean(form.taxType)
+    Boolean(form.name.trim()) && Boolean(form.internationalName.trim()) && Boolean(form.taxType)
   const hasKey = isEditing || Boolean(form.code.trim())
   return hasCore && hasKey && Number.isFinite(rateNum) && rateNum >= 0
-}
-
-function TaxCodeFields({
-  form,
-  isEditing,
-  patch,
-}: Readonly<{
-  form: TaxCodeFormState
-  isEditing: boolean
-  patch: (next: Partial<TaxCodeFormState>) => void
-}>) {
-  return (
-    <>
-      <div className="space-y-1.5">
-        <Label htmlFor="tax-code">Code *</Label>
-        <Input id="tax-code" value={form.code} disabled={isEditing} onChange={(e) => patch({ code: e.target.value })} placeholder="e.g. VAT7" />
-      </div>
-      <div className="space-y-1.5">
-        <Label>Tax Type *</Label>
-        <MasterDataEnumSelect enumKey="taxTypes" value={form.taxType} onChange={(v) => patch({ taxType: v })} placeholder="Select tax type…" title="Select Tax Type" />
-      </div>
-      <div className="space-y-1.5">
-        <Label htmlFor="tax-name">Name *</Label>
-        <Input id="tax-name" value={form.name} onChange={(e) => patch({ name: e.target.value })} placeholder="Local name" />
-      </div>
-      <div className="space-y-1.5">
-        <Label htmlFor="tax-intl">International Name *</Label>
-        <Input id="tax-intl" value={form.internationalName} onChange={(e) => patch({ internationalName: e.target.value })} placeholder="English name" />
-      </div>
-      <div className="space-y-1.5">
-        <Label htmlFor="tax-rate">Rate (%) *</Label>
-        <Input id="tax-rate" type="number" step="any" min="0" value={form.rate} onChange={(e) => patch({ rate: e.target.value })} />
-      </div>
-      <div className="space-y-1.5">
-        <Label>Rounding Mode</Label>
-        <MasterDataEnumSelect enumKey="roundingModes" value={form.roundingMode} onChange={(v) => patch({ roundingMode: v })} placeholder="Rounding mode…" title="Select Rounding Mode" />
-      </div>
-      <div className="space-y-1.5">
-        <Label htmlFor="tax-sales-gl">Sales GL Account</Label>
-        <Input id="tax-sales-gl" value={form.salesGl} onChange={(e) => patch({ salesGl: e.target.value })} placeholder="Optional GL code" />
-      </div>
-      <div className="space-y-1.5">
-        <Label htmlFor="tax-purchase-gl">Purchase GL Account</Label>
-        <Input id="tax-purchase-gl" value={form.purchaseGl} onChange={(e) => patch({ purchaseGl: e.target.value })} placeholder="Optional GL code" />
-      </div>
-      <div className="flex items-center gap-4 sm:col-span-2">
-        <label className="flex items-center gap-2 text-sm">
-          <Checkbox checked={form.isInclusive} onCheckedChange={(v) => patch({ isInclusive: Boolean(v) })} />
-          Tax Inclusive
-        </label>
-        <label className="flex items-center gap-2 text-sm">
-          <Checkbox checked={form.isRecoverable} onCheckedChange={(v) => patch({ isRecoverable: Boolean(v) })} />
-          Recoverable
-        </label>
-      </div>
-    </>
-  )
 }
 
 function TaxCodeFormBody({
@@ -158,11 +88,18 @@ function TaxCodeFormBody({
       update.mutate({ path: { code: editing.code }, body: common }, { onSuccess: onClose })
       return
     }
-    create.mutate({ body: { code: form.code.trim(), ...common, isActive: true } }, { onSuccess: onClose })
+    create.mutate(
+      { body: { code: form.code.trim(), ...common, isActive: true } },
+      { onSuccess: onClose }
+    )
   }
 
   return (
-    <form id="tax-code-form" onSubmit={handleSubmit} className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+    <form
+      id="tax-code-form"
+      onSubmit={handleSubmit}
+      className="grid grid-cols-1 gap-4 sm:grid-cols-2"
+    >
       <TaxCodeFields form={form} isEditing={isEditing} patch={patch} />
     </form>
   )
@@ -177,6 +114,7 @@ export function TaxCodeFormModal({
   editing: TaxCodeDto | null
   onOpenChange: (open: boolean) => void
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   const [isPending, setIsPending] = React.useState(false)
 
   return (
@@ -187,17 +125,32 @@ export function TaxCodeFormModal({
           onOpenChange(next)
         }
       }}
-      title={editing ? `Edit Tax Code ${editing.code}` : "Create Tax Code"}
-      description="Configure VAT, GST, WHT, SBT, or exempt tax codes."
+      title={
+        editing
+          ? _adminOrgT("adminUi.masterData.finance.taxCodes.form.editTitle", {
+              code: editing.code,
+            })
+          : _adminOrgT("adminConsole.text.k9d7f2a3950", { defaultValue: "Create Tax Code" })
+      }
+      description={_adminOrgT("adminConsole.text.kb8907ae842", {
+        defaultValue: "Configure VAT, GST, WHT, SBT, or exempt tax codes.",
+      })}
       desktopMaxWidthClass="sm:max-w-lg"
       footer={
         <>
-          <Button type="button" variant="outline" disabled={isPending} onClick={() => onOpenChange(false)}>
-            Cancel
+          <Button
+            type="button"
+            variant="outline"
+            disabled={isPending}
+            onClick={() => onOpenChange(false)}
+          >
+            {_adminOrgT("adminConsole.text.k77dfd2135f", { defaultValue: "Cancel" })}
           </Button>
           <Button type="submit" form="tax-code-form" disabled={isPending}>
             {isPending && <Spinner className="size-3.5" />}
-            {editing ? "Save Changes" : "Create Tax Code"}
+            {editing
+              ? _adminOrgT("adminConsole.text.kfa2984b367", { defaultValue: "Save Changes" })
+              : _adminOrgT("adminConsole.text.k9d7f2a3950", { defaultValue: "Create Tax Code" })}
           </Button>
         </>
       }

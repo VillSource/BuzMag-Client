@@ -6,6 +6,11 @@ import {
   notifyMasterDataError,
   notifyMasterDataSuccess,
 } from "@/lib/master-data/master-data-parsers"
+import {
+  masterDataErrorTitle,
+  masterDataFallback,
+  masterDataSuccess,
+} from "@/lib/master-data/master-data-toast"
 
 function isMasterDataQueryKey(queryKey: readonly unknown[]): boolean {
   const head = queryKey[0]
@@ -23,7 +28,7 @@ export function useMasterDataSeed() {
     mutation: {
       onSuccess: (result) => {
         notifyMasterDataSuccess(
-          "Master data defaults seeded",
+          masterDataSuccess("seeded", "masterDataDefaults"),
           formatSeedSummary(result)
         )
         void queryClient.invalidateQueries({
@@ -33,9 +38,9 @@ export function useMasterDataSeed() {
       },
       onError: (err) => {
         notifyMasterDataError(
-          "Seed failed",
+          masterDataErrorTitle("seed"),
           err,
-          "Failed to seed default master data."
+          masterDataFallback("seed", "masterDataDefaults")
         )
       },
     },

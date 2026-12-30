@@ -1,9 +1,6 @@
-import {
-  Drawer,
-  DrawerContent,
-  DrawerHeader,
-  DrawerTitle,
-} from "@/components/ui/drawer"
+import { useTranslation as useWorkflowTranslation } from "react-i18next"
+import "@/lib/i18n"
+import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from "@/components/ui/drawer"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import {
@@ -12,64 +9,52 @@ import {
 } from "@/components/workflows/studio/studio-inspector-tabs"
 import { StudioToolboxPanel } from "@/components/workflows/studio/studio-toolbox-panel"
 import type { useWorkflowStudio } from "@/hooks/use-workflow-studio"
-import type {
-  ElsaWorkflowKind,
-  StudioInspectorTab,
-} from "@/lib/workflows/workflow-types"
+import type { ElsaWorkflowKind, StudioInspectorTab } from "@/lib/workflows/workflow-types"
 
 type StudioState = ReturnType<typeof useWorkflowStudio>
 
 function resolveFirstTabLabel(
   hasEdge: boolean,
-  activeKind: ElsaWorkflowKind
+  activeKind: ElsaWorkflowKind,
+  t: (key: string) => string
 ): string {
-  if (hasEdge) return "Edge"
-  return activeKind === "statemachine" ? "State" : "Step"
+  if (hasEdge) return t("workflowsUi.studio.inspector.tabs.edge")
+  return activeKind === "statemachine" ? t("workflows.text.state") : t("workflows.text.step")
 }
 
 export function StudioInspectorBody({ studio }: Readonly<{ studio: StudioState }>) {
-  const { draftModel, selectedNode, selectedEdge, inspectorTab, setInspectorTab } =
-    studio
+  const { t: workflowT } = useWorkflowTranslation()
+  const { draftModel, selectedNode, selectedEdge, inspectorTab, setInspectorTab } = studio
   if (!draftModel) return null
 
   const readOnly = Boolean(!studio.isEditableFlowchart || draftModel.isReadonly)
   const hasSelection = Boolean(selectedNode ?? selectedEdge)
   const activeTab: StudioInspectorTab =
     inspectorTab === "node" && !hasSelection ? "properties" : inspectorTab
-  const firstTabLabel = resolveFirstTabLabel(
-    Boolean(selectedEdge),
-    studio.activeKind
-  )
+  const displayTabLabel = resolveFirstTabLabel(Boolean(selectedEdge), studio.activeKind, workflowT)
 
   return (
     <div className="flex h-full min-h-0 flex-col bg-background">
       <div className="border-b px-3 py-2">
-        <Tabs
-          value={activeTab}
-          onValueChange={(val) => setInspectorTab(val as StudioInspectorTab)}
-        >
+        <Tabs value={activeTab} onValueChange={(val) => setInspectorTab(val as StudioInspectorTab)}>
           <TabsList className="grid w-full grid-cols-6">
-            <TabsTrigger
-              value="node"
-              disabled={!hasSelection}
-              className="px-1 text-[11px]"
-            >
-              {firstTabLabel}
+            <TabsTrigger value="node" disabled={!hasSelection} className="px-1 text-[11px]">
+              {displayTabLabel}
             </TabsTrigger>
             <TabsTrigger value="properties" className="px-1 text-[11px]">
-              Settings
+              {workflowT("workflows.text.settings", { defaultValue: "Settings" })}
             </TabsTrigger>
             <TabsTrigger value="io" className="px-1 text-[11px]">
-              I/O
+              {workflowT("workflowsUi.studio.inspector.tabs.io")}
             </TabsTrigger>
             <TabsTrigger value="variables" className="px-1 text-[11px]">
-              Vars
+              {workflowT("workflowsUi.studio.inspector.tabs.vars")}
             </TabsTrigger>
             <TabsTrigger value="versions" className="px-1 text-[11px]">
-              History
+              {workflowT("workflows.text.history", { defaultValue: "History" })}
             </TabsTrigger>
             <TabsTrigger value="json" className="px-1 text-[11px]">
-              JSON
+              {workflowT("workflowsUi.studio.inspector.tabs.json")}
             </TabsTrigger>
           </TabsList>
         </Tabs>
@@ -79,11 +64,7 @@ export function StudioInspectorBody({ studio }: Readonly<{ studio: StudioState }
         <StudioSelectionInspector studio={studio} readOnly={readOnly} />
       ) : (
         <ScrollArea className="min-h-0 flex-1 overflow-y-auto">
-          <StudioWorkflowLevelTabs
-            activeTab={activeTab}
-            studio={studio}
-            readOnly={readOnly}
-          />
+          <StudioWorkflowLevelTabs activeTab={activeTab} studio={studio} readOnly={readOnly} />
         </ScrollArea>
       )}
     </div>
@@ -105,10 +86,11 @@ export function StudioMobileDrawers({
   onToolboxOpenChange: (open: boolean) => void
   onInspectorOpenChange: (open: boolean) => void
 }>) {
+  const { t: workflowT } = useWorkflowTranslation()
   const drawerTitle =
     studio.selectedEdge?.data?.portLabel ||
     studio.selectedNode?.data.label ||
-    "Workflow Inspector"
+    workflowT("workflows.text.workflow_inspector")
   const insertAnchor = studio.seq.insertAfterNodeId
     ? studio.nodes.find((n) => n.id === studio.seq.insertAfterNodeId)
     : null
@@ -124,9 +106,11 @@ export function StudioMobileDrawers({
         <DrawerContent className="[--drawer-height:86dvh]">
           <DrawerHeader className="border-b pb-3 text-left group-data-[swipe-axis=y]/drawer-popup:text-left">
             <DrawerTitle>
-              {studio.activeKind === "statemachine"
-                ? "Add State"
-                : "Add Elsa Activity"}
+              {workflowT(
+                studio.activeKind === "statemachine"
+                  ? "workflows.text.add_state"
+                  : "workflows.text.add_elsa_activity"
+              )}
             </DrawerTitle>
           </DrawerHeader>
           <div className="flex min-h-0 flex-1 flex-col overflow-hidden">

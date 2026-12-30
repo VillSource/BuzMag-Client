@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import { useNavigate } from "@tanstack/react-router"
 import {
@@ -38,6 +40,8 @@ function SeatAssignmentRow({
   onEdit: (seat: PositionAssignmentDto) => void
   onEnd: (seat: PositionAssignmentDto) => void
 }>) {
+  const { t: tPeople } = useTranslation()
+
   return (
     <div className="flex flex-col gap-2 px-3 py-3 sm:flex-row sm:items-center sm:justify-between">
       <div className="min-w-0">
@@ -54,30 +58,44 @@ function SeatAssignmentRow({
           </Badge>
           {seat.isPrimary && (
             <Badge variant="outline" className="text-[11px]">
-              Primary
+              {tPeople("people.text_a9a96ec019")}
             </Badge>
           )}
           <Badge variant="secondary" className="tabular-nums text-[11px]">
-            {toSafeNumber(seat.ftePercentage)}% FTE
+            {tPeople("peopleUi.workers.positions.fteBadge", {
+              percent: toSafeNumber(seat.ftePercentage),
+            })}
           </Badge>
         </div>
         <p className="mt-0.5 text-xs text-muted-foreground">
           {formatPeopleDate(seat.effectiveFrom)} →{" "}
-          {seat.effectiveTo ? formatPeopleDate(seat.effectiveTo) : "Open"}
+          {seat.effectiveTo
+            ? formatPeopleDate(seat.effectiveTo)
+            : tPeople("people.conditional.open")}
           {seat.reason ? ` · ${seat.reason}` : ""}
         </p>
       </div>
 
       <div className="flex shrink-0 items-center gap-1">
         <Button size="sm" variant="ghost" onClick={() => onOpenSeat(seat.positionRefId)}>
-          Seat
+          {tPeople("people.text_b90b325aef")}
           <ArrowUpRightIcon className="size-3.5" />
         </Button>
-        <Button size="icon-sm" variant="ghost" aria-label="Edit assignment" onClick={() => onEdit(seat)}>
+        <Button
+          size="icon-sm"
+          variant="ghost"
+          aria-label={tPeople("people.text_4325d29837")}
+          onClick={() => onEdit(seat)}
+        >
           <PencilIcon />
         </Button>
         {!seat.effectiveTo && (
-          <Button size="icon-sm" variant="ghost" aria-label="End assignment" onClick={() => onEnd(seat)}>
+          <Button
+            size="icon-sm"
+            variant="ghost"
+            aria-label={tPeople("people.text_b6a1583f65")}
+            onClick={() => onEnd(seat)}
+          >
             <XCircleIcon className="text-destructive" />
           </Button>
         )}
@@ -128,6 +146,8 @@ export function WorkerPositionsTab({
   workRelationshipRefId: string
   legalEntityRefId: string
 }>) {
+  const { t: tPeople } = useTranslation()
+
   const navigate = useNavigate()
   const query = usePeopleWorkerPositionsQuery(workRelationshipRefId, false)
   const mutations = usePeoplePositionAssignmentMutations(workRelationshipRefId)
@@ -144,8 +164,8 @@ export function WorkerPositionsTab({
   if (query.isError) {
     return (
       <OrgErrorState
-        title="Could not load position assignments"
-        description="Retry to load current and historical seats."
+        title={tPeople("people.text_0a2a9b6d94")}
+        description={tPeople("people.text_ac31f0361d")}
         onRetry={() => void query.refetch()}
       />
     )
@@ -158,23 +178,24 @@ export function WorkerPositionsTab({
       <div className="flex flex-col gap-4 p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-            Seat Assignments ({items.length})
+            {tPeople("people.text_9f051fdcac")}
+            {items.length})
           </h3>
           <div className="flex flex-wrap items-center gap-1.5">
             <Button size="sm" variant="outline" onClick={() => setTransferOpen(true)}>
               <ArrowLeftRightIcon />
-              Transfer primary
+              {tPeople("people.text_a57e4c05e3")}
             </Button>
             <Button size="sm" variant="outline" onClick={() => setAssignOpen(true)}>
               <PlusIcon />
-              Assign seat
+              {tPeople("people.text_a3c630e8e0")}
             </Button>
           </div>
         </div>
 
         {items.length === 0 ? (
           <p className="rounded-lg border border-dashed p-4 text-xs text-muted-foreground">
-            No position seats assigned to this work relationship yet.
+            {tPeople("people.text_ef8ccebeeb")}
           </p>
         ) : (
           <div className="divide-y rounded-lg border">
@@ -193,10 +214,36 @@ export function WorkerPositionsTab({
         )}
       </div>
 
-      <WorkerAssignSeatModal open={assignOpen} workRelationshipRefId={workRelationshipRefId} legalEntityRefId={legalEntityRefId} isPending={mutations.isAssigning} onOpenChange={setAssignOpen} onAssign={mutations.assignPosition} />
-      <WorkerTransferPrimaryModal open={transferOpen} workRelationshipRefId={workRelationshipRefId} legalEntityRefId={legalEntityRefId} isPending={mutations.isTransferring} onOpenChange={setTransferOpen} onTransfer={mutations.transferPrimary} />
-      <WorkerEditAssignmentModal open={Boolean(editTarget)} assignment={editTarget} isPending={mutations.isUpdatingAssignment} onOpenChange={(n) => !n && setEditTarget(null)} onSave={mutations.updateAssignment} />
-      <WorkerEndAssignmentModal open={Boolean(endTarget)} assignment={endTarget} isPending={mutations.isEndingAssignment} onOpenChange={(n) => !n && setEndTarget(null)} onEnd={mutations.endAssignment} />
+      <WorkerAssignSeatModal
+        open={assignOpen}
+        workRelationshipRefId={workRelationshipRefId}
+        legalEntityRefId={legalEntityRefId}
+        isPending={mutations.isAssigning}
+        onOpenChange={setAssignOpen}
+        onAssign={mutations.assignPosition}
+      />
+      <WorkerTransferPrimaryModal
+        open={transferOpen}
+        workRelationshipRefId={workRelationshipRefId}
+        legalEntityRefId={legalEntityRefId}
+        isPending={mutations.isTransferring}
+        onOpenChange={setTransferOpen}
+        onTransfer={mutations.transferPrimary}
+      />
+      <WorkerEditAssignmentModal
+        open={Boolean(editTarget)}
+        assignment={editTarget}
+        isPending={mutations.isUpdatingAssignment}
+        onOpenChange={(n) => !n && setEditTarget(null)}
+        onSave={mutations.updateAssignment}
+      />
+      <WorkerEndAssignmentModal
+        open={Boolean(endTarget)}
+        assignment={endTarget}
+        isPending={mutations.isEndingAssignment}
+        onOpenChange={(n) => !n && setEndTarget(null)}
+        onEnd={mutations.endAssignment}
+      />
     </ScrollArea>
   )
 }

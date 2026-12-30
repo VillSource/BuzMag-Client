@@ -1,3 +1,5 @@
+import { useTranslation as useAdminOrgTranslation } from "react-i18next"
+import "@/lib/i18n"
 import type { PaymentMethodDto } from "@/api/generated/types/PaymentMethodDto"
 import {
   MasterDataDetailGrid,
@@ -52,24 +54,31 @@ export function PaymentMethodsTable({
   items: PaymentMethodDto[]
   onSelect: (item: PaymentMethodDto) => void
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   return (
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead className="pl-6">Code</TableHead>
-          <TableHead>Name</TableHead>
-          <TableHead>Category</TableHead>
-          <TableHead>Surcharge</TableHead>
-          <TableHead className="pr-6 text-right">Status</TableHead>
+          <TableHead className="pl-6">
+            {_adminOrgT("adminConsole.text.kadac69379a", { defaultValue: "Code" })}
+          </TableHead>
+          <TableHead>
+            {_adminOrgT("adminConsole.text.k709a23220f", { defaultValue: "Name" })}
+          </TableHead>
+          <TableHead>
+            {_adminOrgT("adminConsole.text.ka3c686e711", { defaultValue: "Category" })}
+          </TableHead>
+          <TableHead>
+            {_adminOrgT("adminConsole.text.kcf9642c7d1", { defaultValue: "Surcharge" })}
+          </TableHead>
+          <TableHead className="pr-6 text-right">
+            {_adminOrgT("adminConsole.text.kbae7d5be70", { defaultValue: "Status" })}
+          </TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
         {items.map((item) => (
-          <TableRow
-            key={item.code}
-            className="cursor-pointer"
-            onClick={() => onSelect(item)}
-          >
+          <TableRow key={item.code} className="cursor-pointer" onClick={() => onSelect(item)}>
             <TableCell className="pl-6 font-mono font-medium">{item.code}</TableCell>
             <TableCell>
               <div className="font-medium">{item.name}</div>
@@ -110,6 +119,9 @@ export function PaymentMethodDetailPanel({
   onToggleActive: (item: PaymentMethodDto) => void
   onDelete: (item: PaymentMethodDto) => void
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
+  const yesNo = (val: boolean) =>
+    val ? _adminOrgT("adminUi.shared.values.yes") : _adminOrgT("adminUi.shared.values.no")
   return (
     <AdminResponsivePanel
       open={Boolean(selected)}
@@ -146,15 +158,15 @@ export function PaymentMethodDetailPanel({
               { label: "Surcharge", value: `${selected.surchargePercent}%`, mono: true },
               {
                 label: "Requires Bank Account",
-                value: selected.requiresBankAccount ? "Yes" : "No",
+                value: yesNo(selected.requiresBankAccount),
               },
               {
                 label: "Requires Reference #",
-                value: selected.requiresReferenceNumber ? "Yes" : "No",
+                value: yesNo(selected.requiresReferenceNumber),
               },
               {
                 label: "Requires Cheque Date",
-                value: selected.requiresChequeDate ? "Yes" : "No",
+                value: yesNo(selected.requiresChequeDate),
               },
             ]}
           />

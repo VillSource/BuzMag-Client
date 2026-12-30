@@ -1,12 +1,11 @@
+import { useTranslation } from "react-i18next"
+import i18n from "@/lib/i18n"
 import * as React from "react"
 import { SaveIcon } from "lucide-react"
 import type { PatternDayInput } from "@/api/generated/types/PatternDayInput"
 import type { ShiftDefinitionDto } from "@/api/generated/types/ShiftDefinitionDto"
 import type { WorkScheduleTemplateDto } from "@/api/generated/types/WorkScheduleTemplateDto"
-import {
-  LabeledSelect,
-  type LabeledSelectOption,
-} from "@/components/shared/labeled-select"
+import { LabeledSelect, type LabeledSelectOption } from "@/components/shared/labeled-select"
 import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
 import { Switch } from "@/components/ui/switch"
@@ -50,7 +49,7 @@ function buildInitialDays(template: WorkScheduleTemplateDto): EditablePatternDay
     const existing = byIndex.get(dayIndex)
     return {
       dayIndex,
-      label: `Cycle Day ${idx + 1}`,
+      label: i18n.t("peopleUi.shiftsSchedules.schedules.cycleDayLabel", { day: idx + 1 }),
       isWeeklyOff: existing?.isWeeklyOff ?? false,
       shiftDefinitionRefId: existing?.shiftDefinitionRefId ?? null,
     }
@@ -68,6 +67,8 @@ function PatternDayRow({
   defaultShiftId: string | null
   onUpdate: (patch: Partial<EditablePatternDay>) => void
 }>) {
+  const { t: tPeople } = useTranslation()
+
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 px-3.5 py-2.5">
       <div className="min-w-28 text-sm font-medium">{day.label}</div>
@@ -77,24 +78,26 @@ function PatternDayRow({
           onCheckedChange={(checked) =>
             onUpdate({
               isWeeklyOff: checked,
-              shiftDefinitionRefId: checked
-                ? null
-                : (day.shiftDefinitionRefId ?? defaultShiftId),
+              shiftDefinitionRefId: checked ? null : (day.shiftDefinitionRefId ?? defaultShiftId),
             })
           }
         />
-        <span>Day off</span>
+        <span>{tPeople("people.text_cb89ac3ade")}</span>
       </label>
       <div className="min-w-44 flex-1 sm:max-w-60">
         {day.isWeeklyOff ? (
-          <span className="text-xs text-muted-foreground italic">Weekly Off</span>
+          <span className="text-xs text-muted-foreground italic">
+            {tPeople("people.text_35e8da60c8")}
+          </span>
         ) : (
           <LabeledSelect
             value={day.shiftDefinitionRefId}
             onValueChange={(v) => onUpdate({ shiftDefinitionRefId: v })}
             options={shiftOptions}
-            placeholder="Select shift..."
-            ariaLabel={`Shift for ${day.label}`}
+            placeholder={tPeople("people.text_3b9e2c2bfc")}
+            ariaLabel={tPeople("peopleUi.shiftsSchedules.schedules.shiftForDayAria", {
+              day: day.label,
+            })}
             triggerClassName="h-8 text-xs"
           />
         )}
@@ -109,9 +112,9 @@ export function SchedulePatternBuilder({
   isSaving,
   onSave,
 }: Readonly<SchedulePatternBuilderProps>) {
-  const [days, setDays] = React.useState<EditablePatternDay[]>(() =>
-    buildInitialDays(template)
-  )
+  const { t: tPeople } = useTranslation()
+
+  const [days, setDays] = React.useState<EditablePatternDay[]>(() => buildInitialDays(template))
   const [error, setError] = React.useState<string | null>(null)
 
   const shiftLookup = useShiftLookupOptions({ isActive: true })
@@ -120,22 +123,25 @@ export function SchedulePatternBuilder({
   if (template.scheduleMode === "ROSTER_ONLY") {
     return (
       <div className="rounded-lg border border-dashed p-5 text-center text-sm text-muted-foreground">
-        This template uses <strong>Roster Only</strong> mode. Shifts are assigned directly on the Roster board.
+        {tPeople("people.text_89f133ae32")} <strong>{tPeople("people.text_0b2713bb63")}</strong>{" "}
+        {tPeople("people.text_3d681bbd2a")}
       </div>
     )
   }
 
   const updateDay = (dayIndex: number, patch: Partial<EditablePatternDay>) => {
     setError(null)
-    setDays((prev) =>
-      prev.map((d) => (d.dayIndex === dayIndex ? { ...d, ...patch } : d))
-    )
+    setDays((prev) => prev.map((d) => (d.dayIndex === dayIndex ? { ...d, ...patch } : d)))
   }
 
   const handleSave = () => {
     const missing = days.find((d) => !d.isWeeklyOff && !d.shiftDefinitionRefId)
     if (missing) {
-      setError(`Please assign a shift for ${missing.label} or mark it as Day off.`)
+      setError(
+        tPeople("peopleUi.shiftsSchedules.schedules.validationMissingShift", {
+          day: missing.label,
+        })
+      )
       return
     }
     void onSave(
@@ -151,14 +157,12 @@ export function SchedulePatternBuilder({
     <div className="flex flex-col gap-3">
       <div className="flex items-center justify-between gap-2">
         <div>
-          <h3 className="text-sm font-semibold">Pattern Days</h3>
-          <p className="text-xs text-muted-foreground">
-            Assign shifts or mark weekly off days for each day in the pattern.
-          </p>
+          <h3 className="text-sm font-semibold">{tPeople("people.text_0ccdb2f672")}</h3>
+          <p className="text-xs text-muted-foreground">{tPeople("people.text_7ae2fa3f21")}</p>
         </div>
         <Button size="sm" disabled={isSaving} onClick={handleSave}>
           {isSaving ? <Spinner className="size-3.5" /> : <SaveIcon />}
-          Save pattern
+          {tPeople("people.text_1bed8bd10b")}
         </Button>
       </div>
       {error && (

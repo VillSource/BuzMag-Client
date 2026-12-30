@@ -1,3 +1,5 @@
+import { useTranslation as useAdminOrgTranslation } from "react-i18next"
+import "@/lib/i18n"
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 
@@ -20,6 +22,7 @@ export function AdminPagination({
   hasNext,
   onPageChange,
 }: Readonly<AdminPaginationProps>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   if (totalCount === 0) {
     return null
   }
@@ -28,8 +31,16 @@ export function AdminPagination({
     <div className="flex items-center justify-between gap-2 border-t px-3 py-2 text-xs text-muted-foreground md:px-6 md:py-2.5">
       <span className="tabular-nums">
         {totalPages > 1
-          ? `Page ${pageNumber} of ${totalPages} · ${totalCount} ${itemLabel}`
-          : `${totalCount} ${itemLabel}`}
+          ? _adminOrgT("adminUi.shared.pagination.summary", {
+              pageNumber,
+              totalPages,
+              totalCount,
+              itemLabel,
+            })
+          : _adminOrgT("adminUi.shared.pagination.totalOnly", {
+              totalCount,
+              itemLabel,
+            })}
       </span>
       {totalPages > 1 && (
         <div className="flex items-center gap-1.5">
@@ -40,7 +51,9 @@ export function AdminPagination({
             onClick={() => onPageChange(Math.max(1, pageNumber - 1))}
           >
             <ChevronLeftIcon />
-            <span className="hidden sm:inline">Previous</span>
+            <span className="hidden sm:inline">
+              {_adminOrgT("adminConsole.text.k50f94286ba", { defaultValue: "Previous" })}
+            </span>
           </Button>
           <Button
             variant="outline"
@@ -48,7 +61,9 @@ export function AdminPagination({
             disabled={!hasNext}
             onClick={() => onPageChange(pageNumber + 1)}
           >
-            <span className="hidden sm:inline">Next</span>
+            <span className="hidden sm:inline">
+              {_adminOrgT("adminConsole.text.kbc981983e7", { defaultValue: "Next" })}
+            </span>
             <ChevronRightIcon />
           </Button>
         </div>

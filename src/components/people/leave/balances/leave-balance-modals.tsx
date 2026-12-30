@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import type { AccrueLeaveBalanceCommand } from "@/api/generated/types/AccrueLeaveBalanceCommand"
 import type { LeaveTypeDto } from "@/api/generated/types/LeaveTypeDto"
@@ -22,6 +24,102 @@ interface AccrueFormProps {
   onAccrue: (body: AccrueLeaveBalanceCommand) => Promise<unknown>
 }
 
+interface AccrueFormFieldsProps {
+  leaveTypeId: string | null
+  units: string
+  carryOverUnits: string
+  carryOverExpiresAt: string
+  remark: string
+  error: string | null
+  policyYear: number
+  leaveTypeOptions: ReturnType<typeof useLeaveTypeLookupOptions>["selectOptions"]
+  onLeaveTypeChange: (value: string | null) => void
+  onUnitsChange: (value: string) => void
+  onCarryOverUnitsChange: (value: string) => void
+  onCarryOverExpiresAtChange: (value: string) => void
+  onRemarkChange: (value: string) => void
+}
+
+function AccrueFormFields({
+  leaveTypeId,
+  units,
+  carryOverUnits,
+  carryOverExpiresAt,
+  remark,
+  error,
+  policyYear,
+  leaveTypeOptions,
+  onLeaveTypeChange,
+  onUnitsChange,
+  onCarryOverUnitsChange,
+  onCarryOverExpiresAtChange,
+  onRemarkChange,
+}: Readonly<AccrueFormFieldsProps>) {
+  const { t: tPeople } = useTranslation()
+
+  return (
+    <>
+      {error && (
+        <div className="rounded-md border border-destructive/40 bg-destructive/5 px-3 py-2 text-xs text-destructive">
+          {error}
+        </div>
+      )}
+      <Field>
+        <FieldLabel>{tPeople("people.text_ec3b708dd5")}</FieldLabel>
+        <LabeledSelect
+          value={leaveTypeId}
+          onValueChange={onLeaveTypeChange}
+          options={leaveTypeOptions}
+          placeholder={tPeople("people.text_883847aeaa")}
+          ariaLabel={tPeople("people.text_a83a577b10")}
+        />
+      </Field>
+      <div className="grid grid-cols-2 gap-3">
+        <Field>
+          <FieldLabel>{tPeople("people.text_58d5ad2a0e")}</FieldLabel>
+          <Input
+            type="number"
+            step="0.5"
+            min={0}
+            required
+            value={units}
+            onChange={(e) => onUnitsChange(e.target.value)}
+          />
+        </Field>
+        <Field>
+          <FieldLabel>{tPeople("people.text_3e0536b793")}</FieldLabel>
+          <Input
+            type="number"
+            step="0.5"
+            min={0}
+            value={carryOverUnits}
+            onChange={(e) => onCarryOverUnitsChange(e.target.value)}
+          />
+        </Field>
+      </div>
+      <Field>
+        <FieldLabel>{tPeople("people.text_41044aae4b")}</FieldLabel>
+        <DatePicker
+          value={carryOverExpiresAt}
+          onChange={onCarryOverExpiresAtChange}
+          placeholder={tPeople("people.text_39d436aaba")}
+          ariaLabel={tPeople("people.text_41044aae4b")}
+          defaultMonthYear={policyYear}
+        />
+      </Field>
+      <Field>
+        <FieldLabel>{tPeople("people.text_a2653dac4a")}</FieldLabel>
+        <Textarea
+          rows={2}
+          value={remark}
+          placeholder={tPeople("people.text_1aa672ffb2")}
+          onChange={(e) => onRemarkChange(e.target.value)}
+        />
+      </Field>
+    </>
+  )
+}
+
 function AccrueFormBody({
   employeeId,
   policyYear,
@@ -30,6 +128,8 @@ function AccrueFormBody({
   onOpenChange,
   onAccrue,
 }: Readonly<AccrueFormProps>) {
+  const { t: tPeople } = useTranslation()
+
   const [leaveTypeId, setLeaveTypeId] = React.useState<string | null>(
     defaultLeaveTypeId ?? leaveTypes[0]?.refId ?? null
   )
@@ -43,7 +143,7 @@ function AccrueFormBody({
   const handleSubmit = async (e: React.SyntheticEvent) => {
     e.preventDefault()
     if (!employeeId || !leaveTypeId) {
-      setError("Please select a leave type.")
+      setError(tPeople("peopleUi.leaveBalances.validation.selectLeaveType"))
       return
     }
     try {
@@ -63,31 +163,29 @@ function AccrueFormBody({
   }
 
   return (
-    <form id="leave-accrue-form" onSubmit={(e) => void handleSubmit(e)} className="flex flex-col gap-3.5">
-      {error && (
-        <div className="rounded-md border border-destructive/40 bg-destructive/5 px-3 py-2 text-xs text-destructive">
-          {error}
-        </div>
-      )}
-      <Field>
-        <FieldLabel>Leave Type *</FieldLabel>
-        <LabeledSelect
-          value={leaveTypeId}
-          onValueChange={(v) => { setError(null); setLeaveTypeId(v) }}
-          options={leaveTypeLookup.selectOptions}
-          placeholder="Select leave type..."
-          ariaLabel="Leave Type"
-        />
-      </Field>
-      <div className="grid grid-cols-2 gap-3">
-        <Field><FieldLabel>Entitled Units *</FieldLabel><Input type="number" step="0.5" min={0} required value={units} onChange={(e) => setUnits(e.target.value)} /></Field>
-        <Field><FieldLabel>Carry-Over Units</FieldLabel><Input type="number" step="0.5" min={0} value={carryOverUnits} onChange={(e) => setCarryOverUnits(e.target.value)} /></Field>
-      </div>
-      <Field>
-        <FieldLabel>Carry-Over Expiry Date</FieldLabel>
-        <DatePicker value={carryOverExpiresAt} onChange={setCarryOverExpiresAt} placeholder="No expiry" ariaLabel="Carry-Over Expiry Date" defaultMonthYear={policyYear} />
-      </Field>
-      <Field><FieldLabel>Remark</FieldLabel><Textarea rows={2} value={remark} placeholder="Annual frontload accrual..." onChange={(e) => setRemark(e.target.value)} /></Field>
+    <form
+      id="leave-accrue-form"
+      onSubmit={(e) => void handleSubmit(e)}
+      className="flex flex-col gap-3.5"
+    >
+      <AccrueFormFields
+        leaveTypeId={leaveTypeId}
+        units={units}
+        carryOverUnits={carryOverUnits}
+        carryOverExpiresAt={carryOverExpiresAt}
+        remark={remark}
+        error={error}
+        policyYear={policyYear}
+        leaveTypeOptions={leaveTypeLookup.selectOptions}
+        onLeaveTypeChange={(v) => {
+          setError(null)
+          setLeaveTypeId(v)
+        }}
+        onUnitsChange={setUnits}
+        onCarryOverUnitsChange={setCarryOverUnits}
+        onCarryOverExpiresAtChange={setCarryOverExpiresAt}
+        onRemarkChange={setRemark}
+      />
     </form>
   )
 }
@@ -95,17 +193,22 @@ function AccrueFormBody({
 export function LeaveAccrueModal(
   props: Readonly<AccrueFormProps & { open: boolean; isPending: boolean }>
 ) {
+  const { t: tPeople } = useTranslation()
+
   return (
     <OrgResponsiveModal
       open={props.open}
       onOpenChange={props.onOpenChange}
-      title={`Accrue Leave Balance · ${props.policyYear}`}
-      description="Grant entitled leave units and optional carry-over"
+      title={tPeople("peopleUi.leaveBalances.accrueModalTitle", { year: props.policyYear })}
+      description={tPeople("people.text_f87f7da68a")}
       footer={
         <>
-          <Button type="button" variant="outline" onClick={() => props.onOpenChange(false)}>Cancel</Button>
+          <Button type="button" variant="outline" onClick={() => props.onOpenChange(false)}>
+            {tPeople("people.text_77dfd2135f")}
+          </Button>
           <Button type="submit" form="leave-accrue-form" disabled={props.isPending}>
-            {props.isPending && <Spinner className="size-3.5" />}Accrue
+            {props.isPending && <Spinner className="size-3.5" />}
+            {tPeople("people.text_6bda8f5b95")}
           </Button>
         </>
       }

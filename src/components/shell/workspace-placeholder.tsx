@@ -1,16 +1,8 @@
-import type {
-  ModuleConfig,
-  ModuleMenuItem,
-  ModuleSection,
-} from "@/adapters/types"
+import type { TFunction } from "i18next"
+import { useTranslation } from "react-i18next"
+import type { ModuleConfig, ModuleMenuItem, ModuleSection } from "@/adapters/types"
 import { Badge } from "@/components/ui/badge"
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
 import { Skeleton } from "@/components/ui/skeleton"
 import { AppIcon } from "@/lib/icon-registry"
@@ -24,34 +16,39 @@ export interface WorkspacePlaceholderProps {
 
 function buildWorkspaceMeta(
   moduleId: string,
+  t: TFunction,
   section?: ModuleSection,
   menu?: ModuleMenuItem
 ) {
-  const parts = [`Module: ${moduleId}`]
+  const parts = [t("coreUi.shell.placeholder.moduleMeta", { id: moduleId })]
   if (section) {
-    parts.push(`Section: ${section.id}`)
+    parts.push(t("coreUi.shell.placeholder.sectionMeta", { id: section.id }))
   }
   if (menu) {
-    parts.push(`View: ${menu.id}`)
+    parts.push(t("coreUi.shell.placeholder.viewMeta", { id: menu.id }))
   }
   return parts.join(" · ")
 }
 
 function getWorkspaceDetails(
   module: ModuleConfig,
+  t: TFunction,
   section?: ModuleSection,
   menu?: ModuleMenuItem
 ) {
   const fallbackDescription = menu
-    ? `Active workspace placeholder for ${module.name} / ${menu.label}.`
-    : `Active workspace placeholder for ${module.name}.`
+    ? t("coreUi.shell.placeholder.descriptionWithMenu", {
+        module: module.name,
+        menu: menu.label,
+      })
+    : t("coreUi.shell.placeholder.description", { module: module.name })
 
   return {
     icon: menu?.icon ?? module.icon,
     title: menu ? `${module.name} — ${menu.label}` : module.name,
     description: menu?.description ?? fallbackDescription,
-    cardTitle: `${menu?.label ?? module.name} Workspace`,
-    cardDescription: buildWorkspaceMeta(module.id, section, menu),
+    cardTitle: t("coreUi.shell.placeholder.cardTitle", { name: menu?.label ?? module.name }),
+    cardDescription: buildWorkspaceMeta(module.id, t, section, menu),
   }
 }
 
@@ -61,7 +58,8 @@ export function WorkspacePlaceholder({
   menu,
   pathname,
 }: Readonly<WorkspacePlaceholderProps>) {
-  const details = getWorkspaceDetails(module, section, menu)
+  const { t } = useTranslation()
+  const details = getWorkspaceDetails(module, t, section, menu)
 
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4 md:p-6">
@@ -72,15 +70,11 @@ export function WorkspacePlaceholder({
           </div>
           <div className="flex min-w-0 flex-col gap-0.5">
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-lg font-semibold leading-tight">
-                {details.title}
-              </h1>
+              <h1 className="text-lg font-semibold leading-tight">{details.title}</h1>
               {section && <Badge variant="secondary">{section.label}</Badge>}
               <Badge variant="outline">{pathname}</Badge>
             </div>
-            <p className="text-sm text-muted-foreground">
-              {details.description}
-            </p>
+            <p className="text-sm text-muted-foreground">{details.description}</p>
           </div>
         </div>
 

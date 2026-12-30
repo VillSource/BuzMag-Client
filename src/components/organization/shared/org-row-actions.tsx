@@ -1,3 +1,6 @@
+import { useTranslation } from "react-i18next"
+import "@/lib/i18n"
+import { translateAdminOrgLabel } from "@/components/admin-console/shared/admin-org-labels"
 import * as React from "react"
 import { MoreHorizontalIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -46,19 +49,13 @@ function MobileActionDrawer({
   items: OrgActionItem[]
   onOpenChange: (open: boolean) => void
 }>) {
+  const { t } = useTranslation()
   return (
-    <Drawer
-      open={open}
-      onOpenChange={onOpenChange}
-      swipeDirection="down"
-      showSwipeHandle
-    >
+    <Drawer open={open} onOpenChange={onOpenChange} swipeDirection="down" showSwipeHandle>
       <DrawerContent>
         <DrawerHeader className="border-b pb-3 text-left group-data-[swipe-axis=y]/drawer-popup:text-left">
           <DrawerTitle className="truncate">{title}</DrawerTitle>
-          {subtitle && (
-            <DrawerDescription className="truncate">{subtitle}</DrawerDescription>
-          )}
+          {subtitle && <DrawerDescription className="truncate">{subtitle}</DrawerDescription>}
         </DrawerHeader>
         <div className="flex flex-col gap-1 p-3">
           {items.map((item) => (
@@ -79,7 +76,7 @@ function MobileActionDrawer({
                 }}
               >
                 {item.icon}
-                {item.label}
+                {translateAdminOrgLabel(t, item.label)}
               </Button>
             </React.Fragment>
           ))}
@@ -90,6 +87,7 @@ function MobileActionDrawer({
 }
 
 export function OrgRowActions({ title, subtitle, items }: Readonly<OrgRowActionsProps>) {
+  const { t } = useTranslation()
   const isMobile = useIsMobile()
   const [drawerOpen, setDrawerOpen] = React.useState(false)
 
@@ -104,7 +102,7 @@ export function OrgRowActions({ title, subtitle, items }: Readonly<OrgRowActions
           type="button"
           variant="ghost"
           size="icon-sm"
-          aria-label={`Actions for ${title}`}
+          aria-label={t("orgUi.shared.rowActionsAria", { title })}
           onClick={(e) => {
             e.stopPropagation()
             setDrawerOpen(true)
@@ -131,7 +129,7 @@ export function OrgRowActions({ title, subtitle, items }: Readonly<OrgRowActions
             type="button"
             variant="ghost"
             size="icon-sm"
-            aria-label={`Actions for ${title}`}
+            aria-label={t("orgUi.shared.rowActionsAria", { title })}
             onClick={(e) => e.stopPropagation()}
           />
         }
@@ -148,7 +146,7 @@ export function OrgRowActions({ title, subtitle, items }: Readonly<OrgRowActions
               onClick={item.onSelect}
             >
               {item.icon}
-              {item.label}
+              {translateAdminOrgLabel(t, item.label)}
             </DropdownMenuItem>
           </React.Fragment>
         ))}

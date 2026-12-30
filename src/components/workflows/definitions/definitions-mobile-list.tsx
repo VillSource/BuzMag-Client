@@ -1,3 +1,5 @@
+import { useTranslation as useWorkflowTranslation } from "react-i18next"
+import "@/lib/i18n"
 import { PencilRulerIcon, PlayIcon } from "lucide-react"
 import type { LinkedWorkflowDefinitionSummary } from "@/api/generated/types/LinkedWorkflowDefinitionSummary"
 import { Badge } from "@/components/ui/badge"
@@ -18,6 +20,7 @@ export function DefinitionsMobileList({
   onOpenStudio,
   onRunTest,
 }: Readonly<DefinitionsMobileListProps>) {
+  const { t: workflowT } = useWorkflowTranslation()
   return (
     <div className="flex flex-col gap-2.5 p-3">
       {items.map((item) => {
@@ -34,7 +37,7 @@ export function DefinitionsMobileList({
             >
               <div className="min-w-0 flex-1">
                 <div className="truncate text-sm font-semibold">
-                  {item.name || "Untitled Workflow"}
+                  {item.name || workflowT("workflows.text.resume_b22ae037d3")}
                 </div>
                 <p className="mt-0.5 line-clamp-2 break-words text-xs text-muted-foreground">
                   {item.description || defId}
@@ -53,9 +56,7 @@ export function DefinitionsMobileList({
                 <Badge variant="secondary" className="shrink-0 font-mono text-[11px]">
                   v{item.version ?? 1}
                 </Badge>
-                <span className="truncate">
-                  {formatRelativeTimestamp(item.createdAt)}
-                </span>
+                <span className="truncate">{formatRelativeTimestamp(item.createdAt)}</span>
               </div>
 
               <div className="flex shrink-0 items-center gap-1.5">
@@ -67,7 +68,7 @@ export function DefinitionsMobileList({
                   onClick={() => onRunTest(item)}
                 >
                   <PlayIcon className="size-3.5 text-emerald-600" />
-                  Run
+                  {workflowT("workflows.text.run", { defaultValue: "Run" })}
                 </Button>
                 <Button
                   type="button"
@@ -77,7 +78,7 @@ export function DefinitionsMobileList({
                   onClick={() => onOpenStudio(defId)}
                 >
                   <PencilRulerIcon className="size-3.5" />
-                  Studio
+                  {workflowT("workflows.text.studio", { defaultValue: "Studio" })}
                 </Button>
               </div>
             </div>

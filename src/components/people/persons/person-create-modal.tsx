@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import type { CreatePersonCommand } from "@/api/generated/types/CreatePersonCommand"
 import { OrgResponsiveModal } from "@/components/organization/shared/org-responsive-modal"
@@ -53,11 +55,11 @@ function PersonCreateModalInner({
   onOpenChange,
   onCreate,
 }: Readonly<Omit<PersonCreateModalProps, "open">>) {
+  const { t: tPeople } = useTranslation()
+
   const [form, setForm] = React.useState<CreatePersonFormState>(INITIAL_FORM)
-  const setField = <K extends keyof CreatePersonFormState>(
-    key: K,
-    val: CreatePersonFormState[K]
-  ) => setForm((prev) => ({ ...prev, [key]: val }))
+  const setField = <K extends keyof CreatePersonFormState>(key: K, val: CreatePersonFormState[K]) =>
+    setForm((prev) => ({ ...prev, [key]: val }))
 
   const canSubmit = isFormValid(form)
 
@@ -74,9 +76,7 @@ function PersonCreateModalInner({
         lastName: form.lastName.trim(),
         internationalTitle: form.internationalTitle.trim(),
         internationalFirstName: form.internationalFirstName.trim(),
-        internationalMiddleName: normalizeNullableText(
-          form.internationalMiddleName
-        ),
+        internationalMiddleName: normalizeNullableText(form.internationalMiddleName),
         internationalLastName: form.internationalLastName.trim(),
         nickname: normalizeNullableText(form.nickname),
         primaryWorkEmail: form.primaryWorkEmail.trim(),
@@ -85,9 +85,7 @@ function PersonCreateModalInner({
         personalEmail: normalizeNullableText(form.personalEmail),
         dateOfBirth: normalizeNullableText(form.dateOfBirth),
         gender: normalizeNullableText(form.gender),
-        nationalityCode: normalizeNullableText(
-          form.nationalityCode.toUpperCase()
-        ),
+        nationalityCode: normalizeNullableText(form.nationalityCode.toUpperCase()),
       })
       onOpenChange(false)
     } catch {
@@ -103,8 +101,8 @@ function PersonCreateModalInner({
           onOpenChange(next)
         }
       }}
-      title="Create person profile"
-      description="Register a workforce person record before binding a user or hiring into a company."
+      title={tPeople("people.text_428b00ef7d")}
+      description={tPeople("people.text_28610dffce")}
       desktopMaxWidthClass="sm:max-w-xl"
       footer={
         <>
@@ -114,23 +112,16 @@ function PersonCreateModalInner({
             disabled={isPending}
             onClick={() => onOpenChange(false)}
           >
-            Cancel
+            {tPeople("people.text_77dfd2135f")}
           </Button>
-          <Button
-            type="submit"
-            form="people-create-person-form"
-            disabled={!canSubmit || isPending}
-          >
+          <Button type="submit" form="people-create-person-form" disabled={!canSubmit || isPending}>
             {isPending && <Spinner className="size-3.5" />}
-            Create person
+            {tPeople("people.text_34dcf38df0")}
           </Button>
         </>
       }
     >
-      <form
-        id="people-create-person-form"
-        onSubmit={(e) => void handleSubmit(e)}
-      >
+      <form id="people-create-person-form" onSubmit={(e) => void handleSubmit(e)}>
         <PersonCreateFields form={form} onChange={setField} />
       </form>
     </OrgResponsiveModal>

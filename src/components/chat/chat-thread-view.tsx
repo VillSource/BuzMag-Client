@@ -1,17 +1,13 @@
 import * as React from "react"
 import type { SendMessageAttachmentInput } from "@/api/generated/types/SendMessageAttachmentInput"
-import { ChatComposer } from "@/components/chat/chat-composer"
 import { ChatMessagesViewport } from "@/components/chat/chat-messages-viewport"
-import { ChatThreadHeader } from "@/components/chat/chat-thread-header"
 import { useThreadLocalUiState } from "@/components/chat/chat-thread-local-state"
 import { ChatThreadOverlays } from "@/components/chat/chat-thread-overlays"
+import { ThreadComposerSection, ThreadHeaderSection } from "@/components/chat/chat-thread-sections"
 import { Separator } from "@/components/ui/separator"
 import { useDownloadChatAttachmentMutation } from "@/hooks/use-chat-attachments"
 import { useIsMobile } from "@/hooks/use-mobile"
-import {
-  buildSeenCountMap,
-  useJumpToMessageState,
-} from "@/lib/chat/chat-thread-grouping"
+import { buildSeenCountMap, useJumpToMessageState } from "@/lib/chat/chat-thread-grouping"
 import type {
   ChatUserSummary,
   NormalizedChatMessage,
@@ -53,15 +49,8 @@ export interface ChatThreadViewProps {
     parentMessageId: string | null
     attachments: SendMessageAttachmentInput[] | null
   }) => MessageMutationResult
-  onToggleReaction: (
-    messageId: string,
-    emoji: string,
-    alreadyReacted: boolean
-  ) => void
-  onEditMessage: (
-    messageId: string,
-    body: string
-  ) => MessageMutationResult
+  onToggleReaction: (messageId: string, emoji: string, alreadyReacted: boolean) => void
+  onEditMessage: (messageId: string, body: string) => MessageMutationResult
   onDeleteMessage: (messageId: string) => MessageMutationResult
   onTogglePin: (message: NormalizedChatMessage) => void
   onOpenPinned: () => void
@@ -70,68 +59,55 @@ export interface ChatThreadViewProps {
   onRestoreChannel?: () => void
 }
 
-function resolveReplyParentId(
-  replyingTo: NormalizedChatMessage | null
-): string | null {
-  return replyingTo ? (replyingTo.parentMessageId ?? replyingTo.id) : null
-}
-
-function resolveComposerPlaceholder(
-  conversation: ResolvedChatConversation
-): string {
-  return conversation.isArchived
-    ? "This channel is archived"
-    : `Message ${conversation.title}...`
-}
-
-type ThreadComposerProps = Pick<
-  ChatThreadViewProps,
-  "conversation" | "isSending" | "mentionableUsers" | "getUserSummary" | "onTyping" | "onSendMessage"
-> & { replyingTo: NormalizedChatMessage | null; onClearReply: () => void }
-
-function ThreadComposerSection(props: Readonly<ThreadComposerProps>) {
-  const { conversation, getUserSummary, replyingTo, onClearReply } = props
+function ThreadMessagesPane({
+  thread,
+  jump,
+  ui,
+  isMobile,
+  seenCountByMessageId,
+}: Readonly<{
+  thread: ChatThreadViewProps
+  jump: ReturnType<typeof useJumpToMessageState>
+  ui: ReturnType<typeof useThreadLocalUiState>
+  isMobile: boolean
+  seenCountByMessageId: Map<string, number>
+}>) {
   return (
-    <ChatComposer
-      channelId={conversation.id}
-      placeholder={resolveComposerPlaceholder(conversation)}
-      disabled={conversation.isArchived}
-      isSending={props.isSending ?? false}
-      mentionableUsers={props.mentionableUsers}
-      replyingTo={replyingTo ? { message: replyingTo, authorName: getUserSummary(replyingTo.authorUserId).name } : null}
-      onCancelReply={onClearReply}
-      onTyping={props.onTyping}
-      onSendMessage={async ({ body, attachments }) => {
-        const ok = await props.onSendMessage({ body, parentMessageId: resolveReplyParentId(replyingTo), attachments })
-        if (ok !== false) onClearReply()
-        return ok !== false
-      }}
-    />
-  )
-}
-
-type ThreadHeaderProps = Pick<
-  ChatThreadViewProps,
-  "conversation" | "typingLabel" | "showBackButton" | "isLoadingMessages" | "isFetchingMessages" | "isRestoring" | "onBack" | "onOpenPinned" | "onOpenSearch" | "onOpenDetails" | "onRestoreChannel"
->
-
-function ThreadHeaderSection(props: Readonly<ThreadHeaderProps>) {
-  const isLoading = Boolean(props.isLoadingMessages || props.isFetchingMessages)
-  const loadingLabel = props.isLoadingMessages ? "Loading messages..." : "Syncing messages..."
-  return (
-    <ChatThreadHeader
-      conversation={props.conversation}
-      typingLabel={props.typingLabel}
-      showBackButton={props.showBackButton ?? false}
-      isLoading={isLoading}
-      loadingLabel={loadingLabel}
-      isRestoring={props.isRestoring}
-      onBack={props.onBack}
-      onOpenPinned={props.onOpenPinned}
-      onOpenSearch={props.onOpenSearch}
-      onOpenDetails={props.onOpenDetails}
-      onRestoreChannel={props.onRestoreChannel}
-    />
+    <div className="min-h-0 flex-1">
+      <ChatMessagesViewport
+        conversation={thread.conversation}
+        messages={thread.messages}
+        messagesById={thread.messagesById}
+        replyParentsById={thread.replyParentsById}
+        currentUserId={thread.currentUserId}
+        isMobile={isMobile}
+        highlightedMessageId={jump.activeTargetId}
+        targetNonce={jump.targetNonce}
+        editingMessageId={ui.editingMessageId}
+        hasMoreMessages={thread.hasMoreMessages}
+        isLoadingOlder={thread.isLoadingOlder}
+        olderLoadError={thread.olderLoadError}
+        isLoadingMessages={thread.isLoadingMessages ?? false}
+        isFetchingMessages={thread.isFetchingMessages}
+        isError={thread.isMessagesError}
+        isPinning={thread.isPinning}
+        isEditingMessage={thread.isEditingMessage}
+        seenCountByMessageId={seenCountByMessageId}
+        getUserSummary={thread.getUserSummary}
+        onRetry={thread.onRetryMessages}
+        onLoadOlder={thread.onLoadOlder}
+        onToggleReaction={thread.onToggleReaction}
+        onReplyMessage={ui.handleStartReply}
+        onJumpToMessage={jump.jumpToMessage}
+        onOpenMobileMenu={ui.setMobileMenuMessage}
+        onStartEdit={ui.handleStartEdit}
+        onCancelExternalEdit={ui.handleCancelEdit}
+        onEditMessage={thread.onEditMessage}
+        onDeleteMessage={ui.setPendingDeleteId}
+        onTogglePin={thread.onTogglePin}
+        onPreviewAttachment={ui.setPreviewAttachment}
+      />
+    </div>
   )
 }
 
@@ -167,51 +143,35 @@ export function ChatThreadView(props: Readonly<ChatThreadViewProps>) {
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col bg-background">
       <ThreadHeaderSection
-        conversation={conversation} typingLabel={props.typingLabel} showBackButton={props.showBackButton}
-        isLoadingMessages={props.isLoadingMessages} isFetchingMessages={props.isFetchingMessages}
-        isRestoring={props.isRestoring} onBack={props.onBack} onOpenPinned={props.onOpenPinned}
-        onOpenSearch={props.onOpenSearch} onOpenDetails={props.onOpenDetails} onRestoreChannel={props.onRestoreChannel}
+        conversation={conversation}
+        typingLabel={props.typingLabel}
+        showBackButton={props.showBackButton}
+        isLoadingMessages={props.isLoadingMessages}
+        isFetchingMessages={props.isFetchingMessages}
+        isRestoring={props.isRestoring}
+        onBack={props.onBack}
+        onOpenPinned={props.onOpenPinned}
+        onOpenSearch={props.onOpenSearch}
+        onOpenDetails={props.onOpenDetails}
+        onRestoreChannel={props.onRestoreChannel}
       />
-      <div className="min-h-0 flex-1">
-        <ChatMessagesViewport
-          conversation={conversation}
-          messages={props.messages}
-          messagesById={messagesById}
-          replyParentsById={replyParentsById}
-          currentUserId={currentUserId}
-          isMobile={isMobile}
-          highlightedMessageId={jump.activeTargetId}
-          targetNonce={jump.targetNonce}
-          editingMessageId={ui.editingMessageId}
-          hasMoreMessages={props.hasMoreMessages}
-          isLoadingOlder={props.isLoadingOlder}
-          olderLoadError={props.olderLoadError}
-          isLoadingMessages={props.isLoadingMessages ?? false}
-          isFetchingMessages={props.isFetchingMessages}
-          isError={props.isMessagesError}
-          isPinning={props.isPinning}
-          isEditingMessage={props.isEditingMessage}
-          seenCountByMessageId={seenCountByMessageId}
-          getUserSummary={props.getUserSummary}
-          onRetry={props.onRetryMessages}
-          onLoadOlder={props.onLoadOlder}
-          onToggleReaction={props.onToggleReaction}
-          onReplyMessage={ui.handleStartReply}
-          onJumpToMessage={jump.jumpToMessage}
-          onOpenMobileMenu={ui.setMobileMenuMessage}
-          onStartEdit={ui.handleStartEdit}
-          onCancelExternalEdit={ui.handleCancelEdit}
-          onEditMessage={props.onEditMessage}
-          onDeleteMessage={ui.setPendingDeleteId}
-          onTogglePin={props.onTogglePin}
-          onPreviewAttachment={ui.setPreviewAttachment}
-        />
-      </div>
+      <ThreadMessagesPane
+        thread={props}
+        jump={jump}
+        ui={ui}
+        isMobile={isMobile}
+        seenCountByMessageId={seenCountByMessageId}
+      />
       <Separator />
       <ThreadComposerSection
-        conversation={conversation} isSending={props.isSending} mentionableUsers={props.mentionableUsers}
-        getUserSummary={props.getUserSummary} onTyping={props.onTyping} onSendMessage={props.onSendMessage}
-        replyingTo={ui.replyingTo} onClearReply={() => ui.setReplyingTo(null)}
+        conversation={conversation}
+        isSending={props.isSending}
+        mentionableUsers={props.mentionableUsers}
+        getUserSummary={props.getUserSummary}
+        onTyping={props.onTyping}
+        onSendMessage={props.onSendMessage}
+        replyingTo={ui.replyingTo}
+        onClearReply={() => ui.setReplyingTo(null)}
       />
       <ChatThreadOverlays
         conversation={conversation}

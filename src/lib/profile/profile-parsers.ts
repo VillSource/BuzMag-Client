@@ -1,3 +1,4 @@
+import i18n from "@/lib/i18n"
 import type { UserProfile } from "@/adapters/types"
 import type { UserDto } from "@/api/generated/types/UserDto"
 import type { ProfileIdentityData } from "@/lib/profile/profile-types"
@@ -99,10 +100,13 @@ export function formatProfileDateTime(value?: string | null): string {
   if (Number.isNaN(date.getTime())) {
     return "—"
   }
-  return new Intl.DateTimeFormat(undefined, {
-    dateStyle: "medium",
-    timeStyle: "short",
-  }).format(date)
+  return new Intl.DateTimeFormat(
+    i18n.resolvedLanguage === "th" ? "th-TH-u-ca-gregory" : undefined,
+    {
+      dateStyle: "medium",
+      timeStyle: "short",
+    }
+  ).format(date)
 }
 
 export function formatProfileDate(value?: string | null): string {
@@ -113,9 +117,12 @@ export function formatProfileDate(value?: string | null): string {
   if (Number.isNaN(date.getTime())) {
     return "—"
   }
-  return new Intl.DateTimeFormat(undefined, {
-    dateStyle: "medium",
-  }).format(date)
+  return new Intl.DateTimeFormat(
+    i18n.resolvedLanguage === "th" ? "th-TH-u-ca-gregory" : undefined,
+    {
+      dateStyle: "medium",
+    }
+  ).format(date)
 }
 
 export function formatProfileError(error: unknown, fallback: string): string {

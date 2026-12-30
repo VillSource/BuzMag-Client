@@ -1,3 +1,8 @@
+import type { TFunction } from "i18next"
+import { useTranslation as useResumeTranslation } from "react-i18next"
+import "@/lib/i18n"
+import { useTranslation } from "react-i18next"
+import "@/lib/i18n"
 import { cn } from "cn"
 import {
   AlertTriangleIcon,
@@ -44,8 +49,12 @@ export function InspectStatusPill({
   status: InspectExecutionStatus
   compact?: boolean
 }>) {
+  const { t } = useTranslation()
   const info = INSPECT_STATUS_STYLES[status]
-  const label = compact && status === "waiting" ? "Waiting" : info.label
+  const key = compact && status === "waiting" ? "waiting_compact" : status
+  const label = t(`workflows.text.inspect_${key}`, {
+    defaultValue: compact && status === "waiting" ? "Waiting" : info.label,
+  })
   return (
     <span
       className={cn(
@@ -98,11 +107,12 @@ export function InspectWaitingChips({
 }: Readonly<{
   actions?: WaitingActionSummary[]
 }>) {
+  const { t: _resumeT } = useResumeTranslation()
   if (!actions || actions.length === 0) return null
   return (
     <div className="mt-1 flex flex-col gap-1 rounded-lg border border-sky-500/30 bg-sky-500/10 px-2 py-1.5">
       <span className="text-[10px] font-medium text-sky-700 dark:text-sky-300">
-        Waiting for:
+        {_resumeT("workflows.text.resume_e5275e80e0", { defaultValue: "Waiting for:" })}
       </span>
       <div className="flex flex-wrap gap-1">
         {actions.slice(0, 3).map((act) => (
@@ -116,7 +126,8 @@ export function InspectWaitingChips({
         ))}
         {actions.length > 3 && (
           <span className="px-1 text-[10px] font-medium text-sky-700 dark:text-sky-300">
-            +{actions.length - 3} more
+            +{actions.length - 3}{" "}
+            {_resumeT("workflows.text.resume_e7c95b4c28", { defaultValue: "more" })}
           </span>
         )}
       </div>
@@ -124,18 +135,21 @@ export function InspectWaitingChips({
   )
 }
 
-function resolveFooterLabel(meta: NodeInspectMeta): string {
+function resolveFooterLabel(meta: NodeInspectMeta, t: TFunction): string {
   if (meta.status === "waiting") return "Elapsed"
-  if (meta.visitCount > 1) return `Visited ${meta.visitCount} times`
-  return "Visited once"
+  if (meta.visitCount > 1) {
+    return t("workflowsUi.canvas.inspect.visitedCount", { count: meta.visitCount })
+  }
+  return t("workflowsUi.canvas.inspect.visitedOnce")
 }
 
 export function InspectCardFooter({ meta }: Readonly<{ meta: NodeInspectMeta }>) {
+  const { t } = useTranslation()
   if (meta.status === "unreached") return null
   const hasDuration = meta.durationMs !== null && meta.durationMs !== undefined
   return (
     <div className="flex items-center justify-between gap-2 border-t bg-muted/30 px-3 py-1 text-[10px] text-muted-foreground">
-      <span>{resolveFooterLabel(meta)}</span>
+      <span>{resolveFooterLabel(meta, t)}</span>
       {hasDuration && (
         <span className="font-mono font-medium text-foreground/80">
           {formatDurationMs(meta.durationMs)}

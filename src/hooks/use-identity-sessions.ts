@@ -1,3 +1,4 @@
+import i18n from "@/lib/i18n"
 import * as React from "react"
 import { useQueryClient } from "@tanstack/react-query"
 import { useAdminRevokeAllSessions } from "@/api/generated/hooks/identity/useAdminRevokeAllSessions"
@@ -12,10 +13,7 @@ import {
 } from "@/api/generated/hooks/identity/useGetUserSessions"
 import { toast } from "@/components/ui/toast"
 import { formatIdentityError } from "@/lib/identity/identity-api-parsers"
-import {
-  normalizeSession,
-  parsePagedSessions,
-} from "@/lib/identity/session-api-parsers"
+import { normalizeSession, parsePagedSessions } from "@/lib/identity/session-api-parsers"
 
 export interface SessionSearchFilters {
   pageNumber: number
@@ -47,10 +45,7 @@ export function useTenantSessionsQuery(filters: SessionSearchFilters) {
 
 export function useUserSessionsDetailQuery(userId: string | null) {
   const enabled = Boolean(userId)
-  const query = useGetUserSessions(
-    { path: { userId: userId ?? "" } },
-    { query: { enabled } }
-  )
+  const query = useGetUserSessions({ path: { userId: userId ?? "" } }, { query: { enabled } })
 
   const sessions = React.useMemo(
     () => (query.data ?? []).map(normalizeSession).filter((s) => s.id.length > 0),
@@ -92,10 +87,14 @@ export function useIdentitySessionMutations() {
     mutation: {
       onSuccess: (_, variables) => {
         invalidateSessions(variables.path.userId)
-        toast.add({ type: "success", title: "Session revoked" })
+        toast.add({ type: "success", title: i18n.t("adminConsole.toast.kba10de222f") })
       },
       onError: (err) =>
-        notifySessionError("Revoke failed", err, "Could not revoke session."),
+        notifySessionError(
+          i18n.t("adminConsole.toast.k064efc10df"),
+          err,
+          i18n.t("adminConsole.toast.k39587cdd4e")
+        ),
     },
   })
 
@@ -103,13 +102,13 @@ export function useIdentitySessionMutations() {
     mutation: {
       onSuccess: (_, variables) => {
         invalidateSessions(variables.path.userId)
-        toast.add({ type: "success", title: "All user sessions revoked" })
+        toast.add({ type: "success", title: i18n.t("adminConsole.toast.k4806f30f29") })
       },
       onError: (err) =>
         notifySessionError(
-          "Revoke all failed",
+          i18n.t("adminConsole.toast.k88fca632a0"),
           err,
-          "Could not revoke all user sessions."
+          i18n.t("adminConsole.toast.k92397a3805")
         ),
     },
   })

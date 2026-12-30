@@ -1,3 +1,5 @@
+import { useTranslation as useAdminOrgTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import { useNavigate } from "@tanstack/react-router"
 import type { JobDetailResponse } from "@/api/generated/types/JobDetailResponse"
@@ -32,6 +34,7 @@ function buildJobRows(item: JobDetailResponse | undefined) {
 }
 
 export function JobDetailView({ refId }: Readonly<{ refId: string }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   const navigate = useNavigate()
   const query = useOrgJobDetailQuery(refId)
   const mut = useOrgJobMutations()
@@ -43,9 +46,9 @@ export function JobDetailView({ refId }: Readonly<{ refId: string }>) {
   return (
     <>
       <CatalogDetailFrame
-        backLabel="Back to Jobs"
+        backLabel={_adminOrgT("orgUi.jobs.detail.backToList")}
         onBack={() => void navigate({ to: "/organization/jobs" })}
-        title={item?.name ?? "Job"}
+        title={item?.name ?? _adminOrgT("orgUi.jobs.detail.fallbackTitle")}
         subtitle={item?.intlName}
         code={item?.code}
         isActive={item?.isActive}
@@ -55,7 +58,11 @@ export function JobDetailView({ refId }: Readonly<{ refId: string }>) {
         onEdit={() => setEditOpen(true)}
         onToggleActive={() => {
           if (!item) return
-          if (item.isActive) { void mut.deactivateJob(refId) } else { void mut.activateJob(refId) }
+          if (item.isActive) {
+            void mut.deactivateJob(refId)
+          } else {
+            void mut.activateJob(refId)
+          }
         }}
         onDelete={() => setDelOpen(true)}
         rows={buildJobRows(item)}
@@ -70,7 +77,7 @@ export function JobDetailView({ refId }: Readonly<{ refId: string }>) {
       />
       <OrgDeleteDialog
         open={delOpen}
-        title="Delete job?"
+        title={_adminOrgT("organization.text.k72591db2be", { defaultValue: "Delete job?" })}
         targetName={targetName}
         description="will be soft-deleted."
         isPending={mut.isDeleting}

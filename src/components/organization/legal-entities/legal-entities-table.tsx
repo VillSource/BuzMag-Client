@@ -1,9 +1,6 @@
-import {
-  EyeIcon,
-  Maximize2Icon,
-  PencilIcon,
-  Trash2Icon,
-} from "lucide-react"
+import { useTranslation as useAdminOrgTranslation } from "react-i18next"
+import "@/lib/i18n"
+import { EyeIcon, Maximize2Icon, PencilIcon, Trash2Icon } from "lucide-react"
 import type { LegalEntitySummaryResponse } from "@/api/generated/types/LegalEntitySummaryResponse"
 import { OrgRowActions } from "@/components/organization/shared/org-row-actions"
 import { Badge } from "@/components/ui/badge"
@@ -28,7 +25,8 @@ export interface LegalEntitiesTableProps {
 
 function buildRowActions(
   entity: LegalEntitySummaryResponse,
-  props: LegalEntitiesTableProps
+  props: LegalEntitiesTableProps,
+  t: (key: string) => string
 ) {
   return [
     {
@@ -45,13 +43,13 @@ function buildRowActions(
     },
     {
       id: "edit",
-      label: "Edit entity",
+      label: t("orgUi.legalEntities.actions.edit"),
       icon: <PencilIcon />,
       onSelect: () => props.onEdit(entity.refId),
     },
     {
       id: "delete",
-      label: "Delete entity",
+      label: t("orgUi.legalEntities.actions.delete"),
       icon: <Trash2Icon />,
       variant: "destructive" as const,
       separatorBefore: true,
@@ -61,6 +59,7 @@ function buildRowActions(
 }
 
 function LegalEntitiesMobileList(props: Readonly<LegalEntitiesTableProps>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   return (
     <div className="flex flex-col divide-y">
       {props.entities.map((entity) => (
@@ -81,21 +80,22 @@ function LegalEntitiesMobileList(props: Readonly<LegalEntitiesTableProps>) {
                 {entity.countryCode}
               </Badge>
             </div>
-            <span className="truncate text-sm font-medium">
-              {entity.legalName}
-            </span>
+            <span className="truncate text-sm font-medium">{entity.legalName}</span>
             <span className="truncate text-xs text-muted-foreground">
-              {entity.intlName} · Tax ID: {entity.taxId}
+              {entity.intlName} ·{" "}
+              {_adminOrgT("orgUi.legalEntities.table.taxIdLabel", { taxId: entity.taxId })}
             </span>
             <span className="text-[11px] text-muted-foreground">
-              {entity.baseCurrency} · {toSafeNumber(entity.activeBranchCount)}{" "}
-              active branches
+              {entity.baseCurrency} ·{" "}
+              {_adminOrgT("orgUi.legalEntities.table.activeBranchesCount", {
+                count: toSafeNumber(entity.activeBranchCount),
+              })}
             </span>
           </button>
           <OrgRowActions
             title={entity.legalName}
             subtitle={entity.code}
-            items={buildRowActions(entity, props)}
+            items={buildRowActions(entity, props, _adminOrgT)}
           />
         </div>
       ))}
@@ -104,6 +104,7 @@ function LegalEntitiesMobileList(props: Readonly<LegalEntitiesTableProps>) {
 }
 
 export function LegalEntitiesTable(props: Readonly<LegalEntitiesTableProps>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   const isMobile = useIsMobile()
   if (isMobile) {
     return <LegalEntitiesMobileList {...props} />
@@ -113,12 +114,24 @@ export function LegalEntitiesTable(props: Readonly<LegalEntitiesTableProps>) {
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead className="pl-6">Legal Entity</TableHead>
-          <TableHead>Country</TableHead>
-          <TableHead>Tax ID</TableHead>
-          <TableHead>Currency</TableHead>
-          <TableHead>Branches</TableHead>
-          <TableHead className="w-14 pr-6 text-right">Actions</TableHead>
+          <TableHead className="pl-6">
+            {_adminOrgT("organization.text.k676b9f8436", { defaultValue: "Legal Entity" })}
+          </TableHead>
+          <TableHead>
+            {_adminOrgT("organization.text.kd523ebbd10", { defaultValue: "Country" })}
+          </TableHead>
+          <TableHead>
+            {_adminOrgT("organization.text.k9d99f5224d", { defaultValue: "Tax ID" })}
+          </TableHead>
+          <TableHead>
+            {_adminOrgT("organization.text.ke070de2244", { defaultValue: "Currency" })}
+          </TableHead>
+          <TableHead>
+            {_adminOrgT("organization.text.kf578227926", { defaultValue: "Branches" })}
+          </TableHead>
+          <TableHead className="w-14 pr-6 text-right">
+            {_adminOrgT("organization.text.kc3cd636a58", { defaultValue: "Actions" })}
+          </TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -131,15 +144,11 @@ export function LegalEntitiesTable(props: Readonly<LegalEntitiesTableProps>) {
             <TableCell className="pl-6">
               <div className="flex flex-col">
                 <div className="flex items-center gap-2">
-                  <span className="font-mono text-xs text-muted-foreground">
-                    {entity.code}
-                  </span>
+                  <span className="font-mono text-xs text-muted-foreground">{entity.code}</span>
                   <span className="font-medium">{entity.legalName}</span>
                 </div>
                 <span className="text-xs text-muted-foreground">
-                  {entity.tradeName
-                    ? `${entity.tradeName} · ${entity.intlName}`
-                    : entity.intlName}
+                  {entity.tradeName ? `${entity.tradeName} · ${entity.intlName}` : entity.intlName}
                 </span>
               </div>
             </TableCell>
@@ -148,14 +157,12 @@ export function LegalEntitiesTable(props: Readonly<LegalEntitiesTableProps>) {
             </TableCell>
             <TableCell className="font-mono text-xs">{entity.taxId}</TableCell>
             <TableCell>{entity.baseCurrency}</TableCell>
-            <TableCell className="tabular-nums">
-              {toSafeNumber(entity.activeBranchCount)}
-            </TableCell>
+            <TableCell className="tabular-nums">{toSafeNumber(entity.activeBranchCount)}</TableCell>
             <TableCell className="pr-6 text-right">
               <OrgRowActions
                 title={entity.legalName}
                 subtitle={entity.code}
-                items={buildRowActions(entity, props)}
+                items={buildRowActions(entity, props, _adminOrgT)}
               />
             </TableCell>
           </TableRow>

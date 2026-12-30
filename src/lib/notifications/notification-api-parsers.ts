@@ -1,5 +1,7 @@
 import { formatDistanceToNow } from "date-fns"
+import { th } from "date-fns/locale"
 import type { NotificationItem } from "@/adapters/types"
+import i18n from "@/lib/i18n"
 import type { NotificationCreatedPayload } from "@/lib/realtime/app-hub-events"
 import { isSafeRootRelativeUrl } from "@/lib/safe-url"
 
@@ -13,13 +15,16 @@ function toStringOrNull(value: unknown): string | null {
 
 function formatRelativeTime(isoUtc: string | null): string {
   if (!isoUtc) {
-    return "Just now"
+    return i18n.t("coreUi.notifications.justNow")
   }
   const parsed = new Date(isoUtc)
   if (Number.isNaN(parsed.getTime())) {
-    return "Just now"
+    return i18n.t("coreUi.notifications.justNow")
   }
-  return formatDistanceToNow(parsed, { addSuffix: true })
+  return formatDistanceToNow(parsed, {
+    addSuffix: true,
+    locale: i18n.resolvedLanguage === "th" ? th : undefined,
+  })
 }
 
 function computeSourceInitials(source: string | null, title: string): string {
@@ -94,7 +99,7 @@ export function normalizeNotificationItem(raw: unknown): NotificationItem | null
     return null
   }
 
-  const title = toStringOrNull(raw.title) ?? "Notification"
+  const title = toStringOrNull(raw.title) ?? i18n.t("coreUi.notifications.fallbackTitle")
   const body = toStringOrNull(raw.body) ?? toStringOrNull(raw.description) ?? ""
   const link = parseNotificationLink(raw.link)
   const source = toStringOrNull(raw.source)
@@ -160,7 +165,7 @@ export function parseUnreadNotificationCountResponse(raw: unknown): number {
 export function mapRealtimeNotificationToItem(
   payload: NotificationCreatedPayload
 ): NotificationItem {
-  const title = toStringOrNull(payload.title) ?? "Notification"
+  const title = toStringOrNull(payload.title) ?? i18n.t("coreUi.notifications.fallbackTitle")
   const link = parseNotificationLink(payload.link)
   const source = toStringOrNull(payload.source)
   const location = inferModuleLocation(link, source, payload.type ?? null)

@@ -1,4 +1,6 @@
 import * as React from "react"
+import { useTranslation } from "react-i18next"
+import { localizeShellBootstrap } from "@/lib/localize-shell-bootstrap"
 import { useIsFetching } from "@tanstack/react-query"
 import { useLocation, useRouterState } from "@tanstack/react-router"
 import type { ModuleConfig, ShellBootstrapData, UserProfile } from "@/adapters/types"
@@ -69,6 +71,8 @@ function resolveShellBootstrap(
 }
 
 function useShellDataQueries(userProfile: UserProfile | null) {
+  const { i18n } = useTranslation()
+  const language = i18n.resolvedLanguage ?? "en"
   const bootstrapQuery = useShellBootstrapQuery()
   const notificationsQuery = useNotificationsQuery()
   const unreadCountQuery = useUnreadNotificationsCountQuery()
@@ -83,11 +87,15 @@ function useShellDataQueries(userProfile: UserProfile | null) {
   const awaitingApprovalsCount = awaitingApprovalsQuery.data ?? 0
   const bootstrap = React.useMemo(
     () =>
-      resolveShellBootstrap(bootstrapQuery.data, userProfile, {
-        chatUnreadCount,
-        awaitingApprovalsCount,
-      }),
-    [awaitingApprovalsCount, bootstrapQuery.data, chatUnreadCount, userProfile]
+      resolveShellBootstrap(
+        bootstrapQuery.data && localizeShellBootstrap(bootstrapQuery.data, language),
+        userProfile,
+        {
+          chatUnreadCount,
+          awaitingApprovalsCount,
+        }
+      ),
+    [awaitingApprovalsCount, bootstrapQuery.data, chatUnreadCount, userProfile, language]
   )
   const notifications = React.useMemo(
     () => notificationsQuery.data ?? [],

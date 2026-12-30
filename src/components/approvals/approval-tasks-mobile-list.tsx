@@ -1,3 +1,5 @@
+import { useTranslation as useWorkflowTranslation } from "react-i18next"
+import "@/lib/i18n"
 import { ChevronRightIcon } from "lucide-react"
 import type { WorkflowTaskDto } from "@/api/generated/types/WorkflowTaskDto"
 import {
@@ -24,11 +26,11 @@ function resolveMobilePersonDisplay(
   task: WorkflowTaskDto,
   mode: "awaiting" | "my-tasks",
   resolveUserName: (userId: string | null | undefined) => string
-): string {
+): string | undefined {
   if (mode === "awaiting") {
     return resolveUserName(task.ownerUserId)
   }
-  return task.assigneeUserId ? resolveUserName(task.assigneeUserId) : "Unassigned"
+  return task.assigneeUserId ? resolveUserName(task.assigneeUserId) : undefined
 }
 
 export function ApprovalTasksMobileList({
@@ -37,12 +39,17 @@ export function ApprovalTasksMobileList({
   resolveUserName,
   onSelectTask,
 }: Readonly<ApprovalTasksMobileListProps>) {
+  const { t: workflowT } = useWorkflowTranslation()
   return (
     <div className="flex flex-col gap-2.5 md:hidden">
       {tasks.map((task) => {
         const ref = getTaskDocumentReference(task)
-        const personLabel = mode === "awaiting" ? "Owner" : "Assignee"
-        const personDisplay = resolveMobilePersonDisplay(task, mode, resolveUserName)
+        const personLabel = workflowT(
+          mode === "awaiting" ? "workflows.text.owner" : "workflows.text.assignee"
+        )
+        const personDisplay =
+          resolveMobilePersonDisplay(task, mode, resolveUserName) ??
+          workflowT("workflows.text.unassigned")
 
         return (
           <button

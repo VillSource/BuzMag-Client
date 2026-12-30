@@ -1,3 +1,5 @@
+import { useTranslation as useAdminOrgTranslation } from "react-i18next"
+import "@/lib/i18n"
 import type { TimeZoneDto } from "@/api/generated/types/TimeZoneDto"
 import {
   MasterDataDetailGrid,
@@ -31,34 +33,41 @@ export function TimeZonesTable({
   items: TimeZoneDto[]
   onSelect: (item: TimeZoneDto) => void
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   return (
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead className="pl-6">IANA Code</TableHead>
-          <TableHead>Name</TableHead>
-          <TableHead>Country</TableHead>
-          <TableHead>UTC Offset</TableHead>
-          <TableHead>Abbr.</TableHead>
-          <TableHead>DST</TableHead>
-          <TableHead className="pr-6 text-right">Status</TableHead>
+          <TableHead className="pl-6">
+            {_adminOrgT("adminConsole.text.kf437d287eb", { defaultValue: "IANA Code" })}
+          </TableHead>
+          <TableHead>
+            {_adminOrgT("adminConsole.text.k709a23220f", { defaultValue: "Name" })}
+          </TableHead>
+          <TableHead>
+            {_adminOrgT("adminConsole.text.kd523ebbd10", { defaultValue: "Country" })}
+          </TableHead>
+          <TableHead>
+            {_adminOrgT("adminConsole.text.kb63fc20497", { defaultValue: "UTC Offset" })}
+          </TableHead>
+          <TableHead>
+            {_adminOrgT("adminConsole.text.k33a783add3", { defaultValue: "Abbr." })}
+          </TableHead>
+          <TableHead>
+            {_adminOrgT("adminConsole.text.k724976782a", { defaultValue: "DST" })}
+          </TableHead>
+          <TableHead className="pr-6 text-right">
+            {_adminOrgT("adminConsole.text.kbae7d5be70", { defaultValue: "Status" })}
+          </TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
         {items.map((item) => (
-          <TableRow
-            key={item.code}
-            className="cursor-pointer"
-            onClick={() => onSelect(item)}
-          >
-            <TableCell className="pl-6 font-mono text-xs font-medium">
-              {item.code}
-            </TableCell>
+          <TableRow key={item.code} className="cursor-pointer" onClick={() => onSelect(item)}>
+            <TableCell className="pl-6 font-mono text-xs font-medium">{item.code}</TableCell>
             <TableCell>
               <div className="font-medium">{item.name}</div>
-              <div className="text-xs text-muted-foreground">
-                {item.internationalName}
-              </div>
+              <div className="text-xs text-muted-foreground">{item.internationalName}</div>
             </TableCell>
             <TableCell className="font-mono text-xs">
               {item.countryCode ? (
@@ -79,15 +88,17 @@ export function TimeZonesTable({
               {formatAbbreviations(item)}
             </TableCell>
             <TableCell>
-              <Badge
-                variant={item.supportsDaylightSaving ? "secondary" : "outline"}
-              >
-                {item.supportsDaylightSaving ? "DST" : "Fixed"}
+              <Badge variant={item.supportsDaylightSaving ? "secondary" : "outline"}>
+                {item.supportsDaylightSaving
+                  ? _adminOrgT("adminConsole.text.k724976782a", { defaultValue: "DST" })
+                  : _adminOrgT("adminUi.masterData.timeZones.values.fixed")}
               </Badge>
             </TableCell>
             <TableCell className="pr-6 text-right">
               <Badge variant={item.isActive ? "default" : "secondary"}>
-                {item.isActive ? "Active" : "Inactive"}
+                {item.isActive
+                  ? _adminOrgT("adminConsole.text.ka733b809d2", { defaultValue: "Active" })
+                  : _adminOrgT("adminConsole.text.k09af574c7f", { defaultValue: "Inactive" })}
               </Badge>
             </TableCell>
           </TableRow>
@@ -104,6 +115,7 @@ export function TimeZoneMobileList({
   items: TimeZoneDto[]
   onSelect: (item: TimeZoneDto) => void
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   return (
     <>
       {items.map((item) => (
@@ -115,25 +127,23 @@ export function TimeZoneMobileList({
         >
           <div className="min-w-0">
             <div className="flex items-center gap-2">
-              {item.countryCode && (
-                <MasterDataFlag kind="country" code={item.countryCode} />
-              )}
-              <span className="truncate font-mono text-xs font-semibold">
-                {item.code}
-              </span>
+              {item.countryCode && <MasterDataFlag kind="country" code={item.countryCode} />}
+              <span className="truncate font-mono text-xs font-semibold">{item.code}</span>
             </div>
             <p className="truncate text-xs text-muted-foreground">
               {item.name} · {item.utcOffsetLabel}
             </p>
           </div>
           <div className="flex shrink-0 items-center gap-1.5">
-            <Badge
-              variant={item.supportsDaylightSaving ? "secondary" : "outline"}
-            >
-              {item.supportsDaylightSaving ? "DST" : "Fixed"}
+            <Badge variant={item.supportsDaylightSaving ? "secondary" : "outline"}>
+              {item.supportsDaylightSaving
+                ? _adminOrgT("adminConsole.text.k724976782a", { defaultValue: "DST" })
+                : _adminOrgT("adminUi.masterData.timeZones.values.fixed")}
             </Badge>
             <Badge variant={item.isActive ? "default" : "secondary"}>
-              {item.isActive ? "Active" : "Inactive"}
+              {item.isActive
+                ? _adminOrgT("adminConsole.text.ka733b809d2", { defaultValue: "Active" })
+                : _adminOrgT("adminConsole.text.k09af574c7f", { defaultValue: "Inactive" })}
             </Badge>
           </div>
         </button>
@@ -149,6 +159,7 @@ export function TimeZoneDetailPanel({
   selected: TimeZoneDto | null
   onClose: () => void
 }>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   return (
     <AdminResponsivePanel
       open={Boolean(selected)}
@@ -164,11 +175,7 @@ export function TimeZoneDetailPanel({
         <div className="flex flex-col gap-4 overflow-y-auto p-4">
           <div className="flex flex-wrap items-center gap-2">
             {selected.countryCode && (
-              <MasterDataFlag
-                kind="country"
-                code={selected.countryCode}
-                className="h-4 w-6"
-              />
+              <MasterDataFlag kind="country" code={selected.countryCode} className="h-4 w-6" />
             )}
             <Badge variant="outline" className="font-mono text-xs">
               {selected.utcOffsetLabel}
@@ -200,7 +207,9 @@ export function TimeZoneDetailPanel({
               },
               {
                 label: "Daylight Saving",
-                value: selected.supportsDaylightSaving ? "Supported" : "No DST",
+                value: selected.supportsDaylightSaving
+                  ? _adminOrgT("adminConsole.values.supported")
+                  : _adminOrgT("adminConsole.values.noDst"),
               },
               {
                 label: "Standard Abbreviation",

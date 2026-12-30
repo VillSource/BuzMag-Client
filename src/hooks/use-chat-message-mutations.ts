@@ -1,3 +1,4 @@
+import i18n from "@/lib/i18n"
 import * as React from "react"
 import { useQueryClient } from "@tanstack/react-query"
 import { addReaction } from "@/api/generated/clients/chat/addReaction"
@@ -63,7 +64,7 @@ export function useSendChatMessageMutation() {
         invalidateChannelMessagesCache(queryClient, vars.path.id, vars.body.parentMessageId)
         invalidateChannelsCache(queryClient, vars.path.id)
       },
-      onError: (err) => showChatMutationError("Failed to send message", err),
+      onError: (err) => showChatMutationError(i18n.t("chatExtra.feedback.sendFailed"), err),
     },
   })
 }
@@ -81,7 +82,7 @@ export function useEditChatMessageMutation(
           invalidateChannelMessagesCache(queryClient, channelId, parentMessageId)
         }
       },
-      onError: (err) => showChatMutationError("Could not edit message", err),
+      onError: (err) => showChatMutationError(i18n.t("chatExtra.feedback.editFailed"), err),
     },
   })
 }
@@ -99,7 +100,8 @@ export function useDeleteChatMessageMutation(
           invalidateChannelMessagesCache(queryClient, channelId, parentMessageId)
         }
       },
-      onError: (err) => showChatMutationError("Could not delete message", err),
+      onError: (err) =>
+        showChatMutationError(i18n.t("chatExtra.feedback.messageDeleteFailed"), err),
     },
   })
 }
@@ -113,9 +115,9 @@ export function useTogglePinMessageMutation(channelId: string | undefined) {
         if (channelId) {
           invalidateChannelMessagesCache(queryClient, channelId)
         }
-        toast.add({ type: "success", title: "Message pinned" })
+        toast.add({ type: "success", title: i18n.t("chatExtra.feedback.pinned") })
       },
-      onError: (err) => showChatMutationError("Could not pin message", err),
+      onError: (err) => showChatMutationError(i18n.t("chatExtra.feedback.pinFailed"), err),
     },
   })
 
@@ -126,9 +128,9 @@ export function useTogglePinMessageMutation(channelId: string | undefined) {
         if (channelId) {
           invalidateChannelMessagesCache(queryClient, channelId)
         }
-        toast.add({ type: "success", title: "Message unpinned" })
+        toast.add({ type: "success", title: i18n.t("chatExtra.feedback.unpinned") })
       },
-      onError: (err) => showChatMutationError("Could not unpin message", err),
+      onError: (err) => showChatMutationError(i18n.t("chatExtra.feedback.unpinFailed"), err),
     },
   })
 
@@ -150,7 +152,7 @@ export function useToggleReactionMutation(
           invalidateChannelMessagesCache(queryClient, channelId, parentMessageId)
         }
       },
-      onError: (err) => showChatMutationError("Could not add reaction", err),
+      onError: (err) => showChatMutationError(i18n.t("chatExtra.feedback.reactionAddFailed"), err),
     },
   })
   const removeMut = useRemoveReaction({
@@ -161,7 +163,8 @@ export function useToggleReactionMutation(
           invalidateChannelMessagesCache(queryClient, channelId, parentMessageId)
         }
       },
-      onError: (err) => showChatMutationError("Could not remove reaction", err),
+      onError: (err) =>
+        showChatMutationError(i18n.t("chatExtra.feedback.reactionRemoveFailed"), err),
     },
   })
 

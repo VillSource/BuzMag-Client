@@ -1,9 +1,7 @@
 import { MarkerType, Position } from "@xyflow/react"
+import i18n from "@/lib/i18n"
 import type { ActivityDescriptor } from "@/api/generated/types/ActivityDescriptor"
-import {
-  buildCanvasNode,
-  isPlainObject,
-} from "@/lib/workflows/elsa-flowchart-helpers"
+import { buildCanvasNode, isPlainObject } from "@/lib/workflows/elsa-flowchart-helpers"
 import type {
   ActivityExecutionOverlay,
   DeserializedWorkflowGraph,
@@ -19,7 +17,9 @@ export const SYNTHETIC_CONTAINERS: ActivityDescriptor[] = [
     name: "Sequence",
     displayName: "Sequence",
     category: "Flow",
-    description: "Execute nested activities sequentially in order.",
+    get description() {
+      return i18n.t("workflowsUi.studio.containers.sequenceDescription")
+    },
     kind: "Task",
     version: 1,
     isBrowsable: true,
@@ -33,7 +33,9 @@ export const SYNTHETIC_CONTAINERS: ActivityDescriptor[] = [
     name: "Flowchart",
     displayName: "Flowchart",
     category: "Flow",
-    description: "Execute nested activities as a branching flowchart.",
+    get description() {
+      return i18n.t("workflowsUi.studio.containers.flowchartDescription")
+    },
     kind: "Task",
     version: 1,
     isBrowsable: true,
@@ -66,12 +68,8 @@ export function layoutSequenceNodes(
 ): ElsaCanvasNode[] {
   const isHorizontal = direction === "LR"
   return nodes.map((node, idx) => {
-    const position = isHorizontal
-      ? { x: 64 + idx * 356, y: 160 }
-      : { x: 200, y: 64 + idx * 144 }
-    const prevMeta = isPlainObject(node.data.activity.metadata)
-      ? node.data.activity.metadata
-      : {}
+    const position = isHorizontal ? { x: 64 + idx * 356, y: 160 } : { x: 200, y: 64 + idx * 144 }
+    const prevMeta = isPlainObject(node.data.activity.metadata) ? node.data.activity.metadata : {}
     const prevDesigner = isPlainObject(prevMeta.designer) ? prevMeta.designer : {}
     return {
       ...node,
@@ -148,8 +146,7 @@ export function deserializeSequenceToFlow(options: {
   readOnly: boolean
   layoutDirection: WorkflowLayoutDirection
 }): DeserializedWorkflowGraph {
-  const { rawRoot, descriptorMap, executionMap, readOnly, layoutDirection } =
-    options
+  const { rawRoot, descriptorMap, executionMap, readOnly, layoutDirection } = options
   const rawActs = Array.isArray(rawRoot.activities) ? rawRoot.activities : []
   const activities = rawActs.filter(isPlainObject) as ElsaActivityJson[]
   const rawNodes = activities.map((activity, idx) => {
@@ -160,9 +157,7 @@ export function deserializeSequenceToFlow(options: {
       readOnly,
       nodeType: "elsaSequenceStep",
       fallbackPosition:
-        layoutDirection === "LR"
-          ? { x: 64 + idx * 356, y: 160 }
-          : { x: 200, y: 64 + idx * 144 },
+        layoutDirection === "LR" ? { x: 64 + idx * 356, y: 160 } : { x: 200, y: 64 + idx * 144 },
     })
     node.data.sequenceMeta = { stepIndex: idx, totalSteps: activities.length }
     return node

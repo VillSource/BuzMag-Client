@@ -1,11 +1,8 @@
+import { useTranslation as useWorkflowTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import { cn } from "cn"
-import {
-  GitBranchIcon,
-  ListOrderedIcon,
-  PlusIcon,
-  WaypointsIcon,
-} from "lucide-react"
+import { GitBranchIcon, ListOrderedIcon, PlusIcon, WaypointsIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -49,9 +46,12 @@ function WorkflowKindPicker({
   value: ElsaWorkflowKind
   onChange: (kind: ElsaWorkflowKind) => void
 }>) {
+  const { t: workflowT } = useWorkflowTranslation()
   return (
     <div className="flex flex-col gap-1.5">
-      <Label className="text-xs">Workflow Type</Label>
+      <Label className="text-xs">
+        {workflowT("workflows.text.workflow_type", { defaultValue: "Workflow Type" })}
+      </Label>
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
         {WORKFLOW_KIND_OPTIONS.map((option) => {
           const active = value === option.kind
@@ -72,16 +72,12 @@ function WorkflowKindPicker({
                 <span
                   className={cn(
                     "flex size-6 shrink-0 items-center justify-center rounded-lg",
-                    active
-                      ? "bg-primary text-primary-foreground"
-                      : "bg-muted text-muted-foreground"
+                    active ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"
                   )}
                 >
                   <WorkflowKindIcon kind={option.kind} className="size-3.5" />
                 </span>
-                <span className="truncate text-xs font-semibold">
-                  {option.label}
-                </span>
+                <span className="truncate text-xs font-semibold">{option.label}</span>
               </div>
               <p className="line-clamp-2 text-[11px] leading-snug text-muted-foreground">
                 {option.description}
@@ -105,6 +101,7 @@ function CreateDefinitionFormBody({
   onCreate: (input: CreateDefinitionInput) => Promise<void>
   onCheckingChange: (checking: boolean) => void
 }>) {
+  const { t: workflowT } = useWorkflowTranslation()
   const [name, setName] = React.useState("")
   const [description, setDescription] = React.useState("")
   const [error, setError] = React.useState<string | null>(null)
@@ -123,9 +120,7 @@ function CreateDefinitionFormBody({
         kind,
       })
     } catch (err) {
-      setError(
-        formatWorkflowError(err, "Could not prepare a unique workflow ID.")
-      )
+      setError(formatWorkflowError(err, workflowT("workflowsUi.definitions.create.idError")))
     } finally {
       onCheckingChange(false)
     }
@@ -140,31 +135,40 @@ function CreateDefinitionFormBody({
       <WorkflowKindPicker value={kind} onChange={onChangeKind} />
 
       <div className="flex flex-col gap-1.5">
-        <Label className="text-xs">Workflow Name</Label>
+        <Label className="text-xs">
+          {workflowT("workflows.text.workflow_name", { defaultValue: "Workflow Name" })}
+        </Label>
         <Input
           autoFocus
           required
           value={name}
-          placeholder="e.g. Purchase Order Approval"
+          placeholder={workflowT("workflows.text.e_g_purchase_order_approval", {
+            defaultValue: "e.g. Purchase Order Approval",
+          })}
           onChange={(e) => setName(e.target.value)}
           className="h-9 text-sm"
         />
       </div>
 
       <div className="flex flex-col gap-1.5">
-        <Label className="text-xs">Description (Optional)</Label>
+        <Label className="text-xs">
+          {workflowT("workflows.text.description_optional", {
+            defaultValue: "Description (Optional)",
+          })}
+        </Label>
         <Textarea
           rows={3}
           value={description}
-          placeholder="Briefly describe the trigger and purpose of this workflow..."
+          placeholder={workflowT(
+            "workflows.text.briefly_describe_the_trigger_and_purpose_of_this_workflow",
+            { defaultValue: "Briefly describe the trigger and purpose of this workflow..." }
+          )}
           onChange={(e) => setDescription(e.target.value)}
           className="text-xs"
         />
       </div>
 
-      {error && (
-        <p className="text-xs font-medium text-destructive">{error}</p>
-      )}
+      {error && <p className="text-xs font-medium text-destructive">{error}</p>}
     </form>
   )
 }
@@ -175,12 +179,12 @@ export function DefinitionCreateModal({
   isPending,
   onCreate,
 }: Readonly<DefinitionCreateModalProps>) {
+  const { t: workflowT } = useWorkflowTranslation()
   const [kind, setKind] = React.useState<ElsaWorkflowKind>("flowchart")
   const [isCheckingId, setIsCheckingId] = React.useState(false)
   const busy = Boolean(isPending || isCheckingId)
   const activeOption =
-    WORKFLOW_KIND_OPTIONS.find((item) => item.kind === kind) ??
-    WORKFLOW_KIND_OPTIONS[0]
+    WORKFLOW_KIND_OPTIONS.find((item) => item.kind === kind) ?? WORKFLOW_KIND_OPTIONS[0]
 
   return (
     <WorkflowResponsiveModal
@@ -189,8 +193,12 @@ export function DefinitionCreateModal({
         if (!next) setKind("flowchart")
         onOpenChange(next)
       }}
-      title="Create Elsa Workflow"
-      description={`Create a new ${activeOption.rootType} blueprint and open it in the React Flow Studio.`}
+      title={workflowT("workflows.text.create_elsa_workflow", {
+        defaultValue: "Create Elsa Workflow",
+      })}
+      description={workflowT("workflowsUi.definitions.create.description", {
+        rootType: activeOption.rootType,
+      })}
       footer={
         <>
           <Button
@@ -199,15 +207,11 @@ export function DefinitionCreateModal({
             disabled={busy}
             onClick={() => onOpenChange(false)}
           >
-            Cancel
+            {workflowT("workflows.text.cancel", { defaultValue: "Cancel" })}
           </Button>
-          <Button
-            type="submit"
-            form="create-workflow-definition-form"
-            disabled={busy}
-          >
+          <Button type="submit" form="create-workflow-definition-form" disabled={busy}>
             <PlusIcon className="size-3.5" />
-            {busy ? "Creating..." : "Create & Open Studio"}
+            {workflowT(busy ? "workflows.text.creating" : "workflows.text.create_open_studio")}
           </Button>
         </>
       }

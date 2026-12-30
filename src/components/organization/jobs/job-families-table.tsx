@@ -1,3 +1,5 @@
+import { useTranslation as useAdminOrgTranslation } from "react-i18next"
+import "@/lib/i18n"
 import {
   CheckCircle2Icon,
   EyeIcon,
@@ -29,10 +31,7 @@ export interface JobFamiliesTableProps {
   onDelete: (item: JobFamilySummaryResponse) => void
 }
 
-function buildActions(
-  item: JobFamilySummaryResponse,
-  props: JobFamiliesTableProps
-) {
+function buildActions(item: JobFamilySummaryResponse, props: JobFamiliesTableProps) {
   return [
     {
       id: "inspect",
@@ -74,10 +73,7 @@ function JobFamiliesMobileList(props: Readonly<JobFamiliesTableProps>) {
   return (
     <div className="flex flex-col divide-y">
       {props.items.map((item) => (
-        <div
-          key={item.refId}
-          className="flex items-start justify-between gap-3 px-3.5 py-3"
-        >
+        <div key={item.refId} className="flex items-start justify-between gap-3 px-3.5 py-3">
           <button
             type="button"
             onClick={() => props.onInspect(item.refId)}
@@ -90,15 +86,9 @@ function JobFamiliesMobileList(props: Readonly<JobFamiliesTableProps>) {
               <OrgStatusBadge active={item.isActive} />
             </div>
             <span className="truncate text-sm font-medium">{item.name}</span>
-            <span className="truncate text-xs text-muted-foreground">
-              {item.intlName}
-            </span>
+            <span className="truncate text-xs text-muted-foreground">{item.intlName}</span>
           </button>
-          <OrgRowActions
-            title={item.name}
-            subtitle={item.code}
-            items={buildActions(item, props)}
-          />
+          <OrgRowActions title={item.name} subtitle={item.code} items={buildActions(item, props)} />
         </div>
       ))}
     </div>
@@ -106,6 +96,7 @@ function JobFamiliesMobileList(props: Readonly<JobFamiliesTableProps>) {
 }
 
 export function JobFamiliesTable(props: Readonly<JobFamiliesTableProps>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   const isMobile = useIsMobile()
   if (isMobile) {
     return <JobFamiliesMobileList {...props} />
@@ -114,10 +105,18 @@ export function JobFamiliesTable(props: Readonly<JobFamiliesTableProps>) {
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead className="pl-6">Job Family</TableHead>
-          <TableHead>Description</TableHead>
-          <TableHead>Status</TableHead>
-          <TableHead className="w-14 pr-6 text-right">Actions</TableHead>
+          <TableHead className="pl-6">
+            {_adminOrgT("organization.text.k751ee72741", { defaultValue: "Job Family" })}
+          </TableHead>
+          <TableHead>
+            {_adminOrgT("organization.text.k55f8ebc805", { defaultValue: "Description" })}
+          </TableHead>
+          <TableHead>
+            {_adminOrgT("organization.text.kbae7d5be70", { defaultValue: "Status" })}
+          </TableHead>
+          <TableHead className="w-14 pr-6 text-right">
+            {_adminOrgT("organization.text.kc3cd636a58", { defaultValue: "Actions" })}
+          </TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -130,14 +129,10 @@ export function JobFamiliesTable(props: Readonly<JobFamiliesTableProps>) {
             <TableCell className="pl-6">
               <div className="flex flex-col">
                 <div className="flex items-center gap-2">
-                  <span className="font-mono text-xs text-muted-foreground">
-                    {item.code}
-                  </span>
+                  <span className="font-mono text-xs text-muted-foreground">{item.code}</span>
                   <span className="font-medium">{item.name}</span>
                 </div>
-                <span className="text-xs text-muted-foreground">
-                  {item.intlName}
-                </span>
+                <span className="text-xs text-muted-foreground">{item.intlName}</span>
               </div>
             </TableCell>
             <TableCell className="max-w-xs truncate text-muted-foreground">

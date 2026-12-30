@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next"
+import "@/lib/i18n"
 import { Card, CardContent, CardHeader } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -5,11 +7,11 @@ import { Spinner } from "@/components/ui/spinner"
 
 export interface WorkspaceLoadingViewProps {
   label?: string
+  labelKey?: string
 }
 
-export function WorkspaceLoadingView({
-  label = "Loading workspace...",
-}: Readonly<WorkspaceLoadingViewProps>) {
+export function WorkspaceLoadingView({ label, labelKey }: Readonly<WorkspaceLoadingViewProps>) {
+  const { t } = useTranslation()
   return (
     <div
       role="status"
@@ -27,7 +29,7 @@ export function WorkspaceLoadingView({
 
         <div className="flex items-center gap-2 text-xs text-muted-foreground">
           <Spinner className="size-3.5" />
-          <span>{label}</span>
+          <span>{labelKey ? t(labelKey) : (label ?? t("shell.workspaceLoading"))}</span>
         </div>
       </div>
 

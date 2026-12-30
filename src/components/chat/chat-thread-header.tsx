@@ -1,3 +1,5 @@
+import { useTranslation as useChatExtraTranslation } from "react-i18next"
+import "@/lib/i18n"
 import {
   ArchiveRestoreIcon,
   ArrowLeftIcon,
@@ -12,11 +14,7 @@ import { ChatPresenceAvatar } from "@/components/chat/chat-presence-avatar"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip"
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import type { ResolvedChatConversation } from "@/lib/chat/chat-types"
 
 function HeaderConversationAvatar({
@@ -32,10 +30,7 @@ function HeaderConversationAvatar({
   }
 
   return (
-    <ChatPresenceAvatar
-      initials={conversation.initials}
-      online={conversation.online}
-    >
+    <ChatPresenceAvatar initials={conversation.initials} online={conversation.online}>
       {avatarContent}
     </ChatPresenceAvatar>
   )
@@ -56,21 +51,17 @@ function HeaderActionsCluster({
   onOpenDetails: () => void
   onRestoreChannel?: () => void
 }>) {
+  const { t: chatExtraT } = useChatExtraTranslation()
   return (
     <div className="flex shrink-0 items-center gap-1">
       {conversation.isArchived && onRestoreChannel && (
-        <Button
-          variant="outline"
-          size="xs"
-          disabled={isRestoring}
-          onClick={onRestoreChannel}
-        >
+        <Button variant="outline" size="xs" disabled={isRestoring} onClick={onRestoreChannel}>
           {isRestoring ? (
             <Spinner className="size-3.5" />
           ) : (
             <ArchiveRestoreIcon className="size-3.5" />
           )}
-          <span>Restore</span>
+          <span>{chatExtraT("chatExtra.text.restore", { defaultValue: "Restore" })}</span>
         </Button>
       )}
 
@@ -81,13 +72,17 @@ function HeaderActionsCluster({
               variant="ghost"
               size="icon-sm"
               onClick={onOpenSearch}
-              aria-label="Search in conversation"
+              aria-label={chatExtraT("chatExtra.text.search_in_conversation", {
+                defaultValue: "Search in conversation",
+              })}
             />
           }
         >
           <SearchIcon />
         </TooltipTrigger>
-        <TooltipContent>Search messages</TooltipContent>
+        <TooltipContent>
+          {chatExtraT("chatExtra.text.search_messages_2", { defaultValue: "Search messages" })}
+        </TooltipContent>
       </Tooltip>
 
       <Tooltip>
@@ -97,20 +92,26 @@ function HeaderActionsCluster({
               variant="ghost"
               size="icon-sm"
               onClick={onOpenPinned}
-              aria-label="Pinned messages"
+              aria-label={chatExtraT("chatExtra.text.pinned_messages", {
+                defaultValue: "Pinned messages",
+              })}
             />
           }
         >
           <PinIcon />
         </TooltipTrigger>
-        <TooltipContent>Pinned messages</TooltipContent>
+        <TooltipContent>
+          {chatExtraT("chatExtra.text.pinned_messages", { defaultValue: "Pinned messages" })}
+        </TooltipContent>
       </Tooltip>
 
       <Button
         variant="secondary"
         size="xs"
         onClick={onOpenDetails}
-        aria-label="Conversation details and members"
+        aria-label={chatExtraT("chatExtra.text.conversation_details_and_members", {
+          defaultValue: "Conversation details and members",
+        })}
       >
         {conversation.memberCount > 0 ? (
           <>
@@ -150,18 +151,15 @@ function HeaderSubtitle({
   loadingLabel?: string
   subtitle: string
 }>) {
+  const { t } = useChatExtraTranslation()
   if (typingLabel) {
-    return (
-      <span className="truncate text-xs font-medium text-primary">
-        {typingLabel}
-      </span>
-    )
+    return <span className="truncate text-xs font-medium text-primary">{typingLabel}</span>
   }
   if (isLoading) {
     return (
       <span className="inline-flex items-center gap-1.5 truncate text-xs text-muted-foreground">
         <Spinner className="size-3 shrink-0 text-primary" />
-        <span className="truncate">{loadingLabel ?? "Syncing messages..."}</span>
+        <span className="truncate">{loadingLabel ?? t("chatUi.dynamic.syncingMessages")}</span>
       </span>
     )
   }
@@ -169,6 +167,7 @@ function HeaderSubtitle({
 }
 
 export function ChatThreadHeader(props: Readonly<ChatThreadHeaderProps>) {
+  const { t: chatExtraT } = useChatExtraTranslation()
   const { conversation, typingLabel, showBackButton, onBack } = props
 
   return (
@@ -179,7 +178,9 @@ export function ChatThreadHeader(props: Readonly<ChatThreadHeaderProps>) {
             variant="ghost"
             size="icon-sm"
             onClick={onBack}
-            aria-label="Back to conversations"
+            aria-label={chatExtraT("chatExtra.text.back_to_conversations", {
+              defaultValue: "Back to conversations",
+            })}
           >
             <ArrowLeftIcon />
           </Button>
@@ -194,7 +195,7 @@ export function ChatThreadHeader(props: Readonly<ChatThreadHeaderProps>) {
             </span>
             {conversation.isArchived && (
               <Badge variant="outline" className="text-[10px]">
-                Archived
+                {chatExtraT("chatExtra.text.archived", { defaultValue: "Archived" })}
               </Badge>
             )}
           </div>

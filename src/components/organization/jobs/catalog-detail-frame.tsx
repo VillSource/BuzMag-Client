@@ -1,3 +1,5 @@
+import { useTranslation as useAdminOrgTranslation } from "react-i18next"
+import "@/lib/i18n"
 import type * as React from "react"
 import { CheckCircle2Icon, PencilIcon, Trash2Icon, XCircleIcon } from "lucide-react"
 import {
@@ -42,6 +44,7 @@ export function CatalogDetailFrame({
   onDelete,
   rows,
 }: Readonly<CatalogDetailFrameProps>) {
+  const { t: _adminOrgT } = useAdminOrgTranslation()
   let body: React.ReactNode
   if (isLoading) {
     body = (
@@ -52,8 +55,12 @@ export function CatalogDetailFrame({
   } else if (isError) {
     body = (
       <OrgErrorState
-        title="Could not load record"
-        description="Verify your connection or permissions and try again."
+        title={_adminOrgT("organization.text.k62e81477a3", {
+          defaultValue: "Could not load record",
+        })}
+        description={_adminOrgT("organization.text.k04b28b8b42", {
+          defaultValue: "Verify your connection or permissions and try again.",
+        })}
         onRetry={onRetry}
       />
     )
@@ -62,11 +69,7 @@ export function CatalogDetailFrame({
       <div className="max-w-2xl p-4 md:p-6">
         <div className="divide-y rounded-lg border px-4">
           {rows.map((row) => (
-            <OrgDetailRow
-              key={row.label}
-              label={row.label}
-              value={row.value}
-            />
+            <OrgDetailRow key={row.label} label={row.label} value={row.value} />
           ))}
         </div>
       </div>
@@ -86,9 +89,7 @@ export function CatalogDetailFrame({
               <Badge variant="outline" className="font-mono">
                 {code}
               </Badge>
-              {typeof isActive === "boolean" && (
-                <OrgStatusBadge active={isActive} />
-              )}
+              {typeof isActive === "boolean" && <OrgStatusBadge active={isActive} />}
             </>
           ) : undefined
         }
@@ -97,25 +98,17 @@ export function CatalogDetailFrame({
             <>
               <Button type="button" variant="outline" size="sm" onClick={onEdit}>
                 <PencilIcon />
-                Edit
+                {_adminOrgT("organization.text.k5301648dcf", { defaultValue: "Edit" })}
               </Button>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={onToggleActive}
-              >
+              <Button type="button" variant="outline" size="sm" onClick={onToggleActive}>
                 {isActive ? <XCircleIcon /> : <CheckCircle2Icon />}
-                {isActive ? "Deactivate" : "Activate"}
+                {isActive
+                  ? _adminOrgT("organization.text.kd65ded9428", { defaultValue: "Deactivate" })
+                  : _adminOrgT("organization.text.k92ef08325a", { defaultValue: "Activate" })}
               </Button>
-              <Button
-                type="button"
-                variant="destructive"
-                size="sm"
-                onClick={onDelete}
-              >
+              <Button type="button" variant="destructive" size="sm" onClick={onDelete}>
                 <Trash2Icon />
-                Delete
+                {_adminOrgT("organization.text.kf6fdbe48dc", { defaultValue: "Delete" })}
               </Button>
             </>
           ) : undefined

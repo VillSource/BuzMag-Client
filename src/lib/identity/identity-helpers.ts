@@ -1,4 +1,5 @@
 import type { PermissionCatalogEntryDto } from "@/api/generated/types/PermissionCatalogEntryDto"
+import i18n from "@/lib/i18n"
 import { firstFieldValidationMessage, firstValidationMessage } from "@/lib/validation-message"
 
 export interface PermissionResourceGroup {
@@ -54,7 +55,7 @@ export function groupPermissionsByResource(
 
   const grouped = new Map<string, PermissionCatalogEntryDto[]>()
   for (const entry of filtered) {
-    const resource = entry.resource || "General"
+    const resource = entry.resource || i18n.t("adminUi.identity.roles.permissions.generalGroup")
     const list = grouped.get(resource) ?? []
     list.push(entry)
     grouped.set(resource, list)

@@ -19,10 +19,8 @@ import { useUpdateCostCenter } from "@/api/generated/hooks/organizations/useUpda
 import type { CreateCostCenterRequest } from "@/api/generated/types/CreateCostCenterRequest"
 import type { UpdateCostCenterRequest } from "@/api/generated/types/UpdateCostCenterRequest"
 import { toast } from "@/components/ui/toast"
-import {
-  formatOrgError,
-  parseOrgPaged,
-} from "@/lib/organization/org-api-parsers"
+import { orgToast } from "@/hooks/org-toast"
+import { formatOrgError, parseOrgPaged } from "@/lib/organization/org-api-parsers"
 
 export interface CostCenterFilters {
   pageNumber: number
@@ -34,11 +32,11 @@ export interface CostCenterFilters {
   postingFilter: "all" | "open" | "blocked"
 }
 
-function notifyError(title: string, error: unknown, fallback: string) {
+function notifyError(titleKey: string, error: unknown, fallbackKey: string) {
   toast.add({
     type: "error",
-    title,
-    description: formatOrgError(error, fallback),
+    title: orgToast(`errors.${titleKey}`),
+    description: formatOrgError(error, orgToast(`fallback.${fallbackKey}`)),
   })
 }
 
@@ -48,20 +46,11 @@ export function useOrgCostCentersQuery(filters: CostCenterFilters) {
       PageNumber: filters.pageNumber,
       PageSize: filters.pageSize,
       Keyword: filters.keyword.trim() || undefined,
-      LegalEntityRefId:
-        filters.legalEntityRefId === "all"
-          ? undefined
-          : filters.legalEntityRefId,
-      FunctionType:
-        filters.functionType === "all" ? undefined : filters.functionType,
-      IsActive:
-        filters.statusFilter === "all"
-          ? undefined
-          : filters.statusFilter === "active",
+      LegalEntityRefId: filters.legalEntityRefId === "all" ? undefined : filters.legalEntityRefId,
+      FunctionType: filters.functionType === "all" ? undefined : filters.functionType,
+      IsActive: filters.statusFilter === "all" ? undefined : filters.statusFilter === "active",
       IsPostingBlocked:
-        filters.postingFilter === "all"
-          ? undefined
-          : filters.postingFilter === "blocked",
+        filters.postingFilter === "all" ? undefined : filters.postingFilter === "blocked",
     },
   })
   const paged = React.useMemo(
@@ -72,10 +61,7 @@ export function useOrgCostCentersQuery(filters: CostCenterFilters) {
 }
 
 export function useOrgCostCenterDetailQuery(refId: string | null) {
-  return useGetCostCenter(
-    { path: { refId: refId ?? "" } },
-    { query: { enabled: Boolean(refId) } }
-  )
+  return useGetCostCenter({ path: { refId: refId ?? "" } }, { query: { enabled: Boolean(refId) } })
 }
 
 function useCostCenterControls(invalidate: (refId?: string) => void) {
@@ -83,47 +69,41 @@ function useCostCenterControls(invalidate: (refId?: string) => void) {
     mutation: {
       onSuccess: (_, v) => {
         invalidate(v.path.refId)
-        toast.add({ type: "success", title: "Cost center activated" })
+        toast.add({ type: "success", title: orgToast("success.costCenterActivated") })
       },
-      onError: (e) =>
-        notifyError("Activation failed", e, "Could not activate cost center."),
+      onError: (e) => notifyError("activationFailed", e, "activateCostCenter"),
     },
   })
   const deactivate = useDeactivateCostCenter({
     mutation: {
       onSuccess: (_, v) => {
         invalidate(v.path.refId)
-        toast.add({ type: "success", title: "Cost center deactivated" })
+        toast.add({ type: "success", title: orgToast("success.costCenterDeactivated") })
       },
-      onError: (e) =>
-        notifyError("Deactivation failed", e, "Could not deactivate cost center."),
+      onError: (e) => notifyError("deactivationFailed", e, "deactivateCostCenter"),
     },
   })
   const block = useBlockCostCenterPosting({
     mutation: {
       onSuccess: (_, v) => {
         invalidate(v.path.refId)
-        toast.add({ type: "success", title: "Posting blocked" })
+        toast.add({ type: "success", title: orgToast("success.postingBlocked") })
       },
-      onError: (e) =>
-        notifyError("Block failed", e, "Could not block posting."),
+      onError: (e) => notifyError("blockFailed", e, "blockPosting"),
     },
   })
   const unblock = useUnblockCostCenterPosting({
     mutation: {
       onSuccess: (_, v) => {
         invalidate(v.path.refId)
-        toast.add({ type: "success", title: "Posting unblocked" })
+        toast.add({ type: "success", title: orgToast("success.postingUnblocked") })
       },
-      onError: (e) =>
-        notifyError("Unblock failed", e, "Could not unblock posting."),
+      onError: (e) => notifyError("unblockFailed", e, "unblockPosting"),
     },
   })
   return {
-    activateCostCenter: (refId: string) =>
-      activate.mutateAsync({ path: { refId } }),
-    deactivateCostCenter: (refId: string) =>
-      deactivate.mutateAsync({ path: { refId } }),
+    activateCostCenter: (refId: string) => activate.mutateAsync({ path: { refId } }),
+    deactivateCostCenter: (refId: string) => deactivate.mutateAsync({ path: { refId } }),
     blockPosting: (refId: string) => block.mutateAsync({ path: { refId } }),
     unblockPosting: (refId: string) => unblock.mutateAsync({ path: { refId } }),
   }
@@ -152,43 +132,38 @@ export function useOrgCostCenterMutations() {
     mutation: {
       onSuccess: () => {
         invalidate()
-        toast.add({ type: "success", title: "Cost center created" })
+        toast.add({ type: "success", title: orgToast("success.costCenterCreated") })
       },
-      onError: (e) =>
-        notifyError("Create failed", e, "Could not create cost center."),
+      onError: (e) => notifyError("createFailed", e, "createCostCenter"),
     },
   })
   const update = useUpdateCostCenter({
     mutation: {
       onSuccess: (_, v) => {
         invalidate(v.path.refId)
-        toast.add({ type: "success", title: "Cost center updated" })
+        toast.add({ type: "success", title: orgToast("success.costCenterUpdated") })
       },
-      onError: (e) =>
-        notifyError("Update failed", e, "Could not update cost center."),
+      onError: (e) => notifyError("updateFailed", e, "updateCostCenter"),
     },
   })
   const remove = useDeleteCostCenter({
     mutation: {
       onSuccess: (_, v) => {
         invalidate(v.path.refId)
-        toast.add({ type: "success", title: "Cost center deleted" })
+        toast.add({ type: "success", title: orgToast("success.costCenterDeleted") })
       },
-      onError: (e) =>
-        notifyError("Delete failed", e, "Could not delete cost center."),
+      onError: (e) => notifyError("deleteFailed", e, "deleteCostCenter"),
     },
   })
   const controls = useCostCenterControls(invalidate)
 
   return {
-    createCostCenter: (body: CreateCostCenterRequest) =>
-      create.mutateAsync({ body }),
+    createCostCenter: (body: CreateCostCenterRequest) => create.mutateAsync({ body }),
     isCreating: create.isPending,
     updateCostCenter: (refId: string, body: UpdateCostCenterRequest) =>
       update.mutateAsync({ path: { refId }, body }),
     isUpdating: update.isPending,
-    deleteCostCenter: (refId: string) =>
-      remove.mutateAsync({ path: { refId } }),
+    deleteCostCenter: (refId: string) => remove.mutateAsync({ path: { refId } }),
     isDeleting: remove.isPending,
     ...controls,
   }

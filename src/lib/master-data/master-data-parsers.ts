@@ -1,5 +1,6 @@
 import type { SeedMasterDataResultDto } from "@/api/generated/types/SeedMasterDataResultDto"
 import { toast } from "@/components/ui/toast"
+import i18n from "@/lib/i18n"
 import { firstFieldValidationMessage } from "@/lib/validation-message"
 
 export interface MasterDataPageMeta {
@@ -59,15 +60,15 @@ function pickNestedError(record: Record<string, unknown>): string | null {
   return candidates.find((c): c is string => typeof c === "string" && c.trim().length > 0) ?? null
 }
 
-export function extractMasterDataError(
-  error: unknown,
-  fallback = "An unexpected error occurred."
-): string {
+export function extractMasterDataError(error: unknown, fallback?: string): string {
+  const resolvedFallback =
+    fallback ??
+    i18n.t("adminUi.shared.errors.unexpected", { defaultValue: "An unexpected error occurred." })
   if (typeof error === "string" && error.trim()) {
     return error
   }
   if (!error || typeof error !== "object") {
-    return fallback
+    return resolvedFallback
   }
   const err = error as Record<string, unknown>
   if (err.data && typeof err.data === "object") {
@@ -76,7 +77,7 @@ export function extractMasterDataError(
       return nested
     }
   }
-  return pickNestedError(err) ?? fallback
+  return pickNestedError(err) ?? resolvedFallback
 }
 
 export function notifyMasterDataSuccess(title: string, description?: string) {
@@ -106,22 +107,23 @@ const SEED_LABELS: Array<[keyof SeedMasterDataResultDto, string]> = [
   ["regionsAdded", "regions"],
   ["languagesAdded", "languages"],
   ["currenciesAdded", "currencies"],
-  ["unitsOfMeasureAdded", "UoMs"],
+  ["unitsOfMeasureAdded", "uoms"],
   ["uomConversionsAdded", "conversions"],
-  ["taxCodesAdded", "tax codes"],
-  ["paymentTermsAdded", "payment terms"],
-  ["paymentMethodsAdded", "payment methods"],
+  ["taxCodesAdded", "taxCodes"],
+  ["paymentTermsAdded", "paymentTerms"],
+  ["paymentMethodsAdded", "paymentMethods"],
   ["numberSequencesAdded", "sequences"],
 ]
 
 export function formatSeedSummary(result: SeedMasterDataResultDto): string {
   const added = SEED_LABELS.map(
-    ([key, label]) => [label, toSafeInt(result[key], 0)] as const
+    ([key, entity]) =>
+      [i18n.t(`adminUi.masterData.seed.entities.${entity}`), toSafeInt(result[key], 0)] as const
   ).filter(([, count]) => count > 0)
 
   if (added.length === 0) {
-    return "All default master data is already up to date."
+    return i18n.t("adminUi.masterData.seed.alreadyUpToDate")
   }
   const summary = added.map(([label, count]) => `${count} ${label}`).join(", ")
-  return `Added ${summary}.`
+  return i18n.t("adminUi.masterData.seed.addedSummary", { summary })
 }

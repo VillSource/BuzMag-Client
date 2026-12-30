@@ -1,3 +1,5 @@
+import { useTranslation as useWorkflowTranslation } from "react-i18next"
+import "@/lib/i18n"
 import { ArrowLeftIcon, ExternalLinkIcon, RefreshCwIcon, WorkflowIcon } from "lucide-react"
 import type { WorkflowTaskDto } from "@/api/generated/types/WorkflowTaskDto"
 import {
@@ -54,6 +56,7 @@ export function TaskDetailTopBar({
   onOpenSource: (url: string) => void
   onOpenWorkflow: (instanceId: string) => void
 }>) {
+  const { t: workflowT } = useWorkflowTranslation()
   const safeSourceUrl = isSafeInternalSourceUrl(task.sourceUrl) ? task.sourceUrl : null
 
   return (
@@ -72,7 +75,7 @@ export function TaskDetailTopBar({
           onClick={onRefresh}
         >
           <RefreshCwIcon className={isRefetching ? "animate-spin" : undefined} />
-          Refresh
+          {workflowT("workflows.text.refresh", { defaultValue: "Refresh" })}
         </Button>
 
         {safeSourceUrl && (
@@ -83,7 +86,9 @@ export function TaskDetailTopBar({
             onClick={() => onOpenSource(safeSourceUrl)}
           >
             <ExternalLinkIcon />
-            Open source document
+            {workflowT("workflows.text.open_source_document", {
+              defaultValue: "Open source document",
+            })}
           </Button>
         )}
 
@@ -94,7 +99,7 @@ export function TaskDetailTopBar({
           onClick={() => onOpenWorkflow(task.instanceId)}
         >
           <WorkflowIcon />
-          View workflow run
+          {workflowT("workflows.text.view_workflow_run", { defaultValue: "View workflow run" })}
         </Button>
       </div>
     </div>
@@ -126,35 +131,72 @@ export function TaskMetadataCard({
   task: WorkflowTaskDto
   resolveUserName: (userId: string | null | undefined) => string
 }>) {
+  const { t: workflowT } = useWorkflowTranslation()
   return (
     <Card>
       <CardHeader className="pb-2">
-        <CardTitle className="text-base">Assignment Details</CardTitle>
+        <CardTitle className="text-base">
+          {workflowT("workflows.text.assignment_details", { defaultValue: "Assignment Details" })}
+        </CardTitle>
       </CardHeader>
       <CardContent className="divide-y">
-        <DetailRow label="Owner" value={resolveUserName(task.ownerUserId)} />
-        <DetailRow label="Initiator" value={resolveUserName(task.initiatorUserId)} />
         <DetailRow
-          label="Assignee"
-          value={task.assigneeUserId ? resolveUserName(task.assigneeUserId) : "Unassigned"}
+          label={workflowT("workflows.text.owner", { defaultValue: "Owner" })}
+          value={resolveUserName(task.ownerUserId)}
+        />
+        <DetailRow
+          label={workflowT("workflows.text.initiator", { defaultValue: "Initiator" })}
+          value={resolveUserName(task.initiatorUserId)}
+        />
+        <DetailRow
+          label={workflowT("workflows.text.assignee", { defaultValue: "Assignee" })}
+          value={
+            task.assigneeUserId
+              ? resolveUserName(task.assigneeUserId)
+              : workflowT("workflows.text.unassigned")
+          }
         />
         {task.completedByUserId && (
-          <DetailRow label="Completed By" value={resolveUserName(task.completedByUserId)} />
-        )}
-        <DetailRow label="Created" value={formatApprovalTimestamp(task.createdAtUtc)} />
-        {task.closedAtUtc && (
-          <DetailRow label="Closed" value={formatApprovalTimestamp(task.closedAtUtc)} />
+          <DetailRow
+            label={workflowT("workflows.text.completed_by", { defaultValue: "Completed By" })}
+            value={resolveUserName(task.completedByUserId)}
+          />
         )}
         <DetailRow
-          label="Open Reviews"
+          label={workflowT("workflows.text.created", { defaultValue: "Created" })}
+          value={formatApprovalTimestamp(task.createdAtUtc)}
+        />
+        {task.closedAtUtc && (
+          <DetailRow
+            label={workflowT("workflows.text.closed", { defaultValue: "Closed" })}
+            value={formatApprovalTimestamp(task.closedAtUtc)}
+          />
+        )}
+        <DetailRow
+          label={workflowT("workflows.text.open_reviews", { defaultValue: "Open Reviews" })}
           value={String(parseOpenReviewCount(task.openReviewCount))}
         />
-        <DetailRow label="Workflow Version" value={`v${task.workflowVersion}`} />
-        <DetailRow label="Instance ID" value={task.instanceId} mono />
+        <DetailRow
+          label={workflowT("workflows.text.workflow_version", { defaultValue: "Workflow Version" })}
+          value={`v${task.workflowVersion}`}
+        />
+        <DetailRow
+          label={workflowT("workflows.text.instance_id", { defaultValue: "Instance ID" })}
+          value={task.instanceId}
+          mono
+        />
         {task.assignmentRefId && (
-          <DetailRow label="Assignment ID" value={task.assignmentRefId} mono />
+          <DetailRow
+            label={workflowT("workflows.text.assignment_id", { defaultValue: "Assignment ID" })}
+            value={task.assignmentRefId}
+            mono
+          />
         )}
-        <DetailRow label="Task ID" value={task.taskRefId} mono />
+        <DetailRow
+          label={workflowT("workflows.text.task_id", { defaultValue: "Task ID" })}
+          value={task.taskRefId}
+          mono
+        />
       </CardContent>
     </Card>
   )

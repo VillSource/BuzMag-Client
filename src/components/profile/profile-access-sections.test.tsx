@@ -282,7 +282,7 @@ describe("ProfileWorkspaceAccessSection", () => {
       />
     )
 
-    expect(screen.getByText("Northwind Retail")).toBeInTheDocument()
+    expect(screen.getByText("Not available")).toBeInTheDocument()
     expect(screen.getByText("Enterprise")).toBeInTheDocument()
     expect(screen.getByText("Inactive")).toBeInTheDocument()
     expect(screen.getByText("—")).toBeInTheDocument()

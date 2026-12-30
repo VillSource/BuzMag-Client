@@ -1,3 +1,4 @@
+import i18n from "@/lib/i18n"
 import * as React from "react"
 import { useQueryClient } from "@tanstack/react-query"
 import { useAssignWorkerPosition } from "@/api/generated/hooks/people/useAssignWorkerPosition"
@@ -51,9 +52,24 @@ export function usePeopleWorkerPositionsQuery(
   )
 }
 
-export function usePeoplePositionAssignmentMutations(
-  workRelationshipRefId: string
-) {
+function peopleMutationOpts(opts: {
+  invalidate: () => void
+  successTitle: string
+  errorTitle: string
+  errorFallback: string
+}) {
+  return {
+    mutation: {
+      onSuccess: () => {
+        opts.invalidate()
+        toast.add({ type: "success", title: opts.successTitle })
+      },
+      onError: (err: unknown) => notifyError(opts.errorTitle, err, opts.errorFallback),
+    },
+  }
+}
+
+export function usePeoplePositionAssignmentMutations(workRelationshipRefId: string) {
   const queryClient = useQueryClient()
 
   const invalidate = React.useCallback(() => {
@@ -92,54 +108,41 @@ export function usePeoplePositionAssignmentMutations(
     })
   }, [queryClient, workRelationshipRefId])
 
-  const assignMut = useAssignWorkerPosition({
-    mutation: {
-      onSuccess: () => {
-        invalidate()
-        toast.add({ type: "success", title: "Position seat assigned" })
-      },
-      onError: (err) =>
-        notifyError("Assign failed", err, "Could not assign position seat."),
-    },
-  })
-  const transferMut = useTransferWorkerPrimaryPosition({
-    mutation: {
-      onSuccess: () => {
-        invalidate()
-        toast.add({ type: "success", title: "Primary position transferred" })
-      },
-      onError: (err) =>
-        notifyError(
-          "Transfer failed",
-          err,
-          "Could not transfer primary position."
-        ),
-    },
-  })
-  const updateMut = useUpdatePositionAssignment({
-    mutation: {
-      onSuccess: () => {
-        invalidate()
-        toast.add({ type: "success", title: "Assignment updated" })
-      },
-      onError: (err) =>
-        notifyError("Update failed", err, "Could not update assignment."),
-    },
-  })
-  const endMut = useEndPositionAssignment({
-    mutation: {
-      onSuccess: () => {
-        invalidate()
-        toast.add({ type: "success", title: "Assignment ended" })
-      },
-      onError: (err) =>
-        notifyError("End assignment failed", err, "Could not end assignment."),
-    },
-  })
+  const assignMut = useAssignWorkerPosition(
+    peopleMutationOpts({
+      invalidate,
+      successTitle: i18n.t("people.toast.k3fefd178af"),
+      errorTitle: i18n.t("peopleUi.workers.positions.toast.assignErrorTitle"),
+      errorFallback: i18n.t("peopleUi.workers.positions.toast.assignErrorFallback"),
+    })
+  )
+  const transferMut = useTransferWorkerPrimaryPosition(
+    peopleMutationOpts({
+      invalidate,
+      successTitle: i18n.t("people.toast.kccaa36bbf0"),
+      errorTitle: i18n.t("peopleUi.workers.positions.toast.transferErrorTitle"),
+      errorFallback: i18n.t("peopleUi.workers.positions.toast.transferErrorFallback"),
+    })
+  )
+  const updateMut = useUpdatePositionAssignment(
+    peopleMutationOpts({
+      invalidate,
+      successTitle: i18n.t("people.toast.k070358bec2"),
+      errorTitle: i18n.t("peopleUi.workers.positions.toast.updateErrorTitle"),
+      errorFallback: i18n.t("peopleUi.workers.positions.toast.updateErrorFallback"),
+    })
+  )
+  const endMut = useEndPositionAssignment(
+    peopleMutationOpts({
+      invalidate,
+      successTitle: i18n.t("people.toast.ke39007cf14"),
+      errorTitle: i18n.t("peopleUi.workers.positions.toast.endErrorTitle"),
+      errorFallback: i18n.t("peopleUi.workers.positions.toast.endErrorFallback"),
+    })
+  )
 
   return {
-    assignPosition: (body: AssignWorkerPositionCommand) =>
-      assignMut.mutateAsync({ body }),
+    assignPosition: (body: AssignWorkerPositionCommand) => assignMut.mutateAsync({ body }),
     isAssigning: assignMut.isPending,
     transferPrimary: (body: TransferWorkerPrimaryPositionCommand) =>
       transferMut.mutateAsync({ body }),
@@ -203,13 +206,13 @@ export function usePeopleCostAllocationMutations(workRelationshipRefId: string) 
     mutation: {
       onSuccess: () => {
         invalidate()
-        toast.add({ type: "success", title: "Cost split scheduled" })
+        toast.add({ type: "success", title: i18n.t("people.toast.kbb2f7cac77") })
       },
       onError: (err) =>
         notifyError(
-          "Schedule failed",
+          i18n.t("peopleUi.workers.costing.toast.scheduleErrorTitle"),
           err,
-          "Could not schedule cost allocation."
+          i18n.t("peopleUi.workers.costing.toast.scheduleErrorFallback")
         ),
     },
   })
@@ -217,10 +220,14 @@ export function usePeopleCostAllocationMutations(workRelationshipRefId: string) 
     mutation: {
       onSuccess: () => {
         invalidate()
-        toast.add({ type: "success", title: "Cost schedule closed" })
+        toast.add({ type: "success", title: i18n.t("people.toast.k376e98aeeb") })
       },
       onError: (err) =>
-        notifyError("Close failed", err, "Could not close cost schedule."),
+        notifyError(
+          i18n.t("peopleUi.workers.costing.toast.closeErrorTitle"),
+          err,
+          i18n.t("peopleUi.workers.costing.toast.closeErrorFallback")
+        ),
     },
   })
 

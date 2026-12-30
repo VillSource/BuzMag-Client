@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next"
+import "@/lib/i18n"
 import { EyeIcon, Maximize2Icon, UserIcon } from "lucide-react"
 import type { WorkRelationshipSummaryDto } from "@/api/generated/types/WorkRelationshipSummaryDto"
 import { OrgRowActions } from "@/components/organization/shared/org-row-actions"
@@ -26,24 +28,25 @@ export interface WorkersTableProps {
 
 function buildWorkerActions(
   item: WorkRelationshipSummaryDto,
-  props: WorkersTableProps
+  props: WorkersTableProps,
+  tPeople: ReturnType<typeof useTranslation>["t"]
 ) {
   return [
     {
       id: "inspect",
-      label: "Quick inspect",
+      label: tPeople("people.review.quickInspect"),
       icon: <EyeIcon />,
       onSelect: () => props.onInspect(item.referenceId),
     },
     {
       id: "full",
-      label: "Open full detail",
+      label: tPeople("people.review.fullDetail"),
       icon: <Maximize2Icon />,
       onSelect: () => props.onOpenFullPage(item.referenceId),
     },
     {
       id: "person",
-      label: "Open person profile",
+      label: tPeople("people.review.personProfile"),
       icon: <UserIcon />,
       separatorBefore: true,
       onSelect: () => props.onOpenPerson(item.personRefId),
@@ -52,13 +55,11 @@ function buildWorkerActions(
 }
 
 function WorkersMobileList(props: Readonly<WorkersTableProps>) {
+  const { t: tPeople } = useTranslation()
   return (
     <div className="flex flex-col divide-y">
       {props.items.map((item) => (
-        <div
-          key={item.referenceId}
-          className="flex items-start justify-between gap-3 px-3.5 py-3"
-        >
+        <div key={item.referenceId} className="flex items-start justify-between gap-3 px-3.5 py-3">
           <button
             type="button"
             onClick={() => props.onInspect(item.referenceId)}
@@ -72,9 +73,7 @@ function WorkersMobileList(props: Readonly<WorkersTableProps>) {
                 </Badge>
                 <WorkerStatusBadge status={item.statusAsOf || item.currentStatus} />
               </div>
-              <span className="truncate text-sm font-medium">
-                {item.fullName}
-              </span>
+              <span className="truncate text-sm font-medium">{item.fullName}</span>
               <span className="truncate text-xs text-muted-foreground">
                 {item.primaryPositionTitle
                   ? `${item.primaryPositionCode} — ${item.primaryPositionTitle}`
@@ -85,7 +84,7 @@ function WorkersMobileList(props: Readonly<WorkersTableProps>) {
           <OrgRowActions
             title={item.fullName}
             subtitle={item.workerCode}
-            items={buildWorkerActions(item, props)}
+            items={buildWorkerActions(item, props, tPeople)}
           />
         </div>
       ))}
@@ -94,6 +93,8 @@ function WorkersMobileList(props: Readonly<WorkersTableProps>) {
 }
 
 export function WorkersTable(props: Readonly<WorkersTableProps>) {
+  const { t: tPeople } = useTranslation()
+
   const isMobile = useIsMobile()
   if (isMobile) {
     return <WorkersMobileList {...props} />
@@ -103,12 +104,14 @@ export function WorkersTable(props: Readonly<WorkersTableProps>) {
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead className="pl-6">Worker</TableHead>
-          <TableHead>Engagement</TableHead>
-          <TableHead>Primary Seat</TableHead>
-          <TableHead>Hire Date</TableHead>
-          <TableHead>Status</TableHead>
-          <TableHead className="w-14 pr-6 text-right">Actions</TableHead>
+          <TableHead className="pl-6">{tPeople("people.text_99edd8c8e6")}</TableHead>
+          <TableHead>{tPeople("people.text_4b1f1c7b9c")}</TableHead>
+          <TableHead>{tPeople("people.text_c382302338")}</TableHead>
+          <TableHead>{tPeople("people.text_a8d919de05")}</TableHead>
+          <TableHead>{tPeople("people.text_bae7d5be70")}</TableHead>
+          <TableHead className="w-14 pr-6 text-right">
+            {tPeople("people.text_c3cd636a58")}
+          </TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -137,23 +140,21 @@ export function WorkersTable(props: Readonly<WorkersTableProps>) {
             <TableCell>
               <div className="flex flex-col gap-0.5">
                 <span className="text-sm">{item.workerType}</span>
-                <span className="text-xs text-muted-foreground">
-                  {item.engagementCategory}
-                </span>
+                <span className="text-xs text-muted-foreground">{item.engagementCategory}</span>
               </div>
             </TableCell>
             <TableCell>
               {item.primaryPositionTitle ? (
                 <div className="flex flex-col">
-                  <span className="text-sm font-medium">
-                    {item.primaryPositionTitle}
-                  </span>
+                  <span className="text-sm font-medium">{item.primaryPositionTitle}</span>
                   <span className="font-mono text-xs text-muted-foreground">
                     {item.primaryPositionCode}
                   </span>
                 </div>
               ) : (
-                <span className="text-xs text-muted-foreground">Unassigned</span>
+                <span className="text-xs text-muted-foreground">
+                  {tPeople("people.text_e57016edce")}
+                </span>
               )}
             </TableCell>
             <TableCell className="text-sm text-muted-foreground">
@@ -166,7 +167,7 @@ export function WorkersTable(props: Readonly<WorkersTableProps>) {
               <OrgRowActions
                 title={item.fullName}
                 subtitle={item.workerCode}
-                items={buildWorkerActions(item, props)}
+                items={buildWorkerActions(item, props, tPeople)}
               />
             </TableCell>
           </TableRow>

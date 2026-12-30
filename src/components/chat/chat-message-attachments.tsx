@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import { DownloadIcon, EyeIcon } from "lucide-react"
 import { ImageAttachmentGrid } from "@/components/chat/chat-image-attachments"
@@ -38,6 +40,7 @@ function FileAttachmentChip({
   onPreview: (att: NormalizedChatAttachment) => void
   onDownload: (att: NormalizedChatAttachment) => void
 }>) {
+  const { t } = useTranslation()
   const { data: serverAsset } = useChatFileMetadata(attachment.fileAssetId)
   const meta = resolveAttachmentMetadata(attachment, serverAsset)
   const category = resolveFileCategory(meta.fileName, meta.contentType)
@@ -49,15 +52,11 @@ function FileAttachmentChip({
         <AttachmentTrigger
           className="cursor-pointer"
           onClick={() => onPreview(attachment)}
-          aria-label={`Preview ${meta.fileName}`}
+          aria-label={t("chatExtra.text.previewNamed", { name: meta.fileName })}
         />
       )}
       <AttachmentMedia>
-        <FileTypeIcon
-          fileName={meta.fileName}
-          category={category}
-          size="sm"
-        />
+        <FileTypeIcon fileName={meta.fileName} category={category} size="sm" />
       </AttachmentMedia>
       <AttachmentContent className="min-w-0">
         <AttachmentTitle
@@ -66,15 +65,13 @@ function FileAttachmentChip({
         >
           {meta.fileName}
         </AttachmentTitle>
-        <AttachmentDescription>
-          {formatFileSize(meta.sizeBytes)}
-        </AttachmentDescription>
+        <AttachmentDescription>{formatFileSize(meta.sizeBytes)}</AttachmentDescription>
       </AttachmentContent>
       <AttachmentActions className="shrink-0">
         {canPreview && (
           <AttachmentAction
             onClick={() => onPreview(attachment)}
-            aria-label={`Preview ${meta.fileName}`}
+            aria-label={t("chatExtra.text.previewNamed", { name: meta.fileName })}
           >
             <EyeIcon />
           </AttachmentAction>
@@ -82,7 +79,7 @@ function FileAttachmentChip({
         <AttachmentAction
           disabled={isDownloading}
           onClick={() => onDownload(attachment)}
-          aria-label={`Download ${meta.fileName}`}
+          aria-label={t("chatExtra.text.downloadNamed", { name: meta.fileName })}
         >
           {isDownloading ? <Spinner className="size-3.5" /> : <DownloadIcon />}
         </AttachmentAction>
@@ -121,8 +118,7 @@ function ChatMessageAttachmentsBody({
       }
       setDownloadingId(item.id)
       downloadMutation.mutate(item, {
-        onSettled: () =>
-          setDownloadingId((cur) => (cur === item.id ? null : cur)),
+        onSettled: () => setDownloadingId((cur) => (cur === item.id ? null : cur)),
       })
     },
     [downloadMutation, downloadingId]

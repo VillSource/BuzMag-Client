@@ -47,9 +47,7 @@ export function OrgUnitsHierarchyContent({
           })
         }
         onToggleActive={toggleActive}
-        onDelete={(n) =>
-          s.setDeleteTarget({ refId: n.refId, label: `${n.code} — ${n.name}` })
-        }
+        onDelete={(n) => s.setDeleteTarget({ refId: n.refId, label: `${n.code} — ${n.name}` })}
         onCreateRoot={() => openCreateUnit("", s.treeLeRefId)}
       />
     )
@@ -63,9 +61,7 @@ export function OrgUnitsHierarchyContent({
       onRetry={() => void s.tableQuery.refetch()}
       onInspect={s.setInspectRefId}
       onOpenFullPage={openFullPage}
-      onAddChild={(u) =>
-        openCreateUnit(u.refId, u.legalEntityRefId ?? s.treeLeRefId)
-      }
+      onAddChild={(u) => openCreateUnit(u.refId, u.legalEntityRefId ?? s.treeLeRefId)}
       onEdit={s.setEditRefId}
       onMove={(u) =>
         s.setMoveTarget({
@@ -84,9 +80,7 @@ export function OrgUnitsHierarchyContent({
         })
       }
       onToggleActive={toggleActive}
-      onDelete={(u) =>
-        s.setDeleteTarget({ refId: u.refId, label: `${u.code} — ${u.name}` })
-      }
+      onDelete={(u) => s.setDeleteTarget({ refId: u.refId, label: `${u.code} — ${u.name}` })}
     />
   )
 }

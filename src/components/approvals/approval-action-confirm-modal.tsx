@@ -1,3 +1,5 @@
+import { useTranslation as useWorkflowTranslation } from "react-i18next"
+import "@/lib/i18n"
 import * as React from "react"
 import { Button } from "@/components/ui/button"
 import {
@@ -49,10 +51,11 @@ function ConfirmBody({
   comment: string
   onCommentChange: (value: string) => void
 }>) {
+  const { t: workflowT } = useWorkflowTranslation()
   const { uiMeta } = action
   const actionLabel = formatActionDisplayLabel(action)
   const confirmMessage =
-    uiMeta.confirmMessage ?? `Are you sure you want to submit "${actionLabel}" for this document?`
+    uiMeta.confirmMessage ?? workflowT("workflows.text.confirm_decision", { action: actionLabel })
 
   return (
     <div className="flex flex-col gap-3">
@@ -66,15 +69,17 @@ function ConfirmBody({
       {uiMeta.allowComment && (
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="approval-action-comment">
-            {uiMeta.commentLabel ?? "Comment"}
-            {uiMeta.requireComment ? " *" : " (optional)"}
+            {uiMeta.commentLabel ?? workflowT("workflows.text.comment")}
+            {uiMeta.requireComment ? " *" : workflowT("workflows.text.optional")}
           </Label>
           <Textarea
             id="approval-action-comment"
             rows={3}
             value={comment}
             onChange={(e) => onCommentChange(e.target.value)}
-            placeholder={uiMeta.commentPlaceholder ?? "Add a note for this decision..."}
+            placeholder={
+              uiMeta.commentPlaceholder ?? workflowT("workflows.text.comment_placeholder")
+            }
           />
         </div>
       )}
@@ -137,6 +142,7 @@ export function ApprovalActionConfirmModal({
   onOpenChange,
   onConfirm,
 }: Readonly<ApprovalActionConfirmModalProps>) {
+  const { t: workflowT } = useWorkflowTranslation()
   const isMobile = useIsMobile()
   const [comment, setComment] = React.useState("")
 
@@ -145,7 +151,9 @@ export function ApprovalActionConfirmModal({
   }
 
   const actionLabel = formatActionDisplayLabel(action)
-  const title = action.uiMeta.confirmTitle ?? `Confirm ${actionLabel}`
+  const title =
+    action.uiMeta.confirmTitle ??
+    workflowT("workflows.text.confirm_action_title", { action: actionLabel })
   const variant = inferActionButtonVariant(action)
   const isMissingRequiredComment = action.uiMeta.requireComment && comment.trim().length === 0
 
@@ -176,7 +184,7 @@ export function ApprovalActionConfirmModal({
         disabled={isSubmitting}
         onClick={() => handleOpenChange(false)}
       >
-        Cancel
+        {workflowT("workflows.text.cancel", { defaultValue: "Cancel" })}
       </Button>
       <Button
         type="button"

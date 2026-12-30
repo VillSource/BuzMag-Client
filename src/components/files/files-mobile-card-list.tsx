@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next"
+import "@/lib/i18n"
 import { cn } from "cn"
 import { FileItemActionsMenu } from "@/components/files/file-item-actions-menu"
 import {
@@ -21,6 +23,7 @@ function MobileFileCard({
   isSelected: boolean
   props: FilesCollectionViewProps
 }>) {
+  const { t } = useTranslation()
   const displayDate = props.isTrashView
     ? (file.deletedOnUtc ?? file.createdAtUtc)
     : file.createdAtUtc
@@ -57,10 +60,7 @@ function MobileFileCard({
           className="mt-0.5"
         />
         <div className="min-w-0 flex-1">
-          <p
-            className="truncate text-sm font-medium leading-snug"
-            title={file.originalFileName}
-          >
+          <p className="truncate text-sm font-medium leading-snug" title={file.originalFileName}>
             {file.originalFileName}
           </p>
           <p className="mt-0.5 text-xs text-muted-foreground tabular-nums">
@@ -70,7 +70,7 @@ function MobileFileCard({
             <FileVisibilityBadge visibility={file.visibility} />
             {file.category && (
               <Badge variant="outline" className="text-[11px]">
-                {file.category}
+                {t(`filesExtra.dynamic.category.${file.category}`, { defaultValue: file.category })}
               </Badge>
             )}
             {props.showOwnerTypeColumn && (
