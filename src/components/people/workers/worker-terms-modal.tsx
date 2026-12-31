@@ -20,6 +20,46 @@ import {
   toSafeNumber,
 } from "@/lib/people/people-api-parsers"
 
+function NoticeDaysField({
+  value,
+  onChange,
+}: Readonly<{ value: string; onChange: (value: string) => void }>) {
+  const { t } = useTranslation()
+  return (
+    <div className="flex flex-col gap-1.5">
+      <Label>{t("people.text_3afd92420c")}</Label>
+      <Input type="number" min={0} value={value} onChange={(e) => onChange(e.target.value)} />
+    </div>
+  )
+}
+
+function PrimaryRelationshipField({
+  value,
+  onChange,
+}: Readonly<{ value: boolean; onChange: (value: boolean) => void }>) {
+  const { t } = useTranslation()
+  return (
+    <label className="flex items-center gap-2 text-sm">
+      <Checkbox checked={value} onCheckedChange={(checked) => onChange(Boolean(checked))} />
+      {t("people.text_84226a9b24")}
+    </label>
+  )
+}
+
+function TermsReasonField({
+  value,
+  onChange,
+}: Readonly<{ value: string; onChange: (value: string) => void }>) {
+  const { t } = useTranslation()
+  return (
+    <WorkerReasonField
+      value={value}
+      onChange={onChange}
+      placeholder={t("people.text_ffb295b1f7")}
+    />
+  )
+}
+
 export function WorkerTermsModal({
   open,
   worker,
@@ -141,25 +181,10 @@ function WorkerTermsInner({
               placeholder={tPeople("people.text_ea72403842")}
             />
           </div>
-          <div className="flex flex-col gap-1.5">
-            <Label>{tPeople("people.text_3afd92420c")}</Label>
-            <Input
-              type="number"
-              min={0}
-              value={noticeDays}
-              onChange={(e) => setNoticeDays(e.target.value)}
-            />
-          </div>
+          <NoticeDaysField value={noticeDays} onChange={setNoticeDays} />
         </div>
-        <label className="flex items-center gap-2 text-sm">
-          <Checkbox checked={isPrimary} onCheckedChange={(c) => setIsPrimary(Boolean(c))} />
-          {tPeople("people.text_84226a9b24")}
-        </label>
-        <WorkerReasonField
-          value={reason}
-          onChange={setReason}
-          placeholder={tPeople("people.text_ffb295b1f7")}
-        />
+        <PrimaryRelationshipField value={isPrimary} onChange={setIsPrimary} />
+        <TermsReasonField value={reason} onChange={setReason} />
       </form>
     </OrgResponsiveModal>
   )

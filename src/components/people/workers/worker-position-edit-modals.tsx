@@ -1,4 +1,5 @@
 import { WorkerModalFooter } from "@/components/people/workers/worker-modal-footer"
+import { WorkerReasonField } from "@/components/people/workers/worker-reason-field"
 import { useTranslation } from "react-i18next"
 import "@/lib/i18n"
 import * as React from "react"
@@ -148,10 +149,7 @@ function EditAssignmentInner({
             emptyOptionLabel={tPeople("people.text_80f8aa6ac7")}
           />
         </div>
-        <div className="flex flex-col gap-1.5">
-          <Label>{tPeople("people.text_f219cc0614")}</Label>
-          <Input value={reason} onChange={(e) => setReason(e.target.value)} />
-        </div>
+        <WorkerReasonField value={reason} onChange={setReason} />
       </form>
     </OrgResponsiveModal>
   )
@@ -254,10 +252,7 @@ function EndAssignmentInner({
           <Label>{tPeople("people.text_d8cdb11c07")}</Label>
           <PeopleDatePicker value={effTo} onChange={setEffTo} clearable={false} />
         </div>
-        <div className="flex flex-col gap-1.5">
-          <Label>{tPeople("people.text_f219cc0614")}</Label>
-          <Input value={reason} onChange={(e) => setReason(e.target.value)} />
-        </div>
+        <WorkerReasonField value={reason} onChange={setReason} />
       </form>
     </OrgResponsiveModal>
   )

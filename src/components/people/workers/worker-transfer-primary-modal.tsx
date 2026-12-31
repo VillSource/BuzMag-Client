@@ -61,6 +61,25 @@ function PromotionField({
   )
 }
 
+function FteField({
+  value,
+  onChange,
+}: Readonly<{ value: string; onChange: (value: string) => void }>) {
+  const { t } = useTranslation()
+  return (
+    <div className="flex flex-col gap-1.5">
+      <Label>{t("people.text_3c575193c0")}</Label>
+      <Input
+        type="number"
+        min={1}
+        max={100}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+      />
+    </div>
+  )
+}
+
 function TransferPrimaryInner({
   workRelationshipRefId,
   legalEntityRefId,
@@ -145,16 +164,7 @@ function TransferPrimaryInner({
             <Label>{tPeople("people.text_fef2dd9409")}</Label>
             <PeopleDatePicker value={effDate} onChange={setEffDate} clearable={false} />
           </div>
-          <div className="flex flex-col gap-1.5">
-            <Label>{tPeople("people.text_3c575193c0")}</Label>
-            <Input
-              type="number"
-              min={1}
-              max={100}
-              value={fte}
-              onChange={(e) => setFte(e.target.value)}
-            />
-          </div>
+          <FteField value={fte} onChange={setFte} />
         </div>
         <div className="flex flex-col gap-1.5">
           <Label>{tPeople("people.text_c37c56a037")}</Label>
