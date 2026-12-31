@@ -39,6 +39,25 @@ function getLedgerName(
   return balance ? (leaveTypes.get(balance.leaveTypeRefId)?.name ?? fallback) : ""
 }
 
+function BalancesHeader({
+  employeeId,
+  onAdjust,
+  onAccrue,
+}: Readonly<{
+  employeeId: string | null
+  onAdjust: () => void
+  onAccrue: () => void
+}>) {
+  const { t } = useTranslation()
+  return (
+    <OrgPageHeader
+      title={t("people.text_84ea3feefd")}
+      description={t("people.text_4d7292dee2")}
+      action={employeeId && <BalanceActionButtons onAdjust={onAdjust} onAccrue={onAccrue} />}
+    />
+  )
+}
+
 export function LeaveBalancesWorkspace({
   initialEmployeeId,
   initialYear,
@@ -82,11 +101,7 @@ export function LeaveBalancesWorkspace({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-      <OrgPageHeader
-        title={tPeople("people.text_84ea3feefd")}
-        description={tPeople("people.text_4d7292dee2")}
-        action={employeeId && <BalanceActionButtons onAdjust={openAdjust} onAccrue={openAccrue} />}
-      />
+      <BalancesHeader employeeId={employeeId} onAdjust={openAdjust} onAccrue={openAccrue} />
       <BalancesToolbar
         employeeId={employeeId}
         workerOptions={workerOptions}
