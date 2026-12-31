@@ -10,7 +10,10 @@ import {
 } from "@/hooks/use-workflow-definitions"
 import { cloneWorkflowModel } from "@/lib/workflows/clone-workflow-model"
 import { detectWorkflowKind } from "@/lib/workflows/elsa-multi-kind"
-import { DefinitionCreateModal } from "./definition-create-modal"
+import { useState } from "react"
+import { CopyIcon } from "lucide-react"
+import { CreateDefinitionFormBody } from "./definition-create-modal"
+import { ExistingWorkflowDestination } from "./existing-workflow-destination"
 
 interface CloneActions {
   saveDefinition: ReturnType<typeof useWorkflowDefinitionMutations>["saveDefinition"]
@@ -69,27 +72,79 @@ export function DefinitionCloneModal({
   }
 >) {
   const navigate = useNavigate()
+  const { t } = useTranslation()
+  const [existing, setExisting] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const sourceName = draft.name || draft.definitionId || "Workflow"
+  const getSource = () => serialize?.() ?? draft
+  const openStudio = (definitionId: string) => {
+    onClose()
+    void navigate({ to: "/workflows/definitions/$definitionId", params: { definitionId } })
+  }
+
   return (
-    <DefinitionCreateModal
+    <WorkflowResponsiveModal
       open
       onOpenChange={(open) => {
-        if (!open) onClose()
+        if (!open && !busy) onClose()
       }}
-      cloneSource={{
-        kind: detectWorkflowKind(draft.root?.type),
-        name: draft.name || draft.definitionId || "Workflow",
-        description: draft.description ?? undefined,
-      }}
-      onCreate={async (input) => {
-        const saved = await saveDefinition({
-          model: cloneWorkflowModel(serialize?.() ?? draft, input),
-          publish: false,
-        })
-        const definitionId =
-          (saved as { definitionId?: string } | null)?.definitionId ?? input.definitionId
-        onClose()
-        void navigate({ to: "/workflows/definitions/$definitionId", params: { definitionId } })
-      }}
-    />
+      title={t("workflows.text.clone_workflow")}
+      description={t("workflows.text.clone_from", { name: sourceName })}
+      footer={
+        <>
+          <Button variant="outline" disabled={busy} onClick={onClose}>
+            {t("workflows.text.cancel")}
+          </Button>
+          {!existing && (
+            <Button type="submit" form="create-workflow-definition-form" disabled={busy}>
+              <CopyIcon className="size-3.5" />
+              {t(busy ? "workflows.text.creating" : "workflows.text.clone_open")}
+            </Button>
+          )}
+        </>
+      }
+    >
+      <div className="grid grid-cols-2 gap-1 rounded-lg bg-muted p-1">
+        {[false, true].map((useExisting) => (
+          <Button
+            key={String(useExisting)}
+            type="button"
+            disabled={busy}
+            aria-pressed={existing === useExisting}
+            variant={existing === useExisting ? "outline" : "ghost"}
+            className="h-auto min-h-9 px-2 text-xs whitespace-normal"
+            onClick={() => setExisting(useExisting)}
+          >
+            {t(useExisting ? "workflows.text.clone_existing" : "workflows.text.clone_new")}
+          </Button>
+        ))}
+      </div>
+      <div hidden={existing}>
+        <CreateDefinitionFormBody
+          kind={detectWorkflowKind(draft.root?.type)}
+          cloneSource={{ name: sourceName, description: draft.description ?? undefined }}
+          onCheckingChange={setBusy}
+          onCreate={async (input) => {
+            const saved = await saveDefinition({
+              model: cloneWorkflowModel(getSource(), input),
+              publish: false,
+            })
+            openStudio(
+              (saved as { definitionId?: string } | null)?.definitionId ?? input.definitionId
+            )
+          }}
+        />
+      </div>
+      {existing && (
+        <ExistingWorkflowDestination
+          sourceId={draft.definitionId}
+          getSource={getSource}
+          saveDefinition={saveDefinition}
+          openStudio={openStudio}
+          busy={busy}
+          setBusy={setBusy}
+        />
+      )}
+    </WorkflowResponsiveModal>
   )
 }

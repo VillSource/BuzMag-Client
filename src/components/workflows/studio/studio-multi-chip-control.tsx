@@ -62,13 +62,17 @@ export function StudioMultiChipControl({
 
       <div className="flex flex-wrap gap-1">
         {items.map((chip) => (
-          <Badge key={chip} variant="secondary" className="gap-1 pr-1 text-xs">
-            {chip}
+          <Badge
+            key={chip}
+            variant="secondary"
+            className="h-auto max-w-full gap-1 rounded-lg pr-1 text-xs whitespace-normal"
+          >
+            <span className="min-w-0 wrap-anywhere">{chip}</span>
             {!disabled && (
               <button
                 type="button"
                 onClick={() => toggleItem(chip)}
-                className="rounded-full p-0.5 hover:bg-muted-foreground/20"
+                className="shrink-0 rounded-full p-0.5 hover:bg-muted-foreground/20"
               >
                 <XIcon className="size-2.5" />
               </button>

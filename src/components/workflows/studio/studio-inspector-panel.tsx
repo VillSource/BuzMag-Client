@@ -1,3 +1,4 @@
+import "./studio-inspector.css"
 import { useTranslation as useWorkflowTranslation } from "react-i18next"
 import "@/lib/i18n"
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from "@/components/ui/drawer"
@@ -34,10 +35,10 @@ export function StudioInspectorBody({ studio }: Readonly<{ studio: StudioState }
   const displayTabLabel = resolveFirstTabLabel(Boolean(selectedEdge), studio.activeKind, workflowT)
 
   return (
-    <div className="flex h-full min-h-0 flex-col bg-background">
+    <div className="studio-inspector flex h-full min-h-0 w-full min-w-0 flex-col bg-background wrap-anywhere">
       <div className="border-b px-3 py-2">
         <Tabs value={activeTab} onValueChange={(val) => setInspectorTab(val as StudioInspectorTab)}>
-          <TabsList className="grid w-full grid-cols-6">
+          <TabsList className="grid h-auto w-full grid-cols-6 *:min-w-0 *:whitespace-normal">
             <TabsTrigger value="node" disabled={!hasSelection} className="px-1 text-[11px]">
               {displayTabLabel}
             </TabsTrigger>
@@ -142,7 +143,9 @@ export function StudioMobileDrawers({
       >
         <DrawerContent className="[--drawer-height:86dvh]">
           <DrawerHeader className="min-w-0 border-b pb-3 text-left group-data-[swipe-axis=y]/drawer-popup:text-left">
-            <DrawerTitle className="truncate">{drawerTitle}</DrawerTitle>
+            <DrawerTitle className="line-clamp-2 wrap-anywhere" title={drawerTitle}>
+              {drawerTitle}
+            </DrawerTitle>
           </DrawerHeader>
           <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
             <StudioInspectorBody studio={studio} />

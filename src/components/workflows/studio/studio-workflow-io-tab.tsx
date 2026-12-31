@@ -55,20 +55,22 @@ function IoAddForm({
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-1.5 pt-1">
       <Label className="text-[11px] text-muted-foreground">{label}</Label>
-      <div className="flex gap-1.5">
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-1.5">
         <Input
           value={name}
           onChange={(e) => setName(e.target.value)}
           placeholder={_resumeT("workflows.text.resume_bff9d5bfcb", {
             defaultValue: "Name (e.g. OrderId)",
           })}
-          className="h-7 min-w-0 flex-1 text-xs"
+          className="col-span-2 h-7 min-w-0 text-xs"
         />
         <Select value={selectedType} onValueChange={(v) => setSelectedType(v || "String")}>
-          <SelectTrigger size="sm" className="h-7 w-[108px] shrink-0 text-[11px]">
-            <SelectValue />
+          <SelectTrigger size="sm" className="w-full text-[11px]">
+            <SelectValue>
+              {options.find((opt) => opt.value === selectedType)?.label ?? selectedType}
+            </SelectValue>
           </SelectTrigger>
-          <SelectContent align="end">
+          <SelectContent align="end" className="studio-inspector-options">
             {options.map((opt) => (
               <SelectItem key={opt.value} value={opt.value}>
                 {opt.label}
@@ -136,8 +138,8 @@ function IoSection<T extends IoItem>({
           className="flex items-center justify-between gap-2 rounded-lg border bg-card px-2.5 py-1.5"
         >
           <div className="min-w-0 flex-1">
-            <div className="truncate text-xs font-medium">{item.displayName || item.name}</div>
-            <div className="truncate font-mono text-[10px] text-muted-foreground">
+            <div className="text-xs font-medium wrap-anywhere">{item.displayName || item.name}</div>
+            <div className="font-mono text-[10px] text-muted-foreground wrap-anywhere">
               {item.name} · {typeof item.type === "string" && item.type ? item.type : "Object"}
             </div>
           </div>

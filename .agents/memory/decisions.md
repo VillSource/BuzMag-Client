@@ -109,3 +109,9 @@
 - **Status** Active
 - **Decision** Reuse the responsive creation form with the source type fixed and editable name and description. Save the current graph as a new unpublished version 1 definition and open it with fresh Studio history.
 - **Rationale** The copy keeps activity references intact and can be edited independently of the source.
+
+## ADR-014: Workflow clone destinations
+
+- **Status** Active
+- **Decision** Default to creating a new workflow. For an existing destination, exclude the source and read-only workflows, require a separate review and replacement action, and save with the destination identity, name and description without publishing.
+- **Rationale** Users can reuse a workflow design while keeping references to the destination and avoiding accidental draft replacement.

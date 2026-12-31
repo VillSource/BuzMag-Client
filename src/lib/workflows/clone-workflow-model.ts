@@ -2,7 +2,7 @@ import type { WorkflowDefinitionModel } from "@/api/generated/types/WorkflowDefi
 
 export function cloneWorkflowModel(
   source: WorkflowDefinitionModel,
-  input: { definitionId: string; name: string; description?: string }
+  input: { definitionId: string; name?: string | null; description?: string | null }
 ): WorkflowDefinitionModel {
   // Elsa qualifies nested node paths with the version or definition ID.
   // Keep local activity IDs intact so connections and expressions still resolve.
@@ -30,5 +30,21 @@ export function cloneWorkflowModel(
     options: source.options,
     usableAsActivity: source.usableAsActivity,
     toolVersion: source.toolVersion,
+  }
+}
+
+export function cloneIntoWorkflow(
+  source: WorkflowDefinitionModel,
+  target: WorkflowDefinitionModel
+) {
+  const { definitionId, name, description } = target
+  if (!definitionId || !source.definitionId || definitionId === source.definitionId) return null
+  if (target.isReadonly || target.isSystem || !target.id || !source.root) return null
+  return {
+    ...cloneWorkflowModel(source, { definitionId, name, description }),
+    id: target.id,
+    version: target.version,
+    tenantId: target.tenantId,
+    createdAt: target.createdAt,
   }
 }

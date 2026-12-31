@@ -121,7 +121,7 @@ export function StudioInputBindingPicker({
           ) : null}
         </SelectValue>
       </SelectTrigger>
-      <SelectContent>
+      <SelectContent className="studio-inspector-options">
         {validVars.map((v) => {
           const id = resolveVarKey(v)
           return (
@@ -190,7 +190,7 @@ export function StudioOutputBindingPicker({
           {renderOutputSelectedValue(matchedVar, matchedOut)}
         </SelectValue>
       </SelectTrigger>
-      <SelectContent>
+      <SelectContent className="studio-inspector-options">
         <SelectItem value={NONE_VALUE} className={ITEM_CLASS}>
           {workflowT("workflows.text.not_bound", { defaultValue: "(Not bound)" })}
         </SelectItem>

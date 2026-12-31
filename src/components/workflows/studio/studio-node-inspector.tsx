@@ -59,9 +59,11 @@ function NodeInspectorHeader({
             iconKey={categoryVisual.iconKey}
             className={`size-3.5 shrink-0 ${categoryVisual.iconTextClass}`}
           />
-          <span className="truncate text-sm font-semibold">{node.data.label}</span>
+          <span className="max-h-16 overflow-y-auto text-sm font-semibold wrap-anywhere">
+            {node.data.label}
+          </span>
         </div>
-        <p className="mt-0.5 truncate font-mono text-[11px] text-muted-foreground">
+        <p className="mt-0.5 max-h-16 overflow-y-auto font-mono text-[11px] text-muted-foreground wrap-anywhere">
           {activity.type} · #{activity.id}
         </p>
       </div>

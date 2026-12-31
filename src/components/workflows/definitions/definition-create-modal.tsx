@@ -2,7 +2,7 @@ import { useTranslation as useWorkflowTranslation } from "react-i18next"
 import "@/lib/i18n"
 import * as React from "react"
 import { cn } from "cn"
-import { CopyIcon, GitBranchIcon, ListOrderedIcon, PlusIcon, WaypointsIcon } from "lucide-react"
+import { GitBranchIcon, ListOrderedIcon, PlusIcon, WaypointsIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -21,7 +21,6 @@ export interface CreateDefinitionInput {
 }
 
 export interface DefinitionCreateModalProps {
-  cloneSource?: Omit<CreateDefinitionInput, "definitionId">
   open: boolean
   onOpenChange: (open: boolean) => void
   isPending?: boolean
@@ -91,7 +90,7 @@ function WorkflowKindPicker({
   )
 }
 
-function CreateDefinitionFormBody({
+export function CreateDefinitionFormBody({
   kind,
   cloneSource,
   onChangeKind,
@@ -99,8 +98,8 @@ function CreateDefinitionFormBody({
   onCheckingChange,
 }: Readonly<{
   kind: ElsaWorkflowKind
-  cloneSource?: DefinitionCreateModalProps["cloneSource"]
-  onChangeKind: (kind: ElsaWorkflowKind) => void
+  cloneSource?: Pick<CreateDefinitionInput, "name" | "description">
+  onChangeKind?: (kind: ElsaWorkflowKind) => void
   onCreate: (input: CreateDefinitionInput) => Promise<void>
   onCheckingChange: (checking: boolean) => void
 }>) {
@@ -137,7 +136,7 @@ function CreateDefinitionFormBody({
       onSubmit={(e) => void handleSubmit(e)}
       className="flex flex-col gap-3.5"
     >
-      {!cloneSource && <WorkflowKindPicker value={kind} onChange={onChangeKind} />}
+      {onChangeKind && <WorkflowKindPicker value={kind} onChange={onChangeKind} />}
 
       <div className="flex flex-col gap-1.5">
         <Label className="text-xs">
@@ -179,19 +178,14 @@ function CreateDefinitionFormBody({
 }
 
 export function DefinitionCreateModal({
-  cloneSource,
   open,
   onOpenChange,
   isPending,
   onCreate,
 }: Readonly<DefinitionCreateModalProps>) {
   const { t: workflowT } = useWorkflowTranslation()
-  const [selectedKind, setKind] = React.useState<ElsaWorkflowKind>("flowchart")
+  const [kind, setKind] = React.useState<ElsaWorkflowKind>("flowchart")
   const [isCheckingId, setIsCheckingId] = React.useState(false)
-  const kind = cloneSource?.kind ?? selectedKind
-  const { SubmitIcon, submitLabel } = cloneSource
-    ? { SubmitIcon: CopyIcon, submitLabel: "workflows.text.clone_open" }
-    : { SubmitIcon: PlusIcon, submitLabel: "workflows.text.create_open_studio" }
   const busy = Boolean(isPending || isCheckingId)
   const activeOption =
     WORKFLOW_KIND_OPTIONS.find((item) => item.kind === kind) ?? WORKFLOW_KIND_OPTIONS[0]
@@ -204,20 +198,12 @@ export function DefinitionCreateModal({
         if (!next) setKind("flowchart")
         onOpenChange(next)
       }}
-      title={
-        cloneSource
-          ? workflowT("workflows.text.clone_workflow")
-          : workflowT("workflows.text.create_elsa_workflow", {
-              defaultValue: "Create Elsa Workflow",
-            })
-      }
-      description={
-        cloneSource
-          ? workflowT("workflows.text.clone_description", { kind: activeOption.label })
-          : workflowT("workflowsUi.definitions.create.description", {
-              rootType: activeOption.rootType,
-            })
-      }
+      title={workflowT("workflows.text.create_elsa_workflow", {
+        defaultValue: "Create Elsa Workflow",
+      })}
+      description={workflowT("workflowsUi.definitions.create.description", {
+        rootType: activeOption.rootType,
+      })}
       footer={
         <>
           <Button
@@ -229,15 +215,14 @@ export function DefinitionCreateModal({
             {workflowT("workflows.text.cancel", { defaultValue: "Cancel" })}
           </Button>
           <Button type="submit" form="create-workflow-definition-form" disabled={busy}>
-            <SubmitIcon className="size-3.5" />
-            {workflowT(busy ? "workflows.text.creating" : submitLabel)}
+            <PlusIcon className="size-3.5" />
+            {workflowT(busy ? "workflows.text.creating" : "workflows.text.create_open_studio")}
           </Button>
         </>
       }
     >
       <CreateDefinitionFormBody
         key={open ? "create-open" : "create-closed"}
-        cloneSource={cloneSource}
         kind={kind}
         onChangeKind={setKind}
         onCreate={onCreate}

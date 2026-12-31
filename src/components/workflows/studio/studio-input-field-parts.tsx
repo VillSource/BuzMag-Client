@@ -3,7 +3,7 @@ import "@/lib/i18n"
 import { AlertTriangleIcon, Link2Icon } from "lucide-react"
 import type { InputDescriptor } from "@/api/generated/types/InputDescriptor"
 import { Button } from "@/components/ui/button"
-import { Label } from "@/components/ui/label"
+import { StudioFieldMeta } from "./studio-field-meta"
 import {
   Select,
   SelectContent,
@@ -53,25 +53,20 @@ export function InputFieldHeader({
   onChangeSyntax: (nextSyntax: string) => void
 }>) {
   return (
-    <div className="flex items-center justify-between gap-2">
-      <div className="flex min-w-0 items-center gap-1.5">
-        <Label className="truncate text-xs font-semibold">{title}</Label>
-        <span className="shrink-0 rounded bg-muted px-1 py-0.2 font-mono text-[10px] text-muted-foreground">
-          {typeName}
-        </span>
-      </div>
+    <div className="flex min-w-0 flex-wrap items-center gap-2">
+      <StudioFieldMeta name={title} typeName={typeName} />
       {isWrapped && (
         <Select
           value={syntax}
           disabled={disabled}
           onValueChange={(next) => next && onChangeSyntax(next)}
         >
-          <SelectTrigger size="sm" className="h-6 max-w-[140px] shrink-0 px-2 text-[11px]">
+          <SelectTrigger size="sm" className="ml-auto max-w-full px-2 text-[11px]">
             <SelectValue>
               {syntaxChoices.find((c) => c.value === syntax)?.label ?? syntax}
             </SelectValue>
           </SelectTrigger>
-          <SelectContent align="end">
+          <SelectContent align="end" className="studio-inspector-options">
             {syntaxChoices.map((choice) => (
               <SelectItem key={choice.value} value={choice.value}>
                 {choice.label}
