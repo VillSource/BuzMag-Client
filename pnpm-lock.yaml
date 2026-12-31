@@ -11,7 +11,7 @@ importers:
       '@base-ui/react':
         specifier: ^1.9.0
         version: 1.9.0(@date-fns/tz@1.5.0)(@types/react@19.3.3)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@fontsource/bai-jamjuree':
+      '@fontsource/sarabun':
         specifier: ^5.0.0
         version: 5.3.1
       '@microsoft/signalr':
@@ -449,8 +449,8 @@ packages:
   '@floating-ui/utils@0.2.12':
     resolution: {integrity: sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww==}
 
-  '@fontsource/bai-jamjuree@5.3.1':
-    resolution: {integrity: sha512-VjTdHRveTqK1BnH6CM0vJFc6SiYBhq7lYQ5yWC3liJI5ymn8ZQlARLpfXosTjpGvM5fL1k46kIgTulwlA6Y1VQ==}
+  '@fontsource/sarabun@5.3.1':
+    resolution: {integrity: sha512-ckTg4Lu47e91Dl7LjjlELm+4CwwCK41Ldq0tR/bX+Bsu3ElNaC0+lqV6SM+2/doY4f78exh1vWU35De4J25CfQ==}
 
   '@gunshi/plugin-dryrun@0.37.3':
     resolution: {integrity: sha512-H4CgDtf6fvYBVNJxiYUQlV66ahcFbb5/Lf9HlNAacsivRJ+E8w4iinJ0Nn5kwpmrEnQNyuyX4ukvZgaYyuOrFw==}
@@ -4510,7 +4510,7 @@ snapshots:
 
   '@floating-ui/utils@0.2.12': {}
 
-  '@fontsource/bai-jamjuree@5.3.1': {}
+  '@fontsource/sarabun@5.3.1': {}
 
   '@gunshi/plugin-dryrun@0.37.3':
     dependencies:
