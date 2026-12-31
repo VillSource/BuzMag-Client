@@ -72,7 +72,9 @@ function StateInspectorHeader({
     <div className="flex items-center justify-between gap-2 border-b px-3.5 py-3">
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-1.5">
-          <span className="truncate text-sm font-semibold">{stateId}</span>
+          <span className="min-w-0 max-h-16 overflow-y-auto text-sm font-semibold wrap-anywhere">
+            {stateId}
+          </span>
           {isInitial && (
             <Badge
               variant="outline"

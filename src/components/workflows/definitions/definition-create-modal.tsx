@@ -90,20 +90,24 @@ function WorkflowKindPicker({
   )
 }
 
-function CreateDefinitionFormBody({
+export function CreateDefinitionFormBody({
   kind,
+  cloneSource,
   onChangeKind,
   onCreate,
   onCheckingChange,
 }: Readonly<{
   kind: ElsaWorkflowKind
-  onChangeKind: (kind: ElsaWorkflowKind) => void
+  cloneSource?: Pick<CreateDefinitionInput, "name" | "description">
+  onChangeKind?: (kind: ElsaWorkflowKind) => void
   onCreate: (input: CreateDefinitionInput) => Promise<void>
   onCheckingChange: (checking: boolean) => void
 }>) {
   const { t: workflowT } = useWorkflowTranslation()
-  const [name, setName] = React.useState("")
-  const [description, setDescription] = React.useState("")
+  const [name, setName] = React.useState(
+    cloneSource ? workflowT("workflows.text.clone_name", { name: cloneSource.name }) : ""
+  )
+  const [description, setDescription] = React.useState(cloneSource?.description ?? "")
   const [error, setError] = React.useState<string | null>(null)
 
   const handleSubmit = async (e: React.SyntheticEvent) => {
@@ -132,7 +136,7 @@ function CreateDefinitionFormBody({
       onSubmit={(e) => void handleSubmit(e)}
       className="flex flex-col gap-3.5"
     >
-      <WorkflowKindPicker value={kind} onChange={onChangeKind} />
+      {onChangeKind && <WorkflowKindPicker value={kind} onChange={onChangeKind} />}
 
       <div className="flex flex-col gap-1.5">
         <Label className="text-xs">
@@ -190,6 +194,7 @@ export function DefinitionCreateModal({
     <WorkflowResponsiveModal
       open={open}
       onOpenChange={(next) => {
+        if (busy) return
         if (!next) setKind("flowchart")
         onOpenChange(next)
       }}

@@ -3,7 +3,8 @@ import "@/lib/i18n"
 import { ZapIcon } from "lucide-react"
 import type { OutputDefinition } from "@/api/generated/types/OutputDefinition"
 import type { VariableDefinition } from "@/api/generated/types/VariableDefinition"
-import { Input } from "@/components/ui/input"
+import { StudioNameField } from "./studio-name-field"
+import { StudioFieldMeta } from "./studio-field-meta"
 import { Label } from "@/components/ui/label"
 import { Switch } from "@/components/ui/switch"
 import { StudioOutputBindingPicker } from "@/components/workflows/studio/studio-binding-picker"
@@ -49,14 +50,7 @@ export function NodeOutputsTab({
         const shortType = formatClrTypeShortName(out.typeName)
         return (
           <div key={outName} className="flex flex-col gap-1.5 rounded-xl border bg-muted/15 p-2.5">
-            <div className="flex items-center justify-between gap-2">
-              <Label className="min-w-0 truncate text-xs font-semibold">
-                {out.displayName || outName}
-              </Label>
-              <span className="max-w-[100px] shrink-0 truncate rounded bg-muted px-1 font-mono text-[10px] text-muted-foreground">
-                {shortType}
-              </span>
-            </div>
+            <StudioFieldMeta name={out.displayName || outName} typeName={shortType} />
             <StudioOutputBindingPicker
               boundId={boundId}
               variables={variables}
@@ -95,19 +89,18 @@ export function NodeCommonTab({
         <Label className="text-xs">
           {workflowT("workflows.text.display_name", { defaultValue: "Display Name" })}
         </Label>
-        <Input
+        <StudioNameField
           value={activity.name ?? ""}
           disabled={readOnly}
           placeholder={fallbackName}
-          onChange={(e) => onUpdateActivity((prev) => ({ ...prev, name: e.target.value }))}
-          className="h-8 text-xs"
+          onChange={(name) => onUpdateActivity((prev) => ({ ...prev, name }))}
         />
       </div>
       <div className="flex flex-col gap-1.5">
         <Label className="text-xs">
           {workflowT("workflows.text.activity_id", { defaultValue: "Activity ID" })}
         </Label>
-        <Input value={activity.id} disabled className="h-8 font-mono text-xs" />
+        <StudioNameField value={activity.id} disabled />
       </div>
       <div className="flex items-center justify-between gap-3 rounded-xl border bg-muted/20 p-3">
         <div className="min-w-0 flex-1">

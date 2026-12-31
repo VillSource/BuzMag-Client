@@ -37,11 +37,11 @@ function OutboundTransitionRow({
         onClick={() => onSelectTransition(edge.id)}
         className="flex min-w-0 flex-1 items-center gap-1.5 text-left hover:text-primary"
       >
-        <span className="truncate font-semibold">
+        <span className="min-w-0 font-semibold wrap-anywhere">
           {edge.data?.portLabel || _resumeT("workflowsUi.studio.transition.defaultName")}
         </span>
         <ArrowRightIcon className="size-3 shrink-0 text-muted-foreground" />
-        <span className="truncate text-muted-foreground">{edge.target}</span>
+        <span className="min-w-0 text-muted-foreground wrap-anywhere">{edge.target}</span>
       </button>
       {!readOnly && (
         <div className="flex shrink-0 items-center">
@@ -135,7 +135,7 @@ export function StateOutboundSection({
                 })}
               />
             </SelectTrigger>
-            <SelectContent>
+            <SelectContent className="studio-inspector-options">
               {allStates.map((s) => (
                 <SelectItem key={s.id} value={s.id}>
                   {s.id}

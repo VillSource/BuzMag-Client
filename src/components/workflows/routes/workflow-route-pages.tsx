@@ -17,7 +17,7 @@ export function WorkflowStudioRoute() {
   const { definitionId } = useParams({
     from: "/workflows/definitions/$definitionId",
   })
-  return <WorkflowStudioWorkspace definitionId={definitionId} />
+  return <WorkflowStudioWorkspace key={definitionId} definitionId={definitionId} />
 }
 
 export function WorkflowRunningRoute() {

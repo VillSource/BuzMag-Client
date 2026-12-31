@@ -40,6 +40,7 @@ describe("StudioTopBar", () => {
         onRetrySave={vi.fn()}
         onRetract={onRetract}
         onOpenTestRun={onOpenTestRun}
+        onClone={vi.fn()}
         onExportJson={vi.fn()}
         onOpenInspectorTab={onOpenInspectorTab}
       />

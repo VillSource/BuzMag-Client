@@ -7,7 +7,7 @@ import type { OutputDefinition } from "@/api/generated/types/OutputDefinition"
 import type { VariableDefinition } from "@/api/generated/types/VariableDefinition"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
+import { StudioFieldMeta } from "./studio-field-meta"
 import { StudioOutputBindingPicker } from "@/components/workflows/studio/studio-binding-picker"
 import { StorageDriverSelect } from "@/components/workflows/studio/studio-storage-driver-select"
 import {
@@ -140,14 +140,7 @@ export function StudioSlotOutputsSection(props: Readonly<StudioSlotOutputsSectio
 
         return (
           <div key={outName} className="flex flex-col gap-1.5 rounded-lg border bg-muted/20 p-2">
-            <div className="flex items-center justify-between gap-2">
-              <Label className="min-w-0 truncate text-xs font-medium">
-                {out.displayName || outName}
-              </Label>
-              <span className="max-w-[96px] shrink-0 truncate rounded bg-muted px-1 font-mono text-[10px] text-muted-foreground">
-                {shortType}
-              </span>
-            </div>
+            <StudioFieldMeta name={out.displayName || outName} typeName={shortType} />
             {showEventHint && (
               <p className="text-[10px] leading-snug text-muted-foreground">
                 {workflowT(

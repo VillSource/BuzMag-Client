@@ -103,3 +103,15 @@
   - Scope all Approval TanStack Query keys by `(tenantId, userId, ...)` in `src/lib/approvals/approval-query-keys.ts`, require explicit `response.dispatched === true` before reporting success, and confirm decisions via a responsive modal (`Dialog` on desktop, swipeable bottom `Drawer` on mobile) that only displays a comment input when action `metadata` requests/requires it.
   - Wire `NotificationCreated` (`type === "workflow.task"`) in `src/hooks/use-notifications-queries.ts` to invalidate approval caches without double-incrementing the notification bell, and default link-less `workflow.task` notifications to `/approvals/awaiting`.
 - **Rationale**: Separates reviewer/owner approval work into a first-class inbox with strict multi-tenant/multi-user cache isolation, safe handling of custom workflow actions and malformed document snapshots, and full Mobile `Drawer`-first compliance.
+
+## ADR-013: Clone workflow from Studio
+
+- **Status** Active
+- **Decision** Reuse the responsive creation form with the source type fixed and editable name and description. Save the current graph as a new unpublished version 1 definition and open it with fresh Studio history.
+- **Rationale** The copy keeps activity references intact and can be edited independently of the source.
+
+## ADR-014: Workflow clone destinations
+
+- **Status** Active
+- **Decision** Default to creating a new workflow. For an existing destination, exclude the source and read-only workflows, require a separate review and replacement action, and save with the destination identity, name and description without publishing.
+- **Rationale** Users can reuse a workflow design while keeping references to the destination and avoiding accidental draft replacement.

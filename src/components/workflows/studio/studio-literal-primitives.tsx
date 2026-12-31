@@ -74,7 +74,7 @@ export function DropdownSelectControl({
           {selectedLabel}
         </SelectValue>
       </SelectTrigger>
-      <SelectContent>
+      <SelectContent className="studio-inspector-options">
         {displayOptions.length === 0 ? (
           <div className="px-2 py-1.5 text-xs text-muted-foreground">
             {workflowT("workflows.text.no_options_available", {

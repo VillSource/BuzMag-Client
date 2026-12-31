@@ -1,6 +1,7 @@
 import { useTranslation as useWorkflowTranslation } from "react-i18next"
 import "@/lib/i18n"
 import {
+  CopyIcon,
   DownloadIcon,
   MoreHorizontalIcon,
   PencilRulerIcon,
@@ -28,6 +29,7 @@ export function DefinitionRowActions({
   item,
   defId,
   onOpenStudio,
+  onClone,
   onRunTest,
   onPublish,
   onRetract,
@@ -37,6 +39,7 @@ export function DefinitionRowActions({
   item: LinkedWorkflowDefinitionSummary
   defId: string
   onOpenStudio: (definitionId: string) => void
+  onClone: (item: LinkedWorkflowDefinitionSummary) => void
   onRunTest: (item: LinkedWorkflowDefinitionSummary) => void
   onPublish: (definitionId: string) => void
   onRetract: (definitionId: string) => void
@@ -72,7 +75,7 @@ export function DefinitionRowActions({
         >
           <MoreHorizontalIcon className="size-4" />
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-44">
+        <DropdownMenuContent align="end" className="min-w-48">
           <DropdownMenuItem onClick={() => onRunTest(item)}>
             <PlayIcon className="size-4 text-emerald-600" />
             {workflowT("workflows.text.run", { defaultValue: "Run" })}
@@ -89,6 +92,10 @@ export function DefinitionRowActions({
                 {workflowT("workflows.text.publish", { defaultValue: "Publish" })}
               </DropdownMenuItem>
             ))}
+          <DropdownMenuItem onClick={() => onClone(item)}>
+            <CopyIcon className="size-4" />
+            {workflowT("workflows.text.clone_workflow")}
+          </DropdownMenuItem>
           <DropdownMenuItem onClick={() => onExport(item)}>
             <DownloadIcon className="size-4" />
             {workflowT("workflows.text.export_json", { defaultValue: "Export JSON" })}
@@ -121,6 +128,7 @@ export function DefinitionTableRow({
   onToggleSelect,
   onPreviewRow,
   onOpenStudio,
+  onClone,
   onRunTest,
   onPublish,
   onRetract,
@@ -132,6 +140,7 @@ export function DefinitionTableRow({
   onToggleSelect: (definitionId: string) => void
   onPreviewRow: (item: LinkedWorkflowDefinitionSummary) => void
   onOpenStudio: (definitionId: string) => void
+  onClone: (item: LinkedWorkflowDefinitionSummary) => void
   onRunTest: (item: LinkedWorkflowDefinitionSummary) => void
   onPublish: (definitionId: string) => void
   onRetract: (definitionId: string) => void
@@ -176,6 +185,7 @@ export function DefinitionTableRow({
           item={item}
           defId={defId}
           onOpenStudio={onOpenStudio}
+          onClone={onClone}
           onRunTest={onRunTest}
           onPublish={onPublish}
           onRetract={onRetract}

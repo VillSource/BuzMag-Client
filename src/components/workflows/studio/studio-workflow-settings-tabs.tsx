@@ -3,7 +3,7 @@ import "@/lib/i18n"
 import { useTranslation as useWorkflowTranslation } from "react-i18next"
 import "@/lib/i18n"
 import type { LinkedWorkflowDefinitionModel } from "@/api/generated/types/LinkedWorkflowDefinitionModel"
-import { Input } from "@/components/ui/input"
+import { StudioNameField } from "./studio-name-field"
 import { Label } from "@/components/ui/label"
 import {
   Select,
@@ -48,9 +48,11 @@ function StrategySelectField({
       <Label className="text-xs">{label}</Label>
       <Select value={value || null} disabled={disabled} onValueChange={onChange}>
         <SelectTrigger className="w-full text-xs">
-          <SelectValue placeholder={placeholder} />
+          <SelectValue placeholder={placeholder}>
+            {options.find((opt) => opt.value === value)?.label ?? value}
+          </SelectValue>
         </SelectTrigger>
-        <SelectContent>
+        <SelectContent className="studio-inspector-options">
           {options.map((opt) => (
             <SelectItem key={opt.value} value={opt.value}>
               {opt.label}
@@ -104,7 +106,10 @@ function WorkflowLabelAssignField({
                 active ? "ring-2 ring-primary/40" : "opacity-55 hover:opacity-100"
               }`}
             >
-              <WorkflowLabelPill label={lbl} />
+              <WorkflowLabelPill
+                label={lbl}
+                className="rounded-xl text-left [&>span:last-child]:whitespace-normal"
+              />
             </button>
           )
         })}
@@ -173,11 +178,10 @@ export function StudioWorkflowPropertiesTab({
         <Label className="text-xs">
           {workflowT("workflows.text.workflow_name", { defaultValue: "Workflow Name" })}
         </Label>
-        <Input
+        <StudioNameField
           value={model.name ?? ""}
           disabled={readOnly}
-          onChange={(e) => onUpdateMeta({ name: e.target.value })}
-          className="h-8 text-xs"
+          onChange={(name) => onUpdateMeta({ name })}
         />
       </div>
 

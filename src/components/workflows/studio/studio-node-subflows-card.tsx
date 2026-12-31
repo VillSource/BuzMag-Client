@@ -38,7 +38,9 @@ export function StudioNodeSubflowsCard({
             className="flex items-center justify-between gap-2 rounded-lg border bg-card px-2.5 py-2"
           >
             <div className="flex min-w-0 items-center gap-2">
-              <span className="truncate text-xs font-medium">{slot.displayName}</span>
+              <span className="min-w-0 max-h-16 overflow-y-auto text-xs font-medium wrap-anywhere">
+                {slot.displayName}
+              </span>
               <Badge variant="secondary" className="shrink-0 font-mono text-[10px]">
                 {workflowT("workflowsUi.studio.slot.stepCount", { count: slot.childCount })}
               </Badge>

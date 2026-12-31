@@ -7,6 +7,7 @@ import { DatabaseIcon, PlusIcon, Trash2Icon } from "lucide-react"
 import type { VariableDefinition } from "@/api/generated/types/VariableDefinition"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { StudioFieldMeta } from "./studio-field-meta"
 import { Label } from "@/components/ui/label"
 import {
   Select,
@@ -73,14 +74,14 @@ function AddVariableFormCard({
         onChange={(e) => setNewName(e.target.value)}
         className="h-8 text-xs"
       />
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid min-w-0 grid-cols-1 gap-2">
         <Select value={newType} onValueChange={(v) => setNewType(v ?? "String")}>
           <SelectTrigger className="w-full text-xs">
             <SelectValue>
               {typeOptions.find((opt) => opt.value === newType)?.label ?? newType}
             </SelectValue>
           </SelectTrigger>
-          <SelectContent>
+          <SelectContent className="studio-inspector-options">
             {typeOptions.map((opt) => (
               <SelectItem key={opt.value} value={opt.value}>
                 {opt.label}
@@ -145,14 +146,9 @@ function VariableRowCard({
     <div className="flex flex-col gap-2 rounded-xl border bg-card p-2.5">
       <div className="flex items-center justify-between gap-2">
         <div className="min-w-0 flex-1">
-          <div className="flex min-w-0 items-center gap-1.5">
-            <span className="min-w-0 truncate text-xs font-semibold">{variable.name}</span>
-            <span className="max-w-[110px] shrink-0 truncate rounded bg-muted px-1.5 py-0.2 font-mono text-[10px] text-muted-foreground">
-              {variable.typeName || "Object"}
-            </span>
-          </div>
+          <StudioFieldMeta name={variable.name} typeName={variable.typeName || "Object"} />
           {variable.value !== undefined && variable.value !== null && variable.value !== "" && (
-            <p className="mt-0.5 truncate font-mono text-[11px] text-muted-foreground">
+            <p className="mt-1 max-h-24 overflow-y-auto font-mono text-[11px] text-muted-foreground wrap-anywhere">
               {_resumeT("workflows.text.resume_71b822126e", { defaultValue: "default:" })}{" "}
               {String(variable.value)}
             </p>
@@ -173,7 +169,7 @@ function VariableRowCard({
       <div className="flex items-center gap-1.5">
         <DatabaseIcon className="size-3 shrink-0 text-muted-foreground" />
         {readOnly ? (
-          <span className="truncate text-[11px] text-muted-foreground">
+          <span className="min-w-0 text-[11px] text-muted-foreground wrap-anywhere">
             {resolveStorageLabel(variable.storageDriverTypeName, storageDriverOptions)}
           </span>
         ) : (
