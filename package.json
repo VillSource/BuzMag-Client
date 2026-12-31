@@ -22,7 +22,7 @@
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
-    "@fontsource-variable/geist": "^5.3.0",
+    "@fontsource/bai-jamjuree": "^5.0.0",
     "@microsoft/signalr": "^11.0.0",
     "@shadcn/react": "^0.3.1",
     "@tailwindcss/vite": "^4.3.5",
