@@ -2,7 +2,7 @@
   "lockfileVersion": 1,
   "inputs": {
     "src/api/generated": {
-      "hash": "7346c13e3e55d9adef7772501249e52b6de245c6df8494fa7be54cdcdbf78891",
+      "hash": "ef3caf06a01230daad53a731bae90ca530ac3ec9742cd9d0c94a7906ae71fbd0",
       "sources": [
         "openapi/v1.json"
       ]
@@ -108,6 +108,54 @@
     "src/api/generated/clients/aiModelConfigs/updateProviderModel.ts": {
       "source": "4685119dde98ea7f327180006ba5456d86009663a6f457d98d2bd3265e1451d7",
       "output": "a0c2fb354b99009917c2b8bf70665b3febdfca8d358724194aea2f1ce1575592"
+    },
+    "src/api/generated/clients/approvals/addApprovalComment.ts": {
+      "source": "8b080e2c742fe2d773a6850b260732808928f186d58945c0013241f85bf39797",
+      "output": "0caf2c91c5621cb2ab5dd07c64bec0b5ce2c2101a6939d4510b09815c7356736"
+    },
+    "src/api/generated/clients/approvals/getApprovalBySource.ts": {
+      "source": "1d06453fc04553c3c8989ae793c037b70658cd08b6f6ceb03015ee58bdd09399",
+      "output": "6bf66a9fee9516443df77f8d9664829169b35bfc114fc1266f02ff9ad767f198"
+    },
+    "src/api/generated/clients/approvals/getApprovalDocumentDetail.ts": {
+      "source": "4cd940b3836556d04ee873cf5bd8e1f00720a8916389037b27bce0449ee86383",
+      "output": "014664938d3377656bdec7bdd064a02713ec9424cf52cf5d7cb54fb06962adb2"
+    },
+    "src/api/generated/clients/approvals/getApprovalInboxCount.ts": {
+      "source": "fb7fcb5686122c906d04b4430ce9fb472ac3d10ef8b537f4913ea57830fe63fa",
+      "output": "7ef259d131e1e2fd6fb1517b6a3d75690024255bbabf180ba2076e23a4e07767"
+    },
+    "src/api/generated/clients/approvals/getApprovalLogs.ts": {
+      "source": "e401e1bdb8a6b5ef5e01a48db0cdfb0b3bc24cdedf357495967ef4819e859a1e",
+      "output": "50afecbde98222c741d1c2822081d9e400bbba11704e4c7b21ad173b4c27b02c"
+    },
+    "src/api/generated/clients/approvals/getAvailableApprovalActions.ts": {
+      "source": "70e11c01d75d389656a87a6c3aec773f85c1ffdb7b05db2413f2291a93ede902",
+      "output": "2d8d3fc3d4939736c9ef7199f40f23256465e9766d5321071544e1f63aa17973"
+    },
+    "src/api/generated/clients/approvals/listApprovalInbox.ts": {
+      "source": "0e94e341821ecf1ccda0a16b9cda3299bc72b7b390c21600219abe5c96b78a4e",
+      "output": "aaebbe82868b6fe5802b51c288d57fc9d0b9fe29577731d68a89adfa7ed8acd6"
+    },
+    "src/api/generated/clients/approvals/listApprovalInboxHistory.ts": {
+      "source": "d084f5c01fb675b7653681008dc11a5916d7642c5c5e45c702718f698231d9bc",
+      "output": "1ab3306bd7b9c009c79f07a3720e5eab1490bd61036dcd0a106ecdcbefaf4f4d"
+    },
+    "src/api/generated/clients/approvals/listApprovalsSubmittedForMe.ts": {
+      "source": "8324d1c10249f506bd3ce19fd1d20400664243037743a87b35e43f3c08caf202",
+      "output": "b9073c805b199d9c562bc21dd6fc0e34f3b48cee8ce795eb29ea94d672c003d7"
+    },
+    "src/api/generated/clients/approvals/listMySubmittedApprovals.ts": {
+      "source": "82e5da47128564a7cc221f9e460188a1d304071ded2f39d121029c07273f37ab",
+      "output": "81e8d9a32b0839c85e21b412a49800f1df9d3cd3e8f6ced8855093986d11ab1f"
+    },
+    "src/api/generated/clients/approvals/submitApprovalAction.ts": {
+      "source": "3b454fa8e698c9ab3f2966ebb75334f5f59e9a722e1d1020662a84523a0f3c61",
+      "output": "d58c601e35e793887bb5b50a296daeaaffb990911363c9114d9771c961436cf5"
+    },
+    "src/api/generated/clients/approvals/withdrawApprovalDocument.ts": {
+      "source": "ef3146e91d482b7ba1ac39bd917b740e117c06ebc3bbe0a1a328901a3a8c300f",
+      "output": "d0cf8536585308dcfa568084de2c8925cb66a40213ff2f7ebb9200daeb5dd6cb"
     },
     "src/api/generated/clients/assistants/createChat.ts": {
       "source": "c58da3d2af4020ffd5eb311327ccd8a38787dacb9f9ad4575d41af13b33e80d4",
@@ -2697,22 +2745,6 @@
       "source": "e0ab38971bccfd74f67a1cbefab701b375c0ff6bda2e0a2fe7ee01556b946f6b",
       "output": "74d3de87796a161b76ea2c702960daf3f2baadc99fb181088c766fb53d1df36d"
     },
-    "src/api/generated/clients/workflows/listMyWorkflowTasks.ts": {
-      "source": "082d09279e4a7dc5a4336c269ea4750c27cda6c888d4c4173b0fe0c58a11a192",
-      "output": "8a800d9b4f0a107469670d96aafaee6f4b8e0f665b2bad2420df613836b42676"
-    },
-    "src/api/generated/clients/workflows/listWorkflowTasksAwaitingMyAction.ts": {
-      "source": "7439f2eaf4afab8aedbd0e41aa9738445394364b5fa32a4d5347f38bf42b0a97",
-      "output": "3a76690d6a978b7abe8c2c3873b6b80cebecaea534322f210708ff7cdbab1047"
-    },
-    "src/api/generated/clients/workflows/listWorkflowUserActions.ts": {
-      "source": "b3c1326051728f9d8f397fe0a5168f2218bd7c07626175e918cfab60693e1fdb",
-      "output": "58a875d94a27b807920c956dae9bc95004128767cceb43eb017e8b4109443a10"
-    },
-    "src/api/generated/clients/workflows/triggerWorkflowUserAction.ts": {
-      "source": "dead4613a2d2d6c8d792d8a4650fe7865f18edf64fb753faf358dc999f2d1467",
-      "output": "af8b8be945ee18bef76221c225417e730cae904c69b357ee8d975b25611b2356"
-    },
     "src/api/generated/hooks/SSE/useSseToken.ts": {
       "source": "d94d7bdc18437b9cd047297d8984291d3cd9d18d058985b2d82a680e18fc04e9",
       "output": "e8dbf9ac44b955f86f4342d12f2455697aed97593f2a82c1d8e1297a404e6201"
@@ -2756,6 +2788,54 @@
     "src/api/generated/hooks/aiModelConfigs/useUpdateProviderModel.ts": {
       "source": "e8f2c47b58b2064bf0a6a8c2c8b1b4dfb2726347e4abf3c934f2686e16962d5b",
       "output": "abf740139a16d5fe93e5b86117d28b79b36b1727fe190663a1c7cefb66bd4a3c"
+    },
+    "src/api/generated/hooks/approvals/useAddApprovalComment.ts": {
+      "source": "99690ce84559c60226848202d915caa1840e8db71563d69be3a9fd4d917efd0f",
+      "output": "898c8240515d5373fd59249dfd4ea84e6735c29dafff641192fbb72a56332468"
+    },
+    "src/api/generated/hooks/approvals/useGetApprovalBySource.ts": {
+      "source": "39f22e27132bc8f370d7e39b9edb2a9730cdc97643a1f21774322d594597ccf6",
+      "output": "164d218745a01649adb30d1cc62acd7bb38edf08dbc9b3bead04e56a60726ee4"
+    },
+    "src/api/generated/hooks/approvals/useGetApprovalDocumentDetail.ts": {
+      "source": "76d39eda76f09d189be0f55041529ef38ae1b45155eb4ea7120abe5045b09ca1",
+      "output": "daa0bc7bfc73aed80c6ec10781f5cfa3d65e601814819b79b0b9b15acea9311d"
+    },
+    "src/api/generated/hooks/approvals/useGetApprovalInboxCount.ts": {
+      "source": "22eb14cfbcb94bb953f05c17b53e82bcfa84983b510fff39791a387ff3175e4e",
+      "output": "668372a7db187ef6413a8256fee01013670f47782195858e546a7504cfff2a54"
+    },
+    "src/api/generated/hooks/approvals/useGetApprovalLogs.ts": {
+      "source": "0c9c12aa7e3f266a0f426548e121117c24c0a045b2a052813591dc3f968228fc",
+      "output": "eac1a8f0e196be488ccb35ad50ed41a5c724dbd931573168464002a2bb676a1a"
+    },
+    "src/api/generated/hooks/approvals/useGetAvailableApprovalActions.ts": {
+      "source": "07ad24682ff341496efe919ef52f201e0a7187cb464602377ecffda164020beb",
+      "output": "f78d108f46286c240a7cd701a7a62a4e28c82e002509a37e06c5188c2a6f8131"
+    },
+    "src/api/generated/hooks/approvals/useListApprovalInbox.ts": {
+      "source": "eacfc6d1f70d8efa9c1d453f48f4c122174071cfb113290eb59fa5e97ca837fa",
+      "output": "8a52b17a6ebb9967d739ca9e0894c5befff3f4b2072b6b645fed3a77f817c488"
+    },
+    "src/api/generated/hooks/approvals/useListApprovalInboxHistory.ts": {
+      "source": "21b675023643e26473c3c65330e077a44289f63ead6e8bc3a786fe4d7c888139",
+      "output": "fc9ff14d0c968247534bee89169bafe8b35a984a270c5942d5791d704a47b214"
+    },
+    "src/api/generated/hooks/approvals/useListApprovalsSubmittedForMe.ts": {
+      "source": "4d940c84074f8c16a32c89c0b2b2292c03defce5df03833c22ac1c52fa1f420c",
+      "output": "aca2caddafe9dd70cdf27bf0d3d8e81e35ebfe3d1845ce20fdba869b9f24a254"
+    },
+    "src/api/generated/hooks/approvals/useListMySubmittedApprovals.ts": {
+      "source": "0b14d90895fbaa6594bed46cb46ce2693f62aba2ed6465eb369193bfdede626b",
+      "output": "00c97db72ae355275a5fd31680e0f0e5c7fc2752e918bbbe78bdbd5cbab5eda4"
+    },
+    "src/api/generated/hooks/approvals/useSubmitApprovalAction.ts": {
+      "source": "d281fc8f89db50ce5fcd5e88a1c8650f5a7af791bd8ddf8a843096ba7fa5c200",
+      "output": "c3b3912b8911837582eb6ea38d3497c875ce776a206536122f4522d9d4d14a01"
+    },
+    "src/api/generated/hooks/approvals/useWithdrawApprovalDocument.ts": {
+      "source": "28f80d21903c38e2bf8bafefb15daa5dd0526f2ba774c858d2dcbf9a732c3a8d",
+      "output": "492c28c7ca8dc6a5ade3602a0e9ab28ccb1232d3401d0897cf240d8181681c39"
     },
     "src/api/generated/hooks/assistants/useCreateChat.ts": {
       "source": "2fbffec724ab9822cc1a68711ed657ded2969928eb6a2a7034f0d64143e9bbaa",
@@ -5345,22 +5425,6 @@
       "source": "f4eb101ae99de61d6ff6a950528b4bdab52b391ab8b8328737c6ba7908cff106",
       "output": "1c43d3ccbddbeb3eda37fa226808dc67ba896d0aff3b7db83308c09f9176525c"
     },
-    "src/api/generated/hooks/workflows/useListMyWorkflowTasks.ts": {
-      "source": "c006d1885c2db2e8aaf59415b980858c9909ab31e444b4f5946a432802da72d5",
-      "output": "631992d4067255a95ba0ed31a8112c80370694d5357d6d9fd882e9aaeb6e301c"
-    },
-    "src/api/generated/hooks/workflows/useListWorkflowTasksAwaitingMyAction.ts": {
-      "source": "9b35d75439dad7d3798d9c3c0165a659ed24d6967dc5ae33f699b1372801f1db",
-      "output": "f03fc79f3def0da019e9d22b955e3f2a415fcee49b7df265b066cac0b505956a"
-    },
-    "src/api/generated/hooks/workflows/useListWorkflowUserActions.ts": {
-      "source": "1966f49e9d11a1eba57984ab2f9066afd0ab06e929e48f9ffcc5d5a5420ffa98",
-      "output": "745dfa0617039db5c3106fd54b8e31dd350f429620f18947018474cad3e06165"
-    },
-    "src/api/generated/hooks/workflows/useTriggerWorkflowUserAction.ts": {
-      "source": "3a2924a3666f7a6ce1015770ca0cc3b929b5d5eb6becb5d8825d63a4405668f9",
-      "output": "c1ab19fd165134d42b349cf2c2415f429d7d76aad09838f0c67bc4379605cf64"
-    },
     "src/api/generated/types/AccrueLeaveBalanceCommand.ts": {
       "source": "ead3e4174797685d541bd3bff4573039cd49d27a790012921453c61bfad34c36",
       "output": "9edf98fe9716173e6ea7ba909b2f17e9194b59cb0cee555391bf66475a01d50e"
@@ -5400,6 +5464,10 @@
     "src/api/generated/types/ActivityWorkItemState.ts": {
       "source": "c0388e426bf9e5bcb2cf4dc78c141257f9bc2b17502a879f559caf73e1efd28f",
       "output": "6093d8f857ba6b92c51048621b93c77848451c3d3ad9c893f8306f6a7f76d07b"
+    },
+    "src/api/generated/types/AddApprovalCommentRequest.ts": {
+      "source": "1235d954447f13f28dd554f078109ad5f8f4fae66504c737d4d9c1c6011bd9e6",
+      "output": "c596f06bc105583838fd84ef0d44a2587d182ac14222826c3f345817908ae6eb"
     },
     "src/api/generated/types/AddImageBody.ts": {
       "source": "b441d10a8631aa7ab1f2d43cfb4360a821641e01485395e2d22e6f26796538a9",
@@ -5461,13 +5529,77 @@
       "source": "2119bc0038868f6a17ad7e43c75a6a260fc0fb119e80575f0bfc68f4af3439f0",
       "output": "80740d511026b694fb33744e20928d40378faf2784e0d238ea2b432d78e79f5c"
     },
+    "src/api/generated/types/ApprovalActionDefinitionDto.ts": {
+      "source": "9c4862fc1cff1ff904141deecd190fa873b3a1015b771fedf4c4a9c34a3ccd59",
+      "output": "53f4217f790ecc728650b7461a60a2d87641b1090400eb9a56199abfcc91ae62"
+    },
+    "src/api/generated/types/ApprovalAttemptBriefDto.ts": {
+      "source": "c7331eed268f1d832495db7b21fd91f6a9890a9ac5757ce8ccfc976c3d033cd6",
+      "output": "d4365b3b010fc57cde0a57fd2f855a88734be77742d8baa2881968a0f2df41a9"
+    },
     "src/api/generated/types/ApprovalChainResponse.ts": {
       "source": "585511a1e1b710c367801f3a32b0c73a88ebe909ab262590812b004141e40c49",
       "output": "79fad0446961c34b9474d507ed3c5f6d95d16257e6885e927a94b67d304a2b68"
     },
+    "src/api/generated/types/ApprovalDocumentDetailDto.ts": {
+      "source": "58d17833c158cdbabc30fc064c519e8ff13e57961f7f8bddfddaa972de8640c2",
+      "output": "716b15a8bb9ee337511347f9feba0fe0ee3d30e39df74a7d6ad7f650755de538"
+    },
+    "src/api/generated/types/ApprovalDocumentStatus.ts": {
+      "source": "f23b4434237ad877d1b7e18c2773d3af10272a4e608302b79089b3d5da7c4166",
+      "output": "a32e5746606e9e8554b72d7859e173ec7f9d03e16f68e253412612a0119322b5"
+    },
+    "src/api/generated/types/ApprovalDocumentSummaryDto.ts": {
+      "source": "601aa408ff0e692a5c51fc49b19cae5f8e5db74cb8aa2abd55f6f110fce74077",
+      "output": "9d4e4d9f384b3dd76e68d6ccf79df5fb1642351326f8360af7c76e5ffa2155e3"
+    },
+    "src/api/generated/types/ApprovalInboxCountDto.ts": {
+      "source": "a6c399a67ab585d2354c79e281dc7a2ff655167cd03b3bf5562ae1c838b75ff2",
+      "output": "9bf720a8594063b8d034262ef535656a40c53fc21e78c877a36bae0d741cfbfa"
+    },
+    "src/api/generated/types/ApprovalInboxHistoryItemDto.ts": {
+      "source": "1c31960bbce976b2a6ff6032c0fbc03cca24c03b96967d02d0d84f71fb5ee004",
+      "output": "a604f57dd1be6d9f1462f076bf1aac877d60cc17c032c76495a30bba5a798bd7"
+    },
+    "src/api/generated/types/ApprovalInboxItemDto.ts": {
+      "source": "1674796ec81168aa399902f73f7fe78d33a795dd46059a6a92574998b0c5c409",
+      "output": "e46be4cfbf5c72e6cdfda149d0f8f913e6b78c519820e09f8badd7755fbb03c3"
+    },
+    "src/api/generated/types/ApprovalLogEventType.ts": {
+      "source": "39a2ceb09da86bd0c0d73e38e3c73d40c1181c0cebfef58f563fa147999ae74b",
+      "output": "60138dd233845024ed995b62887ade1f2275623a867930f99642384ccc7ba7cb"
+    },
+    "src/api/generated/types/ApprovalLogItemDto.ts": {
+      "source": "63419066b91c4da64f60c4876d271115b0ba84e57a0fa591fe01027c8f2d995c",
+      "output": "22a58751d824c822f11e0a0c96f526d06c2afa273a14557adb5a2a3d7b220225"
+    },
     "src/api/generated/types/ApprovalNodeResponse.ts": {
       "source": "211bfcbf212aebcb23bc2646144cf47d7025c52fcb7a68f5b18a893d596e4fbe",
       "output": "e361b1060612216ddf7d4e84fafa9bbeec12c9adead1394fb7373de66e276b16"
+    },
+    "src/api/generated/types/ApprovalReviewItemDto.ts": {
+      "source": "3008f97f3124a7053c34184a9aaee55528f581e3026b554a2a8cdf50036f99fc",
+      "output": "95fe3a1ec678fafe182cd9afb5a43d568c34e4635e286c9f439a2d8144da1b4b"
+    },
+    "src/api/generated/types/ApprovalReviewStatus.ts": {
+      "source": "9860491c2ee9cdd22a59434cab5fce36e657b65a0440292d010dbf5a554948ff",
+      "output": "3ae35d20b927f19fe0f83d0bd1c49d70d5c22cde1ed9cd3b150fa4fab8177ea2"
+    },
+    "src/api/generated/types/ApprovalStageDetailDto.ts": {
+      "source": "2565be4351e072bcbf1b2a20fb91ba7550990a93617eafcbc1f7ba6a8432e591",
+      "output": "cbe2caed7a868083ffad704b9ecd2bf252c0754e48e7d5a31202cfc1c34e2b38"
+    },
+    "src/api/generated/types/ApprovalStageMode.ts": {
+      "source": "7090aa3ae3376edea39acfab2b524ae57605f20b999e9e4198c7469e11635616",
+      "output": "a69bbc76b184e7448501967cc11dec48d57dea55c3867d896b3315144306c60f"
+    },
+    "src/api/generated/types/ApprovalStageStatus.ts": {
+      "source": "cc8b42fbfcb63ce0f7ad5b275b61780f154b54d4d8e69323d508e6850f2815e5",
+      "output": "13eb809e3a3c4d0004a544623ba1ed1545e6c6dc30f5cab7913399f96841f25f"
+    },
+    "src/api/generated/types/ApprovalSubmissionScope.ts": {
+      "source": "4360ba79ba93eaa9a3244e7e3b4555f6446c6cf7d362ce42ac10cf3658c3b7fd",
+      "output": "5497cff256d34112f3afa72228914a97e393248d469111589da5c60f0be33c83"
     },
     "src/api/generated/types/ApproveLeaveRequestBody.ts": {
       "source": "649db065ce026f8708f8714fecfee5b52903d356c4052f5241db6f0c7d2bc737",
@@ -5520,6 +5652,10 @@
     "src/api/generated/types/AuditTag.ts": {
       "source": "44f3ab5b315632c05b63fdfa863e105a1df07b3d525c1b393aad682687f6a90e",
       "output": "de770ae92aa830dd645e4d2b56c85177c0e160036e3a514deaa4775d17a57ce5"
+    },
+    "src/api/generated/types/AvailableApprovalActionsDto.ts": {
+      "source": "e5962014538c5814357ac7125b3ed7870039da5aa8b7f68744b9df007c5c3c8c",
+      "output": "9511df9de56f45284845d8ac0424f28951be9eafef629c4003dbb5e675208363"
     },
     "src/api/generated/types/BillingPlanDto.ts": {
       "source": "d325b91b7ae0dd4746a5e321155e696eca767a098c5ce43a6f29f7c35e13cc64",
@@ -6409,6 +6545,18 @@
       "source": "c5200408b05887d98fa25de0800acda57420ece6e067cb1e0196bc0c1d6a2875",
       "output": "c9c0f231839e72fabb11470e14cb008d883d0174adb30f0e9bc61112319f344e"
     },
+    "src/api/generated/types/PagedResponseOfApprovalDocumentSummaryDto.ts": {
+      "source": "d28a7a7832553a5d17c5c4fb7d064d46b1444ca9f13ba43db7e7483d4cbcbc20",
+      "output": "f669064c5004b662bbb4c08fd7b487046931195877c73b454ce85076bd17dded"
+    },
+    "src/api/generated/types/PagedResponseOfApprovalInboxHistoryItemDto.ts": {
+      "source": "4b62d8cc56d98172734630b97004a87f51ab1fbf66800eaa4234f326ad3982a8",
+      "output": "d0dc49288c22ee5d798ae78f9fe5e837b32c97751379ae7ff51b4e4f7ff3518e"
+    },
+    "src/api/generated/types/PagedResponseOfApprovalInboxItemDto.ts": {
+      "source": "b8a0e506ff75b5edf9402cac53a516622d78cc83cdf9b05c3f1fa2ccde1979e3",
+      "output": "e0eda7acfed8dde709cd693fc5fd70b932a5776030ce470e3711dba0e2490d19"
+    },
     "src/api/generated/types/PagedResponseOfAuditSummaryDto.ts": {
       "source": "6ecc4941809675dc6e6bf2cae6cdbb31dd34366b1cdd67803fb186585ba8fcd4",
       "output": "8085d3e661264699060cd5986865b323dd2fbc51657d2795c6ca927f9bf15265"
@@ -6589,10 +6737,6 @@
       "source": "a0e58b755d219ceda38ffa2b6bfb5b11355708312abd02eb0a058bdd4e0b1ddb",
       "output": "69555e4fe59d4493c2049aefdb00db967c1c1f1e4e29155ac67de3ed1e4f8232"
     },
-    "src/api/generated/types/PagedResponseOfWorkflowTaskDto.ts": {
-      "source": "5aafc27a4af3c0d0cdda56750bf4f458e56e885f6de42ef6a7fa12df255a41a3",
-      "output": "a9e4e34d468e133b4b1b77f7c9d8b822462eef974ac394919ccd39f688f5f437"
-    },
     "src/api/generated/types/PagedResponseOfWorkforceTransactionSummaryDto.ts": {
       "source": "30af6019c7e5010c0257479cd9125591b6fc7f86a457f1ef951222ee4adbcdc0",
       "output": "84ec20d49233835013ef3d2ff44c606bec5967ce0d570be66b195a2044f53b60"
@@ -6620,10 +6764,6 @@
     "src/api/generated/types/PaymentTermScheduleDto.ts": {
       "source": "70c00e2b1f9a1edc7fab7f39094d71ccd6666d28f98a231b5cfb0c6ec98567ac",
       "output": "0a9962197e34b41b89d3d36f8db99fe594f113e68488a00a9f6334e568c0e185"
-    },
-    "src/api/generated/types/PendingUserActionDto.ts": {
-      "source": "fd903dd9f789920ccb767a85d032c849a29eeb4a59e3cac4559174a83f0540d5",
-      "output": "318773751c1585576ee6524b775d2270110fcf36dbd51e9d1268b88b5ef9afe3"
     },
     "src/api/generated/types/PermissionCatalogEntryDto.ts": {
       "source": "786b8b08ab8f9e61360085483a389b633dfadb14a69ff4aa067f2b230a3ceea7",
@@ -6921,6 +7061,14 @@
       "source": "b9a32e96ff1584a0913c0e0a43cf1ddef20a20f28b85ab624d56fe802302430c",
       "output": "cd0993247658bc5a6dda09ce564de2d2168574fa932aa537782057ad9ee28fb4"
     },
+    "src/api/generated/types/SubmitApprovalActionRequest.ts": {
+      "source": "3acd2368ae6e4347d14e3bf38811eb0f0c85c4b349fb01838f98101c22365c9b",
+      "output": "5e519924f7e2b69879a2ef2f42eaee3be672d0efb81abf60df7697287b5e3978"
+    },
+    "src/api/generated/types/SubmitApprovalActionResponse.ts": {
+      "source": "ecbf4e5a11afa69c8b716e754f185d57a5ef0b98c6b1503c95559c9dfb9235d0",
+      "output": "a305946017e0847a81ed514921ac5e22d7fb7a76bc275e82a4bb9a47b053c020"
+    },
     "src/api/generated/types/SubmitLeaveRequestBody.ts": {
       "source": "d439f56dcf8fd8073c03ccbd97736e02d30dedeb7a25aa1cf8fe314118a9fad7",
       "output": "4ba7def9c98f36c132a82794215bcde1deb72b6846e8f0b58ae8c822325655c3"
@@ -7000,14 +7148,6 @@
     "src/api/generated/types/TransferWorkerPrimaryPositionCommand.ts": {
       "source": "b5a69561d12edba0a523e18848efd32b8dc2bf4697e7a8a575504ee9f97d362a",
       "output": "bd42aaaad6a26f2b41ffcfb0eda37f24e60fd66b912dab3e62694667f661a9fb"
-    },
-    "src/api/generated/types/TriggerUserActionRequest.ts": {
-      "source": "2308e277ce4edb8514299ac0279a6f15a6260b9ea0734297b6681d5ad54d01fa",
-      "output": "d36b3971234b14c0193b682f5109667b6f5e6de8304d12fad55c0052f84eea1b"
-    },
-    "src/api/generated/types/TriggerUserActionResponse.ts": {
-      "source": "632843ddf2a8deef3163081b01d70e8ca35faab48ea0e2e916916d31066ae75a",
-      "output": "0de47f46d7ae6b31cf0b2ad8f19d33fcd35738ddf436629d6e4d723ed4f4bb57"
     },
     "src/api/generated/types/TwoFactorEnrollmentResponse.ts": {
       "source": "81f5ec6ffe5542fa925aba96fd049eb54b6ed4c03381e194810847c6e5138273",
@@ -7289,6 +7429,10 @@
       "source": "ba3991e1b9921572bbda22a54c7b80296a66c4f103191c83f67f2edd37020ba8",
       "output": "ecfca4bbbb1d064705e0372c2df91c15e1cd9ad8a8435f771094673eaefe0a27"
     },
+    "src/api/generated/types/WithdrawApprovalDocumentRequest.ts": {
+      "source": "81c28db8755e55bd5c471c133f8fe236421eeb22ec34e7e89c08822a4a5458f5",
+      "output": "09e10da3653902ed6887a4a18ec3eea661f6d4f381c8b942ddc97b755adb8b96"
+    },
     "src/api/generated/types/WorkRelationshipDetailDto.ts": {
       "source": "b854005075b0ad461aef8e30794a33cefc7b8fd7adc7a80925cc9093c1d3b137",
       "output": "2bf4a41a355b27c2f09e77cfeb2ee945ff9731d006d9af024fc8ed1922ab84b7"
@@ -7360,10 +7504,6 @@
     "src/api/generated/types/WorkflowSubStatus.ts": {
       "source": "63261b1c193c8070fb77c5d4f4eda0fbad9709869e75abf1d70387db3f4c58ad",
       "output": "5042393b04e0c1d0d3bb6690002001a5b5109952f5451f1b04f05e967fe91afe"
-    },
-    "src/api/generated/types/WorkflowTaskDto.ts": {
-      "source": "a97efd0c644e1bafe4aaa98a5f59ed509914b488dd06fa873812dbe45a12d15c",
-      "output": "ace57e657612a9a4792fd2d50246d951ee85f7802f86ca3f3cc2aa3e30c72d99"
     },
     "src/api/generated/types/WorkforceTransactionDetailDto.ts": {
       "source": "8a9dd47ed5f9883c9f87fc3cca92215a75a1f2d9109b3fda2bf4caf3541faaba",
@@ -7509,6 +7649,14 @@
       "source": "bc6dd85e2b1976f761f6a4d6779c3f157b9026f31e6eb8787537659757cf614d",
       "output": "bffe93b7db1b9d021ec5990ad4afa8ef76b932c6112df95a9deeddf18c0e36b6"
     },
+    "src/api/generated/zod/addApprovalCommentRequestSchema.ts": {
+      "source": "056c7bf758f19b4d4036b85c3c8888fa392ebb4ed619e1004bb507156b49de90",
+      "output": "be6637f113ca68ec00513f7a92916800afaa3235e6d290ccadded1fe8a356130"
+    },
+    "src/api/generated/zod/addApprovalCommentSchema.ts": {
+      "source": "6b497d20a7ecca90e02e427803a4b7c4660121fe54d0a883cc82a2a892123bd0",
+      "output": "ad2cf8389e651b28d4ea39f285a08a33f96a3ab39e61b806c2790cb3f5a36a0c"
+    },
     "src/api/generated/zod/addChannelMembersSchema.ts": {
       "source": "115dfbe1abd6def163734715f07e0db09a124003d8a989ff5260568620f85d30",
       "output": "8a564400f06de5b1bc725e5c8dcf54ccb893fb6a9cddad89e381ff70f40a151f"
@@ -7621,13 +7769,77 @@
       "source": "b9fd84e3b2e618af3ddbe18c046b36d2d57c441e1a89626cef138ebfaebcc143",
       "output": "91c4163ff359874cf52f6d5b494a6b385a3d0d502a6f7406f240c1c90894fbf5"
     },
+    "src/api/generated/zod/approvalActionDefinitionDtoSchema.ts": {
+      "source": "925d367d1c8fe70ab5b2c7a74d020e5fda422c52580fae4f1932d25adbbb904f",
+      "output": "034a01dc920b4da57bbec4eb5320b9f1e1da91be6ae19b34f9b93abf7b7e207d"
+    },
+    "src/api/generated/zod/approvalAttemptBriefDtoSchema.ts": {
+      "source": "500d4f8fed30ca1fd2cde95b8b977382c194e0fc3a2e761a142baca7077d92ad",
+      "output": "e1e1d61fcbeb452daf929ac6c8ef0bd5d7f199a3ed13a39ee8031ea3a6676a6e"
+    },
     "src/api/generated/zod/approvalChainResponseSchema.ts": {
       "source": "1719c87d277424842bf0a4a44557393f5a7b6a0bb5241bfc9fb78a4d03173494",
       "output": "0c9f53e2a3aa3ebd59fa7522264ccc5d3e3eaa36dfdc2e0d6bedb632cdc7cd75"
     },
+    "src/api/generated/zod/approvalDocumentDetailDtoSchema.ts": {
+      "source": "afc89b98d56c31524d2c8901edd43deac76e5d977cfea1407a1fd6b87b5dc64a",
+      "output": "dfb761ac45e6e572595d7acc62acd7d3e77b0a8b61fb2149d52b276840d943dd"
+    },
+    "src/api/generated/zod/approvalDocumentStatusSchema.ts": {
+      "source": "07e768c570ac18ee78d4c375b775ac28fe4d2c73098085c580309b0d15ac2e6d",
+      "output": "62926f3777bd83d023dd11f91d88a85deac030e658de8ba186797872b5c9aa56"
+    },
+    "src/api/generated/zod/approvalDocumentSummaryDtoSchema.ts": {
+      "source": "5e1573d0962fa78b7275aef272c30a42e2d265fe5e2bdcd5d47820c516457413",
+      "output": "5315a95ea18e7f5bb1dc746b1d1c42857f83d2fef3bc0ae24525923847b70aeb"
+    },
+    "src/api/generated/zod/approvalInboxCountDtoSchema.ts": {
+      "source": "7137c676cdbdec2e71383e1242331cd27ec433e4d17c3d70bbba6d2bddb8cdbf",
+      "output": "d3bac6f48dee703d0c4161f6b39baa32965d7bfc572420199094b2c2c37973f6"
+    },
+    "src/api/generated/zod/approvalInboxHistoryItemDtoSchema.ts": {
+      "source": "88c7c9aad7725ab3769ea898ac69bc4b108c5d44084dd945403d02b87e11139e",
+      "output": "357997711306a1bd75e5185b8eb2623ec995f981aee66da5f0921a8ec8bb1e0e"
+    },
+    "src/api/generated/zod/approvalInboxItemDtoSchema.ts": {
+      "source": "c6f8a7b7e564e590d6dc1271020de9a7b80dfe5592ca4236e26e1db6af5b3be2",
+      "output": "d16f441ddbab12dd960bf80e65a2fb366cc3de29302507ffe45b8c6c481152d9"
+    },
+    "src/api/generated/zod/approvalLogEventTypeSchema.ts": {
+      "source": "dbc301d80adaef4b040cc701a3ac6f65c71c7ceb7e0c91ccd230e983443b316c",
+      "output": "0facf9f631031be2158c4f8cf589f22eb8feb9445a3e33b71ca92d431b2d0f87"
+    },
+    "src/api/generated/zod/approvalLogItemDtoSchema.ts": {
+      "source": "63461fd589e0a12a39c6741b23f1d36b90116619a69f956e9c47ef82939753f6",
+      "output": "03a817d441efd69c3b7066e9a688caf4aa3fad5c9363293de1a60f358dbf27f4"
+    },
     "src/api/generated/zod/approvalNodeResponseSchema.ts": {
       "source": "d306dfb2af4aba15ed6ad3fac190b40ef282c6a1194fa8ccf0000603617d0008",
       "output": "5251552bed3ed89ffc182d9d2e30d5ad8c8e9f4721c390503d4beeab9e96c87f"
+    },
+    "src/api/generated/zod/approvalReviewItemDtoSchema.ts": {
+      "source": "482d3d5a6135548411b4a96544ec9f051b3eadd611f9e8e1c6e6d4ae3deefedc",
+      "output": "0eba4e45cfbf22870da7774990042e83ff4036bd01ad4e9c5a5f149f3edd6f70"
+    },
+    "src/api/generated/zod/approvalReviewStatusSchema.ts": {
+      "source": "95dca0c5acbc9095120367a29d438369d5472e932b158bdbeecb32a50a827cd5",
+      "output": "e962a8c58e51da5d066df7a00ceb868de2f4706e05ad3f9f7f27a6806dcca0ba"
+    },
+    "src/api/generated/zod/approvalStageDetailDtoSchema.ts": {
+      "source": "288813994a261312c3034fa92795fc7cd5e6ab3b9108e74170ce28132ce834ea",
+      "output": "462a01aec42d0cb61f0f731c0bab2e934a4ae59acd55b3b0a2e8f8bda06fe520"
+    },
+    "src/api/generated/zod/approvalStageModeSchema.ts": {
+      "source": "a6ea9b810fb097c2e2725c74bf384ea2076538ae31e796747d15bff94c5febf0",
+      "output": "358214d86f3b16b3041ab005bfe5ced26efddee95d650ddec509e509f2f822db"
+    },
+    "src/api/generated/zod/approvalStageStatusSchema.ts": {
+      "source": "07aacd41f9d3d7fdd1ada179a12588e8b698daf5d0fe480a907505c0af2d932c",
+      "output": "d461bfcf13f4c4ba5533a5398df3a698f78461d89b88697f6cbee50a0fe44b64"
+    },
+    "src/api/generated/zod/approvalSubmissionScopeSchema.ts": {
+      "source": "ea036607f55915fe10e8f5d6585b50f77b6d596fc86c9b1a451854b1ea70c981",
+      "output": "28f723e873f96dd14eb7d5266ce65b83915aae5bca10af6d530d160191bb0d23"
     },
     "src/api/generated/zod/approveLeaveRequestBodySchema.ts": {
       "source": "e2d5d6c6feaf74ff3dd14cb433cf6465f89f33ee1be8de6959e26dc45170041d",
@@ -7712,6 +7924,10 @@
     "src/api/generated/zod/auditTagSchema.ts": {
       "source": "c2544fdaefe9978ca418cf1565e3ae97f0ee5b28caa36f9fe78426c97a80411d",
       "output": "9b9dc3f6db649a5eefd9e92078199e9de9b652dc47f66ed8a741f4be5c07df6b"
+    },
+    "src/api/generated/zod/availableApprovalActionsDtoSchema.ts": {
+      "source": "d1d8eaa90cb610604745eb62be5139d36779136ee6c09b4fb198ce860bcafea8",
+      "output": "212e82a3bb11dc14dba25b8cd166302afa9aa1bc4fe93d51d317e95bf64e62ae"
     },
     "src/api/generated/zod/billingPlanDtoSchema.ts": {
       "source": "4994c5289f96cc3cf0bdfa53c7bd568af97f8e668f6c81393a83ae1da84658e5",
@@ -9233,6 +9449,22 @@
       "source": "925ab0226a969d34d9a38a9576492c163d190e52a8dd56621d87c3bf99e36dbb",
       "output": "e6c00276027ad54e049cf8b01f87f492dc351a3aeba7503ee727f369288ec5d1"
     },
+    "src/api/generated/zod/getApprovalBySourceSchema.ts": {
+      "source": "531279e1ba3218ac8db35c6691891db2ff25e4d7772f9dc4b51ad4f63a9701c3",
+      "output": "8c6777312d888c1b9b2ef48b536f2999186a9471fb5a6faebc8400e6a876e4ae"
+    },
+    "src/api/generated/zod/getApprovalDocumentDetailSchema.ts": {
+      "source": "ed2c12d48a8da551d35db75da98de2ac2012a16a4c9a72afe366a529355984a6",
+      "output": "1f78a49f9ef90f7c41113870432e6caa9eeb8b457ece7aef4f1d50b3a1e5d777"
+    },
+    "src/api/generated/zod/getApprovalInboxCountSchema.ts": {
+      "source": "f28c2ce47e66d390bb111c9c32c5e3afc2116ad096356efddfa4907302fbdf7e",
+      "output": "2bc5d065a8bd0aa185f4256bb60300358749a258bef1bb1674b471530ba32905"
+    },
+    "src/api/generated/zod/getApprovalLogsSchema.ts": {
+      "source": "ff1928945a0068ba5e0418a391cdfbb20c23e4e85749f8b967113abe79071cdc",
+      "output": "6455c0605f20c681879ab01aafc6d956b087afc2e4b048c3d33fedcd84cbefad"
+    },
     "src/api/generated/zod/getAuditByIdSchema.ts": {
       "source": "a4ee15f270751b59255419f0cfe18939155102ea5b629625e554a33d3def42e2",
       "output": "f045e697a8411f83a01bb732ccaf61f027936e45d8ff262c4da5a4ae128bc645"
@@ -9252,6 +9484,10 @@
     "src/api/generated/zod/getAuditsSchema.ts": {
       "source": "57d786cea8a912dab2741404cdc3c755bcd41941f92e74e6d456bd00dcc1f28b",
       "output": "2147f53a41d6e9d6c6f93bfc816a5007a121cd6400f61ad5391f9f33ee0127e0"
+    },
+    "src/api/generated/zod/getAvailableApprovalActionsSchema.ts": {
+      "source": "4c657a46bcb4b0e291cd70ba500684c92fea57ac9ce378e41cde4d0767781ca4",
+      "output": "d8501a8af9e8c820f92f4d76a3e62297f3a9d491768fe61385c5d6755629deaa"
     },
     "src/api/generated/zod/getBillingPlansSchema.ts": {
       "source": "fe921d5fee6974c8281ba307e31bd33ce129537601af864e3e31d301d14a032d",
@@ -9993,6 +10229,18 @@
       "source": "87c60e0c576b08b56f1026f026e2ee466314361f607543094dc16a152565b802",
       "output": "4128f660c764ae85c4624a03d8ac7080e2e5e99b143a9739677476eb5b02bc03"
     },
+    "src/api/generated/zod/listApprovalInboxHistorySchema.ts": {
+      "source": "1f7c24dd4903f4a6d5134d2bac87294c528af111c5599d3ebec8583cd4316cf1",
+      "output": "c6fe9c15be3fdae62eb41f01495954f0f1e853ef7a2a7d1a6b76e5eedb7f2d2b"
+    },
+    "src/api/generated/zod/listApprovalInboxSchema.ts": {
+      "source": "e472fc5c2f154dfb75451b47de78c88ee1547be6e179ad7fa088cdbe5bde3ddc",
+      "output": "eec7aedc136c3760ff6fed648fdf46166d758241299ef84125b847757294b933"
+    },
+    "src/api/generated/zod/listApprovalsSubmittedForMeSchema.ts": {
+      "source": "00c31ebe55e80649a7bd5125e2b3b06c0688d4c3db05619403b955e846bcf085",
+      "output": "64d01f4c1b2eeea393b2e45ebfd056925a346fab4e822a5c961ac6fdc8be9661"
+    },
     "src/api/generated/zod/listChannelMessagesSchema.ts": {
       "source": "b817d31246cd9c98b3bce191f7276272de4de3cf43541a5185ef94ef61f9439f",
       "output": "434aabeafff4332e34be15887d2e72b648f91e47be8e4b014a5f89566603486f"
@@ -10013,9 +10261,9 @@
       "source": "c3a69c4ddfd93990c19f2623836211c8913901a6e105114d7c027c3b402bd268",
       "output": "3051303a0d25bf81dffbd5e040075aa080c3fdec63989ce42d0a734a2cd20359"
     },
-    "src/api/generated/zod/listMyWorkflowTasksSchema.ts": {
-      "source": "1fa924f279a28731ed5b63f1cc12f4f9785fb8eceddd940bb58a2a1c33f83492",
-      "output": "a76f7f2ee4c7023b7be16bb82f2089c75874fb0e08da4e4b32c4be940ebc0ddd"
+    "src/api/generated/zod/listMySubmittedApprovalsSchema.ts": {
+      "source": "c8cf386f958659a6d465602300185607a01c7a2a608a0b1dbbc97a23bdaa7722",
+      "output": "63aa65ed155acaa8ae8ef5214750a3d7bd9273b935b6b457a09f91c53eb0e21c"
     },
     "src/api/generated/zod/listNotificationsSchema.ts": {
       "source": "aad39963727b4ae72a4d0cd83b78f1c869ad4441ca0be48f64cf67b467959074",
@@ -10112,14 +10360,6 @@
     "src/api/generated/zod/listUsersSchema.ts": {
       "source": "0fc8d2e213b8d09d5893c17f225416f6f78d0a274e0c93156198b13dc7045cda",
       "output": "8bc15270aaf36af0a303bb4c6a4add2be84c3c41e8ab03ee91c39c66366fd94f"
-    },
-    "src/api/generated/zod/listWorkflowTasksAwaitingMyActionSchema.ts": {
-      "source": "3b0ca35f968ce8988430f0a7e759a661139247b92d7d69962bd0997041ff8a18",
-      "output": "80d55c52edaa19bca2a8e069fd9dbe1e0c384061c699c2e30b70b0d3a8636a59"
-    },
-    "src/api/generated/zod/listWorkflowUserActionsSchema.ts": {
-      "source": "0e61848d58bfc1e3584fc1dd9907bc7501c8108db33c7f8f07b83b2fbd26e5e0",
-      "output": "4fde591a3d49d669e39eb98471da999f660085c7be1b19080e1025a95dc43352"
     },
     "src/api/generated/zod/livenessSchema.ts": {
       "source": "bf0e96c234277096ab786f2e8bb986fed8872de2d593fe5009761cf824569374",
@@ -10333,6 +10573,18 @@
       "source": "0f4514cb29a6c5ce360c05f01894ef2680043125be829d3ea9fe661b31b2bded",
       "output": "f7a7f112f3734361cfb93df004273577faebc46d1dae273af31df354a86c3111"
     },
+    "src/api/generated/zod/pagedResponseOfApprovalDocumentSummaryDtoSchema.ts": {
+      "source": "ac249c6f89196eb8921447e2d1a4924f7ce490815038dfd0caaa0aab9c839ec9",
+      "output": "e1f1102ea95ed5edadc2744c1607eaaa2b061fd200780510987a6e89ca912dea"
+    },
+    "src/api/generated/zod/pagedResponseOfApprovalInboxHistoryItemDtoSchema.ts": {
+      "source": "cfdc29c8437efeb185f9657b8f06918a66240e45c3e8e41e28f8ad79df26c80e",
+      "output": "731ee55b13e9e1ef9f3ebe90e74f0d95154447efefaa42e662d067d20bbe8a21"
+    },
+    "src/api/generated/zod/pagedResponseOfApprovalInboxItemDtoSchema.ts": {
+      "source": "803463d802fe456d0920f33ae36a8a456a128b97fb23f0f5acaf290e2a2a03f7",
+      "output": "b18821f6930ac09c5c9cff8f83a1d7a59a9773d6a6686a807e16bdc6d6e893de"
+    },
     "src/api/generated/zod/pagedResponseOfAuditSummaryDtoSchema.ts": {
       "source": "b97e81bd6962ef6786e764991a8bd670e5e86ad0df187fbec2486f3a7426a573",
       "output": "fef92e5df72236703c8d2ceb31d519030ab29f3d8620d215c2da985e432f12f7"
@@ -10513,10 +10765,6 @@
       "source": "6fadda94ffa98440771e94e02074f24005c948d3ffdd3a4e0e7d886d7d30784e",
       "output": "1d220cc7df8b89819f87a4faafd549b81596c866bc3b69c260479f19477d7a2c"
     },
-    "src/api/generated/zod/pagedResponseOfWorkflowTaskDtoSchema.ts": {
-      "source": "08e461f341519a8f474dbc3311b0ff70f791c5aba5761f69cc448a3134d1c606",
-      "output": "cea94f8cdfeafd2d770acac3436a6056b16d9cb01763827eca3a559da79c2b4b"
-    },
     "src/api/generated/zod/pagedResponseOfWorkforceTransactionSummaryDtoSchema.ts": {
       "source": "722932d18fc555caf543419bca3bd141a6a09dae4dd1d6c6d51f259ea3b4076a",
       "output": "4a9cb7a17f0114bd9ecc94e7b247d163e6d80e35aef8a2e50d154f75a09ffeab"
@@ -10544,10 +10792,6 @@
     "src/api/generated/zod/paymentTermScheduleDtoSchema.ts": {
       "source": "4a497a6e6da18a2128fcabd42e53776439b823cbc35b3792062206028ade84f3",
       "output": "db44fa43ead2d85299e3cdfac2f80a9286deea6e996da22840ae54360bb8463a"
-    },
-    "src/api/generated/zod/pendingUserActionDtoSchema.ts": {
-      "source": "81471b85981cd24fcac07d2d61b48c6b64c1d490059a0f35f76b7d17795d1a2d",
-      "output": "6e231e747de900c596fc244279acea9565ce9f8e05a628d997634a24f8f845b3"
     },
     "src/api/generated/zod/permissionCatalogEntryDtoSchema.ts": {
       "source": "280d1e4ddfb44e311a4f9f1139fe8f493e9a27056069c22d47a4f5e94cc6b9df",
@@ -11337,6 +11581,18 @@
       "source": "8d5c7a9ff9c35e7f9ac73d181fb9f186fdc04429f2c75967a721aa6fd04719a4",
       "output": "a661d2a5c5d5d3d94e09e1feac914bc6221c03d20d29d5cc620784cc923699c0"
     },
+    "src/api/generated/zod/submitApprovalActionRequestSchema.ts": {
+      "source": "923e218844a1a4e20b0d2dd2b27623b0cb9c5c840f46316dedb6d5bd4991a554",
+      "output": "a8c93a3cf0dfdcb14bf48b611bb9c54c3d1cc2fb75397d834ad5229c18be5553"
+    },
+    "src/api/generated/zod/submitApprovalActionResponseSchema.ts": {
+      "source": "9a7b679fdbef0362c7abc07097560689030057280f31a0e16819641a9f9e438d",
+      "output": "fa1e1ca39f083227093273f0e10f869d84078977bfc7bf31d70d2e081fda20b3"
+    },
+    "src/api/generated/zod/submitApprovalActionSchema.ts": {
+      "source": "e3b49ba7316b27cb32a2d70b6f00c2d5aecf5ada597ba9304ec1376fcbf700d8",
+      "output": "34760ea09cf34718adf74a74178595f2628e01f520a72d1f69c93231c82545f4"
+    },
     "src/api/generated/zod/submitLeaveRequestBodySchema.ts": {
       "source": "d4c2eca32d0920b3114427a7ba240036946f16b6417aea9da5d0f11f94cd3c23",
       "output": "0f2cad32ec3b20d48a7ddc3f28d4c9bfe62c9b6ac79d2aa7565539f19b8356c0"
@@ -11440,18 +11696,6 @@
     "src/api/generated/zod/transferWorkerPrimaryPositionSchema.ts": {
       "source": "677aeb3d205785d9a75459562adff4209b5f42a2ac576a89dc386967feb3f88e",
       "output": "8eb1c81954480ad1d30286af9918046c7c2ccc7b9d3d545aa81cb02361115aba"
-    },
-    "src/api/generated/zod/triggerUserActionRequestSchema.ts": {
-      "source": "6a8ae764011d336270142b7e2297da2b49d245fbe7ec18a3fbe0f388568b83c8",
-      "output": "25ac195ed00bc896280604aa42313ecc98f9327c52e30287f5e98b1b99f452d7"
-    },
-    "src/api/generated/zod/triggerUserActionResponseSchema.ts": {
-      "source": "4c32a6229dbe8068730936b7c6497d06f7b372a572666eb89f83865544f8501f",
-      "output": "84a6180741539851fb72a90c6b58c9e0759a03bcefd25f96a788d3be57003fdb"
-    },
-    "src/api/generated/zod/triggerWorkflowUserActionSchema.ts": {
-      "source": "9902e09f70c4fd7da255538d4de8643c4bc9a052abe467ec63b6759a80ed8628",
-      "output": "789856d9dfb9d3ef72764ae5055553113f740ff0934715a2e48d72610922bbb6"
     },
     "src/api/generated/zod/twoFactorEnrollmentResponseSchema.ts": {
       "source": "5d6af466af8282baffc73bf409c63a240acecc78420ee3b64d44eb8df6b86762",
@@ -11949,6 +12193,14 @@
       "source": "24c41a2c6cd50dada2b1dc67e6d44e2b0ed507c1562e5e2ec156dc19c9568b72",
       "output": "4a5b4cec19a948cc34a182db16a4b9772b77ba5c06b81e6c0262648d6c44607f"
     },
+    "src/api/generated/zod/withdrawApprovalDocumentRequestSchema.ts": {
+      "source": "6095ec53500baff81670e2289b520f4cd905cbb08af60e96e7288efedb9c41e4",
+      "output": "75414206bcf8e6f3aad10817b5a888a476ed40d06bb53def79a0f7bed7bbebc5"
+    },
+    "src/api/generated/zod/withdrawApprovalDocumentSchema.ts": {
+      "source": "588ba04f0e5330cbbf9be18e3674b135ddcc4cf96a81ba8ea6527403d77ab775",
+      "output": "41adae1434a3af54d06ca60ad9fe607eb65f161340b5cf5855e43bfd7ea284b7"
+    },
     "src/api/generated/zod/workRelationshipDetailDtoSchema.ts": {
       "source": "1a24354decebbf98374704eeb8604174ceb34467737f51300f5ea1c3397cf2ee",
       "output": "cf651feb2c78bbcc861969cc3cd7a7799b86b2ec6ba9d7defbd9f3229df6a3c6"
@@ -12020,10 +12272,6 @@
     "src/api/generated/zod/workflowSubStatusSchema.ts": {
       "source": "09a058a87d25e2376355aa9c21355fd1c01ba9ea6f1a493c20e586fb8eeced33",
       "output": "98878a0664acb52febafbc36e4d54149a4b1ff0c4a5414a2978409cb1fc14821"
-    },
-    "src/api/generated/zod/workflowTaskDtoSchema.ts": {
-      "source": "acd25bb2d8f2183af0a49825177c126287a6665df97a44f09f797f40423e7aa2",
-      "output": "2d1a030a350bd85b7b6ec8afa9706f5d72ee517e899dbacfb979cf6bf0cef3ca"
     },
     "src/api/generated/zod/workforceTransactionDetailDtoSchema.ts": {
       "source": "d38377536adddf60e86afd33a2cd7afa6c69255989918a7c122bbca862c78fff",

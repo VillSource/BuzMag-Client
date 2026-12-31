@@ -175,8 +175,7 @@ describe("approval-list-states", () => {
         />
       )
 
-      await user.click(screen.getByLabelText("Rows per page"))
-      await user.click(screen.getByRole("option", { name: "50 / page" }))
+      await user.selectOptions(screen.getByLabelText("Rows per page"), "50")
 
       expect(onPageSizeChange).toHaveBeenCalledWith(50)
     })

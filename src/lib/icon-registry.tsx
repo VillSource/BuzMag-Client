@@ -1,6 +1,7 @@
 import type { ComponentType } from "react"
 import {
   ActivityIcon,
+  ArchiveIcon,
   BarChart3Icon,
   BellIcon,
   BoxIcon,
@@ -66,6 +67,7 @@ const ICON_MAP: Record<IconName, ComponentType<{ className?: string }>> = {
   "check-circle": CheckCircle2Icon,
   clock: ClockIcon,
   inbox: InboxIcon,
+  archive: ArchiveIcon,
   sparkles: SparklesIcon,
 }
 

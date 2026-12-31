@@ -42,6 +42,10 @@ describe("/approvals/tasks/$taskId route", () => {
       from: "awaiting",
       assignmentId: "asg-123",
     })
+    expect(parseSearch({ from: "reviewed", assignmentId: "past" })).toEqual({
+      from: "reviewed",
+      assignmentId: "past",
+    })
     expect(parseSearch({ from: "my-tasks", assignmentId: "asg-456" })).toEqual({
       from: "my-tasks",
       assignmentId: "asg-456",

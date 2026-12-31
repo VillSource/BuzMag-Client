@@ -9021,23 +9021,605 @@
         ]
       }
     },
-    "/api/v1/workflows/user-actions/{instanceId}": {
+    "/api/v1/approvals/documents/my-submissions": {
       "get": {
         "tags": [
-          "Workflows"
+          "Approvals"
         ],
-        "summary": "List actions available to me for a workflow instance",
-        "description": "Returns actions per eligible assignment. Use the action value when submitting a decision. An empty array means no visible actions are waiting.",
-        "operationId": "ListWorkflowUserActions",
+        "summary": "List approval documents submitted by the current user",
+        "operationId": "ListMySubmittedApprovals",
         "parameters": [
           {
-            "name": "instanceId",
+            "name": "Scope",
+            "in": "query",
+            "schema": {
+              "default": "Self",
+              "$ref": "#/components/schemas/ApprovalSubmissionScope"
+            }
+          },
+          {
+            "name": "Source",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "DocumentType",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Status",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/ApprovalDocumentStatus"
+            }
+          },
+          {
+            "name": "Keyword",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "PageNumber",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32",
+              "default": 1
+            }
+          },
+          {
+            "name": "PageSize",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32",
+              "default": 20
+            }
+          },
+          {
+            "name": "Sort",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedResponseOfApprovalDocumentSummaryDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/approvals/documents/submitted-for-me": {
+      "get": {
+        "tags": [
+          "Approvals"
+        ],
+        "summary": "List approval documents submitted on behalf of the current user",
+        "operationId": "ListApprovalsSubmittedForMe",
+        "parameters": [
+          {
+            "name": "Source",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "DocumentType",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Status",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/ApprovalDocumentStatus"
+            }
+          },
+          {
+            "name": "Keyword",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "PageNumber",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32",
+              "default": 1
+            }
+          },
+          {
+            "name": "PageSize",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32",
+              "default": 20
+            }
+          },
+          {
+            "name": "Sort",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedResponseOfApprovalDocumentSummaryDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/approvals/documents/by-source/{source}/{documentType}/{documentNo}": {
+      "get": {
+        "tags": [
+          "Approvals"
+        ],
+        "summary": "Get the latest approval document detail by source document identity",
+        "operationId": "GetApprovalBySource",
+        "parameters": [
+          {
+            "name": "source",
             "in": "path",
-            "description": "Workflow instance ID returned by a task list.",
             "required": true,
             "schema": {
-              "maxLength": 256,
-              "minLength": 1,
+              "type": "string"
+            }
+          },
+          {
+            "name": "documentType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "documentNo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApprovalDocumentDetailDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/approvals/inbox/count": {
+      "get": {
+        "tags": [
+          "Approvals"
+        ],
+        "summary": "Get pending and overdue approval inbox counts for the current user",
+        "operationId": "GetApprovalInboxCount",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApprovalInboxCountDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/approvals/inbox/history": {
+      "get": {
+        "tags": [
+          "Approvals"
+        ],
+        "summary": "List all approval reviews assigned to the current user including completed history",
+        "operationId": "ListApprovalInboxHistory",
+        "parameters": [
+          {
+            "name": "Source",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "DocumentType",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Status",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/ApprovalDocumentStatus"
+            }
+          },
+          {
+            "name": "ReviewStatus",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/ApprovalReviewStatus"
+            }
+          },
+          {
+            "name": "Keyword",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "OverdueOnly",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "PageNumber",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32",
+              "default": 1
+            }
+          },
+          {
+            "name": "PageSize",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32",
+              "default": 20
+            }
+          },
+          {
+            "name": "Sort",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedResponseOfApprovalInboxHistoryItemDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/approvals/inbox": {
+      "get": {
+        "tags": [
+          "Approvals"
+        ],
+        "summary": "List approval reviews awaiting action by the current user",
+        "operationId": "ListApprovalInbox",
+        "parameters": [
+          {
+            "name": "Source",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "DocumentType",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Keyword",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "OverdueOnly",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "PageNumber",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32",
+              "default": 1
+            }
+          },
+          {
+            "name": "PageSize",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32",
+              "default": 20
+            }
+          },
+          {
+            "name": "Sort",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedResponseOfApprovalInboxItemDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/approvals/documents/{documentRefId}/logs": {
+      "get": {
+        "tags": [
+          "Approvals"
+        ],
+        "summary": "Get immutable audit logs for an approval document",
+        "operationId": "GetApprovalLogs",
+        "parameters": [
+          {
+            "name": "documentRefId",
+            "in": "path",
+            "required": true,
+            "schema": {
               "type": "string"
             }
           }
@@ -9050,18 +9632,8 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/PendingUserActionDto"
+                    "$ref": "#/components/schemas/ApprovalLogItemDto"
                   }
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -9085,6 +9657,16 @@
                 }
               }
             }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -9094,19 +9676,92 @@
         ]
       }
     },
-    "/api/v1/workflows/user-actions": {
+    "/api/v1/approvals/documents/{documentRefId}/actions": {
+      "get": {
+        "tags": [
+          "Approvals"
+        ],
+        "summary": "Get available approval actions and dynamic UI metadata for the current user",
+        "operationId": "GetAvailableApprovalActions",
+        "parameters": [
+          {
+            "name": "documentRefId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AvailableApprovalActionsDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      },
       "post": {
         "tags": [
-          "Workflows"
+          "Approvals"
         ],
-        "summary": "Submit a workflow action",
-        "description": "Include assignmentRefId from the selected review. Omit it only for document actions. Check dispatched even on HTTP 200. No matching wait or an ambiguous assignment returns false.",
-        "operationId": "TriggerWorkflowUserAction",
+        "summary": "Submit an approval review decision or custom action",
+        "operationId": "SubmitApprovalAction",
+        "parameters": [
+          {
+            "name": "documentRefId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/TriggerUserActionRequest"
+                "$ref": "#/components/schemas/SubmitApprovalActionRequest"
               }
             }
           },
@@ -9118,7 +9773,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/TriggerUserActionResponse"
+                  "$ref": "#/components/schemas/SubmitApprovalActionResponse"
                 }
               }
             }
@@ -9152,6 +9807,36 @@
                 }
               }
             }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -9161,47 +9846,40 @@
         ]
       }
     },
-    "/api/v1/workflows/tasks/awaiting-my-action": {
-      "get": {
+    "/api/v1/approvals/documents/{documentRefId}/comments": {
+      "post": {
         "tags": [
-          "Workflows"
+          "Approvals"
         ],
-        "summary": "List tasks awaiting my action",
-        "description": "Returns actionable assignments for the signed-in user, newest first. Use instanceId to list or submit user actions.",
-        "operationId": "ListWorkflowTasksAwaitingMyAction",
+        "summary": "Add a review comment to an active approval document without completing the review",
+        "operationId": "AddApprovalComment",
         "parameters": [
           {
-            "name": "pageNumber",
-            "in": "query",
-            "description": "One-based page number.",
+            "name": "documentRefId",
+            "in": "path",
+            "required": true,
             "schema": {
-              "maximum": 21474836,
-              "minimum": 1,
-              "type": "integer",
-              "format": "int32",
-              "default": 1
-            }
-          },
-          {
-            "name": "pageSize",
-            "in": "query",
-            "description": "Maximum tasks per page.",
-            "schema": {
-              "maximum": 100,
-              "minimum": 1,
-              "type": "integer",
-              "format": "int32",
-              "default": 20
+              "type": "string"
             }
           }
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddApprovalCommentRequest"
+              }
+            }
+          },
+          "required": true
+        },
         "responses": {
           "200": {
             "description": "OK",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PagedResponseOfWorkflowTaskDto"
+                  "$ref": "#/components/schemas/ApprovalLogItemDto"
                 }
               }
             }
@@ -9235,6 +9913,16 @@
                 }
               }
             }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -9244,51 +9932,111 @@
         ]
       }
     },
-    "/api/v1/workflows/tasks/my-tasks": {
-      "get": {
+    "/api/v1/approvals/documents/{documentRefId}/withdraw": {
+      "post": {
         "tags": [
-          "Workflows"
+          "Approvals"
         ],
-        "summary": "Track tasks for documents I own or workflows I started",
-        "description": "Returns each document once, newest first. Running documents can be unassigned. Execution and business status are independent of the displayed review. Tracking a document does not grant permission to act on it.",
-        "operationId": "ListMyWorkflowTasks",
+        "summary": "Withdraw an active approval document",
+        "operationId": "WithdrawApprovalDocument",
         "parameters": [
           {
-            "name": "pageNumber",
-            "in": "query",
-            "description": "One-based page number.",
+            "name": "documentRefId",
+            "in": "path",
+            "required": true,
             "schema": {
-              "maximum": 21474836,
-              "minimum": 1,
-              "type": "integer",
-              "format": "int32",
-              "default": 1
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/WithdrawApprovalDocumentRequest"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "boolean"
+                }
+              }
             }
           },
-          {
-            "name": "pageSize",
-            "in": "query",
-            "description": "Maximum tasks per page.",
-            "schema": {
-              "maximum": 100,
-              "minimum": 1,
-              "type": "integer",
-              "format": "int32",
-              "default": 20
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
             }
           },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
           {
-            "name": "status",
-            "in": "query",
-            "description": "Case-sensitive execution status. Omit to include all statuses.",
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/approvals/documents/{documentRefId}": {
+      "get": {
+        "tags": [
+          "Approvals"
+        ],
+        "summary": "Get approval document details, stages, reviews, and attempt history",
+        "operationId": "GetApprovalDocumentDetail",
+        "parameters": [
+          {
+            "name": "documentRefId",
+            "in": "path",
+            "required": true,
             "schema": {
-              "enum": [
-                "Starting",
-                "Running",
-                "Completed",
-                "Cancelled",
-                "Failed"
-              ],
               "type": "string"
             }
           }
@@ -9299,17 +10047,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PagedResponseOfWorkflowTaskDto"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
+                  "$ref": "#/components/schemas/ApprovalDocumentDetailDto"
                 }
               }
             }
@@ -9326,6 +10064,16 @@
           },
           "403": {
             "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -40649,6 +41397,17 @@
           }
         }
       },
+      "AddApprovalCommentRequest": {
+        "required": [
+          "comment"
+        ],
+        "type": "object",
+        "properties": {
+          "comment": {
+            "type": "string"
+          }
+        }
+      },
       "AddImageBody": {
         "required": [
           "fileAssetId",
@@ -40988,6 +41747,69 @@
           }
         }
       },
+      "ApprovalActionDefinitionDto": {
+        "required": [
+          "action",
+          "isCustom",
+          "metadata"
+        ],
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string"
+          },
+          "isCustom": {
+            "type": "boolean"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/JsonElement"
+          }
+        }
+      },
+      "ApprovalAttemptBriefDto": {
+        "required": [
+          "documentRefId",
+          "attemptNo",
+          "status",
+          "finalOutcome",
+          "submittedAtUtc",
+          "completedAtUtc"
+        ],
+        "type": "object",
+        "properties": {
+          "documentRefId": {
+            "type": "string"
+          },
+          "attemptNo": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ApprovalDocumentStatus"
+          },
+          "finalOutcome": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "submittedAtUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "completedAtUtc": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
       "ApprovalChainResponse": {
         "required": [
           "targetRefId",
@@ -41023,6 +41845,780 @@
             "items": {
               "$ref": "#/components/schemas/ApprovalNodeResponse"
             }
+          }
+        }
+      },
+      "ApprovalDocumentDetailDto": {
+        "required": [
+          "documentRefId",
+          "source",
+          "documentType",
+          "documentNo",
+          "sourceDocumentRefId",
+          "sourceUrl",
+          "attemptNo",
+          "title",
+          "anchorPersonRefId",
+          "anchorUserId",
+          "anchorName",
+          "initiatorPersonRefId",
+          "initiatorUserId",
+          "initiatorName",
+          "isOnBehalf",
+          "status",
+          "businessStatus",
+          "currentStageName",
+          "finalOutcome",
+          "submittedAtUtc",
+          "completedAtUtc",
+          "payload",
+          "resultPayload",
+          "stages",
+          "attempts"
+        ],
+        "type": "object",
+        "properties": {
+          "documentRefId": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "documentType": {
+            "type": "string"
+          },
+          "documentNo": {
+            "type": "string"
+          },
+          "sourceDocumentRefId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "sourceUrl": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "attemptNo": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "title": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "anchorPersonRefId": {
+            "type": "string"
+          },
+          "anchorUserId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "anchorName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "initiatorPersonRefId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "initiatorUserId": {
+            "type": "string"
+          },
+          "initiatorName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "isOnBehalf": {
+            "type": "boolean"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ApprovalDocumentStatus"
+          },
+          "businessStatus": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "currentStageName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "finalOutcome": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "submittedAtUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "completedAtUtc": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "payload": {
+            "$ref": "#/components/schemas/JsonElement"
+          },
+          "resultPayload": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            ]
+          },
+          "stages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ApprovalStageDetailDto"
+            }
+          },
+          "attempts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ApprovalAttemptBriefDto"
+            }
+          }
+        }
+      },
+      "ApprovalDocumentStatus": {
+        "enum": [
+          "Submitted",
+          "InReview",
+          "Approved",
+          "Rejected",
+          "Returned",
+          "Withdrawn",
+          "Cancelled",
+          "Faulted"
+        ]
+      },
+      "ApprovalDocumentSummaryDto": {
+        "required": [
+          "documentRefId",
+          "source",
+          "documentType",
+          "documentNo",
+          "sourceDocumentRefId",
+          "sourceUrl",
+          "attemptNo",
+          "title",
+          "anchorPersonRefId",
+          "anchorUserId",
+          "anchorName",
+          "initiatorPersonRefId",
+          "initiatorUserId",
+          "initiatorName",
+          "isOnBehalf",
+          "status",
+          "businessStatus",
+          "currentStageName",
+          "pendingReviewerNames",
+          "finalOutcome",
+          "submittedAtUtc",
+          "completedAtUtc"
+        ],
+        "type": "object",
+        "properties": {
+          "documentRefId": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "documentType": {
+            "type": "string"
+          },
+          "documentNo": {
+            "type": "string"
+          },
+          "sourceDocumentRefId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "sourceUrl": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "attemptNo": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "title": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "anchorPersonRefId": {
+            "type": "string"
+          },
+          "anchorUserId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "anchorName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "initiatorPersonRefId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "initiatorUserId": {
+            "type": "string"
+          },
+          "initiatorName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "isOnBehalf": {
+            "type": "boolean"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ApprovalDocumentStatus"
+          },
+          "businessStatus": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "currentStageName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "pendingReviewerNames": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "finalOutcome": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "submittedAtUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "completedAtUtc": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "ApprovalInboxCountDto": {
+        "required": [
+          "totalPending",
+          "overdueCount"
+        ],
+        "type": "object",
+        "properties": {
+          "totalPending": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "overdueCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "ApprovalInboxHistoryItemDto": {
+        "required": [
+          "reviewRefId",
+          "documentRefId",
+          "stageRefId",
+          "source",
+          "documentType",
+          "documentNo",
+          "sourceDocumentRefId",
+          "sourceUrl",
+          "title",
+          "stageName",
+          "instructions",
+          "stageMode",
+          "anchorPersonRefId",
+          "anchorName",
+          "initiatorPersonRefId",
+          "initiatorName",
+          "isOnBehalf",
+          "resolvedByRule",
+          "delegatedFromPersonRefId",
+          "delegatedFromName",
+          "status",
+          "businessStatus",
+          "reviewStatus",
+          "decision",
+          "isCustomAction",
+          "comment",
+          "payload",
+          "assignedAtUtc",
+          "dueAtUtc",
+          "reviewedAtUtc",
+          "isOverdue"
+        ],
+        "type": "object",
+        "properties": {
+          "reviewRefId": {
+            "type": "string"
+          },
+          "documentRefId": {
+            "type": "string"
+          },
+          "stageRefId": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "documentType": {
+            "type": "string"
+          },
+          "documentNo": {
+            "type": "string"
+          },
+          "sourceDocumentRefId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "sourceUrl": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "title": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "stageName": {
+            "type": "string"
+          },
+          "instructions": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "stageMode": {
+            "$ref": "#/components/schemas/ApprovalStageMode"
+          },
+          "anchorPersonRefId": {
+            "type": "string"
+          },
+          "anchorName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "initiatorPersonRefId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "initiatorName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "isOnBehalf": {
+            "type": "boolean"
+          },
+          "resolvedByRule": {
+            "type": "string"
+          },
+          "delegatedFromPersonRefId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "delegatedFromName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "status": {
+            "$ref": "#/components/schemas/ApprovalDocumentStatus"
+          },
+          "businessStatus": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "reviewStatus": {
+            "$ref": "#/components/schemas/ApprovalReviewStatus"
+          },
+          "decision": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "isCustomAction": {
+            "type": "boolean"
+          },
+          "comment": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "payload": {
+            "$ref": "#/components/schemas/JsonElement"
+          },
+          "assignedAtUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "dueAtUtc": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "reviewedAtUtc": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "isOverdue": {
+            "type": "boolean"
+          }
+        }
+      },
+      "ApprovalInboxItemDto": {
+        "required": [
+          "reviewRefId",
+          "documentRefId",
+          "stageRefId",
+          "source",
+          "documentType",
+          "documentNo",
+          "sourceDocumentRefId",
+          "sourceUrl",
+          "title",
+          "stageName",
+          "instructions",
+          "stageMode",
+          "anchorPersonRefId",
+          "anchorName",
+          "initiatorPersonRefId",
+          "initiatorName",
+          "isOnBehalf",
+          "resolvedByRule",
+          "delegatedFromPersonRefId",
+          "delegatedFromName",
+          "status",
+          "businessStatus",
+          "payload",
+          "assignedAtUtc",
+          "dueAtUtc",
+          "isOverdue"
+        ],
+        "type": "object",
+        "properties": {
+          "reviewRefId": {
+            "type": "string"
+          },
+          "documentRefId": {
+            "type": "string"
+          },
+          "stageRefId": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "documentType": {
+            "type": "string"
+          },
+          "documentNo": {
+            "type": "string"
+          },
+          "sourceDocumentRefId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "sourceUrl": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "title": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "stageName": {
+            "type": "string"
+          },
+          "instructions": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "stageMode": {
+            "$ref": "#/components/schemas/ApprovalStageMode"
+          },
+          "anchorPersonRefId": {
+            "type": "string"
+          },
+          "anchorName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "initiatorPersonRefId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "initiatorName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "isOnBehalf": {
+            "type": "boolean"
+          },
+          "resolvedByRule": {
+            "type": "string"
+          },
+          "delegatedFromPersonRefId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "delegatedFromName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "status": {
+            "$ref": "#/components/schemas/ApprovalDocumentStatus"
+          },
+          "businessStatus": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "payload": {
+            "$ref": "#/components/schemas/JsonElement"
+          },
+          "assignedAtUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "dueAtUtc": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "isOverdue": {
+            "type": "boolean"
+          }
+        }
+      },
+      "ApprovalLogEventType": {
+        "enum": [
+          "Submitted",
+          "StageOpened",
+          "ReviewerAssigned",
+          "Commented",
+          "ActionTaken",
+          "StatusChanged",
+          "Escalated",
+          "Withdrawn",
+          "Cancelled",
+          "Completed",
+          "AutoDecision",
+          "Faulted"
+        ]
+      },
+      "ApprovalLogItemDto": {
+        "required": [
+          "id",
+          "sequenceNo",
+          "stageRefId",
+          "reviewRefId",
+          "eventType",
+          "action",
+          "actorUserId",
+          "actorPersonRefId",
+          "actorName",
+          "onBehalfOfPersonRefId",
+          "comment",
+          "data",
+          "occurredAtUtc"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "sequenceNo": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "stageRefId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "reviewRefId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "eventType": {
+            "$ref": "#/components/schemas/ApprovalLogEventType"
+          },
+          "action": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "actorUserId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "actorPersonRefId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "actorName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "onBehalfOfPersonRefId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "comment": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "data": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            ]
+          },
+          "occurredAtUtc": {
+            "type": "string",
+            "format": "date-time"
           }
         }
       },
@@ -41096,6 +42692,222 @@
             ]
           }
         }
+      },
+      "ApprovalReviewItemDto": {
+        "required": [
+          "reviewRefId",
+          "reviewerUserId",
+          "reviewerPersonRefId",
+          "reviewerName",
+          "resolvedByRule",
+          "delegatedFromPersonRefId",
+          "status",
+          "decision",
+          "isCustomAction",
+          "comment",
+          "actionInput",
+          "assignedAtUtc",
+          "dueAtUtc",
+          "reviewedAtUtc"
+        ],
+        "type": "object",
+        "properties": {
+          "reviewRefId": {
+            "type": "string"
+          },
+          "reviewerUserId": {
+            "type": "string"
+          },
+          "reviewerPersonRefId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "reviewerName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "resolvedByRule": {
+            "type": "string"
+          },
+          "delegatedFromPersonRefId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "status": {
+            "$ref": "#/components/schemas/ApprovalReviewStatus"
+          },
+          "decision": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "isCustomAction": {
+            "type": "boolean"
+          },
+          "comment": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "actionInput": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            ]
+          },
+          "assignedAtUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "dueAtUtc": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "reviewedAtUtc": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "ApprovalReviewStatus": {
+        "enum": [
+          "Pending",
+          "Reviewed",
+          "Superseded",
+          "Reassigned",
+          "Expired",
+          "Cancelled"
+        ]
+      },
+      "ApprovalStageDetailDto": {
+        "required": [
+          "stageRefId",
+          "stageOrder",
+          "stageName",
+          "instructions",
+          "mode",
+          "requiredCount",
+          "allowWithdrawal",
+          "status",
+          "outcome",
+          "openedAtUtc",
+          "dueAtUtc",
+          "completedAtUtc",
+          "reviews"
+        ],
+        "type": "object",
+        "properties": {
+          "stageRefId": {
+            "type": "string"
+          },
+          "stageOrder": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "stageName": {
+            "type": "string"
+          },
+          "instructions": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "mode": {
+            "$ref": "#/components/schemas/ApprovalStageMode"
+          },
+          "requiredCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "allowWithdrawal": {
+            "type": "boolean"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ApprovalStageStatus"
+          },
+          "outcome": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "openedAtUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "dueAtUtc": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "completedAtUtc": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "reviews": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ApprovalReviewItemDto"
+            }
+          }
+        }
+      },
+      "ApprovalStageMode": {
+        "enum": [
+          "Single",
+          "FirstResponder",
+          "ParallelAll",
+          "ParallelQuorum",
+          "ParallelPercent",
+          "ParallelCollectAll"
+        ]
+      },
+      "ApprovalStageStatus": {
+        "enum": [
+          "Pending",
+          "Completed",
+          "Cancelled",
+          "Expired"
+        ]
+      },
+      "ApprovalSubmissionScope": {
+        "enum": [
+          "Self",
+          "OnBehalfOfOthers",
+          "All"
+        ]
       },
       "ApproveLeaveRequestBody": {
         "required": [
@@ -41511,6 +43323,64 @@
       },
       "AuditTag": {
         "type": "string"
+      },
+      "AvailableApprovalActionsDto": {
+        "required": [
+          "documentRefId",
+          "reviewRefId",
+          "stageRefId",
+          "stageName",
+          "instructions",
+          "canAct",
+          "canComment",
+          "canWithdraw",
+          "actions"
+        ],
+        "type": "object",
+        "properties": {
+          "documentRefId": {
+            "type": "string"
+          },
+          "reviewRefId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "stageRefId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "stageName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "instructions": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "canAct": {
+            "type": "boolean"
+          },
+          "canComment": {
+            "type": "boolean"
+          },
+          "canWithdraw": {
+            "type": "boolean"
+          },
+          "actions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ApprovalActionDefinitionDto"
+            }
+          }
+        }
       },
       "BillingPlanDto": {
         "required": [
@@ -51082,6 +52952,153 @@
           }
         }
       },
+      "PagedResponseOfApprovalDocumentSummaryDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ApprovalDocumentSummaryDto"
+            }
+          },
+          "pageNumber": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "pageSize": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "totalCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "totalPages": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "hasNext": {
+            "type": "boolean"
+          },
+          "hasPrevious": {
+            "type": "boolean"
+          }
+        }
+      },
+      "PagedResponseOfApprovalInboxHistoryItemDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ApprovalInboxHistoryItemDto"
+            }
+          },
+          "pageNumber": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "pageSize": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "totalCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "totalPages": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "hasNext": {
+            "type": "boolean"
+          },
+          "hasPrevious": {
+            "type": "boolean"
+          }
+        }
+      },
+      "PagedResponseOfApprovalInboxItemDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ApprovalInboxItemDto"
+            }
+          },
+          "pageNumber": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "pageSize": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "totalCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "totalPages": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "hasNext": {
+            "type": "boolean"
+          },
+          "hasPrevious": {
+            "type": "boolean"
+          }
+        }
+      },
       "PagedResponseOfAuditSummaryDto": {
         "type": "object",
         "properties": {
@@ -53189,48 +55206,6 @@
           }
         }
       },
-      "PagedResponseOfWorkflowTaskDto": {
-        "required": [
-          "items",
-          "pageNumber",
-          "pageSize",
-          "totalCount",
-          "totalPages",
-          "hasNext",
-          "hasPrevious"
-        ],
-        "type": "object",
-        "properties": {
-          "items": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/WorkflowTaskDto"
-            }
-          },
-          "pageNumber": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "pageSize": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "totalCount": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "totalPages": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "hasNext": {
-            "type": "boolean"
-          },
-          "hasPrevious": {
-            "type": "boolean"
-          }
-        }
-      },
       "PagedResponseOfWorkforceTransactionSummaryDto": {
         "type": "object",
         "properties": {
@@ -53663,43 +55638,6 @@
               "string"
             ],
             "format": "double"
-          }
-        }
-      },
-      "PendingUserActionDto": {
-        "required": [
-          "eventName",
-          "action",
-          "metadata"
-        ],
-        "type": "object",
-        "properties": {
-          "eventName": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "description": "Distinct Elsa event name, such as user-action:approve."
-          },
-          "action": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "description": "Action value to send to TriggerWorkflowUserAction."
-          },
-          "metadata": {
-            "type": [
-              "null",
-              "object"
-            ],
-            "description": "Optional UI configuration, such as icon, color or comment requirements."
-          },
-          "assignmentRefId": {
-            "type": [
-              "null",
-              "string"
-            ]
           }
         }
       },
@@ -56718,6 +58656,81 @@
           }
         }
       },
+      "SubmitApprovalActionRequest": {
+        "required": [
+          "action"
+        ],
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string"
+          },
+          "comment": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "actionInput": {},
+          "reviewRefId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "SubmitApprovalActionResponse": {
+        "required": [
+          "applied",
+          "documentRefId",
+          "reviewRefId",
+          "actionTaken",
+          "isCustomAction",
+          "stageCompleted",
+          "documentStatus",
+          "businessStatus",
+          "isProcessCompleted",
+          "actionedAtUtc"
+        ],
+        "type": "object",
+        "properties": {
+          "applied": {
+            "type": "boolean"
+          },
+          "documentRefId": {
+            "type": "string"
+          },
+          "reviewRefId": {
+            "type": "string"
+          },
+          "actionTaken": {
+            "type": "string"
+          },
+          "isCustomAction": {
+            "type": "boolean"
+          },
+          "stageCompleted": {
+            "type": "boolean"
+          },
+          "documentStatus": {
+            "$ref": "#/components/schemas/ApprovalDocumentStatus"
+          },
+          "businessStatus": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "isProcessCompleted": {
+            "type": "boolean"
+          },
+          "actionedAtUtc": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
       "SubmitLeaveRequestBody": {
         "type": "object",
         "properties": {
@@ -57515,66 +59528,6 @@
               "null",
               "string"
             ]
-          }
-        }
-      },
-      "TriggerUserActionRequest": {
-        "required": [
-          "instanceId",
-          "action"
-        ],
-        "type": "object",
-        "properties": {
-          "instanceId": {
-            "maxLength": 256,
-            "minLength": 1,
-            "type": "string",
-            "description": "Workflow instance ID from the task or workflow."
-          },
-          "action": {
-            "maxLength": 128,
-            "minLength": 1,
-            "type": "string",
-            "description": "Action returned by ListWorkflowUserActions, including custom actions."
-          },
-          "payload": {},
-          "metadata": {
-            "type": [
-              "null",
-              "object"
-            ],
-            "description": "Optional additional key-value pairs for this action."
-          },
-          "assignmentRefId": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "description": "Required for an assigned review. Use the assignmentRefId from the selected action."
-          }
-        }
-      },
-      "TriggerUserActionResponse": {
-        "required": [
-          "eventName",
-          "instanceId",
-          "action",
-          "dispatched"
-        ],
-        "type": "object",
-        "properties": {
-          "eventName": {
-            "type": "string"
-          },
-          "instanceId": {
-            "type": "string"
-          },
-          "action": {
-            "type": "string"
-          },
-          "dispatched": {
-            "type": "boolean",
-            "description": "True when Elsa accepted this action. This does not indicate that the whole workflow has finished."
           }
         }
       },
@@ -60316,6 +62269,17 @@
           }
         }
       },
+      "WithdrawApprovalDocumentRequest": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
       "WorkerDirectoryDto": {
         "required": [
           "workRelationshipRefId",
@@ -61095,190 +63059,6 @@
           "Cancelling"
         ]
       },
-      "WorkflowTaskDto": {
-        "required": [
-          "taskRefId",
-          "instanceId",
-          "definitionId",
-          "workflowVersion",
-          "assignmentRefId",
-          "activityExecutionId",
-          "correlationId",
-          "sourceName",
-          "objectType",
-          "documentId",
-          "documentNumber",
-          "title",
-          "sourceUrl",
-          "documentSnapshot",
-          "ownerUserId",
-          "initiatorUserId",
-          "assigneeUserId",
-          "message",
-          "executionStatus",
-          "assignmentStatus",
-          "businessStatus",
-          "openReviewCount",
-          "actionTaken",
-          "completedByUserId",
-          "cancellationReason",
-          "createdAtUtc",
-          "closedAtUtc"
-        ],
-        "type": "object",
-        "properties": {
-          "taskRefId": {
-            "type": "string",
-            "description": "Stable document task ID, available before assignment and shared across parallel reviews."
-          },
-          "instanceId": {
-            "type": "string",
-            "description": "Workflow instance ID used by the UserActions endpoints."
-          },
-          "definitionId": {
-            "type": "string"
-          },
-          "workflowVersion": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "assignmentRefId": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "description": "Review step ID. Null until assigned. Use this for parallel inbox row keys."
-          },
-          "activityExecutionId": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "correlationId": {
-            "type": "string"
-          },
-          "sourceName": {
-            "type": "string"
-          },
-          "objectType": {
-            "type": "string"
-          },
-          "documentId": {
-            "type": "string"
-          },
-          "documentNumber": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "title": {
-            "type": "string"
-          },
-          "sourceUrl": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "description": "Application-relative link to the source document."
-          },
-          "documentSnapshot": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "description": "JSON-encoded string of selected document fields captured at assignment time."
-          },
-          "ownerUserId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "initiatorUserId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "assigneeUserId": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "description": "Null while the submitted document has no reviewer.",
-            "format": "uuid"
-          },
-          "message": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "executionStatus": {
-            "enum": [
-              "Starting",
-              "Running",
-              "Completed",
-              "Cancelled",
-              "Failed"
-            ],
-            "type": "string",
-            "description": "Elsa execution state, independent of the business outcome."
-          },
-          "assignmentStatus": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "description": "Pending, Completed, Superseded or Cancelled. Null until assigned."
-          },
-          "businessStatus": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "description": "Latest status set by the workflow definition. Null until the first update."
-          },
-          "openReviewCount": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "format": "int32"
-          },
-          "actionTaken": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "description": "The decision that completed this assignment, such as Approve or Reject."
-          },
-          "completedByUserId": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "uuid"
-          },
-          "cancellationReason": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "createdAtUtc": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "closedAtUtc": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "description": "Document end time in My Tasks, assignment close time in the inbox.",
-            "format": "date-time"
-          }
-        }
-      },
       "WorkforceTransactionDetailDto": {
         "required": [
           "referenceId",
@@ -61990,7 +63770,7 @@
       "name": "Chat"
     },
     {
-      "name": "Workflows"
+      "name": "Approvals"
     },
     {
       "name": "MasterData"

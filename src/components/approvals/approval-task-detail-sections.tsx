@@ -1,202 +1,191 @@
-import { useTranslation as useWorkflowTranslation } from "react-i18next"
-import "@/lib/i18n"
-import { ArrowLeftIcon, ExternalLinkIcon, RefreshCwIcon, WorkflowIcon } from "lucide-react"
-import type { WorkflowTaskDto } from "@/api/generated/types/WorkflowTaskDto"
-import {
-  ApprovalAssignmentStatusBadge,
-  ApprovalBusinessStatusBadge,
-  ApprovalDecisionBadge,
-  ApprovalStatusBadge,
-} from "@/components/approvals/approval-status-badges"
-import { Badge } from "@/components/ui/badge"
+import type { ApprovalDocumentDetailDto } from "@/api/generated/types/ApprovalDocumentDetailDto"
+import { Separator } from "@/components/ui/separator"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { DocumentStatus } from "./approval-row"
+import { useTranslation } from "react-i18next"
+import type { ApprovalStageDetailDto } from "@/api/generated/types/ApprovalStageDetailDto"
+import { Badge } from "@/components/ui/badge"
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import {
-  formatApprovalTimestamp,
-  getTaskDocumentReference,
+  ItemActions,
+  ItemGroup,
+  Item,
+  ItemContent,
+  ItemTitle,
+  ItemHeader,
+  ItemDescription,
+} from "@/components/ui/item"
+import { Empty, EmptyHeader, EmptyTitle } from "@/components/ui/empty"
+import {
+  formatApprovalTimestamp as date,
   isSafeInternalSourceUrl,
-  parseOpenReviewCount,
 } from "@/lib/approvals/approval-snapshot-parsers"
+import { separateActionWords } from "@/lib/approvals/approval-api-parsers"
 
-function DetailRow({
-  label,
-  value,
-  mono,
-}: Readonly<{ label: string; value: string; mono?: boolean }>) {
+function NoHistory({ label }: { label: string }) {
   return (
-    <div className="flex items-start justify-between gap-4 py-2 text-sm">
-      <span className="shrink-0 text-muted-foreground">{label}</span>
-      <span
-        className={
-          mono
-            ? "break-all text-right font-mono text-xs text-foreground"
-            : "text-right font-medium text-foreground"
-        }
-      >
-        {value}
-      </span>
-    </div>
+    <Empty>
+      <EmptyHeader>
+        <EmptyTitle>{label}</EmptyTitle>
+      </EmptyHeader>
+    </Empty>
+  )
+}
+function Reviewers({ stage }: { stage: ApprovalStageDetailDto }) {
+  const { t } = useTranslation()
+  return (
+    <ItemGroup>
+      {stage.reviews.map((review) => (
+        <Item variant="muted" size="sm" role="listitem" key={review.reviewRefId}>
+          <ItemContent className="min-w-0">
+            <ItemHeader className="flex-wrap">
+              <ItemTitle className="line-clamp-none">
+                {review.reviewerName || review.reviewerUserId}
+              </ItemTitle>
+              <Badge variant="outline" className="max-w-full whitespace-normal">
+                {review.decision || t("review." + review.status)}
+              </Badge>
+            </ItemHeader>
+            <ItemDescription className="line-clamp-none">
+              {review.resolvedByRule} · {date(review.reviewedAtUtc ?? review.assignedAtUtc)}
+            </ItemDescription>
+            {review.dueAtUtc && !review.reviewedAtUtc && (
+              <ItemDescription>
+                {t("review.due")} {date(review.dueAtUtc)}
+              </ItemDescription>
+            )}
+            {review.comment && <p className="whitespace-pre-wrap">{review.comment}</p>}
+          </ItemContent>
+        </Item>
+      ))}
+    </ItemGroup>
   )
 }
 
-export function TaskDetailTopBar({
-  task,
-  backLabel,
-  isRefetching,
-  onBack,
-  onRefresh,
-  onOpenSource,
-  onOpenWorkflow,
-}: Readonly<{
-  task: WorkflowTaskDto
-  backLabel: string
-  isRefetching: boolean
-  onBack: () => void
-  onRefresh: () => void
-  onOpenSource: (url: string) => void
-  onOpenWorkflow: (instanceId: string) => void
-}>) {
-  const { t: workflowT } = useWorkflowTranslation()
-  const safeSourceUrl = isSafeInternalSourceUrl(task.sourceUrl) ? task.sourceUrl : null
-
+export function ReviewStages({ stages }: { stages: ApprovalStageDetailDto[] }) {
+  const { t } = useTranslation()
+  if (!stages.length) return <NoHistory label={t("review.noStages")} />
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2">
-      <Button type="button" size="sm" variant="ghost" onClick={onBack}>
-        <ArrowLeftIcon />
-        {backLabel}
-      </Button>
-
-      <div className="flex flex-wrap items-center gap-2">
-        <Button
-          type="button"
-          size="sm"
-          variant="outline"
-          disabled={isRefetching}
-          onClick={onRefresh}
-        >
-          <RefreshCwIcon className={isRefetching ? "animate-spin" : undefined} />
-          {workflowT("workflows.text.refresh", { defaultValue: "Refresh" })}
-        </Button>
-
-        {safeSourceUrl && (
-          <Button
-            type="button"
-            size="sm"
-            variant="outline"
-            onClick={() => onOpenSource(safeSourceUrl)}
-          >
-            <ExternalLinkIcon />
-            {workflowT("workflows.text.open_source_document", {
-              defaultValue: "Open source document",
-            })}
-          </Button>
-        )}
-
-        <Button
-          type="button"
-          size="sm"
-          variant="outline"
-          onClick={() => onOpenWorkflow(task.instanceId)}
-        >
-          <WorkflowIcon />
-          {workflowT("workflows.text.view_workflow_run", { defaultValue: "View workflow run" })}
-        </Button>
-      </div>
-    </div>
+    <ItemGroup>
+      {stages
+        .toSorted((a, b) => Number(a.stageOrder) - Number(b.stageOrder))
+        .map((stage) => (
+          <Card role="listitem" key={stage.stageRefId}>
+            <CardHeader>
+              <CardTitle className="flex flex-wrap items-center gap-2">
+                <h3>
+                  {stage.stageOrder}. {stage.stageName}
+                </h3>
+                <Badge variant="secondary" className="max-w-full whitespace-normal">
+                  {stage.outcome || t("review." + stage.status)}
+                </Badge>
+              </CardTitle>
+              <CardDescription>
+                {separateActionWords(stage.mode)} · {t("review.required")} {stage.requiredCount}
+                {stage.dueAtUtc && " · " + t("review.due") + " " + date(stage.dueAtUtc)}
+              </CardDescription>
+              {stage.instructions && <p className="whitespace-pre-wrap">{stage.instructions}</p>}
+            </CardHeader>
+            {stage.reviews.length > 0 && (
+              <CardContent>
+                <Reviewers stage={stage} />
+              </CardContent>
+            )}
+          </Card>
+        ))}
+    </ItemGroup>
   )
 }
 
-export function TaskHeaderCard({ task }: Readonly<{ task: WorkflowTaskDto }>) {
-  return (
-    <div className="flex flex-col gap-2 rounded-lg border bg-card p-4 sm:p-5">
-      <div className="flex flex-wrap items-center gap-2">
-        <ApprovalStatusBadge status={task.executionStatus} />
-        <ApprovalAssignmentStatusBadge status={task.assignmentStatus} />
-        <ApprovalBusinessStatusBadge status={task.businessStatus} />
-        <ApprovalDecisionBadge actionTaken={task.actionTaken} />
-        <Badge variant="secondary">{task.sourceName}</Badge>
-        <Badge variant="outline">{task.objectType}</Badge>
-      </div>
-      <h1 className="text-xl font-semibold tracking-tight text-foreground">{task.title}</h1>
-      <p className="font-mono text-xs text-muted-foreground">{getTaskDocumentReference(task)}</p>
-      {task.message && <p className="pt-1 text-sm text-muted-foreground">{task.message}</p>}
-    </div>
+export function ReviewedTask({
+  stages,
+  reviewRefId,
+}: {
+  stages: ApprovalStageDetailDto[]
+  reviewRefId?: string
+}) {
+  const { t } = useTranslation()
+  const stage = stages.find((item) =>
+    item.reviews.some((review) => review.reviewRefId === reviewRefId)
   )
-}
-
-export function TaskMetadataCard({
-  task,
-  resolveUserName,
-}: Readonly<{
-  task: WorkflowTaskDto
-  resolveUserName: (userId: string | null | undefined) => string
-}>) {
-  const { t: workflowT } = useWorkflowTranslation()
+  const review = stage?.reviews.find(
+    (item) => item.reviewRefId === reviewRefId && item.status === "Reviewed"
+  )
+  if (!stage || !review) return null
   return (
     <Card>
-      <CardHeader className="pb-2">
-        <CardTitle className="text-base">
-          {workflowT("workflows.text.assignment_details", { defaultValue: "Assignment Details" })}
-        </CardTitle>
+      <CardHeader>
+        <CardDescription>
+          {t("review.reviewRecord")} · {stage.stageName}
+        </CardDescription>
+        <CardTitle className="text-lg">{review.decision?.trim() || t("review.Reviewed")}</CardTitle>
+        <CardDescription>
+          {[review.reviewerName, date(review.reviewedAtUtc)].filter(Boolean).join(" · ")}
+        </CardDescription>
       </CardHeader>
-      <CardContent className="divide-y">
-        <DetailRow
-          label={workflowT("workflows.text.owner", { defaultValue: "Owner" })}
-          value={resolveUserName(task.ownerUserId)}
-        />
-        <DetailRow
-          label={workflowT("workflows.text.initiator", { defaultValue: "Initiator" })}
-          value={resolveUserName(task.initiatorUserId)}
-        />
-        <DetailRow
-          label={workflowT("workflows.text.assignee", { defaultValue: "Assignee" })}
-          value={
-            task.assigneeUserId
-              ? resolveUserName(task.assigneeUserId)
-              : workflowT("workflows.text.unassigned")
-          }
-        />
-        {task.completedByUserId && (
-          <DetailRow
-            label={workflowT("workflows.text.completed_by", { defaultValue: "Completed By" })}
-            value={resolveUserName(task.completedByUserId)}
-          />
-        )}
-        <DetailRow
-          label={workflowT("workflows.text.created", { defaultValue: "Created" })}
-          value={formatApprovalTimestamp(task.createdAtUtc)}
-        />
-        {task.closedAtUtc && (
-          <DetailRow
-            label={workflowT("workflows.text.closed", { defaultValue: "Closed" })}
-            value={formatApprovalTimestamp(task.closedAtUtc)}
-          />
-        )}
-        <DetailRow
-          label={workflowT("workflows.text.open_reviews", { defaultValue: "Open Reviews" })}
-          value={String(parseOpenReviewCount(task.openReviewCount))}
-        />
-        <DetailRow
-          label={workflowT("workflows.text.workflow_version", { defaultValue: "Workflow Version" })}
-          value={`v${task.workflowVersion}`}
-        />
-        <DetailRow
-          label={workflowT("workflows.text.instance_id", { defaultValue: "Instance ID" })}
-          value={task.instanceId}
-          mono
-        />
-        {task.assignmentRefId && (
-          <DetailRow
-            label={workflowT("workflows.text.assignment_id", { defaultValue: "Assignment ID" })}
-            value={task.assignmentRefId}
-            mono
-          />
-        )}
-        <DetailRow
-          label={workflowT("workflows.text.task_id", { defaultValue: "Task ID" })}
-          value={task.taskRefId}
-          mono
-        />
+      {review.comment?.trim() && (
+        <CardContent className="text-sm whitespace-pre-wrap">{review.comment}</CardContent>
+      )}
+    </Card>
+  )
+}
+
+export function Summary({ doc }: { doc: ApprovalDocumentDetailDto }) {
+  const { t } = useTranslation()
+  const fields = [
+    ["for", doc.anchorName || doc.anchorPersonRefId],
+    ["by", doc.isOnBehalf && (doc.initiatorName || doc.initiatorUserId)],
+    ["Submitted", date(doc.submittedAtUtc)],
+    ["Completed", doc.completedAtUtc && date(doc.completedAtUtc)],
+    ["stage", doc.currentStageName],
+    ["outcome", doc.finalOutcome],
+  ]
+  return (
+    <Card>
+      <CardHeader>
+        <ItemActions className="flex-wrap">
+          <DocumentStatus status={doc.status} />
+          {doc.businessStatus && (
+            <Badge variant="outline" className="max-w-full whitespace-normal">
+              {doc.businessStatus}
+            </Badge>
+          )}
+          {doc.isOnBehalf && <Badge variant="secondary">{t("review.onBehalf")}</Badge>}
+          <CardDescription>
+            {[doc.source, doc.documentType, doc.title && doc.documentNo]
+              .filter(Boolean)
+              .join(" · ")}
+          </CardDescription>
+        </ItemActions>
+        <ItemActions className="flex-wrap justify-between">
+          <CardTitle className="text-xl sm:text-2xl">
+            <h1>{doc.title || doc.documentNo}</h1>
+          </CardTitle>
+          {isSafeInternalSourceUrl(doc.sourceUrl) && (
+            <Button
+              className="max-md:h-10"
+              variant="outline"
+              nativeButton={false}
+              render={<a href={doc.sourceUrl} />}
+            >
+              {t("review.openSource")}
+            </Button>
+          )}
+        </ItemActions>
+      </CardHeader>
+      <Separator />
+      <CardContent>
+        <dl className="grid grid-cols-2 gap-3 @2xl:flex @2xl:flex-wrap @2xl:gap-x-10">
+          {fields.map(
+            ([label, value]) =>
+              value && (
+                <div key={String(label)}>
+                  <dt className="text-xs text-muted-foreground">{t("review." + label)}</dt>
+                  <dd className="mt-1 text-sm font-medium">{value}</dd>
+                </div>
+              )
+          )}
+        </dl>
       </CardContent>
     </Card>
   )

@@ -1,8 +1,7 @@
 import { describe, expect, it } from "vitest"
-import type { PendingUserActionDto } from "@/api/generated/types/PendingUserActionDto"
+import type { ApprovalActionDefinitionDto } from "@/api/generated/types/ApprovalActionDefinitionDto"
 import {
   classifyApprovalActionError,
-  filterActionsForTask,
   formatActionDisplayLabel,
   inferActionButtonVariant,
   normalizeEligibleActions,
@@ -12,9 +11,8 @@ import type { EligibleApprovalAction } from "@/lib/approvals/approval-types"
 function makeAction(overrides: Partial<EligibleApprovalAction> = {}): EligibleApprovalAction {
   return {
     key: "doc::approve",
-    eventName: "approve",
+    isCustom: false,
     action: "approve",
-    assignmentRefId: null,
     uiMeta: { requireComment: false, allowComment: false },
     rawMetadata: null,
     ...overrides,
@@ -25,33 +23,23 @@ describe("approval-api-parsers (black-box)", () => {
   describe("normalizeEligibleActions", () => {
     it("returns empty array for undefined or non-array inputs", () => {
       expect(normalizeEligibleActions(undefined)).toEqual([])
-      expect(normalizeEligibleActions("bad" as unknown as PendingUserActionDto[])).toEqual([])
+      expect(normalizeEligibleActions("bad" as unknown as ApprovalActionDefinitionDto[])).toEqual(
+        []
+      )
     })
 
-    it("skips entries with blank action and deduplicates by assignmentRefId::eventName", () => {
-      const input: PendingUserActionDto[] = [
-        { action: "   ", eventName: "empty" },
-        { action: "Approve", eventName: "on_approve", assignmentRefId: "a1" },
-        { action: "ApproveDuplicate", eventName: "on_approve", assignmentRefId: "a1" },
-        { action: "Reject", eventName: "on_reject", assignmentRefId: null },
-      ]
-      const result = normalizeEligibleActions(input)
-      expect(result).toHaveLength(2)
-      expect(result[0]?.key).toBe("a1::on_approve")
-      expect(result[0]?.action).toBe("Approve")
-      expect(result[1]?.key).toBe("doc::on_reject")
+    it("deduplicates trimmed actions", () => {
+      expect(
+        normalizeEligibleActions(
+          [" ", "Send", " Send "].map((action) => ({ action, isCustom: true, metadata: null }))
+        )
+      ).toMatchObject([{ action: "Send", isCustom: true }])
     })
-
-    it("falls back eventName to trimmed action when eventName is blank", () => {
-      const result = normalizeEligibleActions([{ action: "  send_back  ", eventName: "  " }])
-      expect(result[0]?.eventName).toBe("send_back")
-      expect(result[0]?.key).toBe("doc::send_back")
-    })
-
     it("parses metadata aliases and forces allowComment when requireComment is true", () => {
       const result = normalizeEligibleActions([
         {
           action: "reject",
+          isCustom: false,
           metadata: {
             displayName: "Decline Request",
             helpText: "Provide details",
@@ -82,11 +70,15 @@ describe("approval-api-parsers (black-box)", () => {
 
     it("maps variant aliases and defaults invalid metadata safely", () => {
       const result = normalizeEligibleActions([
-        { action: "a1", metadata: { variant: "ghost" } },
-        { action: "a2", metadata: { variant: "PRIMARY" } },
-        { action: "a3", metadata: { variant: "secondary" } },
-        { action: "a4", metadata: { variant: "unknown-color" } },
-        { action: "a5", metadata: ["not-a-record"] as unknown as Record<string, unknown> },
+        { action: "a1", isCustom: false, metadata: { variant: "ghost" } },
+        { action: "a2", isCustom: false, metadata: { variant: "PRIMARY" } },
+        { action: "a3", isCustom: false, metadata: { variant: "secondary" } },
+        { action: "a4", isCustom: false, metadata: { variant: "unknown-color" } },
+        {
+          action: "a5",
+          isCustom: false,
+          metadata: ["not-a-record"] as unknown as Record<string, unknown>,
+        },
       ])
       expect(result.map((r) => r.uiMeta.variant)).toEqual([
         "outline",
@@ -96,25 +88,6 @@ describe("approval-api-parsers (black-box)", () => {
         undefined,
       ])
       expect(result[4]?.rawMetadata).toBeNull()
-    })
-  })
-
-  describe("filterActionsForTask", () => {
-    const docAction = makeAction({ key: "doc::a", assignmentRefId: null })
-    const task1Action = makeAction({ key: "t1::b", assignmentRefId: "t1" })
-    const task2Action = makeAction({ key: "t2::c", assignmentRefId: "t2" })
-    const all = [docAction, task1Action, task2Action]
-
-    it("returns a shallow copy of all actions when assignmentRefId is nullish", () => {
-      const res = filterActionsForTask(all, null)
-      expect(res).toEqual(all)
-      expect(res).not.toBe(all)
-      expect(filterActionsForTask(all, undefined)).toEqual(all)
-    })
-
-    it("keeps document-level actions and those matching assignmentRefId", () => {
-      expect(filterActionsForTask(all, "t1").map((a) => a.key)).toEqual(["doc::a", "t1::b"])
-      expect(filterActionsForTask(all, "other").map((a) => a.key)).toEqual(["doc::a"])
     })
   })
 

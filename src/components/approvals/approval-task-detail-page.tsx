@@ -1,131 +1,193 @@
-import { useTranslation as useWorkflowTranslation } from "react-i18next"
-import "@/lib/i18n"
-import * as React from "react"
+import { approvalListTitles, type ApprovalListId } from "@/lib/approvals/approval-types"
+import { ItemActions } from "@/components/ui/item"
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs"
+import { Spinner } from "@/components/ui/spinner"
 import { useNavigate } from "@tanstack/react-router"
-import { AlertTriangleIcon, ArrowLeftIcon } from "lucide-react"
-import { ApprovalDetailActionsBar } from "@/components/approvals/approval-detail-actions-bar"
-import { ApprovalDocumentSnapshotCard } from "@/components/approvals/approval-document-snapshot-card"
-import {
-  ApprovalEmptyState,
-  ApprovalErrorState,
-  ApprovalListSkeleton,
-} from "@/components/approvals/approval-list-states"
-import {
-  TaskDetailTopBar,
-  TaskHeaderCard,
-  TaskMetadataCard,
-} from "@/components/approvals/approval-task-detail-sections"
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
+import { useTranslation } from "react-i18next"
+import type { ApprovalDocumentDetailDto } from "@/api/generated/types/ApprovalDocumentDetailDto"
 import { Button } from "@/components/ui/button"
-import { useApprovalTaskResolver } from "@/hooks/use-approval-queries"
-import { useTenantUsersDirectory } from "@/hooks/use-chat-users"
+import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card"
+import { useApprovalDocument, useLatestApproval } from "@/hooks/use-approval-queries"
+import { formatApprovalTimestamp as date } from "@/lib/approvals/approval-snapshot-parsers"
+import { ApprovalDocumentData } from "./approval-document-snapshot-card"
+import { ApprovalErrorState, ApprovalListSkeleton } from "./approval-list-states"
+import { ApprovalDetailActionsBar } from "./approval-detail-actions-bar"
+import { ApprovalActivity } from "./approval-activity"
+import { ReviewStages, ReviewedTask, Summary } from "./approval-task-detail-sections"
+import { DocumentStatus } from "./approval-row"
 
-export interface ApprovalTaskDetailPageProps {
-  taskId: string
-  assignmentId?: string
-  fromList?: "awaiting" | "my-tasks"
+interface Props {
+  documentRefId: string
+  fromList?: ApprovalListId
+  reviewRefId?: string
 }
 
-export function ApprovalTaskDetailPage({
-  taskId,
-  assignmentId,
-  fromList,
-}: Readonly<ApprovalTaskDetailPageProps>) {
-  const { t: workflowT } = useWorkflowTranslation()
+type HistoryProps = { doc: ApprovalDocumentDetailDto; fromList: Props["fromList"] }
+function Attempts({ doc, fromList }: HistoryProps) {
+  const { t } = useTranslation()
   const navigate = useNavigate()
-  const { task, isLoading, isError, error, isRefetching, refetchTask } = useApprovalTaskResolver(
-    taskId,
-    assignmentId
-  )
-  const { getUserSummary } = useTenantUsersDirectory()
-
-  const resolveUserName = React.useCallback(
-    (userId: string | null | undefined) => (userId ? getUserSummary(userId).name : "—"),
-    [getUserSummary]
-  )
-
-  const handleBack = React.useCallback(() => {
+  const { source, documentType, documentNo } = doc
+  const latest = useLatestApproval({ source, documentType, documentNo })
+  const open = (taskId: string) =>
     void navigate({
-      to: fromList === "my-tasks" ? "/approvals/my-tasks" : "/approvals/awaiting",
+      to: "/approvals/tasks/$taskId",
+      params: { taskId },
+      search: { from: fromList },
     })
-  }, [fromList, navigate])
-
-  const backLabel = workflowT(
-    fromList === "my-tasks" ? "workflows.text.back_my_tasks" : "workflows.text.back_awaiting"
-  )
-
-  if (isLoading) {
-    return (
-      <div className="mx-auto flex w-full max-w-5xl flex-col gap-4 p-4 sm:p-6">
-        <ApprovalListSkeleton rows={4} />
-      </div>
-    )
+  const checkLatest = async () => {
+    const response = await latest.refetch()
+    if (response.isSuccess && response.data.documentRefId !== doc.documentRefId)
+      open(response.data.documentRefId)
   }
-
-  if (isError || !task) {
-    return (
-      <div className="mx-auto flex w-full max-w-5xl flex-col gap-4 p-4 sm:p-6">
-        <Button type="button" size="sm" variant="ghost" className="self-start" onClick={handleBack}>
-          <ArrowLeftIcon />
-          {backLabel}
-        </Button>
-        {isError ? (
-          <ApprovalErrorState error={error} onRetry={() => void refetchTask()} />
-        ) : (
-          <ApprovalEmptyState
-            title={workflowT("workflows.text.task_not_found", { defaultValue: "Task not found" })}
-            description={workflowT(
-              "workflows.text.this_assignment_may_have_been_removed_or_it_belongs_to_another_user_or",
-              {
-                defaultValue:
-                  "This assignment may have been removed, or it belongs to another user or tenant.",
-              }
-            )}
-          />
-        )}
-      </div>
-    )
-  }
-
   return (
-    <div className="mx-auto flex w-full max-w-5xl flex-col gap-4 p-4 sm:p-6">
-      <TaskDetailTopBar
-        task={task}
-        backLabel={backLabel}
-        isRefetching={isRefetching}
-        onBack={handleBack}
-        onRefresh={() => void refetchTask()}
-        onOpenSource={(url) => void navigate({ to: url })}
-        onOpenWorkflow={(instanceId) =>
-          void navigate({
-            to: "/workflows/running/$instanceId",
-            params: { instanceId },
-          })
-        }
-      />
+    <Card>
+      <CardHeader>
+        <CardTitle>{t("review.history")}</CardTitle>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-2">
+        {doc.attempts.map((item) => (
+          <Button
+            variant="outline"
+            key={item.documentRefId}
+            className="h-auto justify-between gap-2 py-2 text-left whitespace-normal"
+            disabled={item.documentRefId === doc.documentRefId}
+            onClick={() => open(item.documentRefId)}
+          >
+            <span>
+              {t("review.attempt")} {item.attemptNo}
+              <span className="block text-xs font-normal">{date(item.submittedAtUtc)}</span>
+            </span>
+            <DocumentStatus status={item.status} />
+          </Button>
+        ))}
+        <Button variant="secondary" onClick={() => void checkLatest()} disabled={latest.isFetching}>
+          {t("review.latest")}
+        </Button>
+        {latest.isError && <p role="alert">{t("review.failed")}</p>}
+        {latest.isSuccess && latest.data.documentRefId === doc.documentRefId && (
+          <p className="text-xs text-muted-foreground">{t("review.current")}</p>
+        )}
+      </CardContent>
+    </Card>
+  )
+}
 
-      <TaskHeaderCard task={task} />
+export function ApprovalTaskDetailPage({ documentRefId, reviewRefId, fromList }: Props) {
+  const navigate = useNavigate()
+  const { t } = useTranslation()
+  const history = fromList === "reviewed"
+  const { detail, actions, logs } = useApprovalDocument(documentRefId, !history)
 
-      {task.cancellationReason && (
-        <Alert>
-          <AlertTriangleIcon className="size-4" />
-          <AlertTitle>
-            {workflowT("workflows.text.cancellation_reason", {
-              defaultValue: "Cancellation reason",
-            })}
-          </AlertTitle>
-          <AlertDescription>{task.cancellationReason}</AlertDescription>
-        </Alert>
+  const origin = fromList ?? "awaiting"
+  const destination = t(approvalListTitles[origin])
+  const backLabel = t("review.backTo", { destination })
+  return (
+    <div className="@container mx-auto flex w-full min-w-0 max-w-6xl flex-col gap-4 p-4 wrap-anywhere sm:p-6">
+      <ItemActions className="flex-wrap justify-between">
+        <Button
+          variant="outline"
+          className="max-md:h-10"
+          aria-label={backLabel}
+          onClick={() => void navigate({ to: `/approvals/${origin}` as const })}
+        >
+          <span aria-hidden="true">←</span>
+          <span className="@sm:hidden">{t("review.back")}</span>
+          <span className="hidden @sm:inline">{backLabel}</span>
+        </Button>
+        <Button
+          variant="outline"
+          className="max-md:h-10"
+          disabled={detail.isFetching}
+          onClick={() => {
+            void detail.refetch()
+            if (!history) void actions.refetch()
+            void logs.refetch()
+          }}
+        >
+          {detail.isFetching && <Spinner />}
+          {t("approvals.refresh")}
+        </Button>
+      </ItemActions>
+      {detail.isPending && <ApprovalListSkeleton />}
+      {detail.isError && (
+        <ApprovalErrorState error={detail.error} onRetry={() => void detail.refetch()} />
       )}
-
-      <ApprovalDetailActionsBar task={task} onRefreshTask={() => void refetchTask()} />
-
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-        <div className="lg:col-span-2">
-          <ApprovalDocumentSnapshotCard documentSnapshot={task.documentSnapshot} />
-        </div>
-        <TaskMetadataCard task={task} resolveUserName={resolveUserName} />
-      </div>
+      {detail.isSuccess && (
+        <>
+          <Summary doc={detail.data} />
+          <div className="grid min-w-0 grid-cols-1 items-start gap-5 @4xl:has-[aside:not(:empty)]:grid-cols-[minmax(0,1fr)_19rem]">
+            <aside className="empty:hidden grid min-w-0 grid-cols-1 gap-4 @4xl:sticky @4xl:top-4 @4xl:col-start-2 @4xl:row-start-1">
+              {history ? (
+                <ReviewedTask stages={detail.data.stages} reviewRefId={reviewRefId} />
+              ) : (
+                <>
+                  {actions.isPending && <ApprovalListSkeleton rows={1} />}
+                  {actions.isError && (
+                    <ApprovalErrorState
+                      error={actions.error}
+                      onRetry={() => void actions.refetch()}
+                    />
+                  )}
+                  {actions.isSuccess && (
+                    <ApprovalDetailActionsBar
+                      key={actions.data.reviewRefId}
+                      doc={detail.data}
+                      reviewRefId={reviewRefId}
+                      data={actions.data}
+                      refreshing={actions.isFetching}
+                    />
+                  )}
+                </>
+              )}
+            </aside>
+            <div className="grid min-w-0 grid-cols-1 gap-5 @4xl:col-start-1 @4xl:row-start-1">
+              <ApprovalDocumentData
+                payload={detail.data.payload}
+                result={detail.data.resultPayload}
+              />
+              <section className="grid min-w-0 gap-3" aria-labelledby="review-stages">
+                <h2 id="review-stages" className="text-lg font-semibold">
+                  {t("review.stages")}
+                </h2>
+                <ReviewStages stages={detail.data.stages} />
+              </section>
+              <ReviewHistory doc={detail.data} logs={logs} fromList={fromList} />
+            </div>
+          </div>
+        </>
+      )}
     </div>
+  )
+}
+function ReviewHistory({
+  doc,
+  logs,
+  fromList,
+}: HistoryProps & { logs: ReturnType<typeof useApprovalDocument>["logs"] }) {
+  const { t } = useTranslation()
+  return (
+    <Tabs defaultValue="activity" className="min-w-0 gap-3">
+      <TabsList
+        variant="line"
+        aria-label={t("review.history")}
+        className="w-full border-b group-data-horizontal/tabs:h-11"
+      >
+        {["activity", "attempts"].map((key) => (
+          <TabsTrigger className="text-xs sm:text-sm" key={key} value={key}>
+            {t("review." + key)}
+          </TabsTrigger>
+        ))}
+      </TabsList>
+      <TabsContent value="activity">
+        {logs.isPending && <ApprovalListSkeleton rows={2} />}
+        {logs.isError && (
+          <ApprovalErrorState error={logs.error} onRetry={() => void logs.refetch()} />
+        )}
+        {logs.isSuccess && <ApprovalActivity logs={logs.data} stages={doc.stages} />}
+      </TabsContent>
+      <TabsContent value="attempts">
+        <Attempts doc={doc} fromList={fromList} />
+      </TabsContent>
+    </Tabs>
   )
 }
