@@ -74,7 +74,7 @@ function inferModuleLocation(
     return { moduleId: linkMatch[1] }
   }
   if (type === "workflow.task") {
-    return { moduleId: "approvals", menuId: "awaiting" }
+    return { moduleId: "approvals", menuId: "inbox" }
   }
   const sourceModule = source ? SOURCE_MODULE_MAP[source.toLowerCase()] : undefined
   return typeof sourceModule === "string" ? { moduleId: sourceModule } : {}

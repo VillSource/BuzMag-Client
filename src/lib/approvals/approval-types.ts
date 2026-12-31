@@ -58,19 +58,22 @@ export interface ClassifiedApprovalError {
 }
 
 export const approvalListIds = {
-  inbox: "awaiting",
+  inbox: "inbox",
   history: "reviewed",
-  mine: "my-tasks",
-  forMe: "submitted-for-me",
+  mine: "sent",
+  forMe: "delegated",
 } as const
 export type ApprovalListId = (typeof approvalListIds)[ApprovalFilters["view"]]
 export const approvalListTitles: Record<ApprovalListId, string> = {
-  awaiting: "approvals.awaitingTitle",
+  inbox: "approvals.awaitingTitle",
   reviewed: "review.historyTitle",
-  "my-tasks": "review.submissions",
-  "submitted-for-me": "review.forMe",
+  sent: "review.submissions",
+  delegated: "review.forMe",
 }
 
-export function isApprovalListId(value: unknown): value is ApprovalListId {
-  return Object.values(approvalListIds).some((id) => id === value)
+export function resolveApprovalListId(value: unknown): ApprovalListId | undefined {
+  if (value === "awaiting") return "inbox"
+  if (value === "my-tasks") return "sent"
+  if (value === "submitted-for-me") return "delegated"
+  return Object.values(approvalListIds).find((id) => id === value)
 }

@@ -17,7 +17,12 @@ export function localizeShellBootstrap(
         label: translate(`navigation.sections.${section.id}`, section.label),
         items: section.items.map((item) => ({
           ...item,
-          label: translate(`navigation.items.${item.id}`, item.label),
+          label: translate(
+            module.id === "approvals" && item.id === "inbox"
+              ? "navigation.items.approvalInbox"
+              : `navigation.items.${item.id}`,
+            item.label
+          ),
           description: item.description
             ? translate(`navigation.itemDescriptions.${item.id}`, item.description)
             : undefined,

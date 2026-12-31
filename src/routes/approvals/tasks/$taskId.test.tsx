@@ -38,18 +38,26 @@ describe("/approvals/tasks/$taskId route", () => {
   })
 
   it("accepts valid from enum values and trimmed assignmentId", () => {
-    expect(parseSearch({ from: "awaiting", assignmentId: "  asg-123  " })).toEqual({
-      from: "awaiting",
+    expect(parseSearch({ from: "inbox", assignmentId: "  asg-123  " })).toEqual({
+      from: "inbox",
       assignmentId: "asg-123",
     })
     expect(parseSearch({ from: "reviewed", assignmentId: "past" })).toEqual({
       from: "reviewed",
       assignmentId: "past",
     })
-    expect(parseSearch({ from: "my-tasks", assignmentId: "asg-456" })).toEqual({
-      from: "my-tasks",
+    expect(parseSearch({ from: "sent", assignmentId: "asg-456" })).toEqual({
+      from: "sent",
       assignmentId: "asg-456",
     })
+  })
+
+  it.each([
+    ["awaiting", "inbox"],
+    ["my-tasks", "sent"],
+    ["submitted-for-me", "delegated"],
+  ])("maps old links from %s to %s", (legacy, from) => {
+    expect(parseSearch({ from: legacy })).toEqual({ from })
   })
 
   it("drops missing, empty, whitespace-only, and wrong-typed search params", () => {
@@ -58,8 +66,6 @@ describe("/approvals/tasks/$taskId route", () => {
     expect(parseSearch({ from: "   ", assignmentId: "   \t\n  " })).toEqual({})
     expect(parseSearch({ from: "invalid", assignmentId: 42 })).toEqual({})
     expect(parseSearch({ from: "javascript:alert(1)", assignmentId: null })).toEqual({})
-    expect(parseSearch({ from: ["awaiting"], assignmentId: { id: "1" }, extra: "drop" })).toEqual(
-      {}
-    )
+    expect(parseSearch({ from: ["inbox"], assignmentId: { id: "1" }, extra: "drop" })).toEqual({})
   })
 })

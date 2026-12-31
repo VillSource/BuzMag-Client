@@ -98,9 +98,10 @@
 ## ADR-012: Document-based approvals and review permissions
 
 - **Status**: Active
-- **Decision**: Give documents submitted on behalf of the current user their own /approvals/submitted-for-me route and show the initiator in each row. Map taskId to documentRefId and assignmentId to reviewRefId. Use the Approvals Kubb clients for inbox counts, submissions, direct detail, actions and audit logs. Check canAct, canComment and canWithdraw separately and confirm the current review before submitting a decision. Require applied === true for decision success. Invalidate tenant/user-scoped queries after mutations and retain workflow.task realtime invalidation.
+- **Decision**: Give documents submitted on behalf of the current user their own /approvals/delegated route and show the initiator in each row. Map taskId to documentRefId and assignmentId to reviewRefId. Use the Approvals Kubb clients for inbox counts, submissions, direct detail, actions and audit logs. Check canAct, canComment and canWithdraw separately and confirm the current review before submitting a decision. Require applied === true for decision success. Invalidate tenant/user-scoped queries after mutations and retain workflow.task realtime invalidation.
+- Match list paths and task origins to inbox, reviewed, sent and delegated. After an applied decision, replace the current task URL with from=reviewed and the submitted review ID as assignmentId. Keep comments and withdrawals in their original context.
 - Use /approvals/reviewed for personal history. Filter inbox/history by ReviewStatus=Reviewed on the server, keep document status separate, and open the exact review as a read-only record.
-- Keep filters separate for the inbox, reviewed tasks, submissions and submitted-for-me lists in the approvals layout, reset them on tenant or user changes, and place review actions before history on narrow screens.
+- Keep filters separate for the inbox, reviewed tasks, sent and delegated lists in the approvals layout, reset them on tenant or user changes, and place review actions before history on narrow screens.
 - Keep dynamic document and result data in collapsed disclosures with original keys and values. Show review stages below the document data, outside the Activity and Attempts tabs that follow.
 - **Rationale**: Direct links work independently of pagination and stale links cannot submit decisions for a different review.
 

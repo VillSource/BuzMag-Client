@@ -2,21 +2,24 @@
 import "@testing-library/jest-dom/vitest"
 import { cleanup, render, screen } from "@testing-library/react"
 import { type ComponentType, Suspense } from "react"
-type RouteComp = ComponentType & { preload?: () => Promise<void> }
 import { afterEach, describe, expect, it, vi } from "vitest"
 
 vi.mock("@/components/approvals/routes/approval-route-pages", () => ({
-  MyTasksRoutePage: () => <div data-testid="my-tasks-route-page">MyTasksRoutePage</div>,
+  AwaitingTasksRoutePage: () => (
+    <div data-testid="inbox-tasks-route-page">AwaitingTasksRoutePage</div>
+  ),
 }))
 
-import { Route } from "./my-tasks"
+import { Route } from "./inbox"
+
+type RouteComp = ComponentType & { preload?: () => Promise<void> }
 
 afterEach(() => {
   cleanup()
 })
 
-describe("/approvals/my-tasks route", () => {
-  it("wires MyTasksRoutePage as route component", async () => {
+describe("/approvals/inbox route", () => {
+  it("wires AwaitingTasksRoutePage as route component", async () => {
     expect(Route.options.component).toBeDefined()
     const Component = Route.options.component as RouteComp
     await Component.preload?.()
@@ -25,6 +28,6 @@ describe("/approvals/my-tasks route", () => {
         <Component />
       </Suspense>
     )
-    expect(await screen.findByTestId("my-tasks-route-page")).toBeInTheDocument()
+    expect(await screen.findByTestId("inbox-tasks-route-page")).toBeInTheDocument()
   })
 })

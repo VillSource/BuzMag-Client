@@ -27,7 +27,7 @@ export const INITIAL_NOTIFICATIONS: NotificationItem[] = [
     timestamp: "24m ago",
     read: false,
     moduleId: "approvals",
-    menuId: "awaiting",
+    menuId: "inbox",
     actorInitials: "HR",
   },
   {

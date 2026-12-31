@@ -1,4 +1,4 @@
-import { isApprovalListId } from "@/lib/approvals/approval-types"
+import { resolveApprovalListId } from "@/lib/approvals/approval-types"
 import * as React from "react"
 import { useTranslation } from "react-i18next"
 import { localizeShellBootstrap } from "@/lib/localize-shell-bootstrap"
@@ -45,9 +45,7 @@ function patchModuleBadges(
       badgeCount,
       sections: mod.sections.map((section) => ({
         ...section,
-        items: section.items.map((item) =>
-          item.id === "awaiting" ? { ...item, badgeCount } : item
-        ),
+        items: section.items.map((item) => (item.id === "inbox" ? { ...item, badgeCount } : item)),
       })),
     }
   }
@@ -118,7 +116,7 @@ function useShellDataQueries(userProfile: UserProfile | null) {
 
 function resolveMenuId(segments: string[], search: { from?: unknown }) {
   if (segments[0] === "approvals" && segments[1] === "tasks" && segments[2]) {
-    return isApprovalListId(search.from) ? search.from : "awaiting"
+    return resolveApprovalListId(search.from) ?? "inbox"
   }
   return segments[1]
 }

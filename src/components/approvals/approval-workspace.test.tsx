@@ -58,7 +58,7 @@ it("filters overdue reviews and opens the exact document and review", async () =
   expect(navigate).toHaveBeenCalledWith({
     to: "/approvals/tasks/$taskId",
     params: { taskId: "d" },
-    search: { from: "awaiting", assignmentId: "r" },
+    search: { from: "inbox", assignmentId: "r" },
   })
 })
 it("supports documents submitted for me with a status filter", async () => {
@@ -77,7 +77,7 @@ it("supports documents submitted for me with a status filter", async () => {
   expect(navigate).toHaveBeenCalledWith({
     to: "/approvals/tasks/$taskId",
     params: { taskId: "d" },
-    search: { from: "submitted-for-me", assignmentId: undefined },
+    search: { from: "delegated", assignmentId: undefined },
   })
 })
 function ListSession({ page }: { page: "inbox" | "mine" | "detail" | "history" }) {

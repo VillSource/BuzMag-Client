@@ -68,14 +68,14 @@ const MOCK_QUICK_ACTIONS: ShellBootstrapData["quickActions"] = [
     label: "Open Approvals — Inbox",
     group: "Quick Actions",
     icon: "inbox",
-    targetPath: "/approvals/awaiting",
+    targetPath: "/approvals/inbox",
   },
   {
     id: "action-open-approvals-my-tasks",
     label: "Open Approvals — Sent",
     group: "Quick Actions",
     icon: "file-text",
-    targetPath: "/approvals/my-tasks",
+    targetPath: "/approvals/sent",
   },
   {
     id: "action-open-workflow-definitions",

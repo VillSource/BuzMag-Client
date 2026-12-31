@@ -24,17 +24,48 @@ vi.mock("@/hooks/use-approval-queries", () => ({
         attempts: [{ documentRefId: "old", attemptNo: 1, status: "Rejected" }],
       },
     },
-    actions: { isPending: true },
+    actions: {
+      isSuccess: true,
+      data: {
+        documentRefId: "d",
+        reviewRefId: "r",
+        canAct: true,
+        actions: [{ action: "Approve", isCustom: false }],
+      },
+    },
     logs: { isSuccess: true, data: [] },
   }),
   useLatestApproval: () => ({
     refetch: async () => ({ isSuccess: true, data: { documentRefId: "new" } }),
   }),
 }))
-vi.mock("@/hooks/use-approval-mutations", () => ({ useApprovalMutation: vi.fn() }))
+const mutate = vi.fn()
+vi.mock("@/hooks/use-approval-mutations", () => ({ useApprovalMutation: () => ({ mutate }) }))
+vi.mock("@/hooks/use-mobile", () => ({ useIsMobile: () => false }))
+it.each([true, false])(
+  "updates the review origin only for applied decisions (%s)",
+  async (applied) => {
+    navigate.mockClear()
+    const user = userEvent.setup()
+    mutate.mockImplementationOnce((_, options) => options.onSuccess(applied))
+    render(<ApprovalTaskDetailPage documentRefId="d" fromList="inbox" />)
+    await user.click(screen.getByText("Approve"))
+    await user.click(screen.getByRole("button", { name: "Approve" }))
+    if (!applied) {
+      expect(navigate).not.toHaveBeenCalled()
+      return
+    }
+    expect(navigate).toHaveBeenCalledWith({
+      to: "/approvals/tasks/$taskId",
+      params: { taskId: "d" },
+      search: { from: "reviewed", assignmentId: "r" },
+      replace: true,
+    })
+  }
+)
 it("shows the document and safely navigates attempts without stale review context", async () => {
   const user = userEvent.setup()
-  render(<ApprovalTaskDetailPage documentRefId="d" reviewRefId="r" fromList="my-tasks" />)
+  render(<ApprovalTaskDetailPage documentRefId="d" reviewRefId="r" fromList="sent" />)
   expect(screen.getByRole("heading", { level: 1, name: "Trip" })).toBeVisible()
   const data = screen.getByRole("button", { name: "Document data" })
   const stages = screen.getByRole("heading", { name: "Review stages" })
@@ -53,7 +84,7 @@ it("shows the document and safely navigates attempts without stale review contex
   expect(navigate).toHaveBeenCalledWith({
     to: "/approvals/tasks/$taskId",
     params: { taskId: "old" },
-    search: { from: "my-tasks" },
+    search: { from: "sent" },
   })
   await user.click(screen.getByText("Open latest submission"))
   expect(navigate).toHaveBeenLastCalledWith(expect.objectContaining({ params: { taskId: "new" } }))
@@ -61,10 +92,10 @@ it("shows the document and safely navigates attempts without stale review contex
 
 it.each([
   ["reviewed", "Reviewed", "/approvals/reviewed"],
-  ["my-tasks", "Sent", "/approvals/my-tasks"],
-  ["submitted-for-me", "Delegated", "/approvals/submitted-for-me"],
-  ["awaiting", "Inbox", "/approvals/awaiting"],
-  [undefined, "Inbox", "/approvals/awaiting"],
+  ["sent", "Sent", "/approvals/sent"],
+  ["delegated", "Delegated", "/approvals/delegated"],
+  ["inbox", "Inbox", "/approvals/inbox"],
+  [undefined, "Inbox", "/approvals/inbox"],
 ] as const)("returns from %s to the correct approval list", async (fromList, label, to) => {
   const user = userEvent.setup()
   render(<ApprovalTaskDetailPage documentRefId="d" fromList={fromList} />)

@@ -65,7 +65,7 @@ describe("notification-api-parsers (black-box)", () => {
         timestamp: "Just now",
         read: false,
         moduleId: "approvals",
-        menuId: "awaiting",
+        menuId: "inbox",
         actorInitials: "NO",
       })
     })

@@ -1,6 +1,7 @@
-import { createFileRoute } from "@tanstack/react-router"
-import { SubmittedForMeRoutePage } from "@/components/approvals/routes/approval-route-pages"
+import { createFileRoute, redirect } from "@tanstack/react-router"
 
 export const Route = createFileRoute("/approvals/submitted-for-me")({
-  component: SubmittedForMeRoutePage,
+  beforeLoad: () => {
+    throw redirect({ to: "/approvals/delegated", replace: true })
+  },
 })

@@ -14,7 +14,7 @@ export const APPROVALS_MODULE: ModuleConfig = {
       defaultOpen: true,
       items: [
         {
-          id: "awaiting",
+          id: "inbox",
           label: "Inbox",
           icon: "inbox",
           description: "Pending document assignments waiting for your review and decision",
@@ -26,13 +26,13 @@ export const APPROVALS_MODULE: ModuleConfig = {
           description: "See your past decisions and the current status of each document",
         },
         {
-          id: "my-tasks",
+          id: "sent",
           label: "Sent",
           icon: "file-text",
           description: "Track approval progress and history for documents you own or started",
         },
         {
-          id: "submitted-for-me",
+          id: "delegated",
           label: "Delegated",
           icon: "users",
           description: "Track documents others submitted on your behalf",

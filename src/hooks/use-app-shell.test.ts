@@ -88,7 +88,7 @@ describe("useAppShell", () => {
   beforeEach(() => {
     vi.useFakeTimers()
     useIsMobileMock.mockReturnValue(false)
-    useLocationMock.mockReturnValue({ pathname: "/approvals/awaiting" })
+    useLocationMock.mockReturnValue({ pathname: "/approvals/inbox" })
     useRouterStateMock.mockReturnValue(false)
     useIsFetchingMock.mockReturnValue(0)
     toggleThemeMock.mockReset()
@@ -123,15 +123,16 @@ describe("useAppShell", () => {
             name: "Approvals",
             shortName: "Approvals",
             iconName: "check",
-            defaultMenuId: "awaiting",
+            defaultMenuId: "inbox",
             sections: [
               {
                 id: "main",
                 label: "Main",
                 items: [
-                  { id: "awaiting", label: "Inbox", iconName: "inbox" },
-                  { id: "my-tasks", label: "Sent", iconName: "file-text" },
-                  { id: "submitted-for-me", label: "Delegated", iconName: "users" },
+                  { id: "inbox", label: "Inbox", iconName: "inbox" },
+                  { id: "reviewed", label: "Reviewed", iconName: "archive" },
+                  { id: "sent", label: "Sent", iconName: "file-text" },
+                  { id: "delegated", label: "Delegated", iconName: "users" },
                 ],
               },
             ],
@@ -158,23 +159,27 @@ describe("useAppShell", () => {
 
   it("tracks the originating approvals menu when only the task search changes", () => {
     const pathname = "/approvals/tasks/doc-123"
-    useLocationMock.mockReturnValue({ pathname, search: { from: "my-tasks" } })
+    useLocationMock.mockReturnValue({ pathname, search: { from: "sent" } })
     const { result, rerender } = renderHook(() => useAppShell(), { wrapper: createQueryWrapper() })
-    expect(result.current.activeMenu?.id).toBe("my-tasks")
+    expect(result.current.activeMenu?.id).toBe("sent")
 
-    useLocationMock.mockReturnValue({ pathname, search: { from: "submitted-for-me" } })
+    useLocationMock.mockReturnValue({ pathname, search: { from: "delegated" } })
     rerender()
-    expect(result.current.activeMenu?.id).toBe("submitted-for-me")
+    expect(result.current.activeMenu?.id).toBe("delegated")
 
-    useLocationMock.mockReturnValue({ pathname, search: { from: "awaiting" } })
+    useLocationMock.mockReturnValue({ pathname, search: { from: "inbox" } })
     rerender()
-    expect(result.current.activeMenu?.id).toBe("awaiting")
+    expect(result.current.activeMenu?.id).toBe("inbox")
+
+    useLocationMock.mockReturnValue({ pathname, search: { from: "reviewed" } })
+    rerender()
+    expect(result.current.activeMenu?.id).toBe("reviewed")
   })
 
   it.each([{}, { from: "unknown" }])("defaults direct task links to the inbox for %j", (search) => {
     useLocationMock.mockReturnValue({ pathname: "/approvals/tasks/doc-123", search })
     const { result } = renderHook(() => useAppShell(), { wrapper: createQueryWrapper() })
-    expect(result.current.activeMenu?.id).toBe("awaiting")
+    expect(result.current.activeMenu?.id).toBe("inbox")
   })
 
   it("patches chat and approvals badges, falls back unread notification count, and triggers signOut/markAll", () => {
@@ -186,7 +191,7 @@ describe("useAppShell", () => {
     expect(result.current.bootstrap?.modules[1].sections[0].items[0].badgeCount).toBe(4)
     expect(result.current.unreadNotificationsCount).toBe(1)
     expect(result.current.activeModule?.id).toBe("approvals")
-    expect(result.current.activeMenu?.id).toBe("awaiting")
+    expect(result.current.activeMenu?.id).toBe("inbox")
 
     act(() => {
       result.current.setMobileProfileOpen(true)

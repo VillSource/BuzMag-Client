@@ -8,6 +8,7 @@ import type { ApprovalDocumentDetailDto } from "@/api/generated/types/ApprovalDo
 import { Button } from "@/components/ui/button"
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card"
 import { useApprovalDocument, useLatestApproval } from "@/hooks/use-approval-queries"
+import { useApprovalMutation, type ApprovalCommand } from "@/hooks/use-approval-mutations"
 import { formatApprovalTimestamp as date } from "@/lib/approvals/approval-snapshot-parsers"
 import { ApprovalDocumentData } from "./approval-document-snapshot-card"
 import { ApprovalErrorState, ApprovalListSkeleton } from "./approval-list-states"
@@ -72,13 +73,36 @@ function Attempts({ doc, fromList }: HistoryProps) {
   )
 }
 
+function useTaskSubmission(refreshing: boolean) {
+  const navigate = useNavigate()
+  const mutation = useApprovalMutation()
+  function submit(command: ApprovalCommand, onApplied: () => void) {
+    mutation.mutate(command, {
+      onSuccess: (applied) => {
+        if (!applied) return
+        onApplied()
+        if (command.kind !== "decision") return
+        void navigate({
+          to: "/approvals/tasks/$taskId",
+          params: { taskId: command.documentRefId },
+          search: { from: "reviewed", assignmentId: command.reviewRefId ?? undefined },
+          replace: true,
+        })
+      },
+    })
+  }
+
+  return { submit, busy: refreshing || mutation.isPending }
+}
+
 export function ApprovalTaskDetailPage({ documentRefId, reviewRefId, fromList }: Props) {
   const navigate = useNavigate()
   const { t } = useTranslation()
   const history = fromList === "reviewed"
   const { detail, actions, logs } = useApprovalDocument(documentRefId, !history)
+  const { submit, busy } = useTaskSubmission(actions.isFetching)
 
-  const origin = fromList ?? "awaiting"
+  const origin = fromList ?? "inbox"
   const destination = t(approvalListTitles[origin])
   const backLabel = t("review.backTo", { destination })
   return (
@@ -134,7 +158,8 @@ export function ApprovalTaskDetailPage({ documentRefId, reviewRefId, fromList }:
                       doc={detail.data}
                       reviewRefId={reviewRefId}
                       data={actions.data}
-                      refreshing={actions.isFetching}
+                      refreshing={busy}
+                      onSubmit={submit}
                     />
                   )}
                 </>

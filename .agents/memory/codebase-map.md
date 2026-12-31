@@ -9,7 +9,7 @@
 - **API Client Wrapper**: `src/api/client.ts` (injects OIDC bearer token via `@/lib/auth` into Kubb client)
 - **Generated (DO NOT EDIT)**: `src/routeTree.gen.ts`, `src/api/generated/**`, `src/components/ui/**`
 
-## Routes (`src/routes/` — 70 files, keep thin)
+## Routes (`src/routes/` — 73 files, keep thin)
 
 - `src/routes/__root.tsx`
 - `src/routes/$moduleId/$menuId.tsx`
@@ -26,10 +26,13 @@
 - `src/routes/admin-console/uom.tsx`
 - `src/routes/admin-console/users.tsx`
 - `src/routes/approvals/awaiting.tsx`
+- `src/routes/approvals/delegated.tsx`
+- `src/routes/approvals/inbox.tsx`
 - `src/routes/approvals/index.tsx`
 - `src/routes/approvals/my-tasks.tsx`
 - `src/routes/approvals/reviewed.tsx`
 - `src/routes/approvals/route.tsx`
+- `src/routes/approvals/sent.tsx`
 - `src/routes/approvals/submitted-for-me.tsx`
 - `src/routes/approvals/tasks/$taskId.tsx`
 - `src/routes/chat/$conversationId.tsx`

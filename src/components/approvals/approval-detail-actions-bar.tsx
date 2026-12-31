@@ -5,7 +5,7 @@ import type { AvailableApprovalActionsDto } from "@/api/generated/types/Availabl
 import type { ApprovalDocumentDetailDto } from "@/api/generated/types/ApprovalDocumentDetailDto"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
-import { useApprovalMutation, type ApprovalCommand } from "@/hooks/use-approval-mutations"
+import type { ApprovalCommand } from "@/hooks/use-approval-mutations"
 import {
   formatActionDisplayLabel,
   inferActionButtonVariant,
@@ -67,6 +67,7 @@ interface Props {
   data: AvailableApprovalActionsDto
   reviewRefId?: string
   refreshing: boolean
+  onSubmit: (command: ApprovalCommand, onApplied: () => void) => void
 }
 
 function Deadline({ data, doc }: Pick<Props, "data" | "doc">) {
@@ -92,15 +93,14 @@ function Deadline({ data, doc }: Pick<Props, "data" | "doc">) {
     </p>
   )
 }
-export function ApprovalDetailActionsBar({ doc, data, reviewRefId, refreshing }: Props) {
+export function ApprovalDetailActionsBar({ doc, data, reviewRefId, refreshing, onSubmit }: Props) {
   const { t } = useTranslation()
   const { choices, matches } = useChoices(data, reviewRefId)
-  const mutation = useApprovalMutation()
   const [selected, setSelected] = useState<string>()
   const choice = choices.find((item) => item.key === selected)
   if (data.documentRefId !== doc.documentRefId) return null
   const confirm = (comment?: string, actionInput?: unknown) => {
-    if (!choice || refreshing || mutation.isPending) return
+    if (!choice || refreshing) return
     const base = { documentRefId: doc.documentRefId, comment }
     const command: ApprovalCommand =
       choice.kind === "decision"
@@ -112,11 +112,7 @@ export function ApprovalDetailActionsBar({ doc, data, reviewRefId, refreshing }:
             actionInput,
           }
         : { ...base, kind: choice.kind }
-    mutation.mutate(command, {
-      onSuccess: (applied) => {
-        if (applied) setSelected(undefined)
-      },
-    })
+    onSubmit(command, () => setSelected(undefined))
   }
   return (
     <Card>
@@ -140,7 +136,7 @@ export function ApprovalDetailActionsBar({ doc, data, reviewRefId, refreshing }:
                 : "h-auto min-h-10 w-full whitespace-normal py-2"
             }
             variant={inferActionButtonVariant(item)}
-            disabled={refreshing || mutation.isPending}
+            disabled={refreshing}
             onClick={() => setSelected(item.key)}
           >
             {formatActionDisplayLabel(item)}
@@ -153,7 +149,7 @@ export function ApprovalDetailActionsBar({ doc, data, reviewRefId, refreshing }:
             action={choice}
             documentTitle={doc.title || doc.documentType}
             documentReference={doc.documentNo}
-            isSubmitting={mutation.isPending || refreshing}
+            isSubmitting={refreshing}
             onOpenChange={(open) => {
               if (!open) setSelected(undefined)
             }}

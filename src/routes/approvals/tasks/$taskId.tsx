@@ -1,4 +1,4 @@
-import { isApprovalListId, type ApprovalListId } from "@/lib/approvals/approval-types"
+import { resolveApprovalListId, type ApprovalListId } from "@/lib/approvals/approval-types"
 import { createFileRoute } from "@tanstack/react-router"
 import { ApprovalTaskDetailRoutePage } from "@/components/approvals/routes/approval-route-pages"
 
@@ -9,9 +9,8 @@ interface ApprovalTaskDetailSearch {
 
 function validateTaskDetailSearch(search: Record<string, unknown>): ApprovalTaskDetailSearch {
   const result: ApprovalTaskDetailSearch = {}
-  if (isApprovalListId(search.from)) {
-    result.from = search.from
-  }
+  const from = resolveApprovalListId(search.from)
+  if (from) result.from = from
   if (typeof search.assignmentId === "string" && search.assignmentId.trim().length > 0) {
     result.assignmentId = search.assignmentId.trim()
   }

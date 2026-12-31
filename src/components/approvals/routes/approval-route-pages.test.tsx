@@ -14,10 +14,10 @@ vi.mock("@/hooks/use-approval-scope", () => ({
   useApprovalScope: () => ({ scope: { tenantId: "t", userId: "u" } }),
 }))
 vi.mock("@tanstack/react-router", () => ({
-  useLocation: () => "/approvals/awaiting",
+  useLocation: () => "/approvals/inbox",
   Outlet: () => <div data-testid="router-outlet">Outlet Content</div>,
   useParams: () => ({ taskId: "task-123" }),
-  useSearch: () => ({ from: "my-tasks", assignmentId: "assign-456" }),
+  useSearch: () => ({ from: "sent", assignmentId: "assign-456" }),
 }))
 
 vi.mock("@/components/approvals/approval-workspace", () => ({
@@ -68,6 +68,6 @@ describe("approval-route-pages", () => {
 
   it("forwards route params and search to ApprovalTaskDetailPage", () => {
     render(<ApprovalTaskDetailRoutePage />)
-    expect(screen.getByTestId("detail-page")).toHaveTextContent("task-123|assign-456|my-tasks")
+    expect(screen.getByTestId("detail-page")).toHaveTextContent("task-123|assign-456|sent")
   })
 })

@@ -8,7 +8,7 @@ import userEvent from "@testing-library/user-event"
 import { ApprovalDetailActionsBar } from "./approval-detail-actions-bar"
 import type { ApprovalDocumentDetailDto } from "@/api/generated/types/ApprovalDocumentDetailDto"
 const mutate = vi.fn()
-vi.mock("@/hooks/use-approval-mutations", () => ({ useApprovalMutation: () => ({ mutate }) }))
+
 vi.mock("@/hooks/use-mobile", () => ({ useIsMobile: () => false }))
 const doc = { documentRefId: "d", title: "Trip", documentNo: "T1" } as ApprovalDocumentDetailDto
 const data = {
@@ -23,7 +23,15 @@ const data = {
   actions: [{ action: "Approve", isCustom: false, metadata: { requireComment: true } }],
 }
 it("blocks decisions for stale review links", () => {
-  render(<ApprovalDetailActionsBar doc={doc} data={data} reviewRefId="old" refreshing={false} />)
+  render(
+    <ApprovalDetailActionsBar
+      doc={doc}
+      data={data}
+      reviewRefId="old"
+      refreshing={false}
+      onSubmit={mutate}
+    />
+  )
   expect(screen.queryByText("Approve")).toBeNull()
   expect(screen.queryByText("Add comment")).toBeNull()
   expect(screen.getByText("Withdraw submission")).toBeVisible()
@@ -34,6 +42,7 @@ it("honors each server permission", () => {
       doc={doc}
       data={{ ...data, canAct: false, canWithdraw: false }}
       refreshing={false}
+      onSubmit={mutate}
     />
   )
   expect(screen.queryByText("Approve")).toBeNull()
@@ -42,7 +51,15 @@ it("honors each server permission", () => {
 })
 it("confirms the current review with a required comment", async () => {
   const user = userEvent.setup()
-  render(<ApprovalDetailActionsBar doc={doc} data={data} reviewRefId="r" refreshing={false} />)
+  render(
+    <ApprovalDetailActionsBar
+      doc={doc}
+      data={data}
+      reviewRefId="r"
+      refreshing={false}
+      onSubmit={mutate}
+    />
+  )
   await user.click(screen.getByText("Approve"))
   const confirm = screen.getByRole("button", { name: "Approve" })
   expect(confirm).toBeDisabled()
