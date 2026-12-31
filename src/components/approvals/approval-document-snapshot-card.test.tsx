@@ -1,86 +1,72 @@
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest"
+import "@/lib/i18n"
 import { cleanup, render, screen } from "@testing-library/react"
-import { afterEach, describe, expect, it } from "vitest"
-import { ApprovalDocumentSnapshotCard } from "@/components/approvals/approval-document-snapshot-card"
+import userEvent from "@testing-library/user-event"
+import { afterEach, expect, it } from "vitest"
+import { ApprovalDocumentData } from "./approval-document-snapshot-card"
 
-describe("ApprovalDocumentSnapshotCard", () => {
-  afterEach(() => {
-    cleanup()
-  })
+afterEach(cleanup)
 
-  it("renders empty message when snapshot is null, undefined, or blank", () => {
-    const { rerender } = render(<ApprovalDocumentSnapshotCard documentSnapshot={null} />)
-    expect(
-      screen.getByText("No additional document snapshot fields were attached to this task.")
-    ).toBeInTheDocument()
+it("keeps document and result fields separate and collapsed until requested", async () => {
+  const user = userEvent.setup()
+  render(
+    <ApprovalDocumentData
+      payload={{ request_status: "custom", code: "00123", sentAt: "2026-10-01T12:00:00Z" }}
+      result={{ outcome: "accepted" }}
+    />
+  )
+  const trigger = screen.getByRole("button", { name: "Document data" })
+  expect(trigger).toHaveAttribute("aria-expanded", "false")
+  expect(screen.queryByText("request_status")).toBeNull()
+  await user.click(trigger)
+  for (const value of ["request_status", "custom", "00123", "2026-10-01T12:00:00Z"])
+    expect(screen.getByText(value)).toBeVisible()
+  expect(screen.queryByText("accepted")).toBeNull()
+  await user.click(screen.getByRole("button", { name: "Result details" }))
+  expect(screen.getByText("accepted")).toBeVisible()
+  await user.click(trigger)
+  expect(screen.queryByText("custom")).toBeNull()
+})
 
-    rerender(<ApprovalDocumentSnapshotCard documentSnapshot={undefined} />)
-    expect(
-      screen.getByText("No additional document snapshot fields were attached to this task.")
-    ).toBeInTheDocument()
+it("preserves objects and falsey values in mixed arrays", async () => {
+  const user = userEvent.setup()
+  render(
+    <ApprovalDocumentData
+      payload={[0, false, null, "", { items: [{ name: "Sample" }] }]}
+      result={null}
+    />
+  )
+  await user.click(screen.getByRole("button", { name: "Document data" }))
+  for (const value of ["0", "false", "null", '""']) expect(screen.getByText(value)).toBeVisible()
+  expect(screen.queryByText("Sample")).toBeNull()
+  await user.click(screen.getByRole("button", { name: "Item 5" }))
+  await user.click(screen.getByRole("button", { name: "items" }))
+  await user.click(screen.getByRole("button", { name: "Item 1" }))
+  expect(screen.getByText("Sample")).toBeVisible()
+})
 
-    rerender(<ApprovalDocumentSnapshotCard documentSnapshot="   " />)
-    expect(
-      screen.getByText("No additional document snapshot fields were attached to this task.")
-    ).toBeInTheDocument()
+it("allows long lists to be opened in batches", async () => {
+  const user = userEvent.setup()
+  render(<ApprovalDocumentData payload={Array.from({ length: 30 }, (_, i) => i)} result={null} />)
+  await user.click(screen.getByRole("button", { name: "Document data" }))
+  expect(screen.queryByText("Item 30")).toBeNull()
+  await user.click(screen.getByRole("button", { name: "Show more" }))
+  expect(screen.getByText("Item 30")).toBeVisible()
+})
 
-    rerender(<ApprovalDocumentSnapshotCard documentSnapshot="{}" />)
-    expect(
-      screen.getByText("No additional document snapshot fields were attached to this task.")
-    ).toBeInTheDocument()
-  })
+it.each([false, 0, "plain string", [], {}])(
+  "shows root JSON values safely, case %#",
+  async (value) => {
+    const user = userEvent.setup()
+    render(<ApprovalDocumentData payload={null} result={value} />)
+    expect(screen.queryByRole("button", { name: "Document data" })).toBeNull()
+    await user.click(screen.getByRole("button", { name: "Result details" }))
+    expect(screen.getByText(JSON.stringify(value))).toBeVisible()
+  }
+)
 
-  it("renders warning banner for malformed JSON or non-object JSON", () => {
-    const { rerender } = render(<ApprovalDocumentSnapshotCard documentSnapshot="{invalid" />)
-    expect(
-      screen.getByText(/The attached document snapshot could not be parsed/i)
-    ).toBeInTheDocument()
-
-    rerender(<ApprovalDocumentSnapshotCard documentSnapshot="[1, 2, 3]" />)
-    expect(
-      screen.getByText(/The attached document snapshot could not be parsed/i)
-    ).toBeInTheDocument()
-
-    rerender(<ApprovalDocumentSnapshotCard documentSnapshot='"just a string"' />)
-    expect(
-      screen.getByText(/The attached document snapshot could not be parsed/i)
-    ).toBeInTheDocument()
-  })
-
-  it("renders formatted scalar, boolean, date, array, and badge fields while ignoring empty values", () => {
-    const snapshot = JSON.stringify({
-      totalAmount: 12500,
-      isUrgent: true,
-      hasAttachment: false,
-      dueDate: "2026-04-30",
-      paymentStatus: "Pending",
-      tags: ["Hardware", "Q2", ""],
-      vendor_name: "Acme Corp",
-      blankField: "   ",
-      nullField: null,
-      nestedObject: { ignored: true },
-    })
-
-    render(<ApprovalDocumentSnapshotCard documentSnapshot={snapshot} />)
-
-    expect(screen.getByText("Document Summary")).toBeInTheDocument()
-    expect(screen.getByText("Total Amount")).toBeInTheDocument()
-    expect(screen.getByText((12500).toLocaleString())).toBeInTheDocument()
-    expect(screen.getByText("Is Urgent")).toBeInTheDocument()
-    expect(screen.getByText("Yes")).toBeInTheDocument()
-    expect(screen.getByText("Has Attachment")).toBeInTheDocument()
-    expect(screen.getByText("No")).toBeInTheDocument()
-    expect(screen.getByText("Due Date")).toBeInTheDocument()
-    expect(screen.getByText("2026-04-30")).toBeInTheDocument()
-    expect(screen.getByText("Payment Status")).toBeInTheDocument()
-    expect(screen.getByText("Pending")).toBeInTheDocument()
-    expect(screen.getByText("Tags")).toBeInTheDocument()
-    expect(screen.getByText("Hardware, Q2")).toBeInTheDocument()
-    expect(screen.getByText("Vendor name")).toBeInTheDocument()
-    expect(screen.getByText("Acme Corp")).toBeInTheDocument()
-    expect(screen.queryByText("Blank Field")).not.toBeInTheDocument()
-    expect(screen.queryByText("Null Field")).not.toBeInTheDocument()
-    expect(screen.queryByText("Nested Object")).not.toBeInTheDocument()
-  })
+it("avoids an empty panel for absent data", () => {
+  const { container } = render(<ApprovalDocumentData payload={null} result={undefined} />)
+  expect(container).toBeEmptyDOMElement()
 })

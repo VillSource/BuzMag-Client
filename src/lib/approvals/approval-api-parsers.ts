@@ -1,4 +1,4 @@
-import type { PendingUserActionDto } from "@/api/generated/types/PendingUserActionDto"
+import type { ApprovalActionDefinitionDto } from "@/api/generated/types/ApprovalActionDefinitionDto"
 import i18n from "@/lib/i18n"
 import type {
   ApprovalActionMetadata,
@@ -91,25 +91,22 @@ function toTrimmedOrNull(value: unknown): string | null {
   return trimmed.length > 0 ? trimmed : null
 }
 
-function normalizeSingleAction(entry: PendingUserActionDto): EligibleApprovalAction | null {
+function normalizeSingleAction(entry: ApprovalActionDefinitionDto): EligibleApprovalAction | null {
   const action = toTrimmedOrNull(entry.action)
   if (!action) {
     return null
   }
-  const eventName = toTrimmedOrNull(entry.eventName) ?? action
-  const assignmentRefId = toTrimmedOrNull(entry.assignmentRefId)
   return {
-    key: `${assignmentRefId ?? "doc"}::${eventName}`,
-    eventName,
+    key: action,
     action,
-    assignmentRefId,
+    isCustom: entry.isCustom,
     uiMeta: parseActionMetadata(entry.metadata),
     rawMetadata: isPlainRecord(entry.metadata) ? entry.metadata : null,
   }
 }
 
 export function normalizeEligibleActions(
-  raw: readonly PendingUserActionDto[] | undefined
+  raw: readonly ApprovalActionDefinitionDto[] | undefined
 ): EligibleApprovalAction[] {
   if (!Array.isArray(raw)) {
     return []
@@ -128,19 +125,7 @@ export function normalizeEligibleActions(
   return result
 }
 
-export function filterActionsForTask(
-  actions: readonly EligibleApprovalAction[],
-  assignmentRefId: string | null | undefined
-): EligibleApprovalAction[] {
-  if (!assignmentRefId) {
-    return [...actions]
-  }
-  return actions.filter(
-    (item) => item.assignmentRefId === null || item.assignmentRefId === assignmentRefId
-  )
-}
-
-function separateActionWords(action: string): string {
+export function separateActionWords(action: string): string {
   return action
     .replaceAll(/([A-Z])([A-Z][a-z])/g, "$1 $2")
     .replaceAll(/([a-z0-9])([A-Z])/g, "$1 $2")

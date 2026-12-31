@@ -7,34 +7,34 @@ import {
   ApprovalsLayoutRoute,
   AwaitingTasksRoutePage,
   MyTasksRoutePage,
+  SubmittedForMeRoutePage,
 } from "@/components/approvals/routes/approval-route-pages"
 
+vi.mock("@/hooks/use-approval-scope", () => ({
+  useApprovalScope: () => ({ scope: { tenantId: "t", userId: "u" } }),
+}))
 vi.mock("@tanstack/react-router", () => ({
+  useLocation: () => "/approvals/awaiting",
   Outlet: () => <div data-testid="router-outlet">Outlet Content</div>,
   useParams: () => ({ taskId: "task-123" }),
   useSearch: () => ({ from: "my-tasks", assignmentId: "assign-456" }),
 }))
 
-vi.mock("@/components/approvals/awaiting-tasks-workspace", () => ({
-  AwaitingTasksWorkspace: () => <div data-testid="awaiting-workspace" />,
+vi.mock("@/components/approvals/approval-workspace", () => ({
+  ApprovalWorkspace: ({ view }: { view: string }) => <div data-testid={view + "-workspace"} />,
 }))
-
-vi.mock("@/components/approvals/my-tasks-workspace", () => ({
-  MyTasksWorkspace: () => <div data-testid="my-tasks-workspace" />,
-}))
-
 vi.mock("@/components/approvals/approval-task-detail-page", () => ({
   ApprovalTaskDetailPage: ({
-    taskId,
-    assignmentId,
+    documentRefId,
+    reviewRefId,
     fromList,
   }: {
-    taskId: string
-    assignmentId?: string
+    documentRefId: string
+    reviewRefId?: string
     fromList?: string
   }) => (
     <div data-testid="detail-page">
-      {taskId}|{assignmentId ?? ""}|{fromList ?? ""}
+      {documentRefId}|{reviewRefId ?? ""}|{fromList ?? ""}
     </div>
   ),
 }))
@@ -44,19 +44,26 @@ describe("approval-route-pages", () => {
     cleanup()
   })
 
-  it("renders Outlet in ApprovalsLayoutRoute", () => {
+  it("provides a shrinkable scroll container inside the fixed-height shell", () => {
     render(<ApprovalsLayoutRoute />)
-    expect(screen.getByTestId("router-outlet")).toHaveTextContent("Outlet Content")
+    const outlet = screen.getByTestId("router-outlet")
+    expect(outlet).toHaveTextContent("Outlet Content")
+    expect(outlet.parentElement).toHaveClass("min-h-0", "flex-1", "overflow-y-auto")
   })
 
   it("renders AwaitingTasksWorkspace in AwaitingTasksRoutePage", () => {
     render(<AwaitingTasksRoutePage />)
-    expect(screen.getByTestId("awaiting-workspace")).toBeInTheDocument()
+    expect(screen.getByTestId("inbox-workspace")).toBeInTheDocument()
   })
 
   it("renders MyTasksWorkspace in MyTasksRoutePage", () => {
     render(<MyTasksRoutePage />)
-    expect(screen.getByTestId("my-tasks-workspace")).toBeInTheDocument()
+    expect(screen.getByTestId("mine-workspace")).toBeInTheDocument()
+  })
+
+  it("opens the dedicated submitted-for-me list", () => {
+    render(<SubmittedForMeRoutePage />)
+    expect(screen.getByTestId("forMe-workspace")).toBeInTheDocument()
   })
 
   it("forwards route params and search to ApprovalTaskDetailPage", () => {

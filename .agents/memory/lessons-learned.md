@@ -90,3 +90,9 @@
 - **Symptom** Long identifiers fit the inspector but were clipped in open select menus.
 - **Root Cause** Base UI portals options outside the inspector and the item text wrapper defaults to no wrapping and no shrinking.
 - **Prevention** Scope wrapping to both the inspector and popup item text. Check scrollWidth against clientWidth with the menu open and an unbroken type name.
+
+## LL-015: Scrolling within the app shell
+
+- **Symptom** Long approval lists and review stages were clipped below the fold.
+- **Root Cause** The fixed-height shell hides overflow and the route lacked a scrollable child. Standalone previews used browser scrolling and masked the issue.
+- **Prevention** Give full-page content a min-h-0 flex-1 overflow-y-auto wrapper. Verify the last row and horizontal fit inside the constrained shell, including mobile loading states.

@@ -23,7 +23,7 @@ const {
   actionsMock,
 } = vi.hoisted(() => ({
   useIsMobileMock: vi.fn(() => false),
-  useLocationMock: vi.fn(() => ({ pathname: "/chat" })),
+  useLocationMock: vi.fn<() => { pathname: string; search?: { from?: string } }>(),
   useRouterStateMock: vi.fn(() => false),
   useIsFetchingMock: vi.fn(() => 0),
   toggleThemeMock: vi.fn(),
@@ -128,7 +128,11 @@ describe("useAppShell", () => {
               {
                 id: "main",
                 label: "Main",
-                items: [{ id: "awaiting", label: "Awaiting", iconName: "clock" }],
+                items: [
+                  { id: "awaiting", label: "Inbox", iconName: "inbox" },
+                  { id: "my-tasks", label: "Sent", iconName: "file-text" },
+                  { id: "submitted-for-me", label: "Delegated", iconName: "users" },
+                ],
               },
             ],
           },
@@ -150,6 +154,27 @@ describe("useAppShell", () => {
 
   afterEach(() => {
     cleanup()
+  })
+
+  it("tracks the originating approvals menu when only the task search changes", () => {
+    const pathname = "/approvals/tasks/doc-123"
+    useLocationMock.mockReturnValue({ pathname, search: { from: "my-tasks" } })
+    const { result, rerender } = renderHook(() => useAppShell(), { wrapper: createQueryWrapper() })
+    expect(result.current.activeMenu?.id).toBe("my-tasks")
+
+    useLocationMock.mockReturnValue({ pathname, search: { from: "submitted-for-me" } })
+    rerender()
+    expect(result.current.activeMenu?.id).toBe("submitted-for-me")
+
+    useLocationMock.mockReturnValue({ pathname, search: { from: "awaiting" } })
+    rerender()
+    expect(result.current.activeMenu?.id).toBe("awaiting")
+  })
+
+  it.each([{}, { from: "unknown" }])("defaults direct task links to the inbox for %j", (search) => {
+    useLocationMock.mockReturnValue({ pathname: "/approvals/tasks/doc-123", search })
+    const { result } = renderHook(() => useAppShell(), { wrapper: createQueryWrapper() })
+    expect(result.current.activeMenu?.id).toBe("awaiting")
   })
 
   it("patches chat and approvals badges, falls back unread notification count, and triggers signOut/markAll", () => {

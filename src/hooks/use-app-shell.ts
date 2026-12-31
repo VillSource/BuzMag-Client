@@ -1,3 +1,4 @@
+import { isApprovalListId } from "@/lib/approvals/approval-types"
 import * as React from "react"
 import { useTranslation } from "react-i18next"
 import { localizeShellBootstrap } from "@/lib/localize-shell-bootstrap"
@@ -115,6 +116,13 @@ function useShellDataQueries(userProfile: UserProfile | null) {
   }
 }
 
+function resolveMenuId(segments: string[], search: { from?: unknown }) {
+  if (segments[0] === "approvals" && segments[1] === "tasks" && segments[2]) {
+    return isApprovalListId(search.from) ? search.from : "awaiting"
+  }
+  return segments[1]
+}
+
 export function useAppShell() {
   const isMobile = useIsMobile()
   const location = useLocation()
@@ -141,9 +149,10 @@ export function useAppShell() {
     () => resolveActiveModule(data.bootstrap, isNotificationsPage, segments[0]),
     [data.bootstrap, isNotificationsPage, segments]
   )
+  const menuId = resolveMenuId(segments, location.search)
   const { section: activeSection, menu: activeMenu } = React.useMemo(
-    () => findMenuLocation(activeModule, segments[1]),
-    [activeModule, segments]
+    () => findMenuLocation(activeModule, menuId),
+    [activeModule, menuId]
   )
   const railModules = React.useMemo(
     () => (data.bootstrap ? computeRailModules(data.bootstrap.modules, activeModule) : []),

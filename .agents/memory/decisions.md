@@ -95,14 +95,14 @@
   - Keep Studio editor rendering unchanged and enforce Mobile `Drawer`-first UX (`ADR-004`).
 - **Rationale**: Lets non-technical and technical users immediately grasp where a workflow is, how it got there, and what action it is waiting on without wading through raw Elsa engine events, while preserving full debugging depth on demand.
 
-## ADR-012: Top-Level Approvals Module, Instance-Scoped User Actions & `workflow.task` Realtime Sync
+## ADR-012: Document-based approvals and review permissions
 
 - **Status**: Active
-- **Decision**: Add a top-level pinned `Approvals` module (`/approvals/*`, `src/adapters/shell-approvals-module.ts`) with two paginated list views (**Awaiting My Action** at `/approvals/awaiting` with live `totalCount` rail/sidebar badge, and **My Tasks** at `/approvals/my-tasks` with case-sensitive `All`/`Pending`/`Completed`/`Cancelled` status filtering) plus a dedicated full-page document detail view (`/approvals/tasks/$taskId`).
-  - Use `taskId` strictly as the row key to preserve parallel assignments on the same document/instance, and use `instanceId` exclusively for `GET /api/v1/workflows/user-actions/{instanceId}` and `POST /api/v1/workflows/user-actions` (never sending `taskId`).
-  - Scope all Approval TanStack Query keys by `(tenantId, userId, ...)` in `src/lib/approvals/approval-query-keys.ts`, require explicit `response.dispatched === true` before reporting success, and confirm decisions via a responsive modal (`Dialog` on desktop, swipeable bottom `Drawer` on mobile) that only displays a comment input when action `metadata` requests/requires it.
-  - Wire `NotificationCreated` (`type === "workflow.task"`) in `src/hooks/use-notifications-queries.ts` to invalidate approval caches without double-incrementing the notification bell, and default link-less `workflow.task` notifications to `/approvals/awaiting`.
-- **Rationale**: Separates reviewer/owner approval work into a first-class inbox with strict multi-tenant/multi-user cache isolation, safe handling of custom workflow actions and malformed document snapshots, and full Mobile `Drawer`-first compliance.
+- **Decision**: Give documents submitted on behalf of the current user their own /approvals/submitted-for-me route and show the initiator in each row. Map taskId to documentRefId and assignmentId to reviewRefId. Use the Approvals Kubb clients for inbox counts, submissions, direct detail, actions and audit logs. Check canAct, canComment and canWithdraw separately and confirm the current review before submitting a decision. Require applied === true for decision success. Invalidate tenant/user-scoped queries after mutations and retain workflow.task realtime invalidation.
+- Use /approvals/reviewed for personal history. Filter inbox/history by ReviewStatus=Reviewed on the server, keep document status separate, and open the exact review as a read-only record.
+- Keep filters separate for the inbox, reviewed tasks, submissions and submitted-for-me lists in the approvals layout, reset them on tenant or user changes, and place review actions before history on narrow screens.
+- Keep dynamic document and result data in collapsed disclosures with original keys and values. Show review stages below the document data, outside the Activity and Attempts tabs that follow.
+- **Rationale**: Direct links work independently of pagination and stale links cannot submit decisions for a different review.
 
 ## ADR-013: Clone workflow from Studio
 

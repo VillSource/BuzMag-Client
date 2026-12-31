@@ -18,7 +18,8 @@ import {
   DrawerHeader,
   DrawerTitle,
 } from "@/components/ui/drawer"
-import { Label } from "@/components/ui/label"
+import { Field, FieldGroup, FieldLabel, FieldError, FieldDescription } from "@/components/ui/field"
+import { Item, ItemContent, ItemTitle, ItemDescription } from "@/components/ui/item"
 import { Spinner } from "@/components/ui/spinner"
 import { Textarea } from "@/components/ui/textarea"
 import { useIsMobile } from "@/hooks/use-mobile"
@@ -35,7 +36,7 @@ export interface ApprovalActionConfirmModalProps {
   documentReference: string
   isSubmitting: boolean
   onOpenChange: (open: boolean) => void
-  onConfirm: (comment?: string) => void
+  onConfirm: (comment?: string, input?: unknown) => void
 }
 
 function ConfirmBody({
@@ -58,20 +59,20 @@ function ConfirmBody({
     uiMeta.confirmMessage ?? workflowT("workflows.text.confirm_decision", { action: actionLabel })
 
   return (
-    <div className="flex flex-col gap-3">
-      <p className="text-sm text-muted-foreground">{confirmMessage}</p>
-
-      <div className="rounded-md border bg-muted/40 px-3 py-2 text-xs">
-        <p className="truncate font-medium text-foreground">{documentTitle}</p>
-        <p className="truncate font-mono text-muted-foreground">{documentReference}</p>
-      </div>
-
+    <FieldGroup>
+      <FieldDescription>{confirmMessage}</FieldDescription>
+      <Item variant="muted" size="sm">
+        <ItemContent className="min-w-0">
+          <ItemTitle className="line-clamp-none wrap-anywhere">{documentTitle}</ItemTitle>
+          <ItemDescription className="wrap-anywhere">{documentReference}</ItemDescription>
+        </ItemContent>
+      </Item>
       {uiMeta.allowComment && (
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="approval-action-comment">
+        <Field>
+          <FieldLabel htmlFor="approval-action-comment">
             {uiMeta.commentLabel ?? workflowT("workflows.text.comment")}
             {uiMeta.requireComment ? " *" : workflowT("workflows.text.optional")}
-          </Label>
+          </FieldLabel>
           <Textarea
             id="approval-action-comment"
             rows={3}
@@ -81,9 +82,9 @@ function ConfirmBody({
               uiMeta.commentPlaceholder ?? workflowT("workflows.text.comment_placeholder")
             }
           />
-        </div>
+        </Field>
       )}
-    </div>
+    </FieldGroup>
   )
 }
 
@@ -146,6 +147,8 @@ export function ApprovalActionConfirmModal({
   const isMobile = useIsMobile()
   const [comment, setComment] = React.useState("")
 
+  const [input, setInput] = React.useState("")
+  const { parsed, invalid } = parseInput(input)
   if (!action) {
     return null
   }
@@ -172,8 +175,9 @@ export function ApprovalActionConfirmModal({
       return
     }
     const submittedComment = action.uiMeta.allowComment ? comment.trim() : undefined
-    setComment("")
-    onConfirm(submittedComment)
+    if (invalid) return
+    if (action.isCustom && input.trim()) onConfirm(submittedComment, parsed)
+    else onConfirm(submittedComment)
   }
 
   const footer = (
@@ -189,7 +193,7 @@ export function ApprovalActionConfirmModal({
       <Button
         type="button"
         variant={variant}
-        disabled={isSubmitting || isMissingRequiredComment}
+        disabled={isSubmitting || isMissingRequiredComment || invalid}
         onClick={handleConfirm}
       >
         {isSubmitting && <Spinner className="size-3.5" />}
@@ -214,6 +218,26 @@ export function ApprovalActionConfirmModal({
         comment={comment}
         onCommentChange={setComment}
       />
+      {action.isCustom && (
+        <Field className="mt-3" data-invalid={invalid}>
+          <FieldLabel htmlFor="action-input">{workflowT("review.input")}</FieldLabel>
+          <Textarea
+            id="action-input"
+            className="font-mono"
+            aria-invalid={invalid}
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+          />
+          {invalid && <FieldError>{workflowT("review.invalid")}</FieldError>}
+        </Field>
+      )}
     </ResponsiveConfirmFrame>
   )
+}
+function parseInput(input: string) {
+  try {
+    return { parsed: input.trim() ? JSON.parse(input) : undefined, invalid: false }
+  } catch {
+    return { parsed: undefined, invalid: true }
+  }
 }

@@ -1,34 +1,12 @@
-import type { ApprovalQueryScope, ApprovalTaskStatusFilter } from "@/lib/approvals/approval-types"
+import type { ApprovalFilters, ApprovalQueryScope } from "./approval-types"
+
+const scope = ({ tenantId, userId }: ApprovalQueryScope) => ["approvals", tenantId, userId] as const
 
 export const approvalQueryKeys = {
   all: ["approvals"] as const,
-
-  scope: (scope: ApprovalQueryScope) => ["approvals", scope.tenantId, scope.userId] as const,
-
-  awaitingRoot: (scope: ApprovalQueryScope) =>
-    ["approvals", scope.tenantId, scope.userId, "awaiting"] as const,
-
-  awaiting: (scope: ApprovalQueryScope, pageNumber: number, pageSize: number) =>
-    ["approvals", scope.tenantId, scope.userId, "awaiting", { pageNumber, pageSize }] as const,
-
-  awaitingBadge: (scope: ApprovalQueryScope) =>
-    ["approvals", scope.tenantId, scope.userId, "awaiting", "badge"] as const,
-
-  myTasksRoot: (scope: ApprovalQueryScope) =>
-    ["approvals", scope.tenantId, scope.userId, "my-tasks"] as const,
-
-  myTasks: (
-    scope: ApprovalQueryScope,
-    params: {
-      status: ApprovalTaskStatusFilter
-      pageNumber: number
-      pageSize: number
-    }
-  ) => ["approvals", scope.tenantId, scope.userId, "my-tasks", params] as const,
-
-  userActionsRoot: (scope: ApprovalQueryScope) =>
-    ["approvals", scope.tenantId, scope.userId, "user-actions"] as const,
-
-  userActions: (scope: ApprovalQueryScope, instanceId: string) =>
-    ["approvals", scope.tenantId, scope.userId, "user-actions", instanceId] as const,
+  scope,
+  list: (owner: ApprovalQueryScope, filters: ApprovalFilters) =>
+    [...scope(owner), "list", filters] as const,
+  counts: (owner: ApprovalQueryScope) => [...scope(owner), "counts"] as const,
+  document: (owner: ApprovalQueryScope, id: string) => [...scope(owner), "document", id] as const,
 }

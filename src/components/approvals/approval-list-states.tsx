@@ -1,23 +1,12 @@
+import type { ApprovalFilters } from "@/lib/approvals/approval-types"
+import { Item, ItemContent, ItemGroup } from "@/components/ui/item"
+import { Pagination, PaginationContent, PaginationItem } from "@/components/ui/pagination"
+import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert"
 import { useTranslation as useWorkflowTranslation } from "react-i18next"
 import "@/lib/i18n"
-import {
-  AlertCircleIcon,
-  ChevronLeftIcon,
-  ChevronRightIcon,
-  InboxIcon,
-  LockIcon,
-  RefreshCwIcon,
-} from "lucide-react"
-import { LabeledSelect } from "@/components/shared/labeled-select"
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { Button } from "@/components/ui/button"
-import {
-  Empty,
-  EmptyContent,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from "@/components/ui/empty"
+import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty"
 import { Skeleton } from "@/components/ui/skeleton"
 import { classifyApprovalActionError } from "@/lib/approvals/approval-api-parsers"
 import { useAuth } from "@/lib/auth"
@@ -30,20 +19,17 @@ const PAGE_SIZE_OPTIONS = [
 
 export function ApprovalListSkeleton({ rows = 6 }: Readonly<{ rows?: number }>) {
   return (
-    <div className="flex flex-col gap-2">
+    <ItemGroup className="min-w-0 gap-2">
       {Array.from({ length: rows }, (_, idx) => (
-        <div
-          key={`approval-skeleton-${idx}`}
-          className="flex items-center justify-between gap-4 rounded-lg border bg-card p-3.5"
-        >
-          <div className="flex min-w-0 flex-1 flex-col gap-2">
+        <Item key={idx} role="listitem" variant="outline" className="min-w-0 flex-nowrap">
+          <ItemContent className="min-w-0">
             <Skeleton className="h-4 w-56 max-w-full" />
             <Skeleton className="h-3 w-40 max-w-full" />
-          </div>
+          </ItemContent>
           <Skeleton className="h-5 w-20 shrink-0" />
-        </div>
+        </Item>
       ))}
-    </div>
+    </ItemGroup>
   )
 }
 
@@ -55,17 +41,12 @@ export function ApprovalEmptyState({
   description?: string
 }>) {
   return (
-    <div className="rounded-lg border border-dashed py-10">
-      <Empty>
-        <EmptyHeader>
-          <EmptyMedia variant="icon">
-            <InboxIcon />
-          </EmptyMedia>
-          <EmptyTitle>{title}</EmptyTitle>
-          {description && <EmptyDescription>{description}</EmptyDescription>}
-        </EmptyHeader>
-      </Empty>
-    </div>
+    <Empty className="border border-dashed">
+      <EmptyHeader>
+        <EmptyTitle>{title}</EmptyTitle>
+        {description && <EmptyDescription>{description}</EmptyDescription>}
+      </EmptyHeader>
+    </Empty>
   )
 }
 
@@ -92,31 +73,24 @@ export function ApprovalErrorState({
     error,
     workflowT("workflows.text.unable_load_tasks")
   )
-  const isForbidden = classified.kind === "forbidden"
   const isUnauthorized = classified.kind === "unauthorized"
 
   return (
-    <div className="rounded-lg border border-destructive/30 bg-destructive/5 py-8">
-      <Empty>
-        <EmptyHeader>
-          <EmptyMedia variant="icon">{isForbidden ? <LockIcon /> : <AlertCircleIcon />}</EmptyMedia>
-          <EmptyTitle>{workflowT(getApprovalErrorTitle(classified.kind))}</EmptyTitle>
-          <EmptyDescription>{classified.message}</EmptyDescription>
-        </EmptyHeader>
-        <EmptyContent>
-          {isUnauthorized ? (
-            <Button size="sm" onClick={() => void signIn()}>
-              {workflowT("workflows.text.sign_in_again", { defaultValue: "Sign in again" })}
-            </Button>
-          ) : (
-            <Button size="sm" variant="outline" onClick={onRetry}>
-              <RefreshCwIcon />
-              {workflowT("workflows.text.try_again", { defaultValue: "Try again" })}
-            </Button>
-          )}
-        </EmptyContent>
-      </Empty>
-    </div>
+    <Alert variant="destructive">
+      <AlertTitle>{workflowT(getApprovalErrorTitle(classified.kind))}</AlertTitle>
+      <AlertDescription>
+        {classified.message}
+        {isUnauthorized ? (
+          <Button size="sm" onClick={() => void signIn()}>
+            {workflowT("workflows.text.sign_in_again", { defaultValue: "Sign in again" })}
+          </Button>
+        ) : (
+          <Button size="sm" variant="outline" onClick={onRetry}>
+            {workflowT("workflows.text.try_again", { defaultValue: "Try again" })}
+          </Button>
+        )}
+      </AlertDescription>
+    </Alert>
   )
 }
 
@@ -150,7 +124,7 @@ export function ApprovalPaginationBar({
   const safeTotalPages = Math.max(1, totalPages)
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-3 text-xs text-muted-foreground">
+    <Pagination className="flex-wrap justify-between gap-3 border-t pt-3 text-xs text-muted-foreground">
       <span>
         {workflowT("workflows.text.pagination", {
           page: pageNumber,
@@ -159,43 +133,72 @@ export function ApprovalPaginationBar({
         })}
       </span>
 
-      <div className="flex items-center gap-2">
-        <LabeledSelect
-          value={String(pageSize)}
-          options={PAGE_SIZE_OPTIONS.map((option) => ({
-            value: option.value,
-            label: workflowT("workflows.text.per_page", { count: Number(option.value) }),
-          }))}
-          onValueChange={(val) => {
-            const parsed = Number(val)
-            if (Number.isFinite(parsed) && parsed > 0) {
-              onPageSizeChange(parsed)
-            }
-          }}
-          triggerClassName="h-8 w-28 text-xs"
-          ariaLabel={workflowT("workflows.text.rows_per_page")}
-        />
-        <Button
-          type="button"
-          size="sm"
-          variant="outline"
-          disabled={!hasPrevious || isLoading}
-          onClick={() => onPageChange(Math.max(1, pageNumber - 1))}
-        >
-          <ChevronLeftIcon />
-          {workflowT("workflows.text.prev", { defaultValue: "Prev" })}
+      <PaginationContent className="flex-wrap gap-2 max-md:[&_button]:h-10 max-md:[&_select]:h-10">
+        <PaginationItem>
+          <NativeSelect
+            aria-label={workflowT("workflows.text.rows_per_page")}
+            value={pageSize}
+            onChange={(e) => onPageSizeChange(Number(e.target.value))}
+          >
+            {PAGE_SIZE_OPTIONS.map(({ value }) => (
+              <NativeSelectOption key={value} value={value}>
+                {workflowT("workflows.text.per_page", { count: Number(value) })}
+              </NativeSelectOption>
+            ))}
+          </NativeSelect>
+        </PaginationItem>
+        <PaginationItem>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            disabled={!hasPrevious || isLoading}
+            onClick={() => onPageChange(Math.max(1, pageNumber - 1))}
+          >
+            {workflowT("workflows.text.prev", { defaultValue: "Prev" })}
+          </Button>
+        </PaginationItem>
+        <PaginationItem>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            disabled={!hasNext || isLoading}
+            onClick={() => onPageChange(pageNumber + 1)}
+          >
+            {workflowT("workflows.text.next", { defaultValue: "Next" })}
+          </Button>
+        </PaginationItem>
+      </PaginationContent>
+    </Pagination>
+  )
+}
+function emptyKey(filters: ApprovalFilters) {
+  if (filters.view === "history") return "review.noReviews"
+  return filters.view === "inbox" ? "approvals.awaitingEmptyTitle" : "review.noSubmissions"
+}
+export function NoRows({
+  filters,
+  active,
+  change,
+}: {
+  filters: ApprovalFilters
+  active: boolean
+  change: (update: Partial<ApprovalFilters>) => void
+}) {
+  const { t } = useWorkflowTranslation()
+  const { page } = filters
+  return (
+    <>
+      <ApprovalEmptyState
+        title={t(active ? "review.empty" : emptyKey(filters))}
+        description={active ? t("review.emptyHint") : undefined}
+      />
+      {page > 1 && (
+        <Button variant="outline" onClick={() => change({ page: 1 })}>
+          {t("review.first")}
         </Button>
-        <Button
-          type="button"
-          size="sm"
-          variant="outline"
-          disabled={!hasNext || isLoading}
-          onClick={() => onPageChange(pageNumber + 1)}
-        >
-          {workflowT("workflows.text.next", { defaultValue: "Next" })}
-          <ChevronRightIcon />
-        </Button>
-      </div>
-    </div>
+      )}
+    </>
   )
 }
