@@ -1,3 +1,4 @@
+import { ListCloneModal } from "./definition-clone-modal"
 import { useTranslation as useWorkflowTranslation } from "react-i18next"
 import i18n from "@/lib/i18n"
 import * as React from "react"
@@ -91,6 +92,7 @@ function useDefinitionsWorkspaceState() {
   const [selectedIds, setSelectedIds] = React.useState<Set<string>>(new Set())
   const [createOpen, setCreateOpen] = React.useState(false)
   const [previewItem, setPreviewItem] = React.useState<LinkedWorkflowDefinitionSummary | null>(null)
+  const [cloneTarget, setCloneTarget] = React.useState<LinkedWorkflowDefinitionSummary | null>(null)
   const [runTarget, setRunTarget] = React.useState<LinkedWorkflowDefinitionSummary | null>(null)
   const [deleteTarget, setDeleteTarget] = React.useState<LinkedWorkflowDefinitionSummary | null>(
     null
@@ -105,6 +107,8 @@ function useDefinitionsWorkspaceState() {
     setCreateOpen,
     previewItem,
     setPreviewItem,
+    cloneTarget,
+    setCloneTarget,
     runTarget,
     setRunTarget,
     deleteTarget,
@@ -127,6 +131,14 @@ function DefinitionsWorkspaceOverlays({
 }>) {
   return (
     <>
+      {ws.cloneTarget && (
+        <ListCloneModal
+          item={ws.cloneTarget}
+          published={ws.filters.statusFilter === "published"}
+          saveDefinition={ws.mutations.saveDefinition}
+          onClose={() => ws.setCloneTarget(null)}
+        />
+      )}
       <DefinitionsActionModals
         mutations={ws.mutations}
         createOpen={ws.createOpen}
@@ -218,6 +230,7 @@ export function WorkflowDefinitionsWorkspace() {
         onToggleSelectAll={() => ws.setSelectedIds((p) => toggleAllDefinitions(items, p))}
         onPreviewRow={ws.setPreviewItem}
         onOpenStudio={openStudio}
+        onClone={ws.setCloneTarget}
         onRunTest={ws.setRunTarget}
         onPublish={(id) => void ws.mutations.publishDefinition(id)}
         onRetract={(id) => void ws.mutations.retractDefinition(id)}

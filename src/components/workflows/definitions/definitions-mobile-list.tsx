@@ -1,6 +1,6 @@
 import { useTranslation as useWorkflowTranslation } from "react-i18next"
 import "@/lib/i18n"
-import { PencilRulerIcon, PlayIcon } from "lucide-react"
+import { CopyIcon, PencilRulerIcon, PlayIcon } from "lucide-react"
 import type { LinkedWorkflowDefinitionSummary } from "@/api/generated/types/LinkedWorkflowDefinitionSummary"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -11,6 +11,7 @@ export interface DefinitionsMobileListProps {
   items: LinkedWorkflowDefinitionSummary[]
   onPreviewRow: (item: LinkedWorkflowDefinitionSummary) => void
   onOpenStudio: (definitionId: string) => void
+  onClone: (item: LinkedWorkflowDefinitionSummary) => void
   onRunTest: (item: LinkedWorkflowDefinitionSummary) => void
 }
 
@@ -18,6 +19,7 @@ export function DefinitionsMobileList({
   items,
   onPreviewRow,
   onOpenStudio,
+  onClone,
   onRunTest,
 }: Readonly<DefinitionsMobileListProps>) {
   const { t: workflowT } = useWorkflowTranslation()
@@ -69,6 +71,15 @@ export function DefinitionsMobileList({
                 >
                   <PlayIcon className="size-3.5 text-emerald-600" />
                   {workflowT("workflows.text.run", { defaultValue: "Run" })}
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label={workflowT("workflows.text.clone_workflow")}
+                  onClick={() => onClone(item)}
+                >
+                  <CopyIcon className="size-3.5" />
                 </Button>
                 <Button
                   type="button"

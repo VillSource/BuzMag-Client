@@ -3,6 +3,7 @@ import "@/lib/i18n"
 import * as React from "react"
 import { useNavigate } from "@tanstack/react-router"
 import { ReactFlowProvider } from "@xyflow/react"
+import { DefinitionCloneModal } from "@/components/workflows/definitions/definition-clone-modal"
 import {
   WorkflowCanvasSkeleton,
   WorkflowErrorState,
@@ -36,6 +37,22 @@ function useStudioCloneShortcut(studio: StudioState) {
   }, [studio])
 }
 
+function canvasSelectionHandlers(studio: StudioState, openInspector: () => void) {
+  return {
+    onSelectNode: (id: string | null) => {
+      studio.setSelectedNodeId(id)
+      studio.setSelectedEdgeId(null)
+      if (id) openInspector()
+    },
+    onSelectEdge: (id: string | null) => {
+      studio.setSelectedEdgeId(id)
+      if (!id) return
+      studio.setSelectedNodeId(null)
+      openInspector()
+    },
+  }
+}
+
 function StudioWorkspaceLoaded({
   studio,
   definitionId,
@@ -49,6 +66,7 @@ function StudioWorkspaceLoaded({
   const [mobileToolboxOpen, setMobileToolboxOpen] = React.useState(false)
   const [mobileInspectorOpen, setMobileInspectorOpen] = React.useState(false)
   const [runModalOpen, setRunModalOpen] = React.useState(false)
+  const [cloneOpen, setCloneOpen] = React.useState(false)
 
   const draftModel = studio.draftModel!
   const defId = draftModel.definitionId ?? definitionId
@@ -77,6 +95,7 @@ function StudioWorkspaceLoaded({
           onRetrySave={studio.retrySave}
           onRetract={() => void studio.mutations.retractDefinition(defId)}
           onOpenTestRun={() => setRunModalOpen(true)}
+          onClone={() => setCloneOpen(true)}
           onExportJson={() => void studio.mutations.exportDefinition(defId, draftModel.name)}
           onToggleToolbox={() => setShowToolbox((v) => !v)}
           onToggleInspector={() => setShowInspector((v) => !v)}
@@ -97,18 +116,7 @@ function StudioWorkspaceLoaded({
           canEdit={canEdit}
           showToolbox={showToolbox}
           showInspector={showInspector}
-          onSelectNode={(id) => {
-            studio.setSelectedNodeId(id)
-            studio.setSelectedEdgeId(null)
-            if (id) openInspectorTab("node")
-          }}
-          onSelectEdge={(id) => {
-            studio.setSelectedEdgeId(id)
-            if (id) {
-              studio.setSelectedNodeId(null)
-              openInspectorTab("node")
-            }
-          }}
+          {...canvasSelectionHandlers(studio, () => openInspectorTab("node"))}
           onOpenMobileToolbox={() => setMobileToolboxOpen(true)}
           onOpenMobileInspector={() => setMobileInspectorOpen(true)}
           onOpenTestRun={() => setRunModalOpen(true)}
@@ -121,6 +129,14 @@ function StudioWorkspaceLoaded({
             inspectorOpen={mobileInspectorOpen}
             onToolboxOpenChange={setMobileToolboxOpen}
             onInspectorOpenChange={setMobileInspectorOpen}
+          />
+        )}
+        {cloneOpen && (
+          <DefinitionCloneModal
+            draft={draftModel}
+            serialize={canEdit ? studio.buildSerializedModel : undefined}
+            saveDefinition={studio.mutations.saveDefinition}
+            onClose={() => setCloneOpen(false)}
           />
         )}
         <WorkflowRunTestModal
