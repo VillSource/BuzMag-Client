@@ -49,7 +49,7 @@ export function StorageDriverSelect({
             {value ? resolveStorageLabel(value, options) : null}
           </SelectValue>
         </SelectTrigger>
-        <SelectContent>
+        <SelectContent className="studio-inspector-options">
           {options.map((opt) => (
             <SelectItem key={opt.value} value={opt.value} className="py-1.5">
               <div className="flex flex-col gap-0.5">

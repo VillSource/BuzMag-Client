@@ -29,6 +29,7 @@ describe("DefinitionsMobileList", () => {
         items={[item]}
         onPreviewRow={onPreviewRow}
         onOpenStudio={onOpenStudio}
+        onClone={vi.fn()}
         onRunTest={onRunTest}
       />
     )

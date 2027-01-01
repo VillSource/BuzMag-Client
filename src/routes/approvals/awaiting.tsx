@@ -1,6 +1,7 @@
-import { createFileRoute } from "@tanstack/react-router"
-import { AwaitingTasksRoutePage } from "@/components/approvals/routes/approval-route-pages"
+import { createFileRoute, redirect } from "@tanstack/react-router"
 
 export const Route = createFileRoute("/approvals/awaiting")({
-  component: AwaitingTasksRoutePage,
+  beforeLoad: () => {
+    throw redirect({ to: "/approvals/inbox", replace: true })
+  },
 })

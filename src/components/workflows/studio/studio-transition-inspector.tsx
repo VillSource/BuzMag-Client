@@ -84,11 +84,17 @@ export function StudioTransitionInspector(props: Readonly<StudioTransitionInspec
     <div className="flex h-full min-h-0 flex-col">
       <div className="flex items-center justify-between gap-2 border-b px-3.5 py-3">
         <div className="min-w-0 flex-1">
-          <div className="truncate text-sm font-semibold">{label}</div>
+          <div className="max-h-16 overflow-y-auto text-sm font-semibold wrap-anywhere">
+            {label}
+          </div>
           <div className="mt-0.5 flex items-center gap-1 text-[11px] text-muted-foreground">
-            <span className="truncate font-mono">{tr.from}</span>
+            <span className="min-w-0 max-h-16 overflow-y-auto font-mono wrap-anywhere">
+              {tr.from}
+            </span>
             <ArrowRightIcon className="size-3 shrink-0" />
-            <span className="truncate font-mono">{tr.to}</span>
+            <span className="min-w-0 max-h-16 overflow-y-auto font-mono wrap-anywhere">
+              {tr.to}
+            </span>
           </div>
         </div>
         {!readOnly && (

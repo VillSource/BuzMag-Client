@@ -1,5 +1,7 @@
 # BuzMag-Client
 
+See [Production deployment with Docker Compose](deploy/docker/README.md).
+
 [![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=VillSource_BuzMag-Client&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=VillSource_BuzMag-Client)
 [![Bugs](https://sonarcloud.io/api/project_badges/measure?project=VillSource_BuzMag-Client&metric=bugs)](https://sonarcloud.io/summary/new_code?id=VillSource_BuzMag-Client)
 [![Code Smells](https://sonarcloud.io/api/project_badges/measure?project=VillSource_BuzMag-Client&metric=code_smells)](https://sonarcloud.io/summary/new_code?id=VillSource_BuzMag-Client)

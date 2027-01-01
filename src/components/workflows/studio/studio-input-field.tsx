@@ -128,7 +128,7 @@ export function StudioInputField(props: Readonly<StudioInputFieldProps>) {
         }
       />
       {descriptor.description && (
-        <p className="break-words text-[11px] leading-snug text-muted-foreground">
+        <p className="text-[11px] leading-snug text-muted-foreground wrap-anywhere">
           {descriptor.description}
         </p>
       )}

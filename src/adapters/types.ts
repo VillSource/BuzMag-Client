@@ -29,6 +29,7 @@ export type IconName =
   | "check-circle"
   | "clock"
   | "inbox"
+  | "archive"
   | "sparkles"
 
 export type ModuleCategory = "workspace" | "pinned" | "more"

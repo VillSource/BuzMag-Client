@@ -33,7 +33,12 @@ import { Route as AdminConsoleUomRouteImport } from './routes/admin-console/uom'
 import { Route as AdminConsoleUsersRouteImport } from './routes/admin-console/users'
 import { Route as ApprovalsIndexRouteImport } from './routes/approvals/index'
 import { Route as ApprovalsAwaitingRouteImport } from './routes/approvals/awaiting'
+import { Route as ApprovalsDelegatedRouteImport } from './routes/approvals/delegated'
+import { Route as ApprovalsInboxRouteImport } from './routes/approvals/inbox'
 import { Route as ApprovalsMyTasksRouteImport } from './routes/approvals/my-tasks'
+import { Route as ApprovalsReviewedRouteImport } from './routes/approvals/reviewed'
+import { Route as ApprovalsSentRouteImport } from './routes/approvals/sent'
+import { Route as ApprovalsSubmittedForMeRouteImport } from './routes/approvals/submitted-for-me'
 import { Route as ChatIndexRouteImport } from './routes/chat/index'
 import { Route as ChatConversationIdRouteImport } from './routes/chat/$conversationId'
 import { Route as FilesIndexRouteImport } from './routes/files/index'
@@ -198,9 +203,34 @@ const ApprovalsAwaitingRoute = ApprovalsAwaitingRouteImport.update({
   path: '/awaiting',
   getParentRoute: () => ApprovalsRouteRoute,
 } as any)
+const ApprovalsDelegatedRoute = ApprovalsDelegatedRouteImport.update({
+  id: '/delegated',
+  path: '/delegated',
+  getParentRoute: () => ApprovalsRouteRoute,
+} as any)
+const ApprovalsInboxRoute = ApprovalsInboxRouteImport.update({
+  id: '/inbox',
+  path: '/inbox',
+  getParentRoute: () => ApprovalsRouteRoute,
+} as any)
 const ApprovalsMyTasksRoute = ApprovalsMyTasksRouteImport.update({
   id: '/my-tasks',
   path: '/my-tasks',
+  getParentRoute: () => ApprovalsRouteRoute,
+} as any)
+const ApprovalsReviewedRoute = ApprovalsReviewedRouteImport.update({
+  id: '/reviewed',
+  path: '/reviewed',
+  getParentRoute: () => ApprovalsRouteRoute,
+} as any)
+const ApprovalsSentRoute = ApprovalsSentRouteImport.update({
+  id: '/sent',
+  path: '/sent',
+  getParentRoute: () => ApprovalsRouteRoute,
+} as any)
+const ApprovalsSubmittedForMeRoute = ApprovalsSubmittedForMeRouteImport.update({
+  id: '/submitted-for-me',
+  path: '/submitted-for-me',
   getParentRoute: () => ApprovalsRouteRoute,
 } as any)
 const ChatIndexRoute = ChatIndexRouteImport.update({
@@ -458,7 +488,12 @@ export interface FileRoutesByFullPath {
   '/admin-console/uom': typeof AdminConsoleUomRoute
   '/admin-console/users': typeof AdminConsoleUsersRoute
   '/approvals/awaiting': typeof ApprovalsAwaitingRoute
+  '/approvals/delegated': typeof ApprovalsDelegatedRoute
+  '/approvals/inbox': typeof ApprovalsInboxRoute
   '/approvals/my-tasks': typeof ApprovalsMyTasksRoute
+  '/approvals/reviewed': typeof ApprovalsReviewedRoute
+  '/approvals/sent': typeof ApprovalsSentRoute
+  '/approvals/submitted-for-me': typeof ApprovalsSubmittedForMeRoute
   '/chat/$conversationId': typeof ChatConversationIdRoute
   '/files/$view': typeof FilesViewRoute
   '/$moduleId/': typeof ModuleIdIndexRoute
@@ -521,7 +556,12 @@ export interface FileRoutesByTo {
   '/admin-console/uom': typeof AdminConsoleUomRoute
   '/admin-console/users': typeof AdminConsoleUsersRoute
   '/approvals/awaiting': typeof ApprovalsAwaitingRoute
+  '/approvals/delegated': typeof ApprovalsDelegatedRoute
+  '/approvals/inbox': typeof ApprovalsInboxRoute
   '/approvals/my-tasks': typeof ApprovalsMyTasksRoute
+  '/approvals/reviewed': typeof ApprovalsReviewedRoute
+  '/approvals/sent': typeof ApprovalsSentRoute
+  '/approvals/submitted-for-me': typeof ApprovalsSubmittedForMeRoute
   '/chat/$conversationId': typeof ChatConversationIdRoute
   '/files/$view': typeof FilesViewRoute
   '/$moduleId': typeof ModuleIdIndexRoute
@@ -591,7 +631,12 @@ export interface FileRoutesById {
   '/admin-console/uom': typeof AdminConsoleUomRoute
   '/admin-console/users': typeof AdminConsoleUsersRoute
   '/approvals/awaiting': typeof ApprovalsAwaitingRoute
+  '/approvals/delegated': typeof ApprovalsDelegatedRoute
+  '/approvals/inbox': typeof ApprovalsInboxRoute
   '/approvals/my-tasks': typeof ApprovalsMyTasksRoute
+  '/approvals/reviewed': typeof ApprovalsReviewedRoute
+  '/approvals/sent': typeof ApprovalsSentRoute
+  '/approvals/submitted-for-me': typeof ApprovalsSubmittedForMeRoute
   '/chat/$conversationId': typeof ChatConversationIdRoute
   '/files/$view': typeof FilesViewRoute
   '/$moduleId/': typeof ModuleIdIndexRoute
@@ -662,7 +707,12 @@ export interface FileRouteTypes {
     | '/admin-console/uom'
     | '/admin-console/users'
     | '/approvals/awaiting'
+    | '/approvals/delegated'
+    | '/approvals/inbox'
     | '/approvals/my-tasks'
+    | '/approvals/reviewed'
+    | '/approvals/sent'
+    | '/approvals/submitted-for-me'
     | '/chat/$conversationId'
     | '/files/$view'
     | '/$moduleId/'
@@ -725,7 +775,12 @@ export interface FileRouteTypes {
     | '/admin-console/uom'
     | '/admin-console/users'
     | '/approvals/awaiting'
+    | '/approvals/delegated'
+    | '/approvals/inbox'
     | '/approvals/my-tasks'
+    | '/approvals/reviewed'
+    | '/approvals/sent'
+    | '/approvals/submitted-for-me'
     | '/chat/$conversationId'
     | '/files/$view'
     | '/$moduleId'
@@ -794,7 +849,12 @@ export interface FileRouteTypes {
     | '/admin-console/uom'
     | '/admin-console/users'
     | '/approvals/awaiting'
+    | '/approvals/delegated'
+    | '/approvals/inbox'
     | '/approvals/my-tasks'
+    | '/approvals/reviewed'
+    | '/approvals/sent'
+    | '/approvals/submitted-for-me'
     | '/chat/$conversationId'
     | '/files/$view'
     | '/$moduleId/'
@@ -1036,11 +1096,46 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApprovalsAwaitingRouteImport
       parentRoute: typeof ApprovalsRouteRoute
     }
+    '/approvals/delegated': {
+      id: '/approvals/delegated'
+      path: '/delegated'
+      fullPath: '/approvals/delegated'
+      preLoaderRoute: typeof ApprovalsDelegatedRouteImport
+      parentRoute: typeof ApprovalsRouteRoute
+    }
+    '/approvals/inbox': {
+      id: '/approvals/inbox'
+      path: '/inbox'
+      fullPath: '/approvals/inbox'
+      preLoaderRoute: typeof ApprovalsInboxRouteImport
+      parentRoute: typeof ApprovalsRouteRoute
+    }
     '/approvals/my-tasks': {
       id: '/approvals/my-tasks'
       path: '/my-tasks'
       fullPath: '/approvals/my-tasks'
       preLoaderRoute: typeof ApprovalsMyTasksRouteImport
+      parentRoute: typeof ApprovalsRouteRoute
+    }
+    '/approvals/reviewed': {
+      id: '/approvals/reviewed'
+      path: '/reviewed'
+      fullPath: '/approvals/reviewed'
+      preLoaderRoute: typeof ApprovalsReviewedRouteImport
+      parentRoute: typeof ApprovalsRouteRoute
+    }
+    '/approvals/sent': {
+      id: '/approvals/sent'
+      path: '/sent'
+      fullPath: '/approvals/sent'
+      preLoaderRoute: typeof ApprovalsSentRouteImport
+      parentRoute: typeof ApprovalsRouteRoute
+    }
+    '/approvals/submitted-for-me': {
+      id: '/approvals/submitted-for-me'
+      path: '/submitted-for-me'
+      fullPath: '/approvals/submitted-for-me'
+      preLoaderRoute: typeof ApprovalsSubmittedForMeRouteImport
       parentRoute: typeof ApprovalsRouteRoute
     }
     '/chat/': {
@@ -1342,14 +1437,24 @@ declare module '@tanstack/react-router' {
 
 interface ApprovalsRouteRouteChildren {
   ApprovalsAwaitingRoute: typeof ApprovalsAwaitingRoute
+  ApprovalsDelegatedRoute: typeof ApprovalsDelegatedRoute
+  ApprovalsInboxRoute: typeof ApprovalsInboxRoute
   ApprovalsMyTasksRoute: typeof ApprovalsMyTasksRoute
+  ApprovalsReviewedRoute: typeof ApprovalsReviewedRoute
+  ApprovalsSentRoute: typeof ApprovalsSentRoute
+  ApprovalsSubmittedForMeRoute: typeof ApprovalsSubmittedForMeRoute
   ApprovalsIndexRoute: typeof ApprovalsIndexRoute
   ApprovalsTasksTaskIdRoute: typeof ApprovalsTasksTaskIdRoute
 }
 
 const ApprovalsRouteRouteChildren: ApprovalsRouteRouteChildren = {
   ApprovalsAwaitingRoute: ApprovalsAwaitingRoute,
+  ApprovalsDelegatedRoute: ApprovalsDelegatedRoute,
+  ApprovalsInboxRoute: ApprovalsInboxRoute,
   ApprovalsMyTasksRoute: ApprovalsMyTasksRoute,
+  ApprovalsReviewedRoute: ApprovalsReviewedRoute,
+  ApprovalsSentRoute: ApprovalsSentRoute,
+  ApprovalsSubmittedForMeRoute: ApprovalsSubmittedForMeRoute,
   ApprovalsIndexRoute: ApprovalsIndexRoute,
   ApprovalsTasksTaskIdRoute: ApprovalsTasksTaskIdRoute,
 }

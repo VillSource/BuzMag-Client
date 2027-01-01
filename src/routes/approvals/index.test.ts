@@ -14,11 +14,11 @@ function invokeBeforeLoad(): unknown {
 }
 
 describe("/approvals/ route", () => {
-  it("redirects to /approvals/awaiting with replace: true", () => {
+  it("redirects to /approvals/inbox with replace: true", () => {
     const thrown = invokeBeforeLoad()
     expect(isRedirect(thrown)).toBe(true)
     if (isRedirect(thrown)) {
-      expect(thrown.options.to).toBe("/approvals/awaiting")
+      expect(thrown.options.to).toBe("/approvals/inbox")
       expect(thrown.options.replace).toBe(true)
     }
   })

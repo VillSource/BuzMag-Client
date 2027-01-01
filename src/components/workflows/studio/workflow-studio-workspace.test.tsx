@@ -6,7 +6,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { WorkflowStudioWorkspace } from "./workflow-studio-workspace"
 
 const mockRetryLoad = vi.fn()
+const navigate = vi.fn()
+vi.mock("@/lib/workflows/workflow-id-factory", () => ({
+  generateUniqueWorkflowId: async () => "wf-copy",
+}))
+vi.mock("@/hooks/use-mobile", () => ({ useIsMobile: () => mockStudio.isMobile }))
 const mockStudio = {
+  buildSerializedModel: vi.fn(),
   isLoading: false,
   isError: false,
   draftModel: null as Record<string, unknown> | null,
@@ -33,6 +39,7 @@ const mockStudio = {
   seq: { insertAfterNodeId: null, setInsertAfterNodeId: vi.fn(), handleSequenceDragStop: vi.fn() },
   sm: { addStateNode: vi.fn() },
   mutations: {
+    saveDefinition: vi.fn(),
     isSaving: false,
     isRunningWorkflow: false,
     exportDefinition: vi.fn(),
@@ -60,7 +67,7 @@ const mockStudio = {
 }
 
 vi.mock("@tanstack/react-router", () => ({
-  useNavigate: () => vi.fn(),
+  useNavigate: () => navigate,
 }))
 
 vi.mock("@xyflow/react", () => ({
@@ -89,6 +96,7 @@ vi.mock("@/components/workflows/studio/workflow-run-test-modal", () => ({
 }))
 
 beforeEach(() => {
+  mockStudio.isMobile = false
   mockStudio.isLoading = false
   mockStudio.isError = false
   mockStudio.draftModel = null
@@ -100,6 +108,55 @@ afterEach(() => {
 })
 
 describe("WorkflowStudioWorkspace", () => {
+  it.each([false, true])(
+    "clones the current graph into a new draft (mobile %s)",
+    async (mobile) => {
+      const user = userEvent.setup()
+      mockStudio.isMobile = mobile
+      const draft = {
+        id: "v3",
+        definitionId: "d1",
+        name: "Review",
+        description: "Original",
+        version: 3,
+        isPublished: true,
+        root: { type: "Elsa.Sequence" },
+        variables: [{ id: "amount" }],
+      }
+      mockStudio.draftModel = draft
+      mockStudio.buildSerializedModel.mockReturnValue({
+        ...draft,
+        root: { ...draft.root, activities: [{ id: "A", nodeId: "v3:Root:A" }] },
+      })
+      render(<WorkflowStudioWorkspace definitionId="d1" />)
+      await user.click(screen.getByRole("button", { name: "More studio actions" }))
+      await user.click(
+        await screen.findByRole(mobile ? "button" : "menuitem", { name: "Clone workflow" })
+      )
+      const name = await screen.findByDisplayValue("Copy of Review")
+      await user.clear(name)
+      await user.type(name, "Second review")
+      await user.clear(screen.getByDisplayValue("Original"))
+      await user.click(screen.getByRole("button", { name: "Clone & Open Studio" }))
+      const { model, publish } = mockStudio.mutations.saveDefinition.mock.calls[0][0]
+      expect(publish).toBe(false)
+      expect(model).not.toHaveProperty("id")
+      expect(model).toMatchObject({
+        definitionId: "wf-copy",
+        name: "Second review",
+        description: null,
+        version: 1,
+        isPublished: false,
+        variables: draft.variables,
+        root: { type: "Elsa.Sequence", activities: [{ id: "A", nodeId: "wf-copy:Root:A" }] },
+      })
+      expect(navigate).toHaveBeenCalledWith({
+        to: "/workflows/definitions/$definitionId",
+        params: { definitionId: "wf-copy" },
+      })
+    }
+  )
+
   it("renders loading skeleton", () => {
     mockStudio.isLoading = true
     render(<WorkflowStudioWorkspace definitionId="d1" />)

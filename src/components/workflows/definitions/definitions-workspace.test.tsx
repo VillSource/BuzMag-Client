@@ -1,10 +1,15 @@
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest"
+import userEvent from "@testing-library/user-event"
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { WorkflowDefinitionsWorkspace } from "./definitions-workspace"
 
 const mockNavigate = vi.fn()
+const saveDefinition = vi.fn()
+vi.mock("@/lib/workflows/workflow-id-factory", () => ({
+  generateUniqueWorkflowId: async () => "wf-copy",
+}))
 const mockToastAdd = vi.fn()
 const mockImportJson = vi.fn().mockResolvedValue({ definitionId: "imported-1" })
 
@@ -31,16 +36,14 @@ vi.mock("@/hooks/use-workflow-definitions", () => ({
     refetch: vi.fn(),
     paged: {
       totalCount: 1,
-      items: [
-        { id: "1", definitionId: "def-1", name: "Alpha Flow", isPublished: false, version: 1 },
-      ],
+      items: [{ id: "1", definitionId: "def-1", name: "Alpha Flow", isReadonly: true, version: 1 }],
     },
   }),
   useWorkflowDefinitionMutations: () => ({
     isSaving: false,
     isMutatingList: false,
     isRunningWorkflow: false,
-    saveDefinition: vi.fn(),
+    saveDefinition,
     publishDefinition: vi.fn(),
     retractDefinition: vi.fn(),
     deleteDefinition: vi.fn().mockResolvedValue(undefined),
@@ -51,7 +54,19 @@ vi.mock("@/hooks/use-workflow-definitions", () => ({
     importWorkflowJson: mockImportJson,
     runWorkflow: vi.fn(),
   }),
-  useWorkflowDefinitionDetail: () => ({ data: undefined }),
+  useWorkflowDefinitionDetail: (id: string | null) => ({
+    data:
+      id === "def-1"
+        ? {
+            id: "1",
+            definitionId: id,
+            name: "Alpha Flow",
+            isReadonly: true,
+            isSystem: true,
+            root: { type: "Elsa.Flowchart", activities: [{ id: "Start" }] },
+          }
+        : undefined,
+  }),
   useWorkflowDefinitionVersions: () => ({ data: [] }),
 }))
 
@@ -73,6 +88,29 @@ afterEach(() => {
 })
 
 describe("WorkflowDefinitionsWorkspace", () => {
+  it("clones a read-only system workflow directly from its row menu", async () => {
+    const user = userEvent.setup()
+    render(<WorkflowDefinitionsWorkspace />)
+    await user.click(screen.getByRole("button", { name: "Workflow actions" }))
+    await user.click(await screen.findByRole("menuitem", { name: "Clone workflow" }))
+    expect(await screen.findByDisplayValue("Copy of Alpha Flow")).toBeInTheDocument()
+    await user.click(screen.getByRole("button", { name: "Clone & Open Studio" }))
+    expect(saveDefinition).toHaveBeenCalledWith({
+      model: expect.objectContaining({
+        definitionId: "wf-copy",
+        isReadonly: false,
+        isSystem: false,
+        isPublished: false,
+        root: { type: "Elsa.Flowchart", activities: [{ id: "Start" }] },
+      }),
+      publish: false,
+    })
+    expect(mockNavigate).toHaveBeenCalledWith({
+      to: "/workflows/definitions/$definitionId",
+      params: { definitionId: "wf-copy" },
+    })
+  })
+
   it("renders list items and imports invalid JSON with error toast", async () => {
     const { container } = render(<WorkflowDefinitionsWorkspace />)
     expect(screen.getByText("Alpha Flow")).toBeInTheDocument()

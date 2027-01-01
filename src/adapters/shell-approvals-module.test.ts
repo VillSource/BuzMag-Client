@@ -18,7 +18,7 @@ describe("adapters/shell-approvals-module", () => {
       }
     }
 
-    expect(itemIds.has("awaiting")).toBe(true)
-    expect(itemIds.has("my-tasks")).toBe(true)
+    expect(itemIds.has("inbox")).toBe(true)
+    expect(itemIds.has("sent")).toBe(true)
   })
 })

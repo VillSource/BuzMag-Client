@@ -1,185 +1,131 @@
 // @vitest-environment jsdom
+import userEvent from "@testing-library/user-event"
 import "@testing-library/jest-dom/vitest"
 import { cleanup, render, screen } from "@testing-library/react"
-import userEvent from "@testing-library/user-event"
-import { afterEach, describe, expect, it, vi } from "vitest"
-import type { WorkflowTaskDto } from "@/api/generated/types/WorkflowTaskDto"
-import {
-  TaskDetailTopBar,
-  TaskHeaderCard,
-  TaskMetadataCard,
-} from "@/components/approvals/approval-task-detail-sections"
+import { afterEach, expect, it } from "vitest"
+import "@/lib/i18n"
+afterEach(cleanup)
+import { ApprovalActivity } from "./approval-activity"
+import { ReviewStages, ReviewedTask } from "./approval-task-detail-sections"
+import type { ApprovalLogItemDto } from "@/api/generated/types/ApprovalLogItemDto"
+import type { ApprovalStageDetailDto } from "@/api/generated/types/ApprovalStageDetailDto"
 
-function createTask(overrides?: Partial<WorkflowTaskDto>): WorkflowTaskDto {
-  return {
-    taskRefId: "task-1",
-    instanceId: "inst-99",
-    definitionId: "def-1",
-    workflowVersion: 2,
-    assignmentRefId: "assign-7",
-    activityExecutionId: "act-1",
-    correlationId: "corr-1",
-    sourceName: "HR",
-    objectType: "LeaveRequest",
-    documentId: "doc-77",
-    documentNumber: "LR-77",
-    title: "Annual Leave",
-    sourceUrl: "/hr/leave/doc-77",
-    documentSnapshot: null,
-    ownerUserId: "u-owner",
-    initiatorUserId: "u-init",
-    assigneeUserId: "u-assignee",
-    message: "Two weeks in July",
-    executionStatus: "Running",
-    assignmentStatus: "Pending",
-    businessStatus: "Submitted",
-    openReviewCount: 1,
-    actionTaken: "Approve",
-    completedByUserId: "u-done",
-    cancellationReason: null,
-    createdAtUtc: "2026-03-01T09:00:00Z",
-    closedAtUtc: "2026-03-02T12:00:00Z",
-    ...overrides,
-  }
-}
+it("shows standalone comments in descending order when selected", async () => {
+  const user = userEvent.setup()
+  const logs = [1, 2].map((id) => ({
+    id,
+    sequenceNo: String(id),
+    actorName: "Sam",
+    eventType: "Commented",
+    comment: "Note " + id,
+  })) as ApprovalLogItemDto[]
+  render(<ApprovalActivity logs={logs} />)
+  expect(screen.queryByText(/Note /)).toBeNull()
+  await user.click(filter("Comment"))
+  expect(screen.getAllByText(/Note /).map((el) => el.textContent)).toEqual(["Note 2", "Note 1"])
+})
+it("shows reviewer decisions, stage instructions and required count", () => {
+  const stages = [
+    {
+      stageRefId: "s",
+      stageOrder: 1,
+      stageName: "Finance",
+      instructions: "Check budget",
+      status: "Pending",
+      mode: "ParallelAll",
+      requiredCount: 2,
+      reviews: [{ reviewRefId: "r", reviewerName: "Sam", decision: "Accept" }],
+    },
+  ] as ApprovalStageDetailDto[]
+  render(<ReviewStages stages={stages} />)
+  for (const label of ["Check budget", "Sam", "Accept"])
+    expect(screen.getByText(label)).toBeVisible()
+  expect(screen.getByText(/Required 2/)).toBeVisible()
+})
 
-describe("approval-task-detail-sections", () => {
-  afterEach(() => {
-    cleanup()
-  })
+const filter = (name: string) => screen.getByRole("button", { name })
 
-  describe("TaskDetailTopBar", () => {
-    it("shows Open source document for safe relative URL and wires callbacks", async () => {
-      const user = userEvent.setup()
-      const onBack = vi.fn()
-      const onRefresh = vi.fn()
-      const onOpenSource = vi.fn()
-      const onOpenWorkflow = vi.fn()
+it("groups by day, shows stage context, reverses order and filters decisions with comments", async () => {
+  const user = userEvent.setup()
+  const logs = [
+    {
+      id: 1,
+      sequenceNo: 1,
+      occurredAtUtc: "2026-03-01T12:00:00Z",
+      eventType: "Submitted",
+      actorName: "May",
+    },
+    {
+      id: 2,
+      sequenceNo: 2,
+      occurredAtUtc: "2026-03-03T12:00:00Z",
+      eventType: "ActionTaken",
+      action: "Approve",
+      actorName: "Lee",
+      stageRefId: "s",
+      comment: "Budget confirmed",
+    },
+    {
+      id: 3,
+      sequenceNo: 3,
+      occurredAtUtc: "2026-03-03T12:01:00Z",
+      eventType: "Completed",
+      comment: "  ",
+    },
+  ] as ApprovalLogItemDto[]
+  render(<ApprovalActivity logs={logs} stages={[{ stageRefId: "s", stageName: "Finance" }]} />)
+  expect(filter("Action")).toHaveAttribute("aria-pressed", "true")
+  expect(filter("System")).toHaveAttribute("aria-pressed", "false")
+  expect(filter("Comment")).toHaveAttribute("aria-pressed", "false")
+  expect(screen.queryByText("Completed")).toBeNull()
+  expect(screen.getAllByRole("listitem")).toHaveLength(2)
+  await user.click(filter("System"))
+  await user.click(filter("Comment"))
+  expect(screen.getAllByRole("list")).toHaveLength(2)
+  expect(screen.getAllByRole("listitem")[0]).toHaveTextContent("Completed")
+  expect(screen.getByText("Finance")).toBeVisible()
+  const order = screen.getByRole("button", { name: "Activity order" })
+  expect(order).toHaveTextContent("Newest first")
+  await user.click(order)
+  expect(order).toHaveAttribute("aria-pressed", "true")
+  expect(order).toHaveTextContent("Oldest first")
+  expect(screen.getAllByRole("listitem")[0]).toHaveTextContent("May")
 
-      render(
-        <TaskDetailTopBar
-          task={createTask({ sourceUrl: "/hr/leave/doc-77" })}
-          backLabel="Back to Inbox"
-          isRefetching={false}
-          onBack={onBack}
-          onRefresh={onRefresh}
-          onOpenSource={onOpenSource}
-          onOpenWorkflow={onOpenWorkflow}
-        />
-      )
+  for (const name of ["Action", "System", "Comment"])
+    expect(filter(name)).toHaveAttribute("aria-pressed", "true")
+  await user.click(filter("Action"))
+  expect(screen.getAllByRole("listitem")).toHaveLength(2)
+  await user.click(filter("System"))
+  expect(screen.getAllByRole("listitem")).toHaveLength(1)
+  expect(screen.getByText("Budget confirmed")).toBeVisible()
+  expect(screen.getByText("Approve")).toBeVisible()
+  await user.click(filter("Comment"))
+  expect(screen.queryAllByRole("listitem")).toHaveLength(0)
+  await user.click(filter("System"))
+  expect(screen.getAllByRole("listitem")[0]).toHaveTextContent("Completed")
+  await user.click(filter("Action"))
+  await user.click(filter("Comment"))
+  expect(screen.getAllByRole("listitem")).toHaveLength(3)
+})
 
-      await user.click(screen.getByRole("button", { name: "Back to Inbox" }))
-      await user.click(screen.getByRole("button", { name: "Refresh" }))
-      await user.click(screen.getByRole("button", { name: "Open source document" }))
-      await user.click(screen.getByRole("button", { name: "View workflow run" }))
-
-      expect(onBack).toHaveBeenCalledTimes(1)
-      expect(onRefresh).toHaveBeenCalledTimes(1)
-      expect(onOpenSource).toHaveBeenCalledWith("/hr/leave/doc-77")
-      expect(onOpenWorkflow).toHaveBeenCalledWith("inst-99")
-    })
-
-    it.each([
-      "https://evil.example/phish",
-      "//evil.example/proto",
-      "javascript:alert(1)",
-      "",
-      null,
-    ])("hides Open source document button for unsafe sourceUrl: %s", (sourceUrl) => {
-      render(
-        <TaskDetailTopBar
-          task={createTask({ sourceUrl })}
-          backLabel="Back"
-          isRefetching={false}
-          onBack={vi.fn()}
-          onRefresh={vi.fn()}
-          onOpenSource={vi.fn()}
-          onOpenWorkflow={vi.fn()}
-        />
-      )
-
-      expect(screen.queryByRole("button", { name: "Open source document" })).not.toBeInTheDocument()
-    })
-
-    it("disables Refresh button while refetching", () => {
-      render(
-        <TaskDetailTopBar
-          task={createTask()}
-          backLabel="Back"
-          isRefetching
-          onBack={vi.fn()}
-          onRefresh={vi.fn()}
-          onOpenSource={vi.fn()}
-          onOpenWorkflow={vi.fn()}
-        />
-      )
-
-      expect(screen.getByRole("button", { name: "Refresh" })).toBeDisabled()
-    })
-  })
-
-  describe("TaskHeaderCard", () => {
-    it("renders badges, title, document reference, and message", () => {
-      render(<TaskHeaderCard task={createTask()} />)
-
-      expect(screen.getByText("Running")).toBeInTheDocument()
-      expect(screen.getByText("Pending")).toBeInTheDocument()
-      expect(screen.getByText("Submitted")).toBeInTheDocument()
-      expect(screen.getByText("Approve")).toBeInTheDocument()
-      expect(screen.getByText("HR")).toBeInTheDocument()
-      expect(screen.getByText("LeaveRequest")).toBeInTheDocument()
-      expect(screen.getByRole("heading", { name: "Annual Leave" })).toBeInTheDocument()
-      expect(screen.getByText("LR-77")).toBeInTheDocument()
-      expect(screen.getByText("Two weeks in July")).toBeInTheDocument()
-    })
-
-    it("falls back to documentId when documentNumber is blank and omits empty message", () => {
-      render(<TaskHeaderCard task={createTask({ documentNumber: "   ", message: null })} />)
-
-      expect(screen.getByText("doc-77")).toBeInTheDocument()
-      expect(screen.queryByText("Two weeks in July")).not.toBeInTheDocument()
-    })
-  })
-
-  describe("TaskMetadataCard", () => {
-    it("renders all populated metadata fields and normalizes openReviewCount", () => {
-      render(
-        <TaskMetadataCard
-          task={createTask({ openReviewCount: "4" })}
-          resolveUserName={(id) => (id ? `Name(${id})` : "—")}
-        />
-      )
-
-      expect(screen.getByText("Name(u-owner)")).toBeInTheDocument()
-      expect(screen.getByText("Name(u-init)")).toBeInTheDocument()
-      expect(screen.getByText("Name(u-assignee)")).toBeInTheDocument()
-      expect(screen.getByText("Name(u-done)")).toBeInTheDocument()
-      expect(screen.getByText("4")).toBeInTheDocument()
-      expect(screen.getByText("v2")).toBeInTheDocument()
-      expect(screen.getByText("inst-99")).toBeInTheDocument()
-      expect(screen.getByText("assign-7")).toBeInTheDocument()
-      expect(screen.getByText("task-1")).toBeInTheDocument()
-    })
-
-    it("shows Unassigned, omits optional rows, and clamps invalid openReviewCount to 0", () => {
-      render(
-        <TaskMetadataCard
-          task={createTask({
-            assigneeUserId: null,
-            completedByUserId: null,
-            closedAtUtc: null,
-            assignmentRefId: null,
-            openReviewCount: "invalid",
-          })}
-          resolveUserName={(id) => (id ? `Name(${id})` : "—")}
-        />
-      )
-
-      expect(screen.getByText("Unassigned")).toBeInTheDocument()
-      expect(screen.queryByText("Completed By")).not.toBeInTheDocument()
-      expect(screen.queryByText("Closed")).not.toBeInTheDocument()
-      expect(screen.queryByText("Assignment ID")).not.toBeInTheDocument()
-      expect(screen.getByText("0")).toBeInTheDocument()
-    })
-  })
+it("shows the selected review when a document has several decisions", () => {
+  const stages = [
+    {
+      stageName: "Finance",
+      reviews: [
+        { reviewRefId: "first", status: "Reviewed", decision: "Reject" },
+        {
+          reviewRefId: "second",
+          status: "Reviewed",
+          decision: "Accept",
+          comment: "Within budget",
+          reviewerName: "Lee",
+        },
+      ],
+    },
+  ] as ApprovalStageDetailDto[]
+  render(<ReviewedTask stages={stages} reviewRefId="second" />)
+  expect(screen.getByText("Accept")).toBeVisible()
+  expect(screen.getByText("Within budget")).toBeVisible()
+  expect(screen.queryByText("Reject")).toBeNull()
 })

@@ -77,7 +77,7 @@ export function TransitionIdentityFields({
             <SelectTrigger className="h-8 w-full text-xs">
               <SelectValue />
             </SelectTrigger>
-            <SelectContent>
+            <SelectContent className="studio-inspector-options">
               {stateIds.map((id) => (
                 <SelectItem key={id} value={id}>
                   {id}
@@ -98,7 +98,7 @@ export function TransitionIdentityFields({
             <SelectTrigger className="h-8 w-full text-xs">
               <SelectValue />
             </SelectTrigger>
-            <SelectContent>
+            <SelectContent className="studio-inspector-options">
               {stateIds.map((id) => (
                 <SelectItem key={id} value={id}>
                   {id}
@@ -178,7 +178,7 @@ export function TransitionConditionSection({
             <SelectTrigger className="h-7 w-full text-xs">
               <SelectValue />
             </SelectTrigger>
-            <SelectContent>
+            <SelectContent className="studio-inspector-options">
               <SelectItem value="JavaScript">
                 {workflowT("workflowsUi.studio.syntax.javascript")}
               </SelectItem>

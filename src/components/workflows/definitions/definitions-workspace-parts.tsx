@@ -73,6 +73,7 @@ export function DefinitionsMainBody({
   onToggleSelectAll,
   onPreviewRow,
   onOpenStudio,
+  onClone,
   onRunTest,
   onPublish,
   onRetract,
@@ -90,6 +91,7 @@ export function DefinitionsMainBody({
   onToggleSelectAll: () => void
   onPreviewRow: (item: LinkedWorkflowDefinitionSummary) => void
   onOpenStudio: (definitionId: string) => void
+  onClone: (item: LinkedWorkflowDefinitionSummary) => void
   onRunTest: (item: LinkedWorkflowDefinitionSummary) => void
   onPublish: (definitionId: string) => void
   onRetract: (definitionId: string) => void
@@ -107,6 +109,7 @@ export function DefinitionsMainBody({
           items={items}
           onPreviewRow={onPreviewRow}
           onOpenStudio={onOpenStudio}
+          onClone={onClone}
           onRunTest={onRunTest}
         />
       ) : (
@@ -119,6 +122,7 @@ export function DefinitionsMainBody({
               onToggleSelectAll={onToggleSelectAll}
               onPreviewRow={onPreviewRow}
               onOpenStudio={onOpenStudio}
+              onClone={onClone}
               onRunTest={onRunTest}
               onPublish={onPublish}
               onRetract={onRetract}

@@ -1,81 +1,82 @@
-import { useTranslation as useWorkflowTranslation } from "react-i18next"
-import "@/lib/i18n"
-import { AlertTriangleIcon, FileTextIcon } from "lucide-react"
-import { Badge } from "@/components/ui/badge"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { parseDocumentSnapshot } from "@/lib/approvals/approval-snapshot-parsers"
+import { useState } from "react"
+import { useTranslation } from "react-i18next"
+import { Button } from "@/components/ui/button"
+import {
+  Accordion,
+  AccordionItem,
+  AccordionTrigger,
+  AccordionContent,
+} from "@/components/ui/accordion"
+import { Card } from "@/components/ui/card"
 
-export function ApprovalDocumentSnapshotCard({
-  documentSnapshot,
-}: Readonly<{
-  documentSnapshot: string | null | undefined
-}>) {
-  const { t: workflowT } = useWorkflowTranslation()
-  const parsed = parseDocumentSnapshot(documentSnapshot)
+const pageSize = 25
 
+function Disclosure({ label, value, depth }: { label: string; value: unknown; depth: number }) {
   return (
-    <Card>
-      <CardHeader className="pb-3">
-        <CardTitle className="flex items-center gap-2 text-base">
-          <FileTextIcon className="size-4 text-muted-foreground" />
-          {workflowT("workflows.text.document_summary", { defaultValue: "Document Summary" })}
-        </CardTitle>
-        <CardDescription>
-          {workflowT(
-            "workflows.text.snapshot_of_document_details_captured_when_this_assignment_was_created",
-            {
-              defaultValue:
-                "Snapshot of document details captured when this assignment was created.",
-            }
-          )}
-        </CardDescription>
-      </CardHeader>
+    <Accordion className="min-w-0">
+      <AccordionItem>
+        <AccordionTrigger className="min-w-0 px-2 text-muted-foreground">
+          <span className="min-w-0 whitespace-pre-wrap wrap-anywhere">{label}</span>
+        </AccordionTrigger>
+        <AccordionContent className="min-w-0 pl-3">
+          <DataValue value={value} depth={depth} />
+        </AccordionContent>
+      </AccordionItem>
+    </Accordion>
+  )
+}
 
-      <CardContent>
-        {parsed.isMalformed && (
-          <div className="flex items-start gap-2 rounded-md border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-800 dark:text-amber-200">
-            <AlertTriangleIcon className="mt-0.5 size-4 shrink-0" />
-            <span>
-              {workflowT(
-                "workflows.text.the_attached_document_snapshot_could_not_be_parsed_open_the_source_doc",
-                {
-                  defaultValue:
-                    "The attached document snapshot could not be parsed. Open the source document to inspect full details.",
-                }
-              )}
-            </span>
-          </div>
-        )}
-
-        {!parsed.isMalformed && !parsed.hasData && (
-          <p className="text-sm text-muted-foreground">
-            {workflowT(
-              "workflows.text.no_additional_document_snapshot_fields_were_attached_to_this_task",
-              { defaultValue: "No additional document snapshot fields were attached to this task." }
-            )}
-          </p>
-        )}
-
-        {!parsed.isMalformed && parsed.hasData && (
-          <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            {parsed.fields.map((field) => (
-              <div
-                key={field.key}
-                className="flex flex-col gap-0.5 rounded-md border bg-muted/25 px-3 py-2"
-              >
-                <dt className="text-xs font-medium text-muted-foreground">{field.label}</dt>
-                <dd className="text-sm break-words text-foreground">
-                  {field.kind === "badge" ? (
-                    <Badge variant="secondary">{field.value}</Badge>
-                  ) : (
-                    field.value
-                  )}
-                </dd>
-              </div>
-            ))}
+function DataValue({ value, depth }: { value: unknown; depth: number }) {
+  const { t } = useTranslation()
+  const [limit, setLimit] = useState(pageSize)
+  if (value === null || typeof value !== "object" || depth >= 4) {
+    return (
+      <pre className="min-w-0 py-2 font-mono text-xs whitespace-pre-wrap wrap-anywhere">
+        {JSON.stringify(value, null, 2)}
+      </pre>
+    )
+  }
+  const array = Array.isArray(value)
+  const keys = Object.keys(value)
+  if (!keys.length) return <pre className="py-2 text-xs">{array ? "[]" : "{}"}</pre>
+  return (
+    <div className="min-w-0 divide-y">
+      {keys.slice(0, limit).map((key) => {
+        const entry = (value as Record<string, unknown>)[key]
+        const label = array ? t("review.item", { number: Number(key) + 1 }) : key || '""'
+        if (entry !== null && typeof entry === "object") {
+          return <Disclosure key={key} label={label} value={entry} depth={depth + 1} />
+        }
+        return (
+          <dl
+            key={key}
+            className="grid min-w-0 gap-1 px-2 py-2 text-sm @md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]"
+          >
+            <dt className="whitespace-pre-wrap wrap-anywhere text-muted-foreground">{label}</dt>
+            <dd className="whitespace-pre-wrap wrap-anywhere">
+              {typeof entry === "string" && entry.trim() ? entry : JSON.stringify(entry)}
+            </dd>
           </dl>
-        )}
-      </CardContent>
+        )
+      })}
+      {limit < keys.length && (
+        <Button variant="ghost" onClick={() => setLimit((count) => count + pageSize)}>
+          {t("review.moreFields")}
+        </Button>
+      )}
+    </div>
+  )
+}
+
+export function ApprovalDocumentData({ payload, result }: { payload: unknown; result: unknown }) {
+  const { t } = useTranslation()
+  const hasPayload = payload !== null && payload !== undefined
+  const hasResult = result !== null && result !== undefined
+  if (!hasPayload && !hasResult) return null
+  return (
+    <Card className="@container min-w-0 gap-0 divide-y px-2 py-0">
+      {hasPayload && <Disclosure label={t("review.documentData")} value={payload} depth={0} />}
+      {hasResult && <Disclosure label={t("review.result")} value={result} depth={0} />}
     </Card>
   )
 }

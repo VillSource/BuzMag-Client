@@ -111,7 +111,7 @@ function SlotHeader({
   return (
     <div className="flex items-center justify-between gap-2">
       <div className="min-w-0">
-        <div className="truncate text-xs font-semibold">{title}</div>
+        <div className="text-xs font-semibold wrap-anywhere">{title}</div>
         {hint && <p className="text-[10px] text-muted-foreground">{hint}</p>}
       </div>
       {canEdit && (
@@ -185,7 +185,7 @@ export function StudioActivitySlotCard({
               iconKey={visual.iconKey}
               className={`size-3.5 shrink-0 ${visual.iconTextClass}`}
             />
-            <span className="truncate font-semibold">{title}</span>
+            <span className="min-w-0 font-semibold wrap-anywhere">{title}</span>
           </div>
           <SlotAssignedBody activity={activity} descriptor={descriptor} {...slotBodyProps} />
         </div>

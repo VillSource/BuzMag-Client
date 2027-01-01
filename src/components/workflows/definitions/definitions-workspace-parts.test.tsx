@@ -22,6 +22,7 @@ describe("DefinitionsMainBody", () => {
     onToggleSelectAll: vi.fn(),
     onPreviewRow: vi.fn(),
     onOpenStudio: vi.fn(),
+    onClone: vi.fn(),
     onRunTest: vi.fn(),
     onPublish: vi.fn(),
     onRetract: vi.fn(),

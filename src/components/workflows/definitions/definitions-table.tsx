@@ -12,6 +12,7 @@ export interface DefinitionsTableProps {
   onToggleSelectAll: () => void
   onPreviewRow: (item: LinkedWorkflowDefinitionSummary) => void
   onOpenStudio: (definitionId: string) => void
+  onClone: (item: LinkedWorkflowDefinitionSummary) => void
   onRunTest: (item: LinkedWorkflowDefinitionSummary) => void
   onPublish: (definitionId: string) => void
   onRetract: (definitionId: string) => void
@@ -26,6 +27,7 @@ export function DefinitionsTable({
   onToggleSelectAll,
   onPreviewRow,
   onOpenStudio,
+  onClone,
   onRunTest,
   onPublish,
   onRetract,
@@ -73,6 +75,7 @@ export function DefinitionsTable({
               onToggleSelect={onToggleSelect}
               onPreviewRow={onPreviewRow}
               onOpenStudio={onOpenStudio}
+              onClone={onClone}
               onRunTest={onRunTest}
               onPublish={onPublish}
               onRetract={onRetract}

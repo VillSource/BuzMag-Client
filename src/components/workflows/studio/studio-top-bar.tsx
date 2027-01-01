@@ -4,27 +4,16 @@ import { useTranslation as useWorkflowTranslation } from "react-i18next"
 import "@/lib/i18n"
 import {
   ArrowLeftIcon,
-  Code2Icon,
-  DownloadIcon,
-  HistoryIcon,
   Loader2Icon,
-  MoreHorizontalIcon,
   PanelLeftIcon,
   PanelRightIcon,
   PlayIcon,
   RocketIcon,
-  UndoDotIcon,
 } from "lucide-react"
 import type { LinkedWorkflowDefinitionModel } from "@/api/generated/types/LinkedWorkflowDefinitionModel"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
+import { StudioOverflowMenu } from "./studio-overflow-menu"
 import { Input } from "@/components/ui/input"
 import { DefinitionPublishBadge } from "@/components/workflows/shared/workflow-status-badges"
 import { StudioAutoSaveBadge } from "@/components/workflows/studio/studio-auto-save-badge"
@@ -47,67 +36,11 @@ export interface StudioTopBarProps {
   onRetrySave: () => void
   onRetract: () => void
   onOpenTestRun: () => void
+  onClone: () => void
   onExportJson: () => void
   onToggleToolbox?: () => void
   onToggleInspector?: () => void
   onOpenInspectorTab: (tab: StudioInspectorTab) => void
-}
-
-function StudioOverflowMenu({
-  canRetract,
-  onOpenInspectorTab,
-  onExportJson,
-  onRetract,
-}: Readonly<{
-  canRetract: boolean
-  onOpenInspectorTab: (tab: StudioInspectorTab) => void
-  onExportJson: () => void
-  onRetract: () => void
-}>) {
-  const { t: _resumeT } = useResumeTranslation()
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger
-        render={
-          <Button
-            type="button"
-            variant="outline"
-            size="icon-sm"
-            aria-label={_resumeT("workflows.text.resume_9e4e8bc3e4", {
-              defaultValue: "More studio actions",
-            })}
-          />
-        }
-      >
-        <MoreHorizontalIcon className="size-4" />
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-48">
-        <DropdownMenuItem onClick={() => onOpenInspectorTab("json")}>
-          <Code2Icon className="size-4" />
-          {_resumeT("workflows.text.resume_5c24acb7c2", { defaultValue: "JSON Definition" })}
-        </DropdownMenuItem>
-        <DropdownMenuItem onClick={() => onOpenInspectorTab("versions")}>
-          <HistoryIcon className="size-4" />
-          {_resumeT("workflows.text.resume_6974ab729b", { defaultValue: "Version History" })}
-        </DropdownMenuItem>
-        <DropdownMenuItem onClick={onExportJson}>
-          <DownloadIcon className="size-4" />
-          {_resumeT("workflows.text.resume_e01761a026", { defaultValue: "Export .workflow.json" })}
-        </DropdownMenuItem>
-        {canRetract && (
-          <>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={onRetract}>
-              <UndoDotIcon className="size-4" />
-              {_resumeT("workflows.text.resume_080032daa6", {
-                defaultValue: "Unpublish (Retract)",
-              })}
-            </DropdownMenuItem>
-          </>
-        )}
-      </DropdownMenuContent>
-    </DropdownMenu>
-  )
 }
 
 function StudioTitleCluster(
@@ -234,6 +167,8 @@ export function StudioTopBar(props: Readonly<StudioTopBarProps>) {
         )}
 
         <StudioOverflowMenu
+          isMobile={props.isMobile}
+          onClone={props.onClone}
           canRetract={canRetract}
           onOpenInspectorTab={props.onOpenInspectorTab}
           onExportJson={props.onExportJson}

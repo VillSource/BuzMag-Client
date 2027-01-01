@@ -15,9 +15,8 @@ vi.mock("@/hooks/use-mobile", () => ({
 function createAction(overrides?: Partial<EligibleApprovalAction>): EligibleApprovalAction {
   return {
     key: "assign-1::Approve",
-    eventName: "Approve",
     action: "Approve",
-    assignmentRefId: "assign-1",
+    isCustom: false,
     uiMeta: {
       requireComment: false,
       allowComment: true,
@@ -117,7 +116,6 @@ describe("ApprovalActionConfirmModal", () => {
         open
         action={createAction({
           action: "Reject",
-          eventName: "Reject",
           uiMeta: {
             requireComment: true,
             allowComment: true,
@@ -147,7 +145,7 @@ describe("ApprovalActionConfirmModal", () => {
     expect(onConfirm).toHaveBeenCalledWith("Missing receipt")
   })
 
-  it("submits trimmed optional comment and clears draft after confirm", async () => {
+  it("submits trimmed optional comment and retains draft until success", async () => {
     const user = userEvent.setup()
     const onConfirm = vi.fn()
 
@@ -168,7 +166,7 @@ describe("ApprovalActionConfirmModal", () => {
     await user.click(screen.getByRole("button", { name: "Approve" }))
 
     expect(onConfirm).toHaveBeenCalledWith("Looks good")
-    expect(textarea).toHaveValue("")
+    expect(textarea).toHaveValue("  Looks good  ")
   })
 
   it("hides comment textarea and passes undefined when allowComment is false", async () => {
