@@ -19,7 +19,7 @@ services:
     networks:
       - proxy-net
     ports:
-      - "127.0.0.1:${CLIENT_PORT:-8070}:8080"
+      - "${CLIENT_PORT:-8070}:8080"
     restart: unless-stopped
     read_only: true
     tmpfs:
