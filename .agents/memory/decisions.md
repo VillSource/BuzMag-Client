@@ -116,3 +116,9 @@
 - **Status** Active
 - **Decision** Default to creating a new workflow. For an existing destination, exclude the source and read-only workflows, require a separate review and replacement action, and save with the destination identity, name and description without publishing.
 - **Rationale** Users can reuse a workflow design while keeping references to the destination and avoiding accidental draft replacement.
+
+## ADR-015: Production frontend deployment
+
+- **Status** Active
+- **Decision** Build the SPA with public Vite arguments in deploy/docker/compose.yaml and serve it with unprivileged Nginx behind a host HTTPS proxy.
+- **Rationale** This keeps the build toolchain and local environment files out of the runtime image while supporting direct navigation to client routes.
